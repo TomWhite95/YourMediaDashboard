@@ -20,6 +20,7 @@ function statusSettings(){
  const dots=name=>`<div class="tone-dots" role="group" aria-label="Colour for ${H(name)}">${Object.keys(p.tones).map(t=>`<button type="button" data-tone="${t}" data-for="${H(name)}" aria-pressed="${toneOf(name)===t}" title="${t[0].toUpperCase()+t.slice(1)}" style="background:${p.tones[t][2]}"></button>`).join('')}</div>`;
  return `<p class="tick-title">Colours</p><div class="status-sets" role="radiogroup" aria-label="Status colours">${Object.entries(p.status_sets).map(([k,s])=>`<button type="button" class="status-set" role="radio" aria-checked="${same(s)}" data-status-set="${k}"><b>${H(s.name)}</b><span>${STATUSES.map(n=>`<i class="pill" style="${toneStyle(s.tones[n],s.style)}">${n}</i>`).join('')}</span></button>`).join('')}</div>
  <details class="status-each" ${state.statusOpen?'open':''}><summary>Choose each colour yourself</summary>${allStatuses().map(n=>`<div class="status-line"><span class="pill" style="${toneStyle(toneOf(n))}">${H(n)}</span>${dots(n)}</div>`).join('')}<label class="tick"><input type="checkbox" id="status-bold" ${look.style==='bold'?'checked':''}><span>Strong colours with white text</span></label>${everyCategory().length?`<p class="tick-title">Your categories</p>${everyCategory().map(c=>`<div class="status-line">${categoryPill(c.name)}${categoryDots(c.name)}</div>`).join('')}`:''}</details>
+ <p class="tick-title">Hide on my library pages</p><div class="hide-ticks">${allStatuses().map(n=>`<label class="tick"><input type="checkbox" data-hide-status="${H(n)}" ${hiddenStatuses().includes(n)?'checked':''}><span>${H(n)}</span></label>`).join('')}</div><p class="small muted">Nothing is deleted. They still count in your totals, friends still see them, and choosing one in the status filter shows it.</p>
  <p class="tick-title">Your own statuses</p>${ownStatuses().length?`<ul class="own-statuses">${ownStatuses().map(s=>`<li><form data-status-form="${H(s.name)}"><input name="name" maxlength="30" value="${H(s.name)}" aria-label="Name"><label>counts as <select name="like" aria-label="Counts as">${likeOptions(s.like)}</select></label><span class="small muted">${fmt(count(s.name))} ${count(s.name)===1?'entry':'entries'}</span><button class="button button-outline" type="submit">Save</button><button type="button" class="button button-danger" data-status-remove="${H(s.name)}">Remove</button><div class="field-error" role="alert"></div></form></li>`).join('')}</ul>`:'<p class="small muted">None yet. For example “Replaying”, “100% done” or “Lent to a friend”.</p>'}
  <form data-status-form="" class="new-status-form"><input name="name" maxlength="30" placeholder="Name it" aria-label="Name of the new status" autocomplete="off"><label>counts as <select name="like" aria-label="Counts as">${likeOptions('In-Progress')}</select></label><button class="button button-primary" type="submit">Add</button><div class="field-error" role="alert"></div></form>
  <p class="small muted">“Counts as” keeps your totals, charts and home page right. A status that counts as Completed is added to what you’ve finished.</p>`;
@@ -29,6 +30,24 @@ async function saveStatus(body){
  const box=$('#statuses');if(box)box.innerHTML='<h3>🏷️ Statuses</h3>'+statusSettings();return r;
 }
 const saveStatusLook=look=>saveStatus({action:'look',look:{style:look.style,tones:{...state.profile.status_look.tones,...look.tones}}});
+
+// ---- statuses kept out of sight on the library pages. They still count, and choosing one in the filter shows it.
+const hiddenStatuses=()=>state.profile.status_look?.hidden||[];
+function isHidden(i){const h=hiddenStatuses();if(!h.length)return false;const s=normalizedStatus(status(i)),own=ownStatuses().find(o=>normalizedStatus(o.name)===s);return h.includes(own?own.name:statusBase(s))}
+const outOfSight=i=>state.filter==='all'&&!state.peek&&isHidden(i);
+const hideStatus=(name,on)=>saveStatus({action:'hide',name,on});
+function hideOptions(statuses){const h=hiddenStatuses(),there=allStatuses().filter(s=>h.includes(s)||statuses.some(x=>x===s||statusChoice(x)===s));return there.length?`<optgroup label="Out of sight">${there.map(s=>`<option value="@${h.includes(s)?'show':'hide'}:${H(s)}">${h.includes(s)?'Stop hiding':'Hide'} ${H(s)}</option>`).join('')}</optgroup>`:''}
+function countLine(shown,base){
+ const away=state.filter==='all'?base.filter(i=>isHidden(i)):[];const all=`Showing ${fmt(shown)} of ${fmt(base.length)} entries`;if(!away.length)return all;
+ return `${all} · ${fmt(away.length)} ${state.peek?'normally hidden':'hidden'} (${H([...new Set(away.map(i=>{const s=status(i);return ownStatuses().some(o=>o.name===s)?s:statusBase(s)}))].join(', '))}) <button type="button" class="subtle-link" data-peek>${state.peek?'Hide them again':'Show them'}</button>`;
+}
+
+// ---- what else to show on your cards
+const CARD_FACTS={start:['Start dates','On anything that has one.'],abandoned:['The day you abandoned something','Add it when you edit an entry with that status.'],on_hold:['Since when something is on hold','Add it when you edit an entry with that status.'],hours:['Hours and pages so far','On everything, not just what’s completed.']};
+const cardSettings=()=>`<p>Completed entries always show when you finished and how long it took. Add more:</p>${Object.entries(CARD_FACTS).map(([k,[name,note]])=>`<label class="tick"><input type="checkbox" data-card-fact="${k}" ${state.profile.cards?.[k]?'checked':''}><span><b>${name}</b><br><small>${note}</small></span></label>`).join('')}`;
+document.addEventListener('change',async e=>{const k=e.target.dataset?.cardFact;if(!k)return;const on=e.target.checked;
+ try{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({cards:{...state.profile.cards,[k]:on}})}))}catch(x){e.target.checked=!on;toast(x.message,true)}
+});
 
 // ------------------------------------------------------------------ categories
 const splitCategories=text=>{const seen=new Map();for(const c of String(text||'').split(/[,;|\n]/)){const name=c.trim().replace(/\s+/g,' ').slice(0,40);if(name&&!seen.has(name.toLowerCase()))seen.set(name.toLowerCase(),name)}return [...seen.values()]};
@@ -138,7 +157,7 @@ async function dateKnown(item){
  const form=$('#entry-form');if(!form||form.dataset.itemId!==String(item.id))return;
  const add=(key,rows)=>{const select=$(`#${key}-mode`);if(!select)return;for(const [mode,label,day] of rows)if(day){const o=document.createElement('option');o.value=mode;o.dataset.day=day;o.textContent=`${label} (${labelDate(day)})`;select.insertBefore(o,select.querySelector('[value=none]'))}};
  add('start_date',[['got','The day I got it on Steam',d.got],['first','My first Steam achievement',d.first],['here','The day I added it here',d.here]]);
- add('completed_date',[['played','The day I last played, from Steam',d.played]]);
+ for(const key of ['completed_date','stopped_date'])add(key,[['played','The day I last played, from Steam',d.played]]);
  if(d.steam&&!d.got)$('[data-date=start_date]')?.insertAdjacentHTML('beforeend','<p class="small muted">Want the day you got it on Steam here too? See <b>Add from Steam</b>, under <b>Dates from Steam</b>.</p>');
 }
 
@@ -148,6 +167,7 @@ function shelfClick(e){
  if(b=hit('[data-pick]')){togglePick(+b.dataset.pick,e.shiftKey);return true}
  if(hit('#pick-start')){picks.on?stopPicking():startPicking();render();return true}
  if(b=hit('[data-finished]')){const type=b.dataset.finished,own=new Set(totals(type).filter(isCompleted).map(status));navigate(type);state.filter=own.size===1?[...own][0]:own.size?'@done':'all';render();window.scrollTo({top:0});return true}
+ if(hit('[data-peek]')){state.peek=!state.peek;renderResults();return true}
  if(b=hit('[data-status-set]')){const s=state.profile.status_sets[b.dataset.statusSet];busyButton(b,()=>saveStatusLook(s));return true}
  if(b=hit('[data-tone]')){state.statusOpen=true;busyButton(b,()=>saveStatusLook({style:state.profile.status_look.style,tones:{[b.dataset.for]:b.dataset.tone}}));return true}
  if(b=hit('[data-category-tone]')){if($('#statuses'))state.statusOpen=true;busyButton(b,async()=>{await saveStatus({action:'category',name:b.dataset.for,tone:b.dataset.categoryTone});if(state.page==='categories')render()});return true}
@@ -173,8 +193,9 @@ document.addEventListener('click',e=>{
  else if(b=hit('[data-job-close]')||hit('[data-finished-look]')){const go=!b.matches('[data-job-close]');busyButton(b,async()=>{filling=await api('/steam/filling',{method:'DELETE',body:'{}'});pace=[];jobBar();if(go)navigate('games')})}
  else if(b=hit('[data-new-status]')){const box=b.nextElementSibling;box.hidden=!box.hidden;box.innerHTML=box.hidden?'':`<input id="new-status-name" maxlength="30" placeholder="Name it, such as Replaying" aria-label="Name of the new status" autocomplete="off"><label>counts as <select id="new-status-like" aria-label="Counts as">${likeOptions('In-Progress')}</select></label><button type="button" class="button button-outline" data-add-status>Add</button><div class="field-error" role="alert"></div>`;$('#new-status-name')?.focus()}
  else if(b=hit('[data-add-status]')){const name=$('#new-status-name').value,slot=b.parentElement.querySelector('.field-error');b.disabled=true;
-  saveStatus({action:'add',name,like:$('#new-status-like').value}).then(()=>{const s=ownStatuses().at(-1).name,select=$('#field-status');select.add(new Option(s,s,true,true));b.parentElement.hidden=true}).catch(x=>{slot.textContent=x.message;b.disabled=false})}
+  saveStatus({action:'add',name,like:$('#new-status-like').value}).then(()=>{const s=ownStatuses().at(-1).name,select=$('#field-status');select.add(new Option(s,s,true,true));stoppedSync();b.parentElement.hidden=true}).catch(x=>{slot.textContent=x.message;b.disabled=false})}
 });
+document.addEventListener('change',e=>{const n=e.target.dataset?.hideStatus;if(n)hideStatus(n,e.target.checked).catch(x=>{e.target.checked=!e.target.checked;toast(x.message,true)})});
 document.addEventListener('input',e=>{if(e.target.id==='delete-word')e.target.form.querySelector('[type=submit]').disabled=e.target.value.trim()!=='DELETE'});
 document.addEventListener('keydown',e=>{
  if(e.key!=='Enter')return;

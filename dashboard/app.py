@@ -1604,7 +1604,7 @@ class App(BaseHTTPRequestHandler):
    if 'name' in data and not str(data.get('name') or '').strip():self.error('Your name can’t be empty');return True
    if 'avatar_data' in data:PROFILE.set_avatar(data['avatar_data'])
    before=PROFILE.on('friends')
-   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme') if k in data}
+   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','cards') if k in data}
    if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
    PROFILE.save(changes)
    if PROFILE.on('friends') and not before and not PEERS.port:PEERS.start(PEER_PORT)
@@ -1730,7 +1730,11 @@ class App(BaseHTTPRequestHandler):
    mine.pop(old,None)
    if name:mine[name]=tone
    PROFILE.save({'category_tones':mine});self.result({'profile':{**PROFILE.public(),**art_keys()},'moved':0});return True
-  if action=='look':look=shelf.look(d.get('look'))
+  if action=='look':look=shelf.look({**(d.get('look') if isinstance(d.get('look'),dict) else {}),'hidden':look['hidden']})
+  elif action=='hide':  # only out of sight on your own library pages: nothing is changed, counted differently or kept from friends
+   name=shelf.named(d.get('name'),own)
+   if not name:raise ValueError('That status is gone. Reload the page.')
+   look['hidden']=[h for h in look['hidden'] if h!=name]+([name] if d.get('on') is True else [])
   else:
    name=shelf.line(d.get('name'),shelf.MAX_NAME);old=next((s for s in own if s['name']==d.get('old')),None)
    if action in ('add','change'):
@@ -1743,6 +1747,7 @@ class App(BaseHTTPRequestHandler):
     elif old:move=(old['name'],name);old.update(name=name,like=d['like'])
    elif action=='remove' and old:own.remove(old);move=(old['name'],old['like']);look['tones'].pop(old['name'],None)
    if action!='add' and not old:raise ValueError('That status is gone. Reload the page.')
+   if move:look['hidden']=[name if h==move[0] and action=='change' else h for h in look['hidden'] if h!=move[0] or action=='change']
    if action=='change' and move[0]!=move[1] and move[0] in look['tones']:look['tones'][move[1]]=look['tones'].pop(move[0])
    if d.get('tone') in shelf.TONES and action!='remove':look['tones'][name]=d['tone']
   moved=0

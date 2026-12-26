@@ -41,6 +41,10 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Statuses your way.** Every status has its own colour. Pick one of five sets in **Settings**, or choose each colour yourself. Make your own statuses too, such as "Replaying" or "100% done", and say which usual one each counts as, so your totals stay right.
 
+**Hide a status.** Don't want to look at what you gave up on? Hide Abandoned, or any other status, from the status filter or **Settings**. Nothing is deleted, and it still counts in your totals.
+
+**More on your cards.** Completed entries show when you finished and how long it took. In **Settings**, you can add start dates, the day you abandoned something or put it on hold, and the hours or pages so far.
+
 **Your own categories.** Put anything in as many as you like: Cosy, Co-op, Lent out. They show next to the status, in grey or a colour you pick. Show only one, hide one, or open **My categories**, where each has a page of its own with games, books, films and shows together. Friends see your statuses, but never your categories.
 
 **Edit multiple.** Tick several entries, or all that are shown, and change their status, categories and dates in one go, with an **Undo**. Deleting several asks you to type `DELETE` first.

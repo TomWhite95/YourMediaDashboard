@@ -95,6 +95,18 @@ class Whole(unittest.TestCase):
         self.assertEqual(self.entry('Lark')['attrs']['status'], 'Every last thing')
         self.assertEqual(mine(action='remove', old='Every last thing')['moved'], 1); self.assertEqual(self.entry('Lark')['attrs']['status'], 'Completed')
 
+    def test_ab_hidden_statuses(self):
+        d = self.d; do = lambda **k: d.api('/statuses', k)['profile']['status_look']
+        self.assertEqual(d.api('/profile')['status_look']['hidden'], []); self.assertEqual(do(action='hide', name='abandoned', on=True)['hidden'], ['Abandoned'])
+        do(action='add', name='Shelved', like='On Hold'); self.assertEqual(do(action='hide', name='Shelved', on=True)['hidden'], ['Abandoned', 'Shelved'])
+        # a new colour scheme leaves them hidden, a new name goes along, and a removed one is forgotten
+        self.assertEqual(do(action='look', look={'style': 'bold', 'tones': {}})['hidden'], ['Abandoned', 'Shelved']); self.assertEqual(do(action='change', old='Shelved', name='Parked', like='On Hold')['hidden'], ['Abandoned', 'Parked'])
+        self.assertEqual(do(action='remove', old='Parked')['hidden'], ['Abandoned']); self.assertEqual(do(action='hide', name='Abandoned', on=False)['hidden'], []); self.assertIn('gone', d.fails('/statuses', {'action': 'hide', 'name': 'Nope', 'on': True})[1])
+
+    def test_ac_what_cards_show(self):
+        self.assertEqual(self.d.api('/profile')['cards'], {'start': False, 'abandoned': False, 'on_hold': False, 'hours': False})
+        self.assertEqual(self.d.api('/profile', {'cards': {'start': True, 'hours': 'yes', 'other': True}})['cards'], {'start': True, 'abandoned': False, 'on_hold': False, 'hours': False}); self.d.api('/profile', {'cards': {}})
+
     def test_aa_category_colours(self):
         d = self.d; tone = lambda **k: d.api('/statuses', {'action': 'category', **k})['profile']['category_tones']
         self.assertEqual(d.api('/profile')['category_tones'], {}); self.assertEqual(tone(name='Cosy', tone='pink'), {'cosy': 'pink'}); self.assertEqual(tone(name=' Lent  Out ', tone='blue'), {'cosy': 'pink', 'lent out': 'blue'})

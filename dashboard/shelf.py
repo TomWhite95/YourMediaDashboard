@@ -42,10 +42,11 @@ def clean(raw):
 
 
 def look(raw):
-    """Which colours they wear: {'style', 'tones': {status: tone}}. Anything unknown falls back to the first set."""
+    """Which colours they wear, and which are kept out of sight: {'style', 'tones': {status: tone}, 'hidden': [status]}. Anything unknown falls back to the first set."""
     raw = raw if isinstance(raw, dict) else {}; tones = raw.get('tones') if isinstance(raw.get('tones'), dict) else {}
     own = {line(k, MAX_NAME): v for k, v in list(tones.items())[:60] if isinstance(k, str) and isinstance(v, str) and v in TONES}
-    return {'style': 'bold' if raw.get('style') == 'bold' else 'soft', 'tones': {**SETS['clear']['tones'], **own}}
+    hidden = {plain(n): line(n, MAX_NAME) for n in (raw.get('hidden') if isinstance(raw.get('hidden'), list) else [])[:60] if isinstance(n, str) and line(n, MAX_NAME)}
+    return {'style': 'bold' if raw.get('style') == 'bold' else 'soft', 'tones': {**SETS['clear']['tones'], **own}, 'hidden': list(hidden.values())}
 
 
 def tones(raw):
