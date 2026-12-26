@@ -1,8 +1,6 @@
 # Your Media Dashboard
 
-**Your games, books, films and shows on one private dashboard, with your own achievements, guides, friends and a game overlay.** It runs on your Windows PC. No account, no subscription, no cloud.
-
-Made by Tom White. **AI helped build it:** the code, the setup program and this page were written with the help of an AI assistant.
+**Your games, books, films and shows on one private dashboard, with your own achievements, guides, friends and a game overlay.** It runs on your Windows PC. No account, no subscription, no cloud. AI was used to create this project.
 
 ![The home page](docs/images/home.webp)
 
