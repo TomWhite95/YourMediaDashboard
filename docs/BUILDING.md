@@ -16,14 +16,14 @@ The installer appears in `build/`, next to its SHA-256 fingerprint.
 
 ## Releasing with GitHub
 
-Change `VERSION`, then push a matching tag:
+Change `VERSION` and push. When the tests are green, either draft a new release on GitHub with a matching tag (`v` and the version) and publish it, or push the tag yourself:
 
 ```
 git tag v1.10.0
 git push origin v1.10.0
 ```
 
-[The release workflow](../.github/workflows/release.yml) runs the tests, builds the installer on Windows and attaches it to a new **draft** release. Try it, then publish the draft.
+[The release workflow](../.github/workflows/release.yml) runs the tests, and builds the installer on Windows, which takes a few minutes. It attaches the installer to the release you published, or to a new **draft** if there isn't one yet. Try a draft, then publish it.
 
 ## How the installer works
 

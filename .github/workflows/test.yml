@@ -37,3 +37,6 @@ jobs:
       - run: go vet . && go build -o ../build/check .
         shell: bash
         working-directory: installer
+      # The whole installer, so a release can't be the first time it is built.
+      - run: python tools/build.py --bundle-python
+        if: runner.os == 'Windows'

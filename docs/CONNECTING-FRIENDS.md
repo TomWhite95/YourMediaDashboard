@@ -2,6 +2,8 @@
 
 Each person runs their own copy. **Only one of you needs an address** that the other can reach. Whoever has it creates the code.
 
+Never done this before? **[Your own address: the basics](YOUR-OWN-ADDRESS.md)** explains the words and takes you through it one step at a time.
+
 ## If your friend sent you a code
 
 1. Open your dashboard and go to **Settings**. If Friends is off, switch it on and save.
@@ -72,4 +74,4 @@ To test an address, open `YOUR-ADDRESS/peer/v1/hello` in a browser. It should sh
 
 ## Using your own dashboard away from home
 
-This is separate. Publish a second hostname that points to `http://localhost:8790`, always over https. Here a login page such as Cloudflare Access in front is a good idea.
+This is separate, and you can do it without hosting for friends. See [Your dashboard on your phone](YOUR-OWN-ADDRESS.md#your-dashboard-on-your-phone).

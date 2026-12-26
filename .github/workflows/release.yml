@@ -29,8 +29,15 @@ jobs:
       - run: python tests/test_shelf.py
       - run: python tests/test_ready.py
       - run: python tools/build.py --bundle-python
-      - name: Draft release
+      - name: Attach to the release, or draft one
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" build/YourMediaDashboardSetup.exe build/YourMediaDashboardSetup.exe.sha256 --draft --title "Your Media Dashboard $GITHUB_REF_NAME" --generate-notes --notes-file build/YourMediaDashboardSetup.exe.sha256
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then  # made on the website, which also made the tag
+            { gh release view "$GITHUB_REF_NAME" --json body --jq .body; echo; echo "SHA-256"; cat build/YourMediaDashboardSetup.exe.sha256; } > notes.md
+            gh release upload "$GITHUB_REF_NAME" build/YourMediaDashboardSetup.exe build/YourMediaDashboardSetup.exe.sha256 --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+            exit
+          fi
+          gh release create "$GITHUB_REF_NAME" build/YourMediaDashboardSetup.exe build/YourMediaDashboardSetup.exe.sha256 --draft --title "Your Media Dashboard $GITHUB_REF_NAME" --generate-notes --notes-file build/YourMediaDashboardSetup.exe.sha256

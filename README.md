@@ -51,7 +51,7 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Fill in an entry from Wikipedia.** Type a title, press the button and pick the right one. The developer, author or director, genre, year and series are filled in where Wikipedia has them, along with a film's running time or a book's pages. It never replaces what you wrote.
 
-**Add your Steam games (optional).** Sign in on Steam's own website, see your whole library, and tick what you want: everything, only games you've played, or only those over an hour. They join your **Backlog** with the hours Steam has, then Steam's own covers follow, with genre, developer and year from Wikipedia. If you already have a game, Steam only fills in its hours; your rating, notes and everything else stay. A bar at the top of every page shows how far it is and tells you when it's done. One button undoes it. See [Steam and your privacy](#steam-and-your-privacy).
+**Add your Steam games (optional).** Sign in on Steam's own website, see your whole library, and tick what you want: everything, only games you've played, or only those over an hour. They join your **Backlog** with the hours Steam has, then Steam's own covers follow, with genre, developer and year from Wikipedia. If you already have a game, Steam only fills in its hours; your rating, notes and everything else stay. A bar at the top of every page shows how far it is and tells you when it's done. One button undoes it. You don't need a website: where Steam's form asks for a domain name, [type `localhost`](docs/YOUR-OWN-ADDRESS.md#steams-domain-box). See [Steam and your privacy](#steam-and-your-privacy).
 
 ![Choosing games from Steam](docs/images/steam.webp)
 
@@ -180,7 +180,9 @@ Each person runs their own copy. **Only one of you needs an address the other ca
 | Tailscale Funnel, no domain needed | Free | Yes |
 | Opening a port on your router | Free | **No** |
 
-The **Friends** page walks you through it until someone is linked. Step by step: **[Connecting friends](docs/CONNECTING-FRIENDS.md)**.
+The **Friends** page walks you through it until someone is linked. Step by step: **[Connecting friends](docs/CONNECTING-FRIENDS.md)**. New to domains and tunnels? Start with **[Your own address: the basics](docs/YOUR-OWN-ADDRESS.md)**.
+
+**Can I open it on my phone?** To begin with, only your own PC can open your dashboard. You can change that for free, for yourself alone, without a domain and without hosting for friends: [here's how](docs/YOUR-OWN-ADDRESS.md#your-dashboard-on-your-phone).
 
 ![A friend's dashboard](docs/images/friends.webp)
 
