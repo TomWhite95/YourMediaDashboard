@@ -174,6 +174,8 @@ An AI guide is still richer: it researches the game, writes its own descriptions
 ### Friends
 Each person runs their own copy. **Only one of you needs an address the other can reach**: that person creates an invite code, and the other pastes it. You can link up to 50 friends and compare with each of them.
 
+Seen something you like? **＋ Add to mine** copies it into your own library: you choose the details, cover, notes and walkthrough.
+
 | How to be reachable | Cost | Encrypted |
 |---|---|---|
 | Your own domain with a Cloudflare Tunnel | The domain | Yes |
@@ -237,7 +239,7 @@ You can change these ports during setup.
 
 - The servers listen on your own PC only. The friend link is reachable from outside only if you set that up.
 - The friend link has its own port. Your dashboard, login page and files are not on it.
-- Friends' requests are signed with a secret only the two of you share. Friends see your entries, covers, dates, scores and a read-only view of your guides. Notes stay private unless you allow them.
+- Friends' requests are signed with a secret only the two of you share. Friends see your entries, covers, dates, scores and guides. They can copy a guide, without your ticks, unless you switch that off. Notes stay private unless you allow them.
 - Guides run in a sandbox. They can't read your dashboard or your login, and they can't load anything from other websites or send anything to them. That goes for your friends' guides too. A link in a guide shows you the address and asks before it opens.
 - There is no tracking. It goes online only for prices, for Steam if you connect it, for the list of ready-made guides when you open it, for Wikipedia, TVmaze and artwork searches when you press the button or upload a guide, your friends, and a one-time Python download if your installer doesn't include it.
 - **Make a guide** can open only the AI app you chose in a Windows dialog or from the apps found on your PC, and only from a browser on that same PC. What you send to your AI is covered by its own terms.

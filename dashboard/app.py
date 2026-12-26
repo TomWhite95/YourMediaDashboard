@@ -12,11 +12,11 @@ import math, base64, hashlib, hmac, io, json, mimetypes, os, re, secrets, sqlite
 
 BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
-from peers import Peers, PeerError, PREFIX as PEER_PREFIX
+from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
 import artwork, guidein, guides, importer, lookup, noai, retro, samples, sharing, shelf, steam, theme
 from launcher import Launcher, open_manager
-VERSION='1.10.2'
+VERSION='1.11.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -998,6 +998,7 @@ def library_snapshot(leave_out=()):
    value=attrs.get(name)
    item[name]=str(value)[:2500] if isinstance(value,(str,int,float)) else ''
   item['status_like']=like(item['status'])
+  if row['type']=='shows':item.update({k:str(attrs.get(k) or '')[:80] for k in ('scope','series_number')})  # which season it is
   out.append(item)
  return out
 
@@ -1035,12 +1036,65 @@ def shared_guide(item_id,relative):
  elif target.suffix.lower()=='.js':content=adapted_script(content)
  return content
 
+def guide_copy(item_id):
+ """One of MY walkthroughs for a friend to keep: the files as they are, never my ticks or score."""
+ profile=PROFILE.get()
+ with db() as c:row=c.execute("SELECT type,walkthrough_dir FROM items WHERE id=? AND type IN ('games','shows')",(item_id,)).fetchone();sample=samples.ids(c)
+ if not profile['share_guides'] or not row or item_id in sample or row['type'] not in profile['libraries'] or not re.fullmatch('[a-f0-9]{36}',row['walkthrough_dir'] or ''):return None
+ folder=WALKS/row['walkthrough_dir'];out=io.BytesIO()
+ with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
+  for file in sorted(folder.rglob('*')):
+   if file.is_file() and not file.is_symlink() and file.suffix.lower() in WALK_EXT:z.write(file,file.relative_to(folder).as_posix())
+ if out.tell()>MAX_GUIDE:raise PeerError('That walkthrough is too large to copy.')
+ return out.getvalue()
+
+def mine_like(c,entries):
+ """For each of a friend's entries, the id of the same thing in my own library. Sample entries don't count."""
+ sample=samples.ids(c);have={}
+ for r in c.execute("SELECT id,type,title,attrs FROM items WHERE type IN ('games','books','movies','shows') ORDER BY id"):
+  if r['id'] not in sample:have.setdefault(importer.entry_key(r['type'],r['title'],json.loads(r['attrs'] or '{}').get('series_number')),r['id'])
+ return [have.get(importer.entry_key(e.get('type'),str(e.get('title') or ''),e.get('series_number'))) for e in entries]
+
+def add_from_friend(fid,d):
+ """Copy one entry from a friend's library into mine. What I already have is only filled in where it is empty."""
+ entry=next((i for i in (PEERS.snapshot_of(fid) or {}).get('library',[]) if type(d.get('id')) is int and i.get('id')==d['id']),None)
+ if not entry:raise ValueError('Your friend no longer has that entry.')
+ kind,title=entry.get('type'),str(entry.get('title') or '').strip()[:300]
+ if kind not in PROFILE.get()['libraries'] or not title:raise ValueError('Switch that library on in Settings first.')
+ status=str(d.get('status') or 'Backlog')
+ if status not in shelf.STATUSES and status not in [s['name'] for s in PROFILE.get()['statuses']]:raise ValueError('Choose a status from the list.')
+ wants=lambda k:d.get(k) is True
+ # Their hours, dates, rating and progress are theirs. Pages are the book's.
+ take=(['creator','genre','year']+(['length'] if kind=='books' else []) if wants('details') else [])+(['platform'] if wants('platform') else [])+(['notes'] if wants('notes') else [])+(['scope','series_number'] if kind=='shows' else [])
+ fresh=clean_attrs({k:entry.get(k) for k in take if str(entry.get(k) or '').strip()})
+ with db() as c:
+  known=mine_like(c,[entry])[0];row=c.execute('SELECT * FROM items WHERE id=?',(known,)).fetchone() if known else None
+ problem='';folder=page=cover=None
+ if wants('guide') and entry.get('has_walkthrough') and kind in ('games','shows') and not (row and row['walkthrough_dir']):
+  try:folder,page=unpack_walkthrough('guide.zip',base64.b64encode(PEERS.copy(fid,entry['id'])).decode())
+  except (PeerError,ValueError) as error:problem=str(error)
+ if wants('cover') and entry.get('cover') and not (row and row['cover']):
+  art=PEERS.art(fid,entry['id'])
+  if art and art[1] and len(art[0])<=6*1024*1024:cover=store_image(f'data:{art[1]};base64,'+base64.b64encode(art[0]).decode())
+ with LOCK,db() as c:
+  c.execute('BEGIN IMMEDIATE')
+  if row:row=c.execute('SELECT * FROM items WHERE id=?',(row['id'],)).fetchone()
+  if row:
+   attrs=json.loads(row['attrs'] or '{}');attrs.update({k:v for k,v in fresh.items() if not str(attrs.get(k) or '').strip()})
+   c.execute('UPDATE items SET attrs=?,cover=COALESCE(cover,?),walkthrough_dir=COALESCE(walkthrough_dir,?),walkthrough_entry=COALESCE(walkthrough_entry,?),updated_at=CURRENT_TIMESTAMP WHERE id=?',(json.dumps(attrs,ensure_ascii=False),cover,folder,page,row['id']));item_id=row['id']
+  else:
+   item_id=c.execute('INSERT INTO items (type,title,attrs,cover,walkthrough_dir,walkthrough_entry) VALUES(?,?,?,?,?,?)',(kind,title,json.dumps({**fresh,'status':status},ensure_ascii=False),cover,folder,page)).lastrowid
+  c.execute("INSERT INTO audit_log(event,item_id) VALUES('copy-from-friend',?)",(item_id,))
+  saved=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
+ if folder:steam.WAKE.set()
+ return {'item':item_json(saved),'already':bool(row),'guide':bool(folder),'problem':problem,'art_wanted':bool(folder) and kind=='games' and guide_art((WALKS/folder/page).read_bytes())=={}}
+
 def friend_snapshot():
  """Everything a linked friend receives: gaming summary, library list, names. Never passwords, files or settings."""
  profile=PROFILE.get();on=PROFILE.on('achievements')
  with db() as c:sample=set(samples.ids(c))  # yours to look at, not part of your collection
  return {'gaming':{**gamers_public_snapshot(DB,PROFILE.display(),on,sample),'tracks_achievements':on} if 'games' in profile['libraries'] else {**EMPTY_GAMING,'name':PROFILE.display()},
-         'library':library_snapshot(sample),'avatar_v':profile['avatar']}
+         'library':library_snapshot(sample),'avatar_v':profile['avatar'],'copies':profile['share_guides']}
 
 EMPTY_GAMING={'earned':0,'possible':0,'scored_games':0,'completed_games':0,'completions':[],'achievements':[],'games':[],'tracks_achievements':False}
 
@@ -1048,7 +1102,7 @@ PEERS=None
 def start_peers():
  global PEERS
  PEERS=Peers(DATA,me=lambda:{'name':PROFILE.display(),'gamertag':PROFILE.get()['gamertag']},snapshot=friend_snapshot,
-             cover=lambda i:(lambda f:f.read_bytes() if f else None)(shared_cover(i)),guide=shared_guide,avatar=PROFILE.avatar_bytes)
+             cover=lambda i:(lambda f:f.read_bytes() if f else None)(shared_cover(i)),guide=shared_guide,avatar=PROFILE.avatar_bytes,copy=guide_copy)
  if PROFILE.on('friends'):PEERS.start(PEER_PORT)
 
 def friend_card(friend):
@@ -1283,8 +1337,9 @@ class App(BaseHTTPRequestHandler):
    if p=='/api/friends/library' and method=='GET':
     friend=chosen_friend(q.get('friend',[''])[0]) if PROFILE.on('friends') else None
     if not friend:self.result({'enabled':False,'reason':'No friends linked yet.'});return
-    snap=PEERS.snapshot_of(friend['id']) or {}
-    self.result({'enabled':True,'friend':friend_card(friend),'friend_name':friend['gamertag'] or friend['name'],'items':snap.get('library',[])});return
+    snap=PEERS.snapshot_of(friend['id']) or {};items=[i for i in snap.get('library',[]) if isinstance(i,dict)]
+    with db() as c:mine=mine_like(c,items)
+    self.result({'enabled':True,'friend':{**friend_card(friend),'copies':snap.get('copies')},'friend_name':friend['gamertag'] or friend['name'],'items':[{**i,'mine':m} for i,m in zip(items,mine)]});return
    cover_match=re.fullmatch(r'/api/friends/(self|[0-9a-f]{12})/cover/(\d{1,12})',p)
    if cover_match and method=='GET':
     who,item_id=cover_match.group(1),int(cover_match.group(2))
@@ -1549,7 +1604,7 @@ class App(BaseHTTPRequestHandler):
    if 'name' in data and not str(data.get('name') or '').strip():self.error('Your name can’t be empty');return True
    if 'avatar_data' in data:PROFILE.set_avatar(data['avatar_data'])
    before=PROFILE.on('friends')
-   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','guide','guide_ai','guide_where','overlay_off','theme') if k in data}
+   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme') if k in data}
    if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
    PROFILE.save(changes)
    if PROFILE.on('friends') and not before and not PEERS.port:PEERS.start(PEER_PORT)
@@ -1609,12 +1664,13 @@ class App(BaseHTTPRequestHandler):
     fid,code=PEERS.invite(self.parse_body(4096).get('name',''));self.result({'id':fid,'code':code});return True
    if p=='/api/friends/accept' and method=='POST':
     self.result({'friend':friend_card(PEERS.find(PEERS.accept(self.parse_body(8192).get('code',''))))});return True
-   one=re.fullmatch(r'/api/friends/([0-9a-f]{12})(?:/(avatar|code|sync|address))?',p)
+   one=re.fullmatch(r'/api/friends/([0-9a-f]{12})(?:/(avatar|code|sync|address|add))?',p)
    if not one:return False
    fid,action=one.groups()
    if not PEERS.find(fid):self.error('Unknown friend',404);return True
    if action=='avatar' and method=='GET':
     art=PEERS.art(fid,'avatar');self.send_avatar(art[0] if art else None,PEERS.find(fid)['gamertag'] or PEERS.find(fid)['name']);return True
+   if action=='add' and method=='POST':self.result(add_from_friend(fid,self.parse_body(4096)));return True
    if action=='code' and method=='GET':self.result({'code':PEERS.code(fid)});return True
    if action=='sync' and method=='POST':PEERS.sync(fid);self.result({'friend':friend_card(PEERS.find(fid))});return True
    if action=='address' and method=='POST':PEERS.set_address(fid,self.parse_body(4096).get('url',''));self.result({'friend':friend_card(PEERS.find(fid))});return True

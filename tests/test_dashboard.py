@@ -121,6 +121,42 @@ class SuiteTest(unittest.TestCase):
         # removing the friend cuts them off
         host.api('/friends/' + fid, method='DELETE'); self.assertIn('no longer valid', guest.fails(f'/friends/{fid}/sync', {})[1])
 
+    def test_2b_add_to_mine(self):
+        host, guest = Dashboard('Ada', gamertag='Moss Fox'), Dashboard('James')
+        try:
+            game = host.add('Lanterns of Vell', status='Completed', completed_date='2026-05-02', length='31', rating='5', genre='Puzzle', creator='Vell Works', year='2024', platform='PC', notes='secret thought')
+            host.guide(game, [('First light - Light a lantern', 20)])
+            one = host.add('Harbour', type='shows', scope='One season', series_number='1', status='Completed'); two = host.add('Harbour', type='shows', scope='One season', series_number='2'); book = host.add('Salt Road', type='books', length='310', creator='I. Marsh')
+            host.api('/friends/address', {'url': f'http://127.0.0.1:{host.peer}/', 'open_port': False}); fid = guest.api('/friends/accept', {'code': host.api('/friends/invite', {'name': 'J'})['code']})['friend']['id']
+            library = guest.api('/friends/library'); self.assertTrue(library['friend']['copies']); self.assertEqual({i['mine'] for i in library['items']}, {None})
+            everything = {k: True for k in ('details', 'platform', 'cover', 'notes', 'guide')}
+            got = guest.api(f'/friends/{fid}/add', {'id': game, 'status': 'Up Next', **everything}); item = got['item']; self.assertEqual((got['already'], got['guide'], got['problem']), (False, True, ''))
+            # theirs to keep: hours, dates, rating, score, and notes they never shared
+            self.assertEqual(item['attrs'], {'status': 'Up Next', 'genre': 'Puzzle', 'creator': 'Vell Works', 'year': '2024', 'platform': 'PC'}); self.assertIsNone(item['guide_progress'])
+            self.assertEqual(guest.raw(item['cover'])[0], PNG); self.assertEqual(guest.api('/achievements')['earned'], 0)
+            page = guest.raw(f"/walkthrough/{item['id']}")[0].decode(); src = re.search(r'<iframe[^>]* src="([^"]+)"', page).group(1); body = guest.raw(src)[0]
+            self.assertNotIn(b'stopImmediatePropagation', body); self.assertEqual(b"localStorage.setItem('x','1')", guest.raw(src.rsplit('/', 1)[0] + '/js/a.js')[0])
+            guest.progress(item['id'], [('First light - Light a lantern', 20)]); self.assertEqual(guest.api('/achievements')['earned'], 20)
+            # again: nothing doubles, and nothing of mine is replaced
+            again = guest.api(f'/friends/{fid}/add', {'id': game, 'status': 'Wishlist', **everything}); self.assertEqual((again['already'], again['guide'], again['item']['id'], again['item']['attrs']['status'], again['item']['cover']), (True, False, item['id'], 'Up Next', item['cover']))
+            self.assertEqual(guest.api('/achievements')['earned'], 20)
+            bare = guest.api('/items', {'type': 'books', 'title': 'salt road', 'attrs': {'status': 'Completed', 'creator': 'Me'}})['item']['id']
+            filled = guest.api(f'/friends/{fid}/add', {'id': book, 'details': True, 'cover': True})['item']; self.assertEqual((filled['id'], filled['attrs']['creator'], filled['attrs']['length'], filled['attrs']['status'], bool(filled['cover'])), (bare, 'Me', '310', 'Completed', True))
+            # two seasons are two entries, and only what was asked for comes along
+            a, b = (guest.api(f'/friends/{fid}/add', {'id': i})['item'] for i in (one, two)); self.assertNotEqual(a['id'], b['id']); self.assertEqual((b['attrs'], b['cover']), ({'scope': 'One season', 'series_number': '2', 'status': 'Backlog'}, None))
+            self.assertEqual({i['id']: i['mine'] for i in guest.api('/friends/library')['items']}, {game: item['id'], one: a['id'], two: b['id'], book: bare})
+            self.assertIn('no longer', guest.fails(f'/friends/{fid}/add', {'id': 9999})[1]); self.assertIn('status', guest.fails(f'/friends/{fid}/add', {'id': game, 'status': 'Nonsense'})[1])
+            # copies are the owner's to give
+            host.api('/profile', {'share_guides': False}); guest.api('/items/' + str(item['id']), method='DELETE')
+            refused = guest.api(f'/friends/{fid}/add', {'id': game, **everything}); self.assertFalse(refused['guide']); self.assertIn('doesn’t share', refused['problem']); self.assertFalse(refused['item']['walkthrough_file'])
+            guest.api(f'/friends/{fid}/sync', {}); self.assertFalse(guest.api('/friends/library')['friend']['copies'])
+            # the one without an address can be read, but not fetched from
+            mine = guest.add('Paper Comets'); guest.guide(mine, [('One', 5)]); guest.api(f'/friends/{fid}/sync', {})
+            back = host.api(f'/friends/{fid}/add', {'id': mine, **everything}); self.assertIn('no address', back['problem']); self.assertEqual(back['item']['title'], 'Paper Comets')
+            with self.assertRaises(urllib.error.HTTPError) as caught: urllib.request.urlopen(f'http://127.0.0.1:{host.peer}/peer/v1/copy/{game}')
+            self.assertEqual(caught.exception.code, 401)
+        finally: host.close(); guest.close()
+
     def test_3_switches(self):
         third = self.third; item = third.add('Paper Comets', status='Completed'); third.guide(item, [('One', 5)])
         self.assertEqual(third.api('/achievements')['earned'], 5)

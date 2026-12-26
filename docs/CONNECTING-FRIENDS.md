@@ -54,9 +54,15 @@ Works without any other service, but **what you share is not encrypted on the wa
 |---|---|
 | Entries in the libraries you switched on, with covers, dates and ratings | Your password, settings and files |
 | Achievements and Gamerscore, if you use them | Your notes, unless you allow it in Settings |
-| Your walkthroughs, read-only | Your Wishlist |
+| Your walkthroughs. Friends can copy them, without your ticks, unless you switch that off in Settings | Your Wishlist |
 
-Snapshots update about once a minute, and the last one stays visible when your friend is offline. If only one of you has an address, that person can't open the other's walkthroughs; everything else works both ways.
+Snapshots update about once a minute, and the last one stays visible when your friend is offline. If only one of you has an address, that person can't open or copy the other's walkthroughs; everything else works both ways.
+
+## Add something of theirs to yours
+
+Open it on your friend's dashboard and press **＋ Add to mine**. Choose a status and what comes along: the details, the cover, their notes if they share them, and a copy of the walkthrough that starts from zero. Their hours, dates and rating stay theirs.
+
+If you have it already, only what's empty is filled in. Copying a walkthrough needs version 1.11 or newer on both sides.
 
 **Remove** cuts someone off at once. To link up again, make a new code.
 

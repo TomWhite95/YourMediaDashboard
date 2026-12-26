@@ -29,6 +29,7 @@ CODE_PREFIX = 'MS1-'
 MAX_SNAPSHOT = 40 * 1024 * 1024
 MAX_IMAGE = 6 * 1024 * 1024
 MAX_GUIDE_FILE = 12 * 1024 * 1024
+MAX_GUIDE = 14 * 1024 * 1024  # a whole walkthrough, zipped: what an upload may be
 CLOCK_SKEW = 300
 POLL_SECONDS = 60
 MAX_FRIENDS = 50
@@ -82,12 +83,12 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class Peers:
-    def __init__(self, data_dir, *, me, snapshot, cover, guide, avatar):
+    def __init__(self, data_dir, *, me, snapshot, cover, guide, avatar, copy=None):
         """me() -> {'name','gamertag'}; the other callbacks return bytes or None."""
         self.dir = Path(data_dir) / 'friends'
         self.file = self.dir / 'friends.json'
         self.me, self.build_snapshot = me, snapshot
-        self.own_cover, self.own_guide, self.own_avatar = cover, guide, avatar
+        self.own_cover, self.own_guide, self.own_avatar, self.own_copy = cover, guide, avatar, copy
         self.lock = threading.RLock()
         self.nonces, self.busy, self.cache = {}, {}, {}
         self.wake = threading.Event()
@@ -324,6 +325,16 @@ class Peers:
         if not friend.get('url'): raise PeerError(f'{friend["name"]} has no address of their own yet, so their walkthroughs can’t be opened from here. Scores and covers still arrive.')
         return self.call(friend, 'GET', f'{PREFIX}/guide/{int(item_id)}/{quote(relative, safe="/")}', limit=MAX_GUIDE_FILE)
 
+    def copy(self, fid, item_id):
+        """A friend's whole walkthrough as a ZIP, without their ticks. Only when they allow it."""
+        friend = self.find(fid)
+        if not friend: raise PeerError('Unknown friend')
+        if not friend.get('url'): raise PeerError(f'{friend["gamertag"] or friend["name"]} has no address of their own, so the walkthrough can’t be fetched from here.')
+        try: return self.call(friend, 'GET', f'{PREFIX}/copy/{int(item_id)}', limit=MAX_GUIDE, timeout=90)
+        except PeerError as error:
+            if str(error) == 'Not found': raise PeerError('Your friend needs to update their dashboard to 1.11 before walkthroughs can be copied.')
+            raise
+
     # ---------------------------------------------------------------- answering
     def answer(self, handler):
         """Handle one /peer/v1 request on any BaseHTTPRequestHandler."""
@@ -370,6 +381,10 @@ class Peers:
             if guide and method == 'GET':
                 raw = self.own_guide(int(guide.group(1)), unquote(guide.group(2)))
                 return reply(200, raw, 'application/octet-stream') if raw is not None else fail(404, 'That walkthrough is not available')
+            whole = re.fullmatch(re.escape(PREFIX) + r'/copy/(\d{1,12})', path)
+            if whole and method == 'GET':
+                raw = self.own_copy(int(whole.group(1))) if self.own_copy else None
+                return reply(200, raw, 'application/zip') if raw else fail(404, 'Your friend doesn’t share a copy of that walkthrough.')
             fail(404, 'Not found')
         except PeerError as error: fail(400, str(error))
         except (ValueError, TypeError, KeyError, AttributeError): fail(400, 'Invalid request')
