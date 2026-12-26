@@ -232,42 +232,24 @@ function drawCard(i,hideCompletion=false,pick=false){
  const platinum=i.type==='games'&&gameOverallPercent(i)===100;
  return `<article class="media-card ${platinum?'platinum-card':''} ${pick?'pickable':''}" ${pick?`data-pick="${i.id}" role="checkbox" aria-checked="${picks.set.has(i.id)}" tabindex="0" aria-label="${H(i.title)}"`:`data-entry="${i.id}" role="button" tabindex="0" aria-label="View ${H(i.title)}"`}><div class="media-poster">${pick?'<i class="pick-mark" aria-hidden="true"></i>':''}${cover(i)||`<div class="poster-blank">${emoji[i.type]}<span>${names[i.type].toUpperCase()}</span></div>`}${platinum?'<span class="platinum-seal">✦ PLATINUM</span>':''}${hideCompletion?'':libraryMetrics(i)}</div><div class="media-info"><strong>${H(i.title)}</strong><small>${H(itemSub(i))}</small>${statusPill(i)}${completionDetail(i)}${gameStars(i.attrs.rating)}${hideCompletion?'':libraryListMetrics(i)}</div></article>`;
 }function drawRecent(i){return `<button class="recent-row" data-entry="${i.id}">${cover(i,'recent-cover')||`<div class="recent-placeholder">${emoji[i.type]}</div>`}<div class="recent-info"><strong>${H(i.title)}</strong><small>${names[i.type]} · ${H(itemSub(i))}</small></div><span class="recent-date">${H(labelDate(cardDate(i)))}</span></button>`}
-function rotationCard(type){
- const active=activeEntries(type),label={games:'GAME',books:'BOOK',shows:'SHOW'}[type];
- if(active.length===0)return `<div class="rotation-card rotation-empty"><div class="rotation-placeholder">${emoji[type]}</div><div class="rotation-content"><span class="mini-label">CURRENT ${label}</span><strong>No active ${H(singular[type].toLowerCase())}</strong><small>Mark one entry as “In-Progress”.</small><div class="rotation-bottom"><div class="rotation-progress-slot"></div><div class="rotation-action-slot"><button class="rotation-choose" data-to="${type}">Open ${H(names[type])} ↗</button></div></div></div></div>`;
- if(active.length>1)return `<div class="rotation-card rotation-conflict"><div class="rotation-placeholder">${emoji[type]}</div><div class="rotation-content"><span class="mini-label">CURRENT ${label}</span><strong>⚠ ${active.length} active entries</strong><small>Pick only one active entry in this library.</small><div class="rotation-bottom"><div class="rotation-progress-slot"></div><div class="rotation-action-slot"><button class="rotation-choose" data-to="${type}">Review ${H(names[type])} ↗</button></div></div></div></div>`;
- const i=active[0],gp=i.walkthrough_file?i.guide_progress:null;
- let progressLine='';
- if(type==='books'){
-  const pct=bookProgress(i.attrs.progress_percent);
-  if(pct!==null)progressLine=`<div class="guide-progress"><span>Reading progress: <b>${pct}%</b> <small>(manual)</small></span><div class="guide-progress-track"><span style="width:${pct}%"></span></div></div>`;
- }else if(type==='games'&&gameOverallPercent(i)!==null){
-  progressLine=`<div class="guide-progress"><span>Guide completion: <b>${gameOverallPercent(i)}%</b></span><div class="guide-progress-track"><span style="width:${gameOverallPercent(i)}%"></span></div></div>`;
- }else if(type==='shows'&&gp?.episodes?.total>0&&Number.isInteger(gp.episodes_pct)){
-  progressLine=`<div class="guide-progress"><span>${gp.episodes.done} / ${gp.episodes.total} episodes · <b>${gp.episodes_pct}%</b></span><div class="guide-progress-track"><span style="width:${gp.episodes_pct}%"></span></div></div>`;
- }
- let action='';
- if(type==='books'){
-  action=`<button type="button" class="rotation-walkthrough" data-book-progress="${i.id}" aria-label="Update reading progress for ${H(i.title)}" title="Update reading progress">Update Progress ↗</button>`;
- }else{
-  action=walkthrough(i)?walkthroughButton(i,'rotation-walkthrough'):
-   `<button type="button" class="rotation-walkthrough rotation-setup" data-walkthrough-edit="${i.id}" title="Upload a locally saved HTML guide or add an online URL">＋ Add ${type==='shows'?'episode guide':'walkthrough'}</button>`;
- }
- return `<div class="rotation-card ${i.hero?'has-wallpaper':''}"${backdrop(i)} data-entry="${i.id}" role="button" tabindex="0">${cover(i,'rotation-cover')||`<div class="rotation-placeholder">${emoji[type]}</div>`}<div class="rotation-content"><span class="mini-label">CURRENT ${label}</span><strong>${H(i.title)}</strong><small>${H(itemSub(i))}</small><div class="rotation-bottom"><div class="rotation-progress-slot">${progressLine}</div><div class="rotation-action-slot">${action}</div></div></div></div>`;
-}
 function currentRotationCard(i){
- const type=i.type,label=type==='games'?'GAME':'BOOK';
- const pct=type==='games'?gameOverallPercent(i):bookProgress(i.attrs.progress_percent);
- const progressLine=pct===null?'':`<div class="guide-progress"><span>${type==='games'?'Overall guide progress':'Reading progress'}: <b>${pct}%</b></span><div class="guide-progress-track"><span style="width:${pct}%"></span></div></div>`;
- const action=type==='books'?`<button type="button" class="rotation-walkthrough" data-book-progress="${i.id}">Update Progress ↗</button>`:walkthrough(i)?walkthroughButton(i,'rotation-walkthrough'):`<button type="button" class="rotation-walkthrough rotation-setup" data-walkthrough-edit="${i.id}">＋ Add walkthrough</button>`;
+ const type=i.type,label=singular[type].toUpperCase(),seen=type==='shows'&&i.walkthrough_file&&i.guide_progress?.episodes?.total>0?i.guide_progress:null;
+ const pct=type==='games'?gameOverallPercent(i):type==='books'?bookProgress(i.attrs.progress_percent):Number.isInteger(seen?.episodes_pct)?seen.episodes_pct:null;
+ const progressLine=pct===null?'':`<div class="guide-progress"><span>${type==='games'?'Overall guide progress':type==='books'?'Reading progress':`${seen.episodes.done} / ${seen.episodes.total} episodes`}: <b>${pct}%</b></span><div class="guide-progress-track"><span style="width:${pct}%"></span></div></div>`;
+ const action=type==='books'?`<button type="button" class="rotation-walkthrough" data-book-progress="${i.id}">Update Progress ↗</button>`:type==='movies'?'':walkthrough(i)?walkthroughButton(i,'rotation-walkthrough'):`<button type="button" class="rotation-walkthrough rotation-setup" data-walkthrough-edit="${i.id}">＋ Add ${type==='shows'?'episode guide':'walkthrough'}</button>`;
  return `<div class="rotation-card ${i.hero?'has-wallpaper':''}"${backdrop(i)} data-entry="${i.id}" role="button" tabindex="0">${cover(i,'rotation-cover')||`<div class="rotation-placeholder">${emoji[type]}</div>`}<div class="rotation-content"><span class="mini-label">CURRENT ${label}</span><strong>${H(i.title)}</strong><small>${H(itemSub(i))}</small><div class="rotation-bottom"><div class="rotation-progress-slot">${progressLine}</div><div class="rotation-action-slot">${action}</div></div></div></div>`;
 }
+// One of something: together in a single row. Several: a folding group for that library, which stays the way you left it.
+let foldedDecks=[];try{const kept=JSON.parse(localStorage.getItem('folded-decks')||'[]');if(Array.isArray(kept))foldedDecks=kept}catch{}
+document.addEventListener('toggle',e=>{const type=e.target.dataset?.deck;if(!type)return;
+ foldedDecks=foldedDecks.filter(t=>t!==type);if(!e.target.open)foldedDecks.push(type);
+ try{localStorage.setItem('folded-decks',JSON.stringify(foldedDecks))}catch{}
+},true);
 function homeCurrentRotation(){
- const active=['games','books'].filter(t=>names[t]).flatMap(type=>activeEntries(type));
- if(!active.length)return '';
- return `${section('Currently in rotation','Your active games and books — however many you have on the go')}<div class="rotation-grid">${active.map(currentRotationCard).join('')}</div>`;
+ const decks=TYPES().map(type=>[type,activeEntries(type)]).filter(([,list])=>list.length);if(!decks.length)return '';
+ const grid=list=>`<div class="rotation-grid">${list.map(currentRotationCard).join('')}</div>`,lone=decks.filter(([,list])=>list.length===1).map(([,list])=>list[0]);
+ return section('Currently in rotation','Everything you have on the go')+(lone.length?grid(lone):'')+decks.filter(([,list])=>list.length>1).map(([type,list])=>`<details class="deck" data-deck="${type}" ${foldedDecks.includes(type)?'':'open'}><summary><span aria-hidden="true">${emoji[type]}</span><b>Active ${H(names[type].toLowerCase())}</b><i>${fmt(list.length)}</i><small>${H(list.map(i=>i.title).join(', '))}</small></summary>${grid(list)}</details>`).join('');
 }
-function activeWarnings(){return TYPES().filter(t=>activeEntries(t).length>1).map(t=>{const a=activeEntries(t);return `<div class="active-alert" role="alert"><strong>⚠ ${H(names[t])}: ${a.length} active entries</strong><span>Please pick only one active item in your ${H(names[t])} library. ${H(a.slice(0,3).map(i=>i.title).join(', '))}${a.length>3?' …':''}</span><button data-to="${t}">Review ${H(names[t])} ↗</button></div>`;}).join('');}
 
 function upNextCard(i){return `<article class="rotation-card up-next-card" data-entry="${i.id}" role="button" tabindex="0" aria-label="View ${H(i.title)}"><div class="rotation-cover-wrap">${cover(i,'rotation-cover')||`<div class="rotation-placeholder">${emoji[i.type]}</div>`}</div><div class="rotation-content"><span class="mini-label">UP NEXT · ${H(names[i.type])}</span><strong>${H(i.title)}</strong><small>${H(itemSub(i))}</small><div class="rotation-bottom"><div class="rotation-progress-slot"></div><div class="rotation-action-slot"><span class="mini-tag up-next-tag">Queued</span></div></div></div></article>`}
 function upNextShelf(){const picks=TYPES().flatMap(t=>upNextEntries(t));if(!picks.length)return '';return `${section('Up next','A neat queue for the titles you want to tackle soon')}<div class="rotation-grid">${picks.slice(0,8).map(upNextCard).join('')}</div>`;}
@@ -439,12 +421,11 @@ function gamingIdentity(){
  </section>`;
 }
 function library(type){const list=totals(type),done=list.filter(isCompleted).length;let count=list.reduce((x,i)=>x+(isCompleted(i)?Number(i.attrs.length)||0:0),0);
- const warn=!['games','books'].includes(type)&&activeEntries(type).length>1?`<div class="active-alert" role="alert"><strong>⚠ More than one active ${H(singular[type])}</strong><span>${activeEntries(type).length} entries have the active status. Please keep only one active entry in this library and edit the others.</span></div>`:'';
  return `${heading('My '+names[type],`Your personal ${type==='shows'?'TV':type.slice(0,-1)} collection. Add new entries, edit existing records and follow your progress.`, '— '+(type==='games'?'PLAY':type==='books'?'READ':'WATCH')+' / COLLECT —',`<div class="heading-actions">${type==='games'?'<button class="button button-outline" data-to="make">✦ Make a guide</button>':''}${type==='games'?'<button class="button button-outline" data-to="steam">Add from Steam</button>':''}<button class="button button-outline" data-to="import">Import a list</button><button class="button button-primary" data-add="${type}">＋ Add ${singular[type]}</button></div>`)}
  ${sampleBanner(type)}
  ${type==='games'&&feature('achievements')?gamingIdentity()+'<div id="friends-games-slot">'+friendLeaderboard()+'</div>':''}
  <div class="library-summary"><div class="summary-chip">✦ &nbsp; Total entries <strong>${fmt(list.length)}</strong></div><div class="summary-chip">✓ &nbsp; Completed <strong>${fmt(done)}</strong></div><div class="summary-chip">◷ &nbsp; ${type==='books'?'Pages read':'Hours completed'} <strong>${fmt(Math.round(count*10)/10)}</strong></div></div>
- ${warn}${filters(list,type)}${countRow()}<div id="library-results"></div>`}
+ ${filters(list,type)}${countRow()}<div id="library-results"></div>`}
 function renderResults(){const base=shownItems();const matches=filtered(base);let list=$('#library-results');if(!list)return;
  list.innerHTML=matches.length?`<div class="${state.view==='grid'?'media-grid':'media-list'}">${matches.map(i=>drawCard(i,false,picks.on)).join('')}</div>`:`<div class="empty-state"><div class="empty-symbol">✦</div><h3>Nothing here just yet</h3><p>Try another search or filter, or add a new entry.</p><button class="button button-secondary" data-add="${names[state.page]?state.page:'games'}">＋ Add an entry</button></div>`;
  $('#result-count').textContent=`Showing ${fmt(matches.length)} of ${fmt(base.length)} entries`;pickBar();
