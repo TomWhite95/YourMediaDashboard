@@ -175,7 +175,7 @@ class Phone:
         keep = {k: v for k, v in os.environ.items() if not k.startswith(('TS_', 'TAILSCALE', 'MEDIA_'))}
         command = [sys.executable, '-u', self.helper] if self.helper.endswith('.py') else [self.helper]   # a stand-in, for the tests
         return subprocess.Popen([*command, '-dir', str(folder), '-name', self.state['name'], '-to', f'http://127.0.0.1:{self.port}'], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                stderr=subprocess.DEVNULL, text=True, encoding='utf-8', errors='replace', bufsize=1, env=keep, cwd=folder, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+                                stderr=subprocess.DEVNULL, text=True, encoding='utf-8', errors='replace', bufsize=1, env=keep, cwd=Path(self.helper).parent, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
 
     def keep(self):
         """Runs the helper for as long as the link is on, and starts it again if it ends by itself."""

@@ -34,7 +34,7 @@ class PhoneTest(unittest.TestCase):
         try: cls.d = T.Dashboard('Jess', gamertag='Moss Fox')
         finally: del os.environ['MEDIA_PHONE_HELPER']
     @classmethod
-    def tearDownClass(cls): cls.d.close()
+    def tearDownClass(cls): cls.d.api('/phone', {'do': 'off'}); cls.d.close()
 
     def folder(self): return Path(self.d.data) / 'phone' / 'tailscale'
     def until(self, state):

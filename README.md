@@ -1,6 +1,6 @@
 # Your Media Dashboard
 
-**Your games, books, films and shows on one private dashboard, with your own achievements, guides, friends and a game overlay.** It runs on your Windows PC. No account, no subscription, no cloud. AI was used to create this project.
+**Your games, books, films and shows on one private dashboard, with your own achievements, guides, friends and a game overlay.** It runs on your Windows PC. No account, no subscription, no cloud, and one button puts it on your phone. AI was used to create this project.
 
 ![The home page](docs/images/home.webp)
 
@@ -251,10 +251,11 @@ You can change these ports during setup.
 ## Privacy and security
 
 - The servers listen on your own PC only. The friend link is reachable from outside only if you set that up.
+- **On your phone** gives your PC a public https address, once you press the button. Only devices that scanned a code on your PC get in; anyone else gets a page that says nothing about you. The connection is encrypted between your phone and your PC, and Tailscale passes it on.
 - The friend link has its own port. Your dashboard, login page and files are not on it.
 - Friends' requests are signed with a secret only the two of you share. Friends see your entries, covers, dates, scores and guides. They can copy a guide, without your ticks, unless you switch that off. Notes stay private unless you allow them.
 - Guides run in a sandbox. They can't read your dashboard or your login, and they can't load anything from other websites or send anything to them. That goes for your friends' guides too. A link in a guide shows you the address and asks before it opens.
-- There is no tracking. It goes online only for prices, for Steam if you connect it, for the list of ready-made guides when you open it, to ask GitHub for the newest version when you open Settings, for Wikipedia, TVmaze and artwork searches when you press the button or upload a guide, your friends, and a one-time Python download if your installer doesn't include it.
+- There is no tracking. It goes online only for prices, for Steam if you connect it, for the list of ready-made guides when you open it, to ask GitHub for the newest version when you open Settings, for Wikipedia, TVmaze and artwork searches when you press the button or upload a guide, for Tailscale if you use it on your phone, your friends, and a one-time Python download if your installer doesn't include it.
 - **Make a guide** can open only the AI app you chose in a Windows dialog or from the apps found on your PC, and only from a browser on that same PC. What you send to your AI is covered by its own terms.
 - Your SteamGridDB and TMDB keys are left out of backups and never sent back to the browser.
 
@@ -293,6 +294,7 @@ python tests/test_guidein.py       # finished guides arriving as files, pasted c
 python tests/test_noai.py          # Build without AI: reading lists and walkthroughs, 1000 G, and the finished guide
 python tests/test_ready.py         # ready-made guides, against a stand-in for GitHub
 python tests/test_update.py        # finding a newer version, against a stand-in for GitHub
+python tests/test_phone.py         # the phone link: strangers, codes, linked phones, with a stand-in for Tailscale
 python tests/test_shelf.py         # statuses, categories, editing several at once, dates from Steam, JSON and ZIP
 python tests/test_steam.py         # sign-in, import, undo and self-ticking guides, against a stand-in for Steam
 ```
