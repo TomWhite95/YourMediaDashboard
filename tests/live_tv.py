@@ -2,10 +2,12 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'dashboard')); sys.dont_write_bytecode = True
-import several
+import artwork, several
 found = several.find('shows', 'Doctor Who 1-3'); hit = found['hits'][0]
 print('found', hit['title'], hit['year'], hit['about'], bool(hit['thumb']), 'and', len(found['hits']) - 1, 'more; seasons', [(s['number'], s['year'], s['episodes'], s['hours']) for s in found['seasons']][:4], 'of', len(found['seasons']), 'wanted', found['wanted'])
 for n in found['seasons'][:3]:
     r = several.fill('shows', hit['title'], hit['id'], n['number']); print('season', n['number'], r['attrs'], 'cover', len(r['cover'] or b''), r['again'])
     assert r['cover'] and not r['again']
-book = several.find('books', 'Dune')['hits'][0]; r = several.fill('books', book['title'], book['id']); print('book', book['title'], book['year'], r['attrs'], 'cover', len(r['cover'] or b''), r['again'])
+artwork.ART_CONFIG = Path('no keys')
+for kind, title in (('books', 'Dune'), ('games', 'Portal 2'), ('movies', 'Alien')):
+    first = several.find(kind, title)['hits'][0]; r = several.fill(kind, first['title'], first['id']); print(kind, first['title'], first['year'], r['attrs'], 'cover', len(r['cover'] or b''), r['again'])
