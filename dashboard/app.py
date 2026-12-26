@@ -934,7 +934,7 @@ def several_filler():
     c.execute('DELETE FROM to_fill WHERE item_id=?',(row['id'],))
     if now and not cover:c.execute("UPDATE settings SET value=json_set(value,'$.none',json_extract(value,'$.none')+1) WHERE key='several_fill'")
   if spare:(MEDIA/spare).unlink(missing_ok=True)
-  time.sleep(min(600,20*misses) if retry else float(os.environ.get('MEDIA_STEAM_PAUSE','.4')))
+  time.sleep(min(600,20*misses) if retry else float(os.environ.get('MEDIA_STEAM_PAUSE','.4' if row['type']=='shows' else '2')))  # Wikipedia likes it slower
 several_filler.wake=threading.Event();several_filler.stuck=False
 def several_filling():
  with db() as c:left=c.execute('SELECT COUNT(*) FROM to_fill f JOIN items i ON i.id=f.item_id').fetchone()[0]

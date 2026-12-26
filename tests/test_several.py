@@ -105,13 +105,14 @@ class OthersTest(unittest.TestCase):
             artwork.search = lambda kind, term, key, source: {'found': [{'id': 'OL1W', 'name': 'Another Thing', 'year': 1}, {'id': 'OL2W', 'name': 'Salt Road, I. Marsh', 'year': 1998}]}
             artwork.images = lambda kind, item, *a, **k: {'images': [{'url': f'https://covers.openlibrary.org/{item}.jpg', 'thumb': f'https://covers.openlibrary.org/{item}-s.jpg'}]}
             artwork.download = lambda url, limit, source, headers=None: got.append(url) or picture
-            found = several.find('books', 'Salt Road'); self.assertEqual({k: found['hits'][0][k] for k in ('id', 'title', 'year')}, {'id': 'Q5', 'title': 'Salt Road', 'year': '1998'})
+            several._kept.clear(); found = several.find('books', 'Salt Road'); self.assertEqual({k: found['hits'][0][k] for k in ('id', 'title', 'year')}, {'id': 'Q5', 'title': 'Salt Road', 'year': '1998'})
             r = several.fill('books', 'Salt Road', 'Q5'); self.assertEqual((r['cover'], r['attrs']['creator'], got), (picture, 'I. Marsh', ['https://covers.openlibrary.org/OL2W.jpg']))
-            got.clear(); r = several.fill('movies', 'Salt Road', 'Q5'); self.assertEqual(got, ['https://upload.wikimedia.org/salt.png'])
+            several._kept.clear(); got.clear(); r = several.fill('movies', 'Salt Road', 'Q5'); self.assertEqual(got, ['https://upload.wikimedia.org/salt.png'])
             got.clear(); self.assertIsNone(several.fill('books', 'Salt Road', 'Q5', has_cover=True)['cover']); self.assertEqual(got, [])
             def closed(*a, **k): raise ValueError('Wikipedia is busy. Wait a minute and try again.')
-            lookup.details = closed; self.assertTrue(several.fill('books', 'Salt Road', 'Q5')['again'])
-        finally: lookup.pages, lookup.details, artwork.search, artwork.images, artwork.download, artwork.key_for = kept
+            lookup.details = closed; self.assertFalse(several.fill('books', 'Salt Road', 'Q5')['again'])   # remembered
+            several._kept.clear(); self.assertTrue(several.fill('books', 'Salt Road', 'Q5')['again'])
+        finally: several._kept.clear(); lookup.pages, lookup.details, artwork.search, artwork.images, artwork.download, artwork.key_for = kept
 
 
 if __name__ == '__main__': unittest.main()

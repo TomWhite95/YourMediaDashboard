@@ -1,5 +1,5 @@
 """Asks the real TVmaze, once in a while and never as part of the tests that must pass: do its answers still have the shape we expect?"""
-import sys
+import sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'dashboard')); sys.dont_write_bytecode = True
 import artwork, several
@@ -10,4 +10,9 @@ for n in found['seasons'][:3]:
     assert r['cover'] and not r['again']
 artwork.ART_CONFIG = Path('no keys')
 for kind, title in (('books', 'Dune'), ('games', 'Portal 2'), ('movies', 'Alien')):
-    first = several.find(kind, title)['hits'][0]; r = several.fill(kind, first['title'], first['id']); print(kind, first['title'], first['year'], r['attrs'], 'cover', len(r['cover'] or b''), r['again'])
+    first = several.find(kind, title)['hits'][0]
+    for wait in (0, 20, 40, 60):   # as patient as the app
+        time.sleep(wait); r = several.fill(kind, first['title'], first['id'])
+        if not r['again']: break
+        print('  waiting:', r['again'])
+    print(kind, first['title'], first['year'], r['attrs'], 'cover', len(r['cover'] or b''), r['again'])

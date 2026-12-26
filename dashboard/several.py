@@ -26,6 +26,18 @@ def tv(path, params=None):
     _kept[key] = (time.time(), data); return data
 
 
+def once(name, ask, *args, **more):
+    """Keeps an answer for an hour, so looking again after a busy moment only asks for what is still missing."""
+    key = (name, *args); held = _kept.get(key)
+    if held and time.time() - held[0] < 3600: return held[1]
+    found = ask(*args, **more)
+    if len(_kept) > 300: _kept.clear()
+    _kept[key] = (time.time(), found); return found
+
+
+def articles(kind, title): return once('pages', lookup.pages, kind, title, pictures=True)
+
+
 def numbers(text):
     """'1-3, 7' as [1, 2, 3, 7]."""
     out = set()
@@ -76,7 +88,7 @@ def find(kind, line):
         out['hits'] = [show_card(s) for s in (same + [s for s in rows if s not in same])[:8]]
         if out['hits']: out['seasons'] = seasons(out['hits'][0]['id'])
         return out
-    for page in lookup.pages(kind, title, pictures=True)[:6]:
+    for page in articles(kind, title)[:6]:
         about = str(page.get('description') or ''); year = re.search(r'\b(1[89]\d\d|20\d\d)\b', about)
         out['hits'].append({'id': page['pageprops']['wikibase_item'], 'title': text(lookup.bare(str(page.get('title', '')))), 'year': year.group(1) if year else '', 'about': about[:120], 'thumb': usable(artwork.picture((page.get('thumbnail') or {}).get('source')))})
     return out
@@ -115,7 +127,7 @@ def first_cover(kind, title, item):
     for source in places:
         if source in artwork.KEYED and not artwork.key_for(source): continue
         if source == 'wikipedia':
-            page = next((p for p in lookup.pages(kind, title, pictures=True) if p['pageprops']['wikibase_item'] == item), None)
+            page = next((p for p in articles(kind, title) if p['pageprops']['wikibase_item'] == item), None)
             if raw := fetch(artwork.picture(((page or {}).get('thumbnail') or {}).get('source')), source): return raw
             continue
         found = next((f for f in artwork.search(kind, title, artwork.key_for(source), source)['found'] if len(asked & lookup.words(f['name'])) >= max(1, .6 * len(asked))), None)
@@ -136,7 +148,7 @@ def fill(kind, title, item, number=None, has_cover=False):
             if number is None: attrs['year'] = text(show.get('premiered'), 4)
             if not has_cover: cover = show_cover(show, number)
         elif re.fullmatch(r'Q\d{1,12}', item):
-            attrs = lookup.details(kind, item, title)['attrs']
+            attrs = once('details', lookup.details, kind, item, title)['attrs']
             if not has_cover: cover = first_cover(kind, title, item)
     except ValueError as error:
         again = str(error) if re.search('limiting|busy|reach', str(error)) else ''
