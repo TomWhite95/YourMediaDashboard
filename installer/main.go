@@ -4,6 +4,8 @@
 //	Your Media Dashboard.exe            the control panel (the same program without the files, installed)
 //	Your Media Dashboard.exe --run      keeps the servers running, without a window
 //	Your Media Dashboard.exe --open     opens the dashboard, starting it first if needed
+//	Your Media Dashboard.exe --update   looks for a newer version and installs it, keeping every choice
+//	YourMediaDashboardSetup.exe --update   updates what is installed with the files attached to it
 //	Your Media Dashboard.exe --uninstall
 //
 // Standard library only.
@@ -248,7 +250,7 @@ func main() {
 		stopRunner()
 	case "version":
 		fmt.Println(version)
-	case "", "uninstall":
+	case "", "uninstall", "update":
 		if err = serveUI(mode); err != nil {
 			messageBox(err.Error())
 		}

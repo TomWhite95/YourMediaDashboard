@@ -28,6 +28,7 @@ jobs:
       - run: python tests/test_guidein.py
       - run: python tests/test_shelf.py
       - run: python tests/test_ready.py
+      - run: python tests/test_update.py
       - run: python tools/build.py --bundle-python
       - name: Attach to the release, or draft one
         shell: bash

@@ -344,7 +344,8 @@ func fileName(s string) string {
 	}, s))
 }
 
-func install(ch Choices, report progress) error {
+// install puts the attached files in place. quick: an update that keeps every choice, so the profile, keys and settings are not written.
+func install(ch Choices, quick bool, report progress) error {
 	if err := ch.check(); err != nil {
 		return err
 	}
@@ -404,8 +405,10 @@ func install(ch Choices, report progress) error {
 		if err := unpack(z, "overlay", part(.5, .86, "Adding Your Overlay")); err != nil {
 			return err
 		}
-		if err := configureOverlay(ch); err != nil {
-			return err
+		if !quick {
+			if err := configureOverlay(ch); err != nil {
+				return err
+			}
 		}
 	} else {
 		_ = os.RemoveAll(filepath.Join(appDir(), "overlay"))
@@ -416,9 +419,11 @@ func install(ch Choices, report progress) error {
 	if err := renameWishlist(); err != nil {
 		return err
 	}
-	report("Saving your choices", .88)
-	if err := saveChoices(ch); err != nil {
-		return err
+	if !quick {
+		report("Saving your choices", .88)
+		if err := saveChoices(ch); err != nil {
+			return err
+		}
 	}
 	if err := copyStub(stub); err != nil {
 		return err
@@ -429,7 +434,9 @@ func install(ch Choices, report progress) error {
 	}
 	report("Adding shortcuts", .92)
 	addShortcuts(ch)
-	setAutostart(ch.Autostart)
+	if !quick {
+		setAutostart(ch.Autostart)
+	}
 	registerUninstall(m.Version)
 	report("Starting your dashboard", .95)
 	if err := startRunner(); err != nil {
@@ -544,6 +551,13 @@ func cleanTemp() {
 	for _, path := range old {
 		_ = os.Remove(path)
 	}
+	self, _ := os.Executable()
+	folders, _ := filepath.Glob(filepath.Join(os.TempDir(), updateFolder+"*"))
+	for _, folder := range folders {
+		if !strings.HasPrefix(self, folder+string(filepath.Separator)) {
+			_ = os.RemoveAll(folder)
+		}
+	}
 }
 
 func addShortcuts(ch Choices) {
@@ -565,6 +579,7 @@ func addShortcuts(ch Choices) {
 	if ch.GameVault {
 		add(folder, "Your Wishlist", "--wishlist", icon, "Open Your Wishlist")
 	}
+	add(folder, "Update", "--update", installedExe(), "Look for a newer version and install it")
 	add(folder, "Control panel", "", installedExe(), "Start, stop, back up or uninstall Your Media Dashboard")
 	if ch.Shortcut {
 		add(desktopDir(), fileName(owner(ch.Name)+" Dashboard"), "--open", icon, "Open your dashboard")

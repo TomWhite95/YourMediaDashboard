@@ -236,7 +236,7 @@ You can also open the control panel, or uninstall, from the dashboard's **Settin
 You can change these ports during setup.
 
 - **Your data** is in `%LOCALAPPDATA%\Your Media Dashboard`. Updates never touch it. Uninstalling closes everything, offers to save a backup first, and keeps your data unless you tick the box to delete it.
-- **Update** by running a newer `YourMediaDashboardSetup.exe`. If you have version 1.0, which was called Media Suite, your collection moves over and the old program is removed.
+- **Update** from **Settings → Updates**, or with **Update** in the Start menu: it finds the newest version, checks the download against its fingerprint and installs it, with every choice you made. You can also run a newer `YourMediaDashboardSetup.exe`, which offers **Just update** or going through setup again. If you have version 1.0, which was called Media Suite, your collection moves over and the old program is removed.
 - **Back up** from the dashboard's Settings. Your Wishlist has its own backup in its Settings.
 - **Move to another PC:** install there, stop Your Media Dashboard, then follow `HOW-TO-RESTORE.txt` inside your backup.
 - **Forgotten passwords can't be recovered.** They are stored only as a one-way hash.
@@ -247,7 +247,7 @@ You can change these ports during setup.
 - The friend link has its own port. Your dashboard, login page and files are not on it.
 - Friends' requests are signed with a secret only the two of you share. Friends see your entries, covers, dates, scores and guides. They can copy a guide, without your ticks, unless you switch that off. Notes stay private unless you allow them.
 - Guides run in a sandbox. They can't read your dashboard or your login, and they can't load anything from other websites or send anything to them. That goes for your friends' guides too. A link in a guide shows you the address and asks before it opens.
-- There is no tracking. It goes online only for prices, for Steam if you connect it, for the list of ready-made guides when you open it, for Wikipedia, TVmaze and artwork searches when you press the button or upload a guide, your friends, and a one-time Python download if your installer doesn't include it.
+- There is no tracking. It goes online only for prices, for Steam if you connect it, for the list of ready-made guides when you open it, to ask GitHub for the newest version when you open Settings, for Wikipedia, TVmaze and artwork searches when you press the button or upload a guide, your friends, and a one-time Python download if your installer doesn't include it.
 - **Make a guide** can open only the AI app you chose in a Windows dialog or from the apps found on your PC, and only from a browser on that same PC. What you send to your AI is covered by its own terms.
 - Your SteamGridDB and TMDB keys are left out of backups and never sent back to the browser.
 
@@ -284,6 +284,7 @@ python tests/test_lookup.py        # Wikipedia and cover searches
 python tests/test_guidein.py       # finished guides arriving as files, pasted code, halves and mistakes
 python tests/test_noai.py          # Build without AI: reading lists and walkthroughs, 1000 G, and the finished guide
 python tests/test_ready.py         # ready-made guides, against a stand-in for GitHub
+python tests/test_update.py        # finding a newer version, against a stand-in for GitHub
 python tests/test_shelf.py         # statuses, categories, editing several at once, dates from Steam, JSON and ZIP
 python tests/test_steam.py         # sign-in, import, undo and self-ticking guides, against a stand-in for Steam
 ```

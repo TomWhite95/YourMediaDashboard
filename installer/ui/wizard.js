@@ -133,7 +133,7 @@ function done(){
  stageEl().innerHTML=`<p class="eyebrow">ALL SET</p><h1>Welcome home, <em>${H(pick.name)}.</em></h1><p class="lead">Your dashboard is running at <code>http://127.0.0.1:${pick.ports.dashboard}</code></p><ol class="next">${items.map((x,i)=>`<li><i>${i+1}</i><div>${x}</div></li>`).join('')}</ol><p class="error" id="error" role="alert"></p><div class="actions"><button class="btn quiet" id="close">Close</button><button class="btn main push" id="go">Open my dashboard</button></div>`;
  brand('READY');$('#close').onclick=quit;$('#go').onclick=async()=>{try{await api('open','dashboard');quit()}catch(e){fail(e)}};$('#go').focus();
 }
-const quit=async()=>{await api('quit').catch(()=>{});window.close();document.body.innerHTML='<main><section class="card"><h1>All <em>done.</em></h1><p class="lead">You can close this window.</p></section></main>'};
+const quit=async note=>{await api('quit').catch(()=>{});window.close();document.body.innerHTML='<main><section class="card"><h1>All <em>done.</em></h1><p class="lead">'+(typeof note==='string'?note:'You can close this window.')+'</p></section></main>'};
 
 // ---- control panel
 function fromInfo(){
@@ -143,22 +143,48 @@ function fromInfo(){
  if(info.installed||info.had_data)Object.assign(pick,{achievements:f.achievements??null,friends:f.friends??null,overlay:info.installed?info.overlay:f.overlay??null,gamevault:f.gamevault??null,friend_url:info.friend_url||'',open_port:!!info.open_port,friend_way:info.friend_url?(info.open_port?'port':'domain'):'theirs'});
  if(info.installed)pick.autostart=info.autostart;
 }
+// ---- updating: one press, nothing asked again
+function updateChoice(){
+ $('#steps').innerHTML='';stageEl().innerHTML=`<p class="eyebrow">YOU HAVE VERSION ${H(info.version)}</p><h1>Update to <em>${H(info.new_version)}?</em></h1><p class="lead">Your collection stays as it is, either way.</p>
+ <div class="stack"><button type="button" class="choice" id="quick"><b>Just update</b><span>Keeps every choice you made. It takes about a minute.</span></button><button type="button" class="choice" id="full"><b>Go through setup again</b><span>Add or remove parts, such as Your Overlay or Your Wishlist, or change your ports.</span></button></div>
+ <p class="error" id="error" role="alert"></p><div class="actions"><button class="btn quiet" id="close">Not now</button><button class="btn quiet push" id="to-panel">Control panel</button></div>`;brand('UPDATE');
+ $('#quick').onclick=()=>updateNow();$('#full').onclick=()=>{step=0;show()};$('#close').onclick=quit;$('#to-panel').onclick=panel;$('#quick').focus();
+}
+async function updateNow(){
+ try{const r=await api('update');working(r.online?handedOver:updated,'Updating',()=>info.setup?updateChoice():panel());brand('UPDATE')}catch(e){fail(e)}
+}
+function updated(){
+ stageEl().innerHTML=`<p class="eyebrow">ALL SET</p><h1>You’re on <em>${H(info.version)}.</em></h1><p class="lead">Your collection and your choices are the way you left them. If your dashboard was open, refresh the page.</p><p class="error" id="error" role="alert"></p><div class="actions"><button class="btn quiet" id="close">Close</button><button class="btn main push" id="go">Open my dashboard</button></div>`;
+ brand('READY');$('#close').onclick=quit;$('#go').onclick=async()=>{try{await api('open','dashboard');quit()}catch(e){fail(e)}};$('#go').focus();
+}
+const handedOver=()=>quit('The update carries on in its own window. You can close this one.');
+// Opened as “Update”: look, and if there is something newer, get on with it.
+async function updateOnline(){
+ $('#steps').innerHTML='';brand('UPDATE');stageEl().innerHTML='<p class="eyebrow">ONE MOMENT</p><h1>Looking for <em>the newest version…</em></h1>';
+ let l,problem='';try{l=await api('latest')}catch(e){problem=e.message}
+ if(l?.newer&&l.ready)return updateNow();
+ stageEl().innerHTML=`<p class="eyebrow">VERSION ${H(info.version)}</p><h1>${problem?'That didn’t <em>work.</em>':l.newer?`Version ${H(l.latest)} is <em>nearly there.</em>`:'You’re <em>up to date.</em>'}</h1><p class="lead">${problem?H(problem):l.newer?'It has just come out and is still being built. Try again in a few minutes.':'There is nothing newer.'}</p><p class="error" id="error" role="alert"></p><div class="actions"><button class="btn quiet" id="close">Close</button>${problem||l.newer?'<button class="btn main push" id="retry">Try again</button>':'<button class="btn main push" id="go">Open my dashboard</button>'}</div>`;
+ $('#close').onclick=quit;$('#retry')?.addEventListener('click',updateOnline);$('#go')?.addEventListener('click',async()=>{try{await api('open','dashboard');quit()}catch(e){fail(e)}});
+}
 function panel(){
  $('#steps').innerHTML='';const row=(title,sub,on,buttons)=>`<div class="row"><span class="dot ${on?'':'off'}"></span><div><b>${title}</b><span>${sub}</span></div>${buttons}</div>`;
- const update=info.setup&&info.new_version&&info.new_version!==info.version;
+ const update=info.setup&&info.step>0,older=info.setup&&info.step<0;
  stageEl().innerHTML=`<p class="eyebrow">CONTROL PANEL</p><h1>${info.running?'Everything’s <em>running.</em>':'Your Media Dashboard is <em>stopped.</em>'}</h1><p class="lead">Version ${H(info.version)}. Closing this window doesn’t stop anything.</p><div class="rows">
  ${row('Dashboard',`http://127.0.0.1:${info.ports.dashboard}`,info.running,`<button class="btn main" data-open="dashboard">Open</button>`)}
  ${info.gamevault?row('Your Wishlist',`http://127.0.0.1:${info.ports.gamevault}`,info.gamevault_running,`<button class="btn" data-open="gamevault" ${info.gamevault_running?'':'disabled'}>Open</button>`):''}
  ${info.overlay?row('Your Overlay',info.profile?.overlay_off?'Switched off in your dashboard’s Settings':'Ctrl + Shift + G',info.running&&!info.profile?.overlay_off,`<button class="btn" data-open="overlay">Start</button>`):''}</div>
  <div class="panel"><label class="tick"><input type="checkbox" id="auto" ${info.autostart?'checked':''}><span>Start with Windows</span></label>
  <p class="hint">Your data is in <code>${H(info.data_dir)}</code> <button class="btn quiet" data-open="data">Show folder</button><button class="btn quiet" data-open="logs">Show logs</button></p></div>
- <div class="panel"><h2>${update?`Update to ${H(info.new_version)}`:'Change what’s installed'}</h2><p class="hint">${info.setup?'Go through the choices again. Your collection stays as it is.':'To update, or to add Your Overlay or Your Wishlist, run YourMediaDashboardSetup.exe again. Your collection stays as it is.'}</p>${info.setup?`<div class="actions" style="margin-top:14px"><button class="btn ${update?'main':''}" id="change">${update?'Update':'Change'}</button></div>`:''}</div>
+ <div class="panel"><h2>${update?`Update to ${H(info.new_version)}`:info.setup?'Change what’s installed':'Updates'}</h2><p class="hint" id="update-hint">${older?`This installer is older (${H(info.new_version)}) than what you have. Use the newest one instead.`:info.setup?'Your collection stays as it is.':'Looks on GitHub for a newer version, and installs it with the choices you have. To add Your Overlay or Your Wishlist, run YourMediaDashboardSetup.exe again.'}</p><div class="actions" style="margin-top:14px">${update?'<button class="btn main" id="quick">Just update</button>':''}${info.setup&&!older?`<button class="btn" id="change">${update?'Go through setup again':'Change'}</button>`:''}${info.setup?'':'<button class="btn" id="look">Check for updates</button>'}</div></div>
  <p class="error" id="error" role="alert"></p><div class="actions"><button class="btn" id="toggle">${info.running?'Stop':'Start'}</button><button class="btn quiet" id="close">Close</button><button class="btn warn push" id="remove">Uninstall</button></div>`;
  brand('CONTROL PANEL');
  stageEl().querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>api('open',b.dataset.open).then(async()=>{if(!info.running){info=await api('state');panel()}}).catch(fail));
  $('#auto').onchange=e=>api('autostart',e.target.checked).then(s=>info=s).catch(fail);
  $('#toggle').onclick=async e=>{e.target.disabled=true;e.target.textContent=info.running?'Stopping…':'Starting…';try{info=await api(info.running?'stop':'start')}catch(err){fail(err)}panel()};
- $('#close').onclick=quit;$('#remove').onclick=removePage;$('#change')?.addEventListener('click',()=>{step=0;show()});
+ $('#close').onclick=quit;$('#remove').onclick=removePage;$('#change')?.addEventListener('click',()=>{step=0;show()});$('#quick')?.addEventListener('click',updateNow);
+ $('#look')?.addEventListener('click',async e=>{const b=e.target,hint=$('#update-hint');b.disabled=true;b.textContent='Looking…';$('#error').textContent='';
+  try{const l=await api('latest');if(l.newer&&l.ready){hint.textContent=`Version ${l.latest} is out. You have ${l.version}.`;const go=b.cloneNode();go.textContent='Update now';go.disabled=false;go.classList.add('main');go.onclick=updateNow;b.replaceWith(go);go.focus()}else{hint.textContent=l.newer?`Version ${l.latest} has just come out and is still being built. Try again in a few minutes.`:`You’re up to date with ${l.version}.`;b.textContent='Check again'}}
+  catch(x){fail(x);b.textContent='Check again'}finally{b.disabled=false}});
 }
 function removePage(){
  $('#steps').innerHTML='';stageEl().innerHTML=`<p class="eyebrow">UNINSTALL</p><h1>Remove <em>Your Media Dashboard?</em></h1><p class="lead">The overlay and everything else is closed for you, then removed. By default your collection stays on this PC, ready if you install again.</p>
@@ -175,7 +201,7 @@ function removePage(){
 (async()=>{
  try{glyphs=await (await fetch('glyphs.json')).json();info=await api('state');freshStart=!info.had_data;fromInfo();
   if(!info.installed&&!info.setup){stageEl().innerHTML='<h1>Not installed <em>yet.</em></h1><p class="lead">Run YourMediaDashboardSetup.exe to install Your Media Dashboard.</p>';brand('SETUP');return}
-  if(info.mode==='uninstall'&&info.installed)removePage();else if(info.installed)panel();else show();
+  if(info.mode==='uninstall'&&info.installed)removePage();else if(info.mode==='update'&&info.installed)info.setup?(info.step>=0?updateNow():panel()):updateOnline();else if(info.installed)info.setup&&info.step>0?updateChoice():panel();else show();
  }catch(e){stageEl().innerHTML=`<h1>Something’s <em>wrong.</em></h1><p class="lead">${H(e.message)}</p>`}
  setInterval(()=>api('progress').catch(()=>{}),20000);
 })();

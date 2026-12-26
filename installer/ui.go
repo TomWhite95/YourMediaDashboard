@@ -126,7 +126,20 @@ func serveUI(mode string) error {
 		if err := ch.check(); err != nil {
 			return nil, err
 		}
-		return map[string]bool{"ok": true}, background(func(p progress) error { return install(ch, p) })
+		return map[string]bool{"ok": true}, background(func(p progress) error { return install(ch, false, p) })
+	})
+	api("latest", func([]byte) (any, error) {
+		c, _ := loadConfig()
+		what, err := newestRelease()
+		return map[string]any{"version": c.Version, "latest": what.Version, "newer": compare(what.Version, c.Version) > 0, "ready": what.Ready}, err
+	})
+	// Two ways to the same end: the files attached to this program, or the newest ones from GitHub.
+	api("update", func([]byte) (any, error) {
+		if _, _, closePayload, err := payload(); err == nil {
+			closePayload()
+			return map[string]bool{"ok": true}, background(quickUpdate)
+		}
+		return map[string]bool{"ok": true, "online": true}, background(updateOnline)
 	})
 	api("progress", func([]byte) (any, error) {
 		work.Lock()
@@ -296,7 +309,7 @@ func describe(mode string) map[string]any {
 	links := readMap(filepath.Join(data, "friends", "friends.json"))
 	_, dataErr := os.Stat(filepath.Join(data, "media.sqlite3"))
 	return map[string]any{
-		"mode": mode, "setup": err == nil, "installed": installed, "version": c.Version, "new_version": newVersion, "has": have,
+		"mode": mode, "setup": err == nil, "installed": installed, "version": c.Version, "new_version": newVersion, "step": compare(newVersion, c.Version), "has": have,
 		"ports": ports, "gamevault": c.GameVault, "overlay": c.Overlay, "profile": profile, "friend_url": links["url"], "open_port": links["open_port"],
 		"running": installed && dashboardUp(c), "gamevault_running": installed && c.GameVault && gamevaultUp(c), "autostart": autostartOn(),
 		"keys":     map[string]bool{"steamgriddb": keys["steamgriddb_key"] != nil, "tmdb": keys["tmdb_key"] != nil},

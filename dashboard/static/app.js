@@ -450,7 +450,7 @@ function render(){stopHeroRotation();for(const type of TYPES()){$('#nav-'+type).
  $('#breadcrumb').textContent=({home:'HOME',achievements:'ACHIEVEMENT HQ','friend-library':'FRIEND VIEW',rewind:'YEARLY REWIND',make:'MAKE A GUIDE',build:'BUILD WITHOUT AI','add-guide':'ADD A FINISHED GUIDE','find-guide':'READY-MADE GUIDES',categories:'MY CATEGORIES',steam:'STEAM',import:'IMPORT A LIST',search:'SEARCH ALL LIBRARIES',settings:'SETTINGS',help:'HOW TO USE',...Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v.toUpperCase()]))})[state.page]||'HOME';
  document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.page===state.page));
  $('#content').innerHTML=state.page==='home'?home():names[state.page]?library(state.page):state.page==='search'?searchAll():state.page==='achievements'?achievementHQ():state.page==='friend-library'?friendLibraryPage():state.page==='rewind'?rewind():state.page==='settings'?settingsPage():state.page==='help'?helpPage():state.page==='steam'?steamPage():state.page==='categories'?categoriesPage():state.page==='build'?buildPage():state.page==='add-guide'?addGuidePage():state.page==='find-guide'?findGuidePage():state.page==='make'?makePage():state.page==='import'?importPage():home();
- if(listPage())renderResults();else pickBar();if(state.page==='home')startHeroRotation();if(state.page==='settings')loadFriendManager();if(state.page==='make')loadAiAppsIfNeeded();
+ if(listPage())renderResults();else pickBar();if(state.page==='home')startHeroRotation();if(state.page==='settings'){loadFriendManager();lookForUpdate()}if(state.page==='make')loadAiAppsIfNeeded();
 }
 // Event delegation keeps library forms responsive without rerendering the whole page.
 $('#content').addEventListener('click',e=>{

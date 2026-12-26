@@ -14,7 +14,7 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import artwork, guidein, guides, importer, lookup, noai, retro, samples, sharing, shelf, steam, theme
+import artwork, guidein, guides, importer, lookup, noai, retro, samples, sharing, shelf, steam, theme, updates
 from launcher import Launcher, open_manager
 VERSION='1.11.0'
 # Personal data lives outside the program folder so updates never touch it.
@@ -1609,16 +1609,18 @@ class App(BaseHTTPRequestHandler):
    PROFILE.save(changes)
    if PROFILE.on('friends') and not before and not PEERS.port:PEERS.start(PEER_PORT)
    self.result({**PROFILE.public(),**art_keys()});return True
+  if p=='/api/update' and method=='GET':
+   manager=os.environ.get('MEDIA_MANAGER','');self.result({**updates.look(VERSION,q.get('fresh',['0'])[0]=='1'),'here':self.at_this_pc(),'can':bool(manager) and Path(manager).is_file()});return True
   if p=='/api/control' and method in ('GET','POST'):
    # Uninstalling and changing what is installed belong to the setup program. This only opens its window, and only for
    # someone sitting at this PC; nothing is removed until they confirm there.
    manager=os.environ.get('MEDIA_MANAGER','');here=self.at_this_pc();ready=bool(manager) and Path(manager).is_file()
    if method=='GET':self.result({'here':here,'ready':ready});return True
    what=self.parse_body(200).get('open')
-   if what not in ('uninstall','panel','overlay'):self.error('Unknown request');return True
+   if what not in ('uninstall','panel','overlay','update'):self.error('Unknown request');return True
    if not here:self.error('Do this on the PC where Your Media Dashboard is installed.',403);return True
    if not ready:self.error('This copy wasn’t installed with the Your Media Dashboard installer, so there is nothing to open. Delete its folder to remove it.');return True
-   open_manager(manager,{'uninstall':['--uninstall'],'overlay':['--overlay']}.get(what,[]));self.result({'ok':True});return True
+   open_manager(manager,{'uninstall':['--uninstall'],'overlay':['--overlay'],'update':['--update']}.get(what,[]));self.result({'ok':True});return True
   if p=='/api/profile/avatar' and method=='GET':
    self.send_avatar(PROFILE.avatar_bytes(),PROFILE.display());return True
   if p=='/api/guide-builder' and method=='GET':

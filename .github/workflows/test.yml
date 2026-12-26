@@ -29,6 +29,7 @@ jobs:
       - run: python tests/test_guidein.py
       - run: python tests/test_shelf.py
       - run: python tests/test_ready.py
+      - run: python tests/test_update.py
       - run: python tests/test_overlay.py
       - run: node tests/overlay_setup.mjs
       - run: npm ci && npm run build && npm run check && npm test

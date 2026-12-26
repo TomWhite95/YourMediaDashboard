@@ -141,7 +141,25 @@ function settingsPage(){const p=state.profile,name=p.name==='My'?'':p.name;
  <div class="settings-box"><h3>🗄️ Back up your collection</h3><p>Entries, artwork, walkthroughs and progress in one file. Keep a copy on another drive. Friend links are not included, so re-link friends after a restore.</p><button class="button button-primary" id="export-full">↓ Download full backup</button><div style="height:9px"></div><button class="button button-outline" id="export-data">↓ Export entry data only</button></div>
  <div class="settings-box"><h3>🔒 Change your password</h3><p>At least 12 characters. Changing it signs you out everywhere.</p><form id="pw-form"><label>Current password</label><input type="password" name="current" required autocomplete="current-password"><label>New password</label><input type="password" name="new" minlength="12" required autocomplete="new-password"><div class="field-error" id="pw-error"></div><button class="button button-primary" type="submit">Update password</button></form></div>
  <div class="settings-box wide-box"><h3>🌿 About</h3><p><b>${fmt(state.items.length)}</b> entries, saved on this computer. No analytics, no accounts, no cloud.</p><p class="small muted">Facts come from Wikipedia, Wikidata and <a href="https://www.tvmaze.com/" target="_blank" rel="noopener noreferrer">TVmaze</a>. Artwork comes from Wikipedia, TVmaze, Open Library, SteamGridDB and TMDB, and belongs to its makers.</p><p class="small muted">${TMDB_CREDIT.replace(/<img[^>]*>/,state.profile.tmdb?m=>m:'')}</p><button class="button button-outline" id="logout">⏻ Sign out</button></div>
+ <div class="settings-box wide-box" id="updates"><h3>⬆️ Updates</h3>${updateSettings()}</div>
  <div class="settings-box wide-box" id="control"><h3>🧹 Change or uninstall</h3><p>Start, stop, change what’s installed, or remove everything. Uninstalling offers to save a backup first, and keeps your collection on this PC unless you tick the box to delete it.</p><div class="make-actions"><button type="button" class="button button-outline" data-control="panel">Open the control panel</button><button type="button" class="button button-danger" data-control="uninstall">Uninstall…</button></div><p class="small muted">Both open in a window on the PC where this is installed, and ask you before anything is removed.</p></div></div>`}
+
+// ---- updates: looked for when Settings opens, installed by the setup program
+let update=null;
+function updateSettings(){
+ const u=update;if(!u)return '<p class="small muted" role="status">Looking for a newer version…</p>';
+ if(u.error)return `<p>${H(u.error)}</p><button type="button" class="button button-outline" data-update-look>Try again</button>`;
+ if(!u.newer)return `<p>You have version <b>${H(u.version)}</b>, the newest one.</p><button type="button" class="button button-outline" data-update-look>Check again</button>`;
+ if(!u.ready)return `<p>Version <b>${H(u.latest)}</b> has just come out and is still being built. Look again in a few minutes.</p><button type="button" class="button button-outline" data-update-look>Check again</button>`;
+ const news=ext(u.page,'What’s new');
+ if(!u.can)return `<p>Version <b>${H(u.latest)}</b> is out. You have ${H(u.version)}. This copy wasn’t installed with the installer, so download it yourself.</p><p class="small">${news}</p>`;
+ return `<p>Version <b>${H(u.latest)}</b> is out. You have ${H(u.version)}.</p>${u.here?`<button type="button" class="button button-primary" data-control="update">Update now</button><p class="small muted">Downloads it from GitHub and installs it in a window of its own. Your collection and every choice stay. This page is gone for a minute; refresh it afterwards.</p>`:'<p class="small muted">Open your dashboard on the PC where it’s installed to update it.</p>'}<p class="small">${news}</p>`;
+}
+async function lookForUpdate(fresh){
+ try{update=await api('/update'+(fresh?'?fresh=1':''))}catch(e){update={error:e.message}}
+ const box=$('#updates');if(box)box.innerHTML='<h3>⬆️ Updates</h3>'+updateSettings();
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-update-look]');if(b){b.disabled=true;b.textContent='Looking…';lookForUpdate(true)}});
 
 // ---- colour scheme: shown as you pick, saved when you let go
 const lookNow=()=>state.profile.theme||state.profile.creator;
@@ -194,7 +212,7 @@ function suiteClick(e){
  if(b=hit('[data-friend-sync]')){busyButton(b,async()=>{try{await api(`/friends/${b.dataset.friendSync}/sync`,{method:'POST',body:'{}'});toast('Up to date')}finally{await refreshFriends()}});return true}
  if(b=hit('[data-friend-move]')){const url=prompt('Your friend’s new address:',b.dataset.url);if(url)busyButton(b,async()=>{try{await api(`/friends/${b.dataset.friendMove}/address`,{method:'POST',body:JSON.stringify({url})});toast('Connected')}finally{await refreshFriends()}});return true}
  if(b=hit('[data-friend-remove]')){if(confirm(`Remove ${b.dataset.name}? They stop seeing your collection and you stop seeing theirs. You can link up again with a new code.`))busyButton(b,async()=>{await api('/friends/'+b.dataset.friendRemove,{method:'DELETE'});if(state.friendId===b.dataset.friendRemove)state.friendId='';await refreshFriends()});return true}
- if(b=hit('[data-control]')){busyButton(b,async()=>{await api('/control',{method:'POST',body:JSON.stringify({open:b.dataset.control})});toast({uninstall:'The uninstall window is opening',overlay:'Your Overlay is starting'}[b.dataset.control]||'The control panel is opening')});return true}
+ if(b=hit('[data-control]')){busyButton(b,async()=>{await api('/control',{method:'POST',body:JSON.stringify({open:b.dataset.control})});toast({uninstall:'The uninstall window is opening',overlay:'Your Overlay is starting',update:'The update window is opening'}[b.dataset.control]||'The control panel is opening')});return true}
  if(b=hit('.start-sides summary')){state.friendSide=b.parentElement.open?'':b.parentElement.dataset.side;return false}
  if(b=hit('#colours-reset')){busyButton(b,async()=>{await saveLook(null);toast('Back to the creator’s colours')});return true}
  if(b=hit('[data-jump]')){document.getElementById(b.dataset.jump)?.scrollIntoView({behavior:'smooth',block:'start'});return true}
@@ -261,5 +279,5 @@ function helpPage(){
  <div class="help-cards"><article><h4>Just for you</h4><p class="help-tag">Free, no domain, safest</p><p>Install Tailscale on this PC and on your phone, with the same account. On this PC, open Terminal as administrator and run:</p><code>tailscale serve --bg --https=8443 ${ownPort()}</code><p>Open the address it prints on your phone, with <b>:8443</b> at the end. Only your own devices can. Type <b>serve</b>, not funnel, which would show your login page to everyone.</p></article>
  <article><h4>From any browser</h4><p class="help-tag">With your own domain</p><p>Make a second hostname in your Cloudflare tunnel, such as <b>dashboard.example.com</b>, for <b>http://localhost:${ownPort()}</b>. First put Cloudflare Access in front of it, for your own email address only. Keep it separate from your friends address.</p></article></div>
  <p class="small muted">Only on the PC itself: finding guides in your Downloads, opening your AI app, Your Overlay and uninstalling. ${ext(BASICS+'#your-dashboard-on-your-phone','Step by step')}</p></section>
- <section class="panel help-part" id="help-safe"><h2>Keep it safe</h2><p>Download a full backup from <b>Settings</b> now and then, and always before you update or move PC. In your Start menu, the <b>Your Media Dashboard</b> folder has everything: your dashboard, Your Overlay, Your Wishlist, and a <b>Control panel</b> that starts, stops and uninstalls. If you closed something, start it again from there.</p></section>`;
+ <section class="panel help-part" id="help-safe"><h2>Keep it safe</h2><p>Download a full backup from <b>Settings</b> now and then, and always before you update or move PC. In your Start menu, the <b>Your Media Dashboard</b> folder has everything: your dashboard, Your Overlay, Your Wishlist, <b>Update</b>, and a <b>Control panel</b> that starts, stops and uninstalls. If you closed something, start it again from there.</p></section>`;
 }
