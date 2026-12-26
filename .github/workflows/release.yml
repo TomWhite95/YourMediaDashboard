@@ -1,0 +1,32 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.24', cache: false }
+      - name: Tag and VERSION must match
+        shell: bash
+        run: test "v$(tr -d '[:space:]' < VERSION)" = "$GITHUB_REF_NAME"
+      - run: python tests/test_dashboard.py
+      - run: python tests/test_import.py
+      - run: python tests/test_lookup.py
+      - run: python tests/test_steam.py
+      - run: python tests/test_noai.py
+      - run: python tests/test_guidein.py
+      - run: python tools/build.py --bundle-python
+      - name: Draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" build/YourMediaDashboardSetup.exe build/YourMediaDashboardSetup.exe.sha256 --draft --title "Your Media Dashboard $GITHUB_REF_NAME" --generate-notes --notes-file build/YourMediaDashboardSetup.exe.sha256

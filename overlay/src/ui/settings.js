@@ -1,0 +1,183 @@
+'use strict';
+const $ = id => document.getElementById(id);
+let C, LABELS = {};
+const comboText = c => (c && c.length) ? c.map(b => LABELS[b] || b).join(' + ') : 'Not set';
+const pretty = a => a ? a.replace(/Control/g, 'Ctrl').replace(/Super/g, 'Win') : '';
+async function save(patch, msgEl) {
+  const r = await window.gso.invoke('set-config', patch);
+  C = r.cfg;
+  if (msgEl) { msgEl.className = 'msg ' + (r.ok ? 'ok' : 'err'); msgEl.textContent = r.ok ? 'Saved.' : r.errors.join(' '); }
+  return r;
+}
+function fill(d) {
+  C = d.cfg; LABELS = d.padLabels;
+  $('url').value = C.url || '';
+  $('badgeVisible').checked = C.badgeVisible;
+  $('badgeCorner').value = C.badgePos ? 'custom' : C.badgeCorner;
+  $('badgeReset').disabled = !C.badgePos;
+  const v = Math.round((1 - C.opacity) * 100); $('opacity').value = v; $('opv').textContent = v + '%';
+  $('solidOnHover').checked = C.solidOnHover;
+  $('returnFocus').checked = C.returnFocus !== false;
+  $('freezeGame').checked = C.freezeGame !== false;
+  $('toastEnabled').checked = C.toastEnabled !== false; $('toastHold').checked = C.toastHold !== false; $('toastCorner').value = C.toastCorner || 'top-right';
+  $('toastSeconds').value = C.toastSeconds || 15; $('toastSecondsVal').textContent = C.toastSeconds || 15;
+  $('friendEnabled').checked = C.friendEnabled !== false; $('friendCorner').value = C.friendCorner || 'top-left';
+  $('friendSeconds').value = C.friendSeconds || 8; $('friendSecondsVal').textContent = C.friendSeconds || 8;
+  $('soundMine').checked = C.soundMine !== false; $('soundFriend').checked = C.soundFriend !== false;
+  const vol = Math.round((C.soundVolume == null ? 0.6 : C.soundVolume) * 100); $('soundVolume').value = vol; $('soundVolumeVal').textContent = vol;
+  $('freezeExclude').value = (C.freezeExclude || []).join('\n');
+  renderFreezeSeen();
+  $('keyHotkey').value = pretty(C.keyHotkey); $('keyHotkey').dataset.acc = C.keyHotkey || '';
+  $('dismissHotkey').value = pretty(C.dismissHotkey); $('dismissHotkey').dataset.acc = C.dismissHotkey || '';
+  $('badgeHotkey').value = pretty(C.badgeHotkey); $('badgeHotkey').dataset.acc = C.badgeHotkey || '';
+  $('combo2').textContent = comboText(C.badgePadCombo); $('combo3').textContent = comboText(C.dismissPadCombo);
+  $('badgeAutoHide').value = C.badgeAutoHide; $('gameList').value = (C.gameList || []).join('\n');
+  $('gamesBox').style.display = C.badgeAutoHide === 'games' ? '' : 'none';
+  renderSeen();
+  if (!d.fgAvailable) $('fgHint').textContent = (d.fgError || 'Game detection is unavailable here') + ' The badge stays visible; use its hotkey to hide it.';
+  $('padEnabled').checked = C.padEnabled;
+  $('padNav').checked = C.padNav !== false;
+  $('combo').textContent = comboText(C.padCombo);
+  $('padHoldMs').value = String(C.padHoldMs);
+  if (![...$('padHoldMs').options].some(o => o.value === String(C.padHoldMs))) { const o = new Option((C.padHoldMs / 1000) + ' s', C.padHoldMs); $('padHoldMs').add(o); $('padHoldMs').value = String(C.padHoldMs); }
+  $('startWithWindows').checked = !!C.startWithWindows;
+  $('sww').style.display = d.platform === 'win32' ? '' : 'none';
+  if (d.hotkeyErrors && d.hotkeyErrors.length) { $('keyMsg').className = 'msg err'; $('keyMsg').textContent = d.hotkeyErrors.join(' '); }
+  padStatus(d.padStatus);
+}
+function padStatus(s) {
+  const el = $('padStatus');
+  if (!s || !s.available) { el.textContent = (s && s.error) || 'Controller support is unavailable.'; $('record').disabled = $('record2').disabled = $('record3').disabled = true; return; }
+  $('record').disabled = $('record2').disabled = $('record3').disabled = false;
+  el.textContent = s.connected.length ? `Controller${s.connected.length > 1 ? 's' : ''} connected: ${s.connected.map(n => 'slot ' + n).join(', ')}.` :
+    'No controller detected yet. Xbox and most PC controllers work; PlayStation controllers need Steam Input or DS4Windows.';
+}
+$('saveUrl').onclick = () => save({ url: $('url').value }, $('urlMsg'));
+$('url').addEventListener('keydown', e => { if (e.key === 'Enter') $('saveUrl').click(); });
+$('badgeVisible').onchange = e => save({ badgeVisible: e.target.checked });
+$('badgeCorner').onchange = async e => { await save({ badgeCorner: e.target.value }); $('badgeReset').disabled = true; };
+$('badgeReset').onclick = async () => { await window.gso.invoke('badge-reset'); $('badgeCorner').value = C.badgeCorner; $('badgeReset').disabled = true; };
+window.gso.on('state', s => { friendText(s.friend); showName(s); if (s.badgeCustom) { $('badgeCorner').value = 'custom'; $('badgeReset').disabled = false; } });
+$('opacity').addEventListener('input', e => { $('opv').textContent = e.target.value + '%'; save({ opacity: 1 - e.target.value / 100 }); });
+$('solidOnHover').onchange = e => save({ solidOnHover: e.target.checked });
+$('returnFocus').onchange = e => save({ returnFocus: e.target.checked });
+$('freezeGame').onchange = e => save({ freezeGame: e.target.checked });
+$('toastEnabled').onchange = e => save({ toastEnabled: e.target.checked });
+$('toastHold').onchange = e => save({ toastHold: e.target.checked });
+$('toastCorner').onchange = e => save({ toastCorner: e.target.value });
+$('toastSeconds').oninput = e => { $('toastSecondsVal').textContent = e.target.value; };
+$('toastSeconds').onchange = e => save({ toastSeconds: +e.target.value });
+$('done').onclick = () => window.gso.invoke('close-settings');
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.target.closest('input.key')) window.gso.invoke('close-settings'); });
+$('setupAgain').onclick = () => window.gso.invoke('setup');
+$('toastTest').onclick = () => window.gso.invoke('toast-test');
+$('friendEnabled').onchange = e => save({ friendEnabled: e.target.checked });
+$('friendCorner').onchange = e => save({ friendCorner: e.target.value });
+$('friendSeconds').oninput = e => { $('friendSecondsVal').textContent = e.target.value; };
+$('friendSeconds').onchange = e => save({ friendSeconds: +e.target.value });
+$('friendTest').onclick = () => window.gso.invoke('friend-test');
+$('friendCheck').onclick = async () => { $('friendStatus').textContent = 'Checking…'; friendText(await window.gso.invoke('friend-check')); };
+$('soundMine').onchange = e => save({ soundMine: e.target.checked });
+$('soundFriend').onchange = e => save({ soundFriend: e.target.checked });
+$('soundVolume').oninput = e => { $('soundVolumeVal').textContent = e.target.value; };
+$('soundVolume').onchange = e => save({ soundVolume: +e.target.value / 100 });
+$('playMine').onclick = () => window.gso.invoke('sound-test', 'mine');
+$('playFriend').onclick = () => window.gso.invoke('sound-test', 'friend');
+function friendText(f) { if (f) $('friendStatus').textContent = f.state === 'off' ? 'Off.' : f.text; }
+$('freezeExclude').addEventListener('change', async e => { await save({ freezeExclude: e.target.value }); $('freezeExclude').value = C.freezeExclude.join('\n'); renderFreezeSeen(); });
+function renderFreezeSeen() {
+  const el = $('freezeSeen'); el.textContent = '';
+  const list = (C.seenApps || []).filter(x => !(C.freezeExclude || []).includes(x));
+  if (!list.length) return;
+  el.append('Recently seen (click to add): ');
+  list.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = '+ ' + x; b.style.margin = '2px 4px 2px 0'; b.style.padding = '3px 9px';
+    b.onclick = async () => { await save({ freezeExclude: [...(C.freezeExclude || []), x] }); $('freezeExclude').value = C.freezeExclude.join('\n'); renderFreezeSeen(); }; el.append(b); });
+}
+// Game name for the guide that's on the badge now.
+let curLast = null, curManual = false;
+function showName(s) {
+  curLast = s.last; curManual = !!s.nameManual;
+  if (document.activeElement !== $('gameName')) $('gameName').value = curLast && curManual ? curLast.title : '';
+  $('gameName').placeholder = curLast ? (curManual ? 'Picked automatically' : curLast.title) : 'Open a guide first';
+  $('gameFor').textContent = !curLast ? '(open a guide first)' : curManual ? '(you set this)' : '(automatic; type to change)';
+  $('gameName').disabled = $('gameNameSave').disabled = !curLast; $('gameNameAuto').disabled = !curLast || !curManual;
+}
+$('gameNameSave').onclick = async () => { const r = await save({ gameName: $('gameName').value }); $('nameMsg').className = 'msg ok'; $('nameMsg').textContent = $('gameName').value.trim() ? 'Saved. The badge will always show this name for this guide.' : 'Back to automatic.'; };
+$('gameName').addEventListener('keydown', e => { if (e.key === 'Enter') $('gameNameSave').click(); });
+$('gameNameAuto').onclick = async () => { $('gameName').value = ''; await save({ gameName: '' }); $('nameMsg').className = 'msg ok'; $('nameMsg').textContent = 'Back to automatic.'; };
+window.gso.invoke('state').then(s => { friendText(s.friend); showName(s); }).catch(() => {});
+$('padEnabled').onchange = e => save({ padEnabled: e.target.checked }, $('padMsg'));
+$('padNav').onchange = e => save({ padNav: e.target.checked }, $('padMsg'));
+$('padHoldMs').onchange = e => save({ padHoldMs: +e.target.value }, $('padMsg'));
+$('startWithWindows').onchange = e => save({ startWithWindows: e.target.checked });
+
+// Shortcut capture -> Electron accelerator
+const KEYMAP = { ' ': 'Space', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Escape: 'Esc', '+': 'Plus' };
+function renderSeen() {
+  const el = $('seen'); el.textContent = '';
+  const list = (C.seenApps || []).filter(x => !(C.gameList || []).includes(x));
+  if (!list.length) { el.textContent = 'none yet. Start a game in Borderless mode and it will appear here.'; return; }
+  list.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = '+ ' + x; b.style.margin = '2px 4px 2px 0'; b.style.padding = '3px 9px';
+    b.onclick = async () => { await save({ gameList: [...(C.gameList || []), x] }); $('gameList').value = C.gameList.join('\n'); renderSeen(); }; el.append(b); });
+}
+$('badgeAutoHide').onchange = async e => { await save({ badgeAutoHide: e.target.value }); $('gamesBox').style.display = e.target.value === 'games' ? '' : 'none'; };
+$('gameList').addEventListener('change', async e => { await save({ gameList: e.target.value }); $('gameList').value = C.gameList.join('\n'); renderSeen(); });
+$('clearBadge').onclick = async () => { await window.gso.invoke('clear-badge'); $('maintMsg').className = 'msg ok'; $('maintMsg').textContent = 'Badge cleared.'; };
+$('clearCache').onclick = async () => { $('maintMsg').className = 'msg'; $('maintMsg').textContent = 'Clearing…'; await window.gso.invoke('clear-cache'); $('maintMsg').className = 'msg ok'; $('maintMsg').textContent = 'Cache cleared and site reloaded.'; };
+for (const id of ['keyHotkey', 'dismissHotkey', 'badgeHotkey']) {
+  const el = $(id);
+  el.addEventListener('keydown', async e => {
+    e.preventDefault();
+    if (e.key === 'Tab') return;
+    if (e.key === 'Backspace' || e.key === 'Delete') { el.value = ''; el.dataset.acc = ''; await save({ [id]: '' }, $('keyMsg')); return; }
+    if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+    const mods = [];
+    if (e.ctrlKey) mods.push('Control'); if (e.altKey) mods.push('Alt'); if (e.shiftKey) mods.push('Shift'); if (e.metaKey) mods.push('Super');
+    let k = KEYMAP[e.key] || (e.key.length === 1 ? e.key.toUpperCase() : e.key);
+    if (/^F\d{1,2}$/.test(e.key)) k = e.key;
+    if (!mods.length && !/^F\d{1,2}$/.test(k)) { $('keyMsg').className = 'msg err'; $('keyMsg').textContent = 'Use at least one of Ctrl, Alt or Shift (or an F-key) so games keep their own keys.'; return; }
+    const acc = [...mods, k].join('+');
+    el.value = pretty(acc); el.dataset.acc = acc;
+    await save({ [id]: acc }, $('keyMsg'));
+  });
+}
+document.querySelectorAll('[data-clear]').forEach(b => b.onclick = async () => {
+  const id = b.dataset.clear; $(id).value = ''; $(id).dataset.acc = ''; await save({ [id]: '' }, $('keyMsg'));
+});
+for (const [btnId, labelId] of [['record', 'combo'], ['record2', 'combo2'], ['record3', 'combo3']]) {
+  $(btnId).onclick = async () => {
+    const target = $(btnId).dataset.target;
+    const m = $('padMsg'); m.className = 'msg'; m.textContent = 'Press and hold your combo on the controller, then let go…';
+    $('record').disabled = $('record2').disabled = $('record3').disabled = true;
+    const r = await window.gso.invoke('record-combo');
+    $('record').disabled = $('record2').disabled = $('record3').disabled = false;
+    if (r.error) { m.className = 'msg err'; m.textContent = r.error + '. Try again.'; return; }
+    const other = target === 'padCombo' ? C.badgePadCombo : C.padCombo;
+    if (other && other.length && [...other].sort().join() === [...r.combo].sort().join()) { m.className = 'msg err'; m.textContent = 'That combo is already used for the other action. Pick a different one.'; return; }
+    await save({ [target]: r.combo }, m);
+    $(labelId).textContent = comboText(r.combo);
+    m.textContent = 'Saved: ' + comboText(r.combo) + '.';
+  };
+}
+window.gso.on('pad', padStatus);
+window.gso.invoke('get-config').then(fill);
+
+// Score detection report
+let lastReport = '';
+$('diag').onclick = async () => {
+  const d = await window.gso.invoke('diagnose');
+  const lines = [];
+  lines.push('Page: ' + (d.page || '(none)'));
+  lines.push('Score source used: ' + (d.lastScan ? d.lastScan.source : 'not scanned yet') + (d.active ? `  →  ${d.active.title}: ${d.active.earned} / ${d.active.total} G` : ''));
+  lines.push('Dashboard status line: ' + (d.statusLine ? `${d.statusLine.earned} / ${d.statusLine.total} G${d.statusLine.guide ? ' (' + d.statusLine.guide + ')' : ''}` : 'not found'));
+  d.frames.forEach((f, i) => {
+    if (!f) { lines.push(`#${i} (no access)`); return; }
+    if (f.error) { lines.push(`#${i} ${f.url} — error: ${f.error}`); return; }
+    lines.push(`#${i} ${f.top ? '[page]' : '[frame]'} ${f.url}`);
+    lines.push(`    title: ${f.title || '—'} · origin: ${f.origin} · hooks: ${f.hooked ? 'yes' : 'no'} · own publish: ${f.own ? 'yes' : 'no'} · score: ${f.score || '—'} · via message: ${f.relay || '—'} · storage: ${f.storage}${f.storedCopy ? ' (has copy)' : ''} · publish API: ${f.api ? 'yes' : 'no'}`);
+  });
+  lastReport = lines.join('\n');
+  const out = $('diagOut'); out.textContent = lastReport; out.style.display = 'block';
+  $('diagCopy').disabled = false;
+};
+$('diagCopy').onclick = async () => { try { await navigator.clipboard.writeText(lastReport); $('diagCopy').textContent = 'Copied'; setTimeout(() => $('diagCopy').textContent = 'Copy report', 1500); } catch (e) {} };

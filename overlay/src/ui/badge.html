@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:">
+<title>Gamerscore badge</title>
+<style>
+  :root{--accent:#a3304f;--accent2:#e0587e;--ink:#f4efe9;--muted:rgba(244,239,233,.62)}
+  html,body{margin:0;height:100%;background:transparent;overflow:hidden;-webkit-user-select:none;user-select:none}
+  body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink)}
+  .card{position:absolute;inset:6px;border-radius:22px;display:flex;align-items:center;gap:12px;padding:0 12px 0 18px;
+    background:linear-gradient(135deg,rgba(32,26,30,.92),rgba(16,19,23,.9));
+    border:1px solid rgba(255,255,255,.09);box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:linear-gradient(var(--accent2),var(--accent))}
+  .card::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.12) 45%,transparent 60%);transform:translateX(-110%);pointer-events:none}
+  .card.shine::after{animation:shine 1.4s ease}
+  @keyframes shine{to{transform:translateX(110%)}}
+  .grip{position:absolute;left:3px;top:50%;width:13px;height:44px;margin-top:-22px;border-radius:7px;display:grid;place-items:center;
+    cursor:grab;opacity:0;transition:opacity .15s,background .15s;z-index:2}
+  .card:hover .grip,.grip.on{opacity:1}
+  .grip:hover,.grip.on{background:rgba(255,255,255,.1)}
+  .grip.on{cursor:grabbing}
+  .card.moving{outline:2px dashed rgba(224,88,126,.8);outline-offset:-2px}
+  .ring{position:relative;width:64px;height:64px;flex:none}
+  .ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+  .ring .bg{stroke:rgba(255,255,255,.1)}
+  .ring .fg{stroke:url(#g);transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+  .ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+  .card.pulse .ring{animation:pulse .9s ease}
+  @keyframes pulse{40%{transform:scale(1.08)}}
+  .txt{flex:1;min-width:0;position:relative}
+  .game{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .score{display:flex;align-items:baseline;gap:6px;margin:1px 0}
+  .score b{font-size:27px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .score span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .score .g{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--accent);color:#fff;font-size:10.5px;font-weight:800;align-self:center}
+  .sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub em{font-style:normal;color:var(--ink)}
+  .delta{position:absolute;right:0;top:12px;font-size:13px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:2px 8px;opacity:0;transform:translateY(6px);pointer-events:none}
+  .delta.on{animation:rise 3.2s ease forwards}
+  @keyframes rise{12%{opacity:1;transform:translateY(-4px)}75%{opacity:1;transform:translateY(-8px)}100%{opacity:0;transform:translateY(-14px)}}
+  .open{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:0;font:inherit}
+  .open .btn{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,var(--accent2),var(--accent));box-shadow:0 4px 12px rgba(163,48,79,.45);transition:transform .15s}
+  .open:hover .btn{transform:translateY(-1px) scale(1.04)}
+  .open.on .btn{background:rgba(255,255,255,.14);box-shadow:none}
+  .open small{font-size:10px;color:var(--muted)}
+  .open:focus-visible .btn{outline:2px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="grip" id="grip" title="Drag to move · double-click to put it back in its corner" aria-hidden="true">
+    <svg width="6" height="16" viewBox="0 0 6 16" fill="rgba(244,239,233,.75)"><circle cx="1.5" cy="2" r="1.3"/><circle cx="4.5" cy="2" r="1.3"/><circle cx="1.5" cy="8" r="1.3"/><circle cx="4.5" cy="8" r="1.3"/><circle cx="1.5" cy="14" r="1.3"/><circle cx="4.5" cy="14" r="1.3"/></svg>
+  </div>
+  <div class="ring" aria-hidden="true">
+    <svg viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0587e"/><stop offset="1" stop-color="#a3304f"/></linearGradient></defs>
+      <circle class="bg" cx="32" cy="32" r="27" fill="none" stroke-width="6"/>
+      <circle class="fg" id="arc" cx="32" cy="32" r="27" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="169.65"/></svg>
+    <div class="pct" id="pct">–</div>
+  </div>
+  <div class="txt">
+    <div class="game" id="game">Gamerscore</div>
+    <div class="score"><b id="earned">—</b><span id="total"></span><i class="g" aria-hidden="true">G</i></div>
+    <div class="sub" id="sub">Open a guide on your dashboard</div>
+    <div class="delta" id="delta"></div>
+  </div>
+  <button class="open" id="open" type="button" title="Open overlay">
+    <span class="btn" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/><path d="M7 6.5h.01M10 6.5h.01"/></svg></span>
+    <small id="openLbl">Open</small>
+  </button>
+</div>
+<script src="badge.js"></script>
+</body>
+</html>

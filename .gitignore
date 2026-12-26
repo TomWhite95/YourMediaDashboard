@@ -1,0 +1,17 @@
+# Built files
+/build/
+wishlist/dist/
+node_modules/
+__pycache__/
+*.pyc
+
+# Personal data. Never commit these.
+dashboard/data/
+wishlist/data/
+*.sqlite3
+*.sqlite3-*
+secrets.json
+.env*
+media-dashboard-full-backup*.zip
+wishlist-data-*.json
+gamevault-data-*.json

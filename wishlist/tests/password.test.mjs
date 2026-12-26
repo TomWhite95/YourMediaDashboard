@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {passwordHash,randomHex,tokenDigest,timingEqual,sessionCookie,getToken,validPassword,isSameOrigin,SESSION_SECONDS} from "../lib/password.ts";
+const pepper=randomHex(32),salt=randomHex(16),password="test-passphrase-only-for-fixture";
+const hash=await passwordHash(password,salt,pepper);
+assert.match(hash,/^[a-f0-9]{64}$/);
+assert.equal(hash,await passwordHash(password,salt,pepper));
+assert.notEqual(hash,await passwordHash(password+"x",salt,pepper));
+assert.notEqual(hash,await passwordHash(password,randomHex(16),pepper));
+assert.notEqual(hash,await passwordHash(password,salt,randomHex(32)));
+assert(timingEqual(hash,hash));assert(!timingEqual(hash,"0".repeat(64)));
+assert.equal(validPassword("short"),false);assert(validPassword(password));assert(!validPassword("x".repeat(257)));
+const token=randomHex(32),cookie=sessionCookie(token);
+assert(cookie.includes("HttpOnly; SameSite=Strict"));assert(cookie.includes("Path=/"));assert(cookie.includes("Max-Age="+SESSION_SECONDS));assert.equal(getToken(cookie),token);assert.equal(getToken("foo=abc; gamevault_session=garbage"),null);
+assert.notEqual(await tokenDigest(token),token);
+assert(isSameOrigin(new Request("https://vault.example/api/auth",{headers:{origin:"https://vault.example","Sec-Fetch-Site":"same-origin"}})));
+assert(!isSameOrigin(new Request("https://vault.example/api/auth",{headers:{origin:"https://evil.example","Sec-Fetch-Site":"cross-site"}})));
+assert(!isSameOrigin(new Request("https://vault.example/api/auth",{headers:{origin:"https://other.example","Sec-Fetch-Site":"same-site"}})));
+console.log("Password hashing, unique salts, pepper, session cookie and origin checks passed.");

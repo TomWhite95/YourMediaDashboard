@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import {calculate,defaults,normaliseWeights,normaliseBonus} from "../lib/scoring.ts";
+import {demo} from "../lib/demo.ts";
+import {eventsToDaily,parseSteamAppId,poundsFromPence,validChanges} from "../lib/history.ts";
+const s=new Map(demo.map(g=>[g.title,calculate(g).score]));
+assert(s.get("The Last of Us Part II Remastered")>s.get("Beholder"));
+assert(s.get("Armored Core VI: Fires of Rubicon")>s.get("Steelrising"));
+assert(s.get("Baldur's Gate 3")<=39);
+for(const g of demo){const r=calculate(g);assert(r.score>=0&&r.score<=100);assert(!Object.hasOwn(r,"provisional"))}
+const dlc=calculate({...demo[0],kind:"dlc"},defaults,8);
+assert.equal(dlc.score,Math.min(100,calculate(demo[0]).score+8));
+assert.equal(calculate({...demo[0],history:[],allTimeLow:null}).score,null);
+assert.equal(calculate({...demo[0],history:demo[0].history.slice(0,3)}).score,null);
+assert.deepEqual(normaliseWeights({historical:0,rarity:0,maturity:0,discount:0,affordability:0}),defaults);
+assert.equal(normaliseBonus(50),20);
+assert.equal(parseSteamAppId("https://store.steampowered.com/app/620/Portal_2/"),620);
+assert.equal(parseSteamAppId("https://evil.example/app/620/"),null);
+assert.equal(poundsFromPence(199),1.99);assert.equal(poundsFromPence(null),null);
+const changes=[{at:"2026-12-20T12:00:00Z",initialPrice:999,finalPrice:999,discountPercent:0},{at:"2026-12-23T18:00:00Z",initialPrice:999,finalPrice:199,discountPercent:80}];
+const series=eventsToDaily(changes,"2026-12-25T10:00:00Z");
+assert.equal(series[0].date,"2026-12-20");assert.equal(series[0].price,9.99);
+assert.equal(series.at(-1).price,1.99);assert.equal(series.length,6);
+assert.equal(validChanges([...changes,changes[0]]).length,2);
+console.log("Scoring, DLC bonus, ID mapping, currency and history conversion tests passed.");

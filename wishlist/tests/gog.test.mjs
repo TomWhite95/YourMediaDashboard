@@ -1,0 +1,26 @@
+import assert from "node:assert/strict";
+import {parseGogProduct,exactGogMatch,gogDue,gogDiscount,bestPrice,searchGog} from "../lib/gog.ts";
+import {calculate} from "../lib/scoring.ts";
+import {demo} from "../lib/demo.ts";
+const now="2026-12-25T09:00:00Z";
+const record={id:"1234567890",title:"Example™ Game",productType:"game",storeLink:"https://www.gog.com/en/game/example_game",price:{finalMoney:{amount:"4.99",currency:"GBP"},baseMoney:{amount:"19.99",currency:"GBP"}}};
+const offer=parseGogProduct(record,now);
+assert.equal(offer.price,4.99);assert.equal(offer.regular,19.99);
+assert.equal(gogDiscount(offer),75);
+assert.equal(parseGogProduct({...record,price:{finalMoney:{amount:"1.00",currency:"USD"}}}).price,null);
+assert.equal(parseGogProduct({...record,storeLink:"https://evil.example/game/example"}),null);
+assert.equal(parseGogProduct({...record,price:{finalMoney:{amount:"",currency:"GBP"}}}).price,null);
+assert.equal(exactGogMatch({title:"Example Game",kind:"game"},[offer]),offer);
+assert.equal(exactGogMatch({title:"Example Game",kind:"dlc"},[offer]),null);
+assert.equal(exactGogMatch({title:"Example Game",kind:"game"},[offer,{...offer,id:"0987654321"}]),null);
+assert.equal(exactGogMatch({title:"Example Game Deluxe",kind:"game"},[offer]),null);
+assert.equal(gogDue({gog:offer},Date.parse(now)+3600000),false);
+assert.equal(gogDue({gog:offer},Date.parse(now)+7*3600000),true);
+assert.equal(gogDue({gogCheckedAt:now},Date.parse(now)+86400000),false);
+assert.equal(gogDue({gogDisabled:true},Date.parse(now)),false);
+assert.equal(bestPrice({...demo[0],price:10,gog:offer}),4.99);
+assert.deepEqual(calculate({...demo[0],gog:offer}),calculate(demo[0]));
+const original=globalThis.fetch;
+globalThis.fetch=async(url,opts)=>{const u=new URL(url);assert.equal(u.origin,"https://catalog.gog.com");assert.equal(u.searchParams.get("currencyCode"),"GBP");assert.equal(u.searchParams.get("countryCode"),"GB");assert.equal(u.searchParams.get("query"),"like:Example Game");assert.equal(opts.headers.Authorization,undefined);return Response.json({products:[record]})};
+try{assert.equal((await searchGog("Example Game"))[0].id,offer.id)}finally{globalThis.fetch=original}
+console.log("GOG currency, IDs, exact matching, cache and independent scoring tests passed.");

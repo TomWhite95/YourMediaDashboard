@@ -1,0 +1,35 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.24', cache: false }
+      - run: python tests/test_dashboard.py
+      - run: python tests/test_import.py
+      - run: python tests/test_lookup.py
+      - run: python tests/test_steam.py
+      - run: python tests/test_noai.py
+      - run: python tests/test_guidein.py
+      - run: python tests/test_overlay.py
+      - run: node tests/overlay_setup.mjs
+      - run: npm ci && npm run build && npm run check && npm test
+        shell: bash
+        working-directory: wishlist
+      - run: go vet . && go build -o ../build/check .
+        shell: bash
+        working-directory: installer

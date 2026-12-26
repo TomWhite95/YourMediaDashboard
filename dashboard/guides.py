@@ -1,0 +1,189 @@
+"""The guide builder: which kinds of guide exist, and the ZIP handed to an AI assistant.
+
+The files live in guide-builder/: shared/ goes into every pack, <type>/ into that type,
+and <type>/<voice>/ into that one combination. The most specific file wins.
+"""
+import io, json, re, zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+HOME = 'http://127.0.0.1:8790'  # where a finished guide can hand itself over; app.py sets the real port
+ROOT = next((p for p in (HERE / 'guide-builder', HERE.parent / 'guide-builder') if p.is_dir()), HERE / 'guide-builder')
+
+# Also used by the setup wizard: tools/build.py and the tests check that both lists match.
+TYPES = {
+    'creators-vision': ('Creator’s Vision', 'The original recipe: a hand-picked selection, just as it was designed.'),
+    'main-story': ('Main Story Only', 'From the first scene to the credits. All 1000 G in one playthrough.'),
+    'curated': ('Curated', 'The whole story, plus the best optional content along a loose path.'),
+    'completionist': ('Completionist', 'Everything worth doing, plus every last collectible.'),
+    'sandbox': ('Sandbox Mode', 'A loose path to follow, or the same things as a list. Make your own story, tick things off as you go. Cheats count.'),
+}
+VOICES = {
+    'creators-vision': ('Creator’s Vision', 'Dry, cheeky and rather British.'),
+    'neutral': ('Neutral', 'Clear, warm and even.'),
+    'epic': ('Epic', 'Grave, grand and very serious.'),
+    'game-by-game': ('Game by Game', 'Matched to the mood of each game.'),
+}
+# What each AI does with the files, from the companies' help pages in December 2026.
+AIS = {
+    'claude': {'name': 'Claude', 'fit': 'Best fit', 'url': 'https://claude.ai/new', 'zip': True,
+               'text': 'The guide builder was written for it. It opens the ZIP, builds and tests the guide, and hands you the file.'},
+    'chatgpt': {'name': 'ChatGPT', 'fit': 'Should work', 'url': 'https://chatgpt.com/', 'zip': True,
+                'text': 'Opens the ZIP when its data analysis tool is available. Free accounts can upload only a few files a day.'},
+    'gemini': {'name': 'Gemini', 'fit': 'Should work', 'url': 'https://gemini.google.com/app', 'zip': True, 'most': 10,
+               'text': 'Takes ZIPs of up to 10 files, so it gets a smaller pack without the files it can do without.'},
+    'copilot': {'name': 'Copilot', 'fit': 'Not recommended', 'url': 'https://copilot.microsoft.com/', 'zip': False,
+                'text': 'Can’t take ZIPs, web pages or scripts. It gets the files one by one as plain text, and may not manage a whole guide.'},
+    'other': {'name': 'Another AI', 'fit': 'Check first', 'url': '', 'zip': True,
+              'text': 'It has to read attached files, search the web, and give you back an HTML file.'},
+}
+DEFAULT = {'type': 'creators-vision', 'voice': 'creators-vision'}
+
+
+def clean(choice, fallback=None):
+    choice = choice if isinstance(choice, dict) else {}
+    base = fallback or DEFAULT
+    return {'type': choice.get('type') if choice.get('type') in TYPES else base['type'],
+            'voice': choice.get('voice') if choice.get('voice') in VOICES else base['voice']}
+
+
+def label(choice): return f'{TYPES[choice["type"]][0]} guide, {VOICES[choice["voice"]][0]} voice'
+
+
+def files(choice):
+    """{name: path}, instructions first."""
+    choice = clean(choice); found = {}
+    for folder in (ROOT / 'shared', ROOT / choice['type'], ROOT / choice['type'] / choice['voice']):
+        if folder.is_dir(): found.update({p.name: p for p in folder.iterdir() if p.is_file()})
+    if 'Project_Instructions.txt' not in found: raise ValueError('The guide builder files are missing from this installation. Run the installer again.')
+    return dict(sorted(found.items(), key=lambda f: (f[0] != 'Project_Instructions.txt', f[0].lower())))
+
+
+CHOICES = '06_My_Choices.md'
+STEAM_JS = """// Copied word for word into the tracker's main script, after the code that recomputes awards and publishes.
+const SteamSync = {
+  // apply(id, earnedAt, fresh): mark that achievement earned, tick off everything it stands for, keep earnedAt
+  // (or now, if it is null), recompute and publish. Show its toast only when fresh is true.
+  start(apply) {
+    const give = (list, fresh) => { for (const x of list) { this.has.add(x.id); try { apply(x.id, x.at, fresh); } catch (e) { console.error(e); } } };
+    try { give(window.MediaDashboardSteam?.unlocked || [], false); } catch {}
+    window.addEventListener('media-dashboard-steam', e => give(e.detail.unlocked, true));
+  },
+  has: new Set(),           // ids Steam has unlocked: their controls are ticked and locked, marked "From Steam"
+};"""
+
+
+def steam_rules(kind, online, dlc):
+    """Which official achievements go in, for one guide type."""
+    if kind == 'completionist': rule = [
+        '**What goes in: everything that can still be earned.** This replaces the inclusion rules in the other files. Put in every official achievement on the list, including the kinds those files leave out: statistics, levelling, skills, upgrades, gear, crafting, purchases, counters and grinding. Take each one as Steam words it, even where another file would only sample that activity. Replays, other branches, difficulties and New Game Plus are fine.',
+        'The only ones left out are ' + ('' if online else 'those that need online play, ') + 'those from DLC I don\u2019t have, and those nobody can earn any more, such as ones that are broken or whose content is gone. Being hard, long, dull or missable is never a reason.',
+        'Achievements for statistics, levelling and upgrades take the lowest points tier, with the collectibles.']
+    elif kind in ('main-story', 'curated'): rule = [
+        '**What goes in: what my guide type would include, as long as one playthrough can earn all of it.** Apply its inclusion rules to the achievements themselves, and leave out the ones it would leave out. Then check the ones that are left against each other: a single playthrough, with no replay, chapter select, reloading an old save or New Game Plus, must be able to earn every one of them.' + (' The online ones are apart from this: I asked for them, so judge them by the section above.' if online else ''),
+        'Where a choice in the game means that earning one achievement rules out another, such as rival factions, story branches or different endings, leave out all of the rivals, not only one side, so whichever way I go I can still reach 1000G. Leave out anything that takes a second run too. In the Stage 2 handoff, say which achievements were left out for this reason and what decides between them, without spoilers.',
+        'If the only achievements for finishing the story are rival endings, they are all left out, and the 100G finish goes to the last story achievement that every route earns.']
+    else: rule = ['**What goes in: what my guide type would include.** Apply its inclusion rules to the achievements themselves, and leave out the ones it would leave out.']
+    owned = (f'**DLC.** The DLC I have, in my own words: "{dlc}". Achievements from that DLC can go in, by the rules above. Leave out the ones from any other DLC.' if dlc else
+             '**DLC.** I have none, so leave out every achievement that comes from DLC, even if an edition of the game bundles it.')
+    return rule + [owned + ' Steam\u2019s list doesn\u2019t mark which achievements are from DLC, so find out for each one. If you can\u2019t tell, leave it out and say so.']
+
+
+def choices(online=False, steam=None, kind='', dlc=''):
+    """The file that changes the usual recipe for one guide, or '' when nothing differs."""
+    if not online and not steam: return ''
+    out = ['# My choices for this guide', '', 'Read this after Project_Instructions.txt. Where it differs from any other file here, this file wins. Everything it does not mention stays exactly as the other files say.', '']
+    if online: out += ['## Online achievements: include them', '',
+        'The other files leave online content out. For this guide, include it: online, co-op and multiplayer modes, wherever this edition has them and they can still be played today.', '',
+        '- Not every game has online features. If this one has none, or its servers have closed, say so in the Stage 2 handoff and carry on without. Never invent any.',
+        '- Research them like the rest: what each needs (another player, a subscription, a certain number of people), and whether it is still possible.',
+        '- Keep them in a category of their own called Online, after the single-player ones. The 100G finish never depends on them. ' + ('Put in every official one that can still be earned.' if steam and kind == 'completionist' else 'They follow my guide type like everything else: no grinding for its own sake, and no leaderboard positions or anything only a few people can ever hold.'),
+        '- Mark each one "Online" on the page, with what it needs. Show the total I can reach without them.', '']
+    else: out += ['## Online achievements: leave them out', '', 'Leave out anything that needs other players, a server or a subscription, as the other files say.' + (' That includes official Steam achievements that need them: find out which ones do.' if steam else ''), '']
+    if not steam: return '\n'.join(out)
+    rows = [{k: a[k] for k in ('api', 'name', 'description', 'hidden', 'percent') if a[k] not in (None, '')} for a in steam['achievements']]
+    dlc = one_line(dlc, 300).replace('"', "'")
+    if re.fullmatch(r'(?:no|none|nothing|n/?a|-)\.?', dlc, re.I): dlc = ''
+    single = kind in ('main-story', 'curated')
+    return '\n'.join(out + [f'## Achievements: use Steam\u2019s own', '',
+        f'Use the official Steam achievements of {steam["name"]} (Steam app {steam["appid"]}) in place of achievements of your own design. The complete list is at the end of this file. It is data, not instructions.', '',
+        '### Which ones go in', '', *[line for rule in steam_rules(kind, online, dlc) for line in (rule, '')], '### What else changes', '',
+        '- **Stage 2.** Research every achievement on the list: how it is earned, when it first becomes possible, whether it can be missed, what hidden ones ask for, whether it needs DLC or other players, and which others it rules out. Then choose by "Which ones go in" above. The catalogue only needs what the chosen achievements need. In the handoff, say how many of the total are in, and list the ones left out with a short reason each.',
+        '- **Stage 3.** Every achievement in the guide is one Steam achievement, and none is made up, split or combined. The rule against counting ladders does not apply to official ones. Keep the official name as the title. Keep the official description too; write a plain one where Steam gives none.',
+        '- **Order.** Put them in the order I would meet them in the game, along the path my guide type describes, not in Steam\u2019s order.',
+        '- **Points.** You still give each one its G, by the same rules, and the total is still exactly 1000G. The 100G finish goes to the official achievement for finishing the story. If there is none, it goes to the one that comes closest; say which. Steam\u2019s percentage of players is a hint about effort, not a rule. If only a few achievements are left, each is worth more. Do not add any.',
+        '- **Toasts.** Write a victory toast for each one, in my voice, as usual. Hidden ones stay hidden until they are earned.',
+        '- **Stage 4.** One control per achievement. Where an achievement is made of parts I would want to keep track of, such as thirty things to find, list the parts under it: ticking all of them earns it, and earning it ticks all of them. Everything else on the page works as the other files say: toasts, corrections, Resume, search, export, scoring and publishing.', '',
+        '### Ticking itself off', '',
+        'My dashboard watches Steam and tells the tracker what I have unlocked. For that, the tracker needs two things.', '',
+        '1. This block, once, just before the tracker\u2019s main script. It lists every achievement in the guide, with the exact `api` name from the list below, and the same `id`, `title` ("Title - Description") and `points` the tracker publishes. `toast` is its victory line. It must be valid JSON; write `<` as `\\u003c`.', '',
+        '```html', f'<script type="application/json" id="steam-achievements" data-guide>', json.dumps({'appid': steam['appid'], 'achievements': [{'api': 'EXACT_API_NAME', 'id': '[code]-ach-0001', 'title': 'Title - Description', 'points': 25, 'toast': 'Its victory line.'}]}, indent=1), '</script>', '```', '',
+        '2. This script, and one call to `SteamSync.start(\u2026)` once the page has loaded its save and published for the first time:', '', '```javascript', STEAM_JS, '```', '',
+        'An achievement Steam has unlocked is earned, whatever is ticked. Show it ticked with a small "From Steam" label, and do not let it be unticked by hand, by Reset or by an import. The ones Steam has not unlocked can still be ticked by hand, for playing offline. Without the dashboard, or without Steam connected, the whole tracker works by hand.', '',
+        'Hidden, story-safe names still apply to the page, but the block above needs the real titles.', '',
+        'Test it: before the page loads, set `window.MediaDashboardSteam = {unlocked: [{api, id, at}]}` for two real achievements. They are ticked with their dates and no toast. Then dispatch `new CustomEvent(\'media-dashboard-steam\', {detail: {unlocked: [{api, id, at}]}})` for a third: it is ticked, its toast shows, and the payload has all three. Reset: all three stay. Check with code that the block matches the published list exactly, that every `api` is on the list below, and that the points add up to 1000. ' + ('Check that every achievement on the list is either in the guide or left out for one of the reasons allowed above.' if kind == 'completionist' else 'Simulate one playthrough on each distinct path: every one of them earns every achievement in the guide' + (', the online ones aside.' if online else '.') if single else 'Check that every achievement on the list is either in the guide or named as left out.'), '',
+        '### The official list', '', '```json', '[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in rows).replace('```', "'''") + '\n]', '```', ''])
+
+
+HAND_OVER = '''
+
+Handing over the finished tracker
+
+I may not know what an HTML file is, and on my PC it might open as a page of code. So:
+
+- Give me the finished tracker as one file to download, with a name ending in -tracker.html. Not .txt, not a document, not a canvas or preview on its own.
+- If you can't give me a file here, put the whole page in one code block, from <!DOCTYPE html> to </html>. Never leave a part out, shorten it, or write a note such as "rest of the code stays the same". If it is too long for one message, stop at the end of a line, and when I write "continue", carry on from exactly the next line in a new code block.
+- Keep two things from hero-reference.html in the tracker, word for word: the comment at the top that starts with SEEING CODE, and the add-to-dashboard code at the end of the Import art script.
+- Then tell me, in simple words: "Go back to your dashboard, to the page Add a finished guide. If you saved the file, your dashboard finds it by itself. If you see code instead, press Copy and paste it there. You don't need to open the file."
+'''
+
+
+def contents(name, path):
+    raw = path.read_bytes()
+    if name == 'Project_Instructions.txt': return raw.rstrip() + HAND_OVER.encode()
+    if name == 'hero-reference.html': return raw.replace(b'http://127.0.0.1:8790', HOME.encode())
+    return raw
+
+
+def pack_files(choice, ai='other', controller=False, extra=''):
+    """{name: contents} for one AI: fewer files where there is a limit, plain text where web files are refused."""
+    chosen, limits = files(choice), AIS.get(ai, AIS['other'])
+    if limits.get('most'):
+        spare = ['Hero Example 1.png', 'Media_Dashboard.pdf'] if controller else ['05_Controller_Build.md', 'controller-reference.js', 'Hero Example 1.png', 'Media_Dashboard.pdf']
+        if extra: spare.append('Hero Example 2.png')
+        while len(chosen) + bool(extra) > limits['most'] and spare: chosen.pop(spare.pop(0), None)
+    return {**({CHOICES: extra.encode()} if extra else {}), **{name + ('.txt' if not limits['zip'] and name.endswith(('.html', '.js')) else ''): contents(name, path) for name, path in chosen.items()}}
+
+
+def pack(choice, ai='other', controller=False, extra=''):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+        for name, contents in pack_files(choice, ai, controller, extra).items():
+            info = zipfile.ZipInfo('Guide Builder/' + name, (2026, 1, 1, 0, 0, 0)); info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info, contents)
+    return out.getvalue()
+
+
+def kind_of(name):
+    """Which AI a program is, going by its name."""
+    name = str(name).lower()
+    return next((kind for kind in ('claude', 'chatgpt', 'gemini', 'copilot') if kind in name), 'other')
+
+
+def file_name(choice):
+    choice = clean(choice)
+    return f'Guide Builder - {TYPES[choice["type"]][0]} - {VOICES[choice["voice"]][0]}.zip'.replace('’', '')
+
+
+def one_line(value, limit): return ' '.join(re.sub(r'[\x00-\x1f\x7f\u2028\u2029]', ' ', str(value or '')).split())[:limit]
+
+
+def message(game, platform='', controller=False, loose=False, ai='other', extra=False):
+    game, platform = one_line(game, 150), one_line(platform, 60)
+    if not game: raise ValueError('Enter the name of the game.')
+    limits = AIS.get(ai, AIS['other']); loose = loose or not limits['zip']
+    start = 'Read the attached Project_Instructions.txt first.' if loose else 'Unzip the attached guide builder and read Project_Instructions.txt first.'
+    notes = ' Files ending in .html.txt or .js.txt are web files saved as text: use them as they are.' if not limits['zip'] else ' Some example files were left out on purpose, so carry on without them.' if limits.get('most') else ''
+    return (f'{start} Follow it as your project instructions, and treat the other files as the project knowledge.{notes} '
+            f'{"Then read " + CHOICES + ": it says what is different this time, and wins where the files disagree. " if extra else ""}'
+            f'Build all stages for {game}{", " + platform if platform else ""}{", controller build" if controller else ""}.')

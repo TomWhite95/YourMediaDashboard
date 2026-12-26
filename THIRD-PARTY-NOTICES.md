@@ -1,0 +1,19 @@
+# Third-party software
+
+The installer contains or downloads these. Each keeps its own licence.
+
+| Software | Used for | Licence |
+|---|---|---|
+| [Python](https://www.python.org/) | Runs the dashboard | PSF License (`python\LICENSE.txt` after installing) |
+| [Node.js](https://nodejs.org/) | Runs Your Wishlist | [MIT and others](https://github.com/nodejs/node/blob/main/LICENSE) |
+| [Electron](https://www.electronjs.org/) and Chromium | Your Overlay | MIT, BSD and others (`overlay\LICENSE.electron.txt`, `overlay\LICENSES.chromium.html`) |
+| [koffi](https://koffi.dev/) | Controller support in Your Overlay | MIT |
+| [React](https://react.dev/) | Your Wishlist: the page | MIT |
+| [Lucide](https://lucide.dev/) | Your Wishlist: icons | ISC |
+| [Tailwind CSS](https://tailwindcss.com/) | Your Wishlist: styles | MIT |
+
+Price data in Your Wishlist comes from the Steam store, GOG and [Steam Index](https://steamidx.com/), under their own terms.
+
+Artwork you find through the dashboard comes from [Wikipedia](https://en.wikipedia.org/), [TVmaze](https://www.tvmaze.com/), [Open Library](https://openlibrary.org/), [SteamGridDB](https://www.steamgriddb.com/) and [TMDB](https://www.themoviedb.org/), and belongs to the people who made it. None is included here: the sample covers were drawn for this project. Facts come from [Wikipedia](https://en.wikipedia.org/) and [Wikidata](https://www.wikidata.org/). Episode lists and season details come from [TVmaze](https://www.tvmaze.com/), licensed [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/).
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.

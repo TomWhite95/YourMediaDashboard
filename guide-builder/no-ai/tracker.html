@@ -1,0 +1,20 @@
+<main class="guide">
+  <section class="card" aria-label="Progress"><div class="sum"><b id="earned">0 / 1000 G</b><span id="count"></span><span class="pc" id="percent">0%</span></div><div class="bar" aria-hidden="true"><i id="bar"></i></div></section>
+  <div class="tools">
+    <div class="pills" role="tablist" aria-label="Order"><button class="pill" type="button" role="tab" data-view="path" aria-selected="true">Path</button><button class="pill" type="button" role="tab" data-view="kind" aria-selected="false">By kind</button></div>
+    <div class="pills" role="group" aria-label="Show"><button class="pill" type="button" data-show="all" aria-pressed="true">All</button><button class="pill" type="button" data-show="todo" aria-pressed="false">To do</button><button class="pill" type="button" data-show="done" aria-pressed="false">Earned</button></div>
+    <input class="find" id="find" type="search" placeholder="Search" aria-label="Search achievements">
+  </div>
+  <div id="list"></div>
+</main>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<dialog class="set" id="set" aria-labelledby="set-h"><div class="set-in">
+  <div class="art-top"><h2 id="set-h">Settings &amp; corrections</h2><button class="art-btn" type="button" data-set="close">Close</button></div>
+  <div class="set-row"><div><b>Pop-ups</b><p>Show a card when something is earned.</p></div><button class="art-btn" type="button" data-set="notify" aria-pressed="true">On</button></div>
+  <div class="set-row"><div><b>Hero art</b><p>Your own wallpaper and logo.</p></div><button class="art-btn" type="button" data-art-open id="set-art">Import art</button></div>
+  <div class="set-row"><div><b>Save your progress to a file</b><p>And bring it back later.</p></div><div class="art-row"><button class="art-btn" type="button" data-set="export">Export</button><button class="art-btn" type="button" data-set="import">Import</button></div></div>
+  <div class="set-row"><div><b>Start again</b><p>Clears every tick by hand.</p></div><button class="art-btn" type="button" data-set="reset">Reset</button></div>
+  <p class="art-msg" id="set-msg" role="status"></p>
+  <p class="art-msg" id="about"></p>
+  <input type="file" id="set-file" accept=".json,application/json" hidden aria-label="Progress file">
+</div></dialog>

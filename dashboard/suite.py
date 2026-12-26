@@ -1,0 +1,124 @@
+"""Who this dashboard belongs to and which parts are switched on.
+
+Everything personal lives in data/profile.json (written by the installer or the
+Settings page), so the code itself never needs editing.
+"""
+import base64, hashlib, html, json, re, threading, unicodedata
+from pathlib import Path
+
+import guides, theme
+from peers import image_type
+
+LIBRARIES = ('games', 'books', 'movies', 'shows')
+FEATURES = {'achievements': True, 'friends': False, 'overlay': False, 'gamevault': False}
+LOCK = threading.Lock()
+
+
+def text(value, limit, fallback=''):
+    value = ''.join(c for c in str(value or '') if unicodedata.category(c)[0] != 'C')
+    return ' '.join(value.split())[:limit] or fallback
+
+
+class Profile:
+    def __init__(self, data_dir, icons_dir):
+        self.file = Path(data_dir) / 'profile.json'
+        self.images = Path(data_dir) / 'profile'
+        self.icons = Path(icons_dir)
+        self.stamp = None; self.value = None
+
+    def get(self):
+        try: stamp = self.file.stat().st_mtime_ns
+        except OSError: stamp = 0
+        if self.value is None or stamp != self.stamp:
+            try: raw = json.loads(self.file.read_text(encoding='utf-8-sig')) if stamp else {}
+            except (OSError, ValueError): raw = {}
+            self.value, self.stamp = self.clean(raw if isinstance(raw, dict) else {}), stamp
+        return self.value
+
+    @staticmethod
+    def clean(raw):
+        features = raw.get('features') if isinstance(raw.get('features'), dict) else {}
+        chosen = raw.get('libraries') if isinstance(raw.get('libraries'), list) else []
+        ports = raw.get('ports') if isinstance(raw.get('ports'), dict) else {}
+        port = ports.get('gamevault')
+        avatar = raw.get('avatar')
+        return {'name': text(raw.get('name'), 40, 'My'), 'gamertag': text(raw.get('gamertag'), 40),
+                'avatar': avatar if isinstance(avatar, str) and re.fullmatch(r'avatar-[0-9a-f]{12}\.(?:jpg|png|webp|gif)', avatar) else '',
+                'libraries': [k for k in LIBRARIES if k in chosen] or list(LIBRARIES),
+                'features': {k: bool(features.get(k, default)) for k, default in FEATURES.items()},
+                'overlay_off': raw.get('overlay_off') is True,  # installed, but switched off in Settings: the background runner reads this
+                'theme': theme.clean(raw.get('theme')), 'share_notes': raw.get('share_notes') is True, 'guide': guides.clean(raw.get('guide')), 'guide_ai': raw.get('guide_ai') if raw.get('guide_ai') in guides.AIS else 'claude', 'guide_where': 'app' if raw.get('guide_where') == 'app' else 'web',
+                'ports': {'gamevault': port} if type(port) is int and 0 < port < 65536 else {}}
+
+    def save(self, changes):
+        with LOCK:
+            value = self.clean({**self.get(), **changes})
+            self.file.parent.mkdir(parents=True, exist_ok=True)
+            temp = self.file.with_suffix('.tmp')
+            temp.write_text(json.dumps(value, ensure_ascii=False, indent=1), encoding='utf-8'); temp.replace(self.file)
+            self.value = None
+        return self.get()
+
+    def on(self, feature): return self.get()['features'][feature]
+
+    # ---- names
+    def display(self):
+        p = self.get(); return p['gamertag'] or ('Player' if p['name'] == 'My' else p['name'])
+
+    def owner(self):
+        name = self.get()['name']
+        if name == 'My': return 'Your'
+        return name + ('’' if name.lower().endswith('s') else '’s')
+
+    # ---- icon and avatar
+    def letter(self):
+        for char in unicodedata.normalize('NFKD', self.get()['name']).upper():
+            if (self.icons / f'{char}.svg').is_file() and re.fullmatch('[A-Z0-9]', char): return char
+            if char.isalnum(): break
+        return 'star'
+
+    def icon(self, ext):
+        name = 'star' if self.get()['name'] == 'My' else self.letter()
+        return self.icons / f'{name}.{ext}'
+
+    def set_avatar(self, data_url):
+        """data_url is a data: URL, or '' to go back to the letter avatar."""
+        name = ''
+        if data_url:
+            match = re.match(r'^data:image/(?:jpeg|png|webp|gif);base64,', data_url if isinstance(data_url, str) else '')
+            if not match or len(data_url) > 5 * 1024 * 1024: raise ValueError('Choose a JPG, PNG, GIF or WebP picture under 3 MB')
+            try: raw = base64.b64decode(data_url[match.end():], validate=True)
+            except ValueError: raise ValueError('That picture could not be read')
+            ext = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif'}.get(image_type(raw))
+            if not ext: raise ValueError('That file is not a picture')
+            self.images.mkdir(parents=True, exist_ok=True)
+            name = f'avatar-{hashlib.sha256(raw).hexdigest()[:12]}.{ext}'
+            (self.images / name).write_bytes(raw)
+        old = self.get()['avatar']; self.save({'avatar': name})
+        if old and old != name: (self.images / old).unlink(missing_ok=True)
+
+    def avatar_bytes(self):
+        name = self.get()['avatar']
+        try: return (self.images / name).read_bytes() if name else None
+        except OSError: return None
+
+    @staticmethod
+    def letter_avatar(name):
+        initial = html.escape((str(name).strip() or '?')[0].upper())
+        return ('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+                '<stop stop-color="#274a3a"/><stop offset="1" stop-color="#82967a"/></linearGradient></defs><rect width="240" height="240" fill="url(#g)"/>'
+                '<circle cx="120" cy="120" r="88" fill="none" stroke="#f2deaf" stroke-width="4" opacity=".7"/>'
+                f'<text x="120" y="158" font-family="Georgia,serif" text-anchor="middle" font-size="110" fill="#fff8e7">{initial}</text></svg>').encode()
+
+    def public(self):
+        p = self.get()
+        return {k: p[k] for k in ('name', 'gamertag', 'libraries', 'features', 'share_notes', 'ports', 'guide', 'overlay_off', 'theme')} | {
+            'creator': theme.CREATOR, 'display': self.display(), 'owner': self.owner(), 'has_avatar': bool(p['avatar']), 'avatar': '/api/profile/avatar?v=' + (p['avatar'] or hashlib.sha256(self.display().encode()).hexdigest()[:8])}
+
+    def page(self, source):
+        """Fill the {{…}} markers in index.html."""
+        games_only = self.get()['libraries'] == ['games']
+        kind = 'Games' if games_only else 'Media'
+        values = {'OWNER': self.owner(), 'OWNER_UPPER': self.owner().upper(), 'KIND': kind, 'KIND_UPPER': kind.upper(), 'ICON': self.icon('svg').stem,
+                  'TAGLINE': 'All your games, walkthroughs and achievements in one place.' if games_only else 'Your world of games, pages and stories, all in one place.'}
+        return re.sub(r'\{\{([A-Z_]+)\}\}', lambda m: html.escape(values.get(m.group(1), ''), quote=True), source)

@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {makeBackup,validateBackup} from "../lib/backup.ts";
+const id="a",payload=JSON.stringify({id,title:"O'Reilly; \"test\"",appId:123,history:Array.from({length:366},(_,i)=>({date:"2026-01-01",price:i})),customImage:"https://example.test/image"});
+const history=JSON.stringify({steam:{records:[{date:"2026-01-01",price:3.99}],daily:[]},steamPackages:{"999":{records:[{date:"2026-01-01",price:8.99}]}}});
+const prefs=JSON.stringify({weights:{historical:35},dlcBonus:8});
+const data=makeBackup([{owner:"private-id",id,app_id:123,payload,updated:123,encrypted_key:"secret"}],[{owner:"private-id",id,payload:history,updated:321}],{weights:prefs,owner:"private-id",password_hash:"secret"});
+const content=JSON.stringify(data);
+assert(!content.includes("private-id"));assert(!content.includes("secret"));assert.equal(data.trackedGames[0].payload,payload);
+assert.throws(()=>validateBackup({...data,trackedGames:[...data.trackedGames,...data.trackedGames]}),/Duplicate/);
+assert.throws(()=>validateBackup({...data,trackedGames:[{...data.trackedGames[0],app_id:999}]}),/mismatch/);
+assert.equal(validateBackup(JSON.parse(content)).trackedGames.length,1);
+console.log("Backups are lossless, carry no credentials and are validated before a restore.");

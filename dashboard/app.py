@@ -1,0 +1,1948 @@
+#!/usr/bin/env python3
+"""Your Media Dashboard · private, self-contained local web app.
+Run: python app.py    Then open http://127.0.0.1:8790
+Uses only the Python standard library. First run asks you to create a password.
+"""
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from pathlib import Path
+from urllib.parse import urlsplit, parse_qs, unquote
+from datetime import datetime, timezone
+import sys, ipaddress
+import math, base64, hashlib, hmac, io, json, mimetypes, os, re, secrets, sqlite3, threading, time, zipfile, tempfile, shutil, html
+
+BASE=Path(__file__).resolve().parent
+sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
+from peers import Peers, PeerError, PREFIX as PEER_PREFIX
+from suite import Profile
+import artwork, guidein, guides, importer, lookup, noai, retro, samples, steam, theme
+from launcher import Launcher, open_manager
+VERSION='1.9.0'
+# Personal data lives outside the program folder so updates never touch it.
+DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
+DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
+HOST=os.environ.get('MEDIA_HOST','127.0.0.1'); PORT=int(os.environ.get('MEDIA_PORT','8790')); PEER_PORT=int(os.environ.get('MEDIA_PEER_PORT','8791'))
+guides.HOME=f'http://127.0.0.1:{PORT}'
+artwork.ART_CONFIG=DATA/'art-config.json';steam.FILE=DATA/'steam.json';retro.FILE=DATA/'retro.json';retro.CACHE=DATA/'retro-lists.json'  # none of them is ever part of a backup
+PROFILE=Profile(DATA,STATIC/'icons')
+LAUNCHER=Launcher(DATA)
+IMPORTS={}  # spreadsheets being looked at, before anything is saved
+COOKIE_NAME=f'media_session_{PORT}'
+SESSION_LIFE=60*60*24*30
+MAX_BODY=22*1024*1024
+WALK_EXT={'.html','.htm','.css','.js','.json','.jpg','.jpeg','.png','.gif','.webp','.svg','.ico','.woff','.woff2','.ttf','.txt','.map','.pdf','.mp4','.webm'}
+ATTEMPTS={}
+ALLOWED_TYPES={'games','books','movies','shows'}
+LOCK=threading.Lock()
+def utcnow():return datetime.now(timezone.utc).replace(tzinfo=None)
+
+def db():
+ c=sqlite3.connect(DB,timeout=25)
+ c.row_factory=sqlite3.Row
+ c.execute('PRAGMA busy_timeout=25000')
+ c.execute('PRAGMA foreign_keys=ON')
+ return c
+
+def initialize():
+ for folder in (DATA,MEDIA,WALKS):folder.mkdir(parents=True,exist_ok=True)
+ with db() as c:
+  c.execute('''CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, title TEXT NOT NULL,
+    attrs TEXT NOT NULL DEFAULT '{}', cover TEXT, source_sheet TEXT, source_row INTEGER,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    hero TEXT, walkthrough_dir TEXT, walkthrough_entry TEXT, guide_state TEXT, guide_progress TEXT)''')
+  c.execute('CREATE INDEX IF NOT EXISTS idx_items_type ON items(type)')
+  c.execute('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
+  c.execute('CREATE TABLE IF NOT EXISTS sessions (sid_hash TEXT PRIMARY KEY, csrf TEXT NOT NULL, expires INTEGER NOT NULL)')
+  c.execute('CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, event TEXT NOT NULL, item_id INTEGER, recorded_at TEXT DEFAULT CURRENT_TIMESTAMP)')
+  cols={r[1] for r in c.execute('PRAGMA table_info(items)')}
+  if 'hero' not in cols: c.execute('ALTER TABLE items ADD COLUMN hero TEXT')
+  if 'walkthrough_dir' not in cols: c.execute('ALTER TABLE items ADD COLUMN walkthrough_dir TEXT')
+  if 'walkthrough_entry' not in cols: c.execute('ALTER TABLE items ADD COLUMN walkthrough_entry TEXT')
+  if 'guide_state' not in cols: c.execute('ALTER TABLE items ADD COLUMN guide_state TEXT')
+  if 'guide_progress' not in cols: c.execute('ALTER TABLE items ADD COLUMN guide_progress TEXT')
+  # Earned checklist items, recorded as real server timestamps only after tracking begins.
+  # Initial imports of already-ticked objectives deliberately have NULL timestamps.
+  c.execute('''CREATE TABLE IF NOT EXISTS achievement_unlocks (
+    item_id INTEGER NOT NULL, objective_id TEXT NOT NULL, title TEXT NOT NULL,
+    points INTEGER NOT NULL, earned_at TEXT, checked INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY(item_id, objective_id), FOREIGN KEY(item_id) REFERENCES items(id) ON DELETE CASCADE
+  )''')
+  c.execute('''CREATE TABLE IF NOT EXISTS achievement_tracking (
+    item_id INTEGER PRIMARY KEY, initialized_at TEXT NOT NULL,
+    FOREIGN KEY(item_id) REFERENCES items(id) ON DELETE CASCADE
+  )''')
+  c.execute('CREATE INDEX IF NOT EXISTS idx_achievement_unlocks_date ON achievement_unlocks(earned_at)')
+  # Steam, for people who connect it. hours: what Steam filled in, so a number someone typed is never replaced. details: still to be looked up.
+  c.execute('''CREATE TABLE IF NOT EXISTS steam_games (
+    item_id INTEGER PRIMARY KEY, appid INTEGER NOT NULL UNIQUE, hours TEXT NOT NULL DEFAULT '', details TEXT NOT NULL DEFAULT '',
+    FOREIGN KEY(item_id) REFERENCES items(id) ON DELETE CASCADE
+  )''')
+  c.execute('CREATE TABLE IF NOT EXISTS steam_unlocks (appid INTEGER NOT NULL, api TEXT NOT NULL, at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(appid,api))')
+  tidy_entries(c)
+  if not c.execute("SELECT 1 FROM settings WHERE key='walkthrough_key'").fetchone(): c.execute("INSERT INTO settings(key,value) VALUES('walkthrough_key',?)",(secrets.token_hex(32),))
+
+def first_samples():
+ """A brand-new dashboard starts with a few sample entries. One that has ever been used never gets them by itself."""
+ with db() as c:
+  if c.execute("SELECT 1 FROM settings WHERE key IN ('password','samples_done')").fetchone() or c.execute('SELECT 1 FROM items').fetchone():return
+  if os.environ.get('MEDIA_SAMPLES')!='0':samples.add(c,WALKS,MEDIA,PROFILE.on('achievements'))
+  c.execute("INSERT INTO settings(key,value) VALUES('samples_done','1')")
+
+def tidy_entries(c):
+ """Once, for version 1.2: fields that said the same thing twice are joined, so nothing written is lost."""
+ if c.execute("SELECT 1 FROM settings WHERE key='tidied_12'").fetchone():return
+ for row in c.execute('SELECT id,type,attrs FROM items').fetchall():
+  attrs=json.loads(row['attrs'] or '{}');before=dict(attrs)
+  if row['type']=='games':
+   comment=str(attrs.pop('comments','') or '').strip();note=str(attrs.get('notes') or '').strip()
+   if comment and comment not in note:attrs['notes']='\n\n'.join(filter(None,[note,comment]))
+   guide=str(attrs.pop('walkthrough_url','') or '').strip()
+   if guide and guide not in str(attrs.get('links') or ''):attrs['links']='\n'.join(filter(None,['Walkthrough | '+guide,str(attrs.get('links') or '').strip()]))
+  stars=re.fullmatch(r'([0-5](?:\.\d)?) / 5',str(attrs.get('rating') or ''))
+  if stars:attrs['rating']=stars.group(1)
+  if attrs!=before:c.execute('UPDATE items SET attrs=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),row['id']))
+ c.execute("INSERT INTO settings(key,value) VALUES('tidied_12','1')")
+
+def setting(name):
+ with db() as c:
+  r=c.execute('SELECT value FROM settings WHERE key=?',(name,)).fetchone()
+  return r['value'] if r else None
+
+def set_setting(name,value):
+ with db() as c:c.execute('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',(name,str(value)))
+
+def pw_hash(password,salt=None):
+ salt=salt or secrets.token_bytes(16)
+ h=hashlib.pbkdf2_hmac('sha256',password.encode('utf-8'),salt,480000)
+ return salt.hex()+':'+h.hex()
+
+def pw_ok(password,encoded):
+ try:
+  salt,dig=encoded.split(':',1)
+  return hmac.compare_digest(pw_hash(password,bytes.fromhex(salt)).split(':',1)[1],dig)
+ except (ValueError,TypeError):return False
+
+def extract_cookies(header):
+ """Parse only our opaque session cookie; ignore unrelated malformed cookies.
+
+ Browsers and Cloudflare may send other cookies with values that SimpleCookie
+ rejects, making it discard the entire Cookie header. A stale domain-scoped
+ duplicate of our cookie is also possible, so check all candidate values.
+ """
+ if not isinstance(header,str) or len(header)>32000:return []
+ values=[]
+ for segment in header.split(';'):
+  key,sep,value=segment.strip().partition('=')
+  if sep and key==COOKIE_NAME:
+   value=value.strip().strip('"')
+   if re.fullmatch(r'[a-f0-9]{64}',value) and value not in values:
+    values.append(value)
+    if len(values)>=8:break
+ return values
+
+def item_json(row):
+ return {'id':row['id'],'type':row['type'],'title':row['title'],'attrs':json.loads(row['attrs'] or '{}'),
+         'cover':row['cover'],'hero':row['hero'],'source_sheet':row['source_sheet'],'source_row':row['source_row'],
+         'created_at':row['created_at'],'updated_at':row['updated_at'],
+         'walkthrough_file':bool(row['walkthrough_dir'] and row['walkthrough_entry']),
+         'guide_progress':json.loads(row['guide_progress']) if row['guide_progress'] else None}
+
+def read_items():
+ with db() as c: return [item_json(r) for r in c.execute("SELECT * FROM items WHERE type IN ('games','books','movies','shows') ORDER BY id").fetchall()]
+
+def validate_book_percent(typ,attrs):
+ if typ!='books':return
+ value=attrs.get('progress_percent','')
+ if value is None or str(value).strip()=='':return
+ value=str(value).strip()
+ if not re.fullmatch(r'(100|[1-9]?\d)',value):
+  raise ValueError('Reading progress must be a whole percentage between 0 and 100')
+
+def clean_attrs(attrs):
+ if not isinstance(attrs,dict):raise ValueError('Entry fields must be an object')
+ if len(attrs)>90:raise ValueError('Too many fields')
+ output={}
+ for k,v in attrs.items():
+  if not isinstance(k,str) or len(k)>70 or not re.fullmatch('[A-Za-z_][A-Za-z_0-9]*',k):continue
+  if k.startswith('_'):continue
+  if isinstance(v,(str,int,float,bool)) or v is None:
+   output[k]=str(v)[:8000] if v is not None else ''
+ return output
+
+def store_image(data_url):
+ if not data_url:return None
+ if not isinstance(data_url,str) or len(data_url)>9*1024*1024:raise ValueError('Image is too large')
+ m=re.match(r'^data:image/(jpeg|png|webp|gif);base64,',data_url)
+ if not m:raise ValueError('Please upload a JPG, PNG, GIF or WebP image')
+ try:raw=base64.b64decode(data_url[m.end():],validate=True)
+ except:raise ValueError('Invalid image data')
+ if len(raw)>6*1024*1024:raise ValueError('Image must be less than 6 MB')
+ ext={'jpeg':'jpg','png':'png','webp':'webp','gif':'gif'}[m.group(1)]
+ signatures={'jpg':lambda x:x.startswith(b'\xff\xd8\xff'),'png':lambda x:x.startswith(b'\x89PNG\r\n\x1a\n'),'webp':lambda x:x.startswith(b'RIFF') and x[8:12]==b'WEBP','gif':lambda x:x[:6] in (b'GIF87a',b'GIF89a')}
+ if not signatures[ext](raw):raise ValueError('File does not match its image format')
+ name='user-'+secrets.token_hex(16)+'.'+ext
+ (MEDIA/name).write_bytes(raw)
+ return '/static/assets/'+name
+
+
+def unpack_walkthrough(filename, encoded):
+ """Store only a safe set of documentation files; HTML executes within sandboxed browser origin."""
+ if not isinstance(filename,str) or not isinstance(encoded,str):raise ValueError('Choose an HTML or ZIP file')
+ if len(encoded)>19*1024*1024:raise ValueError('Walkthrough is too large (14 MB max upload)')
+ try:raw=base64.b64decode(encoded,validate=True)
+ except (ValueError,base64.binascii.Error):raise ValueError('Invalid walkthrough upload')
+ if len(raw)>14*1024*1024:raise ValueError('Walkthrough must be under 14 MB')
+ suffix=Path(filename.lower()).suffix
+ if suffix not in ('.html','.htm','.zip'):raise ValueError('Upload an .html or .zip file')
+ files={}
+ if suffix in ('.html','.htm'):
+  files['index.html']=raw
+ else:
+  try:
+   with zipfile.ZipFile(io.BytesIO(raw)) as z:
+    members=[x for x in z.infolist() if not x.is_dir() and not x.filename.startswith('__MACOSX/') and not x.filename.endswith('/.DS_Store') and x.filename!='.DS_Store']
+    if len(members)>200:raise ValueError('ZIP contains too many files (200 maximum)')
+    total=0
+    for member in members:
+     name=member.filename.replace('\\','/')
+     parts=name.split('/')
+     if (not name or name.startswith('/') or any(x in ('','..','.') for x in parts)
+          or ':' in name or any(ch in name for ch in ('?', '#', '%')) or any(ord(c)<32 for c in name)
+          or Path(name).suffix.lower() not in WALK_EXT):
+      raise ValueError('ZIP contains unsupported or unsafe file paths')
+     if member.file_size>8*1024*1024:raise ValueError('An individual file is too large')
+     total+=member.file_size
+     if total>30*1024*1024:raise ValueError('ZIP expands beyond 30 MB')
+     if member.compress_size and member.file_size/member.compress_size>350:raise ValueError('Suspicious ZIP compression ratio')
+     if name in files:raise ValueError('Duplicate filename in ZIP')
+     files[name]=z.read(member)
+  except zipfile.BadZipFile:raise ValueError('Invalid ZIP file')
+ html_files=[name for name in files if Path(name).suffix.lower() in ('.html','.htm')]
+ if not html_files:raise ValueError('Walkthrough must contain an HTML page')
+ entry=next((n for n in html_files if n.lower()=='index.html'),None)
+ if not entry:entry=next((n for n in html_files if n.lower().endswith('/index.html')),None)
+ if not entry:
+  if len(html_files)!=1:raise ValueError('ZIP needs an index.html when it contains multiple HTML pages')
+  entry=html_files[0]
+ if any(len(b)>8*1024*1024 for b in files.values()):raise ValueError('File is too large')
+ folder=secrets.token_hex(18)
+ directory=WALKS/folder
+ directory.mkdir(parents=True,exist_ok=False)
+ try:
+  for name,b in files.items():
+   f=directory/name
+   f.parent.mkdir(parents=True,exist_ok=True)
+   f.write_bytes(b)
+ except Exception:
+  shutil.rmtree(directory,ignore_errors=True);raise
+ return folder,entry
+
+def art_keys():return {s:bool(artwork.key_for(s)) for s in artwork.KEYED}
+ART_SLOT=re.compile(rb'(<script\b[^>]*\bid="hero-art-data"[^>]*>)(.*?)(</script>)',re.S)
+def guide_file(row):return WALKS/row['walkthrough_dir']/row['walkthrough_entry'] if row['walkthrough_dir'] and row['walkthrough_entry'] else None
+def guide_code(raw):
+ found=re.search(rb'<html\b[^>]*\bdata-code="([^"]{1,80})"',raw[:4000]);return found.group(1) if found else None
+def guide_art(raw):
+ slot=ART_SLOT.search(raw)
+ try:art=json.loads(slot.group(2) or b'{}') if slot else None
+ except ValueError:art=None
+ return art if isinstance(art,dict) else ({} if slot else None)
+def clean_art(art):
+ if not isinstance(art,dict) or not re.fullmatch(r'\d{4}-\d\d-\d\dT[\d:.]{5,15}Z',str(art.get('savedAt'))):raise ValueError('That artwork could not be read')
+ out={'savedAt':art['savedAt']}
+ for k in ('wall','logo'):
+  if art.get(k) is not None:
+   if not isinstance(art[k],str) or not re.fullmatch(r'data:image/(?:jpeg|png);base64,[A-Za-z0-9+/=]+',art[k]):raise ValueError('That artwork could not be read')
+   out[k]=art[k]
+ return out
+def put_art(file,art):
+ raw=file.read_bytes();blob=json.dumps(art).replace('<','\\u003c').encode()
+ fresh,count=ART_SLOT.subn(lambda m:m.group(1)+blob+m.group(3),raw,count=1)
+ if not count:raise ValueError('This guide has no place for artwork')
+ if len(fresh)>8*1024*1024:raise ValueError('That artwork is too large. Try smaller pictures.')
+ temporary=file.with_name(file.name+'.'+secrets.token_hex(4)+'.tmp');temporary.write_bytes(fresh);os.replace(temporary,file)
+
+def walkthrough_token(item_id,folder,expiry):
+ key=bytes.fromhex(setting('walkthrough_key'))
+ message=f'{item_id}:{folder}:{expiry}'.encode()
+ return f'{expiry}-{hmac.new(key,message,hashlib.sha256).hexdigest()}'
+
+def check_walkthrough_token(item_id,folder,value):
+ if not re.fullmatch(r'\d{10,12}-[0-9a-f]{64}',value or ''):return False
+ expiry=int(value.split('-',1)[0])
+ if expiry<int(time.time()) or expiry>int(time.time())+86401:return False
+ return hmac.compare_digest(walkthrough_token(item_id,folder,expiry),value)
+
+
+# A guide runs in an opaque-origin sandbox. Its own localStorage cannot be used.
+# The adapter acts as per-guide storage and sends *only progress data* to an authenticated parent.
+# Goes first in every guide page, the person's own and a friend's. Links to websites are handed to the dashboard, which asks
+# before opening them, because the guide itself is not allowed to reach the web (see guide_policy).
+GUIDE_LINKS_JS = br"""<script>
+(()=>{
+const tell=(kind,url)=>parent.postMessage({kind:'your-media-dashboard-guide-'+kind+'-v1',url:String(url)},'*');
+const outside=a=>{const u=a&&a.href&&(typeof a.href==='string'?a.href:a.href.baseVal);if(!/^https?:/i.test(u||''))return '';try{return new URL(u).origin===new URL(document.baseURI).origin?'':u}catch{return ''}};
+const press=e=>{if(e.defaultPrevented||e.button===2)return;const u=outside(e.target.closest&&e.target.closest('a[href],area[href]'));if(u){e.preventDefault();tell('link',u)}};
+window.addEventListener('click',press);window.addEventListener('auxclick',press);
+window.open=u=>{if(/^https?:/i.test(u))tell('link',u);return null};
+document.addEventListener('securitypolicyviolation',e=>{if(/^(https?|wss?):/i.test(e.blockedURI))tell('blocked',e.blockedURI)});
+// A page's content policy does not cover direct calls between browsers, and no guide needs them. A page made up inside the
+// guide would get a fresh copy of them, so only frames showing the guide's own files may stay. This keeps its own copies of
+// everything it uses, taken before the guide runs, so a guide cannot switch it off.
+for(const n of ['RTCPeerConnection','webkitRTCPeerConnection','RTCDataChannel'])try{Object.defineProperty(window,n,{value:undefined,configurable:false,writable:false})}catch{}
+const call=Reflect.apply,E=Element.prototype,get=(o,k)=>Object.getOwnPropertyDescriptor(o,k).get,has=E.hasAttribute,attr=E.getAttribute,gone=E.remove,find=E.querySelectorAll;
+const U=URL,base=get(Node.prototype,'baseURI'),origin=get(U.prototype,'origin'),home=location.origin,count=get(NodeList.prototype,'length'),at=NodeList.prototype.item,open=get(E,'shadowRoot');
+const fromRoot=DocumentFragment.prototype.querySelectorAll,fromDoc=Document.prototype.querySelectorAll,Watch=MutationObserver,watch=Watch.prototype.observe,test=RegExp.prototype.test,swap=String.prototype.replace;
+const fine=f=>{if(call(has,f,['srcdoc'])||!call(has,f,['src']))return false;try{return call(origin,new U(call(attr,f,['src']),call(base,document,[])),[])===home}catch{return false}};
+const sweep=(root,q)=>{const list=call(q,root,['iframe,frame']),n=call(count,list,[]);for(let i=0;i<n;i++){const f=call(at,list,[i]);if(!fine(f))call(gone,f,[])}};
+const guard=(root,q)=>{call(watch,new Watch(()=>sweep(root,q)),[root,{childList:true,subtree:true,attributes:true,attributeFilter:['src','srcdoc']}]);sweep(root,q)};
+guard(document,fromDoc);
+const shadow=E.attachShadow;E.attachShadow=function(o){const root=call(shadow,this,[o]);guard(root,fromRoot);return root};
+for(const [o,k] of [[E,'setHTMLUnsafe'],[ShadowRoot.prototype,'setHTMLUnsafe'],[Document,'parseHTMLUnsafe']])if(o[k])Object.defineProperty(o,k,{value:undefined});
+for(const k of ['write','writeln']){const real=Document.prototype[k];Document.prototype[k]=function(...a){let t='';for(let i=0;i<a.length;i++)t+=a[i];return call(real,this,[call(swap,t,[/shadowroot/gi,'data-shadow'])])}}
+})();
+</script>"""
+def guide_policy(host,more='',scripts=True):
+ """What a guide page may do: run its own scripts and use its own files. Nothing on other websites can be loaded or contacted."""
+ own="'self'"+(f' http://{host} https://{host}' if re.fullmatch(r'[A-Za-z0-9.-]{1,200}(:\d{1,5})?',host or '') else '')
+ return (f"sandbox{' allow-scripts' if scripts else ''}{more}; default-src {own} data: blob: 'unsafe-inline'; connect-src {own} data: blob:; frame-src {own}; "
+  f"base-uri {own}; form-action 'none'; object-src 'none'")
+def with_links(raw):
+ """The helper above, placed ahead of anything the guide does. Nothing written in the guide decides where it goes."""
+ if raw[:2] in (b'\xff\xfe',b'\xfe\xff'):raw=raw.decode('utf-16','replace').encode('utf-8')
+ raw=re.sub(rb'shadowroot',b'data-shadow',raw.removeprefix(b'\xef\xbb\xbf'),flags=re.I)  # hidden parts of a page that nothing could look into
+ raw=re.sub(rb'<meta\b[^>]{0,400}\brefresh\b[^>]{0,400}//[^>]{0,2000}>',b'',raw,flags=re.I)  # a redirect to another website
+ kind=re.match(rb'\s*<!doctype[^>]*>',raw,re.I)
+ if kind:return kind.group(0)+GUIDE_LINKS_JS+raw[kind.end():]
+ return (b'<!DOCTYPE html>' if re.search(rb'<!doctype html',raw[:4000],re.I) else b'')+GUIDE_LINKS_JS+raw
+
+GUIDE_BRIDGE_JS = r"""<script>
+/* Media Dashboard isolated guide adapter: mirrors localStorage in the private database.
+   Detects original Arkham/Redout/Risk and episode-guide formats, plus semantic
+   game-progress markers without changing the original file on disk. */
+(()=>{
+'use strict';
+const memory=JSON.parse(decodeURIComponent(escape(atob('__STATE_BASE64__'))));
+const mediaType='__MEDIA_GUIDE_TYPE__';
+let debounce;
+// Artwork imported inside a guide is kept by the dashboard. New guides ask for it directly.
+const waiting={};let ticket=0;
+window.MediaDashboardGuide=Object.freeze({saveArt(art){return new Promise((ok,no)=>{
+ const id=++ticket;waiting[id]=[ok,no];
+ setTimeout(()=>{if(waiting[id]){delete waiting[id];no(Error('No answer from the dashboard'))}},20000);
+ parent.postMessage({kind:'your-media-dashboard-guide-art-v1',id,art},'*');
+})},...(mediaType==='games'?{findArt(){parent.postMessage({kind:'your-media-dashboard-guide-find-art-v1'},'*')}}:{})});
+window.addEventListener('message',e=>{
+ if(e.source!==parent||!e.data||e.data.kind!=='your-media-dashboard-guide-art-saved-v1')return;
+ const w=waiting[e.data.id];if(!w)return;delete waiting[e.data.id];e.data.ok?w[0]():w[1](Error(e.data.error||'Not saved'));
+});
+// A guide built around Steam's own achievements is told which ones are unlocked: now, and as they happen.
+const steam=__STEAM_JSON__;
+if(steam){
+ window.MediaDashboardSteam={get unlocked(){return steam.map(x=>({...x}))}};
+ window.addEventListener('message',e=>{
+  if(e.source!==parent||e.data?.kind!=='your-media-dashboard-steam-v1'||!Array.isArray(e.data.unlocked))return;
+  const fresh=e.data.unlocked.filter(x=>!steam.some(y=>y.id===x.id));if(!fresh.length)return;
+  steam.push(...fresh);window.dispatchEvent(new CustomEvent('media-dashboard-steam',{detail:{unlocked:fresh.map(x=>({...x}))}}));
+ });
+}
+// Older guides download a copy of themselves with the artwork inside. Keep that artwork here too.
+const makeUrl=URL.createObjectURL.bind(URL);
+URL.createObjectURL=blob=>{
+ if(blob instanceof Blob&&/^text\/html/.test(blob.type))blob.text().then(text=>{
+  const slot=new DOMParser().parseFromString(text,'text/html').querySelector('script#hero-art-data'),art=slot&&JSON.parse(slot.textContent||'{}');
+  if(art&&art.savedAt)return window.MediaDashboardGuide.saveArt(art);
+ }).catch(()=>{});
+ return makeUrl(blob);
+};
+const clamp=n=>Math.min(100,Math.max(0,Math.round(n)));
+function pctText(value){
+ if(value===null||value===undefined)return null;
+ const m=String(value).match(/(?:^|\s)(\d{1,3})(?:\.\d+)?\s*%/);
+ return m?clamp(Number(m[1])):null;
+}
+function pct(s){
+ const el=document.getElementById(s);if(!el)return null;
+ const p=pctText(el.textContent||'');
+ if(p!==null)return p;
+ const m=(el.textContent||'').trim().match(/^(\d{1,3})$/);
+ return m?clamp(Number(m[1])):null;
+}
+function ratio(s){
+ const el=document.getElementById(s);if(!el)return null;
+ const m=(el.textContent||'').match(/(\d+)\s*(?:\/|of)\s*(\d+)/i);
+ return m?{done:+m[1],total:+m[2]}:null;
+}
+const valid=x=>x && Number.isSafeInteger(x.done) && Number.isSafeInteger(x.total) &&
+ x.done>=0 && x.total>0 && x.done<=x.total && x.total<=100000 ? x:null;
+function tvEpisodes(){
+ const marker=document.querySelector('[data-media-progress="episodes"]');
+ if(marker){const marked=valid({done:Number(marker.dataset.completed),total:Number(marker.dataset.total)});if(marked)return marked}
+ const cards=[...document.querySelectorAll('[data-episode]')];
+ if(cards.length){
+  const seen=new Set();let done=0,total=0;
+  for(const card of cards){
+   const id=card.getAttribute('data-episode');
+   const box=card.querySelector('input[type="checkbox"][data-check],input[type="checkbox"]');
+   if(!id||seen.has(id)||!box)continue;
+   seen.add(id);total++;if(box.checked)done++;
+  }
+  const counts=valid({done,total});if(counts)return counts;
+ }
+ const watched=document.getElementById('watched-count');
+ const totalEl=document.getElementById('episode-total');
+ if(watched&&totalEl){return valid({done:Number(watched.textContent.trim()),total:Number(totalEl.textContent.trim())})}
+ return null;
+}
+function gameFallback(){
+ // Explicit optional markers for new guides; never guess from unrelated percentages.
+ for(const el of document.querySelectorAll('[data-media-progress="game"],[data-media-progress="core"]')){
+   const core=valid({done:Number(el.dataset.completed),total:Number(el.dataset.total)});
+   const direct=el.dataset.percent;
+   const percent=direct!==undefined && direct!=='' && Number.isFinite(Number(direct))
+     ?clamp(Number(direct)) : pctText(el.textContent||'');
+   if(percent!==null)return {core,percent};
+   if(core)return {core,percent:clamp(100*core.done/core.total)};
+ }
+ // Common, explicitly named live game completion labels (not decorative '100% guide' text).
+ for(const id of ['core-percent','corePercent','core-percentage','corePercentage',
+                    'game-percent','gamePercent','game-progress-percent',
+                    'completion-percent','completionPercent','overall-percent','overallPercent','overall-pct']){
+   const el=document.getElementById(id);
+   if(!el)continue;
+   const value=pct(id);
+   if(value!==null)return {core:null,percent:value};
+ }
+ // Accessible progress gauges can expose a percent even when the page has no counter text.
+ for(const el of document.querySelectorAll('[role="progressbar"],progress')){
+   const description=[el.getAttribute('aria-label'),el.id,el.getAttribute('data-media-progress')].filter(Boolean).join(' ');
+   if(!/(core|overall|game|completion)/i.test(description)||/(optional|bonus|archive)/i.test(description))continue;
+   const now=Number(el.getAttribute('aria-valuenow') ?? el.value);
+   const max=Number(el.getAttribute('aria-valuemax') ?? el.max ?? 100);
+   if(Number.isFinite(now)&&Number.isFinite(max)&&max>0&&now>=0&&now<=max)
+     return {core:null,percent:clamp(100*now/max)};
+ }
+ return null;
+}
+// Custom guide Gamerscore, not official Xbox achievements. Read the LIVE earned
+// score after the guide has calculated checked objectives; never assume 1000G.
+// ATS uses a fractional, tenths-of-a-point score. It exports the live earned
+// results through a read-only public method; no changes to the guide are needed.
+// STANDARD GAMERSCORE CONTRACT — independent of HTML layout, objective IDs, and game.
+// Guides can call localStorage.setItem('gamerscore', JSON.stringify({...})) after
+// every change. The adapter rewrites localStorage to private server-backed storage.
+// Alternatively call window.MediaDashboardGamerscore.publish({...}) directly.
+// No scanning arbitrary JSON files, DOM text or unsupported score formats.
+function standardGamerscoreReading(){
+ if(mediaType!=='games')return null;
+ const raw=memory['media-dashboard-gamerscore-v1'] ?? memory.gamerscore;
+ if(typeof raw!=='string' || raw.length>1800000)return null;
+ let value;try{value=JSON.parse(raw)}catch{return null}
+ if(!value || typeof value!=='object' || Array.isArray(value))return null;
+ const earned=value.earned, total=value.total;
+ if(!thousandthValue(earned,1000000)||!thousandthValue(total,1000000)||total<=0||earned>total)return null;
+ let achievements=null;
+ if('achievements' in value){
+  if(!Array.isArray(value.achievements)||value.achievements.length>10000)return null;
+  const out=[],seen=new Set();
+  for(const entry of value.achievements){
+   if(!entry||typeof entry!=='object'||typeof entry.id!=='string'||!entry.id.trim()||entry.id.length>140||
+      typeof entry.title!=='string'||!entry.title.trim()||entry.title.length>300||
+      !thousandthValue(entry.points,100000)||seen.has(entry.id))return null;
+   seen.add(entry.id);
+   // Entries can represent all objectives (earned:false), or just earned ones.
+   if(entry.earned===false||entry.completed===false)continue;
+   const a={id:entry.id,title:entry.title,points:Math.round(entry.points*1000)/1000};
+   const at=entry.earnedAt??entry.completedAt;
+   if(typeof at==='string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)$/.test(at))a.earnedAt=at;
+   out.push(a);
+  }
+  achievements=out;
+ }
+ let core=null,corePct=null;
+ const counts=value.objectives;
+ if(counts&&typeof counts==='object'){
+  core=valid({done:counts.completed,total:counts.total});
+  if(core)corePct=clamp(100*core.done/core.total);
+ }
+ if(corePct===null && value.percent!==undefined && typeof value.percent==='number' && Number.isFinite(value.percent) && value.percent>=0 && value.percent<=100)
+  corePct=clamp(value.percent);
+ return {score:{earned:Math.round(earned*1000)/1000,total:Math.round(total*1000)/1000},achievements,core,corePct};
+}
+
+function atsReading(){
+ if(mediaType!=='games' || !window.ATSLongHaul || typeof window.ATSLongHaul.export!=='function')return null;
+ try{
+  const record=window.ATSLongHaul.export();
+  return record && record.kind==='ATS-THE-LONG-HAUL' && Array.isArray(record.scoreRecords) && record.scoreRecords.length<=2000?record:null;
+ }catch(_){return null}
+}
+// Automobili Lamborghini publishes an official-in-guide progress snapshot,
+// including earned custom G and the signed objective catalog.
+function lamborghiniReading(){
+ if(mediaType!=='games' || !window.AutomobiliLamborghiniAchievements ||
+    typeof window.AutomobiliLamborghiniAchievements.getState!=='function')return null;
+ try{
+  const snap=window.AutomobiliLamborghiniAchievements.getState();
+  if(!snap || !Array.isArray(snap.achievements) || snap.achievements.length>2000)return null;
+  return snap;
+ }catch(_){return null}
+}
+// Alfa Romeo Racing Italiano provides a scored manifest and a live checkbox ledger.
+// The catalog's "completed" values are static defaults: NEVER use them for earned G.
+function alfaReading(){
+ if(mediaType!=='games')return null;
+ const node=document.getElementById('gamerscore-data');
+ if(!node || !document.getElementById('total-score'))return null;
+ try{
+  const manifest=JSON.parse(node.textContent||'{}'),list=manifest.objectives;
+  if(!Array.isArray(list) || list.length<1 || list.length>2000)return null;
+  const total=Number(manifest.totalGamerscore);
+  if(!Number.isFinite(total) || total<=0 || total>1000000)return null;
+  let earned=0,coreEarned=0,coreTotal=0,optionalEarned=0,optionalTotal=0;
+  let coreDone=0,coreCount=0,optionalDone=0,optionalCount=0;
+  const achievements=[],seen=new Set();let catalogSum=0;
+  for(const entry of list){
+   if(!entry || typeof entry.id!=='string' || entry.id.length<1 || entry.id.length>140 || seen.has(entry.id) ||
+     typeof entry.title!=='string' || !entry.title.trim() || entry.title.length>300 || !tenthValue(entry.gamerscore,100000))return null;
+   seen.add(entry.id);catalogSum+=entry.gamerscore;
+   const checkbox=document.getElementById('check-'+entry.id);
+   if(!(checkbox instanceof HTMLInputElement) || checkbox.type!=='checkbox')return null;
+   const checked=checkbox.checked,optional=entry.kind==='optional';
+   if(optional){optionalTotal+=entry.gamerscore;optionalCount++}else{coreTotal+=entry.gamerscore;coreCount++}
+   if(checked){
+    earned+=entry.gamerscore;
+    if(optional){optionalEarned+=entry.gamerscore;optionalDone++}else{coreEarned+=entry.gamerscore;coreDone++}
+    achievements.push({id:entry.id,title:entry.title,points:entry.gamerscore});
+   }
+  }
+  if(Math.abs(catalogSum-total)>0.000001)return null;
+  return {earned:Math.round(earned*1000)/1000,total,achievements,
+    core:{done:coreDone,total:coreCount}, optional:{done:optionalDone,total:optionalCount},
+    corePct:coreTotal?clamp(100*coreEarned/coreTotal):null,
+    optionalPct:optionalTotal?clamp(100*optionalEarned/optionalTotal):null};
+ }catch(_){return null}
+}
+function thousandthValue(value,limit){
+ return typeof value==='number' && Number.isFinite(value) && value>=0 && value<=limit &&
+   Math.abs(value*1000-Math.round(value*1000))<0.000001;
+}
+const tenthValue=thousandthValue;
+function gamerscoreReading(ats,lamb,alfa,standard){
+ if(mediaType!=='games')return null;
+ if(standard)return standard.score;
+ if(ats){
+  const totals=ats.totals||{};
+  const earned=totals.earnedGamerscore,possible=totals.possibleGamerscore;
+  if(tenthValue(earned,1000000)&&tenthValue(possible,1000000)&&possible>0&&earned<=possible)
+   return {earned:Math.round(earned*1000)/1000,total:Math.round(possible*1000)/1000};
+ }
+ if(alfa)return {earned:alfa.earned,total:alfa.total};
+ if(lamb){
+  const earned=lamb.gamerscoreEarned,possible=lamb.gamerscoreTotal;
+  if(tenthValue(earned,1000000)&&tenthValue(possible,1000000)&&possible>0&&earned<=possible)
+   return {earned:Math.round(earned*1000)/1000,total:Math.round(possible*1000)/1000};
+ }
+ // Future guides may use an explicit, independently updated score marker.
+ const marker=document.querySelector('[data-media-gamerscore]');
+ if(marker){
+  const earned=Number(marker.getAttribute('data-earned'));
+  const possible=Number(marker.getAttribute('data-total'));
+  if(tenthValue(earned,1000000)&&tenthValue(possible,1000000)&&possible>0&&earned<=possible)
+    return {earned,total:possible};
+ }
+ // Some guides expose a numeric live G counter and explicit denominator.
+ const atsCounter=document.getElementById('gamerscoreEarned');
+ if(atsCounter){
+  const number=Number((atsCounter.textContent||'').replace(/[,\s]/g,''));
+  const max=document.querySelector('.score-main span');
+  const cap=max?(max.textContent||'').match(/([\d,]+(?:\.\d+)?)\s*G/i):null;
+  const total=cap?Number(cap[1].replace(/,/g,'')):null;
+  if(tenthValue(number,1000000)&&tenthValue(total,1000000)&&total>0&&number<=total)
+   return {earned:Math.round(number*10)/10,total};
+ }
+ // The supplied Arkham 1000G HTML supplies these two live widgets.
+ const earnedEl=document.getElementById('gs-earned');
+ const meter=document.getElementById('gs-meter');
+ if(earnedEl&&meter){
+  const earned=Number((earnedEl.textContent||'').replace(/[,\s]/g,''));
+  const total=Number(meter.max);
+  if(Number.isSafeInteger(earned)&&Number.isSafeInteger(total)&&total>0&&total<=1000000&&earned>=0&&earned<=total)
+    return {earned,total};
+ }
+ return null;
+}
+function achievementsReading(ats,lamb,alfa,standard){
+ if(mediaType!=='games')return null;
+ if(standard && standard.achievements!==null)return standard.achievements;
+ if(ats){
+  const out=[],seen=new Set();
+  for(const entry of ats.scoreRecords){
+   if(!entry || typeof entry.id!=='string' || !entry.id.length || entry.id.length>140 || seen.has(entry.id))return null;
+   seen.add(entry.id);
+   if(entry.completed!==true)continue;
+   const points=Number(entry.earnedGamerscore),name=String(entry.objective||entry.heading||'').trim();
+   if(!tenthValue(points,100000) || !name || name.length>300)return null;
+   out.push({id:entry.id,title:name,points:Math.round(points*1000)/1000});
+  }
+  const award=ats.finalAward;
+  if(award && award.completed===true){
+   const points=Number(award.earnedGamerscore);
+   if(!tenthValue(points,100000) || seen.has('ats-finale-campaign-master'))return null;
+   out.push({id:'ats-finale-campaign-master',title:'The Long Haul — Campaign Master',points:Math.round(points*1000)/1000});
+  }
+  return out;
+ }
+ if(alfa)return alfa.achievements;
+ if(lamb){
+  const result=[],seen=new Set();
+  for(const entry of lamb.achievements){
+   if(!entry || typeof entry.id!=='string' || !entry.id || entry.id.length>140 || seen.has(entry.id))return null;
+   seen.add(entry.id);
+   if(entry.earned!==true)continue;
+   const points=entry.gamerscore,title=String(entry.title||'').trim();
+   if(!tenthValue(points,100000) || !title || title.length>300)return null;
+   result.push({id:entry.id,title,points:Math.round(points*1000)/1000});
+  }
+  return result;
+ }
+ const node=document.getElementById('arkham-gamerscore-manifest') || document.querySelector('script[type="application/json"][data-media-achievements]');
+ if(!node)return null;
+ let catalog;
+ try{catalog=JSON.parse(node.textContent||'{}')}catch{return null}
+ if(!Array.isArray(catalog.objectives) || catalog.objectives.length>2000)return null;
+ const checked=new Set();
+ for(const box of document.querySelectorAll('input[type="checkbox"][data-core],input[type="checkbox"][data-opt]')){
+  if(box.checked)checked.add(box.dataset.core||box.dataset.opt);
+ }
+ const out=[],ids=new Set();
+ for(const entry of catalog.objectives){
+  if(!entry || typeof entry.id!=='string' || ids.has(entry.id) || entry.id.length>140 || typeof entry.title!=='string' || entry.title.length>300 || !Number.isSafeInteger(entry.gamerscore) || entry.gamerscore<0 || entry.gamerscore>100000) return null;
+  ids.add(entry.id);
+  if(checked.has(entry.id))out.push({id:entry.id,title:entry.title,points:entry.gamerscore});
+ }
+ return out;
+}
+function report(){
+ let core=null,optional=null,episodes=null,mode=null,corePct=null,optPct=null;
+ if(mediaType==='games' && document.getElementById('core-done') && document.getElementById('core-tab-count')){
+   mode='arkham';core=ratio('core-tab-count');optional=ratio('opt-tab-count');
+   corePct=core?.total?clamp(100*core.done/core.total):null;
+   optPct=optional?.total?clamp(100*optional.done/optional.total):null;
+ }else if(mediaType==='games' && document.getElementById('corePct') && document.getElementById('coreRatio')){
+   mode='redout';core=ratio('coreRatio');optional=ratio('optionalRatio');
+   corePct=pct('corePct');optPct=pct('optionalPct');
+ }else if(mediaType==='games' && document.getElementById('core-pct') && document.getElementById('core-count')){
+   mode='risk';core=ratio('core-count');optional=ratio('opt-count');
+   corePct=pct('core-pct');optPct=pct('opt-pct');
+ }else if(mediaType==='games'){
+   const fallback=gameFallback();
+   if(fallback){mode='game';core=fallback.core;corePct=fallback.percent}
+ }else if(mediaType==='shows'){
+   episodes=tvEpisodes();if(episodes)mode='episodes';
+ }
+ core=valid(core);optional=valid(optional);episodes=valid(episodes);
+ // If the guide has no recognised LIVE progress reading, save its checkmarks but
+ // clearly signal that the dashboard cannot determine a completion percentage.
+ if(mediaType==='games' && (corePct===null||!Number.isInteger(corePct)))mode=null;
+ const standard=standardGamerscoreReading();
+ const ats=standard?null:atsReading();
+ const lamb=standard?null:lamborghiniReading();
+ const alfa=standard?null:alfaReading();
+ const score=gamerscoreReading(ats,lamb,alfa,standard);
+ const achievements=achievementsReading(ats,lamb,alfa,standard);
+ if(standard && mediaType==='games'){
+  mode='game';
+  if(standard.core){core=standard.core;corePct=standard.corePct}
+  else if(standard.corePct!==null)corePct=standard.corePct;
+ }
+ if(alfa && mediaType==='games'){
+  mode='game';core=valid(alfa.core);optional=valid(alfa.optional);
+  corePct=alfa.corePct;optPct=alfa.optionalPct;
+ }
+ // A valid score should save even when the guide's percentage format is unknown.
+ if(lamb && mediaType==='games' && Number.isFinite(lamb.completionPercent) &&
+     lamb.completionPercent>=0 && lamb.completionPercent<=100){
+  mode='game';corePct=clamp(lamb.completionPercent);
+ }
+ if(ats && mediaType==='games' && !mode && ats.totals &&
+    Number.isFinite(ats.totals.completedObjectives) &&
+    Number.isFinite(ats.totals.originalObjectives) && ats.totals.originalObjectives>0){
+  mode='game';corePct=clamp(100*ats.totals.completedObjectives/ats.totals.originalObjectives);
+ }
+ if(score && !mode && mediaType==='games')mode='game';
+ const progress=mode?{mode,core,core_pct:corePct,optional,optional_pct:optPct,episodes,
+   episodes_pct:episodes?clamp(episodes.done*100/episodes.total):null,
+   ...(score?{gamerscore:score}:{}),
+   ...(achievements!==null?{achievements}:{})}:null;
+ parent.postMessage({kind:'your-media-dashboard-guide-progress-v1',storage:memory,progress,adapterVersion:'5.1',provider:standard?'gamerscore-contract':(memory['media-dashboard-gamerscore-v1'] || memory.gamerscore)?'invalid-gamerscore-payload':alfa?'alfa':ats?'ats':lamb?'lamborghini':score?'generic-score':mode||'unknown'},'*');
+}
+function queue(){clearTimeout(debounce);debounce=setTimeout(report,180)}
+window.MediaDashboardGamerscore=Object.freeze({
+ publish(payload){
+  try{memory['media-dashboard-gamerscore-v1']=JSON.stringify(payload);queue();return true}
+  catch(_){return false}
+ }
+});
+window.guideStore={
+ getItem(k){return Object.prototype.hasOwnProperty.call(memory,String(k))?memory[String(k)]:null},
+ setItem(k,v){memory[String(k)]=String(v);queue()},
+ removeItem(k){delete memory[String(k)];queue()},
+ clear(){for(const k of Object.keys(memory))delete memory[k];queue()},
+ key(n){return Object.keys(memory)[n]??null},
+ get length(){return Object.keys(memory).length}
+};
+// The guide's own code stays exactly as written, so a copy it saves of itself also works outside the dashboard.
+try{Object.defineProperty(window,'localStorage',{configurable:true,get:()=>window.guideStore})}catch(_){}
+window.addEventListener('DOMContentLoaded',()=>{
+ document.addEventListener('change',queue,true);
+ document.addEventListener('input',queue,true);
+ for(const action of ['al64:achievement-unlocked','al64:achievement-revoked','al64:progress-updated','al64:progress-reset'])
+   window.addEventListener(action,queue);
+ // Report programmatically updated percentages too, not only checkbox events.
+ const observer=new MutationObserver(queue);
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true,
+   attributes:true,attributeFilter:['aria-valuenow','data-completed','data-total','data-earned','data-percent','value']});
+ setTimeout(report,300);
+},{once:true});
+})();
+</script>"""
+
+def adapted_guide_page(payload, row):
+    if b'<html' not in payload[:3000].lower():
+        return payload
+    try: page=payload.decode('utf-8')
+    except UnicodeDecodeError: return payload
+    initial=json.loads(row['guide_state'] or '{}')
+    state_b64=base64.b64encode(json.dumps(initial,ensure_ascii=False).encode('utf-8')).decode('ascii')
+    follows=None
+    if PROFILE.on('achievements'):
+        with db() as c:guide,rows=steam_rows(c,row)
+        if guide:follows=[{k:r[k] for k in ('api','id','at')} for r in rows]
+    js=GUIDE_BRIDGE_JS.replace('__STATE_BASE64__',state_b64).replace('__MEDIA_GUIDE_TYPE__',row['type']).replace('__STEAM_JSON__',json.dumps(follows).replace('<','\\u003c'))
+    # Before any of the guide's own scripts.
+    page,count=re.subn(r'(?i)<head(\s[^>]*)?>',lambda m:m.group(0)+js,page,count=1)
+    if not count:page=re.sub(r'(?i)<html(\s[^>]*)?>',lambda m:m.group(0)+js,page,count=1)
+    return page.encode('utf-8')
+
+
+def gamers_public_snapshot(path,name,achievements=True,leave_out=()):
+ """Minimal read-only gaming summary for private achievements and linked Friends.
+
+ Never shares notes, passwords, walkthrough state, other media, or personal files.
+ Game titles are matched for comparison; guide achievement definitions are NOT assumed equivalent.
+ """
+ uri=path.resolve().as_uri()+'?mode=ro'
+ cx=sqlite3.connect(uri,uri=True,timeout=3)
+ cx.row_factory=sqlite3.Row
+ try:
+  rows=cx.execute("SELECT id,title,cover,attrs,guide_progress,walkthrough_dir FROM items WHERE type='games' ORDER BY id LIMIT 10000").fetchall()
+  has_achievements=cx.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='achievement_unlocks'").fetchone() is not None
+  activity=cx.execute('SELECT item_id,objective_id,title,points,earned_at FROM achievement_unlocks WHERE checked=1 ORDER BY (earned_at IS NOT NULL) DESC, earned_at DESC, item_id, objective_id LIMIT 100000').fetchall() if has_achievements else []
+ finally:cx.close()
+ rows=[r for r in rows if r['id'] not in leave_out]
+ earned=possible=scored=0;completed=[];games={};public_games=[]
+ if not achievements:activity=[]
+ for row in rows:
+  game_id=row['id'];title=str(row['title'])[:300];cover=bool(row['cover'])
+  games[game_id]={'title':title,'cover':cover}
+  try:
+   attrs=json.loads(row['attrs'] or '{}')
+   if not isinstance(attrs,dict):attrs={}
+  except (TypeError,ValueError):attrs={}
+  try:
+   progress=json.loads(row['guide_progress'] or '{}')
+   if not isinstance(progress,dict):progress={}
+  except (TypeError,ValueError):progress={}
+  status=str(attrs.get('status',''))[:60].strip()
+  date=attrs.get('completed_date','')
+  date=date if isinstance(date,str) and re.fullmatch(r'\d{4}(-\d{2}(-\d{2})?)?',date) else None  # a day, a month or just a year
+  score=progress.get('gamerscore')
+  e=t=None
+  if achievements and row['walkthrough_dir'] and isinstance(score,dict):
+   maybe_e,maybe_t=score.get('earned'),score.get('total')
+   if type(maybe_e) in (int,float) and type(maybe_t) in (int,float) and all(math.isfinite(z) for z in (maybe_e,maybe_t)) and 0<=maybe_e<=maybe_t<=1000000 and maybe_t>0 and all(abs(z*1000-round(z*1000))<0.000001 for z in (maybe_e,maybe_t)):
+    e=round(maybe_e,3);t=round(maybe_t,3)
+    earned+=e;possible+=t;scored+=1
+  if status.lower() in ('completed','finished','played') and date:
+   completed.append({'id':game_id,'title':title,'cover':cover,'date':date})
+  public_games.append({'id':game_id,'title':title,'cover':cover,'status':status,'completed_date':date,
+                       'earned':e,'possible':t})
+ completed.sort(key=lambda v:(v['date'],v['title']),reverse=True)
+ achievements=[{'id':r['item_id'],'title':games[r['item_id']]['title'],'cover':games[r['item_id']]['cover'],
+                'achievement':str(r['title'])[:300],'points':r['points'],'date':r['earned_at']}
+               for r in activity if r['item_id'] in games]
+ return {'name':name,'earned':round(earned,3),'possible':round(possible,3),'scored_games':scored,
+         'completed_games':len(completed),'completions':completed,'achievements':achievements,'games':public_games}
+
+def record_achievements(c,item_id,achievements):
+ already_tracking=c.execute('SELECT 1 FROM achievement_tracking WHERE item_id=?',(item_id,)).fetchone() is not None
+ if not already_tracking:
+  c.execute('INSERT INTO achievement_tracking(item_id,initialized_at) VALUES (?,?)',(item_id,utcnow().isoformat()+'Z'))
+ old_ids={r['objective_id']:r['checked'] for r in c.execute('SELECT objective_id,checked FROM achievement_unlocks WHERE item_id=?',(item_id,))}
+ new_ids={e['id'] for e in achievements}
+ for a in achievements:
+  if a['id'] not in old_ids:
+   date=a.get('earnedAt') or ((utcnow().isoformat()+'Z') if already_tracking else None)
+   c.execute('INSERT INTO achievement_unlocks(item_id,objective_id,title,points,earned_at,checked) VALUES (?,?,?,?,?,1)',(item_id,a['id'],a['title'],a['points'],date))
+  elif not old_ids[a['id']]:
+   c.execute('UPDATE achievement_unlocks SET title=?,points=?,earned_at=?,checked=1 WHERE item_id=? AND objective_id=?',(a['title'],a['points'],a.get('earnedAt') or utcnow().isoformat()+'Z',item_id,a['id']))
+  else:
+   c.execute('UPDATE achievement_unlocks SET title=?,points=?,earned_at=COALESCE(earned_at,?) WHERE item_id=? AND objective_id=?',(a['title'],a['points'],a.get('earnedAt'),item_id,a['id']))
+ if old_ids:
+  c.executemany('UPDATE achievement_unlocks SET checked=0 WHERE item_id=? AND objective_id=?',[(item_id,x) for x in old_ids if x not in new_ids])
+
+# ---------------------------------------------------------------- Steam
+
+def steam_rows(c,row):
+ """(the guide's Steam list or None, the ones this person has unlocked)"""
+ guide=steam.guide_map(guide_file(row)) if row['type']=='games' else None
+ if not guide or not (steam.ready() and steam.sync_on()):return guide,[]
+ have={r['api']:r['at'] for r in c.execute("SELECT api,at FROM steam_unlocks WHERE appid=? AND api!=''",(guide['appid'],))}
+ return guide,steam.earned(guide,have)
+
+def steam_guides():
+ """{appid: [entries]} for guides that use Steam's own achievements."""
+ if not PROFILE.on('achievements'):return {}
+ found={}
+ with db() as c:rows=c.execute("SELECT * FROM items WHERE type='games' AND walkthrough_dir IS NOT NULL").fetchall()
+ for row in rows:
+  guide=steam.guide_map(guide_file(row))
+  if guide:found.setdefault(guide['appid'],[]).append(row)
+ return found
+
+def steam_update(appid,have):
+ """Record what Steam has, and tick it off everywhere. The first look at a game is what you already had, not news."""
+ entries=steam_guides().get(appid,[]);now=int(time.time())
+ with db() as c:
+  c.execute('BEGIN IMMEDIATE')
+  known={r['api'] for r in c.execute('SELECT api FROM steam_unlocks WHERE appid=?',(appid,))}
+  fresh={a for a in have if a not in known};news={a for a in fresh if '' in known and now-have[a]<7200}
+  c.executemany('INSERT INTO steam_unlocks(appid,api,at) VALUES(?,?,?) ON CONFLICT DO UPDATE SET at=excluded.at',[(appid,'',now),*((appid,a,t) for a,t in have.items())])
+  for entry in entries:
+   row=c.execute('SELECT * FROM items WHERE id=?',(entry['id'],)).fetchone()
+   if not row or not row['walkthrough_dir']:continue
+   guide,rows=steam_rows(c,row);before=json.loads(row['guide_progress'] or 'null')
+   if not rows:continue
+   after=steam.merge(before,guide,rows)
+   if after!=before:
+    record_achievements(c,row['id'],after['achievements'])
+    c.execute('UPDATE items SET guide_progress=? WHERE id=?',(json.dumps(after),row['id']))
+   for r in rows:
+    if r['api'] in news:steam.add_news({'item':row['id'],'game':row['title'],**{k:r[k] for k in ('id','title','points','toast','at')}})
+
+def steam_filler():
+ """Looks up the games a Steam import added, one at a time and slowly, so nobody's website is flooded.
+
+ details: 'steam' or 'wikipedia' (whose cover to try first) while waiting, 'redo' for games added by 1.6.0, which took the first
+ cover Wikipedia had, then 'exact' or 'none'. Only empty fields are filled in. A redo replaces what the import itself wrote, and
+ only in entries nobody has touched since.
+ """
+ misses=0
+ while True:
+  with db() as c:row=c.execute("SELECT s.appid,s.details,i.*,i.updated_at=i.created_at AS untouched FROM steam_games s JOIN items i ON i.id=s.item_id WHERE s.details IN ('wikipedia','steam','redo') ORDER BY s.item_id LIMIT 1").fetchone()
+  if not row:steam_filler.wake.wait(60);steam_filler.wake.clear();continue
+  redo=row['details']=='redo' and bool(row['untouched'])
+  try:found=steam.details(row['title'],row['appid'],'wikipedia' if row['details']=='wikipedia' else 'steam',bool(row['cover']) and not redo)
+  except Exception as e:print('Looking up a game failed:',type(e).__name__);found={'attrs':{},'cover':None,'again':''}
+  retry=bool(found['again']) and misses<8;misses=misses+1 if found['again'] else 0;name=None
+  if found['cover'] and not (retry and redo):
+   ext='jpg' if found['cover'][:2]==b'\xff\xd8' else 'png' if found['cover'][:4]==b'\x89PNG' else 'webp'
+   name='user-'+secrets.token_hex(16)+'.'+ext;(MEDIA/name).write_bytes(found['cover'])
+  spare=name
+  with db() as c:
+   c.execute('BEGIN IMMEDIATE');now=c.execute('SELECT attrs,cover,updated_at=created_at AS untouched FROM items WHERE id=?',(row['id'],)).fetchone()
+   if now:
+    replace=redo and bool(now['untouched']);attrs=json.loads(now['attrs'] or '{}')
+    attrs.update({k:v for k,v in clean_attrs(found['attrs']).items() if replace or not str(attrs.get(k) or '').strip()})
+    cover=now['cover']
+    if name and (replace or not cover):cover='/static/assets/'+name;spare=Path(now['cover']).name if now['cover'] else None
+    c.execute('UPDATE items SET attrs=?,cover=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),cover,row['id']))
+    if not retry:c.execute('UPDATE steam_games SET details=? WHERE item_id=?',('exact' if found['attrs'] or cover else 'none',row['id']))
+  if spare and re.fullmatch(r'user-[a-f0-9]{32}\.\w+',spare):(MEDIA/spare).unlink(missing_ok=True)
+  time.sleep(min(600,30*misses) if retry else float(os.environ.get('MEDIA_STEAM_PAUSE','1.5')))
+steam_filler.wake=threading.Event()
+
+def write_backup(target,wishlist=None):
+ """Everything needed to put this dashboard back: entries, artwork, guides and progress. No sign-ins, keys or friend secrets."""
+ with tempfile.TemporaryDirectory(prefix='media-dashboard-') as temp:
+  snapshot=Path(temp)/'media.sqlite3'
+  source=db();dest=sqlite3.connect(snapshot)
+  try:source.backup(dest)
+  finally:source.close();dest.close()
+  d=sqlite3.connect(snapshot)
+  try:
+   d.execute('DELETE FROM sessions');d.commit()
+   d.execute('PRAGMA wal_checkpoint(TRUNCATE)');d.execute('PRAGMA journal_mode=DELETE')
+  finally:d.close()
+  part=target.with_name(target.name+'.part')
+  with zipfile.ZipFile(part,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=3,allowZip64=True) as zz:
+   zz.write(snapshot,'data/media.sqlite3')
+   for extra in [PROFILE.file,*(PROFILE.images.glob('avatar-*'))]:
+    if extra.is_file():zz.write(extra,'data/'+extra.relative_to(DATA).as_posix())
+   # Friend links hold shared secrets, so they are left out: re-link friends after a restore.
+   for art in MEDIA.iterdir():
+    if art.is_file():zz.write(art,'data/assets/'+art.name)
+   for doc in WALKS.rglob('*'):
+    if doc.is_file():zz.write(doc,'data/'+doc.relative_to(DATA).as_posix())
+   if wishlist and wishlist.is_file():zz.write(wishlist,'wishlist-data.json')
+   zz.writestr('HOW-TO-RESTORE.txt','1. Install Your Media Dashboard, open its Control panel from the Start menu and press Stop.\r\n2. Press "Show folder" there, and open the folder called "data".\r\n3. Copy everything inside this backup\'s "data" folder into it, replacing what is there. If you see media.sqlite3-wal or media.sqlite3-shm, delete those two.\r\n4. Press Start. Your password is the one you had when you made this backup.\r\n'+('\r\nYour Wishlist: open it, go to Settings, press "Restore a backup" and choose wishlist-data.json from here.\r\n' if wishlist else ''))
+  os.replace(part,target)
+
+def shared_cover(item_id):
+ # Only cover artwork of entries in the shared libraries, never any other file.
+ with db() as c:
+  row=c.execute("SELECT type,cover FROM items WHERE id=?",(item_id,)).fetchone()
+ if not row or row['type'] not in PROFILE.get()['libraries']:return None
+ row=(row['cover'],)
+ if not row or not row[0]:return None
+ cover=row[0]
+ if not isinstance(cover,str) or not re.fullmatch(r'/static/assets/[A-Za-z0-9_.-]+\.(?:webp|png|jpg|jpeg|gif)',cover,re.I):return None
+ asset=(MEDIA/cover.rsplit('/',1)[-1]).resolve()
+ if asset.parent!=MEDIA.resolve() or not asset.is_file() or asset.stat().st_size>6*1024*1024:return None
+ return asset
+
+
+def v71_guide_overall_pct(progress):
+ """Return real all-objective guide completion, or None when unreported."""
+ if not isinstance(progress,dict):return None
+ score=progress.get('gamerscore')
+ def ratio(c):
+  return isinstance(c,dict) and type(c.get('done')) is int and type(c.get('total')) is int and c['total']>0 and 0<=c['done']<=c['total']
+ def pct(done,total):return int(math.floor(100*done/total+0.5))
+ if isinstance(score,dict):
+  objectives=score.get('objectives')
+  if isinstance(objectives,dict) and type(objectives.get('completed')) is int and type(objectives.get('total')) is int and objectives['total']>0 and 0<=objectives['completed']<=objectives['total']:
+   return pct(objectives['completed'],objectives['total'])
+ valid_score=(isinstance(score,dict) and type(score.get('earned')) in (int,float) and type(score.get('total')) in (int,float) and math.isfinite(score['earned']) and math.isfinite(score['total']) and score['total']>0 and 0<=score['earned']<=score['total'])
+ counts=[c for c in (progress.get('core'),progress.get('optional')) if ratio(c)]
+ optional_pct=progress.get('optional_pct')
+ if len(counts)==1 and type(optional_pct) is int and 0<=optional_pct<=100 and not ratio(progress.get('optional')) and valid_score:
+  return pct(score['earned'],score['total'])
+ if counts:return pct(sum(c['done'] for c in counts),sum(c['total'] for c in counts))
+ if valid_score:return pct(score['earned'],score['total'])
+ core_pct=progress.get('core_pct')
+ if type(core_pct) is int and 0<=core_pct<=100 and type(optional_pct) is not int:return core_pct
+ return None
+
+# What a linked friend may see of this library. Notes stay private unless switched on in Settings.
+def library_snapshot(leave_out=()):
+ profile=PROFILE.get();allowed=set(profile['libraries']);scores=PROFILE.on('achievements')
+ with db() as cx:
+  rows=cx.execute("SELECT id,type,title,attrs,cover,walkthrough_dir,walkthrough_entry,guide_progress,created_at FROM items WHERE type IN ('games','books','movies','shows') ORDER BY id DESC LIMIT 10000").fetchall()
+ out=[]
+ for row in rows:
+  if row['type'] not in allowed or row['id'] in leave_out:continue
+  try:
+   attrs=json.loads(row['attrs'] or '{}')
+   if not isinstance(attrs,dict):attrs={}
+  except (ValueError,TypeError):attrs={}
+  try:
+   progress=json.loads(row['guide_progress'] or '{}')
+   if not isinstance(progress,dict):progress={}
+  except (ValueError,TypeError):progress={}
+  gs=progress.get('gamerscore');score=None
+  if scores and row['type']=='games' and row['walkthrough_dir'] and isinstance(gs,dict):
+   e,t=gs.get('earned'),gs.get('total')
+   if type(e) in (int,float) and type(t) in (int,float) and math.isfinite(e) and math.isfinite(t) and 0<=e<=t and t>0:
+    score={'earned':round(e,3),'total':round(t,3)}
+  item={'id':row['id'],'type':row['type'],'title':str(row['title'])[:300],
+        'guide_entry':row['walkthrough_entry'] or '','cover':bool(row['cover']),'cover_v':hashlib.sha256(row['cover'].encode()).hexdigest()[:10] if row['cover'] else '','has_walkthrough':bool(row['walkthrough_dir'] and row['walkthrough_entry']),'score':score,
+        'completion_pct':v71_guide_overall_pct(progress) if row['type']=='games' and row['walkthrough_dir'] and row['walkthrough_entry'] else None,
+        'created_at':str(row['created_at'] or '')}
+  for name in ('status','creator','genre','platform','year','rating','length','start_date','completed_date')+(('notes',) if profile['share_notes'] else ()):
+   value=attrs.get(name)
+   item[name]=str(value)[:2500] if isinstance(value,(str,int,float)) else ''
+  out.append(item)
+ return out
+
+# Checkbox interactions are blocked in the companion iframe. Scripted navigation and
+# expansion can still work; the parent deliberately has no saving message listener.
+FRIEND_PREVIEW_LOCK = r'''<script>
+document.addEventListener('click',function(e){
+ const el=e.target;
+ if(!el||!el.closest)return;
+ const target=el.closest('input[type="checkbox"],label');
+ if(!target)return;
+ if(target.matches('input[type="checkbox"]') || (target.matches('label') && (target.querySelector('input[type="checkbox"]') || (target.htmlFor && document.getElementById(target.htmlFor)?.type==='checkbox')))){
+  e.preventDefault();e.stopImmediatePropagation();
+ }
+},true);
+</script>'''
+
+def adapted_script(content):
+ try:script=content.decode('utf-8')
+ except UnicodeDecodeError:return content
+ script=re.sub(r'(?:window|globalThis)\.localStorage(?=\.)','guideStore',script)
+ return re.sub(r'(?<![\w.])localStorage(?=\.)','guideStore',script).encode('utf-8')
+
+def shared_guide(item_id,relative):
+ """A file of one of MY walkthroughs, prepared for a friend to look at. Read-only by construction."""
+ with db() as c:row=c.execute("SELECT type,walkthrough_dir,walkthrough_entry,guide_state FROM items WHERE id=? AND type IN ('games','shows')",(item_id,)).fetchone()
+ if not row or row['type'] not in PROFILE.get()['libraries'] or not re.fullmatch('[a-f0-9]{36}',row['walkthrough_dir'] or ''):return None
+ folder=(WALKS/row['walkthrough_dir']).resolve();target=(folder/relative).resolve()
+ if not target.is_relative_to(folder) or not target.is_file() or target.suffix.lower() not in WALK_EXT or target.stat().st_size>12*1024*1024:return None
+ content=target.read_bytes()
+ if target.suffix.lower() in ('.html','.htm'):
+  content=adapted_guide_page(content,row)
+  try:content=re.sub(r'(?i)</head\s*>',lambda m:FRIEND_PREVIEW_LOCK+m.group(0),content.decode('utf-8'),count=1).encode('utf-8')
+  except UnicodeDecodeError:pass
+ elif target.suffix.lower()=='.js':content=adapted_script(content)
+ return content
+
+def friend_snapshot():
+ """Everything a linked friend receives: gaming summary, library list, names. Never passwords, files or settings."""
+ profile=PROFILE.get();on=PROFILE.on('achievements')
+ with db() as c:sample=set(samples.ids(c))  # yours to look at, not part of your collection
+ return {'gaming':{**gamers_public_snapshot(DB,PROFILE.display(),on,sample),'tracks_achievements':on} if 'games' in profile['libraries'] else {**EMPTY_GAMING,'name':PROFILE.display()},
+         'library':library_snapshot(sample),'avatar_v':profile['avatar']}
+
+EMPTY_GAMING={'earned':0,'possible':0,'scored_games':0,'completed_games':0,'completions':[],'achievements':[],'games':[],'tracks_achievements':False}
+
+PEERS=None
+def start_peers():
+ global PEERS
+ PEERS=Peers(DATA,me=lambda:{'name':PROFILE.display(),'gamertag':PROFILE.get()['gamertag']},snapshot=friend_snapshot,
+             cover=lambda i:(lambda f:f.read_bytes() if f else None)(shared_cover(i)),guide=shared_guide,avatar=PROFILE.avatar_bytes)
+ if PROFILE.on('friends'):PEERS.start(PEER_PORT)
+
+def friend_card(friend):
+ """What the browser needs to know about one friend. The shared secret never leaves the server."""
+ snap=PEERS.snapshot_of(friend['id']) or {}
+ gaming=snap.get('gaming') or {}
+ # Judged by when they were last in touch, which is right whichever of the two does the calling.
+ fresh=bool(friend.get('last_ok')) and time.time()-friend['last_ok']<200
+ return {'id':friend['id'],'name':friend['gamertag'] or friend['name'],'linked':bool(friend.get('linked')),'online':fresh,'invited':bool(friend.get('invited')),
+         'url':friend.get('url',''),'last_ok':friend.get('last_ok'),'error':'' if fresh else friend.get('error',''),
+         'avatar':f"/api/friends/{friend['id']}/avatar?v={hashlib.sha256((str(snap.get('avatar_v'))+friend['name']).encode()).hexdigest()[:8]}",
+         'earned':gaming.get('earned',0),'possible':gaming.get('possible',0),'scored_games':gaming.get('scored_games',0),'tracks_achievements':bool(gaming.get('tracks_achievements'))}
+
+def chosen_friend(wanted):
+ """The friend picked in the browser, else the first one that has delivered something."""
+ linked=[f for f in PEERS.friends() if PEERS.snapshot_of(f['id'])]
+ return next((f for f in linked if f['id']==wanted),linked[0] if linked else None)
+
+class App(BaseHTTPRequestHandler):
+ server_version='YourMediaDashboard'; sys_version=''
+ def log_message(self,format,*args):
+  if not self.path.startswith(('/api/status','/api/steam/news','/steam/return')):super().log_message(format,*args)
+ def result(self,data,status=200,headers=None):
+  raw=json.dumps(data,ensure_ascii=False,default=str).encode()
+  self.send_response(status)
+  self.send_header('Content-Type','application/json; charset=utf-8')
+  self.send_header('Content-Length',str(len(raw)))
+  self.send_header('Cache-Control','no-store')
+  self.send_header('X-Robots-Tag','noindex, nofollow, noarchive')
+  self.send_header('X-Content-Type-Options','nosniff')
+  self.send_header('X-Frame-Options','DENY')
+  self.send_header('Referrer-Policy','no-referrer')
+  for a,b in (headers or {}).items():self.send_header(a,b)
+  self.end_headers();self.wfile.write(raw)
+ def error(self,message,code=400):self.result({'error':message},code)
+ def parse_body(self, limit=MAX_BODY):
+  n=int(self.headers.get('Content-Length','0'))
+  if n<=0 or n>limit:raise ValueError('Request is empty or too large')
+  try:return json.loads(self.rfile.read(n))
+  except json.JSONDecodeError:raise ValueError('Invalid JSON')
+ def session(self):
+  candidates=extract_cookies('; '.join(self.headers.get_all('Cookie',[])))
+  if not candidates:return None
+  now=time.time()
+  with db() as c:
+   for sid in candidates:
+    token=hashlib.sha256(sid.encode()).hexdigest()
+    r=c.execute('SELECT csrf,expires FROM sessions WHERE sid_hash=?',(token,)).fetchone()
+    if r and r['expires']>now:return {'sid':token,'csrf':r['csrf']}
+  return None
+ def requires_login(self,unsafe=False):
+  ss=self.session()
+  if not ss:self.error('Please sign in',401);return False
+  if unsafe:
+   if not hmac.compare_digest(self.headers.get('X-CSRF-Token',''),ss['csrf']):
+    self.error('Session security token missing',403);return False
+   origin=self.headers.get('Origin')
+   if origin:
+    target=self.headers.get('Host','')
+    if urlsplit(origin).netloc!=target:
+     self.error('Origin not allowed',403);return False
+  return True
+ def login_cookie(self,sid):
+  cookie=f'{COOKIE_NAME}={sid}; HttpOnly; SameSite=Lax; Path=/; Max-Age={SESSION_LIFE}'
+  if self.headers.get('X-Forwarded-Proto','').lower()=='https' or os.environ.get('MEDIA_HTTPS_ONLY')=='1':cookie+='; Secure'
+  return cookie
+ def new_session(self):
+  sid=secrets.token_hex(32);csrf=secrets.token_hex(32)
+  with db() as c:
+   c.execute('DELETE FROM sessions WHERE expires<?',(int(time.time()),))
+   c.execute('INSERT INTO sessions VALUES(?,?,?)',(hashlib.sha256(sid.encode()).hexdigest(),csrf,int(time.time())+SESSION_LIFE))
+  self.result({'ok':True,'csrf':csrf},headers={'Set-Cookie':self.login_cookie(sid)})
+ def route(self):
+  url=urlsplit(self.path);p=unquote(url.path);q=parse_qs(url.query)
+  method=self.command
+  # Friend links also work through the dashboard's own hostname, for people with a single tunnel.
+  if self.path.startswith(PEER_PREFIX+'/'):
+   if PROFILE.on('friends'):PEERS.answer(self)
+   else:self.error('Not found',404)
+   return
+  if p=='/api/status' and method=='GET':
+   ss=self.session();self.result({'app':'your-media-dashboard','version':VERSION,'needs_setup':not bool(setting('password')),'logged_in':bool(ss),'csrf':ss['csrf'] if ss else None});return
+  if p=='/api/setup' and method=='POST':
+   if setting('password'):self.error('Account is already set up',409);return
+   # Proxied remote requests can arrive from loopback via cloudflared; never allow remote first-run setup.
+   if not ipaddress.ip_address(self.client_address[0]).is_loopback or any(self.headers.get(h) for h in ('CF-Connecting-IP','X-Forwarded-For','Forwarded')):
+    self.error('Initial setup must be completed locally before enabling the tunnel',403);return
+   data=self.parse_body();password=data.get('password','')
+   if not isinstance(password,str) or len(password)<12:self.error('Use at least 12 characters for your password');return
+   with LOCK:
+    if setting('password'):self.error('Account is already set up',409);return
+    set_setting('password',pw_hash(password))
+   self.new_session();return
+  if p=='/api/login' and method=='POST':
+   if not setting('password'):self.error('Please set up your account first',409);return
+   ip=self.client_address[0];now=time.monotonic()
+   with LOCK:
+    old=[t for t in ATTEMPTS.get(ip,[]) if now-t<300]
+    if len(old)>=8:self.error('Too many login attempts. Try again later.',429);return
+    ATTEMPTS[ip]=old
+   data=self.parse_body()
+   if not pw_ok(data.get('password',''),setting('password')):
+    with LOCK:ATTEMPTS.setdefault(ip,[]).append(now)
+    self.error('Incorrect password',401);return
+   with LOCK:ATTEMPTS.pop(ip,None)
+   self.new_session();return
+  if p=='/api/overlay-login' and method=='POST':
+   # Your Overlay runs on this PC for the same person, so it proves that with a key only they can read, not a password.
+   if not self.at_this_pc():self.error('Only on this PC',403);return
+   if not setting('password'):self.error('Please set up your account first',409);return
+   key=self.parse_body(1000).get('key','')
+   if not OVERLAY_KEY or not isinstance(key,str) or not hmac.compare_digest(key.encode(),OVERLAY_KEY.encode()):self.error('That key is not valid',401);return
+   self.new_session();return
+  if p=='/api/logout' and method=='POST':
+   if not self.requires_login(True):return
+   ss=self.session()
+   with db() as c:c.execute('DELETE FROM sessions WHERE sid_hash=?',(ss['sid'],))
+   self.result({'ok':True},headers={'Set-Cookie':f'{COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0'});return
+  if p.startswith('/api/'):
+   if not self.requires_login(method!='GET'):return
+   if p.startswith('/api/art/'):artwork.art_route(self,p,q,method);return
+   if self.suite_routes(p,method,q):return
+   if p=='/api/backup' and method=='GET':
+    with tempfile.TemporaryDirectory(prefix='media-dashboard-') as temp:
+     backup=Path(temp)/'backup.zip';write_backup(backup);self.send_file(backup.read_bytes(),'application/zip','media-dashboard-full-backup.zip')
+    return
+   progress_match=re.fullmatch(r'/api/items/(\d+)/guide-progress',p)
+   if progress_match and method=='POST':
+    item_id=int(progress_match.group(1))
+    data=self.parse_body(limit=600000)
+    storage=data.get('storage'); progress=data.get('progress')
+    if not isinstance(storage,dict) or len(storage)>40 or any(not isinstance(k,str) or len(k)>140 or not isinstance(v,str) or len(v)>300000 for k,v in storage.items()):
+     self.error('Invalid guide state');return
+    if len(json.dumps(storage))>2300000:self.error('Guide state too large');return
+    if progress is not None:
+     if not isinstance(progress,dict) or progress.get('mode') not in ('arkham','redout','risk','game','episodes'):
+      self.error('Invalid guide progress');return
+     for key in ('core','optional','episodes'):
+      val=progress.get(key)
+      if val is not None and (not isinstance(val,dict) or any(not isinstance(val.get(k),int) or isinstance(val.get(k),bool) for k in ('done','total')) or not 0<=val['done']<=val['total']<=100000):
+       self.error('Invalid progress count');return
+     for key in ('core_pct','optional_pct','episodes_pct'):
+      val=progress.get(key)
+      if val is not None and (not isinstance(val,int) or isinstance(val,bool) or not 0<=val<=100):self.error('Invalid progress percentage');return
+     # Gamerscore may include fractional tenths, as in The Long Haul's 1,041
+     # objective campaign. Only finite values with at most 1 decimal allowed.
+     def points_ok(value,maximum):
+      return type(value) in (int,float) and math.isfinite(value) and 0<=value<=maximum and abs(value*1000-round(value*1000))<0.000001
+     achievements=progress.get('achievements')
+     if achievements is not None:
+      if not isinstance(achievements,list) or len(achievements)>10000:
+       self.error('Invalid achievement list');return
+      unique_ids=set()
+      for a in achievements:
+       if (not isinstance(a,dict) or not isinstance(a.get('id'),str) or
+           not (1<=len(a['id'])<=140) or not isinstance(a.get('title'),str) or
+           not (1<=len(a['title'])<=300) or not points_ok(a.get('points'),100000) or a['id'] in unique_ids):
+        self.error('Invalid achievement details');return
+       at=a.get('earnedAt')
+       if at is not None:
+        if not isinstance(at,str) or len(at)>40:
+         self.error('Invalid achievement date');return
+        try:
+         parsed=datetime.fromisoformat(at.replace('Z','+00:00'))
+         if parsed.tzinfo is None:raise ValueError('timezone required')
+        except ValueError:
+         self.error('Invalid achievement date');return
+       unique_ids.add(a['id'])
+     # Only games can contribute an earned custom Gamerscore; validate before storing.
+     score=progress.get('gamerscore')
+     if score is not None:
+      valid_score=(isinstance(score,dict) and
+        all(points_ok(score.get(k),1000000) for k in ('earned','total')) and
+        0<=score['earned']<=score['total'] and score['total']>0)
+      if not valid_score:self.error('Invalid guide Gamerscore');return
+     # Achievements switched off: keep the checkmarks and completion, record no scores or unlocks.
+     if not PROFILE.on('achievements'):progress={k:v for k,v in progress.items() if k not in ('achievements','gamerscore')}
+    with db() as c:
+     row=c.execute("SELECT id,type,walkthrough_dir,walkthrough_entry FROM items WHERE id=? AND type IN ('games','shows')",(item_id,)).fetchone()
+     if not row or not row['walkthrough_dir']:self.error('No guide attached',404);return
+     guide,rows=steam_rows(c,row) if PROFILE.on('achievements') else (None,[])
+     if rows:progress=steam.merge(progress,guide,rows)  # what Steam has counts, whatever the guide itself says
+     if progress and progress.get('gamerscore') is not None and row['type']!='games':
+      self.error('Gamerscore is only supported for games');return
+     # Record earned checklist entries once per game. Historical checkmarks
+     # already present at the first 4.7 sync are explicitly undated.
+     if progress and progress.get('achievements') is not None:
+      if row['type']!='games':self.error('Achievements are only supported for games');return
+      achievements=progress['achievements']
+      record_achievements(c,item_id,achievements)
+     c.execute('UPDATE items SET guide_state=?,guide_progress=? WHERE id=?',(json.dumps(storage,ensure_ascii=False),json.dumps(progress) if progress else None,item_id))
+    self.result({'ok':True});return
+   art_match=re.fullmatch(r'/api/items/(\d+)/guide-art',p)
+   if art_match and method=='POST':
+    art=clean_art(self.parse_body(12*1024*1024).get('art'))
+    with db() as c:row=c.execute("SELECT walkthrough_dir,walkthrough_entry FROM items WHERE id=? AND type IN ('games','shows')",(int(art_match.group(1)),)).fetchone()
+    file=guide_file(row) if row else None
+    if not file or not file.is_file():self.error('No guide attached',404);return
+    with LOCK:put_art(file,art)
+    self.result({'ok':True});return
+   upload_match=re.fullmatch(r'/api/items/(\d+)/walkthrough',p)
+   if upload_match and method in ('POST','DELETE'):
+    item_id=int(upload_match.group(1))
+    with db() as c:
+     row=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
+     if row is None or row['type'] not in ('games','shows'):self.error('Game or TV show not found',404);return
+     state,progress=row['guide_state'],row['guide_progress'];kept=True
+     if method=='POST':
+      data=self.parse_body()
+      folder,entry=unpack_walkthrough(data.get('filename'),data.get('data'));fresh=WALKS/folder/entry
+      try:previous=guide_file(row).read_bytes()
+      except (OSError,AttributeError):previous=b''
+      now=fresh.read_bytes()
+      if data.get('reset') is True:state=progress=None;kept=False
+      elif previous and guide_code(previous) and guide_code(now) and guide_code(previous)!=guide_code(now):
+       progress=None;kept=False  # a guide to something else: its score starts fresh, and the old ticks wait in case the old guide comes back
+      # Artwork added in the old copy moves into the new one, unless the new one brings its own.
+      art=guide_art(previous)
+      if art and art.get('savedAt') and kept and guide_art(now)=={}:
+       try:put_art(fresh,clean_art(art))
+       except (ValueError,OSError):pass
+     else:folder,entry,progress=None,None,None  # the ticks stay, in case the guide is added again
+     old_dir=row['walkthrough_dir']
+     c.execute('UPDATE items SET walkthrough_dir=?,walkthrough_entry=?,guide_state=?,guide_progress=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(folder,entry,state,progress,item_id))
+     if method=='POST' and data.get('reset') is True:c.execute('UPDATE achievement_unlocks SET checked=0 WHERE item_id=?',(item_id,))
+     c.execute('INSERT INTO audit_log(event,item_id) VALUES(?,?)',('walkthrough-upload' if folder else 'walkthrough-remove',item_id))
+     updated=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
+    if old_dir and re.fullmatch('[a-f0-9]{36}',old_dir):shutil.rmtree(WALKS/old_dir,ignore_errors=True)
+    if method=='POST':steam.WAKE.set()
+    # A guide with an empty place for artwork can be given some straight away.
+    self.result({'item':item_json(updated),'art_wanted':method=='POST' and row['type']=='games' and guide_art(fresh.read_bytes())=={}});return
+   if p=='/api/friends/library' and method=='GET':
+    friend=chosen_friend(q.get('friend',[''])[0]) if PROFILE.on('friends') else None
+    if not friend:self.result({'enabled':False,'reason':'No friends linked yet.'});return
+    snap=PEERS.snapshot_of(friend['id']) or {}
+    self.result({'enabled':True,'friend':friend_card(friend),'friend_name':friend['gamertag'] or friend['name'],'items':snap.get('library',[])});return
+   cover_match=re.fullmatch(r'/api/friends/(self|[0-9a-f]{12})/cover/(\d{1,12})',p)
+   if cover_match and method=='GET':
+    who,item_id=cover_match.group(1),int(cover_match.group(2))
+    if who=='self':
+     asset=shared_cover(item_id);art=(asset.read_bytes(),mimetypes.guess_type(asset.name)[0]) if asset else None
+    else:art=PEERS.art(who,item_id) if PROFILE.on('friends') else None
+    if not art:self.error('Cover unavailable',404);return
+    self.send_file(art[0],art[1] or 'application/octet-stream','cover',attachment=False);return
+
+   if p=='/api/achievements/reset' and method=='POST':
+    # Strictly local to this installation. Never opens a peer database for writing.
+    request=self.parse_body(4096)
+    if not isinstance(request,dict):
+     self.error('Invalid reset request');return
+    password=request.get('password')
+    if request.get('confirmation')!='WIPE' or not isinstance(password,str) or not password:
+     self.error('Type WIPE and enter the dashboard password');return
+    attempt_key='achievement-wipe:'+self.client_address[0]
+    now=time.monotonic()
+    with LOCK:
+     recent=[t for t in ATTEMPTS.get(attempt_key,[]) if now-t<300]
+     if len(recent)>=5:self.error('Too many incorrect passwords. Try again later.',429);return
+     ATTEMPTS[attempt_key]=recent
+    if not pw_ok(password,setting('password')):
+     with LOCK:ATTEMPTS.setdefault(attempt_key,[]).append(now)
+     self.error('Incorrect dashboard password',403);return
+    with LOCK:ATTEMPTS.pop(attempt_key,None)
+    # An automatic SQLite-safe snapshot is required BEFORE modifying any game record.
+    # Keeping the file under private data/ prevents static HTTP access.
+    backup_dir=BASE/'data'/'achievement-wipe-backups'
+    backup_dir.mkdir(parents=True,exist_ok=True)
+    snapshot=backup_dir/('before-wipe-'+utcnow().strftime('%Y%m%d-%H%M%S')+'-'+secrets.token_hex(4)+'.sqlite3')
+    with LOCK:
+     try:
+      source=db();destination=sqlite3.connect(snapshot)
+      try:
+       source.backup(destination)
+       if destination.execute('PRAGMA quick_check').fetchone()[0]!='ok':raise sqlite3.DatabaseError('Backup integrity check failed')
+      finally:source.close();destination.close()
+     except Exception:
+      try:snapshot.unlink(missing_ok=True)
+      except OSError:pass
+      raise
+     with db() as c:
+      cleared=c.execute("SELECT COUNT(*) FROM achievement_unlocks WHERE item_id IN (SELECT id FROM items WHERE type='games')").fetchone()[0]
+      games=c.execute("SELECT COUNT(*) FROM items WHERE type='games'").fetchone()[0]
+      c.execute("DELETE FROM achievement_unlocks WHERE item_id IN (SELECT id FROM items WHERE type='games')")
+      c.execute("DELETE FROM achievement_tracking WHERE item_id IN (SELECT id FROM items WHERE type='games')")
+      c.execute("UPDATE items SET guide_state=NULL,guide_progress=NULL,updated_at=CURRENT_TIMESTAMP WHERE type='games'")
+      c.execute("INSERT INTO audit_log(event,item_id) VALUES('achievement-wipe',NULL)")
+    self.result({'ok':True,'cleared_achievement_rows':cleared,'game_guides_reset':games,'backup_created':True});return
+   if p=='/api/achievements' and method=='GET':
+    if not PROFILE.on('achievements'):self.result({**EMPTY_GAMING,'name':PROFILE.display(),'enabled':False});return
+    self.result(gamers_public_snapshot(DB,PROFILE.display()));return
+   if p=='/api/friends' and method=='GET':
+    if not PROFILE.on('friends'):self.result({'enabled':False,'off':True,'reason':'Friends are switched off in Settings.'});return
+    cards=[friend_card(f) for f in PEERS.friends()];friend=chosen_friend(q.get('friend',[''])[0])
+    if not friend:self.result({'enabled':False,'friends':cards,'reason':'No friends linked yet. Add one in Settings.'});return
+    card=friend_card(friend);theirs={**EMPTY_GAMING,**(PEERS.snapshot_of(friend['id']).get('gaming') or {})}
+    on=PROFILE.on('achievements')
+    self.result({'enabled':True,'friends':cards,
+     'self':{**gamers_public_snapshot(DB,PROFILE.display(),on),'tracks_achievements':on,'id':'self','avatar':PROFILE.public()['avatar']},
+     'friend':{**theirs,'name':card['name'],'id':card['id'],'avatar':card['avatar'],'online':card['online'],'last_ok':card['last_ok']}});return
+   if p=='/api/guide-progress' and method=='GET':
+    with db() as c:
+     rows=c.execute("SELECT id,guide_progress FROM items WHERE type IN ('games','shows') AND guide_progress IS NOT NULL").fetchall()
+    self.result({'progress':{str(row['id']):json.loads(row['guide_progress']) for row in rows}});return
+   if p=='/api/items' and method=='GET':
+    category=q.get('type',['all'])[0]
+    with db() as c:
+     if category in ALLOWED_TYPES:rows=c.execute('SELECT * FROM items WHERE type=? ORDER BY id',(category,)).fetchall()
+     else:rows=c.execute("SELECT * FROM items WHERE type IN ('games','books','movies','shows') ORDER BY id").fetchall()
+    with db() as c:sample=samples.ids(c)
+    self.result({'items':[item_json(r) for r in rows],'samples':sample});return
+   if p=='/api/items' and method=='POST':
+    d=self.parse_body();typ=d.get('type');title=str(d.get('title','')).strip()
+    if typ not in ALLOWED_TYPES or not title or len(title)>300:self.error('Select a library and provide a title (300 characters max)');return
+    attrs=clean_attrs(d.get('attrs',{}));validate_book_percent(typ,attrs);cover=store_image(d.get('image_data')) if d.get('image_data') else None
+    hero=store_image(d.get('hero_data')) if d.get('hero_data') else None
+    with db() as c:
+     cur=c.execute('INSERT INTO items (type,title,attrs,cover,hero) VALUES(?,?,?,?,?)',(typ,title,json.dumps(attrs,ensure_ascii=False),cover,hero))
+     new_id=cur.lastrowid
+     c.execute('INSERT INTO audit_log(event,item_id) VALUES(?,?)',('create',new_id))
+     row=c.execute('SELECT * FROM items WHERE id=?',(new_id,)).fetchone()
+    self.result({'item':item_json(row)},201);return
+   m=re.fullmatch(r'/api/items/(\d+)',p)
+   if m and method in ('PATCH','DELETE'):
+    item_id=int(m.group(1))
+    with db() as c:
+     row=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
+     if row is None:self.error('Entry not found',404);return
+     if method=='DELETE':
+      c.execute('DELETE FROM items WHERE id=?',(item_id,))
+      c.execute('INSERT INTO audit_log(event,item_id) VALUES(?,?)',('delete',item_id))
+      self.result({'ok':True});return
+     d=self.parse_body()
+     typ=d.get('type',row['type']);title=str(d.get('title',row['title'])).strip()
+     if typ not in ALLOWED_TYPES or not title or len(title)>300:self.error('Invalid entry title or type');return
+     new_attrs=clean_attrs(d.get('attrs',{}));validate_book_percent(typ,new_attrs);old=json.loads(row['attrs']);old.update(new_attrs)
+     cover=store_image(d.get('image_data')) if d.get('image_data') else row['cover']
+     if d.get('remove_cover'):cover=None
+     hero=store_image(d.get('hero_data')) if d.get('hero_data') else row['hero']
+     if d.get('remove_hero'):hero=None
+     c.execute('UPDATE items SET type=?,title=?,attrs=?,cover=?,hero=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(typ,title,json.dumps(old,ensure_ascii=False),cover,hero,item_id))
+     c.execute('INSERT INTO audit_log(event,item_id) VALUES(?,?)',('update',item_id))
+     new=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
+    self.result({'item':item_json(new)});return
+   if p=='/api/export' and method=='GET':
+    data={'exported_at':utcnow().isoformat()+'Z','items':read_items()}
+    blob=json.dumps(data,ensure_ascii=False,indent=2).encode()
+    self.send_file(blob,'application/json','media-dashboard-export.json');return
+   if p=='/api/password' and method=='POST':
+    d=self.parse_body();new=d.get('new','')
+    if not pw_ok(d.get('current',''),setting('password')):self.error('Current password is incorrect',401);return
+    if len(new)<12:self.error('New password must be at least 12 characters');return
+    set_setting('password',pw_hash(new))
+    with db() as c:c.execute('DELETE FROM sessions')
+    self.result({'ok':True},headers={'Set-Cookie':f'{COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0'});return
+   self.error('Not found',404);return
+  if method!='GET':self.error('Not found',404);return
+  friend_walkthrough=re.fullmatch(r'/friends-walkthrough/([0-9a-f]{12})/(\d{1,12})',p)
+  if friend_walkthrough:
+   if not self.session():self.error('Please sign in',401);return
+   fid,item_id=friend_walkthrough.group(1),int(friend_walkthrough.group(2))
+   friend_row=PEERS.find(fid) if PROFILE.on('friends') else None
+   entry=next((i for i in ((PEERS.snapshot_of(fid) or {}).get('library',[]) if friend_row else []) if i.get('id')==item_id and i.get('has_walkthrough')),None)
+   if not entry:self.error('That walkthrough is not available',404);return
+   # Signed URLs avoid sandbox cookie restrictions. This route never accepts POST.
+   token=walkthrough_token(item_id,'friend-'+fid,int(time.time())+60*60*12)
+   from urllib.parse import quote
+   src=f'/friends-walkthrough-files/{fid}/{item_id}/{token}/{quote(str(entry.get("guide_entry") or "index.html"),safe="/")}'
+   title=html.escape(str(entry.get('title','')),quote=True)
+   friend=html.escape(friend_row['gamertag'] or friend_row['name'],quote=True)
+   page=(f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
+     f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>Read-only guide · {title}</title>'
+     '<style>body{margin:0;background:#1a2823;color:#fdf7ed;font-family:system-ui}header{padding:14px 24px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}header a{color:#c2d6ca}iframe{box-sizing:border-box;width:100%;height:calc(100dvh - 104px);border:0;background:white}.note{background:#fff0db;color:#634a25;padding:8px 24px;font-size:12px}</style></head>'
+     f'<body><header><div><strong>{title}</strong> · {friend}’s walkthrough</div><a href="/">Back to my dashboard</a></header>'
+     '<div class="note">READ-ONLY PREVIEW · Achievement checkboxes are locked. Your friend’s saved progress cannot be changed here.</div>'
+     f'<iframe title="Read-only walkthrough for {title}" sandbox="allow-scripts" src="{html.escape(src,quote=True)}"></iframe><script src="/static/guidelinks.js?v={VERSION}"></script></body></html>').encode('utf-8')
+   self.send_response(200)
+   for k,v in [('Content-Security-Policy',"frame-src 'self'"),('Content-Type','text/html; charset=utf-8'),('Content-Length',str(len(page))),('Cache-Control','no-store'),('X-Robots-Tag','noindex, nofollow, noarchive'),('X-Content-Type-Options','nosniff'),('Referrer-Policy','no-referrer')]:self.send_header(k,v)
+   self.end_headers();self.wfile.write(page);return
+  friend_file=re.fullmatch(r'/friends-walkthrough-files/([0-9a-f]{12})/(\d{1,12})/(\d{10,12}-[a-f0-9]{64})/(.+)',p)
+  if friend_file:
+   fid,item_id,token,relative=friend_file.group(1),int(friend_file.group(2)),friend_file.group(3),friend_file.group(4)
+   if not PROFILE.on('friends') or not check_walkthrough_token(item_id,'friend-'+fid,token):self.error('Preview unavailable',404);return
+   suffix=Path(relative).suffix.lower()
+   if suffix not in WALK_EXT:self.error('Preview file not found',404);return
+   try:content=PEERS.guide(fid,item_id,relative)
+   except PeerError as error:
+    content=('<!DOCTYPE html><meta charset="utf-8"><body style="font:16px system-ui;background:#fdf7ed;color:#304337;padding:40px;max-width:560px;margin:auto"><h2>Can’t open this one</h2><p>'+html.escape(str(error))+'</p>').encode();suffix='.html'
+   if suffix in ('.html','.htm'):content=with_links(content)
+   ctype='text/html; charset=utf-8' if suffix in ('.html','.htm') else mimetypes.guess_type('x'+suffix)[0] or 'application/octet-stream'
+   self.send_response(200)
+   for k,v in [('Content-Type',ctype),('Content-Length',str(len(content))),('Cache-Control','no-store'),('X-Robots-Tag','noindex, nofollow, noarchive'),('X-Content-Type-Options','nosniff'),('Referrer-Policy','no-referrer')]:self.send_header(k,v)
+   self.send_header('Access-Control-Allow-Origin','*')
+   if suffix in ('.html','.htm','.svg'):
+    self.send_header('Content-Security-Policy',guide_policy(self.headers.get('Host'),scripts=suffix!='.svg'));self.send_header('X-DNS-Prefetch-Control','off')
+   self.end_headers();self.wfile.write(content);return
+  if p=='/steam/return' and method=='GET':self.steam_return(q);return
+  walkthrough_view=re.fullmatch(r'/walkthrough/(\d+)',p)
+  if walkthrough_view:
+   if not self.session():self.error('Please sign in',401);return
+   item_id=int(walkthrough_view.group(1))
+   with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type IN ('games','shows')",(item_id,)).fetchone()
+   if not row or not row['walkthrough_dir']:self.error('Walkthrough not found',404);return
+   expiry=int(time.time())+60*60*12
+   token=walkthrough_token(item_id,row['walkthrough_dir'],expiry)
+   src=f'/walkthrough-files/{item_id}/{token}/{row["walkthrough_entry"]}'
+   title=html.escape(row['title'],quote=True)
+   try:has_place=row['type']=='games' and guide_art(guide_file(row).read_bytes()) is not None
+   except OSError:has_place=False
+   find_art='<button type="button" id="find-art">Find art</button>' if has_place else ''
+   follows=steam.guide_map(guide_file(row)) if row['type']=='games' and PROFILE.on('achievements') else None;live=bool(follows) and steam.ready() and steam.sync_on()
+   art_script=json.dumps({'id':item_id,'name':row['title'],'csrf':self.session()['csrf']}).replace('<','\\u003c')
+   page=theme.paint((f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
+         f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Guide · {title}</title>'
+         '<style>body{margin:0;background:#1a2823;color:#fdf7ed;font-family:system-ui}header{padding:12px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between}header a{color:#c2d6ca}nav{display:flex;gap:18px;align-items:center;white-space:nowrap}#find-art{border:1px solid #fff5;border-radius:9px;background:none;color:inherit;font:600 13px system-ui;padding:7px 13px;cursor:pointer}#find-art:hover{background:#ffffff1f}#find-art:focus-visible{outline:3px solid #9fc4af}iframe{box-sizing:border-box;width:100%;height:calc(100dvh - '+('106' if follows else '86')+'px);border:0;background:white}small{opacity:.8}</style></head>'
+         f'<body><header><div><b>{title}</b> <small>· saved HTML guide</small></div><nav>{find_art}<a href="/">Back to dashboard</a></nav></header>'
+         +(f'<p style="padding:0 24px 4px;margin:0;font-size:12px;color:#c2d6ca">{("● Follows Steam: achievements tick themselves, usually within a minute." if len(follows["achievements"])==follows["count"] else f"● Follows Steam: {len(follows['achievements'])} of its {follows['count']} achievements tick themselves. Tick the others by hand.") if live else "This guide uses Steam’s achievements. Connect Steam in your dashboard and they tick themselves. Until then, tick them by hand."}</p>' if follows else '')+
+         f'<p id="guide-save" role="status" style="padding:0 24px;margin:0;font-size:12px;color:#c2d6ca">Checking the live progress…</p>'
+         '<p id="guide-note" role="status" hidden style="position:fixed;z-index:9;right:22px;bottom:18px;margin:0;padding:14px 18px;border-radius:12px;color:#fff;font-weight:600;max-width:min(420px,80vw);box-shadow:0 8px 30px #0006"></p>'
+         f'<iframe id="guide-frame" title="Guide for {title}" sandbox="allow-scripts allow-forms allow-downloads allow-modals" src="{html.escape(src,quote=True)}"></iframe>'
+         f'<script src="/static/guideart.js?v={VERSION}"></script><script src="/static/guidelinks.js?v={VERSION}"></script>'
+         f'<script>const frame=document.getElementById("guide-frame"),label=document.getElementById("guide-save");'
+         f'const note=document.getElementById("guide-note");let noteTimer;const say=(text,bad)=>{{note.textContent=text;note.style.background=bad?"#7d3f38":"#2e5a43";note.hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>note.hidden=true,9000)}};'
+         f'window.addEventListener("message",async event=>{{if(event.source!==frame.contentWindow||!event.data||event.data.kind!=="your-media-dashboard-guide-art-v1")return;'
+         f'const answer={{kind:"your-media-dashboard-guide-art-saved-v1",id:event.data.id,ok:false,error:""}};'
+         f'try{{const res=await fetch("/api/items/{item_id}/guide-art",{{method:"POST",credentials:"same-origin",headers:{{"Content-Type":"application/json","X-CSRF-Token":"{self.session()["csrf"]}"}},body:JSON.stringify({{art:event.data.art}})}});'
+         f'if(!res.ok)throw Error((await res.json().catch(()=>null))?.error||"Not saved");answer.ok=true;say(event.data.art.wall||event.data.art.logo?"✓ Artwork saved in your dashboard. If a copy was downloaded, you don’t need it.":"✓ Artwork removed")}}'
+         f'catch(err){{answer.error=err.message;say("⚠ Artwork not saved: "+err.message,true)}}frame.contentWindow.postMessage(answer,"*")}});'
+         f'const findArt=()=>GuideArt.open({{...{art_script},onSaved:async()=>{{await pending.catch(()=>{{}});frame.src=frame.src;say("✓ Artwork added. It stays with this guide.")}}}});document.getElementById("find-art")?.addEventListener("click",findArt);window.addEventListener("message",event=>{{if(event.source===frame.contentWindow&&event.data?.kind==="your-media-dashboard-guide-find-art-v1"&&document.getElementById("find-art"))findArt()}});'
+         f'let lastPayload="",pending=Promise.resolve();window.addEventListener("message",event=>{{'
+         f'if(event.source!==frame.contentWindow || !event.data || event.data.kind!=="your-media-dashboard-guide-progress-v1")return;'
+         f'const recognised=Boolean(event.data.progress),score=event.data.progress?.gamerscore;const provider=event.data.provider||"unknown";const payload=JSON.stringify({{storage:event.data.storage,progress:event.data.progress}});'
+         f'if(payload===lastPayload)return;lastPayload=payload;'
+         f'pending=pending.catch(()=>{{}}).then(async()=>{{'
+         f'const res=await fetch("/api/items/{item_id}/guide-progress",{{method:"POST",credentials:"same-origin",'
+         f'headers:{{"Content-Type":"application/json","X-CSRF-Token":"{self.session()["csrf"]}"}},body:payload}});'
+         f'if(!res.ok){{const reason=await res.json().catch(()=>null);throw Error(reason?.error||("Save failed ("+res.status+")"))}}label.textContent={str(PROFILE.on("achievements")).lower()}?(score?"✓ Gamerscore synchronised: "+score.earned+" / "+score.total+" G":recognised?"⚠ Progress saved, but no Gamerscore was detected ("+provider+")":"⚠ Saved checkmarks only; this guide reports no progress or Gamerscore ("+provider+")"):"✓ Progress saved";'
+         f'}}).catch(err=>{{label.textContent="⚠ Guide progress not saved — "+err.message;lastPayload=""}});'
+         f'}});'
+         +(f'const told=new Set();setInterval(async()=>{{try{{const r=await fetch("/api/items/{item_id}/steam",{{credentials:"same-origin"}});if(!r.ok)return;const now=(await r.json()).unlocked,fresh=now.filter(x=>!told.has(x.id));if(fresh.length){{fresh.forEach(x=>told.add(x.id));frame.contentWindow.postMessage({{kind:"your-media-dashboard-steam-v1",unlocked:fresh}},"*")}}}}catch{{}}}},4000);frame.addEventListener("load",()=>told.clear());' if live else '')+
+         f'</script></body></html>'),PROFILE.get()['theme']).encode()
+   self.send_response(200)
+   for key,val in [('Content-Security-Policy',"frame-src 'self'"),('Content-Type','text/html; charset=utf-8'),('Content-Length',str(len(page))),('Cache-Control','no-store'),('X-Robots-Tag','noindex, nofollow, noarchive'),('X-Content-Type-Options','nosniff'),('Referrer-Policy','no-referrer')]:self.send_header(key,val)
+   self.end_headers();self.wfile.write(page);return
+  file_match=re.fullmatch(r'/walkthrough-files/(\d+)/(\d{10,12}-[a-f0-9]{64})/(.+)',p)
+  if file_match:
+   item_id=int(file_match.group(1));token=file_match.group(2);relative=file_match.group(3)
+   with db() as c:row=c.execute("SELECT id, type, walkthrough_dir, walkthrough_entry, guide_state FROM items WHERE id=? AND type IN ('games','shows')",(item_id,)).fetchone()
+   if not row or not row['walkthrough_dir'] or not check_walkthrough_token(item_id,row['walkthrough_dir'],token):self.error('Walkthrough unavailable',404);return
+   root=(WALKS/row['walkthrough_dir']).resolve();target=(root/relative).resolve()
+   if not target.is_relative_to(root) or not target.is_file():self.error('Walkthrough file not found',404);return
+   content=target.read_bytes()
+   if target.suffix.lower() in ('.html','.htm'):
+    content=with_links(adapted_guide_page(content,row))
+   elif target.suffix.lower()=='.js':
+    pass  # external scripts share the page's storage bridge
+   ctype=mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
+   if target.suffix.lower() in ('.html','.htm'):ctype='text/html; charset=utf-8'
+   self.send_response(200)
+   for key,val in [('Content-Type',ctype),('Content-Length',str(len(content))),('Cache-Control','no-store'),('X-Robots-Tag','noindex, nofollow, noarchive'),('X-Content-Type-Options','nosniff'),('Referrer-Policy','no-referrer')]:self.send_header(key,val)
+   self.send_header('Access-Control-Allow-Origin','*')
+   if target.suffix.lower() in ('.html','.htm','.svg'):
+    # Prevent local HTML/JavaScript from gaining access to the dashboard's origin or auth state.
+    self.send_header('Content-Security-Policy',guide_policy(self.headers.get('Host'),' allow-forms allow-downloads allow-modals',target.suffix.lower()!='.svg'));self.send_header('X-DNS-Prefetch-Control','off')
+   self.end_headers();self.wfile.write(content);return
+  if p=='/robots.txt':
+   raw=b'User-agent: *\nDisallow: /\n'
+   self.send_response(200)
+   self.send_header('Content-Type','text/plain; charset=utf-8')
+   self.send_header('Cache-Control','no-store')
+   self.send_header('X-Robots-Tag','noindex, nofollow, noarchive')
+   self.send_header('Content-Length',str(len(raw)))
+   self.end_headers();self.wfile.write(raw);return
+  if p in ('/','/static/index.html'):
+   look=PROFILE.get()['theme'];self.page_bytes(theme.paint(PROFILE.page((STATIC/'index.html').read_text(encoding='utf-8')),look).replace('.css?v=','.css?look='+theme.tag(look)+'&v=').encode('utf-8'));return
+  icon={'/static/favicon.svg':'svg','/favicon.ico':'ico','/static/favicon.ico':'ico','/static/apple-touch-icon.png':'png'}.get(p)
+  if icon:
+   file=PROFILE.icon(icon);self.send_file(theme.paint(file.read_text(encoding='utf-8'),PROFILE.get()['theme']).encode() if icon=='svg' else file.read_bytes(),{'svg':'image/svg+xml','ico':'image/x-icon','png':'image/png'}[icon],file.name,attachment=False);return
+  if not p.startswith('/static/') or '..' in p:self.error('Not found',404);return
+  if not self.session() and p not in ('/static/app.js','/static/suite.js','/static/artwork.js','/static/tools.js','/static/guideart.js','/static/steam.js','/static/build.js','/static/guidein.js','/static/styles.css','/static/suite.css'):
+   self.error('Please sign in',401);return
+  if p in ('/static/styles.css','/static/suite.css','/static/guideart.js','/static/guidelinks.js'):
+   # The colours are in the address, so Settings can show a scheme before it is saved.
+   asked=re.fullmatch(r'([0-9a-f]{6})-([0-9a-f]{6})',parse_qs(url.query).get('look',[''])[0]);look=theme.clean({'main':'#'+asked.group(1),'back':'#'+asked.group(2)}) if asked else None if 'look' in parse_qs(url.query) else PROFILE.get()['theme']
+   if look:
+    raw=theme.paint((BASE/p.lstrip('/')).read_text(encoding='utf-8'),look).encode();self.send_response(200)
+    for k,v in [('Content-Type','text/css; charset=utf-8' if p.endswith('.css') else 'text/javascript; charset=utf-8'),('Content-Length',str(len(raw))),('Cache-Control','no-store'),('X-Robots-Tag','noindex, nofollow, noarchive'),('Referrer-Policy','no-referrer'),('X-Content-Type-Options','nosniff')]:self.send_header(k,v)
+    self.end_headers();self.wfile.write(raw);return
+  self.static_file(p)
+ def suite_routes(self,p,method,q):
+  """Profile, friends and guide-builder routes. Signed in and CSRF-checked before we get here."""
+  if p=='/api/profile' and method=='GET':self.result({**PROFILE.public(),**art_keys()});return True
+  if p=='/api/profile' and method=='POST':
+   data=self.parse_body(6*1024*1024)
+   if 'name' in data and not str(data.get('name') or '').strip():self.error('Your name can’t be empty');return True
+   if 'avatar_data' in data:PROFILE.set_avatar(data['avatar_data'])
+   before=PROFILE.on('friends')
+   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','guide','guide_ai','guide_where','overlay_off','theme') if k in data}
+   if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
+   PROFILE.save(changes)
+   if PROFILE.on('friends') and not before and not PEERS.port:PEERS.start(PEER_PORT)
+   self.result({**PROFILE.public(),**art_keys()});return True
+  if p=='/api/control' and method in ('GET','POST'):
+   # Uninstalling and changing what is installed belong to the setup program. This only opens its window, and only for
+   # someone sitting at this PC; nothing is removed until they confirm there.
+   manager=os.environ.get('MEDIA_MANAGER','');here=self.at_this_pc();ready=bool(manager) and Path(manager).is_file()
+   if method=='GET':self.result({'here':here,'ready':ready});return True
+   what=self.parse_body(200).get('open')
+   if what not in ('uninstall','panel','overlay'):self.error('Unknown request');return True
+   if not here:self.error('Do this on the PC where Your Media Dashboard is installed.',403);return True
+   if not ready:self.error('This copy wasn’t installed with the Your Media Dashboard installer, so there is nothing to open. Delete its folder to remove it.');return True
+   open_manager(manager,{'uninstall':['--uninstall'],'overlay':['--overlay']}.get(what,[]));self.result({'ok':True});return True
+  if p=='/api/profile/avatar' and method=='GET':
+   self.send_avatar(PROFILE.avatar_bytes(),PROFILE.display());return True
+  if p=='/api/guide-builder' and method=='GET':
+   choice=guides.clean({k:q.get(k,[''])[0] for k in ('type','voice')},PROFILE.get()['guide'])
+   self.send_file(guides.pack(choice,q.get('ai',['other'])[0],q.get('controller',[''])[0]=='1',self.guide_choices(lambda k:q.get(k,[''])[0])),'application/zip',guides.file_name(choice));return True
+  if p.startswith('/api/guides'):return self.guide_routes(p,method)
+  if p=='/api/build' or p.startswith('/api/build/'):return self.build_routes(p.removeprefix('/api/build').strip('/'),method,q)
+  if p=='/api/steam' or p.startswith('/api/steam/'):return self.steam_routes(p,method,q)
+  follow=re.fullmatch(r'/api/items/(\d+)/steam',p)
+  if follow and method=='GET':
+   with db() as c:
+    row=c.execute('SELECT * FROM items WHERE id=?',(int(follow.group(1)),)).fetchone()
+    guide,rows=steam_rows(c,row) if row and row['walkthrough_dir'] and PROFILE.on('achievements') else (None,[])
+   self.result({'follows':bool(guide),'unlocked':[{k:r[k] for k in ('api','id','at')} for r in rows]});return True
+  if p.startswith('/api/import/'):return self.import_routes(p,method)
+  if p=='/api/samples' and method=='POST':
+   action=self.parse_body(256).get('action')
+   with LOCK,db() as c:
+    folders,pictures=samples.remove(c) if action=='remove' else ([],[])
+    if action=='keep':samples.keep(c)
+    if action=='add' and not samples.ids(c):samples.add(c,WALKS,MEDIA,PROFILE.on('achievements'))
+   for folder in folders:
+    if re.fullmatch('[a-f0-9]{36}',folder):shutil.rmtree(WALKS/folder,ignore_errors=True)
+   for picture in pictures:
+    file=MEDIA/Path(picture).name
+    if re.fullmatch(r'user-[a-f0-9]{32}\.\w+',file.name):file.unlink(missing_ok=True)
+   self.result({'ok':True});return True
+  if p=='/api/lookup' and method=='GET':self.result({'found':lookup.search(q.get('type',[''])[0],q.get('q',[''])[0])});return True
+  if p=='/api/lookup/entry' and method=='GET':self.result(lookup.details(q.get('type',[''])[0],q.get('id',[''])[0],q.get('title',[''])[0][:300]));return True
+  if not p.startswith('/api/friends/'):return False
+  if not PROFILE.on('friends'):self.error('Friends are switched off in Settings',409);return True
+  try:
+   if p=='/api/friends/manage' and method=='GET':
+    self.result({'url':PEERS.state['url'],'open_port':PEERS.state['open_port'],'port':PEER_PORT,'dashboard_port':PORT,'listen_error':PEERS.listen_error,'friends':[friend_card(f) for f in PEERS.friends()]});return True
+   if p=='/api/friends/address' and method=='POST':
+    data=self.parse_body(4096);PEERS.configure(data.get('url',''),data.get('open_port') is True)
+    self.result({'url':PEERS.state['url'],'listen_error':PEERS.listen_error});return True
+   if p=='/api/friends/invite' and method=='POST':
+    fid,code=PEERS.invite(self.parse_body(4096).get('name',''));self.result({'id':fid,'code':code});return True
+   if p=='/api/friends/accept' and method=='POST':
+    self.result({'friend':friend_card(PEERS.find(PEERS.accept(self.parse_body(8192).get('code',''))))});return True
+   one=re.fullmatch(r'/api/friends/([0-9a-f]{12})(?:/(avatar|code|sync|address))?',p)
+   if not one:return False
+   fid,action=one.groups()
+   if not PEERS.find(fid):self.error('Unknown friend',404);return True
+   if action=='avatar' and method=='GET':
+    art=PEERS.art(fid,'avatar');self.send_avatar(art[0] if art else None,PEERS.find(fid)['gamertag'] or PEERS.find(fid)['name']);return True
+   if action=='code' and method=='GET':self.result({'code':PEERS.code(fid)});return True
+   if action=='sync' and method=='POST':PEERS.sync(fid);self.result({'friend':friend_card(PEERS.find(fid))});return True
+   if action=='address' and method=='POST':PEERS.set_address(fid,self.parse_body(4096).get('url',''));self.result({'friend':friend_card(PEERS.find(fid))});return True
+   if action is None and method=='DELETE':PEERS.remove(fid);self.result({'ok':True});return True
+  except PeerError as error:self.error(str(error));return True
+  return False
+ def at_this_pc(self):
+  """True only for a browser on this computer. Requests through a tunnel or proxy also arrive from 127.0.0.1, so look at the rest too."""
+  host=urlsplit('//'+self.headers.get('Host','')).hostname
+  return (ipaddress.ip_address(self.client_address[0]).is_loopback and host in ('127.0.0.1','localhost')
+   and not any(self.headers.get(h) for h in ('CF-Connecting-IP','X-Forwarded-For','X-Forwarded-Host','X-Real-IP','Forwarded','Via')))
+ def steam_return(self,q):
+  """Back from Steam's sign-in page."""
+  if not self.session():problem='Sign in to your dashboard first, then try again.'
+  else:
+   try:steam.finish_login(q);problem=''
+   except steam.SteamError as error:problem=str(error)
+  self.page_bytes((f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Steam</title>'
+   +('' if problem else '<meta http-equiv="refresh" content="0;url=/#steam">')
+   +f'<body style="font:600 16px system-ui;background:#fbf6ea;color:#274a3a;display:grid;place-items:center;min-height:90vh;margin:0;padding:20px;text-align:center"><div><p>{html.escape(problem or "Signed in. Taking you back…")}</p><p><a href="/#steam" style="color:#274a3a">Back to your dashboard</a></p></div></body></html>').encode())
+ def steam_routes(self,p,method,q):
+  """Optional. See steam.py for what is asked of Steam, and what is kept."""
+  part=p.removeprefix('/api/steam').strip('/')
+  if part=='' and method=='GET':self.result(steam.public());return True
+  if part=='' and method=='DELETE':
+   steam.forget()
+   with db() as c:c.execute('DELETE FROM steam_unlocks')
+   self.result(steam.public());return True
+  if part=='login' and method=='POST':
+   origin=self.headers.get('Origin') or 'http://'+self.headers.get('Host','')
+   if not re.fullmatch(r'https?://[A-Za-z0-9.\-\[\]:]{1,250}',origin):self.error('Open your dashboard by its usual address first.');return True
+   self.result({'url':steam.start_login(origin)});return True
+  if part=='key' and method=='POST':
+   steam.save_key(self.parse_body(2000).get('key'));steam.WAKE.set();self.result(steam.public());return True
+  if part=='news' and method=='GET':
+   after=q.get('after',['-1'])[0];self.result(steam.news(int(after) if re.fullmatch(r'\d{1,9}',after) else -1));return True
+  if part=='filling' and method=='GET':self.result(self.steam_filling());return True
+  if part=='sync' and method=='POST':
+   with steam.LOCK:
+    if steam.saved():steam.write({**steam.saved(),'sync':self.parse_body(200).get('on') is True})
+   steam.WAKE.set();self.result(steam.public());return True
+  if not steam.ready():self.error('Connect Steam first.',409);return True
+  if part=='check' and method=='POST':steam.WAKE.set();self.result({'ok':True});return True
+  if part=='library' and method=='GET':self.result({'games':self.steam_library(q.get('fresh',[''])[0]=='1'),'last':self.steam_last(),'filling':self.steam_filling()});return True
+  if part=='game' and method=='GET':self.result(self.steam_game(q.get('title',[''])[0],q.get('appid',[''])[0]));return True
+  if part=='retry' and method=='POST':
+   with db() as c:c.execute("UPDATE steam_games SET details='steam' WHERE details='none'")
+   steam_filler.wake.set();self.result(self.steam_filling());return True
+  if part=='redo' and method=='POST':
+   with db() as c:c.execute("UPDATE steam_games SET details='redo' WHERE details='done' AND item_id IN (SELECT id FROM items WHERE updated_at=created_at)")
+   steam_filler.wake.set();self.result(self.steam_filling());return True
+  if part=='import' and method=='POST':return self.steam_import()
+  if part=='undo' and method=='POST':return self.steam_undo()
+  return False
+ @staticmethod
+ def steam_filling():
+  with db() as c:
+   n={r[0]:r[1] for r in c.execute('SELECT details,COUNT(*) FROM steam_games GROUP BY details')}
+   old=c.execute("SELECT COUNT(*) FROM steam_games s JOIN items i ON i.id=s.item_id WHERE s.details='done' AND i.updated_at=i.created_at").fetchone()[0]
+  return {'left':sum(n.get(k,0) for k in ('wikipedia','steam','redo')),'done':n.get('done',0)+n.get('exact',0),'none':n.get('none',0),'old':old}
+ @staticmethod
+ def steam_last():
+  batches=json.loads(setting('steam_imports') or '[]')
+  return {'at':batches[-1]['at'],'added':len(batches[-1]['added']),'filled':len(batches[-1]['filled'])} if batches else None
+ @staticmethod
+ def steam_library(fresh=False):
+  owned=steam.games(fresh=fresh)
+  with db() as c:
+   items=[{'id':r['id'],'title':r['title'],'length':json.loads(r['attrs'] or '{}').get('length','')} for r in c.execute("SELECT id,title,attrs FROM items WHERE type='games' ORDER BY id")]
+   links={r['appid']:{'item':r['item_id'],'hours':r['hours']} for r in c.execute('SELECT * FROM steam_games')}
+  return steam.match(owned,items,links)
+ def steam_game(self,title,appid=''):
+  """Which Steam game a guide is for: the one linked to that entry, the one with that name, or a store address someone pasted."""
+  found=re.fullmatch(r'\s*(?:https?://store\.steampowered\.com/app/)?(\d{1,10})(?:[/?#].*)?\s*',str(appid or ''));name=str(title or '')[:300]
+  if appid and not found:raise ValueError('Paste the address of its Steam store page, such as store.steampowered.com/app/620.')
+  if found:number=int(found.group(1));game=next((g for g in steam.games() if g['appid']==number),None);name=game['name'] if game else name
+  else:
+   with db() as c:row=next((r for r in c.execute("SELECT i.title,s.appid FROM steam_games s JOIN items i ON i.id=s.item_id") if steam.plain(r['title'])==steam.plain(name)),None)
+   number=row['appid'] if row else next((r['appid'] for r in steam.match(steam.games(),[{'id':1,'title':name,'length':''}],{}) if r['state'] in ('match','maybe')),None)
+   if not number:return {'appid':None}
+   game=next((g for g in steam.games() if g['appid']==number),None);name=game['name'] if game else name
+  rows=steam.achievements(number);return {'appid':number,'name':name,'count':len(rows)}
+ def steam_import(self):
+  d=self.parse_body(2*1024*1024);wanted={r['appid']:r for r in (d.get('games') or []) if isinstance(r,dict) and type(r.get('appid')) is int}
+  status=d.get('status') if d.get('status') in ('Backlog','Up Next','On Hold','Completed','Abandoned') else 'Backlog';prefer='wikipedia' if d.get('covers')=='wikipedia' else 'steam'
+  chosen=[(g,wanted[g['appid']].get('do')) for g in self.steam_library() if g['appid'] in wanted]
+  if not chosen:self.error('Choose at least one game.');return True
+  added,filled=[],[]
+  with LOCK,db() as c:
+   c.execute('BEGIN IMMEDIATE')
+   for g,do in chosen:
+    row=c.execute("SELECT id,attrs FROM items WHERE id=? AND type='games'",(g['item'],)).fetchone() if g.get('item') and do!='add' else None
+    if row:
+     # An entry that is already there keeps everything. Its hours are filled in when empty, when Steam wrote them before, or when asked.
+     attrs=json.loads(row['attrs'] or '{}');before=str(attrs.get('length') or '');link=c.execute('SELECT appid,hours FROM steam_games WHERE item_id=?',(row['id'],)).fetchone()
+     write=bool(g['hours']) and (not before.strip() or do=='hours' or bool(link) and link['hours']==before)
+     filled.append([row['id'],before,g['hours'] if write else None,[link['appid'],link['hours']] if link else None])
+     if write:attrs['length']=g['hours'];c.execute('UPDATE items SET attrs=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),row['id']))
+     c.execute('DELETE FROM steam_games WHERE item_id=? OR appid=?',(row['id'],g['appid']))
+     c.execute('INSERT INTO steam_games(item_id,appid,hours) VALUES(?,?,?)',(row['id'],g['appid'],g['hours'] if write else ''))
+    elif g['state'] in ('new','match','maybe'):
+     attrs={'status':status,'platform':'PC (Steam)',**({'length':g['hours']} if g['hours'] else {})}
+     item=c.execute("INSERT INTO items(type,title,attrs,source_sheet) VALUES('games',?,?,'Steam')",(g['name'],json.dumps(attrs,ensure_ascii=False))).lastrowid
+     c.execute('INSERT INTO steam_games(item_id,appid,hours,details) VALUES(?,?,?,?)',(item,g['appid'],g['hours'],prefer));added.append(item)
+   if added or filled:
+    old=c.execute("SELECT value FROM settings WHERE key='steam_imports'").fetchone();batches=(json.loads(old['value']) if old else [])[-9:]
+    batches.append({'at':utcnow().isoformat()+'Z','added':added,'filled':filled})
+    c.execute("INSERT INTO settings(key,value) VALUES('steam_imports',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(json.dumps(batches),))
+    c.execute("INSERT INTO audit_log(event,item_id) VALUES('steam-import',NULL)")
+  steam_filler.wake.set();self.result({'added':len(added),'filled':len(filled),'last':self.steam_last(),'filling':self.steam_filling()});return True
+ def steam_undo(self):
+  removed=kept=restored=0;pictures=[]
+  with LOCK,db() as c:
+   c.execute('BEGIN IMMEDIATE');row=c.execute("SELECT value FROM settings WHERE key='steam_imports'").fetchone();batches=json.loads(row['value']) if row else []
+   if not batches:self.error('There is no Steam import to undo.');return True
+   last=batches.pop()
+   for item in last['added']:
+    # Anything edited or given a guide since then is the person's own work now.
+    now=c.execute('SELECT cover,updated_at=created_at AND walkthrough_dir IS NULL AND guide_state IS NULL AS untouched FROM items WHERE id=?',(item,)).fetchone()
+    if not now:continue
+    if now['untouched']:c.execute('DELETE FROM items WHERE id=?',(item,));removed+=1;pictures.append(now['cover'])
+    else:kept+=1
+   for item,before,written,link in last['filled']:
+    now=c.execute('SELECT attrs FROM items WHERE id=?',(item,)).fetchone()
+    if not now:continue
+    attrs=json.loads(now['attrs'] or '{}')
+    if written is not None and attrs.get('length')==written:
+     attrs['length']=before;c.execute('UPDATE items SET attrs=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),item))
+    c.execute('DELETE FROM steam_games WHERE item_id=?',(item,));restored+=1
+    if link and not c.execute('SELECT 1 FROM steam_games WHERE appid=?',(link[0],)).fetchone():c.execute('INSERT INTO steam_games(item_id,appid,hours) VALUES(?,?,?)',(item,*link))
+   c.execute("UPDATE settings SET value=? WHERE key='steam_imports'",(json.dumps(batches),))
+  for picture in pictures:
+   file=MEDIA/Path(picture or 'x').name
+   if re.fullmatch(r'user-[a-f0-9]{32}\.\w+',file.name):file.unlink(missing_ok=True)
+  self.result({'removed':removed,'kept':kept,'restored':restored,'last':self.steam_last()});return True
+ @staticmethod
+ def built_here():
+  """Games whose guide was made with Build without AI, so it can be opened there again."""
+  with db() as c:rows=c.execute("SELECT * FROM items WHERE type='games' AND walkthrough_dir IS NOT NULL ORDER BY title COLLATE NOCASE").fetchall()
+  found=[]
+  for row in rows:
+   try:
+    if b'id="guide-data"' in guide_file(row).read_bytes():found.append({'id':row['id'],'title':row['title']})
+   except OSError:pass
+  return found
+ def build_routes(self,part,method,q):
+  """Build without AI. Everything happens here, by rules; see noai.py."""
+  if part=='' and method=='GET':self.result({'steam':steam.ready(),'retro':bool(retro.key()),'kinds':noai.KINDS,'types':[{'id':k,'name':v[0],'text':v[1]} for k,v in guides.TYPES.items()],'voices':[{'id':k,'name':guides.VOICES[k][0],'text':guides.VOICES[k][1]} for k in noai.VOICES],'choice':PROFILE.get()['guide'],'built':self.built_here()});return True
+  if part=='retro/key' and method=='POST':retro.save_key(self.parse_body(2000).get('key'));self.result({'retro':True});return True
+  if part=='retro/key' and method=='DELETE':retro.forget();self.result({'retro':False});return True
+  if part=='retro/consoles' and method=='GET':self.result({'consoles':retro.consoles()});return True
+  if part=='retro/games' and method=='GET':
+   console=q.get('console',[''])[0]
+   if not re.fullmatch(r'\d{1,5}',console):raise ValueError('Choose the console first.')
+   self.result({'games':retro.search(console,q.get('q',[''])[0][:150])});return True
+  opened=re.fullmatch(r'open/(\d{1,12})',part)
+  if opened and method=='GET':
+   with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(int(opened.group(1)),)).fetchone()
+   file=guide_file(row) if row else None
+   if not file or not file.is_file():self.error('No guide attached',404);return True
+   self.result({**noai.reopen(file.read_bytes()),'item':row['id']});return True
+  if method!='POST':return False
+  d=self.parse_body(6*1024*1024);kind=d.get('type') if d.get('type') in guides.TYPES else 'creators-vision';online=d.get('online') is True
+  if part=='official':
+   if d.get('source')=='retro':
+    if type(d.get('id')) is not int:raise ValueError('Choose a game first.')
+    found=retro.achievements(d['id']);out={'game':found['title'],'platform':found['console'],'appid':0,'rows':noai.from_retro(found['rows'])}
+   else:
+    if not steam.ready():raise ValueError('Connect Steam first.')
+    game=self.steam_game(d.get('game'),d.get('store'))
+    if not game['appid']:raise ValueError('That game isn’t in your Steam library. Check the name, or paste the address of its store page.')
+    out={'game':game['name'] or noai.line(d.get('game'),150),'platform':'PC (Steam)','appid':game['appid'],'rows':noai.from_steam(steam.achievements(game['appid']))}
+  elif part=='read':
+   rows=(noai.read_walkthrough if d.get('what')=='walkthrough' else noai.read_list)(d.get('text'))
+   if not rows:raise ValueError('No chapters, missions or quests could be found. It needs headings, such as “Chapter 1: The Harbour” on a line of its own. Add a few and try again.' if d.get('what')=='walkthrough' else 'No achievements could be found in that. Put each one on its own line, such as “First Light - Finish chapter one”.')
+   out={'game':'','platform':'','appid':0,'rows':rows}
+  elif part=='sort':out={'rows':noai.clean(d.get('rows'))}
+  elif part=='match':
+   # Names that are the same as one of Steam's own achievements for this game tick themselves.
+   out={'rows':noai.clean(d.get('rows')),'appid':0}
+   if d.get('keep') is not True:
+    for r in out['rows']:r['api']=''
+   if steam.ready():
+    try:
+     game=self.steam_game(d.get('game'),d.get('store'))
+     if game['appid']:out['appid']=game['appid'];noai.link_steam(out['rows'],steam.achievements(game['appid']))
+    except ValueError:pass  # not on Steam, or Steam is busy: the guide is ticked by hand
+  elif part=='make':
+   self.result(noai.page(d.get('game'),noai.clean(d.get('rows')),kind,d.get('voice'),d.get('byPoints') is True,d['appid'] if type(d.get('appid')) is int and 0<d['appid']<2**32 else 0,d.get('platform'),d.get('code')));return True
+  else:return False
+  if part not in ('sort','match') or d.get('resort') is True:noai.sort(out['rows'],kind,online)
+  noai.identify(out['rows'],noai.code_for(d.get('game') or out.get('game'),d.get('code')))
+  noai.share(out['rows'],kind,d.get('byPoints') is True);self.result(out);return True
+ def guide_choices(self,get):
+  """The extra file for a guide that differs from the usual recipe, or ''."""
+  online=get('online') in (True,'1');kind=guides.clean({'type':get('type')},PROFILE.get()['guide'])['type'];appid=str(get('appid') or '')
+  if get('achievements')!='steam':return guides.choices(online)
+  if not re.fullmatch(r'\d{1,10}',appid):raise ValueError('Choose the Steam game first, so its achievements can be copied.')
+  return guides.choices(online,{'appid':int(appid),'name':self.steam_game('',appid)['name'] or guides.one_line(get('game'),150),'achievements':steam.achievements(int(appid))},kind,get('dlc'))
+ def guide_routes(self,p,method):
+  """Making a guide: the pack, the message, and opening the person's own AI app."""
+  can_open=os.name=='nt' and self.at_this_pc()
+  if p=='/api/guides' and method=='GET':
+   listing=lambda source:[{'id':k,'name':v[0],'text':v[1]} for k,v in source.items()]
+   self.result({'types':listing(guides.TYPES),'voices':listing(guides.VOICES),'ais':[{'id':k,**{x:v[x] for x in ('name','fit','text','url','zip')}} for k,v in guides.AIS.items()],'choice':PROFILE.get()['guide'],'kind':PROFILE.get()['guide_ai'],'where':PROFILE.get()['guide_where'],'can_open':can_open,'ai':LAUNCHER.public() if can_open else None});return True
+  if p=='/api/guides/message' and method=='POST':
+   d=self.parse_body(8192);self.result({'message':guides.message(d.get('game'),d.get('platform'),d.get('controller') is True,d.get('separate') is True,d.get('ai'),d.get('online') is True or d.get('achievements')=='steam')});return True
+  # Finished guides coming in.
+  if p=='/api/guides/read' and method=='POST':
+   d=self.parse_body();data=d.get('data')
+   if not isinstance(data,str) or len(data)>19*1024*1024:raise ValueError('That is too big to be a guide.')
+   try:raw=base64.b64decode(data,validate=True)
+   except ValueError:raise ValueError('That could not be read. Try again.')
+   self.result(guidein.read(d.get('filename'),raw,str(d.get('before') or '')[:guidein.LIMIT]));return True
+  if p=='/api/guides/found' or p.startswith('/api/guides/found/'):
+   # Only for someone sitting at this PC: these are the files of whoever uses it.
+   if not self.at_this_pc():self.result({'here':False,'found':[]});return True
+   done=json.loads(setting('guides_seen') or '[]');one=p.removeprefix('/api/guides/found').strip('/')
+   if not one and method=='GET':self.result({'here':True,'found':guidein.find(done)});return True
+   if not re.fullmatch('[0-9a-f]{24}',one):self.error('Not found',404);return True
+   if method=='GET':self.result(guidein.find((),one));return True
+   if method=='DELETE':set_setting('guides_seen',json.dumps([x for x in done if x!=one][-300:]+[one]));self.result({'ok':True});return True
+  if not can_open:self.error('Your AI can only be opened from the PC your dashboard runs on.',403);return True
+  if p=='/api/guides/apps' and method=='GET':self.result({'apps':[{k:a[k] for k in ('id','name','note') if k in a} for a in LAUNCHER.apps()]});return True
+  if p=='/api/guides/app' and method=='POST':self.result({'ai':LAUNCHER.pick(str(self.parse_body(4096).get('id','')))});return True
+  if p=='/api/guides/program' and method=='POST':self.result({'ai':LAUNCHER.choose_program()});return True
+  if p=='/api/guides/job' and method=='GET':self.result(LAUNCHER.job);return True
+  if p=='/api/guides/clipboard' and method=='POST':LAUNCHER.clipboard('message' if self.parse_body(256).get('what')=='message' else 'files');self.result({'ok':True});return True
+  if p in ('/api/guides/start','/api/guides/web') and method=='POST':
+   d=self.parse_body(8192);choice=guides.clean(d,PROFILE.get()['guide']);controller=d.get('controller') is True;web=p.endswith('web')
+   ai=d.get('ai') if web and d.get('ai') in guides.AIS else guides.kind_of((LAUNCHER.chosen() or {}).get('name',''))
+   separate=not guides.AIS[ai]['zip'] or ai=='other' and d.get('separate') is True
+   extra=self.guide_choices(d.get);message=guides.message(d.get('game'),d.get('platform'),controller,separate,ai,bool(extra))
+   ready=(guides.file_name(choice),guides.pack(choice,ai,controller,extra),guides.pack_files(choice,ai,controller,extra) if separate else None,message)
+   if web:LAUNCHER.ready_for_web(*ready);self.result({'ok':True});return True
+   LAUNCHER.start(*ready,d.get('automatic') is True);self.result(LAUNCHER.job);return True
+  return False
+ def import_routes(self,p,method):
+  """CSV and Excel import: open, preview as often as needed, save, undo."""
+  if p=='/api/import/last' and method=='GET':
+   last=json.loads(setting('last_import') or 'null')
+   self.result({'last':last and {'file':last['file'],'at':last['at'],'added':len(last['added']),'filled':len(last['filled'])}});return True
+  if method!='POST':return False
+  if p=='/api/import/open':
+   size=int(self.headers.get('Content-Length','0'))
+   if not 0<size<=importer.MAX_FILE:
+    self.close_connection=True;self.error('Choose a file under 25 MB.' if size else 'That file is empty.');return True
+   name=unquote(self.headers.get('X-File-Name','')).replace('\\','/').split('/')[-1][:120]
+   sheets=importer.read(name,self.rfile.read(size));token=secrets.token_hex(8)
+   with LOCK:
+    for old in sorted(IMPORTS,key=lambda k:IMPORTS[k]['at'])[:-2]:del IMPORTS[old]
+    IMPORTS[token]={'at':time.time(),'name':name,'sheets':sheets}
+   def sample(sheet,column):return list(dict.fromkeys(r[column][:60] for r in sheet['rows'][:200] if r[column]))[:3]
+   self.result({'token':token,'file':name,'fields':importer.LABELS,'sheets':[{'name':s['name'],'type':s['type'],'rows':len(s['rows']),'truncated':s['truncated'],
+    'columns':[{'name':h,'field':s['map'].get(i,''),'sample':sample(s,i)} for i,h in enumerate(s['headers'])]} for s in sheets]});return True
+  if p in ('/api/import/preview','/api/import/save'):
+   d=self.parse_body(1024*1024);held=IMPORTS.get(d.get('token'))
+   if not held:self.error('That file is no longer open. Choose it again.',410);return True
+   choices={}
+   for i,(sheet,wanted) in enumerate(zip(held['sheets'],d.get('sheets') or [])):
+    columns={}
+    for c,field in enumerate((wanted.get('columns') or [])[:len(sheet['headers'])]):
+     if field=='to_notes' or field in importer.FIELDS and field not in columns.values():columns[c]=field
+    scale=wanted.get('scale')
+    choices[i]={'include':wanted.get('include') is not False,'type':wanted.get('type') if wanted.get('type') in ALLOWED_TYPES else None,'map':columns,'scale':scale if scale in (5,10,100) else None}
+    if choices[i]['include'] and 'title' not in columns.values():self.error(f'Say which column of “{sheet["name"]}” holds the titles, or leave that sheet out.');return True
+   with db() as c:rows=c.execute('SELECT id,type,title,attrs FROM items').fetchall()
+   have={}
+   for r in rows:have.setdefault(importer.entry_key(r['type'],r['title'],json.loads(r['attrs'] or '{}').get('series_number')),r)
+   result=importer.prepare(held['sheets'],choices,have,d.get('day_first') is not False,PROFILE.get()['libraries'],held['name'])
+   fresh=[e for e in result['entries'] if not e['exists']];fill=[]
+   if d.get('fill') is True:
+    for e in result['entries']:
+     if e['exists']:
+      row=have[importer.entry_key(e['type'],e['title'],e['attrs'].get('series_number'))];old=json.loads(row['attrs'])
+      extra={k:v for k,v in e['attrs'].items() if not str(old.get(k) or '').strip() and k!='status'}
+      if extra:fill.append((row['id'],old,extra))
+   if p.endswith('preview'):
+    self.result({'new':len(fresh),'fill':len(fill),'counts':{t:sum(1 for e in fresh if e['type']==t) for t in importer.TYPES},'skipped':result['skipped'],'problems':result['problems'],'problem_count':result['problem_count'],
+     'sheets':result['sheets'],'examples':[{k:e[k] for k in ('type','title','attrs','row')} for e in fresh[:60]]});return True
+   if not fresh and not fill:self.error('There is nothing new to add.');return True
+   added=[]
+   with db() as c:
+    for e in fresh:
+     attrs=clean_attrs(e['attrs']);validate_book_percent(e['type'],attrs)
+     added.append(c.execute('INSERT INTO items(type,title,attrs,source_sheet,source_row) VALUES(?,?,?,?,?)',(e['type'],e['title'],json.dumps(attrs,ensure_ascii=False),e['sheet'],e['row'])).lastrowid)
+    for item_id,old,extra in fill:c.execute('UPDATE items SET attrs=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(json.dumps({**old,**clean_attrs(extra)},ensure_ascii=False),item_id))
+    c.execute("INSERT INTO audit_log(event,item_id) VALUES('import',NULL)")
+    c.execute('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',('last_import',json.dumps(
+     {'file':held['name'],'at':utcnow().isoformat()+'Z','added':added,'filled':[[i,clean_attrs(extra)] for i,_,extra in fill]},ensure_ascii=False)))
+   with LOCK:IMPORTS.pop(d.get('token'),None)
+   self.result({'added':len(added),'filled':len(fill)});return True
+  if p=='/api/import/undo':
+   last=json.loads(setting('last_import') or 'null')
+   if not last:self.error('There is no import to undo.');return True
+   removed=kept=0
+   with db() as c:
+    for item_id in last['added']:
+     # Anything edited, illustrated or given a guide since then is the person's own work now.
+     gone=c.execute('DELETE FROM items WHERE id=? AND updated_at=created_at AND walkthrough_dir IS NULL',(item_id,)).rowcount
+     removed+=gone
+     if not gone and c.execute('SELECT 1 FROM items WHERE id=?',(item_id,)).fetchone():kept+=1
+    for item_id,extra in last['filled']:
+     row=c.execute('SELECT attrs FROM items WHERE id=?',(item_id,)).fetchone()
+     if row:
+      attrs=json.loads(row['attrs'])
+      for k,v in extra.items():
+       if attrs.get(k)==v:attrs.pop(k)
+      c.execute('UPDATE items SET attrs=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),item_id))
+    c.execute("DELETE FROM settings WHERE key='last_import'")
+   self.result({'removed':removed,'kept':kept,'restored':len(last['filled'])});return True
+  return False
+ def send_avatar(self,raw,name):
+  from peers import image_type
+  if raw:self.send_file(raw,image_type(raw) or 'application/octet-stream','avatar',attachment=False)
+  else:self.send_file(Profile.letter_avatar(name),'image/svg+xml','avatar.svg',attachment=False)
+ def page_bytes(self,raw):
+  self.send_response(200)
+  for k,v in [('Content-Type','text/html; charset=utf-8'),('Content-Length',str(len(raw))),('Cache-Control','no-store'),('X-Robots-Tag','noindex, nofollow, noarchive'),('Referrer-Policy','no-referrer'),('X-Content-Type-Options','nosniff'),('X-Frame-Options','DENY')]:self.send_header(k,v)
+  self.end_headers();self.wfile.write(raw)
+ def send_file(self,contents,ctype,filename,attachment=True):
+  self.send_response(200);self.send_header('Content-Type',ctype)
+  if attachment:self.send_header('Content-Disposition',f'attachment; filename="{filename}"')
+  self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(contents)))
+  self.send_header('X-Robots-Tag','noindex, nofollow, noarchive')
+  self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(contents)
+ def static_file(self,p):
+  # Uploaded artwork lives in the data folder; bundled files live next to the program.
+  file=(MEDIA/p[len('/static/assets/'):]).resolve() if p.startswith('/static/assets/') else None
+  if not file or not file.is_relative_to(MEDIA.resolve()) or not file.is_file():
+   file=(BASE/p.lstrip('/')).resolve()
+   if not file.is_relative_to(STATIC.resolve()) or not file.is_file():self.error('File not found',404);return
+  ctype=mimetypes.guess_type(file.name)[0] or 'application/octet-stream'
+  self.send_response(200);self.send_header('Content-Type',ctype)
+  self.send_header('Content-Length',str(file.stat().st_size))
+  self.send_header('X-Robots-Tag','noindex, nofollow, noarchive')
+  self.send_header('Referrer-Policy','no-referrer')
+  self.send_header('X-Content-Type-Options','nosniff');self.send_header('X-Frame-Options','DENY')
+  self.send_header('Cache-Control','no-store' if p.endswith(('.html','.js','.css')) else 'private, max-age=3600')
+  self.end_headers()
+  with file.open('rb') as f:
+   while True:
+    b=f.read(65536)
+    if not b:break
+    self.wfile.write(b)
+ def do_GET(self):
+  try:self.route()
+  except (BrokenPipeError,ConnectionResetError):pass
+  except (ValueError,TypeError) as e:self.error(str(e),400)
+  except Exception as e:
+   print('Server exception:',repr(e));self.error('Server error',500)
+ def do_POST(self):self.do_GET()
+ def do_PATCH(self):self.do_GET()
+ def do_DELETE(self):self.do_GET()
+
+OVERLAY_KEY=''
+def new_overlay_key():
+ """A fresh key at every start, in a file in the person's own data folder. Never part of a backup."""
+ global OVERLAY_KEY
+ file=DATA/'overlay.key';key=secrets.token_hex(32)
+ try:
+  file.unlink(missing_ok=True);handle=os.open(file,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+  with os.fdopen(handle,'w') as f:f.write(key)
+  OVERLAY_KEY=key
+ except OSError as e:print('Your Overlay cannot sign in by itself:',repr(e))
+
+if __name__=='__main__':
+ initialize()
+ if len(sys.argv)>2 and sys.argv[1]=='--backup':  # used by the uninstaller: app.py --backup FILE [wishlist backup]
+  write_backup(Path(sys.argv[2]),Path(sys.argv[3]) if len(sys.argv)>3 else None);raise SystemExit(0)
+ first_samples()
+ try:
+  server=ThreadingHTTPServer((HOST,PORT),App)
+ except OSError as e:
+  raise SystemExit(f'\nCould not start at http://{HOST}:{PORT}: {e}\nAnother program is probably using that port.')
+ start_peers();new_overlay_key()
+ threading.Thread(target=steam.watch,args=(steam_guides,steam_update),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start()
+ with server as http:
+  print(f'\n{PROFILE.owner()} dashboard (Your Media Dashboard {VERSION}) is ready: http://{HOST}:{PORT}',flush=True)
+  if os.environ.get('MEDIA_OPEN_BROWSER')=='1':
+   import webbrowser
+   timer=threading.Timer(1.2,lambda:webbrowser.open(f'http://{HOST}:{PORT}/'))
+   timer.daemon=True;timer.start()
+  try:http.serve_forever()
+  except KeyboardInterrupt:print('\nStopped. Your entries are saved in',DATA)

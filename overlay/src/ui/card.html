@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Set up Your Overlay</title>
+<style>
+  html,body{margin:0;background:transparent;overflow:hidden;font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:#f4efe9;-webkit-user-select:none;user-select:none}
+  .card{margin:10px;padding:18px 20px;border-radius:18px;background:linear-gradient(150deg,#21272c,#14181c);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 22px rgba(0,0,0,.5);animation:in .35s ease-out}
+  @keyframes in{from{transform:translateX(30px);opacity:0}}
+  .top{display:flex;gap:13px;align-items:center}
+  .dot{width:42px;height:42px;border-radius:50%;background:#a3304f;display:grid;place-items:center;font-weight:800;font-size:21px;flex:none}
+  h1{margin:0;font-size:18px;line-height:1.25}
+  p{margin:10px 0 14px;color:rgba(244,239,233,.75);font-size:13.5px}
+  .row{display:flex;gap:9px;align-items:center}
+  button{border:0;border-radius:10px;padding:10px 17px;font:600 14px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:rgba(255,255,255,.1);color:inherit;cursor:pointer}
+  button:hover{background:rgba(255,255,255,.18)}
+  button.main{background:#a3304f}button.main:hover{background:#bb3b5d}
+  kbd{font:inherit;font-weight:700;color:#ffb3c7;white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){.card{animation:none}}
+</style>
+</head>
+<body>
+<section class="card" aria-label="Set up Your Overlay">
+  <div class="top"><span class="dot" aria-hidden="true">G</span><h1>First game? Set me up.</h1></div>
+  <p>Your guides can sit on top of this game, with pop-ups when you earn something. It takes a minute. No mouse here? Press <kbd id="keys">Ctrl + Shift + G</kbd><span id="pad"></span>.</p>
+  <div class="row"><button class="main" id="go">Set me up</button><button id="later">Later</button></div>
+</section>
+<script src="card.js"></script>
+</body>
+</html>

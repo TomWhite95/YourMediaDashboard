@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="theme-color" content="#fdf7ed"/><meta name="robots" content="noindex,nofollow"/>
+<title>{{OWNER}} {{KIND}} Dashboard</title><link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={{ICON}}"><link rel="icon" sizes="any" href="/static/favicon.ico?v={{ICON}}"><link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v={{ICON}}"><link rel="stylesheet" href="/static/styles.css?v=1.9"/><link rel="stylesheet" href="/static/suite.css?v=1.9"/></head>
+<body>
+<div id="auth" class="auth-wrap hidden"><div class="auth-ornament orb-a"></div><div class="auth-ornament orb-b"></div><form id="auth-form" class="auth-card">
+ <div class="brand-symbol"><img src="/static/favicon.svg?v={{ICON}}" width="43" height="43" alt=""></div><div class="eyebrow">YOUR PRIVATE SPACE</div><h1>{{OWNER}} {{KIND}}<br><em>Dashboard.</em></h1>
+ <p id="auth-description">{{TAGLINE}}</p>
+ <label for="auth-pass">Password</label><input id="auth-pass" name="password" type="password" autocomplete="current-password" required minlength="12" placeholder="Enter your password"/>
+ <p class="setup-hint hidden" id="setup-hint">Welcome! Choose a password of at least 12 characters. This protects the dashboard on this computer.</p>
+ <button type="submit" class="button button-primary auth-submit" id="auth-submit">Enter my dashboard <span>↗</span></button><div id="auth-error" class="field-error" role="alert"></div>
+ <p class="auth-foot">PRIVATE COLLECTION · LOCAL DATA · NO ACCOUNT SERVICE</p></form></div>
+<div id="app" class="app-shell hidden">
+ <aside class="sidebar" id="sidebar"><div class="sidebar-header"><div class="logo-mark"><img src="/static/favicon.svg?v={{ICON}}" width="43" height="43" alt="" aria-hidden="true"></div><div class="logo-type"><b>{{OWNER_UPPER}}</b><small>{{KIND_UPPER}} DASHBOARD</small></div></div>
+ <div class="sidebar-label">YOUR SPACE</div>
+ <nav class="nav" id="nav" aria-label="Main navigation">
+  <button class="nav-link active" data-page="home"><span>⌂</span>Home <i>↗</i></button>
+  <button class="nav-link" data-page="friend-library" data-feature="friends"><span>👥</span>Friends</button>
+  <button class="nav-link" data-page="achievements" data-feature="achievements"><span>🏆</span>Achievements</button>
+  <button class="nav-link" data-page="rewind"><span>◷</span>Yearly rewind</button>
+  <a class="nav-link" id="nav-gamevault" data-feature="gamevault" href="#"><span>🏷</span>Your Wishlist</a>
+  <button class="nav-link" data-page="make" data-library="games"><span>✎</span>Make a guide</button>
+  <button class="nav-link" data-page="build" data-library="games"><span>⚒</span>Build without AI</button>
+  <button class="nav-link" data-page="add-guide" data-library="games"><span>⤓</span>Add a finished guide</button>
+  <div class="sidebar-label sidebar-label-inner">LIBRARIES</div>
+  <button class="nav-link" data-page="games" data-library="games"><span>♜</span>Games <b id="nav-games"></b></button>
+  <button class="nav-link" data-page="books" data-library="books"><span>▤</span>Books <b id="nav-books"></b></button>
+  <button class="nav-link" data-page="movies" data-library="movies"><span>▷</span>Movies <b id="nav-movies"></b></button>
+  <button class="nav-link" data-page="shows" data-library="shows"><span>▣</span>Shows <b id="nav-shows"></b></button>
+  <div class="sidebar-label sidebar-label-inner">MORE</div>
+  <button class="nav-link" data-page="help"><span>?</span>How to use</button>
+  <button class="nav-link" data-page="settings"><span>⚙</span>Settings & backups</button>
+ </nav>
+ <div class="sidebar-bottom"><div class="private-line"><span class="online-dot"></span> Private · Saved on this computer</div></div>
+ </aside>
+ <div class="main-column"><header class="topbar"><button class="mobile-menu" id="mobile-menu" aria-label="Toggle navigation">☰</button><div class="breadcrumb">YOUR COLLECTION <span>/</span> <strong id="breadcrumb">HOME</strong></div><div class="top-actions"><span class="top-private">⛨ PRIVATE DASHBOARD</span><button class="icon-button" id="global-search" aria-label="Search your libraries" title="Search all libraries">⌕</button><button class="top-add button button-primary" id="global-add"><span>＋</span> Add entry</button></div></header>
+ <main id="content" class="content" aria-live="polite"></main><footer class="footer"><span>✦ {{OWNER_UPPER}} {{KIND_UPPER}} DASHBOARD</span><span>MADE FOR YOUR STORIES</span></footer>
+ </div>
+</div>
+<div class="modal-cover hidden" id="modal-root" aria-hidden="true"></div>
+<div class="toast-layer" id="toasts" aria-live="polite"></div>
+<script src="/static/guideart.js?v=1.9" defer></script>
+<script src="/static/artwork.js?v=1.9" defer></script>
+<script src="/static/tools.js?v=1.9" defer></script><script src="/static/steam.js?v=1.9" defer></script><script src="/static/build.js?v=1.9" defer></script><script src="/static/guidein.js?v=1.9" defer></script>
+<script src="/static/suite.js?v=1.9" defer></script>
+<script src="/static/app.js?v=1.9" defer></script>
+</body></html>

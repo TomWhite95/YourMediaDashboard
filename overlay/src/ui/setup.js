@@ -1,0 +1,55 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const call = (name, ...a) => window.gso.invoke(name, ...a);
+const pretty = a => a ? a.replace(/Control/g, 'Ctrl').replace(/\+/g, ' + ') : '';
+let C = {}, labels = {}, step = 0, tried = false;
+const combo = c => (c || []).map(b => labels[b] || b).join(' + ');
+const say = (text, how) => { const e = $('say'); if (e) { e.textContent = text; e.className = 'say ' + (how || ''); } };
+const set = async patch => { C = (await call('set-config', patch)).cfg; };
+
+const pages = [
+  { title: 'Open and close it', html: () => `<p class="lede">The same press shows the overlay and hides it again.</p>
+      <div class="box"><h2>Keyboard</h2><div class="big"><kbd>${pretty(C.keyHotkey) || 'Not set'}</kbd></div></div>
+      ${C.padEnabled ? `<div class="box"><h2>Controller</h2><div class="big"><kbd>${combo(C.padCombo) || 'Not set'}</kbd><span>Hold for half a second</span></div></div>` : ''}
+      <p class="say ${tried ? 'ok' : ''}" id="say" role="status">${tried ? '✓ That works.' : 'Try one of them now.'}</p><div class="box"><h2>Can’t see it on top of your game?</h2><p>Set the game’s display mode to <b>Borderless</b> or <b>Windowed</b>. True full screen hides every overlay.</p></div>` },
+  { title: 'Pop-ups when you earn something', html: () => `<p class="lede">Tick something off in a guide, and the achievement pops up over your game.</p>
+      <div class="box"><h2>Where should they appear?</h2><div class="big"><select id="where" aria-label="Where pop-ups appear">${[['top-right', 'Top right'], ['top-centre', 'Top centre'], ['top-left', 'Top left'], ['bottom-right', 'Bottom right'], ['bottom-centre', 'Bottom centre'], ['bottom-left', 'Bottom left']].map(([v, l]) => `<option value="${v}" ${C.toastCorner === v ? 'selected' : ''}>${l}</option>`).join('')}</select><button id="test">Show me one</button></div><p style="margin-top:10px">To dismiss one, press its ×${C.dismissHotkey ? `, or <b>${pretty(C.dismissHotkey)}</b>` : ''}.</p></div>
+      <label class="choice"><input type="checkbox" id="sound" ${C.soundMine !== false ? 'checked' : ''}><span><b>Play a short sound</b><span>A little ta-da when one of yours pops.</span></span></label>`,
+    ready() { $('where').onchange = e => set({ toastCorner: e.target.value }); $('test').onclick = () => call('toast-test'); $('sound').onchange = e => set({ soundMine: e.target.checked }); } },
+  { title: 'Should your game pause?', html: () => `<p class="lede">While the overlay is open, a controller still reaches the game behind it. Pausing stops that.</p>
+      <label class="choice"><input type="radio" name="freeze" value="" ${C.freezeGame ? '' : 'checked'}><span><b>Leave my game running</b><span>The safe choice.</span></span></label>
+      <label class="choice"><input type="radio" name="freeze" value="1" ${C.freezeGame ? 'checked' : ''}><span><b>Pause it while the overlay is open</b><span>Single-player games only. Never use it with online games or anti-cheat: you could be disconnected or banned.</span></span></label>`,
+    ready() { document.querySelectorAll('[name=freeze]').forEach(r => r.onchange = e => set({ freezeGame: !!e.target.value })); } },
+  { title: 'Pick a guide, and play', html: () => `<p class="lede">That’s everything. From now on it stays out of your way until you call it.</p>
+      <div class="box"><ol><li>Open the overlay with <b>${pretty(C.keyHotkey) || combo(C.padCombo)}</b>.</li><li>Choose your game and press <b>Open walkthrough</b>. No guide yet? <b>Make a guide</b> is in the menu.</li><li>The <b>G</b> badge shows its score while you play.</li></ol></div>
+      <div class="box"><h2>Changed your mind about something?</h2><p>Press <b>Settings</b> at the top of the overlay. To turn the overlay off completely, use Settings in your dashboard.</p></div><p class="say bad" id="say" role="status"></p>`,
+    ready() { call('signed-in').then(a => { if (step === pages.length - 1) say({ offline: 'Your dashboard isn’t answering. Open it from the Start menu, then come back.', new: 'Your dashboard needs a password first. Press “Open my dashboard” to choose one.', no: 'The overlay couldn’t open your dashboard by itself. Restart Your Media Dashboard from the Start menu.', nosite: 'The overlay doesn’t know your dashboard’s address. Add it in Settings.' }[a] || '', a === 'yes' ? '' : 'bad'); }); $('next').textContent = 'Open my dashboard'; $('back').textContent = 'Just let me play'; } }
+];
+function show() {
+  const p = pages[step], last = step === pages.length - 1;
+  $('dots').innerHTML = pages.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('');
+  $('page').innerHTML = `<h1 tabindex="-1">${p.title}</h1>${p.html()}`;
+  $('back').textContent = 'Back'; $('back').hidden = !step; $('next').textContent = 'Next'; $('next').className = 'main'; $('skip').hidden = last;
+  if (p.ready) p.ready();
+  $('next').focus();
+}
+$('next').onclick = () => { if (step === pages.length - 1) call('setup-done', 'open'); else { step++; show(); } };
+$('back').onclick = () => { if (step === pages.length - 1) call('setup-done'); else { step--; show(); } };
+$('skip').onclick = () => call('setup-done');
+// The show/hide shortcut was pressed.
+window.gso.on('pressed', () => { if (step === 0) { tried = true; say('✓ That works.', 'ok'); } });
+
+// A controller can do all of it: D-pad or stick moves, A presses, B goes back.
+let held = {}, wait = 0;
+const controls = () => [...document.querySelectorAll('button,select,input')].filter(e => e.offsetParent && !e.disabled);
+setInterval(() => {
+  if (!document.hasFocus()) { held = { a: true, b: true }; return; }
+  const g = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(Boolean); if (!g) return;
+  const b = i => !!(g.buttons[i] && g.buttons[i].pressed), ax = i => g.axes[i] || 0, now = Date.now();
+  const move = b(13) || b(15) || ax(1) > .6 || ax(0) > .6 ? 1 : b(12) || b(14) || ax(1) < -.6 || ax(0) < -.6 ? -1 : 0;
+  if (move && now > wait) { const list = controls(), at = list.indexOf(document.activeElement); list[(at + move + list.length) % list.length].focus(); wait = now + 260; } else if (!move) wait = 0;
+  if (b(0) && !held.a) { const e = document.activeElement; if (e && e !== document.body) e.click(); }
+  if (b(1) && !held.b && step && step < pages.length - 1) $('back').click();
+  held = { a: b(0), b: b(1) };
+}, 60);
+call('get-config').then(d => { C = d.cfg; labels = d.padLabels || {}; show(); });

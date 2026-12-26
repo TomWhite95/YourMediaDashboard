@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Your Overlay — Settings</title>
+<style>
+  :root{--accent:#a3304f;--ink:#1f2a2e;--muted:#6b7478;--line:#e6ddd3;--card:#fffdf9}
+  html,body{margin:0;background:#f6f1ea;color:var(--ink);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+  main{max-width:540px;margin:0 auto;padding:22px 20px 40px}
+  .bar{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;padding:10px 18px;background:#f6f1eaf2;border-bottom:1px solid var(--line)}
+  h1{font-size:22px;margin:0 0 2px}
+  .lede{color:var(--muted);margin:0 0 16px;font-size:13px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  h2{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  label.f{display:block;font-weight:600;margin:10px 0 4px}
+  label.f:first-of-type{margin-top:0}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  input[type=text],input[type=url],select,input[type=number]{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:#fff;color:var(--ink)}
+  input[type=url]{flex:1;min-width:220px}
+  input.key{width:190px;cursor:pointer;caret-color:transparent}
+  input.key:focus{outline:2px solid var(--accent);outline-offset:1px}
+  input[type=range]{accent-color:var(--accent);width:220px}
+  input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+  .chk{display:flex;gap:8px;align-items:center;margin:8px 0}
+  button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .hint{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+  .msg{font-size:12.5px;margin:6px 0 0;min-height:1em}
+  .msg.err{color:var(--accent)}.msg.ok{color:#2f6b3a}
+  .combo{display:inline-block;background:#f6efe6;border-radius:999px;padding:4px 12px;font-weight:700}
+  .warn{background:#fbf3e4;border:1px solid #ecd9b6;border-radius:12px;padding:10px 12px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="bar"><button type="button" class="primary" id="done">Done</button></div>
+<main>
+  <h1>Settings</h1>
+  <p class="lede">A G badge and a see-through window onto your own guide website, over any game.</p>
+
+  <section aria-labelledby="h-site">
+    <h2 id="h-site">Your website</h2>
+    <label class="f" for="url">Dashboard or guides address</label>
+    <div class="row"><input type="url" id="url" placeholder="https://your-domain.example/dashboard" autocomplete="off"><button class="primary" id="saveUrl" type="button">Save &amp; load</button></div>
+    <p class="hint">Opened inside the overlay. The badge shows the score of whichever guide you last opened or ticked there.</p>
+    <p class="msg" id="urlMsg" role="status"></p>
+  </section>
+
+  <section aria-labelledby="h-badge">
+    <h2 id="h-badge">G badge</h2>
+    <div class="chk"><input type="checkbox" id="badgeVisible"><label for="badgeVisible">Show the badge on screen</label></div>
+    <label class="f" for="gameName">Game name on the badge <span id="gameFor" style="font-weight:400;color:var(--muted)"></span></label>
+    <div class="row"><input type="text" id="gameName" placeholder="Picked automatically" style="flex:1"><button type="button" id="gameNameSave">Save name</button><button type="button" id="gameNameAuto">Automatic</button></div>
+    <p class="msg" id="nameMsg" role="status"></p>
+    <label class="f" for="badgeAutoHide">When to show it</label>
+    <select id="badgeAutoHide">
+      <option value="fullscreen">Only while a game (or other full-screen app) is in front</option>
+      <option value="games">Only while one of my games is in front</option>
+      <option value="always">Always</option>
+    </select>
+    <div id="gamesBox" style="display:none">
+      <label class="f" for="gameList">My games (program names, one per line)</label>
+      <textarea id="gameList" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit" placeholder="ShadowOfMordor.exe"></textarea>
+      <p class="hint">Recently seen full-screen apps (click to add): <span id="seen"></span></p>
+    </div>
+    <p class="hint" id="fgHint">It also shows whenever the overlay is open. The badge hotkey shows it on demand, even outside a game.</p>
+    <label class="f" for="badgeCorner">Position</label>
+    <div class="row"><select id="badgeCorner"><option value="top-right">Top right</option><option value="top-left">Top left</option><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option><option value="custom" disabled>Where I dragged it</option></select>
+    <button type="button" id="badgeReset">Reset position</button></div>
+    <p class="hint">To move it anywhere, hover the badge and drag the grip on its left edge. It snaps to screen edges; double-click the grip to send it back to its corner.</p>
+  </section>
+
+  <section aria-labelledby="h-toast">
+    <h2 id="h-toast">Achievement pop-ups</h2>
+    <div class="chk"><input type="checkbox" id="toastEnabled"><label for="toastEnabled">Pop up a card over the game when an achievement unlocks</label></div>
+    <label class="f" for="toastCorner">Where</label>
+    <div class="row"><select id="toastCorner">
+      <option value="top-right">Top right</option><option value="top-centre">Top centre</option><option value="top-left">Top left</option>
+      <option value="bottom-right">Bottom right</option><option value="bottom-centre">Bottom centre</option><option value="bottom-left">Bottom left</option>
+    </select><button type="button" id="toastTest">Show a test pop-up</button></div>
+    <div class="chk"><input type="checkbox" id="toastHold"><label for="toastHold">Hold them while the overlay is open, and pop them when I'm back in the game</label></div>
+    <label class="f" for="toastSeconds">Stays for: <span id="toastSecondsVal"></span> seconds</label>
+    <input type="range" id="toastSeconds" min="3" max="60" step="1">
+    <p class="hint">Separate from the G badge (if they share a corner, the pop-ups sit just below it). They never take focus or block clicks. Press the × on a card to dismiss it, or use the shortcut to clear them all. Up to three show at once; more wait their turn.</p>
+  </section>
+
+  <section aria-labelledby="h-friend">
+    <h2 id="h-friend">Friend pop-ups</h2>
+    <div class="chk"><input type="checkbox" id="friendEnabled"><label for="friendEnabled">Pop up a card with a friend's avatar when they unlock an achievement</label></div>
+    <p class="hint" id="friendStatus" role="status">…</p>
+    <label class="f" for="friendCorner">Where</label>
+    <div class="row"><select id="friendCorner">
+      <option value="top-left">Top left</option><option value="top-centre">Top centre</option><option value="top-right">Top right</option>
+      <option value="bottom-left">Bottom left</option><option value="bottom-centre">Bottom centre</option><option value="bottom-right">Bottom right</option>
+    </select><button type="button" id="friendTest">Show a test pop-up</button><button type="button" id="friendCheck">Check now</button></div>
+    <label class="f" for="friendSeconds">Stays for: <span id="friendSecondsVal"></span> seconds</label>
+    <input type="range" id="friendSeconds" min="3" max="30" step="1">
+    <p class="hint">Covers every friend linked on your dashboard, checked every 15 seconds while the overlay is running. Unlocks from the last two hours that you missed while the overlay was off still pop up. These wait while the overlay is open, like your own.</p>
+  </section>
+
+  <section aria-labelledby="h-sound">
+    <h2 id="h-sound">Sounds</h2>
+    <div class="chk"><input type="checkbox" id="soundMine"><label for="soundMine">Play a short sound when one of my achievements pops</label></div>
+    <div class="chk"><input type="checkbox" id="soundFriend"><label for="soundFriend">Play a different sound for friends</label></div>
+    <label class="f" for="soundVolume">Volume: <span id="soundVolumeVal"></span>%</label>
+    <input type="range" id="soundVolume" min="0" max="100" step="5">
+    <div class="row"><button type="button" id="playMine">Play mine</button><button type="button" id="playFriend">Play friend's</button></div>
+  </section>
+
+  <section aria-labelledby="h-ov">
+    <h2 id="h-ov">Overlay</h2>
+    <label class="f" for="opacity">See-through amount: <output id="opv"></output></label>
+    <input type="range" id="opacity" min="0" max="90" step="5">
+    <div class="chk"><input type="checkbox" id="solidOnHover"><label for="solidOnHover">Turn almost solid while the mouse is over it</label></div>
+    <div class="chk"><input type="checkbox" id="returnFocus"><label for="returnFocus">Switch back to the game when the overlay closes</label></div>
+    <div class="chk"><input type="checkbox" id="freezeGame"><label for="freezeGame">Pause the game while the overlay is open</label></div>
+    <p class="hint" style="margin-top:0">Stops your controller presses reaching the game. The game picks up exactly where it was when you close the overlay. Only the full-screen game you came from is paused. Don't use this with online games: they can disconnect.</p>
+    <label class="f" for="freezeExclude">Never pause these (program names, one per line)</label>
+    <textarea id="freezeExclude" rows="2" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit" placeholder="cod.exe"></textarea>
+    <p class="hint" id="freezeSeen"></p>
+    <p class="hint">Drag the overlay by its top bar and resize it from the edges; it remembers where you put it.</p>
+  </section>
+
+  <section aria-labelledby="h-keys">
+    <h2 id="h-keys">Keyboard shortcuts</h2>
+    <label class="f" for="keyHotkey">Show / hide overlay</label>
+    <div class="row"><input type="text" class="key" id="keyHotkey" readonly><button type="button" data-clear="keyHotkey">Clear</button></div>
+    <label class="f" for="dismissHotkey">Dismiss pop-ups</label>
+    <div class="row"><input type="text" class="key" id="dismissHotkey" readonly><button type="button" data-clear="dismissHotkey">Clear</button></div>
+    <label class="f" for="badgeHotkey">Show / hide G badge</label>
+    <div class="row"><input type="text" class="key" id="badgeHotkey" readonly><button type="button" data-clear="badgeHotkey">Clear</button></div>
+    <p class="hint">Click a box and press the keys. Backspace clears it.</p>
+    <p class="msg" id="keyMsg" role="status"></p>
+  </section>
+
+  <section aria-labelledby="h-pad">
+    <h2 id="h-pad">Controller</h2>
+    <div class="chk"><input type="checkbox" id="padEnabled"><label for="padEnabled">Use controller button combos</label></div>
+    <div class="chk"><input type="checkbox" id="padNav"><label for="padNav">Navigate the open overlay with the controller</label></div>
+    <p class="hint" style="margin-top:0">LB/RB switch sections · D-pad or left stick moves · A ticks/presses · B closes · right stick scrolls · LT/RT page up/down. Hold View to use your combos without navigating.</p>
+    <label class="f">Show / hide overlay</label>
+    <div class="row"><span class="combo" id="combo"></span><button type="button" id="record" data-target="padCombo">Record new combo</button></div>
+    <label class="f">Show / hide G badge</label>
+    <div class="row"><span class="combo" id="combo2"></span><button type="button" id="record2" data-target="badgePadCombo">Record new combo</button></div>
+    <label class="f">Dismiss pop-ups</label>
+    <div class="row"><span class="combo" id="combo3"></span><button type="button" id="record3" data-target="dismissPadCombo">Record new combo</button></div>
+    <label class="f" for="padHoldMs">Hold for</label>
+    <select id="padHoldMs"><option value="0">Instant</option><option value="300">0.3 s</option><option value="500">0.5 s</option><option value="800">0.8 s</option><option value="1200">1.2 s</option></select>
+    <p class="msg" id="padMsg" role="status"></p>
+    <p class="hint" id="padStatus"></p>
+  </section>
+
+  <section aria-labelledby="h-maint">
+    <h2 id="h-maint">If the badge gets confused</h2>
+    <div class="row"><button type="button" id="clearBadge">Clear badge</button><button type="button" id="clearCache">Clear cache &amp; reload</button></div>
+    <p class="hint"><b>Clear badge</b> forgets the current game; the guide that's open is picked up again within a second. <b>Clear cache &amp; reload</b> empties the overlay's web cache and reloads your site. Your sign-in and guide progress are kept.</p>
+    <p class="msg" id="maintMsg" role="status"></p>
+  </section>
+
+  <section aria-labelledby="h-diag">
+    <h2 id="h-diag">Score detection</h2>
+    <p class="hint" style="margin-top:0">Open a guide in the overlay, then check what the overlay can see. If the badge isn't updating, copy the report and send it over.</p>
+    <div class="row" style="margin-top:8px"><button type="button" id="diag">Check the open page</button><button type="button" id="diagCopy" disabled>Copy report</button></div>
+    <pre id="diagOut" style="white-space:pre-wrap;font:12px/1.4 Consolas,monospace;background:#f6efe6;border-radius:10px;padding:10px;margin:10px 0 0;max-height:260px;overflow:auto;display:none"></pre>
+  </section>
+
+  <section aria-labelledby="h-gen">
+    <h2 id="h-gen">General</h2>
+    <div class="row"><button type="button" id="setupAgain">Go through the setup again</button></div>
+    <div class="chk" id="sww"><input type="checkbox" id="startWithWindows"><label for="startWithWindows">Start with Windows</label></div>
+    <div class="warn"><b>Games must run in Borderless or Windowed mode.</b> Exclusive full-screen games draw over every other window, so set the game's display mode to Borderless (sometimes called Windowed Fullscreen).</div>
+  </section>
+</main>
+<script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<title>Your Media Dashboard: V</title>
+<rect x="2" y="2" width="60" height="60" rx="15" fill="#355645"/>
+<rect x="11" y="17" width="25" height="35" rx="4" fill="#C2D6CA" transform="rotate(-12 23.5 34.5)"/>
+<rect x="23" y="13" width="27" height="37" rx="4" fill="#FECDC3" transform="rotate(10 36.5 31.5)"/>
+<rect x="20" y="17.5" width="25" height="34" rx="4" fill="#FDF7ED" stroke="#355645" stroke-width="1.4"/>
+<path d="M25 25l7.5 19L40 25" fill="none" stroke="#355645" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="51" cy="13" r="5" fill="#F7DEB6"/>
+</svg>

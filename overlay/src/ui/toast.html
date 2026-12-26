@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; media-src 'self'">
+<title>Achievement pop-ups</title>
+<style>
+  :root{--accent:#a3304f;--accent2:#e0587e;--ink:#f4efe9;--muted:rgba(244,239,233,.64)}
+  html,body{margin:0;height:100%;background:transparent;overflow:hidden;-webkit-user-select:none;user-select:none}
+  body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink)}
+  #stack{position:absolute;left:8px;right:8px;top:8px;bottom:8px;display:flex;flex-direction:column;gap:10px}
+  body.bottom #stack{justify-content:flex-end}
+  .t{position:relative;display:flex;gap:13px;align-items:flex-start;padding:13px 16px 15px 14px;border-radius:18px;overflow:hidden;
+    background:linear-gradient(135deg,rgba(34,27,31,.95),rgba(16,19,23,.94));border:1px solid rgba(255,255,255,.1);
+    box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);animation:in .45s cubic-bezier(.2,.9,.25,1.15) both}
+  body.left .t{animation-name:inL} body.centre .t{animation-name:inC}
+  .t.out{animation:out .35s ease forwards}
+  @keyframes in{from{opacity:0;transform:translateX(40px) scale(.96)}}
+  @keyframes inL{from{opacity:0;transform:translateX(-40px) scale(.96)}}
+  @keyframes inC{from{opacity:0;transform:translateY(-24px) scale(.96)}}
+  @keyframes out{to{opacity:0;transform:scale(.96)}}
+  .t::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:4px;background:linear-gradient(var(--accent2),var(--accent))}
+  .t::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.13) 45%,transparent 60%);transform:translateX(-110%);animation:shine 1.5s .35s ease forwards;pointer-events:none}
+  @keyframes shine{to{transform:translateX(110%)}}
+  .medal{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin-top:1px;
+    background:radial-gradient(circle at 35% 30%,var(--accent2),var(--accent) 70%);box-shadow:0 0 0 3px rgba(224,88,126,.22),0 4px 12px rgba(0,0,0,.4);animation:pop .7s .2s ease both}
+  @keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .medal b{font-size:17px;font-weight:800;line-height:1;letter-spacing:-.02em}
+  .medal small{display:block;font-size:9.5px;font-weight:800;text-align:center;opacity:.9;margin-top:1px}
+  .body{flex:1;min-width:0;padding-right:16px}
+  .x{position:absolute;z-index:1;right:7px;top:7px;width:28px;height:28px;border:0;border-radius:9px;background:rgba(255,255,255,.08);color:var(--ink);font:400 19px/26px system-ui,sans-serif;padding:0;cursor:pointer}
+  .x:hover{background:var(--accent)}
+  .e{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .e em{font-style:normal;color:var(--ink);font-weight:700}
+  .name{font-size:16px;font-weight:700;margin:2px 0 1px;line-height:1.25}
+  .d{font-size:13px;color:rgba(244,239,233,.88);line-height:1.35}
+  .q{font-size:13px;margin-top:6px;font-style:italic;color:rgba(244,239,233,.95);line-height:1.35}
+  .q.late{animation:qin .4s ease both}
+  @keyframes qin{from{opacity:0;max-height:0;margin-top:0}to{opacity:1;max-height:80px}}
+  .g{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Your friend's unlocks: their avatar instead of the medal, a cooler colour so they never look like yours */
+  body.friend{--accent:#2f6f8f;--accent2:#58b6e0}
+  body.friend .t{padding:11px 15px 13px 12px;background:linear-gradient(135deg,rgba(20,29,36,.95),rgba(14,18,23,.94))}
+  .av{flex:none;width:54px;height:54px;border-radius:14px;object-fit:cover;box-shadow:0 0 0 2px rgba(88,182,224,.55),0 4px 12px rgba(0,0,0,.45);animation:pop .7s .15s ease both;background:#24323b}
+  .av.letter{display:grid;place-items:center;font-size:24px;font-weight:800;color:#dff2fb}
+  .pts{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(88,182,224,.2);color:#dff2fb;font-size:10.5px;font-weight:800;letter-spacing:.04em;vertical-align:1px}
+  .life{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transform-origin:left;animation:life linear forwards}
+  @keyframes life{to{transform:scaleX(0)}}
+</style>
+</head>
+<body>
+<div id="stack" role="status" aria-live="polite"></div>
+<script src="toast.js"></script>
+</body>
+</html>

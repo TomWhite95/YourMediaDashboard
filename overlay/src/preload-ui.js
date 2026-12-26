@@ -1,0 +1,15 @@
+'use strict';
+// Bridge for the app's own windows (badge, toolbar, settings). Your website never gets this preload.
+const { contextBridge, ipcRenderer } = require('electron');
+const INVOKE = ['state', 'toggle', 'hide', 'badge-hover', 'toast-hover', 'toast-dismiss', 'close-settings', 'settings', 'nav', 'set-opacity',
+  'get-config', 'set-config', 'record-combo', 'open-external', 'diagnose', 'badge-drag', 'badge-reset', 'badge-toggle', 'clear-badge', 'clear-cache', 'toast-test', 'friend-test', 'friend-check', 'sound-test',
+  'setup', 'setup-later', 'setup-done', 'signed-in'];
+const EVENTS = ['state', 'pad', 'error', 'navtip', 'toasts', 'pressed'];
+contextBridge.exposeInMainWorld('gso', {
+  invoke: (ch, ...args) => { if (!INVOKE.includes(ch)) throw new Error('unknown channel'); return ipcRenderer.invoke('gso:' + ch, ...args); },
+  on: (ch, cb) => {
+    if (!EVENTS.includes(ch)) throw new Error('unknown event');
+    const h = (_e, d) => cb(d); ipcRenderer.on('gso:' + ch, h);
+    return () => ipcRenderer.removeListener('gso:' + ch, h);
+  }
+});
