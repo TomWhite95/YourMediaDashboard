@@ -21,7 +21,7 @@ SETS = {  # in the order of STATUSES
     'warm': ('Warm', 'soft', 'green orange gold brown slate red pink'), 'cool': ('Cool', 'soft', 'green blue purple slate indigo grey pink'),
     'apart': ('No red against green', 'bold', 'teal orange gold grey purple brown blue')}
 SETS = {key: {'name': name, 'style': style, 'tones': dict(zip(STATUSES, tones.split()))} for key, (name, style, tones) in SETS.items()}
-MAX_OWN, MAX_NAME, MAX_CATEGORIES = 20, 30, 40
+MAX_OWN, MAX_NAME, MAX_CATEGORIES, MAX_TONED = 20, 30, 40, 300
 
 
 def line(value, limit):
@@ -46,6 +46,11 @@ def look(raw):
     raw = raw if isinstance(raw, dict) else {}; tones = raw.get('tones') if isinstance(raw.get('tones'), dict) else {}
     own = {line(k, MAX_NAME): v for k, v in list(tones.items())[:60] if isinstance(k, str) and isinstance(v, str) and v in TONES}
     return {'style': 'bold' if raw.get('style') == 'bold' else 'soft', 'tones': {**SETS['clear']['tones'], **own}}
+
+
+def tones(raw):
+    """The colours chosen for categories: {name in small letters: tone}. The rest are grey."""
+    return dict([(line(k, MAX_NAME + 10).lower(), v) for k, v in (raw.items() if isinstance(raw, dict) else ()) if isinstance(k, str) and line(k, MAX_NAME + 10) and isinstance(v, str) and v in TONES and v != 'grey'][:MAX_TONED])
 
 
 def base(value, own=()):

@@ -1724,6 +1724,12 @@ class App(BaseHTTPRequestHandler):
  def statuses(self,d):
   """Your own statuses and the colours they all wear. Renaming or removing one takes its entries along."""
   own=[dict(s) for s in PROFILE.get()['statuses']];look=json.loads(json.dumps(PROFILE.get()['status_look']));action=d.get('action');move=None
+  if action=='category':  # a colour for one of your categories; a new name takes the old colour along
+   mine=dict(PROFILE.get()['category_tones']);name,old=(shelf.line(d.get(k),shelf.MAX_NAME+10).lower() for k in ('name','old'));tone=d.get('tone') or mine.get(old) or mine.get(name) or 'grey'
+   if tone not in shelf.TONES:raise ValueError('Choose one of the colours.')
+   mine.pop(old,None)
+   if name:mine[name]=tone
+   PROFILE.save({'category_tones':mine});self.result({'profile':{**PROFILE.public(),**art_keys()},'moved':0});return True
   if action=='look':look=shelf.look(d.get('look'))
   else:
    name=shelf.line(d.get('name'),shelf.MAX_NAME);old=next((s for s in own if s['name']==d.get('old')),None)

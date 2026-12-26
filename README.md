@@ -41,7 +41,7 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Statuses your way.** Every status has its own colour. Pick one of five sets in **Settings**, or choose each colour yourself. Make your own statuses too, such as "Replaying" or "100% done", and say which usual one each counts as, so your totals stay right.
 
-**Your own categories.** Put anything in as many as you like: Cosy, Co-op, Lent out. Show only one, hide one, or open **My categories**, where each has a page of its own with games, books, films and shows together. Friends see your statuses, but never your categories.
+**Your own categories.** Put anything in as many as you like: Cosy, Co-op, Lent out. They show next to the status, in grey or a colour you pick. Show only one, hide one, or open **My categories**, where each has a page of its own with games, books, films and shows together. Friends see your statuses, but never your categories.
 
 **Edit multiple.** Tick several entries, or all that are shown, and change their status, categories and dates in one go, with an **Undo**. Deleting several asks you to type `DELETE` first.
 

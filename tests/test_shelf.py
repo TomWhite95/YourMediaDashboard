@@ -95,6 +95,12 @@ class Whole(unittest.TestCase):
         self.assertEqual(self.entry('Lark')['attrs']['status'], 'Every last thing')
         self.assertEqual(mine(action='remove', old='Every last thing')['moved'], 1); self.assertEqual(self.entry('Lark')['attrs']['status'], 'Completed')
 
+    def test_aa_category_colours(self):
+        d = self.d; tone = lambda **k: d.api('/statuses', {'action': 'category', **k})['profile']['category_tones']
+        self.assertEqual(d.api('/profile')['category_tones'], {}); self.assertEqual(tone(name='Cosy', tone='pink'), {'cosy': 'pink'}); self.assertEqual(tone(name=' Lent  Out ', tone='blue'), {'cosy': 'pink', 'lent out': 'blue'})
+        self.assertEqual(tone(name='Snug', old='Cosy'), {'lent out': 'blue', 'snug': 'pink'}); self.assertEqual(tone(name='Plain', old='Never coloured'), {'lent out': 'blue', 'snug': 'pink'})
+        self.assertEqual(tone(name='snug', tone='grey'), {'lent out': 'blue'}); self.assertEqual(tone(old='Lent out'), {}); self.assertIn('colours', d.fails('/statuses', {'action': 'category', 'name': 'Cosy', 'tone': 'url(x)'})[1])
+
     def test_b_many_at_once(self):
         d = self.d
         for n in ('One', 'Two', 'Three'): d.add(n, status='Backlog', notes='mine')
