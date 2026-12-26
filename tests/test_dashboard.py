@@ -101,7 +101,7 @@ class SuiteTest(unittest.TestCase):
         self.assertEqual({a['achievement'] for a in seen['friend']['achievements']}, {'First light - Light a lantern', 'Night watch - Survive'})
         back = host.api('/friends?friend=' + fid); self.assertEqual((back['friend']['name'], back['friend']['earned'], len(back['friends'])), ('James', 10, 2))
         library = guest.api('/friends/library')['items']; self.assertEqual({i['title'] for i in library}, {'Lanterns of Vell', 'A Quiet Book'})
-        self.assertNotIn('secret thought', json.dumps(library)); self.assertNotIn('secret', json.dumps(guest.api('/friends/manage')))
+        self.assertTrue(all('status_like' in i and 'categories' not in i for i in library)); self.assertNotIn('secret thought', json.dumps(library)); self.assertNotIn('secret', json.dumps(guest.api('/friends/manage')))
         # covers travel both ways: fetched by the guest, handed over to the host
         self.assertEqual(guest.raw(f'/api/friends/{fid}/cover/{self.g1}')[0], PNG)
         self.assertEqual(host.raw(f'/api/friends/{fid}/cover/{self.g2}')[0], PNG)
@@ -170,7 +170,7 @@ class SuiteTest(unittest.TestCase):
         for group in ('types', 'voices'):
             for o in info[group]: self.assertIn(f"['{o['name']}','{o['text']}']", wizard); self.assertIn(f'"{o["id"]}"', setup)
         # opening programs is for the Windows PC itself only
-        for path, body in (('/guides/apps', None), ('/guides/program', {}), ('/guides/start', {'game': 'Salt Road'}), ('/guides/app', {'id': 'exe'})): self.assertEqual(d.fails(path, body)[0], 403, path)
+        for path, body in (('/guides/apps', None), ('/guides/program', {}), ('/guides/start', {'game': 'Salt Road'}), ('/guides/app', {'id': 'exe'})): self.assertEqual(d.fails(path, body, headers={'X-Forwarded-For': '192.0.2.1'})[0], 403, path)  # opens windows on this PC, so never for another device
 
     def send_file(self, d, name, text):
         request = urllib.request.Request(f'http://127.0.0.1:{d.port}/api/import/open', data=text.encode(), method='POST', headers={'X-CSRF-Token': d.csrf, 'X-File-Name': name})

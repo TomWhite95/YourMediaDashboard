@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 
-import artwork, lookup
+import artwork, importer, lookup
 
 FILE = None          # set by app.py: data/steam.json
 _TEST = os.environ.get('MEDIA_STEAM_TEST', '')  # the tests' stand-in for Steam, on this PC only
@@ -176,17 +176,47 @@ def player(with_key=None):
     return {'name': tidy_name(row.get('personaname'))[:64] or 'Your account', 'playing': int(row['gameid']) if str(row.get('gameid', '')).isdigit() else 0}
 
 
+def local_day(when):
+    """The day on this PC's calendar, or ''. Steam writes a date in 1970 when it doesn't know."""
+    try: return datetime.fromtimestamp(when).strftime('%Y-%m-%d') if type(when) is int and 1041379200 < when < time.time() + 86400 else ''
+    except (OSError, OverflowError, ValueError): return ''
+
+
 def games(with_key=None, fresh=False):
-    """[{appid, name, minutes}], kept for ten minutes."""
+    """[{appid, name, minutes, played}], kept for ten minutes. Steam gives the last played day only to the key's owner, which is who asks here."""
     global _owned
     if not with_key and not fresh and _owned[1] and time.time() - _owned[0] < 600: return _owned[1]
     reply = read('games', with_key or key(), steamid=steam_id(), include_appinfo=1, include_played_free_games=1).get('response')
     rows = reply.get('games') if isinstance(reply, dict) else None
     if rows is None and not (isinstance(reply, dict) and 'game_count' in reply): raise SteamError('Steam sent no games list. Check that the key belongs to the account you signed in with, or set Game details to Public in your Steam privacy settings.')
-    out = [{'appid': g['appid'], 'name': tidy_name(g['name']), 'minutes': max(0, g['playtime_forever']) if type(g.get('playtime_forever')) is int else 0}
+    out = [{'appid': g['appid'], 'name': tidy_name(g['name']), 'minutes': max(0, g['playtime_forever']) if type(g.get('playtime_forever')) is int else 0, 'played': local_day(g.get('rtime_last_played')) if g.get('playtime_forever') else ''}
            for g in rows or [] if isinstance(g, dict) and type(g.get('appid')) is int and 0 < g['appid'] < 2 ** 32 and tidy_name(g.get('name'))]
     with LOCK: _owned = (time.time(), out)
     return out
+
+
+METHODS = re.compile(r'(?:steam store(?: and retail key)?|retail(?: key)?|complimentary|gift/?(?: or )?(?:guest pass)?|guest pass|free on demand|free weekend|wallet|n/a|none|family group)', re.I)
+DAY = re.compile(r'\s*((?:\d{1,2}\.? [^\W\d]{3,9}\.?,? \d{4})|(?:[^\W\d]{3,9} \d{1,2},? \d{4})|(?:\d{4}-\d\d-\d\d)|(?:\d{1,2}[/.]\d{1,2}[/.]\d{4}))(?=\s|$)(.*)', re.S)
+
+
+def licences(text, owned):
+    """{appid: day} from Steam's own licences page, copied and pasted. Steam gives these days to nobody but the account's owner, on that page.
+
+    Names there are those of what was bought. Only the same name counts, with or without words such as "Deluxe Edition",
+    so a game that came in a bundle gets no day rather than a wrong one. Nothing else in the pasted text is kept.
+    """
+    rows = []
+    for token in re.split(r'[\t\r\n]+', str(text or '')[:4000000]):
+        token = ' '.join(token.split())
+        found = DAY.match(token); when = importer.parse_date(found.group(1), True)[0] if found else None
+        if when: rows.append([when, '']); token = found.group(2).strip()
+        token = re.sub(r'^Remove\b\s*', '', token)
+        if rows and not rows[-1][1] and token and not METHODS.fullmatch(token): rows[-1][1] = re.sub(r'\s+(?:Steam Store|Complimentary|Retail|Gift/Guest Pass)$', '', token)
+    exact, near = {}, {}
+    for when, name in rows:
+        for index, key in ((exact, plain(name)), (near, loose(name))):
+            if key and (key not in index or when < index[key]): index[key] = when
+    return len(rows), {g['appid']: when for g in owned if (when := exact.get(plain(g['name'])) or near.get(loose(g['name'])))}
 
 
 def hours(minutes):

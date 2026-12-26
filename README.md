@@ -39,17 +39,23 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Make it your colour.** Pick a main colour and a background in **Settings** and the whole dashboard follows. **Return to creator's** brings the original look back.
 
-**Import what you already have.** Press **Import a list** on any library page and choose a CSV or Excel (`.xlsx`) file. It works out what each column holds, from the headings and the contents, and which library each sheet belongs to. It understands your own spreadsheets and exports from sites such as Goodreads, StoryGraph, Letterboxd, IMDb, Trakt, Backloggd and HowLongToBeat. You check the result and correct anything before it is saved. Things you own but haven't started go into **Backlog**, and things you'd like to have into **Wishlist**. Entries you already have are skipped, and one button undoes the whole import.
+**Statuses your way.** Every status has its own colour. Pick one of five sets in **Settings**, or choose each colour yourself. Make your own statuses too, such as "Replaying" or "100% done", and say which usual one each counts as, so your totals stay right.
+
+**Your own categories.** Put anything in as many as you like: Cosy, Co-op, Lent out. Show only one, hide one, or open **My categories**, where each has a page of its own with games, books, films and shows together. Friends see your statuses, but never your categories.
+
+**Edit multiple.** Tick several entries, or all that are shown, and change their status, categories and dates in one go, with an **Undo**. Deleting several asks you to type `DELETE` first.
+
+**Import what you already have.** Press **Import a list** on any library page and choose a CSV, Excel (`.xlsx`) or JSON file, or a ZIP with any of those inside. It works out what each column holds, from the headings and the contents, and which library each sheet belongs to. It understands your own spreadsheets and exports from sites such as Goodreads, StoryGraph, Letterboxd, IMDb, Trakt, Backloggd and HowLongToBeat. A title that is in several lists of one ZIP, such as watched and ratings, becomes one entry. You check the result and correct anything before it is saved. Things you own but haven't started go into **Backlog**, and things you'd like to have into **Wishlist**. Entries you already have are skipped, and one button undoes the whole import.
 
 ![Importing a spreadsheet](docs/images/import.webp)
 
 **Fill in an entry from Wikipedia.** Type a title, press the button and pick the right one. The developer, author or director, genre, year and series are filled in where Wikipedia has them, along with a film's running time or a book's pages. It never replaces what you wrote.
 
-**Add your Steam games (optional).** Sign in on Steam's own website, see your whole library, and tick what you want: everything, only games you've played, or only those over an hour. They join your **Backlog** with the hours Steam has, then Steam's own covers follow, with genre, developer and year from Wikipedia. If you already have a game, Steam only fills in its hours; your rating, notes and everything else stay. One button undoes it. See [Steam and your privacy](#steam-and-your-privacy).
+**Add your Steam games (optional).** Sign in on Steam's own website, see your whole library, and tick what you want: everything, only games you've played, or only those over an hour. They join your **Backlog** with the hours Steam has, then Steam's own covers follow, with genre, developer and year from Wikipedia. If you already have a game, Steam only fills in its hours; your rating, notes and everything else stay. A bar at the top of every page shows how far it is and tells you when it's done. One button undoes it. See [Steam and your privacy](#steam-and-your-privacy).
 
 ![Choosing games from Steam](docs/images/steam.webp)
 
-**Dates you half remember.** Give the exact day, just the month, just the year, or, for films and TV, the day it came out.
+**Dates you half remember.** Give the exact day, just the month, just the year, or, for films and TV, the day it came out. For Steam games you can also choose the day you last played or your first achievement. Steam doesn't tell apps which day you got a game, but its own licences page shows you: copy that page into **Add from Steam → Dates from Steam**, and you can choose that day too.
 
 **TV your way.** Add a whole show, or one season at a time. Either way, the year and total watching time are filled in.
 
@@ -119,6 +125,8 @@ You can also **include online achievements**. They're left out unless you tick t
 This is based on each company's help pages in December 2026, not on a finished guide from each.
 
 > **Before you start.** A guide uses your own AI plan and counts towards its limits. Bigger games use a lot more and may take several chats. AI makes mistakes, so a guide can miss things or get them wrong.
+
+**Someone may have made it already.** Press **Find a guide** to search the [ready-made guides](../../issues?q=is%3Aissue+label%3Aguide) people have shared, then **Add it**. No AI needed. You see what each one covers, who made it, and whether it needs DLC. The list is fetched when you open that page and searched on your PC, so nobody learns what you look for.
 
 **To make one:**
 
@@ -229,7 +237,7 @@ You can change these ports during setup.
 - The friend link has its own port. Your dashboard, login page and files are not on it.
 - Friends' requests are signed with a secret only the two of you share. Friends see your entries, covers, dates, scores and a read-only view of your guides. Notes stay private unless you allow them.
 - Guides run in a sandbox. They can't read your dashboard or your login, and they can't load anything from other websites or send anything to them. That goes for your friends' guides too. A link in a guide shows you the address and asks before it opens.
-- There is no tracking. It goes online only for prices, for Steam if you connect it, for Wikipedia, TVmaze and artwork searches when you press the button or upload a guide, your friends, and a one-time Python download if your installer doesn't include it.
+- There is no tracking. It goes online only for prices, for Steam if you connect it, for the list of ready-made guides when you open it, for Wikipedia, TVmaze and artwork searches when you press the button or upload a guide, your friends, and a one-time Python download if your installer doesn't include it.
 - **Make a guide** can open only the AI app you chose in a Windows dialog or from the apps found on your PC, and only from a browser on that same PC. What you send to your AI is covered by its own terms.
 - Your SteamGridDB and TMDB keys are left out of backups and never sent back to the browser.
 
@@ -242,7 +250,7 @@ Steam is entirely optional. If you never connect it, this app never contacts you
 - **Your key stays on your PC,** encrypted for your Windows account. It is sent to Steam and nowhere else. It is never put in a backup, a log or a guide, never shown again, and never given to friends or your AI.
 - **Treat the key like a password.** Don't give it to anyone who asks. You can cancel it on the same Steam page.
 - **RetroAchievements** is optional too, and its key is kept the same way: encrypted on your PC, sent only to that site, and left out of backups.
-- **Disconnect** in Settings whenever you like. That deletes the key and your Steam ID from your PC, and so does uninstalling. Your games stay.
+- **Disconnect** in Settings whenever you like. That deletes the key, your Steam ID and the days Steam gave from your PC, and so does uninstalling. Your games stay.
 - Games you add are part of your collection, so friends you've linked see them there, with their hours. Covers come from Steam, and titles and Steam game numbers are looked up on Wikipedia and Wikidata.
 
 Found a security problem? Please report it privately through the **Security** tab.
@@ -265,6 +273,8 @@ python tests/test_import.py        # what each kind of spreadsheet is understood
 python tests/test_lookup.py        # Wikipedia and cover searches
 python tests/test_guidein.py       # finished guides arriving as files, pasted code, halves and mistakes
 python tests/test_noai.py          # Build without AI: reading lists and walkthroughs, 1000 G, and the finished guide
+python tests/test_ready.py         # ready-made guides, against a stand-in for GitHub
+python tests/test_shelf.py         # statuses, categories, editing several at once, dates from Steam, JSON and ZIP
 python tests/test_steam.py         # sign-in, import, undo and self-ticking guides, against a stand-in for Steam
 ```
 

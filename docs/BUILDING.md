@@ -19,8 +19,8 @@ The installer appears in `build/`, next to its SHA-256 fingerprint.
 Change `VERSION`, then push a matching tag:
 
 ```
-git tag v1.9.0
-git push origin v1.9.0
+git tag v1.10.0
+git push origin v1.10.0
 ```
 
 [The release workflow](../.github/workflows/release.yml) runs the tests, builds the installer on Windows and attaches it to a new **draft** release. Try it, then publish the draft.

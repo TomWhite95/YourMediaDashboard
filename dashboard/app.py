@@ -14,9 +14,9 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, PREFIX as PEER_PREFIX
 from suite import Profile
-import artwork, guidein, guides, importer, lookup, noai, retro, samples, steam, theme
+import artwork, guidein, guides, importer, lookup, noai, retro, samples, sharing, shelf, steam, theme
 from launcher import Launcher, open_manager
-VERSION='1.9.0'
+VERSION='1.10.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -763,9 +763,9 @@ def gamers_public_snapshot(path,name,achievements=True,leave_out=()):
    if type(maybe_e) in (int,float) and type(maybe_t) in (int,float) and all(math.isfinite(z) for z in (maybe_e,maybe_t)) and 0<=maybe_e<=maybe_t<=1000000 and maybe_t>0 and all(abs(z*1000-round(z*1000))<0.000001 for z in (maybe_e,maybe_t)):
     e=round(maybe_e,3);t=round(maybe_t,3)
     earned+=e;possible+=t;scored+=1
-  if status.lower() in ('completed','finished','played') and date:
+  if like(status)=='Completed' and date:
    completed.append({'id':game_id,'title':title,'cover':cover,'date':date})
-  public_games.append({'id':game_id,'title':title,'cover':cover,'status':status,'completed_date':date,
+  public_games.append({'id':game_id,'title':title,'cover':cover,'status':status,'status_like':like(status),'completed_date':date,
                        'earned':e,'possible':t})
  completed.sort(key=lambda v:(v['date'],v['title']),reverse=True)
  achievements=[{'id':r['item_id'],'title':games[r['item_id']]['title'],'cover':games[r['item_id']]['cover'],
@@ -773,6 +773,10 @@ def gamers_public_snapshot(path,name,achievements=True,leave_out=()):
                for r in activity if r['item_id'] in games]
  return {'name':name,'earned':round(earned,3),'possible':round(possible,3),'scored_games':scored,
          'completed_games':len(completed),'completions':completed,'achievements':achievements,'games':public_games}
+
+def like(status):
+ """Which of the usual statuses this one counts as, or ''."""
+ return shelf.base(status,PROFILE.get()['statuses'])
 
 def record_achievements(c,item_id,achievements):
  already_tracking=c.execute('SELECT 1 FROM achievement_tracking WHERE item_id=?',(item_id,)).fetchone() is not None
@@ -830,6 +834,43 @@ def steam_update(appid,have):
    for r in rows:
     if r['api'] in news:steam.add_news({'item':row['id'],'game':row['title'],**{k:r[k] for k in ('id','title','points','toast','at')}})
 
+def note_played(games):
+ """Remember when Steam says each game was last played, so it can be offered even when Steam is out of reach."""
+ with LOCK:
+  days=json.loads(setting('steam_days') or '{}');new={**(days.get('played') or {}),**{str(g['appid']):g['played'] for g in games if g.get('played')}}
+  if new!=days.get('played'):set_setting('steam_days',json.dumps({**days,'played':new}))
+
+def known_days():
+ """{entry: {'got', 'played'}} for games that are linked to Steam. Only the days we have."""
+ days=json.loads(setting('steam_days') or '{}');out={}
+ with db() as c:rows=c.execute('SELECT item_id,appid FROM steam_games').fetchall()
+ for r in rows:
+  found={k:days[k][str(r['appid'])] for k in ('got','played') if str(r['appid']) in (days.get(k) or {})}
+  if found:out[str(r['item_id'])]=found
+ return out
+
+def day_added(row):
+ """The day an entry was added here, by this PC's clock."""
+ try:return datetime.fromisoformat(str(row['created_at']).replace(' ','T')[:19]+'+00:00').astimezone().strftime('%Y-%m-%d')
+ except ValueError:return ''
+
+def remove_files(rows):
+ """The pictures and guides of entries that are gone. Anything another entry still uses stays."""
+ for row in rows:
+  if re.fullmatch('[a-f0-9]{36}',row['walkthrough_dir'] or ''):shutil.rmtree(WALKS/row['walkthrough_dir'],ignore_errors=True)
+  for picture in {row['cover'],row['hero']}:
+   name=Path(picture or 'x').name
+   if not re.fullmatch(r'user-[a-f0-9]{32}\.\w+',name):continue
+   with db() as c:used=c.execute('SELECT 1 FROM items WHERE cover=? OR hero=?',(picture,picture)).fetchone()
+   if not used:(MEDIA/name).unlink(missing_ok=True)
+
+def fill_started(c,before,fresh):
+ """How many games the progress bar counts to. before: how many were still waiting when these joined."""
+ row=c.execute("SELECT value FROM settings WHERE key='steam_fill'").fetchone();old=json.loads(row['value']) if row else {}
+ c.execute("INSERT INTO settings(key,value) VALUES('steam_fill',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(json.dumps({'total':(max(old.get('total',0),before) if before else 0)+fresh}),))
+
+WAITING="SELECT COUNT(*) FROM steam_games WHERE details IN ('wikipedia','steam','redo')"
+
 def steam_filler():
  """Looks up the games a Steam import added, one at a time and slowly, so nobody's website is flooded.
 
@@ -837,14 +878,18 @@ def steam_filler():
  cover Wikipedia had, then 'exact' or 'none'. Only empty fields are filled in. A redo replaces what the import itself wrote, and
  only in entries nobody has touched since.
  """
- misses=0
+ misses=asked=0
  while True:
+  if steam.ready() and time.time()-asked>3600:
+   asked=time.time()
+   try:note_played(steam.games())
+   except Exception:pass  # asked again in an hour, or when the Steam page is opened
   with db() as c:row=c.execute("SELECT s.appid,s.details,i.*,i.updated_at=i.created_at AS untouched FROM steam_games s JOIN items i ON i.id=s.item_id WHERE s.details IN ('wikipedia','steam','redo') ORDER BY s.item_id LIMIT 1").fetchone()
   if not row:steam_filler.wake.wait(60);steam_filler.wake.clear();continue
   redo=row['details']=='redo' and bool(row['untouched'])
   try:found=steam.details(row['title'],row['appid'],'wikipedia' if row['details']=='wikipedia' else 'steam',bool(row['cover']) and not redo)
   except Exception as e:print('Looking up a game failed:',type(e).__name__);found={'attrs':{},'cover':None,'again':''}
-  retry=bool(found['again']) and misses<8;misses=misses+1 if found['again'] else 0;name=None
+  retry=bool(found['again']) and misses<8;misses=misses+1 if found['again'] else 0;name=None;steam_filler.stuck=retry and misses>1
   if found['cover'] and not (retry and redo):
    ext='jpg' if found['cover'][:2]==b'\xff\xd8' else 'png' if found['cover'][:4]==b'\x89PNG' else 'webp'
    name='user-'+secrets.token_hex(16)+'.'+ext;(MEDIA/name).write_bytes(found['cover'])
@@ -860,7 +905,7 @@ def steam_filler():
     if not retry:c.execute('UPDATE steam_games SET details=? WHERE item_id=?',('exact' if found['attrs'] or cover else 'none',row['id']))
   if spare and re.fullmatch(r'user-[a-f0-9]{32}\.\w+',spare):(MEDIA/spare).unlink(missing_ok=True)
   time.sleep(min(600,30*misses) if retry else float(os.environ.get('MEDIA_STEAM_PAUSE','1.5')))
-steam_filler.wake=threading.Event()
+steam_filler.wake=threading.Event();steam_filler.stuck=False
 
 def write_backup(target,wishlist=None):
  """Everything needed to put this dashboard back: entries, artwork, guides and progress. No sign-ins, keys or friend secrets."""
@@ -952,6 +997,7 @@ def library_snapshot(leave_out=()):
   for name in ('status','creator','genre','platform','year','rating','length','start_date','completed_date')+(('notes',) if profile['share_notes'] else ()):
    value=attrs.get(name)
    item[name]=str(value)[:2500] if isinstance(value,(str,int,float)) else ''
+  item['status_like']=like(item['status'])
   out.append(item)
  return out
 
@@ -1312,7 +1358,7 @@ class App(BaseHTTPRequestHandler):
      if category in ALLOWED_TYPES:rows=c.execute('SELECT * FROM items WHERE type=? ORDER BY id',(category,)).fetchall()
      else:rows=c.execute("SELECT * FROM items WHERE type IN ('games','books','movies','shows') ORDER BY id").fetchall()
     with db() as c:sample=samples.ids(c)
-    self.result({'items':[item_json(r) for r in rows],'samples':sample});return
+    self.result({'items':[item_json(r) for r in rows],'samples':sample,'known':known_days()});return
    if p=='/api/items' and method=='POST':
     d=self.parse_body();typ=d.get('type');title=str(d.get('title','')).strip()
     if typ not in ALLOWED_TYPES or not title or len(title)>300:self.error('Select a library and provide a title (300 characters max)');return
@@ -1333,8 +1379,12 @@ class App(BaseHTTPRequestHandler):
      if method=='DELETE':
       c.execute('DELETE FROM items WHERE id=?',(item_id,))
       c.execute('INSERT INTO audit_log(event,item_id) VALUES(?,?)',('delete',item_id))
-      self.result({'ok':True});return
-     d=self.parse_body()
+     else:
+      d=self.parse_body()
+    if method=='DELETE':remove_files([row]);self.result({'ok':True});return
+    with db() as c:
+     row=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
+     if row is None:self.error('Entry not found',404);return
      typ=d.get('type',row['type']);title=str(d.get('title',row['title'])).strip()
      if typ not in ALLOWED_TYPES or not title or len(title)>300:self.error('Invalid entry title or type');return
      new_attrs=clean_attrs(d.get('attrs',{}));validate_book_percent(typ,new_attrs);old=json.loads(row['attrs']);old.update(new_attrs)
@@ -1481,7 +1531,7 @@ class App(BaseHTTPRequestHandler):
   if icon:
    file=PROFILE.icon(icon);self.send_file(theme.paint(file.read_text(encoding='utf-8'),PROFILE.get()['theme']).encode() if icon=='svg' else file.read_bytes(),{'svg':'image/svg+xml','ico':'image/x-icon','png':'image/png'}[icon],file.name,attachment=False);return
   if not p.startswith('/static/') or '..' in p:self.error('Not found',404);return
-  if not self.session() and p not in ('/static/app.js','/static/suite.js','/static/artwork.js','/static/tools.js','/static/guideart.js','/static/steam.js','/static/build.js','/static/guidein.js','/static/styles.css','/static/suite.css'):
+  if not self.session() and p not in ('/static/app.js','/static/suite.js','/static/artwork.js','/static/tools.js','/static/guideart.js','/static/steam.js','/static/build.js','/static/guidein.js','/static/shelf.js','/static/styles.css','/static/suite.css'):
    self.error('Please sign in',401);return
   if p in ('/static/styles.css','/static/suite.css','/static/guideart.js','/static/guidelinks.js'):
    # The colours are in the address, so Settings can show a scheme before it is saved.
@@ -1528,6 +1578,10 @@ class App(BaseHTTPRequestHandler):
     row=c.execute('SELECT * FROM items WHERE id=?',(int(follow.group(1)),)).fetchone()
     guide,rows=steam_rows(c,row) if row and row['walkthrough_dir'] and PROFILE.on('achievements') else (None,[])
    self.result({'follows':bool(guide),'unlocked':[{k:r[k] for k in ('api','id','at')} for r in rows]});return True
+  days=re.fullmatch(r'/api/items/(\d+)/dates',p)
+  if days and method=='GET':self.result(self.item_days(int(days.group(1))));return True
+  if p=='/api/items/bulk' and method=='POST':return self.bulk(self.parse_body(8*1024*1024))
+  if p=='/api/statuses' and method=='POST':return self.statuses(self.parse_body(65536))
   if p.startswith('/api/import/'):return self.import_routes(p,method)
   if p=='/api/samples' and method=='POST':
    action=self.parse_body(256).get('action')
@@ -1567,6 +1621,76 @@ class App(BaseHTTPRequestHandler):
    if action is None and method=='DELETE':PEERS.remove(fid);self.result({'ok':True});return True
   except PeerError as error:self.error(str(error));return True
   return False
+ @staticmethod
+ def item_days(item_id):
+  """The days we can tell for one entry: added here, and what Steam knows when it is a Steam game."""
+  with db() as c:
+   row=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone();link=c.execute('SELECT appid FROM steam_games WHERE item_id=?',(item_id,)).fetchone()
+  if not row:raise ValueError('That entry is gone.')
+  out={'here':day_added(row),'steam':False}
+  if row['type']!='games' or not steam.ready() and not link:return out
+  appid=link['appid'] if link else None
+  try:
+   if steam.ready():
+    owned=steam.games();note_played(owned)
+    if not appid:appid=next((r['appid'] for r in steam.match(owned,[{'id':1,'title':row['title'],'length':''}],{}) if r['state']=='match'),None)
+    if appid:out['first']=steam.local_day(min((t for t in steam.unlocked(appid).values() if t),default=0))
+  except steam.SteamError:pass  # what was written down earlier will do
+  if not appid:return out
+  days=json.loads(setting('steam_days') or '{}')
+  return {**out,'steam':True,**{k:(days.get(k) or {}).get(str(appid),'') for k in ('got','played')}}
+ def bulk(self,d):
+  """Edit or delete several entries at once."""
+  undo=d.get('undo');ids=[u.get('id') for u in undo if isinstance(u,dict)] if isinstance(undo,list) else d.get('ids')
+  if not isinstance(ids,list) or not ids or len(ids)>20000 or any(type(i) is not int for i in ids):raise ValueError('Choose at least one entry.')
+  own=PROFILE.get()['statuses'];known=known_days();rows=[]
+  with LOCK,db() as c:
+   c.execute('BEGIN IMMEDIATE')
+   for i in dict.fromkeys(ids):
+    row=c.execute('SELECT * FROM items WHERE id=?',(i,)).fetchone()
+    if row:rows.append(row)
+   if d.get('action')=='delete':
+    if d.get('confirm')!='DELETE':raise ValueError('Type DELETE to confirm.')
+    c.executemany('DELETE FROM items WHERE id=?',[(r['id'],) for r in rows]);c.executemany("INSERT INTO audit_log(event,item_id) VALUES('delete',?)",[(r['id'],) for r in rows])
+   else:
+    back=[];changed=[];before={u['id']:u.get('attrs') for u in undo if isinstance(u,dict)} if undo else {}
+    for row in rows:
+     attrs=json.loads(row['attrs'] or '{}')
+     if undo:
+      old=clean_attrs({k:v for k,v in (before[row['id']] or {}).items() if k in shelf.KEEP});new={**{k:v for k,v in attrs.items() if k not in shelf.KEEP},**old}
+     else:new=shelf.change(attrs,d,own,{'here':day_added(row),**known.get(str(row['id']),{})})
+     if new==attrs:continue
+     back.append({'id':row['id'],'attrs':{k:attrs[k] for k in shelf.KEEP if k in attrs}});changed.append(row['id'])
+     c.execute('UPDATE items SET attrs=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(json.dumps(new,ensure_ascii=False),row['id']))
+    c.execute("INSERT INTO audit_log(event,item_id) VALUES('bulk-edit',NULL)")
+  if d.get('action')=='delete':remove_files(rows);self.result({'deleted':[r['id'] for r in rows]});return True
+  self.result({'changed':len(changed),'undo':back});return True
+ def statuses(self,d):
+  """Your own statuses and the colours they all wear. Renaming or removing one takes its entries along."""
+  own=[dict(s) for s in PROFILE.get()['statuses']];look=json.loads(json.dumps(PROFILE.get()['status_look']));action=d.get('action');move=None
+  if action=='look':look=shelf.look(d.get('look'))
+  else:
+   name=shelf.line(d.get('name'),shelf.MAX_NAME);old=next((s for s in own if s['name']==d.get('old')),None)
+   if action in ('add','change'):
+    if not name:raise ValueError('Give it a name first.')
+    if d.get('like') not in shelf.STATUSES:raise ValueError('Choose what it counts as.')
+    if shelf.plain(name) in shelf.ALSO or any(shelf.plain(s['name'])==shelf.plain(name) for s in own if s is not old):raise ValueError(f'There already is a status called “{name}”, or one that means the same.')
+    if action=='add':
+     if len(own)>=shelf.MAX_OWN:raise ValueError(f'You can have {shelf.MAX_OWN} statuses of your own.')
+     own.append({'name':name,'like':d['like']})
+    elif old:move=(old['name'],name);old.update(name=name,like=d['like'])
+   elif action=='remove' and old:own.remove(old);move=(old['name'],old['like']);look['tones'].pop(old['name'],None)
+   if action!='add' and not old:raise ValueError('That status is gone. Reload the page.')
+   if action=='change' and move[0]!=move[1] and move[0] in look['tones']:look['tones'][move[1]]=look['tones'].pop(move[0])
+   if d.get('tone') in shelf.TONES and action!='remove':look['tones'][name]=d['tone']
+  moved=0
+  with LOCK:
+   if move and move[0]!=move[1]:
+    with db() as c:
+     for row in c.execute('SELECT id,attrs FROM items').fetchall():
+      attrs=json.loads(row['attrs'] or '{}')
+      if shelf.plain(attrs.get('status'))==shelf.plain(move[0]):attrs['status']=move[1];moved+=1;c.execute('UPDATE items SET attrs=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),row['id']))
+  PROFILE.save({'statuses':own,'status_look':look});self.result({'profile':{**PROFILE.public(),**art_keys()},'moved':moved});return True
  def at_this_pc(self):
   """True only for a browser on this computer. Requests through a tunnel or proxy also arrive from 127.0.0.1, so look at the rest too."""
   host=urlsplit('//'+self.headers.get('Host','')).hostname
@@ -1587,7 +1711,7 @@ class App(BaseHTTPRequestHandler):
   if part=='' and method=='GET':self.result(steam.public());return True
   if part=='' and method=='DELETE':
    steam.forget()
-   with db() as c:c.execute('DELETE FROM steam_unlocks')
+   with db() as c:c.execute('DELETE FROM steam_unlocks');c.execute("DELETE FROM settings WHERE key='steam_days'")
    self.result(steam.public());return True
   if part=='login' and method=='POST':
    origin=self.headers.get('Origin') or 'http://'+self.headers.get('Host','')
@@ -1598,6 +1722,9 @@ class App(BaseHTTPRequestHandler):
   if part=='news' and method=='GET':
    after=q.get('after',['-1'])[0];self.result(steam.news(int(after) if re.fullmatch(r'\d{1,9}',after) else -1));return True
   if part=='filling' and method=='GET':self.result(self.steam_filling());return True
+  if part=='filling' and method=='DELETE':
+   with db() as c:c.execute("DELETE FROM settings WHERE key='steam_fill'")
+   self.result(self.steam_filling());return True
   if part=='sync' and method=='POST':
    with steam.LOCK:
     if steam.saved():steam.write({**steam.saved(),'sync':self.parse_body(200).get('on') is True})
@@ -1607,12 +1734,17 @@ class App(BaseHTTPRequestHandler):
   if part=='library' and method=='GET':self.result({'games':self.steam_library(q.get('fresh',[''])[0]=='1'),'last':self.steam_last(),'filling':self.steam_filling()});return True
   if part=='game' and method=='GET':self.result(self.steam_game(q.get('title',[''])[0],q.get('appid',[''])[0]));return True
   if part=='retry' and method=='POST':
-   with db() as c:c.execute("UPDATE steam_games SET details='steam' WHERE details='none'")
+   with db() as c:before=c.execute(WAITING).fetchone()[0];fill_started(c,before,c.execute("UPDATE steam_games SET details='steam' WHERE details='none'").rowcount)
    steam_filler.wake.set();self.result(self.steam_filling());return True
   if part=='redo' and method=='POST':
-   with db() as c:c.execute("UPDATE steam_games SET details='redo' WHERE details='done' AND item_id IN (SELECT id FROM items WHERE updated_at=created_at)")
+   with db() as c:before=c.execute(WAITING).fetchone()[0];fill_started(c,before,c.execute("UPDATE steam_games SET details='redo' WHERE details='done' AND item_id IN (SELECT id FROM items WHERE updated_at=created_at)").rowcount)
    steam_filler.wake.set();self.result(self.steam_filling());return True
   if part=='import' and method=='POST':return self.steam_import()
+  if part=='licences' and method=='POST':
+   rows,got=steam.licences(self.parse_body(6*1024*1024).get('text'),steam.games())
+   if not rows:raise ValueError('No dates were found in that. On Steam’s licences page, press Ctrl + A, then Ctrl + C, and paste it here.')
+   with LOCK:days=json.loads(setting('steam_days') or '{}');set_setting('steam_days',json.dumps({**days,'got':{**(days.get('got') or {}),**{str(k):v for k,v in got.items()}}}))
+   self.result({'found':len(got),'games':len(steam.games()),'known':known_days()});return True
   if part=='undo' and method=='POST':return self.steam_undo()
   return False
  @staticmethod
@@ -1620,14 +1752,15 @@ class App(BaseHTTPRequestHandler):
   with db() as c:
    n={r[0]:r[1] for r in c.execute('SELECT details,COUNT(*) FROM steam_games GROUP BY details')}
    old=c.execute("SELECT COUNT(*) FROM steam_games s JOIN items i ON i.id=s.item_id WHERE s.details='done' AND i.updated_at=i.created_at").fetchone()[0]
-  return {'left':sum(n.get(k,0) for k in ('wikipedia','steam','redo')),'done':n.get('done',0)+n.get('exact',0),'none':n.get('none',0),'old':old}
+  left=sum(n.get(k,0) for k in ('wikipedia','steam','redo'))
+  return {'left':left,'done':n.get('done',0)+n.get('exact',0),'none':n.get('none',0),'old':old,'total':max(left,json.loads(setting('steam_fill') or '{}').get('total',0)),'stuck':steam_filler.stuck and left>0}
  @staticmethod
  def steam_last():
   batches=json.loads(setting('steam_imports') or '[]')
   return {'at':batches[-1]['at'],'added':len(batches[-1]['added']),'filled':len(batches[-1]['filled'])} if batches else None
  @staticmethod
  def steam_library(fresh=False):
-  owned=steam.games(fresh=fresh)
+  owned=steam.games(fresh=fresh);note_played(owned)
   with db() as c:
    items=[{'id':r['id'],'title':r['title'],'length':json.loads(r['attrs'] or '{}').get('length','')} for r in c.execute("SELECT id,title,attrs FROM items WHERE type='games' ORDER BY id")]
    links={r['appid']:{'item':r['item_id'],'hours':r['hours']} for r in c.execute('SELECT * FROM steam_games')}
@@ -1645,12 +1778,12 @@ class App(BaseHTTPRequestHandler):
   rows=steam.achievements(number);return {'appid':number,'name':name,'count':len(rows)}
  def steam_import(self):
   d=self.parse_body(2*1024*1024);wanted={r['appid']:r for r in (d.get('games') or []) if isinstance(r,dict) and type(r.get('appid')) is int}
-  status=d.get('status') if d.get('status') in ('Backlog','Up Next','On Hold','Completed','Abandoned') else 'Backlog';prefer='wikipedia' if d.get('covers')=='wikipedia' else 'steam'
+  status=shelf.named(d.get('status'),PROFILE.get()['statuses']) or 'Backlog';played=d.get('played') is True and like(status)=='Completed';prefer='wikipedia' if d.get('covers')=='wikipedia' else 'steam'
   chosen=[(g,wanted[g['appid']].get('do')) for g in self.steam_library() if g['appid'] in wanted]
   if not chosen:self.error('Choose at least one game.');return True
   added,filled=[],[]
   with LOCK,db() as c:
-   c.execute('BEGIN IMMEDIATE')
+   c.execute('BEGIN IMMEDIATE');waiting=c.execute(WAITING).fetchone()[0]
    for g,do in chosen:
     row=c.execute("SELECT id,attrs FROM items WHERE id=? AND type='games'",(g['item'],)).fetchone() if g.get('item') and do!='add' else None
     if row:
@@ -1662,9 +1795,10 @@ class App(BaseHTTPRequestHandler):
      c.execute('DELETE FROM steam_games WHERE item_id=? OR appid=?',(row['id'],g['appid']))
      c.execute('INSERT INTO steam_games(item_id,appid,hours) VALUES(?,?,?)',(row['id'],g['appid'],g['hours'] if write else ''))
     elif g['state'] in ('new','match','maybe'):
-     attrs={'status':status,'platform':'PC (Steam)',**({'length':g['hours']} if g['hours'] else {})}
+     attrs={'status':status,'platform':'PC (Steam)',**({'length':g['hours']} if g['hours'] else {}),**({'completed_date':g['played']} if played and g['played'] else {})}
      item=c.execute("INSERT INTO items(type,title,attrs,source_sheet) VALUES('games',?,?,'Steam')",(g['name'],json.dumps(attrs,ensure_ascii=False))).lastrowid
      c.execute('INSERT INTO steam_games(item_id,appid,hours,details) VALUES(?,?,?,?)',(item,g['appid'],g['hours'],prefer));added.append(item)
+   if added:fill_started(c,waiting,len(added))
    if added or filled:
     old=c.execute("SELECT value FROM settings WHERE key='steam_imports'").fetchone();batches=(json.loads(old['value']) if old else [])[-9:]
     batches.append({'at':utcnow().isoformat()+'Z','added':added,'filled':filled})
@@ -1775,6 +1909,9 @@ class App(BaseHTTPRequestHandler):
    try:raw=base64.b64decode(data,validate=True)
    except ValueError:raise ValueError('That could not be read. Try again.')
    self.result(guidein.read(d.get('filename'),raw,str(d.get('before') or '')[:guidein.LIMIT]));return True
+  if p=='/api/guides/ready' and method=='GET':self.result({'guides':[sharing.public(g) for g in sharing.listing(self.path.endswith('?fresh=1'))],'home':sharing.HOME});return True
+  shared=re.fullmatch(r'/api/guides/ready/(\d{1,9})',p)
+  if shared and method=='GET':self.result(sharing.take(int(shared.group(1))));return True
   if p=='/api/guides/found' or p.startswith('/api/guides/found/'):
    # Only for someone sitting at this PC: these are the files of whoever uses it.
    if not self.at_this_pc():self.result({'here':False,'found':[]});return True
@@ -1809,12 +1946,12 @@ class App(BaseHTTPRequestHandler):
    if not 0<size<=importer.MAX_FILE:
     self.close_connection=True;self.error('Choose a file under 25 MB.' if size else 'That file is empty.');return True
    name=unquote(self.headers.get('X-File-Name','')).replace('\\','/').split('/')[-1][:120]
-   sheets=importer.read(name,self.rfile.read(size));token=secrets.token_hex(8)
+   left_out=[];sheets=importer.read(name,self.rfile.read(size),left_out);token=secrets.token_hex(8)
    with LOCK:
     for old in sorted(IMPORTS,key=lambda k:IMPORTS[k]['at'])[:-2]:del IMPORTS[old]
     IMPORTS[token]={'at':time.time(),'name':name,'sheets':sheets}
    def sample(sheet,column):return list(dict.fromkeys(r[column][:60] for r in sheet['rows'][:200] if r[column]))[:3]
-   self.result({'token':token,'file':name,'fields':importer.LABELS,'sheets':[{'name':s['name'],'type':s['type'],'rows':len(s['rows']),'truncated':s['truncated'],
+   self.result({'token':token,'file':name,'left_out':left_out[:30],'fields':importer.LABELS,'sheets':[{'name':s['name'],'on':s['on'],'type':s['type'],'rows':len(s['rows']),'truncated':s['truncated'],
     'columns':[{'name':h,'field':s['map'].get(i,''),'sample':sample(s,i)} for i,h in enumerate(s['headers'])]} for s in sheets]});return True
   if p in ('/api/import/preview','/api/import/save'):
    d=self.parse_body(1024*1024);held=IMPORTS.get(d.get('token'))
@@ -1830,7 +1967,7 @@ class App(BaseHTTPRequestHandler):
    with db() as c:rows=c.execute('SELECT id,type,title,attrs FROM items').fetchall()
    have={}
    for r in rows:have.setdefault(importer.entry_key(r['type'],r['title'],json.loads(r['attrs'] or '{}').get('series_number')),r)
-   result=importer.prepare(held['sheets'],choices,have,d.get('day_first') is not False,PROFILE.get()['libraries'],held['name'])
+   result=importer.prepare(held['sheets'],choices,have,d.get('day_first') is not False,PROFILE.get()['libraries'],held['name'],PROFILE.get()['statuses'])
    fresh=[e for e in result['entries'] if not e['exists']];fill=[]
    if d.get('fill') is True:
     for e in result['entries']:
@@ -1928,6 +2065,8 @@ def new_overlay_key():
  except OSError as e:print('Your Overlay cannot sign in by itself:',repr(e))
 
 if __name__=='__main__':
+ for stream in (sys.stdout,sys.stderr):
+  if stream:stream.reconfigure(errors='backslashreplace')  # a window that can't show a name must not stop the program
  initialize()
  if len(sys.argv)>2 and sys.argv[1]=='--backup':  # used by the uninstaller: app.py --backup FILE [wishlist backup]
   write_backup(Path(sys.argv[2]),Path(sys.argv[3]) if len(sys.argv)>3 else None);raise SystemExit(0)

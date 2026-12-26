@@ -34,7 +34,7 @@ class FakeSteam(BaseHTTPRequestHandler):
         if 'GlobalAchievementPercentages' in url.path: reply = {'achievementpercentages': {'achievements': [{'name': a, 'percent': '12.34'} for a, *_ in LIST]}}
         elif 'IStoreBrowse' in url.path: reply = {'response': {'store_items': []}}
         elif self.headers.get('x-webapi-key') != KEY: self.send(b'<html>Forbidden</html>', 401); return
-        elif 'GetOwnedGames' in url.path: reply = {'response': {'game_count': len(me.owned), 'games': [{'appid': a, 'name': n, 'playtime_forever': m} for a, n, m in me.owned]}}
+        elif 'GetOwnedGames' in url.path: reply = {'response': {'game_count': len(me.owned), 'games': [{'appid': a, 'name': n, 'playtime_forever': m, 'rtime_last_played': 1700000000 + (a - 620) * 86400 if m else 0} for a, n, m in me.owned]}}
         elif 'GetPlayerSummaries' in url.path: reply = {'response': {'players': [{'steamid': ME, 'personaname': 'Lamp Fan', **({'gameid': str(me.playing)} if me.playing else {})}]}}
         elif 'GetSchemaForGame' in url.path: reply = {'game': {'availableGameStats': {'achievements': [{'name': a, 'displayName': n, 'description': d, 'hidden': h} for a, n, d, h in LIST]}}} if q['appid'] == '620' else {'game': {}}
         elif 'GetPlayerAchievements' in url.path: reply = {'playerstats': {'achievements': [{'apiname': a, 'achieved': int(a in me.have), 'unlocktime': me.have.get(a, 0)} for a, *_ in LIST]}}

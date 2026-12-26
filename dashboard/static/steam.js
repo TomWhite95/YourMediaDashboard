@@ -1,6 +1,6 @@
 /* Your Media Dashboard: Steam (optional), and adding a guide from the home page. */
 'use strict';
-let steam=null,shelf=null,steamView={show:'new',q:'',picked:new Map(),status:'Backlog',covers:'steam',more:100,error:''},fillTimer=0;
+let steam=null,shelf=null,steamView={show:'new',played:false,q:'',picked:new Map(),status:'Backlog',covers:'steam',more:100,error:''},fillTimer=0;
 const steamPromise=()=>`<ul class="steam-promise">
  <li><b>Your password never comes here.</b> You sign in on Steam’s own website. This app never sees, saves or shares your password or Steam Guard code.</li>
  <li><b>It only reads.</b> It asks Steam for your games, hours played and achievements. It never buys, trades, posts or changes anything.</li>
@@ -26,7 +26,8 @@ function steamPage(){
  <div id="steam-filling">${fillingLine()}</div>
  ${shelf.games.length?`<section class="panel make-part"><h2>Nothing is added until you choose</h2><p>Tick the games you want. Entries you already have keep everything you wrote. Steam only fills in the hours.</p>
  <div class="steam-tools"><div class="where-tabs" role="radiogroup" aria-label="Which games to show">${Object.entries(SHOWS).map(([k,[label,test]])=>`<label><input type="radio" name="steam-show" value="${k}" ${steamView.show===k?'checked':''}><span>${label} <b>${fmt(shelf.games.filter(test).length)}</b></span></label>`).join('')}</div><input type="search" id="steam-q" placeholder="Search" aria-label="Search your Steam games" value="${H(steamView.q)}"></div>
- <div id="steam-list">${steamList()}</div></section>`:steamView.error?'':'<p>Steam says this account has no games.</p>'}`;
+ <div id="steam-list">${steamList()}</div></section>`:steamView.error?'':'<p>Steam says this account has no games.</p>'}
+ ${steamDays()}`;
 }
 const listed=g=>['same','linked'].includes(g.state),SHOWS={new:['All games',g=>!listed(g)],played:['Games I’ve played',g=>!listed(g)&&g.minutes>0],hour:['Over an hour',g=>!listed(g)&&g.minutes>=60],never:['Never played',g=>!listed(g)&&!g.minutes],mine:['Already in my collection',g=>g.state!=='new']};
 const steamShown=()=>{const q=steamView.q.trim().toLowerCase();return shelf.games.filter(g=>SHOWS[steamView.show][1](g)&&(!q||g.name.toLowerCase().includes(q))).sort((a,b)=>b.minutes-a.minutes||a.name.localeCompare(b.name))};
@@ -45,15 +46,23 @@ function steamList(){
  const rows=steamShown(),free=rows.filter(g=>!listed(g)),chosen=shelf.games.filter(g=>steamView.picked.has(g.appid)),add=chosen.filter(g=>g.state==='new'||steamAction(g)==='add').length,fill=chosen.length-add,all=free.length&&free.every(g=>steamView.picked.has(g.appid));
  return `<div class="steam-all"><button type="button" class="button button-outline" id="steam-all" ${free.length?'':'disabled'}>${all?'Untick':'Tick'} all ${fmt(free.length)} shown</button><span class="small muted">${fmt(chosen.length)} ticked</span></div>
  ${rows.length?`<ul class="steam-rows">${rows.slice(0,steamView.more).map(steamRow).join('')}</ul>${rows.length>steamView.more?`<button type="button" class="subtle-link" id="steam-more">Show more (${fmt(rows.length-steamView.more)} left)</button>`:''}`:'<p class="small muted">Nothing here.</p>'}
- <div class="steam-save"><label class="import-type">Add new ones as <select id="steam-status">${['Backlog','Up Next','On Hold','Completed','Abandoned'].map(s=>`<option ${steamView.status===s?'selected':''}>${s}</option>`).join('')}</select></label><label class="import-type">Covers from <select id="steam-covers"><option value="steam" ${steamView.covers==='steam'?'selected':''}>Steam, then Wikipedia</option><option value="wikipedia" ${steamView.covers==='wikipedia'?'selected':''}>Wikipedia, then Steam</option></select></label>
+ <div class="steam-save"><label class="import-type">Add new ones as <select id="steam-status">${allStatuses().filter(s=>s!=='Wishlist').map(s=>`<option ${steamView.status===s?'selected':''}>${H(s)}</option>`).join('')}</select></label><label class="import-type">Covers from <select id="steam-covers"><option value="steam" ${steamView.covers==='steam'?'selected':''}>Steam, then Wikipedia</option><option value="wikipedia" ${steamView.covers==='wikipedia'?'selected':''}>Wikipedia, then Steam</option></select></label>${statusBase(steamView.status)==='Completed'?`<label class="tick"><input type="checkbox" id="steam-played" ${steamView.played?'checked':''}><span>Date finished: the day I last played</span></label>`:''}
  <button type="button" class="button button-primary" id="steam-save" ${chosen.length?'':'disabled'}>${add&&fill?`Add ${fmt(add)}, match ${fmt(fill)}`:fill?`Match ${fmt(fill)} with my own`:add?`Add ${fmt(add)} ${add===1?'game':'games'}`:'Add'}</button></div>
  <p class="small muted">You can undo it afterwards. Covers follow by themselves from Steam, so they’re always the right game. Genre, developer and year come from Wikipedia, matched by Steam’s own number for the game. Where Wikipedia doesn’t list that number, the first article with a fitting title is used, so check anything that looks odd.</p>`;
 }
 const redrawList=()=>{const box=$('#steam-list');if(box)box.innerHTML=steamList()};
-const fillingLine=()=>{const f=shelf?.filling;return !f?'':f.left?`<div class="make-note"><b>Looking up covers and details: ${fmt(f.left)} to go.</b><p>A few seconds each. You can carry on using your dashboard, or close it: it continues while your PC is on.</p></div>`:f.old?`<div class="make-note"><b>${fmt(f.old)} ${f.old===1?'game has its cover':'games have their covers'} from the last version.</b><p>Those came from the first match on Wikipedia, so a few may be wrong. Entries you’ve edited since are left alone. <button type="button" class="subtle-link" id="steam-redo">Use Steam’s covers instead</button></p></div>`:f.none?`<p class="small muted">Nothing was found for ${fmt(f.none)} ${f.none===1?'game':'games'}. You can fill those in by hand. <button type="button" class="subtle-link" id="steam-retry">Try again</button></p>`:''};
-function watchFilling(){clearTimeout(fillTimer);if(!shelf?.filling?.left)return;fillTimer=setTimeout(async()=>{
- try{const now=await api('/steam/filling'),moved=now.left!==shelf.filling.left;shelf.filling=now;const box=$('#steam-filling');if(box)box.innerHTML=fillingLine();if(moved&&(!now.left||names[state.page]||state.page==='home')){takeItems(await api('/items'));if(names[state.page])renderResults()}}catch{}watchFilling()},6000)}
-
+const fillingLine=()=>{const f=shelf?.filling;return !f?'':f.left?`<p class="small muted">Covers and details are coming in. The bar at the top shows how far it is, on every page. You can carry on, or close your dashboard: it continues while your PC is on.</p>`:f.old?`<div class="make-note"><b>${fmt(f.old)} ${f.old===1?'game has its cover':'games have their covers'} from the last version.</b><p>Those came from the first match on Wikipedia, so a few may be wrong. Entries you’ve edited since are left alone. <button type="button" class="subtle-link" id="steam-redo">Use Steam’s covers instead</button></p></div>`:f.none?`<p class="small muted">Nothing was found for ${fmt(f.none)} ${f.none===1?'game':'games'}. You can fill those in by hand. <button type="button" class="subtle-link" id="steam-retry">Try again</button></p>`:''};
+// Runs on every page, from the moment the dashboard opens, so the progress bar is always right.
+async function watchFilling(first=false){
+ clearTimeout(fillTimer);if(!names.games)return;
+ if(first||!filling)try{filling=await api('/steam/filling')}catch{}
+ if(shelf&&filling)shelf.filling=filling;jobBar();if(!filling?.left)return;
+ fillTimer=setTimeout(async()=>{
+  try{const now=await api('/steam/filling'),moved=now.left!==filling.left;if(moved)pace.push([Date.now(),now.left]);filling=now;if(shelf)shelf.filling=now;const box=$('#steam-filling');if(box)box.innerHTML=fillingLine();
+   if(moved){takeItems(await api('/items'));if(listPage())renderResults();else if(!now.left&&state.page==='home')render()}
+   if(moved&&!now.left)toast('Your Steam games are ready')}catch{}
+  watchFilling()},document.hidden?8000:3000);
+}
 // ------------------------------------------------------------------ settings and the guide builder
 function steamSettings(){
  if(!steam){loadSteam();return '<p class="small muted">Loading…</p>'}
@@ -86,7 +95,7 @@ const makeProblem=()=>make.achievements!=='steam'||!feature('achievements')?'':!
 function addWalkthrough(id){
  const i=state.items.find(x=>x.id===id);if(!i)return;const show=i.type==='shows',thing=show?'an episode guide':'a walkthrough';
  $('#modal-root').innerHTML=`<div class="modal type-modal" role="dialog" aria-modal="true" aria-label="Add ${thing}"><div class="modal-head"><div><div class="eyebrow">${H(i.title)}</div><h2>Add ${thing}</h2></div><button class="close-modal" data-close="1" aria-label="Close">×</button></div>
- <div class="type-choices guide-ways"><button type="button" class="way" data-have-guide="${i.id}"><span aria-hidden="true">📄</span><b>I have one</b><small>A file, or code from my AI</small></button>${show?'':`<button type="button" class="way" data-build-guide="${i.id}"><span aria-hidden="true">✦</span><b>Build one</b><small>My AI makes it, step by step</small></button><button type="button" class="way" data-build-own="${i.id}"><span aria-hidden="true">⚒</span><b>Build without AI</b><small>From a list, a walkthrough or my own ideas</small></button>`}</div>
+ <div class="type-choices guide-ways"><button type="button" class="way" data-have-guide="${i.id}"><span aria-hidden="true">📄</span><b>I have one</b><small>A file, or code from my AI</small></button>${show?'':`<button type="button" class="way" data-find-guide="${H(i.title)}" data-item="${i.id}"><span aria-hidden="true">⌕</span><b>Find one</b><small>Made by other people, ready to use</small></button><button type="button" class="way" data-build-guide="${i.id}"><span aria-hidden="true">✦</span><b>Build one</b><small>My AI makes it, step by step</small></button><button type="button" class="way" data-build-own="${i.id}"><span aria-hidden="true">⚒</span><b>Build without AI</b><small>From a list, a walkthrough or my own ideas</small></button>`}</div>
 <p class="small muted">Only have a web page? <button type="button" class="subtle-link" data-guide-link="${i.id}">Add its address instead</button></p></div>`;
  $('#modal-root').classList.remove('hidden');$('#modal-root').setAttribute('aria-hidden','false');$('.guide-ways .way').focus();
 }
@@ -96,7 +105,8 @@ document.addEventListener('change',async e=>{
  if(t.name==='steam-show'){steamView.show=t.value;steamView.more=100;redrawList();return}
  if(t.dataset.steamPick){const n=+t.dataset.steamPick;t.checked?steamView.picked.set(n,'keep'):steamView.picked.delete(n);redrawList();$(`[data-steam-pick="${n}"]`)?.focus();return}
  if(t.dataset.steamDo){steamView.picked.set(+t.dataset.steamDo,t.value);redrawList();return}
- if(t.id==='steam-status')steamView.status=t.value;
+ if(t.id==='steam-status'){steamView.status=t.value;redrawList();$('#steam-status').focus();return}
+ if(t.id==='steam-played')steamView.played=t.checked;
  if(t.id==='steam-covers')steamView.covers=t.value;
  if(t.id==='steam-sync'){try{steam=await api('/steam/sync',{method:'POST',body:JSON.stringify({on:t.checked})});toast(steam.sync?'Guides follow Steam again':'Guides no longer follow Steam')}catch(err){t.checked=!t.checked;toast(err.message,true)}}
 });
@@ -111,7 +121,7 @@ function steamClick(e){
  if(b=hit('#steam-redo')){busyButton(b,async()=>{shelf.filling=await api('/steam/redo',{method:'POST',body:'{}'});render();watchFilling()});return true}
  if(hit('#steam-more')){steamView.more+=200;redrawList();return true}
  if(hit('#steam-all')){const rows=steamShown().filter(g=>!listed(g)),all=rows.every(g=>steamView.picked.has(g.appid));for(const g of rows)if(all)steamView.picked.delete(g.appid);else if(!steamView.picked.has(g.appid))steamView.picked.set(g.appid,'keep');redrawList();return true}
- if(b=hit('#steam-save')){busyButton(b,async()=>{const r=await api('/steam/import',{method:'POST',body:JSON.stringify({status:steamView.status,covers:steamView.covers,games:[...steamView.picked].map(([appid,what])=>({appid,do:what}))})});steamView.picked.clear();takeItems(await api('/items'));await loadShelf();window.scrollTo({top:0});toast(`${fmt(r.added)} added${r.filled?`, ${fmt(r.filled)} matched with your own`:''}`)});return true}
+ if(b=hit('#steam-save')){busyButton(b,async()=>{const r=await api('/steam/import',{method:'POST',body:JSON.stringify({status:steamView.status,played:steamView.played,covers:steamView.covers,games:[...steamView.picked].map(([appid,what])=>({appid,do:what}))})});steamView.picked.clear();takeItems(await api('/items'));filling=r.filling;jobBar();await loadShelf();window.scrollTo({top:0});toast(`${fmt(r.added)} added${r.filled?`, ${fmt(r.filled)} matched with your own`:''}`)});return true}
  if(b=hit('#steam-undo')){if(confirm(`Undo the last Steam import? It takes out the ${fmt(shelf.last.added)} added${shelf.last.filled?` and puts back the hours on the ${fmt(shelf.last.filled)} it matched`:''}.`))busyButton(b,async()=>{const r=await api('/steam/undo',{method:'POST',body:'{}'});takeItems(await api('/items'));await loadShelf();toast(`${fmt(r.removed)} taken out${r.kept?`. ${fmt(r.kept)} you’ve changed since stayed`:''}`)});return true}
  return false;
 }

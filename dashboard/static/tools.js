@@ -2,7 +2,7 @@
 'use strict';
 
 // ------------------------------------------------------------------ sample data
-function takeItems(r){state.items=r.items.filter(i=>Boolean(names[i.type]));state.samples=r.samples||[]}
+function takeItems(r){state.known=r.known||{};state.items=r.items.filter(i=>Boolean(names[i.type]));state.samples=r.samples||[]}
 function sampleBanner(type=''){
  if(!state.items.some(i=>state.samples?.includes(i.id)&&(!type||i.type===type)))return '';
  return `<div class="sample-banner" role="note"><div><b>You’re looking at sample data.</b><span>Have a look around, open a guide, tick something off. Anything you add yourself stays when you remove it.</span></div><div class="sample-actions"><button type="button" class="button button-primary" data-samples="remove">Ready to start? Remove the sample data</button><button type="button" class="subtle-link" data-samples="keep">Keep it</button></div></div>`;
@@ -56,11 +56,10 @@ const makeKind=()=>makeWhere()==='app'?(guideInfo.ai?.kind||'other'):(make.ai||g
 const makeAi=()=>guideInfo.ais.find(a=>a.id===makeKind());
 const makeUrl=()=>makeWhere()==='web'?makeAi().url:'';
 const looseFiles=()=>!makeAi().zip||makeKind()==='other'&&make.separate;
-// Not built yet: this holds the place, and says what works today.
 function readyMade(full=false){
  const tip='<b>Tip:</b> changing an existing guide is much easier than building one from scratch. Give your AI the <b>-tracker.html</b> file and say what you want different.';
- return full?`<h2>Ready-made guides <i class="fit">Coming soon</i></h2><p>You’ll be able to search for a guide that already exists before you make your own, and see who made it, its type (such as Completionist or Main Story Only) and its voice.</p><p>${tip}</p>`
-  :`<p class="small ready-made"><button type="button" class="button button-outline" disabled>Search ready-made guides</button> <i class="fit">Coming soon</i><br>You’ll see each guide’s creator, type and voice. ${tip}</p>`;
+ return full?`<h2>Ready-made guides</h2><p>Someone may have made it already. No AI needed: find it, press <b>Add it</b>, and play.</p><button type="button" class="button button-outline" data-find-guide>Search ready-made guides</button><p>${tip}</p>`
+  :`<p class="small ready-made"><button type="button" class="button button-outline" data-find-guide>Search ready-made guides</button><br>Guides other people have shared. ${tip}</p>`;
 }
 const episodeGuide=()=>`<p class="small ready-made"><button type="button" class="button button-outline" disabled>Make an episode guide</button> <i class="fit">Coming soon</i><br>It will list every episode, and mark your progress as you tick them off.</p>`;
 function makeApp(){
@@ -88,16 +87,16 @@ function watchJob(){clearTimeout(makeTimer);makeTimer=setTimeout(async()=>{try{m
 function makeFor(id){const i=state.items.find(x=>x.id===id);if(i)Object.assign(make,{game:i.title,platform:i.attrs.platform||'',steam:null,store:'',dlc:''});if(make.achievements==='steam')setTimeout(findSteamGame);makeJob=makeJob?.state==='working'?makeJob:null;navigate('make')}
 
 // ------------------------------------------------------------------ import
-let imp=null,impTimer=0,impRun=0,impLast;
+let importError='',imp=null,impTimer=0,impRun=0,impLast;
 const LIBRARY=()=>Object.entries(names);
 async function loadLastImport(){try{impLast=(await api('/import/last')).last}catch{impLast=null}if(state.page==='import')render()}
 function importPage(){
- const top=heading('Import a list','Bring in games, books, movies and shows from a CSV or Excel file.','✦ — SPREADSHEET TO SHELF —');
+ const top=heading('Import a list','Bring in games, books, movies and shows from a CSV, Excel, JSON or ZIP file.','✦ — SPREADSHEET TO SHELF —');
  if(impLast===undefined){impLast=null;loadLastImport()}
- if(!imp)return `${top}<label class="panel drop-zone" id="drop-zone" for="import-file"><b>Choose a file, or drop it here</b><span>.xlsx or .csv, up to 25 MB</span><input id="import-file" class="visually-hidden" type="file" accept=".csv,.tsv,.txt,.xlsx,.xlsm"></label><p class="field-error" id="import-error" role="alert"></p>
-  <section class="panel make-part"><h2>What works</h2><p>Your own spreadsheet, in any layout with one entry per row. Exports from Goodreads, StoryGraph, Letterboxd, IMDb, Trakt, Backloggd, HowLongToBeat and similar sites. Columns are matched for you, and you see everything before it is saved.</p></section>
+ if(!imp)return `${top}<label class="panel drop-zone" id="drop-zone" for="import-file"><b>Choose a file, or drop it here</b><span>.xlsx, .csv, .json or a .zip of them, up to 25 MB</span><input id="import-file" class="visually-hidden" type="file" accept=".csv,.tsv,.txt,.xlsx,.xlsm,.json,.zip"></label><p class="field-error" id="import-error" role="alert">${H(importError)}</p>
+  <section class="panel make-part"><h2>What works</h2><p>Your own spreadsheet, in any layout with one entry per row. Exports from Goodreads, StoryGraph, Letterboxd, IMDb, Trakt, Backloggd, HowLongToBeat and similar sites. A ZIP can stay zipped: every list inside is read, and the same title in two of them becomes one entry. Columns are matched for you, and you see everything before it is saved.</p></section>
   ${impLast?`<section class="panel make-part"><h2>Last import</h2><p><b>${H(impLast.file)}</b>, ${H(labelDate(impLast.at.slice(0,10)))}: ${fmt(impLast.added)} added${impLast.filled?`, ${fmt(impLast.filled)} filled in`:''}.</p><button type="button" class="button button-outline" id="import-undo">Undo this import</button><p class="small muted">Entries you have edited since then stay.</p></section>`:''}`;
- return `${top}<div class="import-bar"><b>${H(imp.file)}</b><button type="button" class="button button-outline" id="import-close">Choose another file</button></div>${imp.sheets.map(importSheet).join('')}<section class="panel make-part" id="import-result">${importResult()}</section>`;
+ return `${top}<div class="import-bar"><b>${H(imp.file)}</b><button type="button" class="button button-outline" id="import-close">Choose another file</button></div>${imp.left_out?.length?`<p class="small muted">Not a list, so left alone: ${H(imp.left_out.slice(0,6).join(', '))}${imp.left_out.length>6?` and ${fmt(imp.left_out.length-6)} more`:''}.</p>`:''}${imp.sheets.map(importSheet).join('')}<section class="panel make-part" id="import-result">${importResult()}</section>`;
 }
 function importSheet(s,i){
  const typed=s.columns.some(c=>c.field==='type'),has=f=>s.columns.some(c=>c.field===f),option=(v,l,on)=>`<option value="${v}" ${on?'selected':''}>${H(l)}</option>`;
@@ -110,9 +109,9 @@ function importSheet(s,i){
 function importResult(){
  if(imp.error)return `<h2>Before you import</h2><p class="field-error" role="alert">${H(imp.error)}</p>`;
  const p=imp.preview;if(!p)return '<p class="small muted">Working it out…</p>';
- const total=p.new+p.fill,k=p.skipped,why=[[k.existing-(imp.fill?p.fill:0),'already in your collection'],[k.duplicate,'repeated in the file'],[k.no_title,'without a title'],[k.no_type,'where the library is unclear'],[k.library_off,'for libraries you have switched off']].filter(x=>x[0]>0);
+ const total=p.new+p.fill,k=p.skipped,why=[[k.existing-(imp.fill?p.fill:0),'already in your collection'],[k.duplicate-k.joined,'repeated in the file'],[k.no_title,'without a title'],[k.no_type,'where the library is unclear'],[k.library_off,'for libraries you have switched off']].filter(x=>x[0]>0);
  const dates=imp.sheets.some(s=>s.include&&s.columns.some(c=>['completed_date','start_date'].includes(c.field))),parts=Object.entries(p.counts).filter(x=>x[1]).map(([t,n])=>`${fmt(n)} ${n===1?singular[t]:allNames[t].toLowerCase()}`);
- return `<h2>${parts.length?`Ready to add ${H(parts.join(', '))}`:'Nothing new to add'}</h2>${why.length?`<p>Left out: ${why.map(([n,t])=>`${fmt(n)} ${t}`).join(', ')}.</p>`:''}
+ return `<h2>${parts.length?`Ready to add ${H(parts.join(', '))}`:'Nothing new to add'}</h2>${why.length?`<p>Left out: ${why.map(([n,t])=>`${fmt(n)} ${t}`).join(', ')}.</p>`:''}${k.joined?`<p>${k.joined===1?'1 title was in two lists, and has':`${fmt(k.joined)} titles were in more than one list, and have`} been joined.</p>`:''}
  ${k.existing?`<label class="tick"><input type="checkbox" id="import-fill" ${imp.fill?'checked':''}><span>Fill in gaps on entries I already have${imp.fill?` (${fmt(p.fill)})`:''}. Nothing you wrote is replaced.</span></label>`:''}
  ${dates?`<label class="import-type">Read 03/04/2025 as <select id="import-dates"><option value="1" ${imp.dayFirst?'selected':''}>3 April</option><option value="" ${imp.dayFirst?'':'selected'}>March 4</option></select></label>`:''}
  ${p.examples.length?`<div class="import-table"><table><thead><tr><th>Title</th><th>Status</th><th>Finished</th><th>Rating</th><th>By</th><th>Hours / pages</th></tr></thead><tbody>${p.examples.slice(0,imp.more?60:8).map(e=>`<tr><td><b>${H(e.title)}</b><span>${H(singular[e.type]||e.type)}</span></td><td>${H(e.attrs.status||'')}</td><td>${H(e.attrs.completed_date?labelDate(e.attrs.completed_date):'')}</td><td>${H(e.attrs.rating||'')}</td><td>${H(e.attrs.creator||'')}</td><td>${H(e.attrs.length||'')}</td></tr>`).join('')}</tbody></table></div>${!imp.more&&p.examples.length>8?'<button type="button" class="subtle-link" id="import-more">Show more</button>':''}`:''}
@@ -129,11 +128,11 @@ function refreshImport(wait=0){
   if(state.page==='import'&&imp)render()},wait);
 }
 async function openImport(file){
- const slot=$('#import-error');if(slot)slot.textContent='';if(!file)return;
+ importError='';const slot=$('#import-error');if(slot)slot.textContent='';if(!file)return;
  const zone=$('#drop-zone b');if(zone)zone.textContent='Reading '+file.name+'…';
  try{const r=await api('/import/open',{method:'POST',body:file,headers:{'Content-Type':'application/octet-stream','X-File-Name':encodeURIComponent(file.name)}});
-  imp={...r,fill:false,more:false,preview:null,dayFirst:!/^en-US/i.test(navigator.language||''),sheets:r.sheets.map(s=>({...s,include:r.sheets.length===1||Boolean(s.type)||s.columns.some(c=>c.field==='type')}))};render();refreshImport();
- }catch(e){render();const box=$('#import-error');if(box)box.textContent=e.message}
+  imp={...r,fill:false,more:false,preview:null,dayFirst:!/^en-US/i.test(navigator.language||''),sheets:r.sheets.map(s=>({...s,include:r.sheets.length===1||s.on&&(Boolean(s.type)||s.columns.some(c=>c.field==='type'))}))};render();refreshImport();
+ }catch(e){importError=e.message;render()}
 }
 async function reloadItems(){takeItems(await api('/items'));impLast=undefined}
 

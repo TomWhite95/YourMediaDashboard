@@ -1,0 +1,91 @@
+"""Statuses, their colours, and your own categories. No network, no storage: app.py saves what comes out of here.
+
+A status someone makes up always "counts as" one of the seven below, so totals, charts, the home page and friends
+keep working whatever it is called. Categories are kept in each entry, as "Cosy, Co-op".
+"""
+import re, unicodedata
+
+STATUSES = ('Completed', 'In-Progress', 'Up Next', 'Backlog', 'On Hold', 'Abandoned', 'Wishlist')
+ALSO = {  # older wordings, and what other programs write
+    'Completed': 'completed finished read watched played', 'In-Progress': 'in progress|currently reading|currently watching|currently playing',
+    'Up Next': 'up next', 'Backlog': 'backlog|not started|unplayed|unread|unwatched|owned', 'On Hold': 'on hold', 'Abandoned': 'abandoned|dropped|did not finish|dnf', 'Wishlist': 'wishlist'}
+ALSO = {word: status for status, words in ALSO.items() for word in (words.split('|') if '|' in words or status in ('Up Next', 'On Hold') else words.split())}
+
+# name: (soft background, soft text, bold background with white text). Every pair has a contrast of at least 5 to 1.
+TONES = {'green': ('#dff0e0', '#2b6a43', '#2f7d4f'), 'teal': ('#d8f0ee', '#1d6663', '#1f7773'), 'blue': ('#dcebfb', '#22568f', '#2c68ad'),
+         'indigo': ('#e2e5fa', '#3d469c', '#4751b3'), 'purple': ('#ecdff8', '#6b3d96', '#7a47ab'), 'pink': ('#fbdfee', '#9a2f69', '#b23a7c'),
+         'red': ('#fbdfdc', '#9c342c', '#b8423a'), 'orange': ('#fde3c8', '#8a4508', '#ad5410'), 'gold': ('#fbedb8', '#705206', '#866207'),
+         'brown': ('#eee2d5', '#6b4a2c', '#7b5836'), 'grey': ('#e9e9e6', '#55574f', '#65675f'), 'slate': ('#dde4e9', '#3f5566', '#4b6476')}
+SETS = {  # in the order of STATUSES
+    'clear': ('Clear', 'soft', 'green blue gold grey purple red pink'), 'bold': ('Bold', 'bold', 'green blue gold grey purple red pink'),
+    'warm': ('Warm', 'soft', 'green orange gold brown slate red pink'), 'cool': ('Cool', 'soft', 'green blue purple slate indigo grey pink'),
+    'apart': ('No red against green', 'bold', 'teal orange gold grey purple brown blue')}
+SETS = {key: {'name': name, 'style': style, 'tones': dict(zip(STATUSES, tones.split()))} for key, (name, style, tones) in SETS.items()}
+MAX_OWN, MAX_NAME, MAX_CATEGORIES = 20, 30, 40
+
+
+def line(value, limit):
+    text = ''.join(' ' if unicodedata.category(c)[0] == 'C' else c for c in str(value if value is not None else ''))
+    return ' '.join(text.split())[:limit].strip()
+
+
+def plain(value): return ' '.join(re.sub(r'[-_]+', ' ', str(value or '').lower()).split())
+
+
+def clean(raw):
+    """The statuses someone made: [{'name', 'like'}]."""
+    out, seen = [], set(ALSO)
+    for row in raw if isinstance(raw, list) else []:
+        name = line(row.get('name'), MAX_NAME) if isinstance(row, dict) else ''
+        if name and plain(name) not in seen and row.get('like') in STATUSES: seen.add(plain(name)); out.append({'name': name, 'like': row['like']})
+    return out[:MAX_OWN]
+
+
+def look(raw):
+    """Which colours they wear: {'style', 'tones': {status: tone}}. Anything unknown falls back to the first set."""
+    raw = raw if isinstance(raw, dict) else {}; tones = raw.get('tones') if isinstance(raw.get('tones'), dict) else {}
+    own = {line(k, MAX_NAME): v for k, v in list(tones.items())[:60] if isinstance(k, str) and isinstance(v, str) and v in TONES}
+    return {'style': 'bold' if raw.get('style') == 'bold' else 'soft', 'tones': {**SETS['clear']['tones'], **own}}
+
+
+def base(value, own=()):
+    """Which of the seven a status counts as, or '' for a word nobody knows."""
+    word = plain(value)
+    return ALSO.get(word) or next((s['like'] for s in own if plain(s['name']) == word), '')
+
+
+def named(value, own=()):
+    """The status with exactly this name, written the way it is written in the list, or ''."""
+    word = plain(value)
+    return next((s for s in (*STATUSES, *(o['name'] for o in own)) if plain(s) == word), '')
+
+
+def categories(value):
+    """'Cosy, co-op; Cosy' -> ['Cosy', 'co-op']"""
+    out = {}
+    for part in re.split(r'[,;|\n]', str(value or '')):
+        if name := line(part, MAX_NAME + 10): out.setdefault(name.casefold(), name)
+    return list(out.values())[:MAX_CATEGORIES]
+
+
+def join(names): return ', '.join(categories('\n'.join(names)))
+def day(value): return value if isinstance(value, str) and re.fullmatch(r'(19|20)\d\d(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?', value) else ''
+
+
+KEEP = ('status', 'categories', 'start_date', 'completed_date')  # all that editing several at once can change
+
+
+def change(attrs, want, own, known):
+    """One entry's fields after an edit of several at once. known: {'here', 'got', 'played'}, the days we can tell."""
+    out = dict(attrs)
+    if status := named(want.get('status'), own): out['status'] = status
+    drop = {c.casefold() for c in categories(join(want.get('remove') or []))}; now = categories(out.get('categories'))
+    kept = [c for c in now if c.casefold() not in drop]
+    if want.get('add') or kept != now: out['categories'] = join(kept + [str(c) for c in want.get('add') or []])
+    for field, allowed in (('start_date', ('here', 'got')), ('completed_date', ('played',))):
+        how = want.get(field) if isinstance(want.get(field), dict) else {}
+        if field == 'completed_date' and base(out.get('status'), own) != 'Completed': continue
+        if how.get('how') == 'clear': out[field] = ''; continue
+        found = day(known.get(how['how'])) if how.get('how') in allowed else day(how.get('day')) if how.get('how') == 'day' else ''
+        if found and not (want.get('keep') is not False and str(out.get(field) or '').strip()): out[field] = found
+    return out

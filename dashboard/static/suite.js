@@ -27,7 +27,7 @@ function pageAllowed(page){
  if(allNames[page])return Boolean(names[page]);
  if(page==='achievements')return feature('achievements');
  if(page==='friend-library')return feature('friends');
- if(page==='make'||page==='steam'||page==='build'||page==='add-guide')return Boolean(names.games);
+ if(page==='make'||page==='steam'||page==='build'||page==='add-guide'||page==='find-guide')return Boolean(names.games);
  return true;
 }
 
@@ -99,6 +99,7 @@ function settingsPage(){const p=state.profile,name=p.name==='My'?'':p.name;
  <div class="settings-box"><h3>👤 Your profile</h3><form id="profile-form"><div class="profile-edit"><img id="avatar-preview" src="${H(p.avatar)}" alt="Your avatar"><div><label class="button button-secondary" for="avatar-file">Choose a picture</label><input id="avatar-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif">${p.has_avatar?' <button type="button" class="button button-outline" id="avatar-clear">Remove</button>':''}<p class="small muted">Optional. Your initial is used otherwise.</p></div></div>
   <label for="profile-name">Your name</label><input id="profile-name" name="name" maxlength="40" required value="${H(name)}"><label for="profile-tag">Gamertag (optional)</label><input id="profile-tag" name="gamertag" maxlength="40" value="${H(p.gamertag)}" placeholder="What friends see instead of your name"><div class="field-error" role="alert"></div><button class="button button-primary" type="submit">Save profile</button></form></div>
  <div class="settings-box" id="colours"><h3>🎨 Colours</h3>${colourSettings()}</div>
+ <div class="settings-box wide-box" id="statuses"><h3>🏷️ Statuses</h3>${statusSettings()}</div>
  <div class="settings-box"><h3>🎛️ What’s switched on</h3><form id="feature-form"><p>Switching something off hides it. Nothing is deleted.</p>
   ${tick('achievements','<b>Achievements</b> and Gamerscore from your guides',feature('achievements'),'data-feature-tick')}${tick('friends','<b>Friends</b>: compare and browse each other’s collections',feature('friends'),'data-feature-tick')}
   <p class="tick-title">Libraries</p>${Object.entries(allNames).map(([k,v])=>tick(k,v,p.libraries.includes(k),'data-library-tick')).join('')}
@@ -109,7 +110,7 @@ function settingsPage(){const p=state.profile,name=p.name==='My'?'':p.name;
  ${names.games?`<div class="settings-box wide-box"><h3>📖 Your guide style</h3>${guideSettings()}</div>`:''}
  ${names.games?`<div class="settings-box wide-box" id="steam-box"><h3>🎮 Steam <i class="fit">Optional</i></h3>${steamSettings()}</div>`:''}
  <div class="settings-box wide-box" id="art-keys"><h3>🖼️ Artwork</h3>${artKeySettings()}</div>
- <div class="settings-box"><h3>📥 Import a list</h3><p>Bring in your games, books, movies and shows from a CSV or Excel file.</p><button class="button button-primary" data-to="import">Import a list</button></div>
+ <div class="settings-box"><h3>📥 Import a list</h3><p>Bring in your games, books, movies and shows from a CSV, Excel, JSON or ZIP file.</p><button class="button button-primary" data-to="import">Import a list</button></div>
  <div class="settings-box"><h3>🎬 Sample data</h3>${state.samples?.length?`<p>Your dashboard came with a few sample entries, so you can see how everything works.</p><button type="button" class="button button-primary" data-samples="remove">Remove the sample data</button>`:'<p>Want to see a full dashboard again? The samples are added next to your own entries, and one button takes them away.</p><button type="button" class="button button-outline" data-samples="add">Add the sample data</button>'}</div>
  <div class="settings-box"><h3>🗄️ Back up your collection</h3><p>Entries, artwork, walkthroughs and progress in one file. Keep a copy on another drive. Friend links are not included, so re-link friends after a restore.</p><button class="button button-primary" id="export-full">↓ Download full backup</button><div style="height:9px"></div><button class="button button-outline" id="export-data">↓ Export entry data only</button></div>
  <div class="settings-box"><h3>🔒 Change your password</h3><p>At least 12 characters. Changing it signs you out everywhere.</p><form id="pw-form"><label>Current password</label><input type="password" name="current" required autocomplete="current-password"><label>New password</label><input type="password" name="new" minlength="12" required autocomplete="new-password"><div class="field-error" id="pw-error"></div><button class="button button-primary" type="submit">Update password</button></form></div>
@@ -159,7 +160,7 @@ document.addEventListener('change',async e=>{
 
 // Both return true when they have dealt with the event.
 function suiteClick(e){
- if(toolsClick(e)||steamClick(e)||buildClick(e)||guideInClick(e))return true;
+ if(shelfClick(e)||toolsClick(e)||steamClick(e)||buildClick(e)||guideInClick(e))return true;
  const hit=s=>e.target.closest(s);let b;
  if(b=hit('[data-friend-pick]')){state.friendId=b.dataset.friendPick;state.friendLibrary=null;loadFriends().then(()=>{if(state.page==='friend-library')loadFriendLibrary();render()});return true}
  if(b=hit('#avatar-clear')){busyButton(b,async()=>{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({avatar_data:''})}));pendingAvatar=null;render()});return true}
@@ -201,11 +202,12 @@ function helpPage(){
  <div class="help-jumps">${parts.map(([id,label])=>`<button type="button" class="ach-period-button" data-jump="${id}">${label}</button>`).join('')}</div>
  <section class="panel help-part" id="help-start"><h2>First steps</h2><ol class="help-steps">
  ${step(1,'Add something','Press <b>＋ Add entry</b>, type a title and press <b>Fill in from Wikipedia</b> to get the maker, genre, year and more. Then press <b>Find a cover</b>. It works without any setup. A free SteamGridDB or TMDB key gives you sharper ones; add them in Settings. Already have a spreadsheet? Use <b>Import a list</b> on any library page.')}
- ${step(2,'Set the status','<b>In-Progress</b> games and books appear on your home page. <b>Up Next</b> is your queue. <b>Backlog</b> is what you have but haven’t started, and <b>Wishlist</b> is what you’d like to get. <b>Completed</b> with a date feeds your charts and yearly rewind.')}
- ${step(3,'Look back','<b>Yearly rewind</b> gathers everything you finished in a year. <b>Memory of the day</b> on your home page brings back something you completed.')}</ol></section>
+ ${step(2,'Set the status','<b>In-Progress</b> games and books appear on your home page. <b>Up Next</b> is your queue. <b>Backlog</b> is what you have but haven’t started, and <b>Wishlist</b> is what you’d like to get. <b>Completed</b> with a date feeds your charts and yearly rewind. Colours, and statuses of your own, are in <b>Settings</b>.')}
+ ${step(3,'Sort it your way','Add <b>categories</b> while editing, such as Cosy or Lent out, and find them under <b>My categories</b>. To change or delete lots at once, press <b>Edit multiple</b> on a library page.')}
+ ${step(4,'Look back','<b>Yearly rewind</b> gathers everything you finished in a year. <b>Memory of the day</b> on your home page brings back something you completed.')}</ol></section>
  ${names.games?`<section class="panel help-part" id="help-guides"><h2>Make a guide for a game</h2><p>The guide builder is a set of instructions for an AI assistant. It researches a game and builds you a checklist page${feature('achievements')?' with its own 1000 G of achievements':''}. It runs on your own AI plan and counts towards its limits; bigger games use more. AI makes mistakes, so expect to correct a few things.</p>
  <p><button type="button" class="button button-primary" data-to="make">Make a guide</button></p><ol class="help-steps">
- ${step(1,'Name the game','Open <b>Make a guide</b>, type the game and your platform, and choose your AI. The page says how they differ. Claude is the best fit.')}
+ ${step(1,'Name the game','Open <b>Make a guide</b>, type the game and your platform, and choose your AI. The page says how they differ. Claude is the best fit. Someone may have made it already: look in <button type="button" class="subtle-link" data-to="find-guide">Find a guide</button> first.')}
  ${step(2,'Hand it over','Press the <b>Open</b> button. Paste the guide builder into a new chat, then the message, and press Enter. The page shows each step.')}
  ${step(3,'Save the result','A big game can take several chats; your AI gives you a line to paste into the next one. At the end, download the file that ends in <b>-tracker.html</b>, or press <b>Copy</b> on the code.')}
  ${step(4,'Add it to your dashboard','Save the file, and your dashboard finds it by itself: look for <b>A finished guide is waiting</b> on your home page. If you got a page of code instead, copy it and paste it on <button type="button" class="subtle-link" data-to="add-guide">Add a finished guide</button>. You never need to open the file.')}

@@ -1,15 +1,17 @@
-"""Bring in a collection from a CSV or Excel file.
+"""Bring in a collection from a CSV, Excel or JSON file, or a ZIP of them.
 
 read()     opens the file and guesses what each sheet and column is
 prepare()  turns rows into entries, using the guesses or the person's corrections
 Nothing is saved here. app.py saves what prepare() returns, after the person has seen a preview.
 
 Works with hand-made lists and with exports from Goodreads, StoryGraph, Letterboxd, IMDb,
-Trakt, Backloggd, HowLongToBeat and similar. Python standard library only.
+Trakt, Backloggd, HowLongToBeat, Playnite and similar. Python standard library only.
 """
-import csv, difflib, io, re, unicodedata, zipfile
+import csv, difflib, io, json, re, unicodedata, zipfile
 from datetime import date, datetime, timedelta
 from xml.etree import ElementTree
+
+import shelf
 
 MAX_FILE = 25 * 1024 * 1024
 MAX_UNPACKED = 200 * 1024 * 1024
@@ -33,6 +35,7 @@ FIELDS = {
     'progress_percent': 'progress|percent|percentage|complete percent|reading progress|percent complete',
     'series': 'series|franchise|collection|saga',
     'series_number': 'series number|number in series|book number|volume|season|season number|part|entry',
+    'categories': 'categories|my categories|your categories|custom categories|labels',
     'ownership': 'ownership|owned|own|owned copies|do i own it|physical or digital',
     'subscription': 'subscription|game pass|ps plus',
     'cost': 'cost|price|price paid|paid|money spent|amount spent|purchase price',
@@ -47,7 +50,7 @@ FIELDS = {
 FIELDS = {field: names.split('|') for field, names in FIELDS.items()}
 LABELS = {'title': 'Title', 'type': 'Library (game, book…)', 'status': 'Status', 'completed_flag': 'Finished? (yes/no)', 'rating': 'Rating', 'completed_date': 'Date finished',
           'start_date': 'Date started', 'creator': 'Made by', 'platform': 'Platform or format', 'genre': 'Genre', 'year': 'Release year',
-          'length': 'Hours or pages', 'progress_percent': 'Reading progress %', 'series': 'Series', 'series_number': 'Number in series', 'ownership': 'Ownership', 'subscription': 'Subscription',
+          'length': 'Hours or pages', 'progress_percent': 'Reading progress %', 'series': 'Series', 'series_number': 'Number in series', 'categories': 'Your categories', 'ownership': 'Ownership', 'subscription': 'Subscription',
           'cost': 'Money spent', 'installation_size': 'Installation size', 'narrator': 'Narrator', 'listening_platform': 'Listening platform', 'quote': 'Quote',
           'review': 'Review', 'notes': 'Notes', 'links': 'Links'}
 # Numbers that belong to other people, or that would mislead if they landed in a personal field.
@@ -202,6 +205,148 @@ def read_xlsx(raw):
     except Exception: raise ValueError('That Excel file could not be read. Open it in Excel, save it again as .xlsx and retry.')
 
 
+# ---------------------------------------------------------------- JSON
+
+THINGS = {'movie': 'movie', 'film': 'movie', 'show': 'show', 'series': 'show', 'tvshow': 'show', 'book': 'book', 'volumeinfo': 'book', 'game': 'game'}
+WRAPS = {'attrs', 'attributes', 'fields', 'node', 'item', 'media', 'entry', 'data', 'anime', 'manga', 'metadata', *THINGS}
+SKIP = re.compile(r'\b(ids?|uuid|guid|hash|image|images|cover|covers|hero|icon|logo|poster|thumbnail|background|slug|walkthrough file|guide progress|source sheet|source row|created at|updated at|img icon url)\b')
+
+
+def words_of(value, heading, seconds=False):
+    """One JSON value, the way someone would write it in a cell."""
+    if value is None: return ''
+    if isinstance(value, bool): return 'yes' if value else 'no'
+    if isinstance(value, (int, float)):
+        when = value / 1000 if 1e12 < value < 4.2e12 else value
+        if 6e8 < when < 4.2e9 and re.search(r'\b(date|time|at|on|played|added|started|finished|completed|read|watched|activity)\b', heading) and 'playtime' not in heading:
+            return datetime.fromtimestamp(when).strftime('%Y-%m-%d')
+        if seconds and heading == 'playtime': value /= 60
+        return f'{value:.10g}' if isinstance(value, float) else str(value)
+    if isinstance(value, list):
+        parts = [words_of(next((v.get(k) for k in ('name', 'title', 'label', 'value') if v.get(k)), None) if isinstance(v, dict) else v, heading) for v in value[:60] if not isinstance(v, list)]
+        return ', '.join(p for p in parts if p)
+    return tidy(value)
+
+
+def flatten(row):
+    """{'rating': 4, 'movie': {'title': 'Metropolis'}} -> {'title': 'Metropolis', 'type': 'movie', 'rating': '4'}"""
+    out, kind = {}, ''
+    seconds = any(k in row for k in ('CompletionStatus', 'completionStatus')) and any(k in row for k in ('Playtime', 'playtime'))  # Playnite counts in seconds
+    def add(name, value):
+        if value != '' and not out.get(name): out[name] = value
+    def walk(part, before, depth):
+        nonlocal kind
+        for key, value in list(part.items())[:200]:
+            heading = plain(key)
+            if SKIP.search(heading): continue
+            if isinstance(value, dict):
+                thing = heading.replace(' ', '')
+                if thing in THINGS and not kind: kind = THINGS[thing]
+                own = value.get('name') or value.get('Name') or value.get('title') or value.get('Title')
+                if thing in WRAPS and depth < 4: walk(value, before if thing in WRAPS else heading, depth + 1)
+                elif isinstance(own, (str, int, float)): add(tidy(key), words_of(own, heading))  # {"genre": {"id": 3, "name": "Horror"}}
+                elif depth < 2: walk(value, heading, depth + 1)
+                continue
+            name = f'{before} {heading}'.strip() if before else tidy(key)
+            if heading == 'playtime forever': name = 'Playtime minutes'  # Steam
+            elif seconds and heading == 'playtime': name = 'Playtime minutes'
+            add(name, words_of(value, heading, seconds))
+    walk(row, '', 0)
+    if kind and row_type(next((v for k, v in out.items() if plain(k) == 'type'), '')) is None:
+        for k in [k for k in out if plain(k) == 'type']: del out[k]
+        out['Type'] = kind
+    return out
+
+
+def joined(keep, rows):
+    """In a mixed list, books have pages and games have hours: one column does for both, as long as no entry has two of them."""
+    for names in (('hours', 'hours played', 'pages', 'number of pages', 'page count'), ('author', 'authors', 'developer', 'developers', 'director', 'directors', 'studio', 'network', 'creator')):
+        same = [k for k, _ in keep if k in names]
+        if len(same) > 1 and all(sum(bool(r.get(k)) for k in same) < 2 for r in rows):
+            for r in rows: r[same[0]] = next((r[k] for k in same if r.get(k)), '')
+            keep = [(k, name) for k, name in keep if k not in same[1:]]
+    return keep
+
+
+def read_json(raw):
+    text = raw.decode('utf-16' if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8-sig', 'replace')
+    try:
+        try: data = json.loads(text)
+        except ValueError: data = [json.loads(line) for line in text.splitlines() if line.strip()]  # one entry per line
+    except (ValueError, RecursionError): raise ValueError('That JSON file is damaged or cut short, so it could not be read. Export it again and retry.')
+    found = []
+    def named(row): return isinstance(row, dict) and any(re.search(r'(^|\b)(title|name)\b', plain(k)) or plain(k).replace(' ', '') in THINGS and isinstance(v, dict) for k, v in row.items()) or isinstance(row, dict) and any(plain(k) in WRAPS and isinstance(v, dict) and named(v) for k, v in row.items())
+    def look(part, name, depth):
+        if depth > 7 or len(found) >= MAX_SHEETS: return
+        if isinstance(part, dict):
+            inner = [v for v in part.values() if isinstance(v, dict)]
+            if len(inner) > 1 and len(inner) == len(part) and sum(map(named, inner)) > len(inner) / 2 and not all(plain(k) in WRAPS for k in part): part = [{'title': k, **v} if not named(v) else v for k, v in part.items()]  # {"1": {…}, "2": {…}}
+            else:
+                for key, value in part.items(): look(value, tidy(key) if plain(key) not in ('items', 'data', 'response', 'results', 'entries', 'list', 'library') else name, depth + 1)
+                return
+        if not isinstance(part, list) or not part: return
+        if all(isinstance(v, str) for v in part):
+            if depth < 3 and part: found.append((name, [['Title']] + [[tidy(v)] for v in part[:MAX_ROWS + 1]]))
+            return
+        rows = [flatten(v) for v in part[:MAX_ROWS + 1] if isinstance(v, dict)]
+        if sum(map(named, part)) < max(1, len(part) / 3):
+            for value in part[:MAX_SHEETS]: look(value, name, depth + 1)
+            return
+        heads = {}
+        for row in rows:
+            for key in row: heads.setdefault(plain(key), key)
+        keep = list(heads.items())[:MAX_COLUMNS]
+        lined = [{plain(k): v for k, v in row.items()} for row in rows]
+        if 'type' in heads: keep = joined(keep, lined)
+        found.append((name, [[key for _, key in keep]] + [[row.get(k, '')[:8000] for k, _ in keep] for row in lined]))
+    look(data, '', 0)
+    if not found: raise ValueError('No list of titles was found in that JSON file. Each entry needs a name or title.')
+    return found
+
+
+# ---------------------------------------------------------------- ZIP
+
+ASIDE = re.compile(r'(^|/)(likes|lists|deleted|orphaned|profile|comments|reviews of others)(/|\.)', re.I)  # in a Letterboxd export: not what you watched
+
+
+def read_zip(raw, left_out):
+    try:
+        box = zipfile.ZipFile(io.BytesIO(raw)); files = [i for i in box.infolist() if not i.is_dir() and not i.filename.startswith('__MACOSX/') and not i.filename.split('/')[-1].startswith('.')]
+    except (zipfile.BadZipFile, ValueError): raise ValueError('That ZIP is damaged or unfinished. Download it again and retry.')
+    names = {i.filename.replace('\\', '/') for i in files}
+    if 'data/media.sqlite3' in names: raise ValueError('That is a full backup of a dashboard, not a list. To put it back, follow HOW-TO-RESTORE.txt inside it. To merge its entries into this one, choose “Export entry data only” on the other dashboard and import that file.')
+    good = [i for i in files if i.filename.lower().rsplit('.', 1)[-1] in ('csv', 'tsv', 'json', 'xlsx', 'xlsm') or i.filename.lower().endswith('.txt') and len(files) < 6]
+    left_out += [i.filename.split('/')[-1][:80] for i in files if i not in good]
+    if any(i.flag_bits & 1 for i in good): raise ValueError('That ZIP has a password. Unzip it first, then choose the file inside.')
+    if not good: raise ValueError('There is no list in that ZIP. It needs a .csv, .xlsx or .json file inside.' + (' For a guide, use “Add a finished guide” in the menu.' if any(n.lower().endswith(('.html', '.htm')) for n in names) else ''))
+    if sum(i.file_size for i in good) > MAX_UNPACKED: raise ValueError('That ZIP is too large once unpacked. Choose only the files you need.')
+    out, problem = [], ''
+    for info in sorted(good, key=lambda i: (i.filename.count('/'), i.filename.lower())):
+        path = info.filename.replace('\\', '/'); short = path.split('/')[-1]
+        try:
+            with box.open(info) as f: inside = f.read(MAX_UNPACKED + 1)
+            tables = open_one(short, inside)
+        except (ValueError, OSError, RuntimeError, NotImplementedError, zipfile.BadZipFile) as error:
+            left_out.append(short[:80]); problem = problem or str(error); continue
+        stem = re.sub(r'\.[A-Za-z]+$', '', short)[:80]
+        out += [(f'{stem} · {name}' if name else stem, rows, made, not ASIDE.search(path)) for name, rows, made, _ in tables]
+        if len(out) >= MAX_SHEETS: break
+    if not out: raise ValueError(problem if 'unexpected' not in problem and problem else 'Nothing in that ZIP could be read.')
+    return out[:MAX_SHEETS]
+
+
+def open_one(filename, raw):
+    """[(name, rows, the first row is certainly the headings, ticked to begin with)]"""
+    suffix = filename.lower().rsplit('.', 1)[-1]
+    if not raw.strip(): raise ValueError('That file is empty.')
+    if raw[:8] == b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1': raise ValueError('That is an older Excel file (.xls), or it has a password. Open it in Excel, choose Save As, pick “Excel Workbook (.xlsx)” and try again.')
+    if raw[:4] == b'PK\x03\x04': return [(name, rows, False, True) for name, rows in read_xlsx(raw)]
+    start = raw[:64].replace(b'\0', b'').removeprefix(b'\xef\xbb\xbf').removeprefix(b'\xff\xfe').removeprefix(b'\xfe\xff').lstrip()[:1]
+    if suffix == 'json' or suffix in ('txt', 'jsonl') and start in (b'{', b'['): return [(name, rows, True, True) for name, rows in read_json(raw)]
+    if suffix in ('csv', 'tsv', 'txt', 'tab', 'xls', 'xlsx', 'xlsm'): return [(name, rows, False, True) for name, rows in read_csv(raw)]
+    raise ValueError('Choose a .csv, .xlsx, .json or .zip file.')
+
+
 # ---------------------------------------------------------------- guessing
 
 def heading_score(heading, name):
@@ -271,21 +416,20 @@ def row_type(value):
     return None
 
 
-def read(filename, raw):
-    """Open a file. Returns the sheets with every guess filled in, ready for prepare()."""
+def read(filename, raw, left_out=None):
+    """Open a file. Returns the sheets with every guess filled in, ready for prepare(). left_out collects the names of files in a ZIP that hold no list."""
     if len(raw) > MAX_FILE: raise ValueError('That file is over 25 MB.')
     if not raw.strip(): raise ValueError('That file is empty.')
-    suffix = filename.lower().rsplit('.', 1)[-1]
-    if raw[:8] == b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1': raise ValueError('That is an older Excel file (.xls), or it has a password. Open it in Excel, choose Save As, pick “Excel Workbook (.xlsx)” and try again.')
     if raw[:4] == b'PK\x03\x04':
-        if suffix == 'ods': raise ValueError('Save that spreadsheet as .xlsx or CSV and try again.')
-        found = read_xlsx(raw)
-    elif suffix in ('csv', 'tsv', 'txt', 'tab', 'xls', 'xlsx'): found = read_csv(raw)
-    else: raise ValueError('Choose a .csv or .xlsx file.')
+        if filename.lower().endswith('.ods'): raise ValueError('Save that spreadsheet as .xlsx or CSV and try again.')
+        try: inside = set(zipfile.ZipFile(io.BytesIO(raw)).namelist())
+        except (zipfile.BadZipFile, ValueError): inside = set()
+        found = open_one(filename, raw) if 'xl/workbook.xml' in inside or filename.lower().endswith(('.xlsx', '.xlsm')) else read_zip(raw, left_out if left_out is not None else [])
+    else: found = open_one(filename, raw)
     stem = re.sub(r'\.[A-Za-z]+$', '', filename.replace('\\', '/').split('/')[-1])[:80]
     sheets = []
-    for name, rows in found:
-        header = find_header(rows)
+    for name, rows, made, on in found:
+        header = 0 if made else find_header(rows)
         body = rows[header + 1:] if header is not None else rows
         numbers = range(header + 2 if header is not None else 1, len(rows) + 1)
         keep = [(n, r) for n, r in zip(numbers, body) if any(r)]
@@ -295,9 +439,11 @@ def read(filename, raw):
         titles = (rows[header] + [''] * width)[:width] if header is not None else [''] * width
         headings = [plain(t) for t in titles]
         columns = match_columns(headings, rows_)
+        for i, t in enumerate(titles if made else []):  # our own names for things, as in “Export entry data only”
+            if t in FIELDS and i not in columns and t not in columns.values() and any(r[i] for r in rows_): columns[i] = t
         words = set(plain(name).split()) | (set(plain(stem).split()) if len(found) == 1 or not name else set())
         sheets.append({'name': name or stem, 'headers': [t or f'Column {letters(i)}' for i, t in enumerate(titles)], 'rows': rows_, 'numbers': [n for n, _ in keep][:MAX_ROWS],
-                       'map': columns, 'type': guess_type(words, headings, columns, rows_), 'truncated': len(keep) > MAX_ROWS})
+                       'map': columns, 'type': guess_type(words, headings, columns, rows_), 'truncated': len(keep) > MAX_ROWS, 'on': on})
     if not sheets: raise ValueError('No rows were found in that file.')
     return sheets
 
@@ -474,13 +620,13 @@ def hours(value, minutes):
 def same_title(title): return plain(re.sub(r'\s*\((?:19|20)\d\d\)\s*$', '', title)) or title.strip().lower()
 
 
-def prepare(sheets, choices, existing, day_first=True, libraries=TYPES, filename=''):
+def prepare(sheets, choices, existing, day_first=True, libraries=TYPES, filename='', own=()):
     """Turn rows into entries.
 
     choices: per sheet {'include','type','map':{column:field},'scale'}; missing ones use the guesses.
-    existing: {(type, same_title)} already in the collection.
+    existing: {(type, same_title)} already in the collection. own: the statuses this person made.
     """
-    entries, problems, skipped, seen, report = [], [], {'no_title': 0, 'duplicate': 0, 'existing': 0, 'no_type': 0, 'library_off': 0}, set(), []
+    entries, problems, skipped, seen, report = [], [], {'no_title': 0, 'duplicate': 0, 'existing': 0, 'no_type': 0, 'library_off': 0, 'joined': 0}, {}, []
     for index, sheet in enumerate(sheets):
         choice = choices.get(index, {})
         if not choice.get('include', True): continue
@@ -532,6 +678,7 @@ def prepare(sheets, choices, existing, day_first=True, libraries=TYPES, filename
                         if '%' not in value and 0 < amount < 1: amount *= 100
                         if 0 <= amount <= 100 and kind == 'books': attrs[field] = str(round(amount))
                 elif field in ONLY and kind not in ONLY[field]: extra_notes.append(f'{LABELS[field]}: {value}')
+                elif field == 'categories': attrs[field] = shelf.join([value])
                 elif field == 'platform' and kind == 'books' and plain(value) in ('unknown binding',): continue
                 else: attrs[field] = value[:8000]
             group = status_group(cell('status'))
@@ -540,7 +687,11 @@ def prepare(sheets, choices, existing, day_first=True, libraries=TYPES, filename
             # With nothing else to go on: a list called "Wishlist" is one, and so is anything marked as not owned.
             unstarted = 'Wishlist' if has is False or has is None and re.search(r'wish ?list|watch ?list|\b(to buy|want)\b', plain(f'{sheet["name"]} {filename}')) else STATUS_NAMES['todo']
             if group == 'want' and has: group = 'todo'
-            if group: attrs['status'] = STATUS_NAMES[group]
+            mine = shelf.named(cell('status'), own); sure = bool(mine or group or cell('status') or 'completed_flag' in by_field)
+            # A list that is called after what was done with it, such as watched.csv or diary.csv.
+            if unstarted != 'Wishlist' and re.fullmatch(r'(?:.* )?(watched|diary|read|played|finished|completed|beaten|history)(?: (?:games|books|movies|films|shows|list|\d+))*', plain(sheet['name'])) and not re.search(r'\b(to|not|un)\b', plain(sheet['name'])): unstarted = 'Completed'
+            if mine: attrs['status'] = mine
+            elif group: attrs['status'] = STATUS_NAMES[group]
             elif cell('status'): attrs['status'] = cell('status')[:60]
             elif 'completed_flag' in by_field: attrs['status'] = STATUS_NAMES['done'] if flag in YES else unstarted
             elif attrs.get('completed_date') or 'rating' in attrs: attrs['status'] = 'Completed'
@@ -552,9 +703,17 @@ def prepare(sheets, choices, existing, day_first=True, libraries=TYPES, filename
             if kind == 'shows' and attrs.get('series_number'): attrs['scope'] = 'One season'
             if kind == 'books' and attrs.get('platform'): attrs['platform'] = book_format(attrs['platform'])
             key = entry_key(kind, title, attrs.get('series_number'))
-            if key in seen: skipped['duplicate'] += 1; continue
-            seen.add(key)
+            if key in seen:
+                # The same title in another list of the same file, such as ratings.csv next to watched.csv, adds what the first one didn't say.
+                skipped['duplicate'] += 1; first_one = seen[key]
+                if first_one['index'] != index:
+                    had = first_one['entry']['attrs']; skipped['joined'] += 1
+                    if not first_one['certain'] and (sure or attrs['status'] == 'Completed'): had['status'] = attrs['status']; first_one['certain'] = sure
+                    for k, v in attrs.items():
+                        if v != '' and k != 'status' and not had.get(k): had[k] = v
+                continue
             entry = {'type': kind, 'title': title, 'attrs': {k: v for k, v in attrs.items() if v != ''}, 'sheet': (filename if len(sheets) == 1 else f'{filename} · {sheet["name"]}')[:200], 'row': line, 'exists': key in existing}
+            seen[key] = {'entry': entry, 'index': index, 'certain': sure}
             if entry['exists']: skipped['existing'] += 1
             entries.append(entry); added += 1
         report.append({'index': index, 'scale': scale, 'added': added, 'day_first': first['completed_date']})
