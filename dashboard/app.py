@@ -994,7 +994,7 @@ def library_snapshot(leave_out=()):
         'guide_entry':row['walkthrough_entry'] or '','cover':bool(row['cover']),'cover_v':hashlib.sha256(row['cover'].encode()).hexdigest()[:10] if row['cover'] else '','has_walkthrough':bool(row['walkthrough_dir'] and row['walkthrough_entry']),'score':score,
         'completion_pct':v71_guide_overall_pct(progress) if row['type']=='games' and row['walkthrough_dir'] and row['walkthrough_entry'] else None,
         'created_at':str(row['created_at'] or '')}
-  for name in ('status','creator','genre','platform','year','rating','length','start_date','completed_date')+(('notes',) if profile['share_notes'] else ()):
+  for name in ('status','creator','genre','platform','year','rating','length','start_date','completed_date','stopped_date')+(('notes',) if profile['share_notes'] else ()):
    value=attrs.get(name)
    item[name]=str(value)[:2500] if isinstance(value,(str,int,float)) else ''
   item['status_like']=like(item['status'])
@@ -1061,11 +1061,11 @@ def add_from_friend(fid,d):
  if not entry:raise ValueError('Your friend no longer has that entry.')
  kind,title=entry.get('type'),str(entry.get('title') or '').strip()[:300]
  if kind not in PROFILE.get()['libraries'] or not title:raise ValueError('Switch that library on in Settings first.')
- status=str(d.get('status') or 'Backlog')
- if status not in shelf.STATUSES and status not in [s['name'] for s in PROFILE.get()['statuses']]:raise ValueError('Choose a status from the list.')
+ status=str(d.get('status') or '')  # left out: Backlog for something new, unchanged for what I have
+ if status and status not in shelf.STATUSES and status not in [s['name'] for s in PROFILE.get()['statuses']]:raise ValueError('Choose a status from the list.')
  wants=lambda k:d.get(k) is True
- # Their hours, dates, rating and progress are theirs. Pages are the book's.
- take=(['creator','genre','year']+(['length'] if kind=='books' else []) if wants('details') else [])+(['platform'] if wants('platform') else [])+(['notes'] if wants('notes') else [])+(['scope','series_number'] if kind=='shows' else [])
+ # Hours and dates come along when it was done together. Their rating never does. Pages are the book's.
+ take=(['creator','genre','year']+(['length'] if kind=='books' else []) if wants('details') else [])+(['platform'] if wants('platform') else [])+(['notes'] if wants('notes') else [])+(['length'] if wants('hours') and kind!='books' else [])+(['start_date','completed_date','stopped_date'] if wants('dates') else [])+(['scope','series_number'] if kind=='shows' else [])
  fresh=clean_attrs({k:entry.get(k) for k in take if str(entry.get(k) or '').strip()})
  with db() as c:
   known=mine_like(c,[entry])[0];row=c.execute('SELECT * FROM items WHERE id=?',(known,)).fetchone() if known else None
@@ -1081,9 +1081,10 @@ def add_from_friend(fid,d):
   if row:row=c.execute('SELECT * FROM items WHERE id=?',(row['id'],)).fetchone()
   if row:
    attrs=json.loads(row['attrs'] or '{}');attrs.update({k:v for k,v in fresh.items() if not str(attrs.get(k) or '').strip()})
+   if status:attrs['status']=status
    c.execute('UPDATE items SET attrs=?,cover=COALESCE(cover,?),walkthrough_dir=COALESCE(walkthrough_dir,?),walkthrough_entry=COALESCE(walkthrough_entry,?),updated_at=CURRENT_TIMESTAMP WHERE id=?',(json.dumps(attrs,ensure_ascii=False),cover,folder,page,row['id']));item_id=row['id']
   else:
-   item_id=c.execute('INSERT INTO items (type,title,attrs,cover,walkthrough_dir,walkthrough_entry) VALUES(?,?,?,?,?,?)',(kind,title,json.dumps({**fresh,'status':status},ensure_ascii=False),cover,folder,page)).lastrowid
+   item_id=c.execute('INSERT INTO items (type,title,attrs,cover,walkthrough_dir,walkthrough_entry) VALUES(?,?,?,?,?,?)',(kind,title,json.dumps({**fresh,'status':status or 'Backlog'},ensure_ascii=False),cover,folder,page)).lastrowid
   c.execute("INSERT INTO audit_log(event,item_id) VALUES('copy-from-friend',?)",(item_id,))
   saved=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
  if folder:steam.WAKE.set()

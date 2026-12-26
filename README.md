@@ -180,7 +180,7 @@ An AI guide is still richer: it researches the game, writes its own descriptions
 ### Friends
 Each person runs their own copy. **Only one of you needs an address the other can reach**: that person creates an invite code, and the other pastes it. You can link up to 50 friends and compare with each of them.
 
-Seen something you like? **＋ Add to mine** copies it into your own library: you choose the details, cover, notes and walkthrough.
+Seen something you like? **＋ Add to mine** copies it into your own library: you choose the details, cover, notes and walkthrough. Played or watched it together? **Import all** brings the same status, hours and dates too, but never their rating or notes.
 
 | How to be reachable | Cost | Encrypted |
 |---|---|---|

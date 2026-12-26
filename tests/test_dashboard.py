@@ -138,10 +138,14 @@ class SuiteTest(unittest.TestCase):
             self.assertNotIn(b'stopImmediatePropagation', body); self.assertEqual(b"localStorage.setItem('x','1')", guest.raw(src.rsplit('/', 1)[0] + '/js/a.js')[0])
             guest.progress(item['id'], [('First light - Light a lantern', 20)]); self.assertEqual(guest.api('/achievements')['earned'], 20)
             # again: nothing doubles, and nothing of mine is replaced
-            again = guest.api(f'/friends/{fid}/add', {'id': game, 'status': 'Wishlist', **everything}); self.assertEqual((again['already'], again['guide'], again['item']['id'], again['item']['attrs']['status'], again['item']['cover']), (True, False, item['id'], 'Up Next', item['cover']))
+            again = guest.api(f'/friends/{fid}/add', {'id': game, **everything}); self.assertEqual((again['already'], again['guide'], again['item']['id'], again['item']['attrs']['status'], again['item']['cover']), (True, False, item['id'], 'Up Next', item['cover']))
             self.assertEqual(guest.api('/achievements')['earned'], 20)
             bare = guest.api('/items', {'type': 'books', 'title': 'salt road', 'attrs': {'status': 'Completed', 'creator': 'Me'}})['item']['id']
             filled = guest.api(f'/friends/{fid}/add', {'id': book, 'details': True, 'cover': True})['item']; self.assertEqual((filled['id'], filled['attrs']['creator'], filled['attrs']['length'], filled['attrs']['status'], bool(filled['cover'])), (bare, 'Me', '310', 'Completed', True))
+            # done together: hours, dates and status too, where mine are empty. The rating is never offered
+            both = guest.api(f'/friends/{fid}/add', {'id': game, 'status': 'Completed', 'hours': True, 'dates': True, 'rating': True})['item']['attrs']; theirs = next(i for i in library['items'] if i['id'] == game)
+            self.assertEqual((both['status'], both['length'], both['completed_date'], both.get('rating')), ('Completed', theirs['length'], theirs['completed_date'], None)); self.assertTrue(both['length'] and both['completed_date'])
+            pages = guest.api(f'/friends/{fid}/add', {'id': book, 'hours': True})['item']['attrs']['length']; self.assertEqual(pages, filled['attrs']['length'])
             # two seasons are two entries, and only what was asked for comes along
             a, b = (guest.api(f'/friends/{fid}/add', {'id': i})['item'] for i in (one, two)); self.assertNotEqual(a['id'], b['id']); self.assertEqual((b['attrs'], b['cover']), ({'scope': 'One season', 'series_number': '2', 'status': 'Backlog'}, None))
             self.assertEqual({i['id']: i['mine'] for i in guest.api('/friends/library')['items']}, {game: item['id'], one: a['id'], two: b['id'], book: bare})
