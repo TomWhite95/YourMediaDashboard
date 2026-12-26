@@ -32,6 +32,7 @@ jobs:
       - run: python tests/test_update.py
       - run: python tests/test_phone.py
       - run: python tests/test_sharing.py
+      - run: python tests/test_several.py
       - run: python tests/test_overlay.py
       - run: node tests/overlay_setup.mjs
       - run: npm ci && npm run build && npm run check && npm test
@@ -43,6 +44,10 @@ jobs:
       - run: go vet . && go test -count=1 .
         shell: bash
         working-directory: phone
+      # The real TVmaze and Wikipedia. Only to look at: they may be busy.
+      - run: python tests/live_tv.py
+        if: runner.os == 'Linux'
+        continue-on-error: true
       # The whole installer, so a release can't be the first time it is built.
       - run: python tools/build.py --bundle-python
         if: runner.os == 'Windows'

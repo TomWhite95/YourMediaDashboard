@@ -177,6 +177,11 @@ An AI guide is still richer: it researches the game, writes its own descriptions
 
 ![Build without AI](docs/images/build-without-ai.webp)
 
+### Add several at once
+Press **Add several** on any library page, or under **＋ Add entry**. Type or paste titles, one per line, check what was found, and add them all in one press.
+
+For shows, put seasons after the name, such as `1-5`, `season 3` or `all seasons`, or tick them from the list. Every season becomes its own entry with its year, running time and the first cover that's found. Anything you have already is skipped, and one **Undo** takes it all away again.
+
 ### On your phone
 Your whole dashboard, at home and out of the house. Nothing to install on your phone.
 
@@ -275,6 +280,10 @@ Steam is entirely optional. If you never connect it, this app never contacts you
 
 Found a security problem? Please report it privately through the **Security** tab.
 
+## Found a bug, or have an idea?
+
+Press **Report or suggest** in the menu. You write it in your dashboard, see exactly what is sent, and submit it on GitHub with a free account. [Everything people have asked for](../../issues) is there too.
+
 ## For developers
 
 | Folder | What it is |
@@ -297,6 +306,7 @@ python tests/test_noai.py          # Build without AI: reading lists and walkthr
 python tests/test_ready.py         # ready-made guides, against a stand-in for GitHub
 python tests/test_update.py        # finding a newer version, against a stand-in for GitHub
 python tests/test_phone.py         # the phone link: strangers, codes, linked phones, with a stand-in for Tailscale
+python tests/test_several.py       # adding several titles or seasons at once, against a stand-in for TVmaze
 python tests/test_sharing.py       # what each friend gets to see, and private entries
 python tests/test_shelf.py         # statuses, categories, editing several at once, dates from Steam, JSON and ZIP
 python tests/test_steam.py         # sign-in, import, undo and self-ticking guides, against a stand-in for Steam

@@ -107,8 +107,12 @@ def seasons(maze, imdb, title):
         show = tv_get('/singlesearch/shows?' + urlencode({'q': title}))
         if not isinstance(show, dict) or words(show.get('name', '')) != words(title): return []
     if type(show.get('id')) is not int: return []
+    return season_rows(tv_get(f'/shows/{show["id"]}/episodes'))
+
+
+def season_rows(episodes):
     found, today = {}, date.today().isoformat()
-    for e in tv_get(f'/shows/{show["id"]}/episodes') or []:
+    for e in episodes or []:
         if not isinstance(e, dict) or type(e.get('season')) is not int or not str(e.get('airdate') or '') or str(e['airdate']) > today: continue
         row = found.setdefault(e['season'], {'number': e['season'], 'year': str(e['airdate'])[:4], 'episodes': 0, 'timed': 0, 'minutes': 0, 'first': str(e['airdate']), 'last': str(e['airdate'])})
         row['episodes'] += 1; row['first'] = min(row['first'], str(e['airdate'])); row['last'] = max(row['last'], str(e['airdate']))

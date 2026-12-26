@@ -1,0 +1,117 @@
+"""Adding several at once: what a typed line means, seasons, first covers, duplicates and undo. Against a stand-in for TVmaze."""
+import io, json, os, re, struct, sys, threading, time, unittest, zlib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1] / 'dashboard')]; sys.dont_write_bytecode = True
+import test_dashboard as T
+import several
+
+
+def png(shade):
+    chunk = lambda kind, data: struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 2, 3, 8, 0, 0, 0, 0)) + chunk(b'IDAT', zlib.compress((b'\0' + bytes([shade]) * 2) * 3)) + chunk(b'IEND', b'')
+
+
+class FakeTV(BaseHTTPRequestHandler):
+    """Harbour Lights has forty seasons, of which number 2 has no poster of its own and 41 hasn't been shown yet. Room 104 ends in a number."""
+    asked, busy = [], 0
+    def log_message(self, *a): pass
+    def do_GET(self):
+        u = urlsplit(self.path); q = parse_qs(u.query); FakeTV.asked.append(u.path); base = f'http://127.0.0.1:{self.server.server_address[1]}'
+        if u.path.startswith('/img/'):
+            raw = png(int(u.path.rsplit('/', 1)[1]) % 256); self.send_response(200); self.send_header('Content-Type', 'image/png'); self.end_headers(); self.wfile.write(raw); return
+        if FakeTV.busy and u.path.startswith('/shows/'): FakeTV.busy -= 1; self.send_error(429); return
+        image = lambda n: {'medium': f'{base}/img/{n}', 'original': f'{base}/img/{n}'}
+        shows = {7: {'id': 7, 'name': 'Harbour Lights', 'premiered': '1984-02-01', 'genres': ['Drama', 'Crime'], 'network': {'name': 'Channel 9'}, 'image': image(200)},
+                 8: {'id': 8, 'name': 'Harbour Lights: Origins', 'premiered': '2020-01-01', 'genres': [], 'webChannel': {'name': 'Tidebox'}, 'image': None}, 9: {'id': 9, 'name': 'Room 104', 'premiered': '2017-07-28', 'genres': ['Anthology'], 'network': None, 'image': image(201)}}
+        if u.path == '/search/shows':
+            term = q['q'][0].lower(); data = [{'score': 1, 'show': s} for s in (shows[8], shows[7], shows[9]) if set(term.split()) & set(s['name'].lower().replace(':', '').split())]
+        elif m := re.fullmatch(r'/shows/(\d+)', u.path): data = shows[int(m.group(1))]
+        elif m := re.fullmatch(r'/shows/(\d+)/episodes', u.path):
+            count = {7: 41, 8: 1, 9: 4}[int(m.group(1))]
+            data = [{'season': s, 'number': e, 'airdate': f'{1983 + s if s < 41 else 2099}-03-0{e}', 'runtime': 50} for s in range(1, count + 1) for e in (1, 2, 3)]
+        elif u.path == '/shows/7/seasons': data = [{'number': s, 'image': None if s == 2 else image(s)} for s in range(1, 42)]
+        else: data = []
+        raw = json.dumps(data).encode(); self.send_response(200); self.send_header('Content-Type', 'application/json'); self.end_headers(); self.wfile.write(raw)
+
+
+class SeveralTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tv = ThreadingHTTPServer(('127.0.0.1', 0), FakeTV); threading.Thread(target=cls.tv.serve_forever, daemon=True).start()
+        os.environ.update(MEDIA_TV_TEST=f'http://127.0.0.1:{cls.tv.server_address[1]}', MEDIA_STEAM_PAUSE='0.01'); cls.d = T.Dashboard('Jess')
+        for k in ('MEDIA_TV_TEST', 'MEDIA_STEAM_PAUSE'): del os.environ[k]
+    @classmethod
+    def tearDownClass(cls): cls.d.close(); cls.tv.shutdown()
+
+    def find(self, line, kind='shows'): return self.d.api('/several/find', {'type': kind, 'line': line})
+    def filled(self):
+        for _ in range(400):
+            now = self.d.api('/several/filling')
+            if not now['left']: return now
+            time.sleep(.03)
+        self.fail(f'covers never finished: {now}')
+    def items(self): return {(i['title'], i['attrs'].get('series_number', '')): i for i in self.d.api('/items')['items']}
+
+    def test_1_what_a_line_means(self):
+        for line, title, seasons in (('Harbour Lights', 'Harbour Lights', None), ('Harbour Lights 1-3', 'Harbour Lights', [1, 2, 3]), ('Harbour Lights season 3', 'Harbour Lights', [3]), ('Harbour Lights S1-2, 7', 'Harbour Lights', [1, 2, 7]), ('Harbour Lights all seasons', 'Harbour Lights', 'all'),
+                                     ('- Harbour Lights 2, 4 & 6', 'Harbour Lights', [2, 4, 6]), ('3. Harbour Lights', 'Harbour Lights', None), ('Room 104', 'Room 104', None), ('Room 104 season 2', 'Room 104', [2]), ('24', '24', None), ('Space: 1999', 'Space: 1999', None), ('Now 1980-1990', 'Now 1980-1990', None)):
+            self.assertEqual(several.split(line, 'shows'), (title, seasons), line)
+        self.assertEqual(several.split('Night Ferry 1-3', 'games'), ('Night Ferry 1-3', None)); self.assertEqual(several.numbers('5-2, 9'), [2, 3, 4, 5, 9]); self.assertEqual(several.numbers('1-9999'), [])
+
+    def test_2_a_long_show_season_by_season(self):
+        d = self.d; f = self.find('harbour lights all seasons'); self.assertEqual((f['hits'][0]['title'], f['hits'][0]['year'], f['hits'][0]['about'], f['wanted']), ('Harbour Lights', '1984', 'Channel 9', 'all'))   # the one with that very name, though it came second
+        self.assertEqual([s['number'] for s in f['seasons']], list(range(1, 41))); self.assertEqual((f['seasons'][4]['year'], f['seasons'][4]['hours'], f['seasons'][4]['episodes']), ('1988', '2.5', 3))
+        before = len(FakeTV.asked); body = {'type': 'shows', 'status': 'Backlog', 'platform': 'DVD', 'categories': 'Rainy days', 'entries': [{'title': 'Harbour Lights', 'season': s['number'], 'year': s['year'], 'length': s['hours'], 'id': '7'} for s in f['seasons']]}
+        got = d.api('/several', body); self.assertEqual((got['added'], got['skipped']), (40, 0)); now = self.filled(); self.assertEqual((now['total'], now['none']), (40, 0))
+        items = self.items(); five, two = items[('Harbour Lights', '5')], items[('Harbour Lights', '2')]
+        self.assertEqual({k: five['attrs'][k] for k in ('scope', 'year', 'length', 'creator', 'genre', 'platform', 'categories', 'status')}, {'scope': 'One season', 'year': '1988', 'length': '2.5', 'creator': 'Channel 9', 'genre': 'Drama, Crime', 'platform': 'DVD', 'categories': 'Rainy days', 'status': 'Backlog'})
+        self.assertEqual(d.raw(five['cover'])[0], png(5)); self.assertEqual(d.raw(two['cover'])[0], png(200))   # its own poster, or the show's
+        self.assertLess(len([p for p in FakeTV.asked[before:] if not p.startswith('/img/')]), 4)   # forty seasons, hardly any questions
+        # nothing doubles
+        again = self.find('Harbour Lights'); self.assertEqual((again['hits'][0]['have']['whole'], len(again['hits'][0]['have']['seasons'])), (False, 40)); self.assertIn('already', d.fails('/several', body)[1])
+        self.assertEqual(d.api('/several', {**body, 'entries': body['entries'][:2] + [{'title': 'Harbour Lights', 'id': '7'}]})['added'], 1); self.filled(); whole = self.items()[('Harbour Lights', '')]; self.assertEqual((whole['attrs']['scope'], whole['attrs']['year']), ('Whole show', '1984'))
+
+    def test_3_undo(self):
+        d = self.d; before = len(d.api('/items')['items']); pictures = lambda: len(list((d.data / 'assets').glob('user-*'))); had = pictures()
+        d.api('/several', {'type': 'shows', 'entries': [{'title': 'Room 104', 'season': n, 'id': '9'} for n in (1, 2, 3)]}); self.filled(); self.assertEqual(pictures(), had + 3)
+        mine = self.items()[('Room 104', '2')]['id']; time.sleep(1.1); d.api(f'/items/{mine}', {'attrs': {'rating': '4'}}, method='PATCH')
+        undone = d.api('/import/undo', {}); self.assertEqual((undone['removed'], undone['kept']), (2, 1)); self.assertEqual((len(d.api('/items')['items']), pictures()), (before + 1, had + 1))
+
+    def test_4_a_busy_website(self):
+        d = self.d; several_before = self.find('Harbour Lights Origins'); FakeTV.busy = 1
+        d.api('/several', {'type': 'shows', 'entries': [{'title': 'Harbour Lights: Origins', 'id': '8'}, {'title': 'Never Heard Of It'}]}); self.assertEqual(d.api('/several/filling')['left'], 1)   # nothing to look up for the second
+        self.assertTrue(several_before['hits']); d.api('/items/' + str(self.items()[('Harbour Lights: Origins', '')]['id']), method='DELETE')   # deleted while it waits
+        self.assertEqual(d.api('/several/filling')['left'], 0); self.assertIn(('Never Heard Of It', ''), self.items()); FakeTV.busy = 0
+
+    def test_5_checked(self):
+        d = self.d
+        for bad in ({'type': 'shows', 'entries': []}, {'type': 'shows', 'entries': [{'title': 'x', 'season': '2'}]}, {'type': 'shows', 'entries': [{'title': 'x', 'season': -1}]}, {'type': 'cars', 'entries': [{'title': 'x'}]}, {'type': 'shows', 'status': 'Nonsense', 'entries': [{'title': 'x'}]}, {'type': 'shows', 'entries': [{'title': 'x'}] * 501}):
+            self.assertEqual(d.fails('/several', bad)[0], 400, str(bad)[:80])
+        self.assertEqual(d.fails('/several/seasons?id=../x')[0], 400); self.assertNotIn(('x', ''), self.items())
+        self.assertEqual(several.usable('https://evil.example/a.png'), ''); self.assertEqual(several.usable('http://127.0.0.1:1/a.png'), '')
+
+
+class OthersTest(unittest.TestCase):
+    """Games, books and films: the first cover of the first place that has the right title."""
+    def test_first_cover(self):
+        import artwork, lookup
+        kept = lookup.pages, lookup.details, artwork.search, artwork.images, artwork.download, artwork.key_for; got = []
+        picture = png(9)
+        try:
+            lookup.pages = lambda kind, title, pictures=False: [{'title': 'Salt Road (novel)', 'description': '1998 novel', 'pageprops': {'wikibase_item': 'Q5'}, 'thumbnail': {'source': 'https://upload.wikimedia.org/salt.png'}}]
+            lookup.details = lambda kind, item, title: {'attrs': {'creator': 'I. Marsh', 'year': '1998'}}; artwork.key_for = lambda s: ''
+            artwork.search = lambda kind, term, key, source: {'found': [{'id': 'OL1W', 'name': 'Another Thing', 'year': 1}, {'id': 'OL2W', 'name': 'Salt Road, I. Marsh', 'year': 1998}]}
+            artwork.images = lambda kind, item, *a, **k: {'images': [{'url': f'https://covers.openlibrary.org/{item}.jpg', 'thumb': f'https://covers.openlibrary.org/{item}-s.jpg'}]}
+            artwork.download = lambda url, limit, source, headers=None: got.append(url) or picture
+            found = several.find('books', 'Salt Road'); self.assertEqual({k: found['hits'][0][k] for k in ('id', 'title', 'year')}, {'id': 'Q5', 'title': 'Salt Road', 'year': '1998'})
+            r = several.fill('books', 'Salt Road', 'Q5'); self.assertEqual((r['cover'], r['attrs']['creator'], got), (picture, 'I. Marsh', ['https://covers.openlibrary.org/OL2W.jpg']))
+            got.clear(); r = several.fill('movies', 'Salt Road', 'Q5'); self.assertEqual(got, ['https://upload.wikimedia.org/salt.png'])
+            got.clear(); self.assertIsNone(several.fill('books', 'Salt Road', 'Q5', has_cover=True)['cover']); self.assertEqual(got, [])
+            def closed(*a, **k): raise ValueError('Wikipedia is busy. Wait a minute and try again.')
+            lookup.details = closed; self.assertTrue(several.fill('books', 'Salt Road', 'Q5')['again'])
+        finally: lookup.pages, lookup.details, artwork.search, artwork.images, artwork.download, artwork.key_for = kept
+
+
+if __name__ == '__main__': unittest.main()

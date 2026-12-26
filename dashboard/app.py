@@ -14,10 +14,10 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import artwork, guidein, guides, importer, lookup, noai, retro, samples, sharing, shelf, steam, theme, updates
+import artwork, guidein, guides, importer, lookup, noai, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='1.13.0'
+VERSION='1.14.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -77,6 +77,7 @@ def initialize():
     item_id INTEGER PRIMARY KEY, appid INTEGER NOT NULL UNIQUE, hours TEXT NOT NULL DEFAULT '', details TEXT NOT NULL DEFAULT '',
     FOREIGN KEY(item_id) REFERENCES items(id) ON DELETE CASCADE
   )''')
+  c.execute('CREATE TABLE IF NOT EXISTS to_fill (item_id INTEGER PRIMARY KEY, found TEXT NOT NULL, season INTEGER)')  # added together, cover and details still to come
   c.execute('CREATE TABLE IF NOT EXISTS steam_unlocks (appid INTEGER NOT NULL, api TEXT NOT NULL, at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(appid,api))')
   tidy_entries(c)
   if not c.execute("SELECT 1 FROM settings WHERE key='walkthrough_key'").fetchone(): c.execute("INSERT INTO settings(key,value) VALUES('walkthrough_key',?)",(secrets.token_hex(32),))
@@ -908,6 +909,48 @@ def steam_filler():
   time.sleep(min(600,30*misses) if retry else float(os.environ.get('MEDIA_STEAM_PAUSE','1.5')))
 steam_filler.wake=threading.Event();steam_filler.stuck=False
 
+def several_filler():
+ """Covers and details for entries that were added together, one at a time. Only empty fields, and never what someone changed since."""
+ misses=0
+ while True:
+  with db() as c:
+   c.execute('DELETE FROM to_fill WHERE item_id NOT IN (SELECT id FROM items)')
+   row=c.execute('SELECT f.found,f.season,i.* FROM to_fill f JOIN items i ON i.id=f.item_id ORDER BY f.item_id LIMIT 1').fetchone()
+  if not row:several_filler.stuck=False;several_filler.wake.wait(60);several_filler.wake.clear();continue
+  try:got=several.fill(row['type'],row['title'],row['found'],row['season'],bool(row['cover']))
+  except Exception as e:print('Looking up an entry failed:',type(e).__name__);got={'attrs':{},'cover':None,'again':''}
+  retry=bool(got['again']) and misses<8;misses=misses+1 if got['again'] else 0;name=None;several_filler.stuck=retry and misses>1
+  if got['cover']:
+   ext='jpg' if got['cover'][:2]==b'\xff\xd8' else 'png' if got['cover'][:4]==b'\x89PNG' else 'webp'
+   name='user-'+secrets.token_hex(16)+'.'+ext;(MEDIA/name).write_bytes(got['cover'])
+  spare=name
+  with db() as c:
+   c.execute('BEGIN IMMEDIATE');now=c.execute('SELECT attrs,cover FROM items WHERE id=?',(row['id'],)).fetchone()
+   if now:
+    attrs=json.loads(now['attrs'] or '{}');attrs.update({k:v for k,v in clean_attrs(got['attrs']).items() if not str(attrs.get(k) or '').strip()});cover=now['cover']
+    if name and not cover:cover='/static/assets/'+name;spare=None
+    c.execute('UPDATE items SET attrs=?,cover=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),cover,row['id']))  # updated_at stays, so Undo still knows it is untouched
+   if not retry:
+    c.execute('DELETE FROM to_fill WHERE item_id=?',(row['id'],))
+    if now and not cover:c.execute("UPDATE settings SET value=json_set(value,'$.none',json_extract(value,'$.none')+1) WHERE key='several_fill'")
+  if spare:(MEDIA/spare).unlink(missing_ok=True)
+  time.sleep(min(600,20*misses) if retry else float(os.environ.get('MEDIA_STEAM_PAUSE','.4')))
+several_filler.wake=threading.Event();several_filler.stuck=False
+def several_filling():
+ with db() as c:left=c.execute('SELECT COUNT(*) FROM to_fill f JOIN items i ON i.id=f.item_id').fetchone()[0]
+ job=json.loads(setting('several_fill') or '{}');return {'left':left,'total':max(left,job.get('total',0)),'none':job.get('none',0),'stuck':several_filler.stuck and left>0}
+def already_here(kind,title):
+ """{'whole': bool, 'seasons': [numbers]} of this title in the library. Samples don't count."""
+ out={'whole':False,'seasons':[]};same=importer.same_title(title)
+ with db() as c:
+  sample=samples.ids(c)
+  for r in c.execute('SELECT id,title,attrs FROM items WHERE type=?',(kind,)):
+   if r['id'] in sample or importer.same_title(r['title'])!=same:continue
+   number=str(json.loads(r['attrs'] or '{}').get('series_number') or '').strip() if kind=='shows' else ''
+   if number.isdigit():out['seasons'].append(int(number))
+   else:out['whole']=True
+ return out
+
 def write_backup(target,wishlist=None):
  """Everything needed to put this dashboard back: entries, artwork, guides and progress. No sign-ins, keys or friend secrets."""
  with tempfile.TemporaryDirectory(prefix='media-dashboard-') as temp:
@@ -1619,7 +1662,7 @@ class App(BaseHTTPRequestHandler):
   if icon:
    file=PROFILE.icon(icon);self.send_file(theme.paint(file.read_text(encoding='utf-8'),PROFILE.get()['theme']).encode() if icon=='svg' else file.read_bytes(),{'svg':'image/svg+xml','ico':'image/x-icon','png':'image/png'}[icon],file.name,attachment=False);return
   if not p.startswith('/static/') or '..' in p:self.error('Not found',404);return
-  if not self.session() and p not in ('/static/app.js','/static/suite.js','/static/artwork.js','/static/tools.js','/static/guideart.js','/static/steam.js','/static/build.js','/static/guidein.js','/static/shelf.js','/static/phone.js','/static/styles.css','/static/suite.css'):
+  if not self.session() and p not in ('/static/app.js','/static/suite.js','/static/artwork.js','/static/tools.js','/static/guideart.js','/static/steam.js','/static/build.js','/static/guidein.js','/static/shelf.js','/static/phone.js','/static/several.js','/static/report.js','/static/styles.css','/static/suite.css'):
    self.error('Please sign in',401);return
   if p in ('/static/styles.css','/static/suite.css','/static/guideart.js','/static/guidelinks.js'):
    # The colours are in the address, so Settings can show a scheme before it is saved.
@@ -1685,6 +1728,7 @@ class App(BaseHTTPRequestHandler):
   if p=='/api/items/bulk' and method=='POST':return self.bulk(self.parse_body(8*1024*1024))
   if p=='/api/statuses' and method=='POST':return self.statuses(self.parse_body(65536))
   if p.startswith('/api/import/'):return self.import_routes(p,method)
+  if p.startswith('/api/several'):return self.several_routes(p,method,q)
   if p=='/api/samples' and method=='POST':
    action=self.parse_body(256).get('action')
    with LOCK,db() as c:
@@ -2050,6 +2094,50 @@ class App(BaseHTTPRequestHandler):
    if web:LAUNCHER.ready_for_web(*ready);self.result({'ok':True});return True
    LAUNCHER.start(*ready,d.get('automatic') is True);self.result(LAUNCHER.job);return True
   return False
+ def several_routes(self,p,method,q):
+  """Several titles, or several seasons, in one go: look up, add, and how the covers are coming along."""
+  if p=='/api/several/filling' and method=='GET':self.result(several_filling());return True
+  if p=='/api/several/filling' and method=='DELETE':
+   with db() as c:c.execute("DELETE FROM settings WHERE key='several_fill'")
+   self.result(several_filling());return True
+  if p=='/api/several/find' and method=='POST':
+   d=self.parse_body(4096);kind=d.get('type')
+   if kind not in PROFILE.get()['libraries']:raise ValueError('Switch that library on in Settings first.')
+   found=several.find(kind,d.get('line'))
+   for hit in found['hits']:hit['have']=already_here(kind,hit['title'])
+   self.result({**found,'have':already_here(kind,found['title'])});return True
+  if p=='/api/several/seasons' and method=='GET':self.result({'seasons':several.seasons(q.get('id',[''])[0])});return True
+  if p=='/api/several' and method=='POST':
+   d=self.parse_body(1024*1024);kind=d.get('type');rows=d.get('entries');own=PROFILE.get()['statuses']
+   if kind not in PROFILE.get()['libraries']:raise ValueError('Switch that library on in Settings first.')
+   if not isinstance(rows,list) or not rows:raise ValueError('Choose at least one.')
+   if len(rows)>several.MAX_ENTRIES:raise ValueError(f'That is more than {several.MAX_ENTRIES} at once. Add them in two goes.')
+   status=shelf.named(d.get('status') or 'Backlog',own)
+   if not status:raise ValueError('Choose a status from the list.')
+   shared={'status':status,'platform':str(d.get('platform') or '').strip()[:200],'categories':shelf.join([str(d.get('categories') or '')]),'private':'yes' if d.get('private') is True else ''}
+   added=[];skipped=0;seen=set()
+   with LOCK,db() as c:
+    c.execute('BEGIN IMMEDIATE');sample=samples.ids(c)
+    for r in c.execute('SELECT id,title,attrs FROM items WHERE type=?',(kind,)):
+     if r['id'] not in sample:seen.add(importer.entry_key(kind,r['title'],json.loads(r['attrs'] or '{}').get('series_number')))
+    for e in rows:
+     if not isinstance(e,dict):raise ValueError('Invalid entry')
+     title=str(e.get('title') or '').strip()[:300];number=e.get('season') if kind=='shows' else None
+     if number is not None and (type(number) is not int or not 0<=number<=9999):raise ValueError('Invalid season')
+     key=importer.entry_key(kind,title,'' if number is None else number)
+     if not title:continue
+     if key in seen:skipped+=1;continue
+     seen.add(key);attrs={**shared,**{k:str(e.get(k) or '')[:20] for k in ('year','length') if re.fullmatch(r'\d{1,5}(\.\d{1,2})?',str(e.get(k) or ''))}}
+     if kind=='shows':attrs.update({'scope':'Whole show'} if number is None else {'scope':'One season','series_number':str(number)})
+     item_id=c.execute('INSERT INTO items(type,title,attrs) VALUES(?,?,?)',(kind,title,json.dumps({k:v for k,v in clean_attrs(attrs).items() if v},ensure_ascii=False))).lastrowid;added.append(item_id)
+     found=str(e.get('id') or '')
+     if re.fullmatch(r'\d{1,9}|Q\d{1,12}',found):c.execute('INSERT OR REPLACE INTO to_fill(item_id,found,season) VALUES(?,?,?)',(item_id,found,number))
+    if not added:raise ValueError('You have all of these already.')
+    waiting=c.execute('SELECT COUNT(*) FROM to_fill').fetchone()[0];c.execute("INSERT INTO audit_log(event,item_id) VALUES('add-several',NULL)")
+    for name,value in (('several_fill',{'total':waiting,'none':0}),('last_import',{'file':f'{len(added)} added together','at':utcnow().isoformat()+'Z','added':added,'filled':[]})):
+     c.execute('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',(name,json.dumps(value)))
+   several_filler.wake.set();self.result({'added':len(added),'skipped':skipped,'filling':several_filling()});return True
+  return False
  def import_routes(self,p,method):
   """CSV and Excel import: open, preview as often as needed, save, undo."""
   if p=='/api/import/last' and method=='GET':
@@ -2108,12 +2196,14 @@ class App(BaseHTTPRequestHandler):
   if p=='/api/import/undo':
    last=json.loads(setting('last_import') or 'null')
    if not last:self.error('There is no import to undo.');return True
-   removed=kept=0
+   removed=kept=0;files=[]
    with db() as c:
     for item_id in last['added']:
+     row=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
      # Anything edited, illustrated or given a guide since then is the person's own work now.
      gone=c.execute('DELETE FROM items WHERE id=? AND updated_at=created_at AND walkthrough_dir IS NULL',(item_id,)).rowcount
      removed+=gone
+     if gone:files.append(row)
      if not gone and c.execute('SELECT 1 FROM items WHERE id=?',(item_id,)).fetchone():kept+=1
     for item_id,extra in last['filled']:
      row=c.execute('SELECT attrs FROM items WHERE id=?',(item_id,)).fetchone()
@@ -2123,6 +2213,7 @@ class App(BaseHTTPRequestHandler):
        if attrs.get(k)==v:attrs.pop(k)
       c.execute('UPDATE items SET attrs=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),item_id))
     c.execute("DELETE FROM settings WHERE key='last_import'")
+   remove_files(files)  # covers that came with them
    self.result({'removed':removed,'kept':kept,'restored':len(last['filled'])});return True
   return False
  def send_avatar(self,raw,name):
@@ -2191,7 +2282,7 @@ if __name__=='__main__':
  except OSError as e:
   raise SystemExit(f'\nCould not start at http://{HOST}:{PORT}: {e}\nAnother program is probably using that port.')
  start_peers();start_phone();new_overlay_key()
- threading.Thread(target=steam.watch,args=(steam_guides,steam_update),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start()
+ threading.Thread(target=steam.watch,args=(steam_guides,steam_update),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start()
  with server as http:
   print(f'\n{PROFILE.owner()} dashboard (Your Media Dashboard {VERSION}) is ready: http://{HOST}:{PORT}',flush=True)
   if os.environ.get('MEDIA_OPEN_BROWSER')=='1':
