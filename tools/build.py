@@ -70,7 +70,7 @@ def main():
         add(ROOT / 'dashboard' / 'static', 'dashboard/static'); add(ROOT / 'dashboard' / 'samples', 'dashboard/samples'); add(ROOT / 'guide-builder', 'dashboard/guide-builder'); add(ROOT / 'wishlist' / 'dist', 'wishlist')
 
         inside = {name for name, _ in files}
-        for needed in ('dashboard/app.py', 'dashboard/samples/shadow-of-mordor-tracker.html', 'dashboard/guide-builder/shared/GAMERSCORE-CONTRACT.md', 'dashboard/guide-builder/no-ai/tracker.js', 'dashboard/static/index.html', 'wishlist/server.mjs'):
+        for needed in ('dashboard/app.py', 'dashboard/samples/shadow-of-mordor-tracker.html', 'dashboard/guide-builder/shared/GAMERSCORE-CONTRACT.md', 'dashboard/guide-builder/no-ai/tracker.js', 'dashboard/guide-builder/episodes/episodes.js', 'dashboard/static/index.html', 'wishlist/server.mjs'):
             if needed not in inside: raise SystemExit('Missing from the installer: ' + needed)
 
         packed = run('npm', 'pack', NODE, '--silent', '--pack-destination', temp, quiet=True).strip().splitlines()[-1]

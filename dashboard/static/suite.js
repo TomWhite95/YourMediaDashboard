@@ -11,7 +11,7 @@ function applyProfile(profile){
   if(profile.libraries.includes(type))names[type]=allNames[type];
   else delete names[type];
  }
- document.querySelectorAll('[data-library]').forEach(el=>el.classList.toggle('hidden',!profile.libraries.includes(el.dataset.library)));
+ document.querySelectorAll('[data-library]').forEach(el=>el.classList.toggle('hidden',!el.dataset.library.split(' ').some(k=>profile.libraries.includes(k))));
  document.querySelectorAll('[data-feature]').forEach(el=>el.classList.toggle('hidden',!profile.features[el.dataset.feature]));
  const vault=$('#nav-gamevault');if(vault&&profile.ports?.gamevault)vault.href=`${location.protocol}//${location.hostname}:${profile.ports.gamevault}/`;
  if(vault&&(!profile.ports?.gamevault||!['127.0.0.1','localhost'].includes(location.hostname)))vault.classList.add('hidden');
@@ -27,7 +27,9 @@ function pageAllowed(page){
  if(allNames[page])return Boolean(names[page]);
  if(page==='achievements')return feature('achievements');
  if(page==='friend-library')return feature('friends');
- if(page==='steam'||page==='guides'||GUIDE_PAGES.includes(page))return Boolean(names.games);
+ if(page==='episodes')return Boolean(names.shows);
+ if(page==='guides'||page==='add-guide')return Boolean(names.games||names.shows);
+ if(page==='steam'||GUIDE_PAGES.includes(page))return Boolean(names.games);
  return true;
 }
 
@@ -281,7 +283,7 @@ const addressWays=()=>`<p class="small">Never done this before? ${ext(BASICS,'Th
  <article><h4>An open port</h4><p class="help-tag">Not encrypted</p><p>Forward TCP port <b>${manager?.port||8791}</b> on your router to this PC, tick the box in <b>Settings → Friends</b>, and allow it if Windows Firewall asks.</p><p>Your address: <code>http://YOUR-PUBLIC-IP:${manager?.port||8791}</code></p><p>Anyone on the route could read what you share. The other ways are safer.</p></article></div>`;
 function helpPage(){
  const step=(n,title,body)=>`<li><span class="help-num">${n}</span><div><strong>${title}</strong><p>${body}</p></div></li>`;
- const parts=[['help-start','First steps'],...(names.games?[['help-guides','Guides'],['help-steam','Steam']]:[]),...(feature('friends')?[['help-friends','Connect a friend']]:[]),...(feature('overlay')?[['help-overlay','Your Overlay']]:[]),...(feature('gamevault')?[['help-vault','Your Wishlist']]:[]),['help-away','Use it away from home'],['help-safe','Keep it safe']];
+ const parts=[['help-start','First steps'],...(names.games?[['help-guides','Guides'],['help-steam','Steam']]:[]),...(names.shows?[['help-episodes','Episode guides']]:[]),...(feature('friends')?[['help-friends','Connect a friend']]:[]),...(feature('overlay')?[['help-overlay','Your Overlay']]:[]),...(feature('gamevault')?[['help-vault','Your Wishlist']]:[]),['help-away','Use it away from home'],['help-safe','Keep it safe']];
  return `${heading('How to use','Everything in one place. Start at the top, or jump to what you need.','✦ — A QUICK TOUR —')}
  <div class="help-jumps">${parts.map(([id,label])=>`<button type="button" class="ach-period-button" data-jump="${id}">${label}</button>`).join('')}</div>
  <section class="panel help-part" id="help-start"><h2>First steps</h2><ol class="help-steps">
@@ -304,6 +306,7 @@ function helpPage(){
  <p class="small muted">What goes into your guides and how they sound is set in <button type="button" class="subtle-link" data-to="settings" data-at="guides">Settings → Guides</button>.</p>
  <p class="small muted">You can upload a newer version of a guide at any time. Your progress and artwork stay. Changing a guide you have is easier than starting a new one: give the file to your AI and say what you want different.</p></section>`:''}
  ${names.games?`<section class="panel help-part" id="help-steam"><h2>Steam <i class="fit">Optional</i></h2><p>Bring in your Steam games with the hours you’ve played, and let guides tick themselves. You pick each game, nothing you wrote is replaced, and one button undoes it.</p><p><b>No website? No problem.</b> Steam’s key form asks for a domain name. Type <b>localhost</b>, which just means this computer.</p>${steamPromise()}<p><button type="button" class="button button-outline" data-to="steam">Add from Steam</button></p></section>`:''}
+ ${names.shows?`<section class="panel help-part" id="help-episodes"><h2>Episode guides for shows</h2><p>One page with every episode, its date and a short description. No AI needed.</p><ol class="help-steps">${step(1,'Make one','Press <b>＋ Episode guide</b> on a show you’re watching, or open any show in your library and press <b>Make an episode guide</b>. The show is looked up for you.')}${step(2,'Tick as you watch','Joining in halfway? Tick the one you’re on, and it offers to tick the ones before it.')}${step(3,'See what’s next','Your home page shows how far you are, and either <b>Next episode available</b> or the day the next one is due. While you’re watching a show, its list is checked for new episodes once a day.')}</ol><p class="small muted"><b>It may contain inaccuracies.</b> The facts come from TVmaze, with some descriptions from Wikipedia, both written by volunteers. If a date matters to you, check it yourself.</p><p><button type="button" class="button button-outline" data-to="episodes">Make an episode guide</button></p></section>`:''}
  ${feature('friends')?`<section class="panel help-part" id="help-friends"><h2>Connect a friend</h2><p>You both run your own copy. One of you makes a code, and the other pastes it. You can link as many as 50 friends, one code each.</p>
  <ol class="help-steps">${step(1,'Make a code','On your PC, open <button type="button" class="subtle-link" data-to="settings" data-at="friends">Settings → Friends</button>, type your friend’s name and press <b>Make a code</b>.')}${step(2,'Sign in and allow it, once','The first time, Tailscale opens in your browser. Sign in with Google, Microsoft, Apple or GitHub, then allow the address. If you use your dashboard on your phone, that’s done already.')}${step(3,'Send the code','To that friend, privately. They paste it into their own <b>Settings → Friends</b>. They need nothing else.')}</ol>
  <p>Friends only reach what you share with them, and every request is signed. Your dashboard itself stays closed.</p>

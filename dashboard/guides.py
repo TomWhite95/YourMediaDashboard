@@ -3,7 +3,7 @@
 The files live in guide-builder/: shared/ goes into every pack, <type>/ into that type,
 and <type>/<voice>/ into that one combination. The most specific file wins.
 """
-import io, json, re, zipfile
+import html, io, json, re, zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -187,3 +187,25 @@ def message(game, platform='', controller=False, loose=False, ai='other', extra=
     return (f'{start} Follow it as your project instructions, and treat the other files as the project knowledge.{notes} '
             f'{"Then read " + CHOICES + ": it says what is different this time, and wins where the files disagree. " if extra else ""}'
             f'Build all stages for {game}{", " + platform if platform else ""}{", controller build" if controller else ""}.')
+
+
+def wrap(folder, name, title, code, blocks, made, finish=lambda script: script):
+    """A finished guide page: the shared hero with its artwork import, then <name>.css, .html and .js from one folder.
+
+    blocks are the facts the page works from, {id: value}, written into it as JSON.
+    """
+    folder = ROOT / folder; text = (ROOT / 'shared' / 'hero-reference.html').read_text(encoding='utf-8'); safe = html.escape(title, quote=True)
+    block = lambda key, value: f'<script type="application/json" id="{key}" data-guide>{json.dumps(value, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script>\n'
+    part = lambda kind: (folder / f'{name}.{kind}').read_text(encoding='utf-8')
+    def swap(old, new):
+        nonlocal text
+        if not old or old not in text: raise ValueError('The guide builder files are missing from this installation. Run the installer again.')
+        text = text.replace(old, new, 1)
+    find = lambda pattern: m.group() if (m := re.search(pattern, text, re.S)) else ''
+    swap('data-code="code" data-game="Game Name" data-file="code-hero.html"', f'data-code="{code}" data-game="{safe}" data-file="{code}-tracker.html"')
+    swap(find(r'<title>.*?</title>\n'), f'<title>{safe}</title>\n'); swap(find(r'<!--\n  Hero reference.*?-->\n'), f'<!-- {made} -->\n')
+    swap(find(r'\n  /\* Reference-only guides.*?(?=</style>)'), '\n' + part('css'))
+    swap(find(r'<p class="note">.*?</p>\n'), part('html'))
+    text = text.replace('Game Name', safe).replace('http://127.0.0.1:8790', HOME)
+    swap('<script data-guide>\n/* ===== ART IMPORT START (script)', ''.join(block(k, v) for k, v in blocks.items()) + '<script data-guide>\n/* ===== ART IMPORT START (script)')
+    at = text.rindex('</script>'); return text[:at] + finish(part('js')) + text[at:]

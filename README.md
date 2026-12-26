@@ -18,6 +18,7 @@ You need Windows 10 or 11 (64-bit).
 
 - **Collects everything.** Covers, details and running times fill themselves in. Import a spreadsheet, your Steam library, or a whole list at once.
 - **Turns games into guides.** A checklist for one game, with 1000 G of achievements. Find one someone made, make one with your AI, or [build one without AI](docs/GUIDES.md#build-a-guide-without-ai).
+- **Keeps track of your shows.** An [episode guide](docs/GUIDES.md#episode-guides-for-tv) lists every episode with its date and a short description. See how far you are, and when the next one is due.
 - **Links you with friends.** Press **Make a code** and send it. Compare scores and browse each other's collections. You choose what each one sees.
 - **Goes with you.** Press **Use it on my phone**, scan the code, and it opens anywhere. Nothing to install on your phone.
 - **Floats over your game.** Your Overlay shows your guide while you play, and pops up when you or a friend unlocks something.
@@ -30,7 +31,7 @@ Achievements, friends, the overlay and the wishlist are all optional.
 | | |
 |---|---|
 | [Everything it does](docs/USING-IT.md) | Setup, the dashboard, settings, overlay, wishlist, updating and backups |
-| [Guides and achievements](docs/GUIDES.md) | The four ways to get a guide, guide types, and which AI to use |
+| [Guides and achievements](docs/GUIDES.md) | Ways to get a guide, guide types, which AI to use, and episode guides for TV |
 | [Connecting friends](docs/CONNECTING-FRIENDS.md) | Linking up, step by step |
 | [Your own address](docs/YOUR-OWN-ADDRESS.md) | Your phone, domains and tunnels, from the beginning |
 | [Privacy and security](docs/PRIVACY.md) | What goes online, and what never does. Steam too |

@@ -14,10 +14,10 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import artwork, guidein, guides, importer, lookup, noai, retro, samples, several, sharing, shelf, steam, theme, updates
+import artwork, episodes, guidein, guides, importer, lookup, noai, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='1.16.0'
+VERSION='2.0.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -238,6 +238,51 @@ def unpack_walkthrough(filename, encoded):
   shutil.rmtree(directory,ignore_errors=True);raise
  return folder,entry
 
+def with_episodes(c,row):
+ """Works out what an episode guide made here has to say, from its own list and the saved ticks. Returns the progress, or None."""
+ if not row or row['type']!='shows' or not row['walkthrough_dir']:return None
+ try:data=episodes.read(guide_file(row).read_bytes())
+ except OSError:data=None
+ if not data:return None
+ now=episodes.progress(data,json.loads(row['guide_state'] or '{}'))
+ c.execute('UPDATE items SET guide_progress=? WHERE id=?',(json.dumps(now),row['id']));return now
+def save_episodes(item_id,page,watched=False):
+ """Puts an episode guide on an entry. Ticks and artwork of an earlier one for the same show carry on."""
+ folder,entry=unpack_walkthrough('guide.html',base64.b64encode(page.encode('utf-8')).decode());fresh=WALKS/folder/entry;data=episodes.read(fresh.read_bytes())
+ try:
+  with LOCK,db() as c:
+   c.execute('BEGIN IMMEDIATE');row=c.execute("SELECT * FROM items WHERE id=? AND type='shows'",(item_id,)).fetchone()
+   if not row:raise ValueError('That show isn’t in your library any more.')
+   try:previous=guide_file(row).read_bytes()
+   except (OSError,AttributeError):previous=b''
+   art=guide_art(previous) if guide_code(previous)==guide_code(fresh.read_bytes()) else None
+   if art and art.get('savedAt'):
+    try:put_art(fresh,clean_art(art))
+    except (ValueError,OSError):pass
+   state=json.loads(row['guide_state'] or '{}')
+   if watched:
+    now=datetime.now().astimezone();state[episodes.key(data)]=json.dumps({'done':{**{e['id']:'' for e in data['episodes'] if episodes.is_out(e,now)},**episodes.ticks(data,state)}})
+   c.execute('UPDATE items SET walkthrough_dir=?,walkthrough_entry=?,guide_state=?,guide_progress=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(folder,entry,json.dumps(state,ensure_ascii=False) if state else None,json.dumps(episodes.progress(data,state)),item_id))
+   c.execute("INSERT INTO audit_log(event,item_id) VALUES('walkthrough-upload',?)",(item_id,));old=row['walkthrough_dir']
+   saved=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
+ except Exception:
+  shutil.rmtree(WALKS/folder,ignore_errors=True);raise
+ if old and re.fullmatch('[a-f0-9]{36}',old):shutil.rmtree(WALKS/old,ignore_errors=True)
+ return saved
+def renew_episodes(item_id):
+ """(entry, how many are new) after fetching the newest list into its guide."""
+ with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='shows'",(item_id,)).fetchone()
+ file=guide_file(row) if row else None
+ if not file or not file.is_file():raise ValueError('That show has no episode guide.')
+ page,data,new=episodes.renew(file.read_bytes());page=page.encode('utf-8')  # asks TVmaze, so nothing is held up meanwhile
+ with LOCK,db() as c:
+  row=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
+  if not row or guide_file(row)!=file:raise ValueError('That guide was changed just now. Try again.')
+  slot=ART_SLOT.search(file.read_bytes());fresh=ART_SLOT.sub(lambda m:m.group(1)+slot.group(2)+m.group(3),page,count=1) if slot else page
+  temporary=file.with_name(file.name+'.'+secrets.token_hex(4)+'.tmp');temporary.write_bytes(fresh);os.replace(temporary,file)
+  with_episodes(c,row);saved=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
+ return saved,new
+
 def art_keys():return {s:bool(artwork.key_for(s)) for s in artwork.KEYED}
 ART_SLOT=re.compile(rb'(<script\b[^>]*\bid="hero-art-data"[^>]*>)(.*?)(</script>)',re.S)
 def guide_file(row):return WALKS/row['walkthrough_dir']/row['walkthrough_entry'] if row['walkthrough_dir'] and row['walkthrough_entry'] else None
@@ -332,7 +377,7 @@ window.MediaDashboardGuide=Object.freeze({saveArt(art){return new Promise((ok,no
  const id=++ticket;waiting[id]=[ok,no];
  setTimeout(()=>{if(waiting[id]){delete waiting[id];no(Error('No answer from the dashboard'))}},20000);
  parent.postMessage({kind:'your-media-dashboard-guide-art-v1',id,art},'*');
-})},...(mediaType==='games'?{findArt(){parent.postMessage({kind:'your-media-dashboard-guide-find-art-v1'},'*')}}:{})});
+})},findArt(){parent.postMessage({kind:'your-media-dashboard-guide-find-art-v1'},'*')}});
 window.addEventListener('message',e=>{
  if(e.source!==parent||!e.data||e.data.kind!=='your-media-dashboard-guide-art-saved-v1')return;
  const w=waiting[e.data.id];if(!w)return;delete waiting[e.data.id];e.data.ok?w[0]():w[1](Error(e.data.error||'Not saved'));
@@ -1153,6 +1198,7 @@ def add_from_friend(fid,d):
   else:
    item_id=c.execute('INSERT INTO items (type,title,attrs,cover,walkthrough_dir,walkthrough_entry) VALUES(?,?,?,?,?,?)',(kind,title,json.dumps({**fresh,'status':status or 'Backlog'},ensure_ascii=False),cover,folder,page)).lastrowid
   c.execute("INSERT INTO audit_log(event,item_id) VALUES('copy-from-friend',?)",(item_id,))
+  if folder:with_episodes(c,c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone())
   saved=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
  if folder:steam.WAKE.set()
  return {'item':item_json(saved),'already':bool(row),'guide':bool(folder),'problem':problem,'art_wanted':bool(folder) and kind=='games' and guide_art((WALKS/folder/page).read_bytes())=={}}
@@ -1369,6 +1415,7 @@ class App(BaseHTTPRequestHandler):
       achievements=progress['achievements']
       record_achievements(c,item_id,achievements)
      c.execute('UPDATE items SET guide_state=?,guide_progress=? WHERE id=?',(json.dumps(storage,ensure_ascii=False),json.dumps(progress) if progress else None,item_id))
+     if row['type']=='shows':with_episodes(c,c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone())
     self.result({'ok':True});return
    art_match=re.fullmatch(r'/api/items/(\d+)/guide-art',p)
    if art_match and method=='POST':
@@ -1402,6 +1449,7 @@ class App(BaseHTTPRequestHandler):
      else:folder,entry,progress=None,None,None  # the ticks stay, in case the guide is added again
      old_dir=row['walkthrough_dir']
      c.execute('UPDATE items SET walkthrough_dir=?,walkthrough_entry=?,guide_state=?,guide_progress=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(folder,entry,state,progress,item_id))
+     if method=='POST':with_episodes(c,c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone())
      if method=='POST' and data.get('reset') is True:c.execute('UPDATE achievement_unlocks SET checked=0 WHERE item_id=?',(item_id,))
      c.execute('INSERT INTO audit_log(event,item_id) VALUES(?,?)',('walkthrough-upload' if folder else 'walkthrough-remove',item_id))
      updated=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
@@ -1590,11 +1638,11 @@ class App(BaseHTTPRequestHandler):
    token=walkthrough_token(item_id,row['walkthrough_dir'],expiry)
    src=f'/walkthrough-files/{item_id}/{token}/{row["walkthrough_entry"]}'
    title=html.escape(row['title'],quote=True)
-   try:has_place=row['type']=='games' and guide_art(guide_file(row).read_bytes()) is not None
-   except OSError:has_place=False
+   try:raw=guide_file(row).read_bytes();has_place=guide_art(raw) is not None;facts=episodes.read(raw) if row['type']=='shows' else None
+   except OSError:has_place=False;facts=None
    find_art='<button type="button" id="find-art">Find art</button>' if has_place else ''
    follows=steam.guide_map(guide_file(row)) if row['type']=='games' and PROFILE.on('achievements') else None;live=bool(follows) and steam.ready() and steam.sync_on()
-   art_script=json.dumps({'id':item_id,'name':row['title'],'csrf':self.session()['csrf']}).replace('<','\\u003c')
+   art_script=json.dumps({'id':item_id,'name':facts['show'] if facts else row['title'],'type':row['type'],'maze':str(facts['maze']) if facts else '','csrf':self.session()['csrf']}).replace('<','\\u003c')
    page=theme.paint((f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
          f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Guide · {title}</title>'
          '<style>body{margin:0;background:#1a2823;color:#fdf7ed;font-family:system-ui}header{padding:12px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between}header a{color:#c2d6ca}nav{display:flex;gap:18px;align-items:center;white-space:nowrap}#find-art{border:1px solid #fff5;border-radius:9px;background:none;color:inherit;font:600 13px system-ui;padding:7px 13px;cursor:pointer}#find-art:hover{background:#ffffff1f}#find-art:focus-visible{outline:3px solid #9fc4af}iframe{box-sizing:border-box;width:100%;height:calc(100dvh - '+('106' if follows else '86')+'px);border:0;background:white}small{opacity:.8}@media(max-width:600px){header{padding:10px 16px}header>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wide{display:none}nav{gap:12px;font-size:14px}}</style></head>'
@@ -1619,7 +1667,7 @@ class App(BaseHTTPRequestHandler):
          f'pending=pending.catch(()=>{{}}).then(async()=>{{'
          f'const res=await fetch("/api/items/{item_id}/guide-progress",{{method:"POST",credentials:"same-origin",'
          f'headers:{{"Content-Type":"application/json","X-CSRF-Token":"{self.session()["csrf"]}"}},body:payload}});'
-         f'if(!res.ok){{const reason=await res.json().catch(()=>null);throw Error(reason?.error||("Save failed ("+res.status+")"))}}label.textContent={str(PROFILE.on("achievements")).lower()}?(score?"✓ Gamerscore synchronised: "+score.earned+" / "+score.total+" G":recognised?"⚠ Progress saved, but no Gamerscore was detected ("+provider+")":"⚠ Saved checkmarks only; this guide reports no progress or Gamerscore ("+provider+")"):"✓ Progress saved";'
+         f'if(!res.ok){{const reason=await res.json().catch(()=>null);throw Error(reason?.error||("Save failed ("+res.status+")"))}}label.textContent={str(PROFILE.on("achievements") and row["type"]=="games").lower()}?(score?"✓ Gamerscore synchronised: "+score.earned+" / "+score.total+" G":recognised?"⚠ Progress saved, but no Gamerscore was detected ("+provider+")":"⚠ Saved checkmarks only; this guide reports no progress or Gamerscore ("+provider+")"):"✓ Progress saved";'
          f'}}).catch(err=>{{label.textContent="⚠ Guide progress not saved — "+err.message;lastPayload=""}});'
          f'}});'
          +(f'const told=new Set();setInterval(async()=>{{try{{const r=await fetch("/api/items/{item_id}/steam",{{credentials:"same-origin"}});if(!r.ok)return;const now=(await r.json()).unlocked,fresh=now.filter(x=>!told.has(x.id));if(fresh.length){{fresh.forEach(x=>told.add(x.id));frame.contentWindow.postMessage({{kind:"your-media-dashboard-steam-v1",unlocked:fresh}},"*")}}}}catch{{}}}},4000);frame.addEventListener("load",()=>told.clear());' if live else '')+
@@ -1662,7 +1710,7 @@ class App(BaseHTTPRequestHandler):
   if icon:
    file=PROFILE.icon(icon);self.send_file(theme.paint(file.read_text(encoding='utf-8'),PROFILE.get()['theme']).encode() if icon=='svg' else file.read_bytes(),{'svg':'image/svg+xml','ico':'image/x-icon','png':'image/png'}[icon],file.name,attachment=False);return
   if not p.startswith('/static/') or '..' in p:self.error('Not found',404);return
-  if not self.session() and p not in ('/static/app.js','/static/suite.js','/static/artwork.js','/static/tools.js','/static/guideart.js','/static/steam.js','/static/build.js','/static/guidein.js','/static/shelf.js','/static/phone.js','/static/several.js','/static/report.js','/static/styles.css','/static/suite.css'):
+  if not self.session() and p not in ('/static/app.js','/static/suite.js','/static/artwork.js','/static/tools.js','/static/guideart.js','/static/steam.js','/static/build.js','/static/episodes.js','/static/guidein.js','/static/shelf.js','/static/phone.js','/static/several.js','/static/report.js','/static/styles.css','/static/suite.css'):
    self.error('Please sign in',401);return
   if p in ('/static/styles.css','/static/suite.css','/static/guideart.js','/static/guidelinks.js'):
    # The colours are in the address, so Settings can show a scheme before it is saved.
@@ -1720,6 +1768,7 @@ class App(BaseHTTPRequestHandler):
    choice=guides.clean({k:q.get(k,[''])[0] for k in ('type','voice')},PROFILE.get()['guide'])
    self.send_file(guides.pack(choice,q.get('ai',['other'])[0],q.get('controller',[''])[0]=='1',self.guide_choices(lambda k:q.get(k,[''])[0])),'application/zip',guides.file_name(choice));return True
   if p.startswith('/api/guides'):return self.guide_routes(p,method)
+  if p.startswith('/api/episodes/') and method=='POST':return self.episode_routes(p[14:])
   if p=='/api/build' or p.startswith('/api/build/'):return self.build_routes(p.removeprefix('/api/build').strip('/'),method,q)
   if p=='/api/steam' or p.startswith('/api/steam/'):return self.steam_routes(p,method,q)
   follow=re.fullmatch(r'/api/items/(\d+)/steam',p)
@@ -2053,6 +2102,43 @@ class App(BaseHTTPRequestHandler):
   if part not in ('sort','match') or d.get('resort') is True:noai.sort(out['rows'],kind,online)
   noai.identify(out['rows'],noai.code_for(d.get('game') or out.get('game'),d.get('code')))
   noai.share(out['rows'],kind,d.get('byPoints') is True);self.result(out);return True
+ def episode_routes(self,part):
+  """Episode guides for shows; see episodes.py."""
+  if 'shows' not in PROFILE.get()['libraries']:raise ValueError('Switch TV shows on in Settings → You first.')
+  d=self.parse_body(20000)
+  if part=='look':self.result(episodes.look(d.get('id')));return True
+  if part=='page':
+   made=episodes.make(episodes.tidy(d));self.result({'html':made['html'],'file':made['file'],'count':len(made['data']['episodes'])});return True
+  if part=='save':
+   choice=episodes.tidy(d);item_id=d.get('item');made=episodes.make(choice);data=made['data'];added=False
+   if item_id is None:
+    title=data['show'];one=choice['seasons'][0] if data['one'] else None
+    attrs={'status':'Backlog',**({'scope':'Whole show','year':next((e['date'][:4] for e in data['episodes'] if e['date']),'')} if one is None else {'scope':'One season','series_number':str(one),'year':data['episodes'][0]['date'][:4]})}
+    with LOCK,db() as c:
+     item_id=c.execute("INSERT INTO items(type,title,attrs) VALUES('shows',?,?)",(title,json.dumps({k:v for k,v in attrs.items() if v},ensure_ascii=False))).lastrowid;added=True
+     c.execute('INSERT OR REPLACE INTO to_fill(item_id,found,season) VALUES(?,?,?)',(item_id,str(choice['maze']),one))
+    several_filler.wake.set()
+   elif type(item_id) is not int:raise ValueError('Choose where to save it.')
+   saved=save_episodes(item_id,made['html'],d.get('watched') is True)
+   self.result({'item':item_json(saved),'added':added,'count':len(data['episodes']),'art_wanted':guide_art(guide_file(saved).read_bytes())=={}});return True
+  if part=='fresh' and d.get('item') is not None:
+   if type(d['item']) is not int:raise ValueError('Unknown show')
+   saved,new=renew_episodes(d['item']);self.result({'item':item_json(saved),'new':new});return True
+  if part=='fresh':
+   # Shows on the go whose list may have grown: once a day each, and only the ones that asked for it.
+   own=PROFILE.get()['statuses'];changed=[]
+   with db() as c:rows=c.execute("SELECT * FROM items WHERE type='shows' AND walkthrough_dir IS NOT NULL").fetchall()
+   for row in rows:
+    if shelf.base(json.loads(row['attrs'] or '{}').get('status'),own)!='In-Progress':continue
+    try:data=episodes.read(guide_file(row).read_bytes())
+    except OSError:continue
+    if not data or not episodes.stale(data):continue
+    try:saved,new=renew_episodes(row['id']);changed.append(item_json(saved))
+    except ValueError as error:
+     if re.search('limiting|reach',str(error)):break  # the rest can wait until next time
+    if len(changed)>=12:break
+   self.result({'items':changed});return True
+  return False
  def guide_choices(self,get):
   """The extra file for a guide that differs from the usual recipe, or ''."""
   online=get('online') in (True,'1');kind=guides.clean({'type':get('type')},PROFILE.get()['guide'])['type'];appid=str(get('appid') or '')

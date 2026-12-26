@@ -7,8 +7,8 @@ Shows and their seasons come from TVmaze; games, books and films from Wikipedia 
 import os, re, threading, time
 import artwork, lookup
 
-_TEST = os.environ.get('MEDIA_TV_TEST', '')  # the tests' stand-in for TVmaze, on this PC only
-if _TEST.startswith('http://127.0.0.1:'): lookup.TVMAZE = artwork.TVMAZE = _TEST
+_TEST = os.environ.get('MEDIA_TV_TEST', '')  # the tests' stand-in for TVmaze and Wikipedia, on this PC only
+if _TEST.startswith('http://127.0.0.1:'): lookup.TVMAZE = artwork.TVMAZE = _TEST; lookup.WIKIPEDIA = _TEST + '/wiki'
 MAX_LINES, MAX_ENTRIES, MAX_COVER = 100, 500, 6 * 1024 * 1024
 PACE = 0 if _TEST else .55     # TVmaze allows 20 questions in 10 seconds
 _lock, _last, _kept = threading.Lock(), [0.0], {}

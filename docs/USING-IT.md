@@ -34,6 +34,8 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **More on your cards.** Completed entries show when you finished and how long it took. In **Settings → Look**, you can add start dates, the day you abandoned something or put it on hold, and the hours or pages so far.
 
+**Episode guides.** For a show, a page with every episode, its date and a short description. Your home page shows how far you are and when the next one is due. See [Episode guides for TV](GUIDES.md#episode-guides-for-tv).
+
 **Your own categories.** Put anything in as many as you like: Cosy, Co-op, Lent out. They show next to the status, in grey or a colour you pick. Show only one, hide one, or open **My categories**, where each has a page of its own with games, books, films and shows together. Friends see your statuses, but never your categories.
 
 **Edit multiple.** Tick several entries, or all that are shown, and change their status, categories and dates in one go, with an **Undo**. Deleting several asks you to type `DELETE` first.

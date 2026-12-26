@@ -63,7 +63,7 @@ def about(page):
     title = re.search(r'<title[^>]*>(.*?)</title>', page[:200000], re.I | re.S)
     game = attr('data-game') or (html.unescape(re.sub(r'\s+', ' ', title.group(1))).strip() if title else '')
     game = re.sub(r'\s*(?:[-–—|:·]\s*)?\b(?:achievements?|tracker|guide|walkthrough|checklist|1000 ?g|logbook)\b.*$', '', game, flags=re.I).strip(' -–—|:·') or game
-    return {'game': ' '.join(game.split())[:150] if game != 'Game Name' else '', 'code': attr('data-code'), 'score': bool(re.search(r'gamerscore', page, re.I)), 'whole': bool(re.search(r'</html\s*>\s*$', page, re.I))}
+    return {'game': ' '.join(game.split())[:150] if game != 'Game Name' else '', 'code': attr('data-code'), 'show': attr('data-code').startswith('tv-') and 'id="episode-data"' in page, 'score': bool(re.search(r'gamerscore', page, re.I)), 'whole': bool(re.search(r'</html\s*>\s*$', page, re.I))}
 
 
 def read(filename, raw, before=''):

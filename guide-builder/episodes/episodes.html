@@ -1,0 +1,22 @@
+<main class="guide">
+  <section class="card" aria-label="Progress"><div class="sum"><b id="count">0 / 0 episodes</b><span id="left"></span><span class="pc" id="percent">0%</span></div><div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <div class="next" id="next" aria-live="polite"></div></section>
+  <div class="tools">
+    <div class="pills" role="group" aria-label="Show"><button class="pill" type="button" data-show="all" aria-pressed="true">All</button><button class="pill" type="button" data-show="todo" aria-pressed="false">To watch</button><button class="pill" type="button" data-show="done" aria-pressed="false">Watched</button></div>
+    <label class="jump" id="jump" hidden><span>Go to</span><select id="season" aria-label="Go to a season"></select></label>
+    <input class="find" id="find" type="search" placeholder="Search" aria-label="Search episodes">
+  </div>
+  <div id="list"></div>
+  <p class="small-print"><b>This may contain inaccuracies.</b> If a date or detail matters to you, check it yourself. Episodes and dates come from <a id="maze" href="https://www.tvmaze.com/" rel="noopener noreferrer">TVmaze</a>, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener noreferrer">CC BY-SA 4.0</a><span id="wiki"></span>. Dates are for where a show is first shown. <span id="checked"></span></p>
+</main>
+<span id="progress-mark" data-media-progress="episodes" hidden></span>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<dialog class="set" id="set" aria-labelledby="set-h"><div class="set-in">
+  <div class="art-top"><h2 id="set-h">Settings &amp; corrections</h2><button class="art-btn" type="button" data-set="close">Close</button></div>
+  <div class="set-row"><div><b>Hide what I haven’t seen</b><p>Keeps names and descriptions covered until you tick an episode.</p></div><button class="art-btn" type="button" data-set="veil" aria-pressed="false">Off</button></div>
+  <div class="set-row"><div><b>Hero art</b><p>Your own wallpaper and logo.</p></div><button class="art-btn" type="button" data-art-open id="set-art">Import art</button></div>
+  <div class="set-row"><div><b>Save your progress to a file</b><p>And bring it back later.</p></div><div class="art-row"><button class="art-btn" type="button" data-set="export">Export</button><button class="art-btn" type="button" data-set="import">Import</button></div></div>
+  <div class="set-row"><div><b>Start again</b><p>Clears every tick.</p></div><button class="art-btn" type="button" data-set="reset">Reset</button></div>
+  <p class="art-msg" id="set-msg" role="status"></p>
+  <input type="file" id="set-file" accept=".json,application/json" hidden aria-label="Progress file">
+</div></dialog>

@@ -1,6 +1,6 @@
 # Guides and achievements
 
-Open **Guides** in the menu. It asks how you want to get one: find one someone has shared, make one with your AI, build one without AI, or add one you already have.
+Open **Guides** in the menu. It asks how you want to get one: find one someone has shared, make one with your AI, build one without AI, or add one you already have. For a TV show, make an [episode guide](#episode-guides-for-tv).
 
 ![The Guides page](images/guides.webp)
 
@@ -101,3 +101,17 @@ With Steam connected, any achievement with the same name as one of Steam's own *
 An AI guide is still richer: it researches the game, writes its own descriptions and designs the page around it. This one is quicker, free, and entirely yours.
 
 ![Build without AI](images/build-without-ai.webp)
+
+## Episode guides for TV
+
+![An episode guide](images/episode-guide.webp)
+
+One page with every episode of a show, its date and a short description, to tick off as you watch. It looks and works like the game guides, wallpaper and logo included. No AI is involved, and there are no voices or points.
+
+**Making one.** Press **＋ Episode guide** on a show you're watching, or open a show in your library and press **Make an episode guide**. Your dashboard looks it up. Take the whole show or only some seasons, with or without specials, and press **Make my episode guide**. If your entry is for one season, that season is chosen already. Already seen it all? One tick marks everything that's out.
+
+**Watching.** Your home page shows how far you are, such as **17 / 22 episodes**, and what's next: **Next episode available**, or **Next episode due Friday 1st January 2027**. Joining in halfway? Tick the episode you're on, and it offers to tick the ones before it. **Settings** inside the guide can cover the names and descriptions of episodes you haven't seen.
+
+**New episodes.** While a show is In-Progress, your dashboard asks TVmaze for new episodes and changed dates once a day, when you open it. You can switch that off when you make the guide, or press **Check for new episodes** on the show at any time. Your ticks and artwork stay.
+
+**It may contain inaccuracies.** Episodes, dates and descriptions come from [TVmaze](https://www.tvmaze.com/), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Descriptions it doesn't have are taken from [Wikipedia](https://en.wikipedia.org/), under the same licence. Both are written by volunteers, and dates are for where a show is first shown. If a date matters to you, check it yourself.

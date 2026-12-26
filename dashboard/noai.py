@@ -466,21 +466,9 @@ def page(game, rows, kind, voice, official=False, appid=0, platform='', code='')
     data = {'game': game, 'platform': line(platform, 60), 'type': kind, 'typeName': guides.TYPES[kind][0], 'voice': voice, 'byPoints': bool(official), 'appid': appid, 'kinds': KINDS, 'total': 1000, 'achievements': out}
     full = lambda a: f'{a["title"]} - {a["desc"]}' if a['desc'] else a['title']
     linked = [{'api': a['api'], 'id': a['id'], 'title': full(a), 'points': a['points'], 'toast': a['toast']} for a in out if a.get('api')]
-    block = lambda name, value: f'<script type="application/json" id="{name}" data-guide>{json.dumps(value, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script>\n'
-    folder = guides.ROOT / 'no-ai'; text = (guides.ROOT / 'shared' / 'hero-reference.html').read_text(encoding='utf-8'); safe = html.escape(game, quote=True)
-    def swap(old, new, count=1):
-        nonlocal text
-        if old not in text: raise ValueError('The guide builder files are missing from this installation. Run the installer again.')
-        text = text.replace(old, new, count)
-    swap('data-code="code" data-game="Game Name" data-file="code-hero.html"', f'data-code="{code}" data-game="{safe}" data-file="{code}-tracker.html"')
-    swap(re.search(r'<title>.*?</title>\n', text).group(), f'<title>{safe}</title>\n'); swap(re.search(r'<!--\n  Hero reference.*?-->\n', text, re.S).group(), '<!-- Made with “Build without AI” in Your Media Dashboard. -->\n')
-    swap(re.search(r'\n  /\* Reference-only guides.*?(?=</style>)', text, re.S).group(), '\n' + (folder / 'tracker.css').read_text(encoding='utf-8'))
-    swap(re.search(r'<p class="note">.*?</p>\n', text, re.S).group(), (folder / 'tracker.html').read_text(encoding='utf-8'))
-    text = text.replace('Game Name', safe)
-    text = text.replace('http://127.0.0.1:8790', guides.HOME)
-    script = (folder / 'tracker.js').read_text(encoding='utf-8').replace('/*STEAM*/', guides.STEAM_JS)
-    swap('<script data-guide>\n/* ===== ART IMPORT START (script)', block('guide-data', data) + (block('steam-achievements', {'appid': appid, 'total': 1000, 'count': len(out), 'achievements': linked}) if linked else '') + '<script data-guide>\n/* ===== ART IMPORT START (script)')
-    at = text.rindex('</script>'); return {'html': text[:at] + script + text[at:], 'file': f'{code}-tracker.html', 'count': len(out), 'linked': len(linked), 'total': sum(a['points'] for a in out), 'code': code, 'rows': rows}
+    blocks = {'guide-data': data, **({'steam-achievements': {'appid': appid, 'total': 1000, 'count': len(out), 'achievements': linked}} if linked else {})}
+    text = guides.wrap('no-ai', 'tracker', game, code, blocks, 'Made with “Build without AI” in Your Media Dashboard.', lambda script: script.replace('/*STEAM*/', guides.STEAM_JS))
+    return {'html': text, 'file': f'{code}-tracker.html', 'count': len(out), 'linked': len(linked), 'total': sum(a['points'] for a in out), 'code': code, 'rows': rows}
 
 
 def reopen(raw):

@@ -161,7 +161,7 @@ def images(kind, item, shape, page, key, source=None, season=None):
             seasons = [s for s in call('tvmaze', f'/shows/{item}/seasons')['rows'] if isinstance(s, dict) and isinstance(s.get('image'), dict)]
             seasons.sort(key=lambda s: (str(s.get('number')) != str(season), whole(s.get('number')) or 0))
             covers = [(s['image'], f'Season {s.get("number")}') for s in seasons]
-        rows = [i for i in call('tvmaze', f'/shows/{item}/images')['rows'] if isinstance(i, dict) and i.get('type') == ('poster' if shape == 'cover' else 'background')]
+        rows = [i for i in call('tvmaze', f'/shows/{item}/images')['rows'] if isinstance(i, dict) and i.get('type') == {'cover': 'poster', 'hero': 'background', 'logo': 'typography'}[shape]]
         rows.sort(key=lambda i: not i.get('main'))
         found = [({size: (value or {}).get('url') for size, value in (i.get('resolutions') or {}).items() if isinstance(value, dict)}, 'Whole show') for i in rows]
         if shape == 'cover': found = covers + found if season else found + covers
@@ -182,10 +182,10 @@ def images(kind, item, shape, page, key, source=None, season=None):
     elif source == 'tmdb':
         if not re.fullmatch(r'\d{1,12}', item): raise ValueError('Invalid artwork request')
         data = call('tmdb', f'/{"movie" if kind == "movies" else "tv"}/{item}/images', {'include_image_language': 'en,null'}, key)
-        rows = [i for i in data.get('posters' if shape == 'cover' else 'backdrops') or [] if isinstance(i, dict) and re.fullmatch(r'/[A-Za-z0-9]+\.(?:jpg|png)', str(i.get('file_path', '')))]
+        rows = [i for i in data.get({'cover': 'posters', 'hero': 'backdrops', 'logo': 'logos'}[shape]) or [] if isinstance(i, dict) and re.fullmatch(r'/[A-Za-z0-9]+\.(?:jpg|png)', str(i.get('file_path', '')))]
         # Posters with the title on them first; wallpapers without writing first.
-        rows.sort(key=lambda i: (i.get('iso_639_1') != 'en') if shape == 'cover' else (i.get('iso_639_1') is not None))
-        big, small = ('w600_and_h900_bestv2', 'w220_and_h330_face') if shape == 'cover' else ('w1280', 'w300')
+        rows.sort(key=lambda i: (i.get('iso_639_1') != 'en') if shape != 'hero' else (i.get('iso_639_1') is not None))
+        big, small = ('w600_and_h900_bestv2', 'w220_and_h330_face') if shape == 'cover' else ('w500', 'w300') if shape == 'logo' else ('w1280', 'w300')
         out = [{'url': f'https://image.tmdb.org/t/p/{big}{i["file_path"]}', 'thumb': f'https://image.tmdb.org/t/p/{small}{i["file_path"]}', 'author': ''} for i in rows[page * 24:page * 24 + 24]]
         more = len(rows) > (page + 1) * 24
     else:
@@ -202,7 +202,7 @@ def art_route(app, p, q, method):
     kind = q.get('type', ['games'])[0]
     if kind not in SOURCES: raise ValueError('Unknown library')
     shape = q.get('shape', ['cover'])[0]
-    if shape not in ('cover', 'hero', 'logo') or shape == 'logo' and kind != 'games': raise ValueError('Invalid artwork request')
+    if shape not in ('cover', 'hero', 'logo') or shape == 'logo' and kind not in ('games', 'shows'): raise ValueError('Invalid artwork request')
     source = q.get('source', [''])[0] or default(kind, 'hero' if shape == 'logo' else shape)
     if source not in SOURCES[kind]: raise ValueError('Unknown artwork source')
     key = key_for(source)
