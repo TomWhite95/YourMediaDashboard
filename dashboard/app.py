@@ -16,7 +16,7 @@ from peers import Peers, PeerError, PREFIX as PEER_PREFIX
 from suite import Profile
 import artwork, guidein, guides, importer, lookup, noai, retro, samples, sharing, shelf, steam, theme
 from launcher import Launcher, open_manager
-VERSION='1.10.0'
+VERSION='1.10.1'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
