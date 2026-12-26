@@ -7,6 +7,7 @@ The installer contains or downloads these. Each keeps its own licence.
 | [Python](https://www.python.org/) | Runs the dashboard | PSF License (`python\LICENSE.txt` after installing) |
 | [Node.js](https://nodejs.org/) | Runs Your Wishlist | [MIT and others](https://github.com/nodejs/node/blob/main/LICENSE) |
 | [Electron](https://www.electronjs.org/) and Chromium | Your Overlay | MIT, BSD and others (`overlay\LICENSE.electron.txt`, `overlay\LICENSES.chromium.html`) |
+| [Tailscale](https://github.com/tailscale/tailscale) and the Go libraries it uses | The phone link | BSD-3-Clause and others (`phone\LICENSES.txt`) |
 | [koffi](https://koffi.dev/) | Controller support in Your Overlay | MIT |
 | [React](https://react.dev/) | Your Wishlist: the page | MIT |
 | [Lucide](https://lucide.dev/) | Your Wishlist: icons | ISC |

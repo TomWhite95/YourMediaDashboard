@@ -15,8 +15,9 @@ sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add th
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
 import artwork, guidein, guides, importer, lookup, noai, retro, samples, sharing, shelf, steam, theme, updates
+import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='1.11.0'
+VERSION='1.12.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -1106,6 +1107,11 @@ def start_peers():
              cover=lambda i:(lambda f:f.read_bytes() if f else None)(shared_cover(i)),guide=shared_guide,avatar=PROFILE.avatar_bytes,copy=guide_copy)
  if PROFILE.on('friends'):PEERS.start(PEER_PORT)
 
+PHONE=None
+def start_phone():
+ global PHONE
+ PHONE=phone_link.Phone(DATA,os.environ.get('MEDIA_PHONE_HELPER',''),title=lambda:PROFILE.owner()+' dashboard');PHONE.open_door(App)
+
 def friend_card(friend):
  """What the browser needs to know about one friend. The shared secret never leaves the server."""
  snap=PEERS.snapshot_of(friend['id']) or {}
@@ -1462,6 +1468,7 @@ class App(BaseHTTPRequestHandler):
     if len(new)<12:self.error('New password must be at least 12 characters');return
     set_setting('password',pw_hash(new))
     with db() as c:c.execute('DELETE FROM sessions')
+    if PHONE:PHONE.unlink()
     self.result({'ok':True},headers={'Set-Cookie':f'{COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0'});return
    self.error('Not found',404);return
   if method!='GET':self.error('Not found',404);return
@@ -1522,8 +1529,8 @@ class App(BaseHTTPRequestHandler):
    art_script=json.dumps({'id':item_id,'name':row['title'],'csrf':self.session()['csrf']}).replace('<','\\u003c')
    page=theme.paint((f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
          f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Guide · {title}</title>'
-         '<style>body{margin:0;background:#1a2823;color:#fdf7ed;font-family:system-ui}header{padding:12px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between}header a{color:#c2d6ca}nav{display:flex;gap:18px;align-items:center;white-space:nowrap}#find-art{border:1px solid #fff5;border-radius:9px;background:none;color:inherit;font:600 13px system-ui;padding:7px 13px;cursor:pointer}#find-art:hover{background:#ffffff1f}#find-art:focus-visible{outline:3px solid #9fc4af}iframe{box-sizing:border-box;width:100%;height:calc(100dvh - '+('106' if follows else '86')+'px);border:0;background:white}small{opacity:.8}</style></head>'
-         f'<body><header><div><b>{title}</b> <small>· saved HTML guide</small></div><nav>{find_art}<a href="/">Back to dashboard</a></nav></header>'
+         '<style>body{margin:0;background:#1a2823;color:#fdf7ed;font-family:system-ui}header{padding:12px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between}header a{color:#c2d6ca}nav{display:flex;gap:18px;align-items:center;white-space:nowrap}#find-art{border:1px solid #fff5;border-radius:9px;background:none;color:inherit;font:600 13px system-ui;padding:7px 13px;cursor:pointer}#find-art:hover{background:#ffffff1f}#find-art:focus-visible{outline:3px solid #9fc4af}iframe{box-sizing:border-box;width:100%;height:calc(100dvh - '+('106' if follows else '86')+'px);border:0;background:white}small{opacity:.8}@media(max-width:600px){header{padding:10px 16px}header>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wide{display:none}nav{gap:12px;font-size:14px}}</style></head>'
+         f'<body><header><div><b>{title}</b> <small class="wide">· saved HTML guide</small></div><nav>{find_art}<a href="/">Back to dashboard</a></nav></header>'
          +(f'<p style="padding:0 24px 4px;margin:0;font-size:12px;color:#c2d6ca">{("● Follows Steam: achievements tick themselves, usually within a minute." if len(follows["achievements"])==follows["count"] else f"● Follows Steam: {len(follows['achievements'])} of its {follows['count']} achievements tick themselves. Tick the others by hand.") if live else "This guide uses Steam’s achievements. Connect Steam in your dashboard and they tick themselves. Until then, tick them by hand."}</p>' if follows else '')+
          f'<p id="guide-save" role="status" style="padding:0 24px;margin:0;font-size:12px;color:#c2d6ca">Checking the live progress…</p>'
          '<p id="guide-note" role="status" hidden style="position:fixed;z-index:9;right:22px;bottom:18px;margin:0;padding:14px 18px;border-radius:12px;color:#fff;font-weight:600;max-width:min(420px,80vw);box-shadow:0 8px 30px #0006"></p>'
@@ -1587,7 +1594,7 @@ class App(BaseHTTPRequestHandler):
   if icon:
    file=PROFILE.icon(icon);self.send_file(theme.paint(file.read_text(encoding='utf-8'),PROFILE.get()['theme']).encode() if icon=='svg' else file.read_bytes(),{'svg':'image/svg+xml','ico':'image/x-icon','png':'image/png'}[icon],file.name,attachment=False);return
   if not p.startswith('/static/') or '..' in p:self.error('Not found',404);return
-  if not self.session() and p not in ('/static/app.js','/static/suite.js','/static/artwork.js','/static/tools.js','/static/guideart.js','/static/steam.js','/static/build.js','/static/guidein.js','/static/shelf.js','/static/styles.css','/static/suite.css'):
+  if not self.session() and p not in ('/static/app.js','/static/suite.js','/static/artwork.js','/static/tools.js','/static/guideart.js','/static/steam.js','/static/build.js','/static/guidein.js','/static/shelf.js','/static/phone.js','/static/styles.css','/static/suite.css'):
    self.error('Please sign in',401);return
   if p in ('/static/styles.css','/static/suite.css','/static/guideart.js','/static/guidelinks.js'):
    # The colours are in the address, so Settings can show a scheme before it is saved.
@@ -1612,6 +1619,18 @@ class App(BaseHTTPRequestHandler):
    self.result({**PROFILE.public(),**art_keys()});return True
   if p=='/api/update' and method=='GET':
    manager=os.environ.get('MEDIA_MANAGER','');self.result({**updates.look(VERSION,q.get('fresh',['0'])[0]=='1'),'here':self.at_this_pc(),'can':bool(manager) and Path(manager).is_file()});return True
+  if p=='/api/phone' and method=='GET':self.result(PHONE.status(self.at_this_pc()));return True
+  if p=='/api/phone' and method=='POST':
+   # A lost phone can be removed from anywhere you are signed in. Everything else happens on the PC itself.
+   data=self.parse_body(500);do=data.get('do')
+   if do=='unlink' and isinstance(data.get('id'),str) and data['id']:PHONE.unlink(data['id']);self.result(PHONE.status(self.at_this_pc()));return True
+   if not self.at_this_pc():self.error('Do this on the PC where Your Media Dashboard is installed.',403);return True
+   if do=='code':self.result(PHONE.code());return True
+   if do=='on':PHONE.switch(True,browse=True)
+   elif do=='off':PHONE.switch(False)
+   elif do=='forget':PHONE.forget()
+   else:self.error('Unknown request');return True
+   self.result(PHONE.status(True));return True
   if p=='/api/control' and method in ('GET','POST'):
    # Uninstalling and changing what is installed belong to the setup program. This only opens its window, and only for
    # someone sitting at this PC; nothing is removed until they confirm there.
@@ -2145,7 +2164,7 @@ if __name__=='__main__':
   server=ThreadingHTTPServer((HOST,PORT),App)
  except OSError as e:
   raise SystemExit(f'\nCould not start at http://{HOST}:{PORT}: {e}\nAnother program is probably using that port.')
- start_peers();new_overlay_key()
+ start_peers();start_phone();new_overlay_key()
  threading.Thread(target=steam.watch,args=(steam_guides,steam_update),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start()
  with server as http:
   print(f'\n{PROFILE.owner()} dashboard (Your Media Dashboard {VERSION}) is ready: http://{HOST}:{PORT}',flush=True)

@@ -140,7 +140,7 @@ $('#auth-form').addEventListener('submit',async ev=>{
  try{const d=await api($('#auth-form').dataset.setup==='yes'?'/setup':'/login',{method:'POST',body:JSON.stringify({password})});state.csrf=d.csrf;const s=await api('/status');if(!s.logged_in)throw Error('Password accepted, but the login session was not recognised. Reload and try again; check your tunnel if this continues.');state.csrf=s.csrf;await showApp();}
  catch(e){$('#auth-error').textContent=e.message}
 });
-async function showApp(){applyProfile(await api('/profile'));takeItems(await api('/items'));$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');render();loadFriends();loadAchievements();watchGuides();greetGuide();watchFilling(true);}
+async function showApp(){applyProfile(await api('/profile'));takeItems(await api('/items'));$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');render();loadFriends();loadAchievements();watchGuides();greetGuide();watchFilling(true);phoneWatch();}
 function navigate(page){if(!pageAllowed(page))page='home';if(page==='add-guide')inbox.done=inbox.busy?inbox.done:null;state.page=page;state.q='';state.filter='all';state.peek=false;state.cat='';state.category='';importError='';if(!picks.target)stopPicking();state.sort='added';state.view='grid';state.modal=null;$('#sidebar').classList.remove('open');history.replaceState(null,'','#'+page);render();if(['home','games','achievements'].includes(page))loadFriends();if(page==='achievements')loadAchievements();if(page==='friend-library')loadFriendLibrary();if(['home','make','add-guide'].includes(page))watchGuides();window.scrollTo({top:0,behavior:'instant'});}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)navigate(b.dataset.page)});
 $('#go-home').addEventListener('click',()=>{navigate('home');window.scrollTo({top:0})});
@@ -294,7 +294,7 @@ function startHeroRotation(){stopHeroRotation();const root=document.querySelecto
 }
 function home(){const items=state.items,completed=items.filter(isCompleted);const recent=completed.filter(i=>cardDate(i)).sort((a,b)=>cardDate(b).localeCompare(cardDate(a))).slice(0,5);
  return `<div class="hero hero-games">${heroMosaic()}<div class="hero-copy"><div class="eyebrow">✦ &nbsp; ${TYPES().length===1&&names.games?'PLAY / PROGRESS / ACHIEVE':'PLAY / READ / WATCH'}</div><h1>Welcome home,<br>${H(state.profile.name)}<span class="hero-accent">.</span></h1><p>${TYPES().length===1&&names.games?'Every game, every achievement, every challenge. Your gaming world, all in one place.':'Every game played, page turned and story watched. All together in one beautiful place.'}</p></div></div>
- ${guideBanner()}${sampleBanner()}
+ ${phoneBanner()}${guideBanner()}${sampleBanner()}
  <div class="stat-grid">${TYPES().map((t)=>`<button type="button" class="stat-card stat-link" data-finished="${t}"><span class="stat-icon">${emoji[t]}</span><span><strong>${fmt(totals(t).filter(isCompleted).length)}</strong><small>${t==='games'?'Games completed':t==='books'?'Books read':t==='movies'?'Movies watched':'Shows watched'}</small></span></button>`).join('')}</div>
  ${homeCurrentRotation()}
  ${upNextShelf()}
@@ -447,9 +447,9 @@ function rewind(){const y=state.year;const items=state.items.filter(i=>isComplet
  ${section('The '+y+' collection',`${items.length} finished entries`)}<div class="media-grid">${items.slice().sort((a,b)=>cardDate(b).localeCompare(cardDate(a))).map(i=>drawCard(i,true)).join('')||'<div class="empty-state">No completed entries with dates for this year yet.</div>'}</div>`;
 }
 function render(){stopHeroRotation();for(const type of TYPES()){$('#nav-'+type).textContent=totals(type).length}
- $('#breadcrumb').textContent=({home:'HOME',achievements:'ACHIEVEMENT HQ','friend-library':'FRIEND VIEW',rewind:'YEARLY REWIND',make:'MAKE A GUIDE',build:'BUILD WITHOUT AI','add-guide':'ADD A FINISHED GUIDE','find-guide':'READY-MADE GUIDES',categories:'MY CATEGORIES',steam:'STEAM',import:'IMPORT A LIST',search:'SEARCH ALL LIBRARIES',settings:'SETTINGS',help:'HOW TO USE',...Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v.toUpperCase()]))})[state.page]||'HOME';
+ $('#breadcrumb').textContent=({home:'HOME',achievements:'ACHIEVEMENT HQ','friend-library':'FRIEND VIEW',rewind:'YEARLY REWIND',make:'MAKE A GUIDE',build:'BUILD WITHOUT AI','add-guide':'ADD A FINISHED GUIDE','find-guide':'READY-MADE GUIDES',categories:'MY CATEGORIES',steam:'STEAM',import:'IMPORT A LIST',search:'SEARCH ALL LIBRARIES',phone:'ON YOUR PHONE',settings:'SETTINGS',help:'HOW TO USE',...Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v.toUpperCase()]))})[state.page]||'HOME';
  document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.page===state.page));
- $('#content').innerHTML=state.page==='home'?home():names[state.page]?library(state.page):state.page==='search'?searchAll():state.page==='achievements'?achievementHQ():state.page==='friend-library'?friendLibraryPage():state.page==='rewind'?rewind():state.page==='settings'?settingsPage():state.page==='help'?helpPage():state.page==='steam'?steamPage():state.page==='categories'?categoriesPage():state.page==='build'?buildPage():state.page==='add-guide'?addGuidePage():state.page==='find-guide'?findGuidePage():state.page==='make'?makePage():state.page==='import'?importPage():home();
+ $('#content').innerHTML=state.page==='home'?home():names[state.page]?library(state.page):state.page==='search'?searchAll():state.page==='achievements'?achievementHQ():state.page==='friend-library'?friendLibraryPage():state.page==='rewind'?rewind():state.page==='phone'?phonePage():state.page==='settings'?settingsPage():state.page==='help'?helpPage():state.page==='steam'?steamPage():state.page==='categories'?categoriesPage():state.page==='build'?buildPage():state.page==='add-guide'?addGuidePage():state.page==='find-guide'?findGuidePage():state.page==='make'?makePage():state.page==='import'?importPage():home();
  if(listPage())renderResults();else pickBar();if(state.page==='home')startHeroRotation();if(state.page==='settings'){loadFriendManager();lookForUpdate()}if(state.page==='make')loadAiAppsIfNeeded();
 }
 // Event delegation keeps library forms responsive without rerendering the whole page.
@@ -498,10 +498,10 @@ $('#content').addEventListener('change',e=>{
 });
 $('#content').addEventListener('submit',async e=>{
  if(suiteSubmit(e))return;if(e.target.id!=='pw-form')return;e.preventDefault();let f=new FormData(e.target);
- try{await api('/password',{method:'POST',body:JSON.stringify({current:f.get('current'),new:f.get('new')})});state.csrf=null;showAuth(false);toast('Password updated; please sign in again')}
+ try{await api('/password',{method:'POST',body:JSON.stringify({current:f.get('current'),new:f.get('new')})});state.csrf=null;if(location.hostname.endsWith('.ts.net')){location.reload();return}showAuth(false);toast('Password updated; please sign in again')}
  catch(err){$('#pw-error').textContent=err.message}
 });
-async function logout(){try{await api('/logout',{method:'POST'});state.csrf=null;state.items=[];showAuth(false);toast('Signed out')}catch(err){toast(err.message,true)}}
+async function logout(){try{await api('/logout',{method:'POST'});state.csrf=null;state.items=[];if(location.hostname.endsWith('.ts.net')){location.reload();return}showAuth(false);toast('Signed out')}catch(err){toast(err.message,true)}}
 // 2.82 reads better as 2 h 49 min.
 const hoursText=v=>{const m=Math.round(Number(v)*60),h=Math.floor(m/60);return `${h?fmt(h)+' h':''}${h&&m%60?' ':''}${m%60?m%60+' min':''}`||v};
 const readable={genre:'Genre',platform:'Platform / format',year:'Year',creator:'Creator',status:'Status',length:'Length',rating:'Rating / review',completed_date:'Completed',start_date:'Started',stopped_date:'Stopped or paused',progress:'Progress',series:'Series',brand:'Brand',unit:'Unit',nation:'Nation',type:'Type',condition:'Condition',shelf:'Shelf',ownership:'Ownership',subscription:'Subscription',quote:'Quote',notes:'Notes',review:'Review',cost:'Cost',comments:'Comments',listening_platform:'Listened on',narrator:'Narrator'};
@@ -713,7 +713,7 @@ $('#modal-root').addEventListener('submit',async e=>{
   closeModal();render();toast(id?'Changes saved':'New entry added');if(wantsArt)addGuideArt(wantsArt);
  }catch(err){$('#entry-error').textContent=err.message;let b=$('#entry-submit');if(b){b.disabled=false;b.textContent=id?'Save changes':'Add to collection'}}
 });
-if(location.hash&&/^#(home|games|books|movies|shows|achievements|rewind|search|help|friend-library|settings|make|import|steam|build|add-guide|find-guide|categories)$/.test(location.hash))state.page=location.hash.slice(1);
+if(location.hash&&/^#(home|games|books|movies|shows|achievements|rewind|search|help|friend-library|settings|make|import|steam|build|add-guide|find-guide|categories|phone)$/.test(location.hash))state.page=location.hash.slice(1);
 let lastQuoteDay=localDate();setInterval(()=>{const today=localDate();if(today!==lastQuoteDay){lastQuoteDay=today;if(state.page==='home'&&!$('#app').classList.contains('hidden'))render()}},60000);
 boot();
 

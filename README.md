@@ -177,6 +177,15 @@ An AI guide is still richer: it researches the game, writes its own descriptions
 
 ![Build without AI](docs/images/build-without-ai.webp)
 
+### On your phone
+Your whole dashboard, at home and out of the house. Nothing to install on your phone.
+
+1. Press **Use it on my phone** at the top of your dashboard, on your PC.
+2. The first time, sign in with Google, Microsoft, Apple or GitHub, and allow the address. This makes a free [Tailscale](https://tailscale.com/) account.
+3. Point your phone's camera at the code, and tap the link.
+
+Only devices that scanned a code get in. Anyone else who finds the address sees "This device isn't linked": no name, no login page. Lost a phone? Remove it on the same page. Your PC has to be on and awake. More, and other ways to do it: [Your dashboard on your phone](docs/YOUR-OWN-ADDRESS.md#your-dashboard-on-your-phone).
+
 ### Friends
 Each person runs their own copy. **Only one of you needs an address the other can reach**: that person creates an invite code, and the other pastes it. You can link up to 50 friends and compare with each of them.
 
@@ -189,8 +198,6 @@ Seen something you like? **＋ Add to mine** copies it into your own library: yo
 | Opening a port on your router | Free | **No** |
 
 The **Friends** page walks you through it until someone is linked. Step by step: **[Connecting friends](docs/CONNECTING-FRIENDS.md)**. New to domains and tunnels? Start with **[Your own address: the basics](docs/YOUR-OWN-ADDRESS.md)**.
-
-**Can I open it on my phone?** To begin with, only your own PC can open your dashboard. You can change that for free, for yourself alone, without a domain and without hosting for friends: [here's how](docs/YOUR-OWN-ADDRESS.md#your-dashboard-on-your-phone).
 
 ![A friend's dashboard](docs/images/friends.webp)
 
@@ -275,6 +282,7 @@ Found a security problem? Please report it privately through the **Security** ta
 | `guide-builder/` | The AI instructions: `shared/`, then one folder per type, then one per voice |
 | `dashboard/samples/` | The sample entries, their guides and covers |
 | `installer/` | Setup, control panel and background runner: Go standard library |
+| `phone/` | The phone link: gives your PC an https address through Tailscale. Go, with Tailscale's own library |
 
 ```
 python dashboard/app.py            # http://127.0.0.1:8790

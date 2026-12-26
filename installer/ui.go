@@ -181,6 +181,8 @@ func serveUI(mode string) error {
 			return map[string]bool{"ok": true}, openExternal("http://127.0.0.1:" + strconv.Itoa(c.Ports.GameVault) + "/")
 		case "https://steamidx.com/settings/api", "https://www.steamgriddb.com/profile/preferences/api", "https://www.themoviedb.org/settings/api":
 			return map[string]bool{"ok": true}, openExternal(what)
+		case "phone":
+			return map[string]bool{"ok": true}, openExternal(dashboardURL(c) + "#phone")
 		case "help":
 			return map[string]bool{"ok": true}, openExternal(dashboardURL(c) + "#help")
 		case "backup":
