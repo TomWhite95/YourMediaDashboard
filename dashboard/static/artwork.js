@@ -5,7 +5,8 @@ const ART_SITES={
  tmdb:{name:'TMDB',site:'https://www.themoviedb.org/',keys:'https://www.themoviedb.org/settings/api',where:'themoviedb.org → Settings → API'},
  wikipedia:{name:'Wikipedia',site:'https://en.wikipedia.org/',note:'No key needed. Wikipedia keeps most covers small, so they can look a little soft.'},
  tvmaze:{name:'TVmaze',site:'https://www.tvmaze.com/',note:'No key needed.'},
- openlibrary:{name:'Open Library',site:'https://openlibrary.org/',note:'No key needed.'}};
+ openlibrary:{name:'Open Library',site:'https://openlibrary.org/',note:'No key needed.'},
+ google:{name:'Google',site:'https://www.google.com/imghp'}};
 const ART_ASK={games:'Game name',movies:'Movie name',shows:'Show name',books:'Title and author'};
 let artType='games';
 const TMDB_CREDIT='<span class="tmdb-credit"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" referrerpolicy="no-referrer"> This product uses the TMDB API but is not endorsed or certified by TMDB.</span>';
@@ -36,10 +37,10 @@ function artChosen(box,src,text=''){
 function artOnEnter(input,run){input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run()}})}
 async function artStart(box,kind){
  const panel=box.querySelector('.art-panel');panel.innerHTML='<p class="art-note">Loading…</p>';
- try{const s=await api(`/art/status?type=${artType}&shape=${kind}`);if(!panel.isConnected)return;box.sources=s.sources;artOpen(box,kind,s.source)}
+ try{const s=await api(`/art/status?type=${artType}&shape=${kind}`);if(!panel.isConnected)return;box.sources=kind==='hero'?[...s.sources,{id:'google',name:'Google',configured:true}]:s.sources;artOpen(box,kind,s.source)}
  catch(e){panel.innerHTML='';const p=document.createElement('p');p.className='art-note art-bad';p.textContent=e.message;panel.append(p)}
 }
-function artOpen(box,kind,id){box.source=id;box.sources.find(s=>s.id===id).configured?artSearchView(box,kind):artKeyView(box,kind)}
+function artOpen(box,kind,id){box.source=id;if(id==='google'){artGoogle(box,kind);return}box.sources.find(s=>s.id===id).configured?artSearchView(box,kind):artKeyView(box,kind)}
 const artTabs=box=>box.sources.length<2?'':`<div class="art-tabs" role="tablist" aria-label="Where to look">${box.sources.map(s=>`<button type="button" role="tab" aria-selected="${s.id===box.source}" data-source="${s.id}">${s.name}${s.key&&!s.configured?' <i>free key</i>':''}</button>`).join('')}</div>`;
 function artTabsWork(box,kind){for(const b of box.querySelectorAll('[data-source]'))b.addEventListener('click',()=>{if(b.dataset.source!==box.source){box.term=box.querySelector('.art-query')?.value||box.term;artOpen(box,kind,b.dataset.source)}})}
 function artKeyView(box,kind){
@@ -52,6 +53,40 @@ function artKeyView(box,kind){
   catch(e){status.textContent=e.message;status.classList.add('art-bad');btn.disabled=false}
  };
  btn.addEventListener('click',save);artOnEnter(input,save);artTabsWork(box,kind);input.focus();
+}
+// Google gives other programs no search results, so its own page is opened: large, wide pictures. The one you like is copied, and pasted here.
+function artGoogle(box,kind){
+ const panel=box.querySelector('.art-panel'),start=box.term||$('#edit-title')?.value.trim()||'';
+ panel.innerHTML=`${artTabs(box)}<div class="art-row"><input type="search" class="art-query" aria-label="${ART_ASK[artType]}" placeholder="${ART_ASK[artType]}" maxlength="150"><button type="button" class="button button-primary art-go">Open Google Images ↗</button></div>
+ <ol class="art-steps"><li>Click a picture there so it opens large.</li><li>Right-click it and choose <b>Copy image</b>.</li><li>Come back and press <b>Ctrl + V</b>, or the button below. Dragging it here works too.</li></ol>
+ <button type="button" class="art-drop">Paste the picture</button><p class="art-note art-status" role="status"></p><p class="art-note">Pictures on Google belong to whoever made them, so keep them for yourself.</p>`;
+ const query=panel.querySelector('.art-query'),drop=panel.querySelector('.art-drop'),status=panel.querySelector('.art-status'),say=(t,bad=false)=>{status.textContent=t;status.classList.toggle('art-bad',bad)};query.value=start;
+ const here=()=>panel.isConnected&&box.source==='google'&&!panel.classList.contains('hidden');
+ const take=async file=>{
+  if(!file||!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){say('That isn’t a picture. In Google, right-click the large picture and choose Copy image.',true);return}
+  say('One moment…');
+  try{
+   const seen=await createImageBitmap(file),wide=seen.width,small=seen.width<1000;seen.close();const ready=await artFit(file,kind,'google');
+   if(!here())return;artPut(box,kind,ready,`From Google, ${fmt(wide)} pixels wide${small?', so it may look soft':''}. Save the entry to keep it.`);say('')
+  }catch{say('That picture could not be read. Try another one.',true)}
+ };
+ const go=()=>{const term=query.value.trim();if(!term){say('Enter a title to search for.',true);return}box.term=term;window.open('https://www.google.com/search?'+new URLSearchParams({udm:'2',tbs:'isz:l,iar:w',q:term+' wallpaper'}),'_blank','noopener')};
+ panel.querySelector('.art-go').addEventListener('click',go);artOnEnter(query,go);artTabsWork(box,kind);
+ drop.addEventListener('click',async()=>{
+  try{for(const item of await navigator.clipboard.read()){const type=item.types.find(t=>t.startsWith('image/'));if(type){await take(new File([await item.getType(type)],'google',{type}));return}}take(null)}
+  catch{say('Your browser won’t let a button do that here. Press Ctrl + V instead.',true)}
+ });
+ const pasted=e=>{if(!panel.isConnected){document.removeEventListener('paste',pasted);return}if(!here())return;const file=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(file){e.preventDefault();take(file)}else if(!e.target.closest?.('input,textarea'))take(null)};
+ if(box.onPaste)document.removeEventListener('paste',box.onPaste);box.onPaste=pasted;document.addEventListener('paste',pasted);
+ for(const type of ['dragenter','dragover'])drop.addEventListener(type,e=>{e.preventDefault();drop.classList.add('over')});
+ for(const type of ['dragleave','drop'])drop.addEventListener(type,()=>drop.classList.remove('over'));
+ drop.addEventListener('drop',e=>{e.preventDefault();const file=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));file?take(file):say('Your browser only passed on a link. Copy the picture and paste it instead.',true)});
+}
+// The chosen picture goes into the normal file box, as if it had been uploaded.
+function artPut(box,kind,file,text){
+ const input=$('#edit-'+kind),transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;
+ const remove=$('#remove-'+kind);if(remove)remove.checked=false;
+ artChosen(box,URL.createObjectURL(file),text);box.querySelector('.art-open').click();
 }
 function artSearchView(box,kind){
  const panel=box.querySelector('.art-panel'),site=ART_SITES[box.source],ask=ART_ASK[artType];
@@ -93,10 +128,7 @@ function artSearchView(box,kind){
   const mine=++ticket;for(const b of grid.children)b.classList.toggle('selected',b===button);say('Downloading…');
   try{
    const file=await artFile(item.url,kind,box.source);if(mine!==ticket||!panel.isConnected)return;
-   const input=$('#edit-'+kind),transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;
-   const remove=$('#remove-'+kind);if(remove)remove.checked=false;
-   artChosen(box,URL.createObjectURL(file),`Chosen from ${site.name}${item.author?' · by '+item.author:''}. Save the entry to keep it.`);
-   say('Tap a picture to use it.');box.querySelector('.art-open').click();
+   say('Tap a picture to use it.');artPut(box,kind,file,`Chosen from ${site.name}${item.author?' · by '+item.author:''}. Save the entry to keep it.`);
   }catch(e){if(mine===ticket)say(e.message,true)}
  };
  q('.art-go').addEventListener('click',search);artOnEnter(query,search);
@@ -109,7 +141,9 @@ function artSearchView(box,kind){
 async function artFile(url,kind,source){
  const res=await fetch('/api/art/file?'+new URLSearchParams({type:artType,source,url}),{credentials:'same-origin'});
  if(!res.ok){const d=await res.json().catch(()=>({}));throw Error(d.error||'Could not download that picture.')}
- let blob=await res.blob();
+ return artFit(await res.blob(),kind,source);
+}
+async function artFit(blob,kind,source){
  // The entry form accepts files up to 6 MB, so very large originals are reduced first.
  if(blob.size>5.5*1024*1024){
   const src=URL.createObjectURL(blob);

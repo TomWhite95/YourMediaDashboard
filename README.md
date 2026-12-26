@@ -74,6 +74,8 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 | Games, sharper, with wallpapers | [SteamGridDB](https://www.steamgriddb.com/) | Your own free key |
 | Films and shows, sharper, with wallpapers | [TMDB](https://www.themoviedb.org/) | Your own free key |
 
+For a wallpaper from anywhere else, choose **Google** in the wallpaper finder. It opens Google Images with large, wide pictures; copy the one you like and paste or drag it back. Google doesn't let other programs show its results.
+
 Wikipedia keeps most covers small, so they can look a little soft. Add keys during setup or in **Settings**. They stay on your PC.
 
 ### Guides and achievements
