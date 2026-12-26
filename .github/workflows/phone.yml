@@ -1,0 +1,31 @@
+name: Phone link
+on:
+  push:
+    branches: [phone-link]
+permissions:
+  contents: read
+jobs:
+  phone:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash, working-directory: phone } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.27', cache: false }
+      - run: go mod tidy
+      - name: The lists of what it is built from
+        if: runner.os == 'Linux'
+        run: echo "LISTS $(tar -czf - go.mod go.sum | base64 -w0) END"
+      - run: go vet ./...
+      - run: go test -count=1 -v ./...
+      - name: Build for Windows
+        run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w" -o phone.exe . && ls -la phone.exe
+      - name: Ask the real Tailscale for a sign-in page
+        run: |
+          go build -o real.exe . && mkdir -p state
+          (sleep 25; echo stop) | ./real.exe -dir state -name media-test01 -to http://127.0.0.1:9 | tee out.txt
+          grep -q '"state":"login","url":"https://login.tailscale.com/a/' out.txt
