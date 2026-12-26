@@ -8,6 +8,14 @@ async function readGuide(blob,before=''){
 }
 function addGuideFor(id){inbox={...inbox,item:String(id),card:null,done:null,error:'',before:''};navigate('add-guide');watchGuides()}
 
+// ---- one page for every way to get a guide
+const GUIDE_PAGES=['find-guide','make','build','add-guide'];
+function guidesPage(){
+ const ways=[['find-guide','⌕','Find a ready-made one','Someone may have made it already. No AI needed: search, press Add it, and play.','Start here'],['make','✦','Make one with my AI','Claude, ChatGPT or another AI researches the game and builds it. Uses your own AI plan.',''],['build','⚒','Build one without AI','From an official achievement list, a walkthrough you paste, or your own ideas.',''],['add-guide','⤓','Add one I already have','A file, or a page of code from your AI.','']];
+ return `${heading('How do you want to get a guide?','A guide is a checklist page for one game. Tick things off as you play.','✦ — GUIDES —')}${guideBanner()}<div class="guide-roads">${ways.map(([to,icon,name,text,tag])=>`<button type="button" class="guide-road ${tag?'first':''}" data-to="${to}"><span aria-hidden="true">${icon}</span><b>${name}${tag?` <i class="fit">${tag}</i>`:''}</b><small>${text}</small></button>`).join('')}</div><p class="small muted">To add one to a game you have, open the game and press <b>Edit entry</b>. What goes into the guides you make is set in <button type="button" class="subtle-link" data-to="settings" data-at="guides">Settings → Guides</button></p>`;
+}
+const guidesBack=()=>'<button type="button" class="subtle-link guides-back" data-to="guides">← All ways to get a guide</button>';
+
 // ---- guides waiting in Downloads
 function foundGuides(){
  if(!inbox.here)return '<p class="small muted">Saved files are found by themselves only on the PC your dashboard runs on. Here, choose the file or paste the code.</p>';
@@ -16,10 +24,10 @@ function foundGuides(){
 }
 const guideBanner=()=>inbox.found.length&&names.games?`<div class="sample-banner guide-banner" role="status"><div><b>A finished guide is waiting: ${H(inbox.found[0].game||inbox.found[0].name)}</b><span>Found in ${H(inbox.found[0].folder)}, saved ${agoText(inbox.found[0].at)}.${inbox.found.length>1?` And ${inbox.found.length-1} more.`:''}</span></div><div class="sample-actions"><button type="button" class="button button-primary" data-guide-found="${inbox.found[0].id}">Add it</button><button type="button" class="subtle-link" data-guide-skip="${inbox.found[0].id}">Not this one</button></div></div>`:'';
 async function watchGuides(){
- clearTimeout(guideTimer);const near=['make','add-guide'].includes(state.page),look=(near||state.page==='home')&&names.games&&!document.hidden&&!$('#app').classList.contains('hidden');
+ clearTimeout(guideTimer);const near=['make','add-guide'].includes(state.page),look=(near||['home','guides'].includes(state.page))&&names.games&&!document.hidden&&!$('#app').classList.contains('hidden');
  if(look)try{
   const r=await api('/guides/found'),was=inbox.found.map(f=>f.id).join(),fresh=r.found.find(f=>!inbox.found.some(o=>o.id===f.id)),first=inbox.looked;inbox.here=r.here;inbox.found=r.found;inbox.looked=true;
-  if(was!==r.found.map(f=>f.id).join()||!first){const box=$('#guide-waiting');if(box)box.innerHTML=foundGuides();else if(state.page==='home'&&$('#modal-root').classList.contains('hidden'))render();if(fresh&&first&&near)toast(`Your guide${fresh.game?` for ${fresh.game}`:''} has arrived`)}
+  if(was!==r.found.map(f=>f.id).join()||!first){const box=$('#guide-waiting');if(box)box.innerHTML=foundGuides();else if(['home','guides'].includes(state.page)&&$('#modal-root').classList.contains('hidden'))render();if(fresh&&first&&near)toast(`Your guide${fresh.game?` for ${fresh.game}`:''} has arrived`)}
  }catch{}
  guideTimer=setTimeout(watchGuides,near?3000:20000);
 }

@@ -26,7 +26,7 @@ async function phoneDo(what,extra={}){
 // Looks every two seconds, only while the page is open and something can change.
 function phoneTick(){
  clearInterval(phone.timer);phone.timer=setInterval(()=>{
-  if(state.page!=='phone'){clearInterval(phone.timer);phone.code=null;phone.want=false;phone.news='';return}
+  if(state.page!=='settings'||state.section!=='phone'){clearInterval(phone.timer);phone.code=null;phone.want=false;phone.news='';return}
   if(phone.busy||document.hidden||!phone.now?.on)return;
   if(phone.code&&Date.now()>phone.until)phone.code=null;
   phoneLook();
@@ -36,10 +36,9 @@ function phoneShow(){
  const box=$('#phone-box');if(!box)return;const html=phoneBox();
  if(box.dataset.html!==html){box.innerHTML=html;box.dataset.html=html}  // a code that stays the same must not flicker while it's being scanned
 }
-function phonePage(){
- phone.news='';phone.want=false;phone.code=null;setTimeout(()=>{phoneLook();phoneTick()});
- return `${heading('On your phone','Your whole dashboard, at home and out of the house. Nothing to install on your phone.','— TAKE IT WITH YOU —')}<div id="phone-box" class="phone-box" data-html=""><p class="small muted" role="status">One moment…</p></div>`;
-}
+// Lives in Settings, under Phone. It only starts looking when that section is opened.
+const phoneSection=()=>`<div id="phone-box" class="phone-box" data-html="">${phoneBox()}</div>`;
+function phoneOpened(){phone.news='';phone.want=false;phone.code=null;phoneLook();phoneTick()}
 const phoneDay=t=>new Date(t*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 function phoneSteps(at){
  const steps=['Sign in','Allow the address','Scan the code'];
@@ -65,12 +64,12 @@ function phoneBox(){
  return `<section class="panel phone-main">${main}${problem}</section>${tips}${list}${off}`;
 }
 // On the home page, only when a linked phone has stopped working and someone at this PC can fix it.
-function phoneBanner(){const n=phone.now;return n?.here&&n.on&&n.phones.length&&PHONE_WAITS[n.state]?`<div class="panel sample-banner"><p><b>Your phone can’t reach your dashboard right now.</b> Tailscale wants you to sign in again. It takes a minute.</p><button type="button" class="button button-primary" data-to="phone">Fix it</button></div>`:''}
+function phoneBanner(){const n=phone.now;return n?.here&&n.on&&n.phones.length&&PHONE_WAITS[n.state]?`<div class="panel sample-banner"><p><b>Your phone can’t reach your dashboard right now.</b> Tailscale wants you to sign in again. It takes a minute.</p><button type="button" class="button button-primary" data-to="settings" data-at="phone">Fix it</button></div>`:''}
 async function phoneWatch(){try{phone.now=await api('/phone');$('#phone-top')?.classList.toggle('hidden',!phone.now.here||!phone.now.can);if(state.page==='home'&&phoneBanner())render()}catch{}}
 
 document.addEventListener('click',async e=>{
  const hit=s=>e.target.closest?.(s);let b;
- if(hit('#phone-top'))navigate('phone');
+ if(hit('#phone-top'))navigate('settings','phone');
  else if(b=hit('[data-phone]'))phoneDo(b.dataset.phone);
  else if(hit('[data-phone-another]')){phone.news='';phone.want=true;phoneCode()}
  else if(hit('[data-phone-copy]')){try{await navigator.clipboard.writeText(phone.code.link);toast('Link copied. It works once, for ten minutes.')}catch{toast('Your browser didn’t allow copying.',true)}}

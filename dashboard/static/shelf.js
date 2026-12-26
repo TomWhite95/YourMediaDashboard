@@ -27,7 +27,7 @@ function statusSettings(){
 }
 async function saveStatus(body){
  const r=await api('/statuses',{method:'POST',body:JSON.stringify(body)});applyProfile(r.profile);if(r.moved)takeItems(await api('/items'));
- const box=$('#statuses');if(box)box.innerHTML='<h3>🏷️ Statuses</h3>'+statusSettings();return r;
+ const box=$('#statuses');if(box)box.innerHTML=statusSettings();return r;
 }
 const saveStatusLook=look=>saveStatus({action:'look',look:{style:look.style,tones:{...state.profile.status_look.tones,...look.tones}}});
 

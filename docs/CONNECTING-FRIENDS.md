@@ -6,7 +6,7 @@ Never done this before? **[Your own address: the basics](YOUR-OWN-ADDRESS.md)** 
 
 ## If your friend sent you a code
 
-1. Open your dashboard and go to **Settings**. If Friends is off, switch it on and save.
+1. Open your dashboard and go to **Settings → Friends**. If it says Friends is off, switch it on under **You** first.
 2. Paste the code under **My friend sent me a code** and press **Connect**.
 
 That's all. You need no domain and no open port.
@@ -53,8 +53,8 @@ Works without any other service, but **what you share is not encrypted on the wa
 | Shared | Never shared |
 |---|---|
 | Entries in the libraries you switched on, with covers, dates and ratings | Your password, settings and files |
-| Achievements and Gamerscore, if you use them | Your notes, unless you allow it in Settings |
-| Your walkthroughs. Friends can copy them, without your ticks, unless you switch that off in Settings | Your Wishlist |
+| Achievements and Gamerscore, if you use them | Your notes, unless you allow it in **Settings → Friends** |
+| Your walkthroughs. Friends can copy them, without your ticks, unless you switch that off in **Settings → Friends** | Your Wishlist |
 
 Snapshots update about once a minute, and the last one stays visible when your friend is offline. If only one of you has an address, that person can't open or copy the other's walkthroughs; everything else works both ways.
 

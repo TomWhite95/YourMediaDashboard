@@ -140,8 +140,14 @@ $('#auth-form').addEventListener('submit',async ev=>{
  try{const d=await api($('#auth-form').dataset.setup==='yes'?'/setup':'/login',{method:'POST',body:JSON.stringify({password})});state.csrf=d.csrf;const s=await api('/status');if(!s.logged_in)throw Error('Password accepted, but the login session was not recognised. Reload and try again; check your tunnel if this continues.');state.csrf=s.csrf;await showApp();}
  catch(e){$('#auth-error').textContent=e.message}
 });
-async function showApp(){applyProfile(await api('/profile'));takeItems(await api('/items'));$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');render();loadFriends();loadAchievements();watchGuides();greetGuide();watchFilling(true);phoneWatch();sevWatch(true);}
-function navigate(page){if(!pageAllowed(page))page='home';if(page==='add-guide')inbox.done=inbox.busy?inbox.done:null;state.page=page;state.q='';state.filter='all';state.peek=false;state.cat='';state.category='';importError='';if(!picks.target)stopPicking();state.sort='added';state.view='grid';state.modal=null;$('#sidebar').classList.remove('open');history.replaceState(null,'','#'+page);render();if(['home','games','achievements'].includes(page))loadFriends();if(page==='achievements')loadAchievements();if(page==='friend-library')loadFriendLibrary();if(['home','make','add-guide'].includes(page))watchGuides();window.scrollTo({top:0,behavior:'instant'});}
+async function showApp(){applyProfile(await api('/profile'));takeItems(await api('/items'));$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');render();if(state.arrive){arriveAt(state.arrive);state.arrive=''}loadFriends();loadAchievements();watchGuides();greetGuide();watchFilling(true);phoneWatch();sevWatch(true);}
+// Pages that moved. Old links and bookmarks still arrive.
+const PAGES=/^(home|games|books|movies|shows|achievements|rewind|search|help|friend-library|settings|make|import|steam|build|add-guide|find-guide|categories|several|guides)$/;
+const MOVED={phone:['settings','phone'],report:['help','help-report']};
+function navigate(page,at=''){if(MOVED[page])[page,at]=MOVED[page];if(!pageAllowed(page))page='home';if(page==='settings')state.section=SETTINGS[at]?at:at?state.section:'you';if(page==='add-guide')inbox.done=inbox.busy?inbox.done:null;state.page=page;state.q='';state.filter='all';state.peek=false;state.cat='';state.category='';importError='';if(!picks.target)stopPicking();state.sort='added';state.view='grid';state.modal=null;$('#sidebar').classList.remove('open');history.replaceState(null,'','#'+page);render();if(['home','games','achievements'].includes(page))loadFriends();if(page==='achievements')loadAchievements();if(page==='friend-library')loadFriendLibrary();if(['home','make','add-guide'].includes(page))watchGuides();window.scrollTo({top:0,behavior:'instant'});if(at)arriveAt(at);}
+function arriveAt(at){if(state.page==='settings'){settingsAt(at);if(state.section==='phone')phoneOpened()}else document.getElementById(at)?.scrollIntoView({block:'start'})}
+// '#settings-friends' is Settings, opened at Friends.
+function fromHash(hash){const h=hash.slice(1);if(MOVED[h])return MOVED[h];const part=h.match(/^settings-(\w+)$/)?.[1];return part&&SETTINGS[part]?['settings',part]:PAGES.test(h)?[h,'']:null}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)navigate(b.dataset.page)});
 $('#go-home').addEventListener('click',()=>{navigate('home');window.scrollTo({top:0})});
 $('#mobile-menu').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
@@ -447,9 +453,10 @@ function rewind(){const y=state.year;const items=state.items.filter(i=>isComplet
  ${section('The '+y+' collection',`${items.length} finished entries`)}<div class="media-grid">${items.slice().sort((a,b)=>cardDate(b).localeCompare(cardDate(a))).map(i=>drawCard(i,true)).join('')||'<div class="empty-state">No completed entries with dates for this year yet.</div>'}</div>`;
 }
 function render(){stopHeroRotation();for(const type of TYPES()){$('#nav-'+type).textContent=totals(type).length}
- $('#breadcrumb').textContent=({home:'HOME',achievements:'ACHIEVEMENT HQ','friend-library':'FRIEND VIEW',rewind:'YEARLY REWIND',make:'MAKE A GUIDE',build:'BUILD WITHOUT AI','add-guide':'ADD A FINISHED GUIDE','find-guide':'READY-MADE GUIDES',categories:'MY CATEGORIES',steam:'STEAM',import:'IMPORT A LIST',search:'SEARCH ALL LIBRARIES',phone:'ON YOUR PHONE',several:'ADD SEVERAL',report:'REPORT OR SUGGEST',settings:'SETTINGS',help:'HOW TO USE',...Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v.toUpperCase()]))})[state.page]||'HOME';
- document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.page===state.page));
- $('#content').innerHTML=state.page==='home'?home():names[state.page]?library(state.page):state.page==='search'?searchAll():state.page==='achievements'?achievementHQ():state.page==='friend-library'?friendLibraryPage():state.page==='rewind'?rewind():state.page==='phone'?phonePage():state.page==='several'?severalPage():state.page==='report'?reportPage():state.page==='settings'?settingsPage():state.page==='help'?helpPage():state.page==='steam'?steamPage():state.page==='categories'?categoriesPage():state.page==='build'?buildPage():state.page==='add-guide'?addGuidePage():state.page==='find-guide'?findGuidePage():state.page==='make'?makePage():state.page==='import'?importPage():home();
+ $('#breadcrumb').textContent=({home:'HOME',achievements:'ACHIEVEMENT HQ','friend-library':'FRIEND VIEW',rewind:'YEARLY REWIND',make:'MAKE A GUIDE',build:'BUILD WITHOUT AI','add-guide':'ADD A FINISHED GUIDE','find-guide':'READY-MADE GUIDES',categories:'MY CATEGORIES',steam:'STEAM',import:'IMPORT A LIST',search:'SEARCH ALL LIBRARIES',guides:'GUIDES',several:'ADD SEVERAL',settings:'SETTINGS',help:'HOW TO USE',...Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v.toUpperCase()]))})[state.page]||'HOME';
+ document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.page===state.page||n.dataset.page==='guides'&&GUIDE_PAGES.includes(state.page)));
+ $('#content').innerHTML=state.page==='home'?home():names[state.page]?library(state.page):state.page==='search'?searchAll():state.page==='achievements'?achievementHQ():state.page==='friend-library'?friendLibraryPage():state.page==='rewind'?rewind():state.page==='guides'?guidesPage():state.page==='several'?severalPage():state.page==='settings'?settingsPage():state.page==='help'?helpPage():state.page==='steam'?steamPage():state.page==='categories'?categoriesPage():state.page==='build'?buildPage():state.page==='add-guide'?addGuidePage():state.page==='find-guide'?findGuidePage():state.page==='make'?makePage():state.page==='import'?importPage():home();
+ if(GUIDE_PAGES.includes(state.page))$('#content').insertAdjacentHTML('afterbegin',guidesBack());
  if(listPage())renderResults();else pickBar();if(state.page==='home')startHeroRotation();if(state.page==='settings'){loadFriendManager();lookForUpdate()}if(state.page==='make')loadAiAppsIfNeeded();
 }
 // Event delegation keeps library forms responsive without rerendering the whole page.
@@ -473,7 +480,7 @@ $('#content').addEventListener('click',e=>{
  if(walkEdit){addWalkthrough(+walkEdit.dataset.walkthroughEdit);return}
  const item=e.target.closest('[data-entry]');if(item){viewItem(+item.dataset.entry);return}
  const add=e.target.closest('[data-add]');if(add){editItem(null,add.dataset.add);return}
- const go=e.target.closest('[data-to]');if(go){navigate(go.dataset.to);return}
+ const go=e.target.closest('[data-to]');if(go){navigate(go.dataset.to,go.dataset.at||'');return}
  if(e.target.closest('#grid-toggle')){state.view='grid';renderResults();$('#grid-toggle').classList.add('active');$('#list-toggle').classList.remove('active')}
  if(e.target.closest('#list-toggle')){state.view='list';renderResults();$('#list-toggle').classList.add('active');$('#grid-toggle').classList.remove('active')}
  if(e.target.closest('#logout'))logout();
@@ -659,7 +666,7 @@ async function removeItem(id){let i=state.items.find(i=>i.id===id);if(!i)return;
 async function readWalkthrough(file){
  if(!file||!file.size)return null;
  if(file.size>14*1024*1024)throw Error('Walkthrough upload must be under 14 MB.');
- if(!/\.(html?|zip)$/i.test(file.name)){const r=await readGuide(file);if(!r.whole)throw Error('The end of that guide is missing. Use “Add a finished guide” in the menu, which can put it back together.');return {filename:r.filename,data:r.data}}
+ if(!/\.(html?|zip)$/i.test(file.name)){const r=await readGuide(file);if(!r.whole)throw Error('The end of that guide is missing. Use “Add one I already have” under Guides, which can put it back together.');return {filename:r.filename,data:r.data}}
  const encoded=await new Promise((resolve,reject)=>{
   const reader=new FileReader();reader.onerror=()=>reject(Error('Could not read walkthrough file'));
   reader.onload=()=>resolve(String(reader.result||'').split(',')[1]);reader.readAsDataURL(file);
@@ -720,7 +727,8 @@ $('#modal-root').addEventListener('submit',async e=>{
   closeModal();render();toast(id?'Changes saved':'New entry added');if(wantsArt)addGuideArt(wantsArt);
  }catch(err){$('#entry-error').textContent=err.message;let b=$('#entry-submit');if(b){b.disabled=false;b.textContent=id?'Save changes':'Add to collection'}}
 });
-if(location.hash&&/^#(home|games|books|movies|shows|achievements|rewind|search|help|friend-library|settings|make|import|steam|build|add-guide|find-guide|categories|phone|several|report)$/.test(location.hash))state.page=location.hash.slice(1);
+{const to=fromHash(location.hash);if(to){state.page=to[0];state.arrive=to[1];if(to[0]==='settings')state.section=to[1]||'you'}}
+window.addEventListener('hashchange',()=>{const to=fromHash(location.hash);if(to&&!$('#app').classList.contains('hidden'))navigate(...to)});
 let lastQuoteDay=localDate();setInterval(()=>{const today=localDate();if(today!==lastQuoteDay){lastQuoteDay=today;if(state.page==='home'&&!$('#app').classList.contains('hidden'))render()}},60000);
 boot();
 
@@ -1010,7 +1018,7 @@ function achSharedOutcomeLabel(result,a,b){
 
 function achRivalry(){
  const f=state.friends;
- if(!f?.enabled)return `<section class="ach-panel"><h3>Championship</h3><p>Link a friend in Settings to unlock your private rivalry and shared-game snapshots.</p></section>`;
+ if(!f?.enabled)return `<section class="ach-panel"><h3>Championship</h3><p>Link a friend in Settings → Friends to unlock your private rivalry and shared-game snapshots.</p></section>`;
  if(!f.friend.tracks_achievements)return `${friendPicker(f.friends,f.friend.id)}<section class="ach-panel"><h3>Championship</h3><p>${H(f.friend.name)} has achievements switched off, so there is nothing to compare.</p></section>`;
  const period=['daily','weekly','monthly','yearly','lifetime'].includes(state.achievementRivalryPeriod)?state.achievementRivalryPeriod:'monthly';
  const window=achPeriodBounds(period,state.achievementRivalryAnchor||localDate());
@@ -1129,7 +1137,7 @@ function friendLibraryPage(){
  if(!state.friends||state.friends.failed)return `${heading('Friends','','✦ — FRIENDS —')}<div class="ach-panel">${H(state.friends?.reason||'Loading…')}</div>`;
  if(!(state.friends.friends||[]).some(x=>x.linked))return friendsStart();
  if(!f)return `${heading('Friend dashboard','Read-only collection browser.','✦ — FRIEND VIEW —')}<div class="ach-panel">Loading linked collection…</div>`;
- if(!f.enabled)return `${heading('Friend dashboard','Nothing to show yet.','✦ — FRIEND VIEW —')}<div class="ach-panel">${H(f.reason||'Friends sharing is unavailable.')} <button class="button button-outline" data-to="settings">Manage friends ↗</button></div>`;
+ if(!f.enabled)return `${heading('Friend dashboard','Nothing to show yet.','✦ — FRIEND VIEW —')}<div class="ach-panel">${H(f.reason||'Friends sharing is unavailable.')} <button class="button button-outline" data-to="settings" data-at="friends">Manage friends ↗</button></div>`;
  const types={all:'All',games:'Games',books:'Books',movies:'Movies',shows:'TV shows'};
  const items=friendLibraryItems();
  const available=(f.items||[]).filter(i=>state.friendLibraryFilter==='all'||i.type===state.friendLibraryFilter);

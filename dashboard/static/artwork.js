@@ -175,7 +175,7 @@ document.addEventListener('submit',e=>{
  busyButton(form.querySelector('[type=submit]'),async()=>{await api(`/art/key?type=${id==='tmdb'?'movies':'games'}&source=${id}`,{method:'POST',body:JSON.stringify({key:form.key.value})});state.profile[id]=true;render();toast(ART_SITES[id].name+' connected')});
 },true);
 document.addEventListener('click',e=>{
- const away=e.target.closest('[data-to-settings]');if(away){closeModal();navigate('settings');setTimeout(()=>document.getElementById(away.dataset.toSettings)?.scrollIntoView({behavior:'smooth'}),80);return}
+ const away=e.target.closest('[data-to-settings]');if(away){closeModal();navigate('settings',away.dataset.toSettings);return}
  const b=e.target.closest('[data-art-forget]');if(!b||!confirm(`Remove your ${ART_SITES[b.dataset.artForget].name} key from this PC?`))return;const id=b.dataset.artForget;
  busyButton(b,async()=>{await api(`/art/key?type=${id==='tmdb'?'movies':'games'}&source=${id}`,{method:'DELETE',body:'{}'});state.profile[id]=false;render()});
 });

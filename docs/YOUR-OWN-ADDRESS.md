@@ -152,4 +152,4 @@ Your key stays on your PC. Don't type it into any other website.
 - Give out the **friends** address only, never the one for your own dashboard.
 - Avoid forwarding port 8790 on your router. It isn't encrypted.
 - Never send a phone code to anyone. Whoever opens it first is linked, and sees everything you see.
-- To stop, run `tailscale funnel --https=443 off` or `tailscale serve --https=8443 off`, or delete the route or tunnel in Cloudflare. Removing a friend in Settings cuts that one person off at once.
+- To stop, run `tailscale funnel --https=443 off` or `tailscale serve --https=8443 off`, or delete the route or tunnel in Cloudflare. Removing a friend in **Settings → Friends** cuts that one person off at once.

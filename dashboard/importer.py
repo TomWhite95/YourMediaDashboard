@@ -319,7 +319,7 @@ def read_zip(raw, left_out):
     good = [i for i in files if i.filename.lower().rsplit('.', 1)[-1] in ('csv', 'tsv', 'json', 'xlsx', 'xlsm') or i.filename.lower().endswith('.txt') and len(files) < 6]
     left_out += [i.filename.split('/')[-1][:80] for i in files if i not in good]
     if any(i.flag_bits & 1 for i in good): raise ValueError('That ZIP has a password. Unzip it first, then choose the file inside.')
-    if not good: raise ValueError('There is no list in that ZIP. It needs a .csv, .xlsx or .json file inside.' + (' For a guide, use “Add a finished guide” in the menu.' if any(n.lower().endswith(('.html', '.htm')) for n in names) else ''))
+    if not good: raise ValueError('There is no list in that ZIP. It needs a .csv, .xlsx or .json file inside.' + (' For a guide, use “Add one I already have” under Guides.' if any(n.lower().endswith(('.html', '.htm')) for n in names) else ''))
     if sum(i.file_size for i in good) > MAX_UNPACKED: raise ValueError('That ZIP is too large once unpacked. Choose only the files you need.')
     out, problem = [], ''
     for info in sorted(good, key=lambda i: (i.filename.count('/'), i.filename.lower())):

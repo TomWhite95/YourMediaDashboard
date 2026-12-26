@@ -1,0 +1,24 @@
+# Privacy and security
+
+- The servers listen on your own PC only. The friend link is reachable from outside only if you set that up.
+- **Settings → Phone** gives your PC a public https address, once you press the button. Only devices that scanned a code on your PC get in; anyone else gets a page that says nothing about you. The connection is encrypted between your phone and your PC, and Tailscale passes it on.
+- The friend link has its own port. Your dashboard, login page and files are not on it.
+- Friends' requests are signed with a secret only the two of you share. Friends see your entries, covers, dates, scores and guides, in the libraries you chose for them and without your private entries. They can copy a guide, without your ticks, unless you switch that off. Notes stay private unless you allow them.
+- Guides run in a sandbox. They can't read your dashboard or your login, and they can't load anything from other websites or send anything to them. That goes for your friends' guides too. A link in a guide shows you the address and asks before it opens.
+- There is no tracking. It goes online only for prices, for Steam if you connect it, for the list of ready-made guides when you open it, to ask GitHub for the newest version when you open Settings, for Wikipedia, TVmaze and artwork searches when you press the button or upload a guide, for Tailscale if you use it on your phone, your friends, and a one-time Python download if your installer doesn't include it.
+- **Make one with my AI** can open only the AI app you chose in a Windows dialog or from the apps found on your PC, and only from a browser on that same PC. What you send to your AI is covered by its own terms.
+- Your SteamGridDB and TMDB keys are left out of backups and never sent back to the browser.
+
+## Steam and your privacy
+
+Steam is entirely optional. If you never connect it, this app never contacts your Steam account.
+
+- **Your password never comes here.** You sign in on `steamcommunity.com`, and Steam tells the app your public Steam ID. It never sees, saves or shares your password or Steam Guard code.
+- **It only reads.** Steam shares your games and achievements only with a free key you make yourself at [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). The app uses it for your games and hours, your name and current game, and achievements. It never buys, trades, posts or changes anything. The full list of requests is at the top of [`dashboard/steam.py`](../dashboard/steam.py).
+- **Your key stays on your PC,** encrypted for your Windows account. It is sent to Steam and nowhere else. It is never put in a backup, a log or a guide, never shown again, and never given to friends or your AI.
+- **Treat the key like a password.** Don't give it to anyone who asks. You can cancel it on the same Steam page.
+- **RetroAchievements** is optional too, and its key is kept the same way: encrypted on your PC, sent only to that site, and left out of backups.
+- **Disconnect** in **Settings → Connections** whenever you like. That deletes the key, your Steam ID and the days Steam gave from your PC, and so does uninstalling. Your games stay.
+- Games you add are part of your collection, so friends you've linked see them there, with their hours. Covers come from Steam, and titles and Steam game numbers are looked up on Wikipedia and Wikidata.
+
+Found a security problem? Please report it privately through the **Security** tab.

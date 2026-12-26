@@ -1,0 +1,103 @@
+# Guides and achievements
+
+Open **Guides** in the menu. It asks how you want to get one: find one someone has shared, make one with your AI, build one without AI, or add one you already have.
+
+![The Guides page](images/guides.webp)
+
+The **guide builder** is a set of instructions for an AI assistant. It researches a game and builds a checklist page with its own 1000 G of achievements. You bring your own AI: any assistant that can read attached files, search the web and hand back an HTML file should do.
+
+You choose what goes in and how it sounds, 20 combinations in all. Pick a default during setup, change it in **Settings → Guides**, or choose differently for one guide.
+
+| Type | What goes in |
+|---|---|
+| **Creator's Vision** | The original recipe: a hand-picked selection |
+| **Main Story Only** | From the first scene to the credits, all 1000 G in one playthrough |
+| **Curated** | The whole story, plus the best optional content along a loose path |
+| **Completionist** | Everything worth doing, plus every collectible |
+| **Sandbox Mode** | For people who'd rather make up their own story than follow the game's. See below |
+
+| Voice | How it sounds |
+|---|---|
+| **Creator's Vision** | Dry, cheeky and rather British |
+| **Neutral** | Clear, warm and even |
+| **Epic** | Grave, grand and very serious |
+| **Game by Game** | Matched to each game |
+
+**Sandbox Mode** is for the player who opens a zoo game, skips the campaign and builds their own zoo. One guide has two views of the same list: the **Path**, a fun little route of story ideas with things to do in each, and the **List**, the same things by category. Do them in any order, start anywhere, and add goals and a journal of your own. Nothing can be failed or missed. **Cheats always count:** if it happened in your game, tick it off.
+
+> Sandbox Mode was my wife's idea. She tested the whole thing, ignored the campaign, and was right.
+
+**Custom or Steam achievements?** You choose for each guide.
+
+| | Custom achievements | Copy Steam's achievements |
+|---|---|---|
+| **Which ones** | Your AI designs them for the guide | The official ones your guide type would include |
+| **Order, G and pop-ups** | Yes, 1000 G in all | The same |
+| **Ticking off** | **By hand, always.** The guide can't see what you do in the game | **By themselves**, usually within a minute of unlocking. Only the ones in your guide |
+| **Works for** | Any game, any platform | Games you play on Steam, with Steam connected |
+
+With Steam's achievements, your guide type decides which go in:
+
+- **Completionist** takes every one that can still be earned, including stats, levelling and upgrades.
+- **Main Story Only** and **Curated** take only what a single playthrough can earn. Where one achievement rules out another, such as rival factions or endings, all of the rivals are left out, and your AI tells you which.
+- **DLC** achievements are left out unless you say which DLC you have.
+
+You can also **include online achievements**. They're left out unless you tick the box, and not every game has online features.
+
+**Which AI?**
+
+| AI | Fit | Why |
+|---|---|---|
+| **Claude** | Best | The guide builder was written for it |
+| **ChatGPT** | Should work | Opens the ZIP when its data analysis tool is available. Free accounts can upload only a few files a day |
+| **Gemini** | Should work | Takes ZIPs of up to 10 files, so it gets a smaller pack |
+| **Copilot** | Not recommended | Can't take ZIPs, web pages or scripts, so it gets the files one by one as plain text |
+
+This is based on each company's help pages in December 2026, not on a finished guide from each.
+
+> **Before you start.** A guide uses your own AI plan and counts towards its limits. Bigger games use a lot more and may take several chats. AI makes mistakes, so a guide can miss things or get them wrong.
+
+**Someone may have made it already.** Open **Guides**, choose **Find a ready-made one**, and search the [ready-made guides](../../../issues?q=is%3Aissue+label%3Aguide) people have shared. Then press **Add it**. No AI needed. You see what each one covers, who made it, and whether it needs DLC. The list is fetched when you open that page and searched on your PC, so nobody learns what you look for.
+
+**To make one:**
+
+1. Open **Guides → Make one with my AI**, type the game and your platform, and choose your AI: on the web, or an app on your PC.
+2. Press **Open**. The guide builder is put on your clipboard. Paste it into a new chat, paste the message, and press Enter.
+3. Save the finished guide. Your dashboard finds it and offers to add it. See [Adding a finished guide](#adding-a-finished-guide).
+4. Press **Open walkthrough** and tick things off as you play. With a SteamGridDB key, the guide picks up a wallpaper and logo when you upload it. Press **Find art** to choose others, or **Import art** for your own files. Your AI never sees the key.
+
+## Adding a finished guide
+You never need to open the file, or know what HTML is.
+
+- **Saved it?** Your dashboard looks in your Downloads folder and on your Desktop, and shows **A finished guide is waiting** with an **Add it** button.
+- **Got a page of code instead?** Press **Copy** on it in your AI, then **Paste it here** under **Guides → Add one I already have**. Chat text around it doesn't matter.
+- **Opened in Notepad?** Press Ctrl + A, Ctrl + C, and paste it the same way. A `.txt` file or a ZIP works too, and you can drop a file anywhere on your dashboard.
+- **Only got half?** It notices, tells you to write "continue" to your AI, and joins the pieces.
+- **Opened it in your browser?** New guides have an **Add to my dashboard** button.
+
+It works out which game the guide is for, tries it once, and tells you whether it keeps score. If not, it gives you the message to send your AI. Only web pages, text files and ZIPs from the last few days are looked at, only on your own PC while your dashboard is open, and nothing leaves it.
+
+You can add a newer version of a guide at any time: your progress and artwork stay. Changing an existing guide is much easier than building one from scratch. Give your AI the file and say what you want different.
+
+![Make a guide](images/make-a-guide.webp)
+
+The dashboard doesn't type into your AI. There is an optional "paste and send for me" for apps other than Claude, which is off. Some AI companies don't allow automated use of a personal account, so check their terms before you switch it on.
+
+![Achievements](images/achievements.webp)
+
+## Build a guide without AI
+No AI, no account, no limits: **Guides → Build one without AI** works everything out on your own PC, with rules and arithmetic.
+
+| Start from | How it works |
+|---|---|
+| **Official achievements** | Search **Steam** or **RetroAchievements** with your own free key, and tick the ones you want. **Xbox** has no search that apps like this may use, so copy its list from any page and paste it in. PlayStation trophies work the same way |
+| **A walkthrough** | Paste one, and it picks out the chapters, bosses, side quests and collectibles. **It won't get everything right:** it follows headings and doesn't understand the text, and walkthroughs are written by players. English ones with clear headings work best |
+| **Your own ideas** | Write them one by one, or paste a whole list |
+
+You can mix all three. Your guide type decides what gets ticked, with a reason for anything left out, and you can change every name, order and size. Press **Build**: it shares out exactly 1000 G, writes the page, and saves it to your dashboard or your downloads. You can open it again later and change it; your ticks stay, even if you rename things. Only finishing the story gets the 100 G finish: harder runs and speedruns are challenges, and trophies for having all the others are left out.
+
+With Steam connected, any achievement with the same name as one of Steam's own **ticks itself**. The rest are ticked by hand.
+
+An AI guide is still richer: it researches the game, writes its own descriptions and designs the page around it. This one is quicker, free, and entirely yours.
+
+![Build without AI](images/build-without-ai.webp)

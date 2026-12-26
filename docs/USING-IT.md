@@ -1,0 +1,163 @@
+# Everything it does
+
+[Setup](#what-you-choose-during-setup) · [The dashboard](#the-dashboard) · [Add several at once](#add-several-at-once) · [Settings](#settings) · [Friends](#friends) · [On your phone](#on-your-phone) · [Your Overlay](#your-overlay) · [Your Wishlist](#your-wishlist) · [Everyday use](#everyday-use)
+
+Guides and achievements have [a page of their own](GUIDES.md).
+
+![Setup asks one question at a time](images/setup.webp)
+
+Your dashboard starts with a few sample entries, including three finished guides. When you're ready, press **Ready to start? Remove the sample data**. Anything you added yourself stays.
+
+## What you choose during setup
+
+| Question | If you say yes | If you say no |
+|---|---|---|
+| **Your name** | Your dashboard is named after you, with your initial as its icon | |
+| **Picture and gamertag** | Friends see them next to your scores | Your initial is used |
+| **Achievements** | Guides earn Gamerscore, with a trophy room and history. An AI assistant makes the fullest guides, or you can [build one without AI](GUIDES.md#build-a-guide-without-ai) | All scores are hidden |
+| **Guide type and voice** | Every guide you make follows them. See [Guides](GUIDES.md) | |
+| **Friends** | You can link up and compare | Nothing listens for friends |
+| **Your Overlay** | Your guides float over the game you're playing. It's made for achievements, and isn't much use without them | It isn't installed |
+| **Your Wishlist** | You get a wishlist that rates Steam and GOG deals. Price history needs a free Steam Index key | It isn't installed |
+| **Sharper artwork** | Optional free keys for SteamGridDB and TMDB | Covers still come from Wikipedia, TVmaze and Open Library |
+
+You can change your mind. All of this is in the dashboard's [Settings](#settings), and so is **Uninstall**. To add Your Overlay or Your Wishlist later, run the installer again; your collection stays as it is.
+
+## The dashboard
+Libraries for games, books, films and shows, with covers, ratings, an "up next" queue, monthly charts and a yearly rewind. A backup button puts everything in one file.
+
+**Make it your colour.** Pick a main colour and a background in **Settings → Look** and the whole dashboard follows. **Return to creator's** brings the original look back.
+
+**Statuses your way.** Every status has its own colour. Pick one of five sets in **Settings → Look**, or choose each colour yourself. Make your own statuses too, such as "Replaying" or "100% done", and say which usual one each counts as, so your totals stay right.
+
+**Hide a status.** Don't want to look at what you gave up on? Hide Abandoned, or any other status, from the status filter or **Settings → Look**. Nothing is deleted, and it still counts in your totals.
+
+**More on your cards.** Completed entries show when you finished and how long it took. In **Settings → Look**, you can add start dates, the day you abandoned something or put it on hold, and the hours or pages so far.
+
+**Your own categories.** Put anything in as many as you like: Cosy, Co-op, Lent out. They show next to the status, in grey or a colour you pick. Show only one, hide one, or open **My categories**, where each has a page of its own with games, books, films and shows together. Friends see your statuses, but never your categories.
+
+**Edit multiple.** Tick several entries, or all that are shown, and change their status, categories and dates in one go, with an **Undo**. Deleting several asks you to type `DELETE` first.
+
+**Import what you already have.** Press **Import a list** on any library page and choose a CSV, Excel (`.xlsx`) or JSON file, or a ZIP with any of those inside. It works out what each column holds, from the headings and the contents, and which library each sheet belongs to. It understands your own spreadsheets and exports from sites such as Goodreads, StoryGraph, Letterboxd, IMDb, Trakt, Backloggd and HowLongToBeat. A title that is in several lists of one ZIP, such as watched and ratings, becomes one entry. You check the result and correct anything before it is saved. Things you own but haven't started go into **Backlog**, and things you'd like to have into **Wishlist**. Entries you already have are skipped, and one button undoes the whole import.
+
+![Importing a spreadsheet](images/import.webp)
+
+**Fill in an entry from Wikipedia.** Type a title, press the button and pick the right one. The developer, author or director, genre, year and series are filled in where Wikipedia has them, along with a film's running time or a book's pages. It never replaces what you wrote.
+
+**Add your Steam games (optional).** Sign in on Steam's own website, see your whole library, and tick what you want: everything, only games you've played, or only those over an hour. They join your **Backlog** with the hours Steam has, then Steam's own covers follow, with genre, developer and year from Wikipedia. If you already have a game, Steam only fills in its hours; your rating, notes and everything else stay. A bar at the top of every page shows how far it is and tells you when it's done. One button undoes it. You don't need a website: where Steam's form asks for a domain name, [type `localhost`](YOUR-OWN-ADDRESS.md#steams-domain-box). See [Steam and your privacy](PRIVACY.md#steam-and-your-privacy).
+
+![Choosing games from Steam](images/steam.webp)
+
+**Dates you half remember.** Give the exact day, just the month, just the year, or, for films and TV, the day it came out. For Steam games you can also choose the day you last played or your first achievement. Steam doesn't tell apps which day you got a game, but its own licences page shows you: copy that page into **Add from Steam → Dates from Steam**, and you can choose that day too.
+
+**TV your way.** Add a whole show, or one season at a time. Either way, the year and total watching time are filled in.
+
+**Find covers.** Search without leaving the page. Covers of another size are stretched to 600 × 900.
+
+| For | Source | What you need |
+|---|---|---|
+| Films | [Wikipedia](https://en.wikipedia.org/) | Nothing |
+| Shows, by season too | [TVmaze](https://www.tvmaze.com/) or Wikipedia | Nothing |
+| Books | [Open Library](https://openlibrary.org/) or Wikipedia | Nothing |
+| Games | Wikipedia | Nothing |
+| Games, sharper, with wallpapers | [SteamGridDB](https://www.steamgriddb.com/) | Your own free key |
+| Films and shows, sharper, with wallpapers | [TMDB](https://www.themoviedb.org/) | Your own free key |
+
+For a wallpaper from anywhere else, choose **Google** in the wallpaper finder. It opens Google Images with large, wide pictures; copy the one you like and paste or drag it back. Google doesn't let other programs show its results.
+
+Wikipedia keeps most covers small, so they can look a little soft. Add keys during setup or in **Settings → Connections**. They stay on your PC.
+
+## Add several at once
+Press **Add several** on any library page, or under **＋ Add entry**. Type or paste titles, one per line, check what was found, and add them all in one press.
+
+For shows, put seasons after the name, such as `1-5`, `season 3` or `all seasons`, or tick them from the list. Every season becomes its own entry with its year, running time and the first cover that's found. Anything you have already is skipped, and one **Undo** takes it all away again.
+
+## Settings
+
+![Settings, with Look open](images/settings.webp)
+
+Eight sections, one open at a time:
+
+| Section | What's in it |
+|---|---|
+| **You** | Name, picture and gamertag, password, signing out, and what's switched on: achievements, friends, libraries and the overlay |
+| **Look** | Your colours. Status colours, statuses of your own, and what your cards show are folded up underneath |
+| **Friends** | Linking up, what each friend sees, and whether they can read your notes or copy your walkthroughs |
+| **Phone** | [Your dashboard on your phone](YOUR-OWN-ADDRESS.md#your-dashboard-on-your-phone) |
+| **Connections** | Steam, and your keys for SteamGridDB and TMDB |
+| **Guides** | What goes into the guides you make, and how they sound |
+| **Backups** | Download everything in one file, import a list, and the sample data |
+| **Updates and uninstall** | The newest version, the control panel, and removing it |
+
+## Friends
+Each person runs their own copy. **Only one of you needs an address the other can reach**: that person creates an invite code, and the other pastes it. You can link up to 50 friends and compare with each of them.
+
+Seen something you like? **＋ Add to mine** copies it into your own library: you choose the details, cover, notes and walkthrough. Played or watched it together? **Import all** brings the same status, hours and dates too, but never their rating or notes.
+
+**You choose what each friend sees.** Under **Settings → Friends**, pick the libraries for each one, also while you're linking up. Anything can be made **🔒 private**, one entry or many at once: no friend sees it, its guide or its score.
+
+| How to be reachable | Cost | Encrypted |
+|---|---|---|
+| Your own domain with a Cloudflare Tunnel | The domain | Yes |
+| Tailscale Funnel, no domain needed | Free | Yes |
+| Opening a port on your router | Free | **No** |
+
+The **Friends** page walks you through it until someone is linked. Step by step: **[Connecting friends](CONNECTING-FRIENDS.md)**. New to domains and tunnels? Start with **[Your own address: the basics](YOUR-OWN-ADDRESS.md)**.
+
+![A friend's dashboard](images/friends.webp)
+
+## On your phone
+Your whole dashboard, at home and out of the house. Nothing to install on your phone.
+
+1. Press **Use it on my phone** at the top of your dashboard, on your PC.
+2. The first time, sign in with Google, Microsoft, Apple or GitHub, and allow the address. This makes a free [Tailscale](https://tailscale.com/) account.
+3. Point your phone's camera at the code, and tap the link.
+
+Only devices that scanned a code get in. Anyone else who finds the address sees "This device isn't linked": no name, no login page. Lost a phone? Remove it on the same page. Your PC has to be on and awake. More, and other ways to do it: [Your dashboard on your phone](YOUR-OWN-ADDRESS.md#your-dashboard-on-your-phone).
+
+## Your Overlay
+Your dashboard and guides on top of any borderless or windowed game, with pop-ups when you or a friend unlocks something.
+
+| Shortcut | Controller | Does |
+|---|---|---|
+| Ctrl + Shift + G | View + Menu | Shows or hides the overlay |
+| Ctrl + Shift + X | View + B | Dismisses the pop-ups on screen |
+| Ctrl + Shift + B | View + RB | Shows or hides the score badge |
+
+The first time you play a full-screen game, a small card offers to set the overlay up: try the shortcut, choose where pop-ups go, and pick a guide. There is no password to type: it opens the dashboard on your own PC by itself. After that it stays out of the way until you call it. To turn it off, use the switch in your dashboard's **Settings → You**.
+
+It can also pause the game while it is open, so your controller doesn't reach it. **Pausing is off** until you switch it on in the overlay's settings. Use it for single-player games only, and don't use the overlay with online games that have anti-cheat.
+
+## Your Wishlist
+A wishlist that scores each deal against that game's own price history. It works in pounds (GBP), with UK Steam and GOG prices. Current prices need nothing extra; title search and price history need a free [Steam Index](https://steamidx.com/) key, which you can enter during setup or later. A **Get started** page takes you through it.
+
+![Your Wishlist with sample data](images/wishlist.webp)
+
+<sub>Sample data. The prices shown are made up.</sub>
+
+## Everyday use
+
+The **Your Media Dashboard** folder in your Start menu has everything:
+
+| | |
+|---|---|
+| **Your Media Dashboard** | Opens your dashboard, starting it first if it was closed |
+| **Your Overlay** | Starts the overlay again if you closed it |
+| **Your Wishlist** | Opens your wishlist |
+| **Control panel** | Start, stop, open your data folder, or uninstall |
+
+You can also open the control panel, or uninstall, from the dashboard's **Settings → Updates and uninstall**.
+
+| | Address on your PC |
+|---|---|
+| Dashboard | `http://127.0.0.1:8790` |
+| Friend link | `http://127.0.0.1:8791` |
+| Your Wishlist | `http://127.0.0.1:8792` |
+
+You can change these ports during setup.
+
+- **Your data** is in `%LOCALAPPDATA%\Your Media Dashboard`. Updates never touch it. Uninstalling closes everything, offers to save a backup first, and keeps your data unless you tick the box to delete it.
+- **Update** from **Settings → Updates and uninstall**, or with **Update** in the Start menu: it finds the newest version, checks the download against its fingerprint and installs it, with every choice you made. You can also run a newer `YourMediaDashboardSetup.exe`, which offers **Just update** or going through setup again. If you have version 1.0, which was called Media Suite, your collection moves over and the old program is removed.
+- **Back up** from **Settings → Backups**. Your Wishlist has its own backup in its Settings.
+- **Move to another PC:** install there, stop Your Media Dashboard, then follow `HOW-TO-RESTORE.txt` inside your backup.
+- **Forgotten passwords can't be recovered.** They are stored only as a one-way hash.

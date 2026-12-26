@@ -74,7 +74,7 @@ class Lists(unittest.TestCase):
 
     def test_what_cannot_be_read_says_so(self):
         for name, raw, words in (('a.json', b'{"a":1', 'damaged'), ('a.json', J({'a': 1}), 'No list'), ('a.zip', b'PK\x03\x04junk', 'damaged'), ('a.png', b'\x89PNG', 'Choose a'), ('a.zip', bundle({'data/media.sqlite3': 'x'}), 'full backup'),
-                                 ('a.zip', bundle({'guide.html': '<html>'}), 'Add a finished guide'), ('a.json', b'[' * 100000, 'damaged')):
+                                 ('a.zip', bundle({'guide.html': '<html>'}), 'Add one I already have'), ('a.json', b'[' * 100000, 'damaged')):
             with self.assertRaisesRegex(ValueError, words): importer.read(name, raw)
 
 

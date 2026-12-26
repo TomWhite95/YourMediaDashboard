@@ -17,7 +17,7 @@ from suite import Profile
 import artwork, guidein, guides, importer, lookup, noai, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='1.14.0'
+VERSION='1.15.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -1127,7 +1127,7 @@ def add_from_friend(fid,d):
  entry=next((i for i in (PEERS.snapshot_of(fid) or {}).get('library',[]) if type(d.get('id')) is int and i.get('id')==d['id']),None)
  if not entry:raise ValueError('Your friend no longer has that entry.')
  kind,title=entry.get('type'),str(entry.get('title') or '').strip()[:300]
- if kind not in PROFILE.get()['libraries'] or not title:raise ValueError('Switch that library on in Settings first.')
+ if kind not in PROFILE.get()['libraries'] or not title:raise ValueError('Switch that library on in Settings → You first.')
  status=str(d.get('status') or '')  # left out: Backlog for something new, unchanged for what I have
  if status and status not in shelf.STATUSES and status not in [s['name'] for s in PROFILE.get()['statuses']]:raise ValueError('Choose a status from the list.')
  wants=lambda k:d.get(k) is True
@@ -1470,9 +1470,9 @@ class App(BaseHTTPRequestHandler):
     if not PROFILE.on('achievements'):self.result({**EMPTY_GAMING,'name':PROFILE.display(),'enabled':False});return
     self.result(gamers_public_snapshot(DB,PROFILE.display()));return
    if p=='/api/friends' and method=='GET':
-    if not PROFILE.on('friends'):self.result({'enabled':False,'off':True,'reason':'Friends are switched off in Settings.'});return
+    if not PROFILE.on('friends'):self.result({'enabled':False,'off':True,'reason':'Friends are switched off. Switch them on in Settings, under You.'});return
     cards=[friend_card(f) for f in PEERS.friends()];friend=chosen_friend(q.get('friend',[''])[0])
-    if not friend:self.result({'enabled':False,'friends':cards,'reason':'No friends linked yet. Add one in Settings.'});return
+    if not friend:self.result({'enabled':False,'friends':cards,'reason':'No friends linked yet. Add one in Settings → Friends.'});return
     card=friend_card(friend);theirs={**EMPTY_GAMING,**(PEERS.snapshot_of(friend['id']).get('gaming') or {})}
     on=PROFILE.on('achievements')
     self.result({'enabled':True,'friends':cards,
@@ -2102,14 +2102,14 @@ class App(BaseHTTPRequestHandler):
    self.result(several_filling());return True
   if p=='/api/several/find' and method=='POST':
    d=self.parse_body(4096);kind=d.get('type')
-   if kind not in PROFILE.get()['libraries']:raise ValueError('Switch that library on in Settings first.')
+   if kind not in PROFILE.get()['libraries']:raise ValueError('Switch that library on in Settings → You first.')
    found=several.find(kind,d.get('line'))
    for hit in found['hits']:hit['have']=already_here(kind,hit['title'])
    self.result({**found,'have':already_here(kind,found['title'])});return True
   if p=='/api/several/seasons' and method=='GET':self.result({'seasons':several.seasons(q.get('id',[''])[0])});return True
   if p=='/api/several' and method=='POST':
    d=self.parse_body(1024*1024);kind=d.get('type');rows=d.get('entries');own=PROFILE.get()['statuses']
-   if kind not in PROFILE.get()['libraries']:raise ValueError('Switch that library on in Settings first.')
+   if kind not in PROFILE.get()['libraries']:raise ValueError('Switch that library on in Settings → You first.')
    if not isinstance(rows,list) or not rows:raise ValueError('Choose at least one.')
    if len(rows)>several.MAX_ENTRIES:raise ValueError(f'That is more than {several.MAX_ENTRIES} at once. Add them in two goes.')
    status=shelf.named(d.get('status') or 'Backlog',own)

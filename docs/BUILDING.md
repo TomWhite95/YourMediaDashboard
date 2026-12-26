@@ -19,8 +19,8 @@ The installer appears in `build/`, next to its SHA-256 fingerprint.
 Change `VERSION` and push. When the tests are green, either draft a new release on GitHub with a matching tag (`v` and the version) and publish it, or push the tag yourself:
 
 ```
-git tag v1.14.0
-git push origin v1.14.0
+git tag v1.15.0
+git push origin v1.15.0
 ```
 
 [The release workflow](../.github/workflows/release.yml) runs the tests, and builds the installer on Windows, which takes a few minutes. It attaches the installer to the release you published, or to a new **draft** if there isn't one yet. Try a draft, then publish it.
@@ -42,3 +42,33 @@ To try the wizard on Linux or macOS, build the program for your system (`go buil
 ## Changing the artwork
 
 `python tools/make_art.py` redraws the icons and the hero picture. It needs `pip install cairosvg pillow`.
+
+## What's where, and the tests
+
+| Folder | What it is |
+|---|---|
+| `dashboard/` | The main server: Python standard library, plain JavaScript |
+| `wishlist/` | The price tracker: TypeScript, Node's built-in SQLite |
+| `overlay/` | The game overlay: Electron |
+| `guide-builder/` | The AI instructions: `shared/`, then one folder per type, then one per voice |
+| `dashboard/samples/` | The sample entries, their guides and covers |
+| `installer/` | Setup, control panel and background runner: Go standard library |
+| `phone/` | The phone link: gives your PC an https address through Tailscale. Go, with Tailscale's own library |
+
+```
+python dashboard/app.py            # http://127.0.0.1:8790
+python tests/test_dashboard.py     # three linked dashboards, end to end
+python tests/test_import.py        # what each kind of spreadsheet is understood as
+python tests/test_lookup.py        # Wikipedia and cover searches
+python tests/test_guidein.py       # finished guides arriving as files, pasted code, halves and mistakes
+python tests/test_noai.py          # Build without AI: reading lists and walkthroughs, 1000 G, and the finished guide
+python tests/test_ready.py         # ready-made guides, against a stand-in for GitHub
+python tests/test_update.py        # finding a newer version, against a stand-in for GitHub
+python tests/test_phone.py         # the phone link: strangers, codes, linked phones, with a stand-in for Tailscale
+python tests/test_several.py       # adding several titles or seasons at once, against a stand-in for TVmaze
+python tests/test_sharing.py       # what each friend gets to see, and private entries
+python tests/test_shelf.py         # statuses, categories, editing several at once, dates from Steam, JSON and ZIP
+python tests/test_steam.py         # sign-in, import, undo and self-ticking guides, against a stand-in for Steam
+```
+
+[The achievement format](../guide-builder/shared/GAMERSCORE-CONTRACT.md)
