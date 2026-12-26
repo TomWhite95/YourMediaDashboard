@@ -1,6 +1,6 @@
 # Building the installer
 
-You need Python 3.10+, Node 22.13+ and Go 1.22+. Any operating system works; the result is for 64-bit Windows.
+You need Python 3.10+, Node 22.13+ and Go 1.27+. Any operating system works; the result is for 64-bit Windows.
 
 ```
 python tools/build.py
@@ -19,8 +19,8 @@ The installer appears in `build/`, next to its SHA-256 fingerprint.
 Change `VERSION` and push. When the tests are green, either draft a new release on GitHub with a matching tag (`v` and the version) and publish it, or push the tag yourself:
 
 ```
-git tag v1.11.0
-git push origin v1.11.0
+git tag v1.12.0
+git push origin v1.12.0
 ```
 
 [The release workflow](../.github/workflows/release.yml) runs the tests, and builds the installer on Windows, which takes a few minutes. It attaches the installer to the release you published, or to a new **draft** if there isn't one yet. Try a draft, then publish it.

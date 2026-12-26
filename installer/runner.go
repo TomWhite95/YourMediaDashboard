@@ -39,7 +39,8 @@ func services(c Config) []service {
 		cmd := exec.Command(pythonExe(c), "-X", "utf8", "-u", "-B", filepath.Join(dir, "app.py"))
 		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "MEDIA_DATA="+dataDir(), "MEDIA_HOST=127.0.0.1", "MEDIA_PORT="+strconv.Itoa(c.Ports.Dashboard),
-			"MEDIA_PEER_PORT="+strconv.Itoa(c.Ports.Friends), "MEDIA_OPEN_BROWSER=0", "MEDIA_MANAGER="+installedExe())
+			"MEDIA_PEER_PORT="+strconv.Itoa(c.Ports.Friends), "MEDIA_OPEN_BROWSER=0", "MEDIA_MANAGER="+installedExe(),
+			"MEDIA_PHONE_HELPER="+filepath.Join(appDir(), "phone", "Your Media Dashboard Phone Link"+exeSuffix))
 		return cmd
 	}}}
 	if c.GameVault {

@@ -81,11 +81,32 @@ Something not working? See [If it doesn't connect](CONNECTING-FRIENDS.md#if-it-d
 
 ## Your dashboard on your phone
 
-**Out of the box, only the PC it's installed on can open it.** You can change that whether or not you host for friends. Your PC must be on, and you sign in with your dashboard password.
+**Out of the box, only the PC it's installed on can open it.** You can change that whether or not you host for friends. Your PC must be on and awake.
 
-### Just for you (safest, free, no domain)
+### Press the button (easiest, free)
 
-Only devices signed in to your own Tailscale account can open it.
+1. On your PC, press **Use it on my phone** at the top of your dashboard, then press the big button.
+2. The first time, Tailscale opens in your browser. Sign in with Google, Microsoft, Apple or GitHub, press **Connect** if it asks, and go back to your dashboard. A second page opens, to allow the address (Tailscale calls it **Funnel**). Press its button and go back again.
+3. A code appears after a few minutes. Point your phone's camera at it and tap the link.
+
+Nothing gets installed on your phone, and there is no password to type. To keep it as an app: on an iPhone, **Share → Add to Home Screen**; on Android, **⋮ → Add to Home screen**.
+
+**What it does.** A small program next to your dashboard connects out to Tailscale, which gives your PC an https address. No port is opened on your router. The connection is encrypted from your phone to your PC, and Tailscale only passes it on.
+
+**Who can open it.** Only devices that scanned a code. A code works once, for ten minutes, and can only be made on the PC itself. Anyone else sees "This device isn't linked", without your name or a login page. The address itself isn't a secret: every https address is listed in public logs. Treat a linked phone like a key: keep its screen lock on.
+
+**Taking it back.** On the same page you can remove one phone, turn the whole thing off, or forget everything and sign out of Tailscale. Changing your dashboard password removes every phone.
+
+| If | Then |
+|---|---|
+| Windows asks about the firewall | Either answer works |
+| The code page says it can't be found | A new address can take about ten minutes to be known everywhere. Try again |
+| It stops working after about six months | Tailscale wants you to sign in again. Your home page says so. To avoid it, open [your devices](https://login.tailscale.com/admin/machines), find the one starting with `media-`, and choose **Disable key expiry** |
+| It doesn't open when you're out | Your PC is off, asleep or offline |
+
+### Nothing public at all
+
+Only devices signed in to your own Tailscale account can open it, and you sign in with your dashboard password. Your phone needs the Tailscale app.
 
 1. Install [Tailscale](https://tailscale.com/download) on the PC and on your phone, with the same account.
 2. On the PC, in Terminal (Admin), run:
@@ -96,7 +117,7 @@ Only devices signed in to your own Tailscale account can open it.
 
 3. Open the address it prints on your phone, with `:8443` at the end.
 
-Type `serve` here, not `funnel`. Funnel would put your login page on the public internet.
+Type `serve` here, not `funnel`. For your own dashboard, that would put your login page on the public internet.
 
 ### From any browser, with your own domain
 
@@ -106,7 +127,7 @@ Type `serve` here, not `funnel`. Funnel would put your login page on the public 
 
 ### What only works on the PC itself
 
-Everything in your collection, your guides and your charts works from anywhere. These stay on the PC, on purpose: the first setup, finding guides in your Downloads folder by itself (you can still choose or paste one), opening your AI app, Your Overlay, and uninstalling.
+Everything in your collection, your guides and your charts works from anywhere. These stay on the PC, on purpose: the first setup, linking a phone, finding guides in your Downloads folder by itself (you can still choose or paste one), opening your AI app, Your Overlay, and uninstalling.
 
 ## Steam's domain box
 
@@ -130,4 +151,5 @@ Your key stays on your PC. Don't type it into any other website.
 
 - Give out the **friends** address only, never the one for your own dashboard.
 - Avoid forwarding port 8790 on your router. It isn't encrypted.
+- Never send a phone code to anyone. Whoever opens it first is linked, and sees everything you see.
 - To stop, run `tailscale funnel --https=443 off` or `tailscale serve --https=8443 off`, or delete the route or tunnel in Cloudflare. Removing a friend in Settings cuts that one person off at once.

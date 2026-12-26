@@ -384,7 +384,14 @@ func install(ch Choices, quick bool, report progress) error {
 	if err := unpack(z, "dashboard", part(.02, .12, "Copying your dashboard")); err != nil {
 		return err
 	}
-	python, err := ensurePython(z, m, func(label string, v float64) { report(label, .12+.23*v) })
+	if slices.ContainsFunc(z.File, func(f *zip.File) bool { return strings.HasPrefix(f.Name, "phone/") }) {
+		if err := unpack(z, "phone", part(.12, .16, "Adding the phone link")); err != nil {
+			return err
+		}
+	} else {
+		_ = os.RemoveAll(filepath.Join(appDir(), "phone")) // built without it
+	}
+	python, err := ensurePython(z, m, func(label string, v float64) { report(label, .16+.19*v) })
 	if err != nil {
 		return err
 	}

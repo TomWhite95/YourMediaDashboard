@@ -60,9 +60,11 @@ Snapshots update about once a minute, and the last one stays visible when your f
 
 ## Add something of theirs to yours
 
-Open it on your friend's dashboard and press **＋ Add to mine**. Choose a status and what comes along: the details, the cover, their notes if they share them, and a copy of the walkthrough that starts from zero. Their hours, dates and rating stay theirs.
+Open it on your friend's dashboard and press **＋ Add to mine**. Choose a status and what comes along: the details, the cover, their notes if they share them, and a copy of the walkthrough that starts from zero.
 
-If you have it already, only what's empty is filled in. Copying a walkthrough needs version 1.11 or newer on both sides.
+Did you play or watch it together? Tick **Import all** for the same status, hours, dates and everything else. You can also pick just the hours or just the dates. Their rating never comes along, and their notes only if you tick them.
+
+If you have it already, only what's empty is filled in, and your status changes only if you pick another. Copying a walkthrough needs version 1.11 or newer on both sides.
 
 **Remove** cuts someone off at once. To link up again, make a new code.
 

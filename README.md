@@ -1,6 +1,6 @@
 # Your Media Dashboard
 
-**Your games, books, films and shows on one private dashboard, with your own achievements, guides, friends and a game overlay.** It runs on your Windows PC. No account, no subscription, no cloud. AI was used to create this project.
+**Your games, books, films and shows on one private dashboard, with your own achievements, guides, friends and a game overlay.** It runs on your Windows PC. No account, no subscription, no cloud, and one button puts it on your phone. AI was used to create this project.
 
 ![The home page](docs/images/home.webp)
 
@@ -177,10 +177,19 @@ An AI guide is still richer: it researches the game, writes its own descriptions
 
 ![Build without AI](docs/images/build-without-ai.webp)
 
+### On your phone
+Your whole dashboard, at home and out of the house. Nothing to install on your phone.
+
+1. Press **Use it on my phone** at the top of your dashboard, on your PC.
+2. The first time, sign in with Google, Microsoft, Apple or GitHub, and allow the address. This makes a free [Tailscale](https://tailscale.com/) account.
+3. Point your phone's camera at the code, and tap the link.
+
+Only devices that scanned a code get in. Anyone else who finds the address sees "This device isn't linked": no name, no login page. Lost a phone? Remove it on the same page. Your PC has to be on and awake. More, and other ways to do it: [Your dashboard on your phone](docs/YOUR-OWN-ADDRESS.md#your-dashboard-on-your-phone).
+
 ### Friends
 Each person runs their own copy. **Only one of you needs an address the other can reach**: that person creates an invite code, and the other pastes it. You can link up to 50 friends and compare with each of them.
 
-Seen something you like? **＋ Add to mine** copies it into your own library: you choose the details, cover, notes and walkthrough.
+Seen something you like? **＋ Add to mine** copies it into your own library: you choose the details, cover, notes and walkthrough. Played or watched it together? **Import all** brings the same status, hours and dates too, but never their rating or notes.
 
 | How to be reachable | Cost | Encrypted |
 |---|---|---|
@@ -189,8 +198,6 @@ Seen something you like? **＋ Add to mine** copies it into your own library: yo
 | Opening a port on your router | Free | **No** |
 
 The **Friends** page walks you through it until someone is linked. Step by step: **[Connecting friends](docs/CONNECTING-FRIENDS.md)**. New to domains and tunnels? Start with **[Your own address: the basics](docs/YOUR-OWN-ADDRESS.md)**.
-
-**Can I open it on my phone?** To begin with, only your own PC can open your dashboard. You can change that for free, for yourself alone, without a domain and without hosting for friends: [here's how](docs/YOUR-OWN-ADDRESS.md#your-dashboard-on-your-phone).
 
 ![A friend's dashboard](docs/images/friends.webp)
 
@@ -244,10 +251,11 @@ You can change these ports during setup.
 ## Privacy and security
 
 - The servers listen on your own PC only. The friend link is reachable from outside only if you set that up.
+- **On your phone** gives your PC a public https address, once you press the button. Only devices that scanned a code on your PC get in; anyone else gets a page that says nothing about you. The connection is encrypted between your phone and your PC, and Tailscale passes it on.
 - The friend link has its own port. Your dashboard, login page and files are not on it.
 - Friends' requests are signed with a secret only the two of you share. Friends see your entries, covers, dates, scores and guides. They can copy a guide, without your ticks, unless you switch that off. Notes stay private unless you allow them.
 - Guides run in a sandbox. They can't read your dashboard or your login, and they can't load anything from other websites or send anything to them. That goes for your friends' guides too. A link in a guide shows you the address and asks before it opens.
-- There is no tracking. It goes online only for prices, for Steam if you connect it, for the list of ready-made guides when you open it, to ask GitHub for the newest version when you open Settings, for Wikipedia, TVmaze and artwork searches when you press the button or upload a guide, your friends, and a one-time Python download if your installer doesn't include it.
+- There is no tracking. It goes online only for prices, for Steam if you connect it, for the list of ready-made guides when you open it, to ask GitHub for the newest version when you open Settings, for Wikipedia, TVmaze and artwork searches when you press the button or upload a guide, for Tailscale if you use it on your phone, your friends, and a one-time Python download if your installer doesn't include it.
 - **Make a guide** can open only the AI app you chose in a Windows dialog or from the apps found on your PC, and only from a browser on that same PC. What you send to your AI is covered by its own terms.
 - Your SteamGridDB and TMDB keys are left out of backups and never sent back to the browser.
 
@@ -275,6 +283,7 @@ Found a security problem? Please report it privately through the **Security** ta
 | `guide-builder/` | The AI instructions: `shared/`, then one folder per type, then one per voice |
 | `dashboard/samples/` | The sample entries, their guides and covers |
 | `installer/` | Setup, control panel and background runner: Go standard library |
+| `phone/` | The phone link: gives your PC an https address through Tailscale. Go, with Tailscale's own library |
 
 ```
 python dashboard/app.py            # http://127.0.0.1:8790
@@ -285,6 +294,7 @@ python tests/test_guidein.py       # finished guides arriving as files, pasted c
 python tests/test_noai.py          # Build without AI: reading lists and walkthroughs, 1000 G, and the finished guide
 python tests/test_ready.py         # ready-made guides, against a stand-in for GitHub
 python tests/test_update.py        # finding a newer version, against a stand-in for GitHub
+python tests/test_phone.py         # the phone link: strangers, codes, linked phones, with a stand-in for Tailscale
 python tests/test_shelf.py         # statuses, categories, editing several at once, dates from Steam, JSON and ZIP
 python tests/test_steam.py         # sign-in, import, undo and self-ticking guides, against a stand-in for Steam
 ```

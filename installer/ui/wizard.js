@@ -128,6 +128,7 @@ function done(){
  const items=[`<b>Choose your password</b><p>Your dashboard asks for one the first time. It protects your collection on this PC. It can’t be recovered, so keep it safe.</p>`,...(freshStart?['<b>Have a look around</b><p>It starts with a few sample entries and guides. One button on your home page clears them when you’re ready.</p>']:[]),`<b>Bring in what you have</b><p>Import a list from Excel or CSV on any library page. Everything else is under “How to use”.</p>`];
  if(pick.achievements)items.push('<b>Try a finished guide</b><p>Open one of the sample games, press <b>Open walkthrough</b> and tick something off. When you want your own, use <b>Make a guide</b>.</p>');
  if(pick.friends)items.push('<b>Link a friend</b><p>Open <b>Friends</b> in the menu. It takes you through it.</p>');
+ items.push('<b>Take it with you</b><p>Press <b>Use it on my phone</b> at the top of your dashboard and scan the code. It works out of the house too.</p>');
  if(pick.gamevault)items.push('<b>Start your wishlist</b><p>Open <b>Your Wishlist</b> in the menu and choose a password for it.</p>');
  if(pick.overlay)items.push('<b>Play a game</b><p>The first time you do, Your Overlay offers to set itself up. It takes a minute.</p>');
  stageEl().innerHTML=`<p class="eyebrow">ALL SET</p><h1>Welcome home, <em>${H(pick.name)}.</em></h1><p class="lead">Your dashboard is running at <code>http://127.0.0.1:${pick.ports.dashboard}</code></p><ol class="next">${items.map((x,i)=>`<li><i>${i+1}</i><div>${x}</div></li>`).join('')}</ol><p class="error" id="error" role="alert"></p><div class="actions"><button class="btn quiet" id="close">Close</button><button class="btn main push" id="go">Open my dashboard</button></div>`;
@@ -171,6 +172,7 @@ function panel(){
  const update=info.setup&&info.step>0,older=info.setup&&info.step<0;
  stageEl().innerHTML=`<p class="eyebrow">CONTROL PANEL</p><h1>${info.running?'Everything’s <em>running.</em>':'Your Media Dashboard is <em>stopped.</em>'}</h1><p class="lead">Version ${H(info.version)}. Closing this window doesn’t stop anything.</p><div class="rows">
  ${row('Dashboard',`http://127.0.0.1:${info.ports.dashboard}`,info.running,`<button class="btn main" data-open="dashboard">Open</button>`)}
+ ${row('On your phone','At home and out of the house',info.running,`<button class="btn" data-open="phone">Open</button>`)}
  ${info.gamevault?row('Your Wishlist',`http://127.0.0.1:${info.ports.gamevault}`,info.gamevault_running,`<button class="btn" data-open="gamevault" ${info.gamevault_running?'':'disabled'}>Open</button>`):''}
  ${info.overlay?row('Your Overlay',info.profile?.overlay_off?'Switched off in your dashboard’s Settings':'Ctrl + Shift + G',info.running&&!info.profile?.overlay_off,`<button class="btn" data-open="overlay">Start</button>`):''}</div>
  <div class="panel"><label class="tick"><input type="checkbox" id="auto" ${info.autostart?'checked':''}><span>Start with Windows</span></label>

@@ -5,8 +5,10 @@
   python tools/build.py --no-overlay           a much smaller installer without the game overlay
   python tools/build.py --electron FOLDER      use an unzipped Electron for Windows you already have
   python tools/build.py --bundle-python        put Python inside, so installing needs no internet
+  python tools/build.py --no-phone             leave out the phone link
+  python tools/build.py --phone FILE           use a phone link you have already built
 
-Needs Node 22.13+, npm, Go 1.22+ and Python 3.10+.
+Needs Node 22.13+, npm, Go 1.27+ and Python 3.10+.
 """
 import argparse, hashlib, json, os, shutil, struct, subprocess, sys, tempfile, urllib.request, zipfile
 from pathlib import Path
@@ -19,6 +21,7 @@ PYTHON = {'url': 'https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed
 NODE = 'node-win-x64@22.24.0'          # the official node.exe, as published on npm
 NODE_SHA256 = 'f691be7921d1e32d13307f3ed4ef16958d2ea36b69586c5a51043cbd220ca825'
 ELECTRON = '45.8.2'
+PHONE_LINK = 'Your Media Dashboard Phone Link.exe'   # the name Windows Firewall shows, if it asks
 MAGIC = b'MSUITE01'
 WINDOWS = os.name == 'nt'
 
@@ -36,9 +39,25 @@ def fetch(url, sha256):
     return raw
 
 
+def licences(modules):
+    """The licence of everything that ends up inside the phone link, in one file."""
+    found = {}
+    decoder, text, at = json.JSONDecoder(), modules, 0
+    while (at := len(text) - len(text[at:].lstrip())) < len(text):
+        package, at = decoder.raw_decode(text, at); module = package.get('Module') or {}
+        if module.get('Dir') and not module.get('Main'): found[module['Path']] = (module.get('Version', ''), Path(module['Dir']))
+    parts = []
+    for name, (version, folder) in sorted(found.items()):
+        texts = [p for p in sorted(folder.iterdir()) if p.is_file() and p.name.upper().split('.')[0].split('-')[0] in ('LICENSE', 'LICENCE', 'COPYING', 'NOTICE', 'PATENTS', 'COPYRIGHT')]
+        if not texts: raise SystemExit('No licence found for ' + name)
+        parts.append(f'{"=" * 78}\n{name} {version}\n{"=" * 78}\n' + '\n'.join(p.read_text(encoding='utf-8', errors='replace').strip() for p in texts) + '\n')
+    return 'The phone link is built from the software below. Each part keeps its own licence.\n\n' + '\n'.join(parts)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--no-overlay', action='store_true'); ap.add_argument('--electron', type=Path); ap.add_argument('--bundle-python', action='store_true')
+    ap.add_argument('--no-phone', action='store_true'); ap.add_argument('--phone', type=Path)
     ap.add_argument('--out', type=Path, default=ROOT / 'build'); args = ap.parse_args()
     out = args.out.resolve(); out.mkdir(parents=True, exist_ok=True)
 
@@ -75,6 +94,14 @@ def main():
                 if not (electron / 'electron.exe').is_file(): raise SystemExit('Electron for Windows was not downloaded. Unzip it yourself and pass --electron FOLDER.')
             run('npm', 'ci', '--no-audit', '--no-fund', '--os=win32', '--cpu=x64', cwd=ROOT / 'overlay')
             run('node', 'package.mjs', electron.resolve(), temp / 'overlay', cwd=ROOT / 'overlay'); add(temp / 'overlay', 'overlay')
+
+        if not args.no_phone:
+            link = args.phone
+            if not link:
+                link = out / PHONE_LINK; env = {'GOOS': 'windows', 'GOARCH': 'amd64', 'CGO_ENABLED': '0', 'GOFLAGS': '-mod=readonly'}
+                run('go', 'build', '-trimpath', '-ldflags', '-H windowsgui -s -w', '-o', link, '.', cwd=ROOT / 'phone', env=env)
+                (temp / 'LICENSES.txt').write_text(licences(run('go', 'list', '-deps', '-json=Module', '.', cwd=ROOT / 'phone', env=env, quiet=True)), encoding='utf-8'); files.append(('phone/LICENSES.txt', temp / 'LICENSES.txt'))
+            files.append(('phone/' + PHONE_LINK, link))
 
         print(f'Packing {len(files)} files', flush=True)
         archive = temp / 'payload.zip'

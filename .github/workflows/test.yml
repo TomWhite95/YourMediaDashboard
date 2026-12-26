@@ -1,7 +1,7 @@
 name: Tests
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - uses: actions/setup-go@v5
-        with: { go-version: '1.24', cache: false }
+        with: { go-version: '1.27', cache: false }
       - run: python tests/test_dashboard.py
       - run: python tests/test_import.py
       - run: python tests/test_lookup.py
@@ -30,6 +30,7 @@ jobs:
       - run: python tests/test_shelf.py
       - run: python tests/test_ready.py
       - run: python tests/test_update.py
+      - run: python tests/test_phone.py
       - run: python tests/test_overlay.py
       - run: node tests/overlay_setup.mjs
       - run: npm ci && npm run build && npm run check && npm test
@@ -38,6 +39,18 @@ jobs:
       - run: go vet . && go build -o ../build/check .
         shell: bash
         working-directory: installer
+      - run: go vet . && go test -count=1 .
+        shell: bash
+        working-directory: phone
       # The whole installer, so a release can't be the first time it is built.
       - run: python tools/build.py --bundle-python
         if: runner.os == 'Windows'
+      # The phone link as it is installed, as far as the page where a person signs in to Tailscale.
+      - run: python tests/test_phone.py RealTest
+        if: runner.os == 'Windows'
+        env:
+          PHONE_LINK: ${{ github.workspace }}\build\Your Media Dashboard Phone Link.exe
+      # To try out before it is published.
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with: { name: installer, path: build/YourMediaDashboardSetup.exe, compression-level: 0, retention-days: 14 }
