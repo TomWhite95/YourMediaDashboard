@@ -1,4 +1,4 @@
-"""Your dashboard on your phone, away from home, without installing anything on it.
+"""Your dashboard on your phone, away from home, without installing anything on it. And an address for friends, the same way.
 
 A small helper program (phone/ in the repository) gives this PC an https address through Tailscale. That address leads to a
 door of its own here, never to the ordinary dashboard: only a phone that scanned a code on this PC gets past it. Anyone else
@@ -6,6 +6,9 @@ gets the same short page, without a name, a login form or any other sign of what
 
 A linked phone holds a long random key in a cookie. Only its fingerprint is kept here, it can be removed at any time, and
 changing the password removes them all. Nothing of this is part of a backup.
+
+Friends can use the same address. They get no further than the friend link (peers.py), which answers signed requests only. The
+phones and the friends are switched on and off separately, and the helper runs for as long as one of them needs it.
 """
 import base64, hashlib, hmac, json, os, re, secrets, subprocess, sys, threading, time, webbrowser
 from http.server import ThreadingHTTPServer
@@ -31,7 +34,8 @@ def kind_of(agent):
 
 
 class Phone:
-    def __init__(self, data_dir, helper='', browse=webbrowser.open, title=lambda: 'My media'):
+    def __init__(self, data_dir, helper='', browse=webbrowser.open, title=lambda: 'My media', peers=None, friends_on=lambda: True):
+        self.peers, self.friends_on = peers, friends_on   # the friend link, and whether that part is switched on at all
         self.dir, self.helper, self.browse, self.title = Path(data_dir) / 'phone', str(helper or ''), browse, title
         self.file = self.dir / 'phone.json'
         self.lock = threading.RLock()
@@ -42,7 +46,8 @@ class Phone:
         self.running = None
         self.open_until = 0        # pages open by themselves only shortly after the button was pressed on this PC
         self.opened = set()
-        self.state = {'on': False, 'name': '', 'icon': secrets.token_hex(12), 'phones': []}
+        self.state = {'on': False, 'name': '', 'icon': secrets.token_hex(12), 'phones': [],
+                      'friends': False, 'given': '', 'before': ''}   # for friends: the address they got, and the one there was before
         try: self.state.update(json.loads(self.file.read_text(encoding='utf-8')))
         except (OSError, ValueError): pass
 
@@ -54,13 +59,15 @@ class Phone:
         with os.fdopen(handle, 'w', encoding='utf-8') as out: json.dump(self.state, out, ensure_ascii=False, indent=1)
         os.replace(temp, self.file)
 
+    def wanted(self): return bool(self.state['on'] or self.for_friends())
+    def for_friends(self): return bool(self.state['friends'] and self.peers and self.friends_on())
     def ready_to_use(self): return bool(self.helper) and Path(self.helper).is_file()
 
     def status(self, here):
         with self.lock:
             now = dict(self.now)
             if not here: now.pop('url', None)
-            return {**now, 'on': self.state['on'], 'can': self.ready_to_use(), 'here': here,
+            return {**now, 'on': self.state['on'], 'can': self.ready_to_use(), 'here': here, 'friends': self.for_friends(),
                     'phones': [{k: p[k] for k in ('id', 'name', 'created', 'seen')} for p in self.state['phones']]}
 
     # ---------------------------------------------------------------- the door
@@ -88,13 +95,13 @@ class Phone:
         self.server = ThreadingHTTPServer(('127.0.0.1', 0), Door); self.server.daemon_threads = True
         self.port = self.server.server_address[1]
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
-        if self.state['on']: self.start()
+        self.settle()
 
     def code(self):
         """A new code to scan. It works once, for one phone, for ten minutes."""
         with self.lock:
             address = self.now.get('address')
-            if not address: raise ValueError('The address isn’t ready yet.')
+            if not address or not self.state['on']: raise ValueError('The address isn’t ready yet.')
             if len(self.state['phones']) >= MAX_PHONES: raise ValueError(f'You can link up to {MAX_PHONES} devices. Remove one first.')
             now = time.time(); self.codes = dict(list({k: v for k, v in self.codes.items() if v > now}.items())[-4:])
             token = secrets.token_urlsafe(18); self.codes[digest(token)] = now + CODE_LIFE
@@ -129,26 +136,50 @@ class Phone:
             if not ident: self.codes.clear()
 
     # ---------------------------------------------------------------- on and off
-    def switch(self, on, browse=False):
+    def switch(self, on, browse=False, what='on'):
+        """what is 'on' for the phones, or 'friends' for an address friends can reach."""
         if on and not self.ready_to_use(): raise ValueError('This copy came without the phone link. Run the newest YourMediaDashboardSetup.exe to add it.')
         with self.lock:
             if on:
                 self.open_until = time.time() + 15 * 60 if browse else 0; self.opened.clear()
                 if not self.state['name']: self.state['name'] = 'media-' + ''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz23456789') for _ in range(6))
-            self.state['on'] = on; self.save()
-        if on: self.start(); self.show_page()
+            self.state[what] = on
+            if what == 'on' and not on: self.codes.clear()
+            self.save()
+        if what == 'friends': self.tell_friends(self.now.get('address') if on else '')
+        self.settle(); self.show_page()
+
+    def settle(self):
+        """Runs the helper when something needs it, and stops it when nothing does."""
+        if self.wanted(): self.start()
         else: self.stop()
+
+    def tell_friends(self, address):
+        """Makes the address the one that goes into invite codes, or puts back what was there."""
+        if not self.peers or address is None: return
+        with self.lock:
+            now, given = self.peers.state['url'], self.state['given']
+            if address:
+                if now != address:
+                    if now != given: self.state['before'] = now
+                    self.peers.own(address)
+                if given != address: self.state['given'] = address; self.save()
+            elif given:
+                if now == given: self.peers.own(self.state['before'])
+                self.state.update(given='', before=''); self.save()
 
     def forget(self):
         """Sign this PC out of Tailscale, unlink every phone, and start from nothing next time."""
         self.unlink()
+        with self.lock: self.state.update(on=False, friends=False); self.save()
+        self.tell_friends('')
         self.stop('forget')
         folder = self.dir / 'tailscale'
         if folder.is_dir():
             for path in sorted(folder.rglob('*'), reverse=True):
                 try: path.rmdir() if path.is_dir() and not path.is_symlink() else path.unlink()
                 except OSError: pass
-        with self.lock: self.state.update(on=False, name='', phones=[]); self.save()
+        with self.lock: self.state.update(name='', phones=[]); self.save()
 
     def start(self):
         with self.lock:
@@ -158,8 +189,6 @@ class Phone:
 
     def stop(self, word='stop'):
         with self.lock:
-            on, self.state['on'] = self.state['on'], False
-            if on: self.save()
             child, running = self.child, self.running
             if word == 'forget' and not (child and child.poll() is None) and self.state['name'] and self.ready_to_use(): child = self.launch()
         if child and child.poll() is None:
@@ -180,21 +209,21 @@ class Phone:
     def keep(self):
         """Runs the helper for as long as the link is on, and starts it again if it ends by itself."""
         misses = 0
-        while self.state['on']:
+        while self.wanted():
             began = time.monotonic()
             try:
                 with self.lock:
-                    if not self.state['on']: return
+                    if not self.wanted(): return
                     self.child = child = self.launch()
                 for line in child.stdout: self.heard(line)
                 child.wait(10)
             except (OSError, ValueError, subprocess.SubprocessError): pass
-            if not self.state['on']: return
+            if not self.wanted(): return
             misses = 0 if time.monotonic() - began > 120 else misses + 1
             with self.lock:
-                if misses > 1 or self.now.get('state') != 'problem': self.now = {'state': 'problem', 'text': self.now.get('text') or 'The phone link stopped. Starting it again.'}
+                if misses > 1 or self.now.get('state') != 'problem': self.now = {'state': 'problem', 'text': self.now.get('text') or 'The link stopped. Starting it again.'}
             for _ in range(min(60, 3 * misses + 1) * 4):
-                if not self.state['on']: return
+                if not self.wanted(): return
                 time.sleep(.25)
 
     def heard(self, line):
@@ -206,6 +235,7 @@ class Phone:
         if str(event.get('url') or '').startswith(SIGN_IN): now['url'] = event['url'][:500]
         if re.fullmatch(r'https://[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63}){1,6}', str(event.get('address') or '')): now['address'] = event['address']
         if type(event.get('expires')) is int and event['expires'] > 0: now['expires'] = event['expires']
+        if now.get('address') and self.for_friends(): self.tell_friends(now['address'])   # before anyone is told that it's ready
         with self.lock: self.now = now
         self.show_page()
 
@@ -238,6 +268,12 @@ def plain(handler, page, status=200, more=()):
 def guard(phone, handler):
     """True when a linked phone asks. Everything else is answered here."""
     path, method = urlsplit(handler.path).path, handler.command
+    if handler.path.startswith('/peer/v1/') and phone.for_friends():   # a friend's dashboard. Everything there is signed, and nothing else is there
+        phone.peers.answer(handler); handler.close_connection = True
+        return False
+    if not phone.state['on']:   # the address is only there for friends
+        handler.close_connection = True; plain(handler, STRANGER, 403)
+        return False
     sent = re.search(rf'(?:^|;\s*){COOKIE}=([^;\s]*)', '; '.join(handler.headers.get_all('Cookie', [])))
     known = phone.phone_with(sent.group(1)) if sent else None
     if path.startswith('/link/'):

@@ -1,25 +1,29 @@
 # Connecting friends
 
-Each person runs their own copy. **Only one of you needs an address** that the other can reach. Whoever has it creates the code.
-
-Never done this before? **[Your own address: the basics](YOUR-OWN-ADDRESS.md)** explains the words and takes you through it one step at a time.
+Each person runs their own copy. **One of you makes a code, the other pastes it.** Making one takes a free sign-in, once. Pasting one takes nothing.
 
 ## If your friend sent you a code
 
 1. Open your dashboard and go to **Settings → Friends**. If it says Friends is off, switch it on under **You** first.
 2. Paste the code under **My friend sent me a code** and press **Connect**.
 
-That's all. You need no domain and no open port.
+That's all.
 
 ## If you are sending the code
 
-First get an address, using one of the three ways below. Then, in **Settings → Friends**:
-
-1. Enter it under **My address** and press **Save address**.
-2. Type your friend's name and press **Create code**.
+1. On your PC, open **Settings → Friends**, type your friend's name and press **Make a code**.
+2. The first time, Tailscale opens in your browser. Sign in with Google, Microsoft, Apple or GitHub, and press **Connect** if it asks. A second page opens, to allow the address (Tailscale calls it **Funnel**). Press its button and go back to your dashboard. Your code appears by itself, after a few minutes the first time.
 3. Send the code to that friend, privately. Each code works for one friend.
 
-### Way 1: your own domain
+The next code takes one press. Already using your dashboard on your phone? Then you're signed in, and the first one does too.
+
+No domain, no router settings, nothing to install, and it's free. Your PC has to be on and awake for friends to reach it. Friends get only what you share with them. They reach the friend link and nothing else: your login page isn't at that address, and your dashboard only opens there for phones you linked yourself. **Turn it off** in the same place whenever you like.
+
+## Use an address of your own instead
+
+Press **Use my own domain or an open port instead** in **Settings → Friends**, enter it under **My address**, and press **Save address**. Codes you make from then on use it.
+
+### Your own domain
 
 Uses a free Cloudflare account and a domain you own.
 
@@ -32,17 +36,9 @@ Uses a free Cloudflare account and a domain you own.
 
 Don't put Cloudflare Access or another login page in front of this hostname. Friends' dashboards can't get past it, and it isn't needed: every request is signed.
 
-### Way 2: no domain
+### An open port
 
-[Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel) gives you a free https address. Your friend installs nothing.
-
-1. Install [Tailscale](https://tailscale.com/download) on the PC that runs Your Media Dashboard and sign in.
-2. Open Terminal **as administrator** and run `tailscale funnel --bg 8791`. The first time, it asks you to approve Funnel in your browser.
-3. It prints an address ending in `.ts.net`. That is your address. A new one can take about ten minutes to work.
-
-### Way 3: an open port
-
-Works without any other service, but **what you share is not encrypted on the way**. The two ways above are safer.
+Works without any other service, but **what you share is not encrypted on the way**. The other ways are safer.
 
 1. In your router, forward TCP port `8791` to this PC.
 2. In **Settings → Friends**, tick **I opened port 8791 on my router**. Allow it if Windows Firewall asks.
@@ -81,7 +77,8 @@ If you have it already, only what's empty is filled in, and your status changes 
 
 | Message | What to do |
 |---|---|
-| Can't reach your friend's dashboard | Their PC must be on, with it running. Check the address. |
+| Can't reach your friend's dashboard | Their PC must be on and awake, with it running. A brand-new address can take ten minutes to be known everywhere. |
+| Your friends can't reach you right now | Tailscale wants you to sign in again. Press **Fix it** on your home page. |
 | Something answered, but it is not a friend link | The tunnel or port forwarding goes to the wrong port. Use `8791`, or the friends port you chose during setup. |
 | That address forwards to another page | A login page is in the way. Give the friend link its own hostname without one. |
 | The clocks on your two PCs disagree | Turn on **Set time automatically** in Windows on both PCs. |

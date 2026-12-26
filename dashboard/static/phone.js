@@ -40,9 +40,16 @@ function phoneShow(){
 const phoneSection=()=>`<div id="phone-box" class="phone-box" data-html="">${phoneBox()}</div>`;
 function phoneOpened(){phone.news='';phone.want=false;phone.code=null;phoneLook();phoneTick()}
 const phoneDay=t=>new Date(t*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-function phoneSteps(at){
- const steps=['Sign in','Allow the address','Scan the code'];
+function phoneSteps(at,last='Scan the code'){
+ const steps=['Sign in','Allow the address',last];
  return `<ol class="phone-steps">${steps.map((s,i)=>`<li class="${i<at?'done':i===at?'now':''}"${i===at?' aria-current="step"':''}><span>${i<at?'✓':i+1}</span>${s}</li>`).join('')}</ol>`;
+}
+const working=t=>`<p class="phone-wait" role="status"><span class="phone-spin" aria-hidden="true"></span>${t}</p>`;
+// What Tailscale wants from the person, one thing at a time.
+function linkStage(n,last){
+ if(n.state==='login')return phoneSteps(0,last)+`<h2>Sign in on the page that opened</h2><p>Pick Google, Microsoft, Apple or GitHub. It makes a free Tailscale account if you don’t have one. Press <b>Connect</b> if it asks, then come back here.</p>${n.url?`<a class="button button-primary phone-go" href="${H(n.url)}" target="_blank" rel="noopener noreferrer">Open the sign-in page</a>`:working('Getting the page…')}`;
+ if(n.state==='enable')return phoneSteps(1,last)+`<h2>Allow the address</h2><p>A page from Tailscale opened. Press the button on it to switch on <b>Funnel</b>, then come back here.</p>${n.url?`<a class="button button-primary phone-go" href="${H(n.url)}" target="_blank" rel="noopener noreferrer">Open the page</a>`:''}${n.text?`<p class="small muted">Tailscale says: ${H(n.text)}</p>`:''}`;
+ return phoneSteps(1,last)+`<h2>Approve this PC</h2><p>Your Tailscale account wants new devices approved first. Find <b>media-…</b> in the list and approve it.</p><a class="button button-primary phone-go" href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">Open the list</a>`;
 }
 function phoneBox(){
  const n=phone.now;if(!n)return `<p class="small muted" role="status">${H(phone.error||'One moment…')}</p>`;
@@ -50,12 +57,10 @@ function phoneBox(){
  const list=n.phones.length?`<section class="panel"><h3>Linked devices</h3><ul class="phone-list">${n.phones.map(p=>`<li><span><b>${H(p.name)}</b><small>Linked ${phoneDay(p.created)}, last used ${phoneDay(p.seen)}</small></span><button type="button" class="button button-outline" data-phone-remove="${H(p.id)}" aria-label="Remove ${H(p.name)}">Remove</button></li>`).join('')}</ul><p class="small muted">Lost a phone? Press Remove and it’s out at once. Changing your dashboard password removes them all.</p></section>`:'';
  if(!n.here)return `<section class="panel phone-main"><h2>You’re in from another device</h2><p>To link a new phone, open this page on the PC where your dashboard is installed.</p>${problem}</section>${list}`;
  if(!n.can)return `<section class="panel phone-main"><h2>This copy came without it</h2><p>Run the newest <b>YourMediaDashboardSetup.exe</b> and choose <b>Just update</b>. The button appears here afterwards.</p></section>`;
- let main;const working=t=>`<p class="phone-wait" role="status"><span class="phone-spin" aria-hidden="true"></span>${t}</p>`;
+ let main;
  if(!n.on)main=phone.busy?working(phone.busy==='on'?'Starting…':'One moment…'):`<div class="phone-art" aria-hidden="true">📱</div><button type="button" class="button button-primary phone-go" data-phone="on">Use it on my phone</button>
   <p>The first time, you sign in once with Google, Microsoft, Apple or GitHub and allow the address. After that you only scan a code.</p><p class="small muted">Free. Your PC gets a private address through ${'<a href="https://tailscale.com/" target="_blank" rel="noopener noreferrer">Tailscale</a>'}, and only devices that scanned your code can open it.</p>`;
- else if(n.state==='login')main=phoneSteps(0)+`<h2>Sign in on the page that opened</h2><p>Pick Google, Microsoft, Apple or GitHub. It makes a free Tailscale account if you don’t have one. Press <b>Connect</b> if it asks, then come back here.</p>${n.url?`<a class="button button-primary phone-go" href="${H(n.url)}" target="_blank" rel="noopener noreferrer">Open the sign-in page</a>`:working('Getting the page…')}`;
- else if(n.state==='enable')main=phoneSteps(1)+`<h2>Allow the address</h2><p>A page from Tailscale opened. Press the button on it to switch on <b>Funnel</b>, then come back here.</p>${n.url?`<a class="button button-primary phone-go" href="${H(n.url)}" target="_blank" rel="noopener noreferrer">Open the page</a>`:''}${n.text?`<p class="small muted">Tailscale says: ${H(n.text)}</p>`:''}`;
- else if(n.state==='approve')main=phoneSteps(1)+`<h2>Approve this PC</h2><p>Your Tailscale account wants new devices approved first. Find <b>${'media-…'}</b> in the list and approve it.</p><a class="button button-primary phone-go" href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">Open the list</a>`;
+ else if(PHONE_WAITS[n.state])main=linkStage(n);
  else if(n.address&&phone.code)main=(n.phones.length?'':phoneSteps(2))+`<h2>Point your phone’s camera at this</h2><div class="phone-code">${phone.code.svg}</div><p>Tap the link that appears. That’s it.</p>${n.text?`<p class="small muted">${H(n.text)}</p>`:''}<p class="small muted">The code works for one phone, once. No camera? <button type="button" class="subtle-link" data-phone-copy>Copy the link</button> and send it to yourself, never to anyone else.</p>`;
  else if(n.address)main=phone.busy==='code'||!n.phones.length?working('Making your code…'):`<div class="phone-ok" aria-hidden="true">✓</div><h2>${H(phone.news||'Your phone is ready')}</h2><p>Open it from anywhere, for as long as this PC is on and awake.</p><button type="button" class="button button-primary" data-phone-another>Link another device</button>`;
  else main=(n.state==='almost'&&!n.phones.length?phoneSteps(2):'')+working(n.state==='almost'?'Getting your address ready. The first time takes a few minutes. You can leave this open.':'Connecting…')+(n.state==='problem'&&n.text?`<p class="small muted">${H(n.text)}</p>`:'');
@@ -64,7 +69,7 @@ function phoneBox(){
  return `<section class="panel phone-main">${main}${problem}</section>${tips}${list}${off}`;
 }
 // On the home page, only when a linked phone has stopped working and someone at this PC can fix it.
-function phoneBanner(){const n=phone.now;return n?.here&&n.on&&n.phones.length&&PHONE_WAITS[n.state]?`<div class="panel sample-banner"><p><b>Your phone can’t reach your dashboard right now.</b> Tailscale wants you to sign in again. It takes a minute.</p><button type="button" class="button button-primary" data-to="settings" data-at="phone">Fix it</button></div>`:''}
+function phoneBanner(){const n=phone.now;return n?.here&&n.on&&n.phones.length&&PHONE_WAITS[n.state]?`<div class="panel sample-banner"><p><b>Your phone can’t reach your dashboard right now.</b> Tailscale wants you to sign in again. It takes a minute.</p><button type="button" class="button button-primary" data-to="settings" data-at="phone">Fix it</button></div>`:n?.here&&n.friends&&PHONE_WAITS[n.state]&&!invite.want?`<div class="panel sample-banner"><p><b>Your friends can’t reach you right now.</b> Tailscale wants you to sign in again. It takes a minute.</p><button type="button" class="button button-primary" data-to="settings" data-at="friends">Fix it</button></div>`:''}
 async function phoneWatch(){try{phone.now=await api('/phone');$('#phone-top')?.classList.toggle('hidden',!phone.now.here||!phone.now.can);if(state.page==='home'&&phoneBanner())render()}catch{}}
 
 document.addEventListener('click',async e=>{
@@ -74,5 +79,64 @@ document.addEventListener('click',async e=>{
  else if(hit('[data-phone-another]')){phone.news='';phone.want=true;phoneCode()}
  else if(hit('[data-phone-copy]')){try{await navigator.clipboard.writeText(phone.code.link);toast('Link copied. It works once, for ten minutes.')}catch{toast('Your browser didn’t allow copying.',true)}}
  else if(b=hit('[data-phone-remove]')){const p=phone.now.phones.find(x=>x.id===b.dataset.phoneRemove);if(p&&confirm(`Remove ${p.name}? It can’t open your dashboard any more.`))phoneDo('unlink',{id:p.id})}
- else if(hit('[data-phone-forget]')){if(confirm('Unlink every phone and sign this PC out of Tailscale? You get a new address next time.'))phoneDo('forget')}
+ else if(hit('[data-phone-forget]')){if(confirm('Unlink every phone and sign this PC out of Tailscale? You get a new address next time.'+(phone.now?.friends?' Friends you made a code for can’t reach you any more, and need a new code.':'')))phoneDo('forget').then(()=>{if($('#invite-box'))loadFriendManager()})}
+});
+
+// ---- A code for a friend. The first time, the same steps give this PC the address that goes into it.
+const invite={shown:'',want:null,timer:0,busy:false,error:''};
+const INVITE_LAST='Get your code';
+function inviteBox(){
+ const m=manager;if(!m||m.error)return '';const n=m.phone||{},trouble=invite.error?`<div class="field-error" role="alert">${H(invite.error)}</div>`:'';
+ if(n.friends&&PHONE_WAITS[n.state]||invite.want)return `<div class="phone-main invite-main">${PHONE_WAITS[n.state]?linkStage(n,INVITE_LAST):phoneSteps(n.state==='starting'?0:2,INVITE_LAST)+working(n.state==='almost'?'Getting your address ready. The first time takes a few minutes. You can leave this open.':'Connecting…')+(n.state==='problem'&&n.text?`<p class="small muted">${H(n.text)}</p>`:'')}${trouble}<p><button type="button" class="subtle-link" data-invite-stop>${m.url?'Turn it off':'Stop'}</button></p></div>`;
+ const easy=n.can&&n.here,ready=Boolean(m.url),phoneToo=n.on&&n.address;
+ const why=ready?'Send it to them privately. It works for one person.':easy?phoneToo?'It uses the address your phone uses. Friends only reach what you share with them.':'The first time, you sign in once with Google, Microsoft, Apple or GitHub and allow the address. Free. No domain, and nothing to change on your router.':n.can?'To make your first code, open this page on the PC where your dashboard is installed.':'This copy came without the button that sets it up. Run the newest <b>YourMediaDashboardSetup.exe</b> and choose <b>Just update</b>, or use one of the other ways below.';
+ return `<form id="friend-invite"><label for="friend-name">Who is it for?</label><div class="inline-form"><input id="friend-name" name="name" maxlength="64" placeholder="Their name" autocomplete="off" ${ready||easy?'':'disabled'}><button class="button button-primary" type="submit" ${ready||easy?'':'disabled'}>Make a code</button></div><p class="small muted">${why}</p>${ready||easy?shareNew():''}<div class="field-error" role="alert">${H(invite.error)}</div></form>
+ ${n.friends?`<p class="small invite-address">✓ Friends reach you through ${'<a href="https://tailscale.com/" target="_blank" rel="noopener noreferrer">Tailscale</a>'}, for as long as this PC is on and awake.${n.here?' <button type="button" class="subtle-link" data-invite-off>Turn it off</button>':''}</p>`
+ :`<details class="invite-other" ${ready||easy?'':'open'}><summary>${ready?`Your address: <b>${H(m.url)}</b> <span>Change</span>`:'Use my own domain or an open port instead'}</summary>
+  ${ready&&easy?`<p class="small">Rather not look after it yourself? <button type="button" class="subtle-link" data-invite-easy>Get an address through Tailscale</button>. Friends who have a code from you keep using the old address, so leave that one working.</p>`:''}
+  <form id="friend-address"><label for="friend-url">My address (where friends reach this PC)</label><input id="friend-url" name="url" type="text" inputmode="url" value="${H(m.url)}" placeholder="https://friends.example.com" autocomplete="off" spellcheck="false"><label class="tick"><input type="checkbox" name="open_port" ${m.open_port?'checked':''}><span>I opened port ${m.port} on my router, or use a private network of my own</span></label>
+  <p class="small muted">Point your tunnel at <b>http://localhost:${m.port}</b>. That port serves friends only, never your login page. ${ext(BASICS,'Step by step')}</p>${m.listen_error?`<p class="field-error">${H(m.listen_error)}</p>`:''}<div class="field-error" role="alert"></div><button class="button button-outline" type="submit">Save address</button></form></details>`}`;
+}
+const inviteSlot=()=>`<div id="invite-box">${invite.shown=inviteBox()}</div>`;
+function inviteShow(){
+ const box=$('#invite-box'),html=inviteBox();if(!box||invite.shown===html)return;   // what's being typed or ticked stays
+ const typed=$('#friend-name')?.value;box.innerHTML=invite.shown=html;if(typed&&$('#friend-name'))$('#friend-name').value=typed;
+}
+async function inviteStart(want){
+ invite.error='';invite.want=want;inviteShow();
+ try{manager.phone=phone.now=await api('/phone',{method:'POST',body:JSON.stringify({do:'friends-on'})})}
+ catch(e){invite.want=null;invite.error=e.message;inviteShow();return}
+ await inviteStep();inviteTick();
+}
+// Once there is an address, the code follows by itself.
+async function inviteStep(){
+ const n=manager?.phone;
+ if(invite.want&&n?.friends&&n.address&&n.state==='ready'){
+  const want=invite.want;invite.want=null;
+  try{
+   if(want.only){await refreshFriends();toast('Friends reach you through Tailscale now')}
+   else{const r=await api('/friends/invite',{method:'POST',body:JSON.stringify(want)});await refreshFriends();
+    if($('#modal-root').classList.contains('hidden'))showCode(r.code);else toast('Your code is ready. It’s in Settings → Friends.')}   // never over something that is being edited
+  }catch(e){invite.error=e.message}
+ }
+ inviteShow();
+}
+function inviteTick(){
+ clearInterval(invite.timer);invite.timer=setInterval(async()=>{
+  const n=manager?.phone;if(!invite.want&&(!$('#invite-box')||!n?.friends||n.state==='ready')){clearInterval(invite.timer);return}
+  if(invite.busy||document.hidden)return;invite.busy=true;
+  try{manager.phone=phone.now=await api('/phone');if(invite.want&&!manager.phone.friends)invite.want=null;await inviteStep()}catch{}
+  invite.busy=false;
+ },2000);
+}
+async function inviteOff(ask){
+ if(ask&&!confirm(ask))return;invite.want=null;clearInterval(invite.timer);
+ try{phone.now=await api('/phone',{method:'POST',body:JSON.stringify({do:'friends-off'})});invite.error=''}catch(e){invite.error=e.message}
+ await loadFriendManager();
+}
+document.addEventListener('click',e=>{
+ const hit=s=>e.target.closest?.(s),lose='Friends you made a code for can’t reach you until you turn it on again. Turn it off?',some=()=>manager?.friends?.some(f=>f.invited);
+ if(hit('[data-invite-stop]'))inviteOff(manager?.url&&some()?lose:'');
+ else if(hit('[data-invite-off]'))inviteOff(some()?lose:'Turn it off?');
+ else if(hit('[data-invite-easy]'))inviteStart({only:true});
 });

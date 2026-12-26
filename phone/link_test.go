@@ -231,3 +231,31 @@ func TestNobodyCanFillIt(t *testing.T) {
 		t.Errorf("another visitor got %d", code)
 	}
 }
+
+// Friends' dashboards sign the address they ask for, letter by letter, and check the signature on the answer.
+func TestFriendsRequestsArriveAsTheyWereSigned(t *testing.T) {
+	door := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		w.Header().Set("X-Suite-Sign", "answer")
+		fmt.Fprintf(w, "%s %s %s%s%s%s %s", r.Method, r.RequestURI, r.Header.Get("X-Suite-Friend"), r.Header.Get("X-Suite-Time"), r.Header.Get("X-Suite-Nonce"), r.Header.Get("X-Suite-Sign"), body)
+	}))
+	defer door.Close()
+	target, _ := parseTarget(door.URL)
+	public := httptest.NewServer(handler(target))
+	defer public.Close()
+	for _, path := range []string{"/peer/v1/exchange", "/peer/v1/art/avatar", "/peer/v1/guide/7/art/A%20name%20%28it%27s%20odd%29%20%C3%A9%2B%26.png"} {
+		request, _ := http.NewRequest("POST", public.URL+path, strings.NewReader("{}"))
+		for i, name := range []string{"X-Suite-Friend", "X-Suite-Time", "X-Suite-Nonce", "X-Suite-Sign"} {
+			request.Header.Set(name, fmt.Sprint(i))
+		}
+		reply, err := http.DefaultClient.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, _ := io.ReadAll(reply.Body)
+		reply.Body.Close()
+		if want := "POST " + path + " 0123 {}"; string(body) != want || reply.Header.Get("X-Suite-Sign") != "answer" {
+			t.Errorf("got  %s\nwant %s", body, want)
+		}
+	}
+}

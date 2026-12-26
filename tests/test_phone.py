@@ -118,6 +118,72 @@ class PhoneTest(unittest.TestCase):
         self.assertFalse(list(self.folder().glob('*')) if self.folder().exists() else []); self.assertNotEqual(self.ready()['address'], old)
 
 
+
+class FriendsTest(unittest.TestCase):
+    """The same address, for friends: a code without a domain, and nothing more than the friend link behind it."""
+    @classmethod
+    def setUpClass(cls):
+        os.environ['MEDIA_PHONE_HELPER'] = HELPER; os.environ['BROWSER'] = 'true'
+        try: cls.d = T.Dashboard('Jess', gamertag='Moss Fox')
+        finally: del os.environ['MEDIA_PHONE_HELPER']
+        cls.ada = T.Dashboard('Ada')
+    @classmethod
+    def tearDownClass(cls): cls.d.api('/phone', {'do': 'forget'}); cls.d.close(); cls.ada.close()
+    folder, until, ready, linked = PhoneTest.folder, PhoneTest.until, PhoneTest.ready, PhoneTest.linked
+    def reachable(self):
+        self.d.api('/phone', {'do': 'friends-on'}); self.folder().mkdir(parents=True, exist_ok=True); (self.folder() / 'signed').touch(); (self.folder() / 'allowed').touch()
+        now = self.until('ready'); self.d.door = (self.folder() / 'door').read_text(); self.d.host = now['address'][8:]; return now
+    def mine(self): return self.d.api('/friends/manage')['url']
+
+    def test_1_from_the_button_to_a_linked_friend(self):
+        d, ada = self.d, self.ada; d.add('Lanterns of Vell'); d.add('Night Ferry', private='yes')
+        self.assertIn('address first', d.fails('/friends/invite', {'name': 'Ada'})[1])
+        now = d.api('/phone', {'do': 'friends-on'}); self.assertEqual((now['on'], now['friends']), (False, True)); self.assertEqual(self.mine(), ''); self.until('login')
+        now = self.reachable(); self.assertEqual(self.mine(), now['address']); self.assertEqual((now['on'], now['friends'], now['phones']), (False, True, []))
+        code = d.api('/friends/invite', {'name': 'Ada'})['code']; sent = json.loads(phone.base64.urlsafe_b64decode(code[4:] + '=' * (-len(code[4:]) % 4))); self.assertEqual(sent['u'], now['address'])
+        # Ada's PC can't reach ts.net in a test, so her code gets the door itself: the request is the same one the helper passes on
+        sent['u'] = d.door; code = 'MS1-' + phone.base64.urlsafe_b64encode(json.dumps(sent).encode()).decode()
+        friend = ada.api('/friends/accept', {'code': code})['friend']; self.assertEqual((friend['linked'], friend['error']), (True, ''))
+        self.assertEqual({i['title'] for i in ada.api('/friends/library')['items']}, {'Lanterns of Vell'})
+        self.assertTrue(d.api('/friends/manage')['friends'][0]['linked'])
+
+    def test_2_nothing_else_is_behind_it(self):
+        d = self.d; self.reachable(); v = Visitor(d); hello = v.ask('/peer/v1/hello'); self.assertEqual((hello[0], hello[1]), (200, '{"your_media_dashboard":true}'))
+        for path in ('/peer/v1/exchange', '/peer/v1/art/1', '/peer/v1/guide/1/index.html', '/peer/v1/copy/1', '/peer/v1/x'): self.assertIn(v.ask(path)[0], (401, 404), path); self.assertEqual(v.ask(path, 'POST', {'v': 1})[0], 401, path)
+        for path in ('/', '/link/' + 'a' * 24, '/peer/', '/peer', '/peer/v1', '/peer/v1/../../api/items', '/peer/v2/hello', '/api/items', '/api/status', '/static/app.js', '/walkthrough/1', '/api/friends/manage'):
+            status, body, _ = v.ask(path); self.assertIn(status, (401, 403, 404), path); self.assertNotIn('Jess', body); self.assertNotIn('Lanterns', body)
+        self.assertEqual(v.ask('/api/login', 'POST', {'password': T.PASSWORD})[0], 403); self.assertEqual(v.ask('/api/phone', 'POST', {'do': 'friends-off'})[0], 403)
+        self.assertIn('isn’t ready', d.fails('/phone', {'do': 'code'})[1])   # no phone codes while that part is off
+
+    def test_3_phones_and_friends_apart(self):
+        d = self.d; self.reachable(); v = self.linked(); self.assertEqual(v.ask('/')[0], 200); self.assertEqual(Visitor(d).ask('/peer/v1/hello')[0], 200)
+        for do in ('friends-on', 'friends-off'): self.assertEqual(v.ask('/api/phone', 'POST', {'do': do})[0], 403)
+        now = d.api('/phone', {'do': 'off'}); self.assertEqual((now['on'], now['friends'], now['state']), (False, True, 'ready'))   # friends keep going
+        self.assertEqual(v.ask('/')[0], 403); self.assertEqual(v.ask('/peer/v1/hello')[0], 200)
+        d.api('/phone', {'do': 'on'}); self.assertEqual(v.ask('/')[0], 200)
+        now = d.api('/phone', {'do': 'friends-off'}); self.assertEqual((now['on'], now['friends'], now['state']), (True, False, 'ready')); self.assertEqual(self.mine(), '')
+        self.assertEqual(v.ask('/')[0], 200); self.assertEqual(Visitor(d).ask('/peer/v1/hello')[0], 403)
+        self.assertEqual(d.api('/phone', {'do': 'off'})['state'], 'off')
+
+    def test_4_an_address_of_your_own_comes_back(self):
+        d = self.d; d.api('/phone', {'do': 'friends-off'}); d.api('/friends/address', {'url': 'https://friends.example.com', 'open_port': False})
+        now = self.reachable(); self.assertEqual(self.mine(), now['address']); self.assertIn('Turn that off first', d.fails('/friends/address', {'url': 'https://x.example.com'})[1])
+        d.api('/phone', {'do': 'friends-off'}); self.assertEqual(self.mine(), 'https://friends.example.com')
+        d.api('/friends/address', {'url': '', 'open_port': False})
+
+    def test_5_friends_switched_off(self):
+        d = self.d; self.reachable(); d.api('/profile', {'features': {'friends': False}}); now = d.api('/phone'); self.assertEqual((now['friends'], now['state']), (False, 'off'))
+        self.assertIn('switched off', d.fails('/phone', {'do': 'friends-on'})[1]); self.assertEqual(Visitor(d).ask('/peer/v1/hello')[0], 403)
+        d.api('/profile', {'features': {'friends': True}}); self.assertTrue(self.until('ready')['friends'])   # and on again, by itself
+
+    def test_6_after_a_restart_and_forget(self):
+        d = self.d; now = self.reachable(); d.stop(); os.environ['MEDIA_PHONE_HELPER'] = HELPER
+        try: d.start()
+        finally: del os.environ['MEDIA_PHONE_HELPER']
+        d.api('/login', {'password': T.PASSWORD}); d.csrf = d.api('/status')['csrf']; again = self.until('ready'); self.assertEqual((again['address'], again['friends'], self.mine()), (now['address'], True, now['address']))
+        gone = d.api('/phone', {'do': 'forget'}); self.assertEqual((gone['friends'], gone['on'], gone['state'], self.mine()), (False, False, 'off', ''))
+
+
 @unittest.skipUnless(os.environ.get('PHONE_LINK'), 'needs the real helper')
 class RealTest(unittest.TestCase):
     def test_tailscale_answers(self):
@@ -140,7 +206,7 @@ class PartsTest(unittest.TestCase):
     def test_codes_run_out(self):
         import tempfile
         with tempfile.TemporaryDirectory() as t:
-            p = phone.Phone(t); p.now = {'state': 'ready', 'address': 'https://a.b.ts.net'}; link = p.code()['link']; token = link.rsplit('/', 1)[1]
+            p = phone.Phone(t); p.state['on'] = True; p.now = {'state': 'ready', 'address': 'https://a.b.ts.net'}; link = p.code()['link']; token = link.rsplit('/', 1)[1]
             p.codes = {k: time.time() - 1 for k in p.codes}; self.assertIsNone(p.redeem(token, '')); self.assertEqual(p.state['phones'], [])
             for _ in range(phone.MAX_PHONES): self.assertTrue(p.redeem(p.code()['link'].rsplit('/', 1)[1], 'Android Mobile'))
             with self.assertRaises(ValueError): p.code()
@@ -156,4 +222,4 @@ class PartsTest(unittest.TestCase):
         with self.assertRaises(ValueError): qr.matrix('x' * 214)
 
 
-if __name__ == '__main__': unittest.main(defaultTest=['PhoneTest', 'PartsTest', 'RealTest'])
+if __name__ == '__main__': unittest.main(defaultTest=['PhoneTest', 'FriendsTest', 'PartsTest', 'RealTest'])

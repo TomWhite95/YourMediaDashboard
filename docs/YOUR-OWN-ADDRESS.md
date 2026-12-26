@@ -7,12 +7,12 @@ Your dashboard runs on your PC, and to begin with only your PC can open it. This
 | You want to… | You need |
 |---|---|
 | Use the dashboard on your PC | Nothing. You're done. |
-| Link with a friend who already has an address | Nothing. Ask them for a code and paste it. |
-| Be the one who invites friends | An address. [Way A](#way-a-no-domain-free) or [Way B](#way-b-your-own-domain) |
+| Link with a friend who sends you a code | Nothing. Paste it. |
+| Be the one who invites friends | Nothing. [Press the button](#way-a-the-button-free). Or use [your own domain](#way-b-your-own-domain) |
 | Open your own dashboard on your phone or laptop | [Your dashboard on your phone](#your-dashboard-on-your-phone) |
 | Import your Steam games | **No domain.** See [Steam's domain box](#steams-domain-box) |
 
-In a group, only one person needs an address for each link. If one of you hosts, everyone else just pastes a code.
+In a group, only one of each two needs to make the code. If one of you makes them all, everyone else just pastes one.
 
 ## Four words worth knowing
 
@@ -21,23 +21,23 @@ In a group, only one person needs an address for each link. If one of you hosts,
 - **Tunnel:** a small program on your PC that connects out to a company such as Cloudflare or Tailscale. Visitors go to them, and they pass it on to your PC. You don't open anything on your router.
 - **Port:** the door number on your PC. Yours are **8791** for friends and **8790** for your own dashboard, unless you chose others during setup.
 
-**Keep the two doors apart.** The friends door shows friends what you share and has no login page. The other one is your whole dashboard.
+**Keep the two doors apart** if you set this up yourself. The friends door shows friends what you share and has no login page. The other one is your whole dashboard.
 
-## Way A: no domain, free
+## Way A: the button, free
 
-Best if you've never done this. It takes about ten minutes.
+Best for nearly everyone.
 
-1. Install [Tailscale](https://tailscale.com/download) on the PC that runs your dashboard, and sign in.
-2. Right-click the Start button, choose **Terminal (Admin)**, and run:
+1. On your PC, open **Settings → Friends**, type your friend's name and press **Make a code**.
+2. The first time, sign in on the page that opens, and allow the address on the next one.
+3. Your code appears. Send it to your friend, privately.
 
-   ```
-   tailscale funnel --bg 8791
-   ```
+It uses the same free Tailscale address as [your phone](#your-dashboard-on-your-phone), and friends can only reach what you share with them.
 
-3. The first time, it asks you to approve Funnel in your browser. Do that, and run the line again if it stopped.
-4. It prints an address ending in `.ts.net`. That's yours. A new one can take about ten minutes to work.
+<details><summary>Already have Tailscale on this PC, and rather do it by hand?</summary>
 
-Now go to [Invite your friends](#invite-your-friends).
+In **Terminal (Admin)**, run `tailscale funnel --bg 8791`, and use the address it prints as **My address**.
+
+</details>
 
 ## Way B: your own domain
 
@@ -47,7 +47,7 @@ Best if you have a domain, or would like a nicer address. You need a free Cloudf
 
 - **Buying one?** Buying it [from Cloudflare](https://domains.cloudflare.com/) is the simplest, because it's set up for you. Look at the yearly renewal price, not only the first year.
 - **Already have one somewhere else?** [Add it to Cloudflare](https://developers.cloudflare.com/fundamentals/manage-domains/add-site/): choose **Domains → Onboard a domain**, then change the two nameservers at the company you bought it from. That can take a while to come through.
-- **Does it already run a website or your email?** Check that Cloudflare copied every DNS record **before** you change the nameservers, and turn DNSSEC off at the old company first. If that sounds worrying, use a different domain or Way A.
+- **Does it already run a website or your email?** Check that Cloudflare copied every DNS record **before** you change the nameservers, and turn DNSSEC off at the old company first. If that sounds worrying, use Way A.
 
 **2. Make the tunnel**
 
@@ -70,9 +70,9 @@ Menu names change now and then. [Cloudflare's own guide](https://developers.clou
 
 ## Invite your friends
 
-1. **Test it.** Open your address with `/peer/v1/hello` after it, such as `https://friends.example.com/peer/v1/hello`. You should see `{"your_media_dashboard":true}`. Try it on your phone with Wi-Fi off, to be sure it works from outside.
-2. In your dashboard, open **Settings → Friends**. Enter the address under **My address** and press **Save address**.
-3. Type a friend's name, press **Create code**, and send it to them privately. Each code works for one friend.
+1. **With your own domain, test it first.** Open your address with `/peer/v1/hello` after it, such as `https://friends.example.com/peer/v1/hello`. You should see `{"your_media_dashboard":true}`. Try it on your phone with Wi-Fi off, to be sure it works from outside.
+2. In your dashboard, open **Settings → Friends → Use my own domain or an open port instead**. Enter the address under **My address** and press **Save address**.
+3. Type a friend's name, press **Make a code**, and send it to them privately. Each code works for one friend.
 4. They install their own copy, switch Friends on, paste the code and press **Connect**.
 
 Your PC has to be on for new updates to reach them. When it's off, they still see your last one.
@@ -95,7 +95,7 @@ Nothing gets installed on your phone, and there is no password to type. To keep 
 
 **Who can open it.** Only devices that scanned a code. A code works once, for ten minutes, and can only be made on the PC itself. Anyone else sees "This device isn't linked", without your name or a login page. The address itself isn't a secret: every https address is listed in public logs. Treat a linked phone like a key: keep its screen lock on.
 
-**Taking it back.** On the same page you can remove one phone, turn the whole thing off, or forget everything and sign out of Tailscale. Changing your dashboard password removes every phone.
+**Taking it back.** On the same page you can remove one phone, turn it off, or forget everything and sign out of Tailscale. Friends you made a code for the same way share the address, but not the access: turning off your phone leaves them linked. Signing out of Tailscale gives you a new address, so they'd need a new code. Changing your dashboard password removes every phone.
 
 | If | Then |
 |---|---|
@@ -149,7 +149,7 @@ Your key stays on your PC. Don't type it into any other website.
 
 ## Staying safe
 
-- Give out the **friends** address only, never the one for your own dashboard.
+- Send friends a **code**. If you made your own addresses, give out the friends one only, never the one for your own dashboard.
 - Avoid forwarding port 8790 on your router. It isn't encrypted.
 - Never send a phone code to anyone. Whoever opens it first is linked, and sees everything you see.
-- To stop, run `tailscale funnel --https=443 off` or `tailscale serve --https=8443 off`, or delete the route or tunnel in Cloudflare. Removing a friend in **Settings → Friends** cuts that one person off at once.
+- To stop, press **Turn it off** in **Settings → Friends** or **Settings → Phone**. If you set something up by hand, run `tailscale funnel --https=443 off` or `tailscale serve --https=8443 off`, or delete the route or tunnel in Cloudflare. Removing a friend in **Settings → Friends** cuts that one person off at once.

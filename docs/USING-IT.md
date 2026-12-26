@@ -90,7 +90,7 @@ Eight sections, one open at a time:
 | **Updates and uninstall** | The newest version, the control panel, and removing it |
 
 ## Friends
-Each person runs their own copy. **Only one of you needs an address the other can reach**: that person creates an invite code, and the other pastes it. You can link up to 50 friends and compare with each of them.
+Each person runs their own copy. One of you presses **Make a code**, and the other pastes it. The first time, you sign in once with Tailscale, free. No domain, no router settings. You can link up to 50 friends and compare with each of them.
 
 Seen something you like? **＋ Add to mine** copies it into your own library: you choose the details, cover, notes and walkthrough. Played or watched it together? **Import all** brings the same status, hours and dates too, but never their rating or notes.
 
@@ -102,7 +102,7 @@ Seen something you like? **＋ Add to mine** copies it into your own library: yo
 | Tailscale Funnel, no domain needed | Free | Yes |
 | Opening a port on your router | Free | **No** |
 
-The **Friends** page walks you through it until someone is linked. Step by step: **[Connecting friends](CONNECTING-FRIENDS.md)**. New to domains and tunnels? Start with **[Your own address: the basics](YOUR-OWN-ADDRESS.md)**.
+The **Friends** page walks you through it until someone is linked. Step by step: **[Connecting friends](CONNECTING-FRIENDS.md)**. Rather use your own domain? See **[Your own address: the basics](YOUR-OWN-ADDRESS.md)**.
 
 ![A friend's dashboard](images/friends.webp)
 

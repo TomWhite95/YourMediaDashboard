@@ -62,8 +62,8 @@ const pages=[
  {id:'friends',nav:'Friends',html:()=>`<p class="eyebrow">FRIENDS</p><h1>Connect with <em>friends?</em></h1><p class="lead">Compare progress and browse each other’s collections. You can link as many as 50 friends.</p>
   ${yesNo('friends','Each friend runs their own copy.','You can switch this on later.')}
   <div id="ways" class="${pick.friends?'':'hidden'}"><div class="stack" role="radiogroup" aria-label="How you connect">
-   <label class="choice"><input type="radio" name="way" value="theirs" ${pick.friend_way==='theirs'?'checked':''}><b>A friend will send me a code, or I’ll sort it out later</b><span>You need nothing else.</span></label>
-   <label class="choice"><input type="radio" name="way" value="domain" ${pick.friend_way==='domain'?'checked':''}><b>I have a domain or a tunnel</b><span>The safest way to be the one who sends codes.</span></label>
+   <label class="choice"><input type="radio" name="way" value="theirs" ${pick.friend_way==='theirs'?'checked':''}><b>Set it up in my dashboard</b><span>Paste a friend’s code, or press a button to make one. Free, and no domain needed.</span></label>
+   <label class="choice"><input type="radio" name="way" value="domain" ${pick.friend_way==='domain'?'checked':''}><b>I have my own domain or tunnel</b><span>Codes you send use that address.</span></label>
    <label class="choice"><input type="radio" name="way" value="port" ${pick.friend_way==='port'?'checked':''}><b>I’ll open a port on my router</b><span>Works, but what you share is not encrypted on the way.</span></label></div>
    <div id="address" class="panel ${pick.friend_way==='theirs'?'hidden':''}"><label class="field" for="furl">Your address</label><input type="text" id="furl" value="${H(pick.friend_url)}" autocomplete="off" spellcheck="false"><p class="hint" id="address-hint"></p></div></div>`,
   ready(){const sync=()=>{const on=stageEl().querySelector('[name=friends][value=yes]').checked,way=stageEl().querySelector('[name=way]:checked').value;

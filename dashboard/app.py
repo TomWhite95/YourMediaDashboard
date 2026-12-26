@@ -17,7 +17,7 @@ from suite import Profile
 import artwork, guidein, guides, importer, lookup, noai, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='1.15.0'
+VERSION='1.16.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -1178,7 +1178,7 @@ def start_peers():
 PHONE=None
 def start_phone():
  global PHONE
- PHONE=phone_link.Phone(DATA,os.environ.get('MEDIA_PHONE_HELPER',''),title=lambda:PROFILE.owner()+' dashboard');PHONE.open_door(App)
+ PHONE=phone_link.Phone(DATA,os.environ.get('MEDIA_PHONE_HELPER',''),title=lambda:PROFILE.owner()+' dashboard',peers=PEERS,friends_on=lambda:PROFILE.on('friends'));PHONE.open_door(App)
 
 def friend_card(friend):
  """What the browser needs to know about one friend. The shared secret never leaves the server."""
@@ -1684,6 +1684,7 @@ class App(BaseHTTPRequestHandler):
    if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
    PROFILE.save(changes)
    if PROFILE.on('friends') and not before and not PEERS.port:PEERS.start(PEER_PORT)
+   if PHONE and PROFILE.on('friends')!=before:PHONE.settle()
    self.result({**PROFILE.public(),**art_keys()});return True
   if p=='/api/update' and method=='GET':
    manager=os.environ.get('MEDIA_MANAGER','');self.result({**updates.look(VERSION,q.get('fresh',['0'])[0]=='1'),'here':self.at_this_pc(),'can':bool(manager) and Path(manager).is_file()});return True
@@ -1696,6 +1697,10 @@ class App(BaseHTTPRequestHandler):
    if do=='code':self.result(PHONE.code());return True
    if do=='on':PHONE.switch(True,browse=True)
    elif do=='off':PHONE.switch(False)
+   elif do=='friends-on':
+    if not PROFILE.on('friends'):self.error('Friends are switched off. Switch them on in Settings, under You.',409);return True
+    PHONE.switch(True,browse=True,what='friends')
+   elif do=='friends-off':PHONE.switch(False,what='friends')
    elif do=='forget':PHONE.forget()
    else:self.error('Unknown request');return True
    self.result(PHONE.status(True));return True
@@ -1747,8 +1752,9 @@ class App(BaseHTTPRequestHandler):
   if not PROFILE.on('friends'):self.error('Friends are switched off in Settings',409);return True
   try:
    if p=='/api/friends/manage' and method=='GET':
-    self.result({'url':PEERS.state['url'],'open_port':PEERS.state['open_port'],'port':PEER_PORT,'dashboard_port':PORT,'listen_error':PEERS.listen_error,'friends':[friend_card(f) for f in PEERS.friends()]});return True
+    self.result({'url':PEERS.state['url'],'open_port':PEERS.state['open_port'],'port':PEER_PORT,'dashboard_port':PORT,'phone':PHONE.status(self.at_this_pc()) if PHONE else None,'listen_error':PEERS.listen_error,'friends':[friend_card(f) for f in PEERS.friends()]});return True
    if p=='/api/friends/address' and method=='POST':
+    if PHONE and PHONE.for_friends():self.error('Friends reach you through Tailscale now. Turn that off first.',409);return True
     data=self.parse_body(4096);PEERS.configure(data.get('url',''),data.get('open_port') is True)
     self.result({'url':PEERS.state['url'],'listen_error':PEERS.listen_error});return True
    if p=='/api/friends/invite' and method=='POST':

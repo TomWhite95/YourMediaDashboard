@@ -220,6 +220,11 @@ class Peers:
         if self.port: self.listen(self.port)
         self.wake.set()
 
+    def own(self, url):
+        """A new address of my own, from now on in every code I make. Those I call hear about it straight away."""
+        with self.lock: self.state['url'] = url; self.save()
+        self.wake.set()
+
     # ---------------------------------------------------------------- calling out
     def call(self, friend, method, path, body=b'', limit=MAX_SNAPSHOT, timeout=20):
         if not friend.get('url'): raise PeerError('This friend has no address of their own, so covers and guides arrive only when they call you.')
