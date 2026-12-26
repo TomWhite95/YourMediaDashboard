@@ -44,6 +44,7 @@ FIELDS = {
     'listening_platform': 'listening platform|audiobook app',
     'quote': 'quote|top quote|favourite quote|favorite quote',
     'review': 'review|my review|brief review|thoughts|opinion',
+    'private': 'private|hidden from friends',
     'notes': 'notes|note|private notes|my notes|comments|comment|remarks|description',
     'links': 'link|links|url|website|letterboxd uri|imdb link|steam link|goodreads link|walkthrough|walkthrough url|guide|guide url|guide link',
 }
@@ -52,7 +53,7 @@ LABELS = {'title': 'Title', 'type': 'Library (game, book…)', 'status': 'Status
           'start_date': 'Date started', 'creator': 'Made by', 'platform': 'Platform or format', 'genre': 'Genre', 'year': 'Release year',
           'length': 'Hours or pages', 'progress_percent': 'Reading progress %', 'series': 'Series', 'series_number': 'Number in series', 'categories': 'Your categories', 'ownership': 'Ownership', 'subscription': 'Subscription',
           'cost': 'Money spent', 'installation_size': 'Installation size', 'narrator': 'Narrator', 'listening_platform': 'Listening platform', 'quote': 'Quote',
-          'review': 'Review', 'notes': 'Notes', 'links': 'Links'}
+          'review': 'Review', 'notes': 'Notes', 'links': 'Links', 'private': 'Private, hidden from friends (yes/no)'}
 # Numbers that belong to other people, or that would mislead if they landed in a personal field.
 IGNORE = re.compile(r'\b(average|avg|imdb rating|metacritic|critic|num votes|votes|members|isbn|asin|ean|const|id|position|rank|bayesian|read count|year read)\b')
 ONLY = {'narrator': {'books'}, 'listening_platform': {'books'}, 'progress_percent': {'books'}, 'subscription': {'games'}, 'cost': {'games'},
@@ -678,6 +679,8 @@ def prepare(sheets, choices, existing, day_first=True, libraries=TYPES, filename
                         if '%' not in value and 0 < amount < 1: amount *= 100
                         if 0 <= amount <= 100 and kind == 'books': attrs[field] = str(round(amount))
                 elif field in ONLY and kind not in ONLY[field]: extra_notes.append(f'{LABELS[field]}: {value}')
+                elif field == 'private':
+                    if value.strip().lower() in YES: attrs[field] = 'yes'
                 elif field == 'categories': attrs[field] = shelf.join([value])
                 elif field == 'platform' and kind == 'books' and plain(value) in ('unknown binding',): continue
                 else: attrs[field] = value[:8000]

@@ -30,6 +30,7 @@ jobs:
       - run: python tests/test_ready.py
       - run: python tests/test_update.py
       - run: python tests/test_phone.py
+      - run: python tests/test_sharing.py
       - run: python tools/build.py --bundle-python
       - name: Attach to the release, or draft one
         shell: bash

@@ -58,6 +58,15 @@ Works without any other service, but **what you share is not encrypted on the wa
 
 Snapshots update about once a minute, and the last one stays visible when your friend is offline. If only one of you has an address, that person can't open or copy the other's walkthroughs; everything else works both ways.
 
+## Choose what each friend sees
+
+To begin with, a friend sees every library you've switched on. To change that:
+
+- **Per friend:** in **Settings → Friends**, press **Change** next to their name and untick what you'd rather keep to yourself. **Games** includes your achievements and Gamerscore. You can also choose under **What they'll see** while making or pasting a code, before anything is sent.
+- **Per entry:** open it and press **🔒 Make private**. No friend sees it, its guide or its score. For a lot at once, use **Edit multiple**.
+
+Changes arrive the next time your dashboards talk, usually within a minute. What a friend has already seen can't be unseen, and what they copied into their own library stays theirs. Private hides things from friends; anyone signed in to your own dashboard still sees everything.
+
 ## Add something of theirs to yours
 
 Open it on your friend's dashboard and press **＋ Add to mine**. Choose a status and what comes along: the details, the cover, their notes if they share them, and a copy of the walkthrough that starts from zero.

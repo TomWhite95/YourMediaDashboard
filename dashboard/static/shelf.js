@@ -117,6 +117,7 @@ function editPicked(){
  <div class="form-field"><label for="bulk-start">Start date</label><select id="bulk-start" name="start_date"><option value="">Leave as it is</option>${got?`<option value="got">The day I got it on Steam (known for ${fmt(got)})</option>`:''}<option value="here">The day I added it here</option><option value="day">Choose a day</option><option value="clear">Empty it</option></select><input type="date" name="start_date_day" aria-label="Start date: day" hidden></div>
  <div class="form-field"><label for="bulk-end">Completion date</label><select id="bulk-end" name="completed_date"><option value="">Leave as it is</option>${played?`<option value="played">The day I last played, from Steam (known for ${fmt(played)})</option>`:''}<option value="day">Choose a day</option><option value="clear">Empty it</option></select><input type="date" name="completed_date_day" aria-label="Completion date: day" hidden><p class="small muted">Only used on finished ones.</p></div>
  <label class="tick wide" id="bulk-keep" hidden><input type="checkbox" name="keep" checked><span>Leave dates I’ve already filled in</span></label></div>
+ ${feature('friends')||list.some(isPrivate)?`<div class="form-field"><label for="bulk-private">Friends</label><select id="bulk-private" name="private"><option value="">Leave as it is</option><option value="yes">🔒 Private: hide from friends</option><option value="no">Show to friends</option></select></div>`:''}
  <div class="field-error" role="alert"></div><div class="modal-footer"><div></div><div class="right-actions"><button type="button" class="button button-outline" data-close="1">Cancel</button><button type="submit" class="button button-primary">Change ${entries(list.length)}</button></div></div></form></div>`);
  $('#bulk-status').focus();
 }
@@ -213,9 +214,9 @@ document.addEventListener('submit',e=>{
  const work={
   'bulk-form':async()=>{
    if($('#category-new')?.value.trim())addTypedCategory(form.querySelector('.category-field'));
-   const f=new FormData(form),body={ids:picked().map(i=>i.id),status:f.get('status'),add:splitCategories(f.get('categories')),remove:f.getAll('remove'),keep:f.get('keep')==='on'};
+   const f=new FormData(form),body={ids:picked().map(i=>i.id),status:f.get('status'),add:splitCategories(f.get('categories')),remove:f.getAll('remove'),keep:f.get('keep')==='on',...(f.get('private')?{private:f.get('private')}:{})};
    for(const k of ['start_date','completed_date'])if(f.get(k)){body[k]={how:f.get(k),day:f.get(k+'_day')};if(f.get(k)==='day'&&!f.get(k+'_day'))throw Error('Choose the day first.')}
-   if(!body.status&&!body.add.length&&!body.remove.length&&!body.start_date&&!body.completed_date)throw Error('Nothing to change yet. Choose something above.');
+   if(!body.status&&!body.add.length&&!body.remove.length&&!body.start_date&&!body.completed_date&&!body.private)throw Error('Nothing to change yet. Choose something above.');
    const r=await changeMany(body);closeModal();stopPicking();render();if(!r.changed)toast('They were like that already');
   },
   'delete-form':async()=>{const r=await api('/items/bulk',{method:'POST',body:JSON.stringify({action:'delete',confirm:$('#delete-word').value.trim(),ids:picked().map(i=>i.id)})});takeItems(await api('/items'));closeModal();stopPicking();render();toast(`${entries(r.deleted.length)} deleted`)},

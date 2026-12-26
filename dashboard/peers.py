@@ -84,7 +84,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 class Peers:
     def __init__(self, data_dir, *, me, snapshot, cover, guide, avatar, copy=None):
-        """me() -> {'name','gamertag'}; the other callbacks return bytes or None."""
+        """me() -> {'name','gamertag'}. snapshot, cover, guide and copy get the friend first: not everyone sees the same."""
         self.dir = Path(data_dir) / 'friends'
         self.file = self.dir / 'friends.json'
         self.me, self.build_snapshot = me, snapshot
@@ -155,13 +155,13 @@ class Peers:
         except OSError: return ''
 
     # ---------------------------------------------------------------- pairing
-    def invite(self, label=''):
+    def invite(self, label='', shares=None):
         with self.lock:
             if len(self.state['friends']) >= MAX_FRIENDS: raise PeerError(f'You can link up to {MAX_FRIENDS} friends.')
             if not self.state['url']:
                 raise PeerError('Add your own address first, or ask your friend to create the code instead. Only one of you needs an address.')
             friend = {'id': secrets.token_hex(6), 'secret': secrets.token_hex(32), 'name': str(label or '').strip()[:64] or 'New friend',
-                      'gamertag': '', 'url': '', 'created': int(time.time()), 'linked': False, 'last_ok': None, 'error': '', 'invited': True}
+                      'gamertag': '', 'url': '', 'created': int(time.time()), 'linked': False, 'last_ok': None, 'error': '', 'invited': True, 'shares': shares}
             self.state['friends'].append(friend); self.save()
         return friend['id'], self.code(friend['id'])
 
@@ -171,7 +171,7 @@ class Peers:
         body = {'u': self.state['url'], 'i': fid, 's': friend['secret'], 'n': self.me()['name'][:64]}
         return CODE_PREFIX + base64.urlsafe_b64encode(json.dumps(body, ensure_ascii=False, separators=(',', ':')).encode()).decode().rstrip('=')
 
-    def accept(self, code):
+    def accept(self, code, shares=None):
         code = re.sub(r'\s+', '', str(code or ''))
         if not code.startswith(CODE_PREFIX) or len(code) > 2000: raise PeerError('That does not look like an invite code. It should start with MS1-')
         try:
@@ -187,7 +187,7 @@ class Peers:
                 raise PeerError('That is your own invite code. Send it to your friend.' if self.find(fid).get('invited') else 'You have already added this friend.')
             if len(self.state['friends']) >= MAX_FRIENDS: raise PeerError(f'You can link up to {MAX_FRIENDS} friends.')
             self.state['friends'].append({'id': fid, 'secret': secret, 'name': name, 'gamertag': '', 'url': url, 'created': int(time.time()),
-                                          'linked': False, 'last_ok': None, 'error': '', 'invited': False})
+                                          'linked': False, 'last_ok': None, 'error': '', 'invited': False, 'shares': shares})
             self.save()
         try: self.sync(fid)
         except PeerError as error: self.update(fid, error=str(error))
@@ -207,6 +207,11 @@ class Peers:
         if friend.get('invited'): raise PeerError('This friend tells you their own address.')
         if not url: raise PeerError('Enter their new address')
         self.update(fid, url=url, error=''); self.sync(fid)
+
+    def share(self, fid, shares):
+        """Which libraries this friend gets: a list, or None for everything. Sent at once where I'm the one who calls."""
+        if not self.find(fid): raise PeerError('Unknown friend')
+        self.update(fid, shares=shares); self.wake.set()
 
     def configure(self, url, open_port):
         url = clean_url(url)
@@ -247,7 +252,7 @@ class Peers:
             friend = self.find(fid)
             if not friend: raise PeerError('Unknown friend')
             if not friend['url']: raise PeerError('Waiting for your friend to connect.')
-            mine = self.build_snapshot(); my_hash = digest(snapshot_bytes(mine))
+            mine = self.build_snapshot(friend); my_hash = digest(snapshot_bytes(mine))
             payload = {'v': 1, **self.me(), 'url': self.state['url'], 'hash': my_hash, 'have': self.snapshot_hash(fid)}
             if friend.get('delivered') != my_hash: payload['snapshot'] = mine
             for _ in range(2):
@@ -259,7 +264,7 @@ class Peers:
                         name=str(reply.get('name') or friend['name'])[:64], gamertag=str(reply.get('gamertag') or '')[:64])
             # They cannot call me, so hand over the artwork they are missing.
             for wanted in [w for w in reply.get('want', []) if w == 'avatar' or type(w) is int][:6]:
-                raw = self.own_avatar() if wanted == 'avatar' else self.own_cover(wanted)
+                raw = self.own_avatar() if wanted == 'avatar' else self.own_cover(friend, wanted)
                 if raw: self.call(friend, 'POST', f'{PREFIX}/art/{wanted}', raw, limit=10000)
         except PeerError as error:
             self.update(fid, error=str(error)); raise
@@ -375,15 +380,15 @@ class Peers:
             if art:
                 name = art.group(1) if art.group(1) == 'avatar' else int(art.group(1))
                 if method == 'POST': self.store_art(fid, name, body); return reply(200, b'{"ok":true}')
-                raw = self.own_avatar() if name == 'avatar' else self.own_cover(name)
+                raw = self.own_avatar() if name == 'avatar' else self.own_cover(friend, name)
                 return reply(200, raw, image_type(raw) or 'application/octet-stream') if raw else fail(404, 'No artwork')
             guide = re.fullmatch(re.escape(PREFIX) + r'/guide/(\d{1,12})/(.+)', path)
             if guide and method == 'GET':
-                raw = self.own_guide(int(guide.group(1)), unquote(guide.group(2)))
+                raw = self.own_guide(friend, int(guide.group(1)), unquote(guide.group(2)))
                 return reply(200, raw, 'application/octet-stream') if raw is not None else fail(404, 'That walkthrough is not available')
             whole = re.fullmatch(re.escape(PREFIX) + r'/copy/(\d{1,12})', path)
             if whole and method == 'GET':
-                raw = self.own_copy(int(whole.group(1))) if self.own_copy else None
+                raw = self.own_copy(friend, int(whole.group(1))) if self.own_copy else None
                 return reply(200, raw, 'application/zip') if raw else fail(404, 'Your friend doesn’t share a copy of that walkthrough.')
             fail(404, 'Not found')
         except PeerError as error: fail(400, str(error))
@@ -403,7 +408,7 @@ class Peers:
         if friend.get('invited'): changes['url'] = url
         if not (friend.get('invited') and url): changes['error'] = ''
         self.update(fid, **changes)
-        mine = self.build_snapshot(); my_hash = digest(snapshot_bytes(mine))
+        mine = self.build_snapshot(friend); my_hash = digest(snapshot_bytes(mine))
         return {'v': 1, **self.me(), 'hash': my_hash, 'snapshot': None if data.get('have') == my_hash else mine, 'need': need,
                 'want': [] if need or (url and not friend.get('error')) else self.missing_art(fid)}
 
