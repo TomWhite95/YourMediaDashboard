@@ -29,6 +29,7 @@ Guides to add to your dashboard. The easy way: open **Guides → Find a ready-ma
 | [Sniper Ghost Warrior Contracts](sniper-ghost-warrior-contracts-tracker.html) | PC | Offline | Creator's Vision | No. The DLC adds no single-player missions. | Custom | No |
 | [Star Wars Jedi: Fallen Order](star-wars-jedi-fallen-order-tracker.html) | PC | Offline | Creator's Vision | No. The game has no story DLC, and the paid extras are only cosmetic. | Custom | Yes, built in |
 | [Star Wars: Squadrons](star-wars-squadrons-tracker.html) | PC, version 4.0 or later | Offline | Creator's Vision | No. The game only had free updates. | Custom | Yes, built in |
+| [Suzerain](suzerain-tracker.html) | PC, version 4.0.0 | Offline | Creator's Vision | No. Kingdom of Rizia and The Neutral Lens are left out. | Custom | No |
 | [SWAT 3: Tactical Game of the Year Edition](swat-3-tactical-game-of-the-year-edition-tracker.html) | PC | Offline | Creator's Vision | No. Everything comes with this edition. | Custom | No |
 | [The Witcher 2: Assassins of Kings](the-witcher-2-assassins-of-kings-tracker.html) | PC, Enhanced Edition | Offline | Creator's Vision | No. The nine DLC packs are free with the Enhanced Edition. | Custom | Yes, built in |
 | [The Witcher: Enhanced Edition](the-witcher-enhanced-edition-tracker.html) | PC, version 1.5 | Offline | Creator's Vision | No. The extra adventures come with this edition. | Custom | No |
