@@ -2,6 +2,7 @@ import {env} from "../server/env";
 import {ANCIENT_GODS,knownSteamPackage,packageIdForGame,isAncientGodsSearch,fetchPackageQuote,refreshPackageGame} from "./steam-packages";
 import {parseSteamAppId,poundsFromPence,validChanges,eventsToDaily,type Change} from "./history";
 import type {Game} from "./scoring";
+import {currency,gameIn,manualIn} from "./currency";
 import {fetchStoreApp,parseIndexPrice,reconcileAppPrice,type PriceCheck} from "./steam-store";
 import {mergeManual,type ManualBundle} from "./manual-history";
 export const db=()=>{if(!env.DB)throw new Error("Database unavailable.");return env.DB};
@@ -32,7 +33,7 @@ const safeUrl=(x:unknown,id:number)=>typeof x==="string"&&x===`https://steamidx.
 export type Candidate={appId:number;title:string;type:string;year?:number|string;price:number|null;image?:string};
 function candidate(x:any):Candidate|null{
  const id=parseSteamAppId(x.appId);if(!id||typeof x.name!=="string")return null;
- return{appId:id,title:x.name,type:typeof x.type==="string"?x.type:"unknown",year:x.releaseYear??x.releaseDate?.slice(0,4),price:x.price?.currency==="GBP"?poundsFromPence(x.price.finalPrice):null,image:safeImage(x.headerImage)};
+ return{appId:id,title:x.name,type:typeof x.type==="string"?x.type:"unknown",year:x.releaseYear??x.releaseDate?.slice(0,4),price:x.price?.currency===currency()?poundsFromPence(x.price.finalPrice):null,image:safeImage(x.headerImage)};
 }
 export async function search(query:string,key:string|null):Promise<Candidate[]>{
  const id=parseSteamAppId(query);
@@ -42,7 +43,7 @@ export async function search(query:string,key:string|null):Promise<Candidate[]>{
  }
  if(id){const direct=await fetchStoreApp(id);if(direct.meta?.title)return [{appId:id,title:direct.meta.title,type:direct.meta.type??"unknown",price:direct.quote?.price??null,image:direct.meta.image}];if(!key)return [];const j=await request(`/apps/${id}`,key);const c=candidate(j.data);return c?[c]:[]}
  if(!key)throw new Error("Connect Steam Index to search by title, or enter the exact Steam App ID.");
- const j=await request("/search?"+new URLSearchParams({q:query,currency:"GBP",limit:"25"}),key);
+ const j=await request("/search?"+new URLSearchParams({q:query,currency:currency(),limit:"25"}),key);
  if(!Array.isArray(j.data))throw new ProviderError("Unexpected catalogue result.",502);
  return j.data.map(candidate).filter(Boolean).filter((x:Candidate)=>["game","dlc","unknown"].includes(x.type.toLowerCase()));
 }
@@ -50,8 +51,8 @@ export async function pullHistory(id:number,key:string):Promise<{history:Game["h
  let cursor:string|null=null,all:Change[]=[],low:number|null=null,lowAt:string|undefined;let pages=0;
  const asOf=new Date().toISOString();
  do{
-  const params=new URLSearchParams({currency:"GBP",limit:"100"});if(cursor)params.set("cursor",cursor);
-  const r=await request(`/apps/${id}/prices/history?`+params,key);if(r.data?.currency!=="GBP"||r.data?.appId!==id||!Array.isArray(r.data.changes))throw new ProviderError("Steam Index did not return GBP price history for this app.",502);
+  const params=new URLSearchParams({currency:currency(),limit:"100"});if(cursor)params.set("cursor",cursor);
+  const r=await request(`/apps/${id}/prices/history?`+params,key);if(r.data?.currency!==currency()||r.data?.appId!==id||!Array.isArray(r.data.changes))throw new ProviderError("Steam Index did not return "+currency()+" price history for this app.",502);
   all.push(...validChanges(r.data.changes));const floor=poundsFromPence(r.data.lowest?.finalPrice);if(floor!==null&&floor>0&&(low===null||floor<=low)){low=floor;const at=r.data.lowest?.at;if(typeof at==="string"&&Number.isFinite(Date.parse(at)))lowAt=at.slice(0,10)}
   cursor=typeof r.meta?.nextCursor==="string"&&r.meta.nextCursor? r.meta.nextCursor:null;pages++;
  }while(cursor&&pages<8&&(!all.length||Math.min(...all.map(c=>Date.parse(c.at)))>Date.now()-366*86400000));
@@ -68,7 +69,7 @@ export async function refreshGame(g:Game,key:string|null,opts:{forceHistory?:boo
  const id=g.appId;if(!id)return g;
  const [store,index]=await Promise.all([
   opts.storeCheck??fetchStoreApp(id),
-  opts.indexCheck??(key?request("/apps?"+new URLSearchParams({ids:String(id),currency:"GBP"}),key).then(r=>parseIndexPrice(Array.isArray(r.data)?r.data.find((row:any)=>row.appId===id):null,id)).catch(e=>({quote:null,issue:e instanceof Error?e.message:"Steam Index unavailable."} as PriceCheck)):Promise.resolve({quote:null,issue:"Steam Index not connected."} as PriceCheck))
+  opts.indexCheck??(key?request("/apps?"+new URLSearchParams({ids:String(id),currency:currency()}),key).then(r=>parseIndexPrice(Array.isArray(r.data)?r.data.find((row:any)=>row.appId===id):null,id)).catch(e=>({quote:null,issue:e instanceof Error?e.message:"Steam Index unavailable."} as PriceCheck)):Promise.resolve({quote:null,issue:"Steam Index not connected."} as PriceCheck))
  ]);
  const updated=reconcileAppPrice(g,store,index),audit=updated.steamPriceAudit!;
  const changedAt=index.quote?.changedAt;
@@ -107,10 +108,18 @@ export async function getGames(owner:string):Promise<Game[]>{
  return rows.results.map(r=>mergeManual(JSON.parse(r.payload),r.manual?JSON.parse(r.manual):undefined));
 }
 export async function storeGame(owner:string,g:Game){
+ // A refresh that was under way while the currency changed must not write the old one's prices over the new.
+ if(g.currency&&g.currency!==currency())throw new Error("The currency changed meanwhile. Refresh again.");
+ g={...g,currency:currency()};
  const packageId=packageIdForGame(g);
  if(packageId){const dup=await db().prepare("SELECT id FROM tracked_games WHERE owner=? AND id!=? AND json_extract(payload,'$.steamPackageId')=?").bind(owner,g.id,packageId).first();if(dup)throw new Error("That Steam package is already on your wishlist.")}
 
  if(g.appId){const dup=await db().prepare("SELECT id FROM tracked_games WHERE owner=? AND app_id=? AND id!=?").bind(owner,g.appId,g.id).first();if(dup)throw new Error("That Steam app is already on your wishlist.")}
  await db().prepare("INSERT INTO tracked_games (owner,id,app_id,payload,updated) VALUES (?,?,?,?,?) ON CONFLICT(owner,id) DO UPDATE SET app_id=excluded.app_id,payload=excluded.payload,updated=excluded.updated").bind(owner,g.id,g.appId??null,JSON.stringify(g),Date.now()).run();
  return withManual(owner,g);
+}
+// Every game and every pasted history at once, or nothing.
+export async function changeCurrency(owner:string){
+ const to=currency(),games=(await db().prepare("SELECT id,payload FROM tracked_games WHERE owner=?").bind(owner).all<{id:string;payload:string}>()).results,manual=(await db().prepare("SELECT id,payload FROM manual_history WHERE owner=?").bind(owner).all<{id:string;payload:string}>()).results;
+ await db().batch([...games.map(r=>db().prepare("UPDATE tracked_games SET payload=? WHERE owner=? AND id=?").bind(JSON.stringify(gameIn(JSON.parse(r.payload),to)),owner,r.id)),...manual.map(r=>db().prepare("UPDATE manual_history SET payload=? WHERE owner=? AND id=?").bind(JSON.stringify(manualIn(JSON.parse(r.payload),to)),owner,r.id))]);
 }

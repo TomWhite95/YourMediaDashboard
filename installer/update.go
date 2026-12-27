@@ -215,7 +215,7 @@ func currentChoices() (Choices, error) {
 		_ = json.Unmarshal(raw, &ch)
 	}
 	features, _ := readMap(profileFile())["features"].(map[string]any)
-	ch.Avatar, ch.Keys, ch.Ports, ch.Overlay, ch.GameVault, ch.Autostart = "", Keys{}, c.Ports, c.Overlay, c.GameVault, autostartOn()
+	ch.Avatar, ch.Keys, ch.Currency, ch.Ports, ch.Overlay, ch.GameVault, ch.Autostart = "", Keys{}, "", c.Ports, c.Overlay, c.GameVault, autostartOn()
 	ch.Friends, ch.Achievements = features["friends"] == true, features["achievements"] == true
 	if strings.TrimSpace(ch.Name) == "" {
 		ch.Name = "My"

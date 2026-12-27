@@ -54,3 +54,4 @@ code{font:600 13px ui-monospace,Consolas,monospace;background:#eef3ea;border-rad
 .key-line{display:flex;gap:10px;margin-top:0}.key-line input{flex:1;min-width:0}.key-line .btn{white-space:nowrap;padding:13px 16px;font-size:14px}.panel .field{margin-top:13px}.soft{font-weight:400;color:var(--muted)}.have{font-style:normal;font-weight:700;font-size:12px;background:#dce9dd;color:var(--green);border-radius:20px;padding:3px 10px;margin-left:6px;letter-spacing:0;vertical-align:2px}
 input[type=password]{width:100%;border:1px solid #cfd7ca;border-radius:12px;background:#fff;padding:13px 15px;font-size:16px}
 button.choice{width:100%;text-align:left;font:inherit;color:inherit}button.choice:focus-visible{outline:3px solid #668d6d;outline-offset:2px}
+.panel select{width:100%;border:1px solid #cfd7ca;border-radius:12px;background:#fff;color:inherit;font:inherit;padding:13px 15px;font-size:16px;margin-top:10px}

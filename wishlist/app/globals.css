@@ -92,3 +92,5 @@ button,input,select{font:inherit}button,a{cursor:pointer}button{color:inherit;bo
 .start-key{display:flex;gap:10px}.start-key input{flex:1;min-width:0;border:1px solid #cfd9cc;border-radius:11px;padding:11px 14px;background:#fff}
 .start-foot{display:flex;gap:24px;justify-content:center;margin:24px 0 8px;flex-wrap:wrap}.start-foot .text-link{cursor:pointer}
 @media(max-width:850px){.home-link span{display:none}}@media(max-width:560px){.start h1{font-size:34px}.start-steps>li{padding:18px;gap:13px}.start-key{flex-direction:column}}
+button.region{border:0;background:none;cursor:pointer;padding:6px 8px;border-radius:9px}button.region:hover{background:#e6eee2}.currency-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0 10px}.currency-row label{font-weight:700}.currency-row select,.start-key select{border:1px solid #cfd9cc;border-radius:11px;padding:11px 14px;background:#fff;color:inherit;font:inherit;max-width:100%;min-width:0}.start-key select{flex:1}
+@media(max-width:850px){button.region{display:block;padding:6px 2px}}

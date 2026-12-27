@@ -1,6 +1,6 @@
 // Runs the unit checks, then the built server end to end with a throwaway database.
 import {spawn,spawnSync} from "node:child_process";
-import {readdirSync,mkdtempSync,rmSync,existsSync,writeFileSync} from "node:fs";
+import {readdirSync,mkdtempSync,rmSync,existsSync,writeFileSync,mkdirSync,readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
@@ -10,10 +10,13 @@ for(const name of readdirSync(here).filter(n=>n.endsWith(".test.mjs"))){
  const r=spawnSync(process.execPath,["--no-warnings","--experimental-strip-types",join(here,name)],{encoding:"utf8"});
  console.log((r.status?"FAIL ":"ok   ")+name);if(r.status){failed++;console.error(r.stderr)}
 }
+{const ours=[...readFileSync(join(here,"..","lib","currency.ts"),"utf8").matchAll(/^ ([A-Z]{3}):\{name:"([^"]+)"/gm)].map(m=>m[1]+m[2]).sort(),wizard=join(here,"..","..","installer","ui","wizard.js");
+ if(existsSync(wizard)){const list=[...readFileSync(wizard,"utf8").match(/const CURRENCIES=(.*);/)[1].matchAll(/\['([A-Z]{3})','([^']+)'\]/g)].map(m=>m[1]+m[2]).sort();assert.deepEqual(list,ours);console.log("ok   the installer has the same currencies")}}
 const entry=join(here,"..","dist","server.mjs");
 if(!existsSync(entry)){console.error("Run npm run build first.");process.exit(1)}
 const data=mkdtempSync(join(tmpdir(),"gamevault-")),port=18792+Math.floor(Math.random()*500),base="http://127.0.0.1:"+port;
 writeFileSync(join(data,"profile.json"),JSON.stringify({name:"James"}));
+mkdirSync(join(data,"db"));writeFileSync(join(data,"db","new-key.json"),JSON.stringify({steam_index:"",currency:"PLN"}));
 const server=spawn(process.execPath,[entry],{env:{...process.env,GAMEVAULT_PORT:String(port),GAMEVAULT_DATA:join(data,"db"),GAMEVAULT_PROFILE:join(data,"profile.json")},stdio:["ignore","pipe","inherit"]});
 try{
  await new Promise(r=>server.stdout.once("data",r));
@@ -28,7 +31,10 @@ try{
  assert.equal((await call("/api/auth",{action:"setup",password:pw,confirm:pw},{"X-Forwarded-For":"9.9.9.9"})).status,403);
  assert.equal((await call("/api/auth",{action:"setup",password:pw,confirm:pw})).status,200);
  const added=await call("/api/entries",{title:"Lanterns of Vell",kind:"game",preferredStore:"steam"});assert.equal(added.status,200,JSON.stringify(added.json));
- assert.equal((await call("/api/dashboard")).json.games.length,1);
+ let d=(await call("/api/dashboard")).json;assert.equal(d.games.length,1);assert.equal(d.currency,"PLN");
+ // The currency from setup is there. Changing it keeps the entry, survives saving the scoring, and travels in a backup.
+ assert.equal((await call("/api/currency",{currency:"XYZ"})).status,400);assert.deepEqual((await call("/api/currency",{currency:"EUR"})).json,{currency:"EUR",changed:true});
+ await call("/api/dashboard",{weights:{historical:50},dlcBonus:3});d=(await call("/api/dashboard")).json;assert.deepEqual([d.currency,d.askCurrency,d.weights.historical,d.dlcBonus,d.games[0].currency,d.games[0].title],["EUR",false,50,3,"EUR","Lanterns of Vell"]);
  const backup=(await call("/api/backup")).json;assert.equal(backup.trackedGames.length,1);
  assert.equal((await call("/api/backup",{...backup,trackedGames:[{...backup.trackedGames[0],id:"wrong"}]})).status,400);
  assert.equal((await call("/api/dashboard")).json.games.length,1);

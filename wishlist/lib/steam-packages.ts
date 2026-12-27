@@ -1,5 +1,6 @@
 import {noteStoreThrottle,steamStoreCoolingDown} from "./steam-store.ts";
 import type {Game,Point} from "./scoring.ts";
+import {currency,region,MOST_HUNDREDTHS} from "./currency.ts";
 
 // Legacy automatic exception. Every other package must be explicitly selected
 // and verified by the user; never select arbitrary containing packages.
@@ -31,7 +32,7 @@ export function isAncientGodsSearch(query:string){
  const q=query.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
  return q.includes("doom eternal")&&!/\b(?:part (?:one|two|1|2|i|ii)|deluxe|anthology)\b/.test(q)&&(/ancient gods.*(?:expansion|collection|pass)/.test(q)||/year (?:one|1) pass/.test(q)||q==="doom eternal the ancient gods"||q==="doom eternal ancient gods");
 }
-const validPence=(x:unknown):x is number=>typeof x==="number"&&Number.isSafeInteger(x)&&x>=0&&x<=10000000;
+const validPence=(x:unknown):x is number=>typeof x==="number"&&Number.isSafeInteger(x)&&x>=0&&x<=MOST_HUNDREDTHS();
 function safeSteamImage(x:unknown):string|undefined{
  if(typeof x!=="string")return undefined;
  try{const u=new URL(x);return u.protocol==="https:"&&/(^|\.)steamstatic\.com$/.test(u.hostname)?u.href:undefined}catch{return undefined}
@@ -43,14 +44,14 @@ export function parsePackageQuote(payload:unknown,spec:PackageSpec=ANCIENT_GODS,
  const apps:PackageApp[]=data.apps.filter((a:any)=>validId(a?.id)).map((a:any)=>({id:a.id,name:typeof a.name==="string"&&a.name.trim()?a.name.slice(0,240):"App "+a.id}));
  if(!apps.length)throw new Error("Steam did not provide the package contents.");
  if(spec.appId&&!apps.some(a=>a.id===spec.appId))throw new Error("This package does not contain the selected Steam app. Choose the correct package or remove the optional app mapping.");
- if(p?.currency!=="GBP"||!validPence(p.initial)||!validPence(p.final)||p.initial<=0||p.final>p.initial||(p.final===0&&p.discount_percent!==100))throw new Error("Steam did not return a valid UK package price.");
+ if(p?.currency!==currency()||!validPence(p.initial)||!validPence(p.final)||p.initial<=0||p.final>p.initial||(p.final===0&&p.discount_percent!==100))throw new Error("Steam did not return a valid package price for your region.");
  return {packageId:spec.packageId,title:data.name.trim().slice(0,240),apps,price:p.final/100,regular:p.initial/100,image:safeSteamImage(data.header_image??data.page_image),checkedAt};
 }
 export async function fetchPackageQuote(spec:PackageSpec=ANCIENT_GODS):Promise<PackageQuote>{
  if(!validId(spec.packageId))throw new Error("Enter a valid Steam package ID.");
  if(steamStoreCoolingDown())throw new Error("Steam storefront cooling down after throttling.");
  const url=new URL("https://store.steampowered.com/api/packagedetails/");
- url.searchParams.set("packageids",String(spec.packageId));url.searchParams.set("cc","gb");url.searchParams.set("l","en");
+ url.searchParams.set("packageids",String(spec.packageId));url.searchParams.set("cc",region().cc);url.searchParams.set("l","en");
  let response:Response;
  try{response=await fetch(url,{headers:{Accept:"application/json"},credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(8500)})}catch{throw new Error("The Steam storefront package request could not be reached.")}
  if(response.status===429||response.status===403)noteStoreThrottle();

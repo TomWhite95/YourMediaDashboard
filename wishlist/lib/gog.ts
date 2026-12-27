@@ -1,9 +1,10 @@
 import type {Game,GogOffer} from "./scoring";
+import {currency,region,MOST_HUNDREDTHS} from "./currency.ts";
 
 export const titleKey=(title:string)=>title.replace(/[™®©]/g,"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const money=(x:any):number|null=>{
- if(x?.currency!=="GBP"||!["string","number"].includes(typeof x.amount)||String(x.amount).trim()==="")return null;
- const n=Number(x.amount);return Number.isFinite(n)&&n>=0&&n<=100000?Math.round(n*100)/100:null;
+ if(x?.currency!==currency()||!["string","number"].includes(typeof x.amount)||String(x.amount).trim()==="")return null;
+ const n=Number(x.amount);return Number.isFinite(n)&&n>=0&&n<=MOST_HUNDREDTHS()/100?Math.round(n*100)/100:null;
 };
 export function parseGogProduct(x:any,checkedAt=new Date().toISOString()):GogOffer|null{
  const id=String(x?.id??"");if(!/^\d{1,16}$/.test(id)||typeof x.title!=="string"||!x.title.trim()||!["game","dlc","pack"].includes(x.productType))return null;
@@ -13,7 +14,7 @@ export function parseGogProduct(x:any,checkedAt=new Date().toISOString()):GogOff
 }
 export async function searchGog(query:string):Promise<GogOffer[]>{
  const q=query.trim().slice(0,240);if(q.length<2)return [];
- const params=new URLSearchParams({query:"like:"+q,limit:"48",countryCode:"GB",currencyCode:"GBP",locale:"en-US",productType:"in:game,pack,dlc",order:"desc:score"});
+ const params=new URLSearchParams({query:"like:"+q,limit:"48",countryCode:region().cc.toUpperCase(),currencyCode:currency(),locale:"en-US",productType:"in:game,pack,dlc",order:"desc:score"});
  let r:Response;try{r=await fetch("https://catalog.gog.com/v1/catalog?"+params,{headers:{Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(6500)})}catch{throw new Error("GOG's catalogue could not be reached. Try again later.")}
  if(!r.ok)throw new Error("GOG's catalogue is currently unavailable ("+r.status+").");
  const j:any=await r.json();if(!Array.isArray(j?.products))throw new Error("GOG returned an unexpected catalogue response.");

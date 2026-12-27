@@ -1,5 +1,6 @@
 import {staleSteamOffer} from "./steam-store.ts";
 import {storeScores} from "./store-choice.ts";
+import {mostBudget} from "./currency.ts";
 import {defaults,DEFAULT_DLC_BONUS,type Game,type Weights} from "./scoring.ts";
 export type Bias="dlc"|"game"|"blend";
 type Offer=ReturnType<typeof storeScores>[number]&{game:Game;cost:number;rating:number};
@@ -40,9 +41,9 @@ function states(groups:Offer[][],budget:number,bias:Bias){
  }
  return [...dp.values()].filter(s=>s.cost>0);
 }
-export function suggestBaskets(games:Game[],budgetGBP:number,bias:Bias="blend",mixed=false,weights:Weights=defaults,bonus=DEFAULT_DLC_BONUS):Basket[]{
- const budget=Math.round(budgetGBP*100);
- if(!Number.isFinite(budget)||budget<1||budget>100000)return [];
+export function suggestBaskets(games:Game[],budgetNow:number,bias:Bias="blend",mixed=false,weights:Weights=defaults,bonus=DEFAULT_DLC_BONUS):Basket[]{
+ const budget=Math.round(budgetNow*100);
+ if(!Number.isFinite(budget)||budget<1||budget>mostBudget()*100)return [];
  const groups=games.map(game=>storeScores(game,weights,bonus).filter(o=>!(o.store==="Steam"&&staleSteamOffer(o.scoreGame))&&!(o.store==="GOG"&&game.gogPriceNote)&&o.scoreGame.price!==null&&o.scoreGame.price>0&&o.result.drop>0&&o.result.score!==null&&o.result.score>=40).map(o=>({...o,game,cost:Math.round(o.scoreGame.price!*100),rating:o.result.score!})).filter(o=>o.cost>0&&o.cost<=budget)).filter(g=>g.length);
  const paths=mixed?[groups]:["Steam","GOG"].map(store=>groups.map(g=>g.filter(o=>o.store===store)).filter(g=>g.length));
  const all=paths.flatMap(g=>states(g,budget,bias));

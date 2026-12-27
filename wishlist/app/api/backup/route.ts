@@ -1,6 +1,7 @@
 import {getVaultUser} from "../../vault-auth";
 import {isSameOrigin} from "../../../lib/password";
 import {db} from "../../../lib/steam-index";
+import {isCurrency,setCurrency} from "../../../lib/currency";
 import {makeBackup,validateBackup,type GameBackupRow,type ManualBackupRow,type PreferenceBackupRow} from "../../../lib/backup";
 export const dynamic="force-dynamic";
 const privateHeaders={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};
@@ -32,6 +33,7 @@ export async function POST(req:Request){
    ...data.manualHistory.map(r=>q("INSERT INTO manual_history(owner,id,payload,updated) VALUES(?,?,?,?)",owner,r.id,r.payload,r.updated)),
    ...(data.preferences?[q("INSERT INTO preferences(owner,weights) VALUES(?,?)",owner,data.preferences.weights)]:[])
   ]);
+  const saved=data.preferences?JSON.parse(data.preferences.weights).currency:undefined;setCurrency(isCurrency(saved)?saved:"GBP");
   return Response.json({titles:data.trackedGames.length},{headers:privateHeaders});
  }catch(e){return Response.json({error:e instanceof Error?e.message:"That file could not be restored."},{status:400,headers:privateHeaders})}
 }

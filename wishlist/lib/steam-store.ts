@@ -1,8 +1,9 @@
 import type {Game,Point} from "./scoring.ts";
+import {currency,region,MOST_HUNDREDTHS} from "./currency.ts";
 export type Quote={price:number;regular:number;title?:string;type?:string;image?:string;changedAt?:string};
 export type PriceCheck={quote:Quote|null;issue?:string;unpriced?:boolean;throttled?:boolean;meta?:Pick<Quote,"title"|"type"|"image">};
 export type PriceAudit={checkedAt:string;store:Quote|null;index:Quote|null;status:"match"|"different"|"store-only"|"index-fallback"|"cached"|"unavailable";storeIssue?:string;indexIssue?:string;storeUnpriced?:boolean;historyIssue?:string};
-const pence=(n:unknown):n is number=>typeof n==="number"&&Number.isSafeInteger(n)&&n>=0&&n<=10000000;
+const pence=(n:unknown):n is number=>typeof n==="number"&&Number.isSafeInteger(n)&&n>=0&&n<=MOST_HUNDREDTHS();
 const clean=(v:unknown)=>typeof v==="string"&&v.trim()?v.trim().slice(0,240):undefined;
 function image(v:unknown){try{const u=new URL(String(v));return u.protocol==="https:"&&(/(^|\.)steamstatic\.com$/.test(u.hostname)||/(^|\.)steamcontent\.com$/.test(u.hostname))?u.href:undefined}catch{return undefined}}
 export function parseStorePrice(payload:any,id:number,full=false):PriceCheck{
@@ -10,16 +11,16 @@ export function parseStorePrice(payload:any,id:number,full=false):PriceCheck{
  if(row?.success!==true||!d||typeof d!=="object"||(d.steam_appid!==undefined&&d.steam_appid!==id))return {quote:null,issue:"Steam did not confirm this app."};
  const meta={title:clean(d.name),type:clean(d.type),image:image(d.header_image)};
  const p=d.price_overview;
- if(p?.currency==="GBP"&&pence(p.initial)&&pence(p.final)&&p.initial>=p.final&&p.initial>0&&(p.final>0||p.discount_percent===100))return {quote:{price:p.final/100,regular:p.initial/100,...meta},meta};
+ if(p?.currency===currency()&&pence(p.initial)&&pence(p.final)&&p.initial>=p.final&&p.initial>0&&(p.final>0||p.discount_percent===100))return {quote:{price:p.final/100,regular:p.initial/100,...meta},meta};
  if(full&&!p&&d.steam_appid===id&&d.is_free===true)return {quote:{price:0,regular:0,...meta},meta};
- if(p)return {quote:null,issue:"Steam did not return valid GBP pricing.",meta};
- return {quote:null,issue:full?"No standalone UK app price; check the purchase package if applicable.":"No price in the batch response.",unpriced:full,meta};
+ if(p)return {quote:null,issue:"Steam did not return valid "+currency()+" pricing.",meta};
+ return {quote:null,issue:full?"No standalone price in your region; check the purchase package if applicable.":"No price in the batch response.",unpriced:full,meta};
 }
 export function parseIndexPrice(row:any,id:number):PriceCheck{
  if(!row||row.appId!==id)return {quote:null,issue:"No matching Steam Index entry."};
  const p=row.price,meta={title:clean(row.name),type:clean(row.type),image:image(row.headerImage)};
- if(p?.currency==="GBP"&&pence(p.initialPrice)&&pence(p.finalPrice)&&p.initialPrice>=p.finalPrice&&(p.initialPrice>0||row.isFree===true))return {quote:{price:p.finalPrice/100,regular:p.initialPrice/100,...meta,changedAt:clean(p.changedAt)},meta};
- return {quote:null,issue:"Steam Index did not return valid GBP pricing.",meta};
+ if(p?.currency===currency()&&pence(p.initialPrice)&&pence(p.finalPrice)&&p.initialPrice>=p.finalPrice&&(p.initialPrice>0||row.isFree===true))return {quote:{price:p.finalPrice/100,regular:p.initialPrice/100,...meta,changedAt:clean(p.changedAt)},meta};
+ return {quote:null,issue:"Steam Index did not return valid "+currency()+" pricing.",meta};
 }
 // Best-effort, isolate-local backoff; the caller also carries backoff across
 // the batches of a refresh. No retry loop on a 403, 429, timeout or outage.
@@ -30,7 +31,7 @@ const backoff=()=>({quote:null,issue:"Steam storefront throttled or denied reque
 async function fetchPayload(ids:number[],full:boolean):Promise<{payload?:any;failure?:PriceCheck;unsupported?:boolean}>{
  if(steamStoreCoolingDown())return {failure:backoff()};
  const url=new URL("https://store.steampowered.com/api/appdetails");
- url.searchParams.set("appids",ids.join(","));url.searchParams.set("cc","gb");url.searchParams.set("l","en");
+ url.searchParams.set("appids",ids.join(","));url.searchParams.set("cc",region().cc);url.searchParams.set("l","en");
  if(!full)url.searchParams.set("filters","price_overview");
  try{
   const r=await fetch(url,{headers:{Accept:"application/json"},credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(8000)});
@@ -76,6 +77,6 @@ export function reconcileAppPrice(g:Game,store:PriceCheck,index:PriceCheck,check
    const points:Point[]=[...observations].map(([date,price])=>({date,price})).sort((x,y)=>x.date.localeCompare(y.date)).slice(-2500);
    updated.steamAppObservations=points;
   }
- }else if(store.unpriced){updated.available=false;updated.price=null;updated.regular=null;updated.priceNote="Steam reports no standalone price. Check the exact purchase package; the Index quote is shown only for reference.";}else{updated.available=false;updated.priceNote=g.price!==null?"Neither source confirmed a current price; last recorded price retained.":"Neither source confirmed a current UK price."}
+ }else if(store.unpriced){updated.available=false;updated.price=null;updated.regular=null;updated.priceNote="Steam reports no standalone price. Check the exact purchase package; the Index quote is shown only for reference.";}else{updated.available=false;updated.priceNote=g.price!==null?"Neither source confirmed a current price; last recorded price retained.":"Neither source confirmed a current price in your region."}
  return updated;
 }

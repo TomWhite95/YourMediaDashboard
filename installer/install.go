@@ -33,6 +33,7 @@ type Choices struct {
 	OpenPort     bool     `json:"open_port"`
 	Overlay      bool     `json:"overlay"`
 	GameVault    bool     `json:"gamevault"`
+	Currency     string   `json:"currency"` // for Your Wishlist; empty leaves it to the wishlist to ask
 	Guide        Guide    `json:"guide"`
 	Ports        Ports    `json:"ports"`
 	Autostart    bool     `json:"autostart"`
@@ -47,6 +48,7 @@ type Keys struct {
 	SteamIndex  string `json:"steamindex"`
 }
 
+var currencyCode = regexp.MustCompile(`^[A-Z]{3}$`)
 var plainKey = regexp.MustCompile(`^[A-Za-z0-9_.\-]{16,900}$`)
 
 // Guide is the kind of guide the guide builder makes, and its voice. The names match dashboard/guides.py.
@@ -87,6 +89,9 @@ func (ch *Choices) check() error {
 		if *key != "" && (!plainKey.MatchString(*key) || name == "Steam Index" && !strings.HasPrefix(*key, "sidx_")) {
 			return errors.New("That " + name + " key doesn’t look right. Copy it again, or leave it empty.")
 		}
+	}
+	if ch.Currency != "" && !currencyCode.MatchString(ch.Currency) {
+		return errors.New("Choose a currency from the list.")
 	}
 	seen := map[int]bool{}
 	for _, p := range []int{ch.Ports.Dashboard, ch.Ports.Friends, ch.Ports.GameVault} {
@@ -503,9 +508,9 @@ func saveKeys(ch Choices) error {
 			return err
 		}
 	}
-	if ch.GameVault && ch.Keys.SteamIndex != "" {
+	if ch.GameVault && (ch.Keys.SteamIndex != "" || ch.Currency != "") {
 		// Your Wishlist takes this in when it starts: it stores the key encrypted and deletes the file.
-		return writeJSON(filepath.Join(homeDir(), "wishlist", "new-key.json"), map[string]string{"steam_index": ch.Keys.SteamIndex})
+		return writeJSON(filepath.Join(homeDir(), "wishlist", "new-key.json"), map[string]string{"steam_index": ch.Keys.SteamIndex, "currency": ch.Currency})
 	}
 	return nil
 }

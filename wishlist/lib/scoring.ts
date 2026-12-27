@@ -1,11 +1,12 @@
 import type {SteamPricingSource,PackageApp,PackageArchive} from "./steam-packages";
 import type {PriceAudit} from "./steam-store";
 import type {ManualHistory} from "./manual-history";
+import {money,region,type Currency} from "./currency.ts";
 export type Point={date:string;price:number};
 export type GogOffer={id:string;title:string;type:"game"|"dlc"|"pack";price:number|null;regular:number|null;url:string;checkedAt:string};
 export type StorePreference="steam"|"gog"|"both";
 export const storePreference=(v:unknown):StorePreference=>v==="steam"||v==="gog"?v:"both";
-export type Game={preferredStore?:StorePreference;manualHistory?:ManualHistory;gogManualHistory?:ManualHistory & {gogId?:string};manualUsedDays?:number;manualIgnored?:number;gog?:GogOffer;gogCheckedAt?:string;gogPriceNote?:string;gogDisabled?:boolean;id:string;title:string;kind?:"game"|"dlc";appId?:number|null;providerType?:string;price:number|null;regular:number|null;shop:string;url?:string;image?:string;customImage?:string;steamPricingSource?:SteamPricingSource;steamPackageId?:number;steamPackageTitle?:string;steamPackageApps?:PackageApp[];packageArchives?:Record<string,PackageArchive>;packageCheckedAt?:string;packageObservations?:Point[];steamAppObservations?:Point[];steamPriceProvider?:"store"|"index";steamPriceAudit?:PriceAudit;historyLastEventDate?:string;legacySteamAppHistory?:{history:Point[];observations?:Point[];allTimeLow?:number|null;allTimeLowDate?:string;coverageStart?:string};history:Point[];allTimeLow?:number|null;allTimeLowDate?:string;updated?:string;available?:boolean;added?:string;coverageStart?:string;historyPartial?:boolean;lastHistorySync?:string;changedAt?:string;mappingStatus?:"pending"|"verified";priceNote?:string};
+export type Game={currency?:Currency;otherCurrencies?:Record<string,unknown>;preferredStore?:StorePreference;manualHistory?:ManualHistory;gogManualHistory?:ManualHistory & {gogId?:string};manualUsedDays?:number;manualIgnored?:number;gog?:GogOffer;gogCheckedAt?:string;gogPriceNote?:string;gogDisabled?:boolean;id:string;title:string;kind?:"game"|"dlc";appId?:number|null;providerType?:string;price:number|null;regular:number|null;shop:string;url?:string;image?:string;customImage?:string;steamPricingSource?:SteamPricingSource;steamPackageId?:number;steamPackageTitle?:string;steamPackageApps?:PackageApp[];packageArchives?:Record<string,PackageArchive>;packageCheckedAt?:string;packageObservations?:Point[];steamAppObservations?:Point[];steamPriceProvider?:"store"|"index";steamPriceAudit?:PriceAudit;historyLastEventDate?:string;legacySteamAppHistory?:{history:Point[];observations?:Point[];allTimeLow?:number|null;allTimeLowDate?:string;coverageStart?:string};history:Point[];allTimeLow?:number|null;allTimeLowDate?:string;updated?:string;available?:boolean;added?:string;coverageStart?:string;historyPartial?:boolean;lastHistorySync?:string;changedAt?:string;mappingStatus?:"pending"|"verified";priceNote?:string};
 export const defaults={historical:35,rarity:25,maturity:20,discount:10,affordability:10};
 export const DEFAULT_DLC_BONUS=8;
 export type Weights=typeof defaults;
@@ -64,7 +65,7 @@ export function calculate(game:Game,weights:Weights=defaults,dlcBonus=DEFAULT_DL
    maturity*=Math.min(1,closeness/75);
   }
  }
- const affordability=paid(now)?clamp(100*(1-Math.log1p(now)/Math.log1p(60))):0;
+ const affordability=paid(now)?clamp(100*(1-Math.log1p(now/region().scale)/Math.log1p(60))):0;
  const values={historical,rarity,maturity,discount:drop,affordability};
  const denom=factors.reduce((sum,f)=>sum+(available[f.key]?weights[f.key]:0),0);
  const raw=denom?factors.reduce((s,f)=>s+(available[f.key]?values[f.key]*weights[f.key]/denom:0),0):0;
@@ -110,4 +111,4 @@ export function normaliseWeights(input:Partial<Weights>):Weights{
  return Object.values(out).some(Boolean)?out:{...defaults};
 }
 export const normaliseBonus=(v:unknown)=>typeof v==="number"&&Number.isFinite(v)?Math.min(20,Math.max(0,Math.round(v))):DEFAULT_DLC_BONUS;
-export const pounds=(n:number|null|undefined)=>n===null||n===undefined?"—":new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(n);
+export const pounds=(n:number|null|undefined)=>money(n);  // in the chosen currency
