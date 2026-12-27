@@ -1,7 +1,7 @@
 // Which walkthrough goes with which program. Run: node tests/overlay_games.mjs
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
-const {choices,guess,decide,tidy}=createRequire(import.meta.url)("../overlay/src/games.js");
+const {choices,guess,decide,tidy,inGame,stillNews}=createRequire(import.meta.url)("../overlay/src/games.js");
 const game=(id,title,more={})=>({id,title,type:"games",walkthrough_file:true,attrs:{},...more});
 const list=choices([game(1,"Tidewrack"),game(2,"Middle-earth: Shadow of Mordor",{attrs:{status:"In-Progress"}}),game(3,"Paper Comets",{walkthrough_file:false}),game(4,"Harbour Lights",{type:"shows"}),game(5,"Paper Comets 2"),null]);
 assert.deepEqual(list.map(g=>g.id),[2,5,1]);assert.deepEqual(choices("x"),[]);
@@ -18,4 +18,9 @@ assert.deepEqual(tidy({}),{gameLinks:{},gameAllowed:[],gameNever:[],gameAsk:true
 assert.deepEqual(tidy({gameLinks:{"a.exe":{item:1},"b.exe":{item:"1"},"C:\\x\\d.exe":{item:2},"e.exe":null},gameNever:["C:\\Tools\\Editor.EXE","editor.exe",7,""],gameAsk:false,gameOpen:"yes"}),{gameLinks:{"a.exe":{item:1,title:""}},gameAllowed:[],gameNever:["editor.exe","7"],gameAsk:false,gameOpen:false});
 assert.deepEqual(tidy({gameAllowed:["Chrome.EXE",3]}).gameAllowed,["chrome.exe","3"]);assert.equal(decide({...cfg,gameAllowed:["chrome.exe"]},on("chrome.exe")),"ask");
 assert.deepEqual(tidy({gameLinks:[1],gameNever:"x"}).gameNever,[]);
+// Friends' pop-ups: only with a game in front, by the G badge's rule.
+const mine={...cfg,badgeAutoHide:"fullscreen",gameList:["windowed.exe"],gameAllowed:[]};
+for(const [f,want] of [[null,false],[{},false],[{fullscreen:false,exe:"explorer.exe"},false],[{fullscreen:false,exe:"new.exe"},false],[on("new.exe"),true],[on("chrome.exe"),false],[on("netflix.exe"),false],[on("Editor.exe"),false],[{fullscreen:false,exe:"windowed.exe"},true],[{fullscreen:false,exe:"tidewrack.exe"},true]])assert.equal(inGame(f,mine),want,JSON.stringify(f));
+assert.equal(inGame(on("new.exe"),{...mine,badgeAutoHide:"games"}),false);assert.equal(inGame(on("windowed.exe"),{...mine,badgeAutoHide:"games"}),true);assert.equal(inGame(on("chrome.exe"),{...mine,gameAllowed:["chrome.exe"]}),true);assert.equal(inGame(on("new.exe"),{...mine,badgeAutoHide:"always"}),true);
+const now=1e10;assert.deepEqual(stillNews([{uid:1,born:now-7.3e6},{uid:2,born:now-6e6},{uid:3,bypass:true}],now).map(t=>t.uid),[2,3]);
 console.log("Overlay games: OK");

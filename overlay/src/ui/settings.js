@@ -21,7 +21,7 @@ function fill(d) {
   $('freezeGame').checked = C.freezeGame !== false;
   $('toastEnabled').checked = C.toastEnabled !== false; $('toastHold').checked = C.toastHold !== false; $('toastCorner').value = C.toastCorner || 'top-right';
   $('toastSeconds').value = C.toastSeconds || 15; $('toastSecondsVal').textContent = C.toastSeconds || 15;
-  $('friendEnabled').checked = C.friendEnabled !== false; $('friendCorner').value = C.friendCorner || 'top-left';
+  $('friendEnabled').checked = C.friendEnabled !== false; $('friendInGame').checked = C.friendInGame !== false; $('friendCorner').value = C.friendCorner || 'top-left';
   $('friendSeconds').value = C.friendSeconds || 8; $('friendSecondsVal').textContent = C.friendSeconds || 8;
   $('soundMine').checked = C.soundMine !== false; $('soundFriend').checked = C.soundFriend !== false;
   const vol = Math.round((C.soundVolume == null ? 0.6 : C.soundVolume) * 100); $('soundVolume').value = vol; $('soundVolumeVal').textContent = vol;
@@ -72,6 +72,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.target.
 $('setupAgain').onclick = () => window.gso.invoke('setup');
 $('toastTest').onclick = () => window.gso.invoke('toast-test');
 $('friendEnabled').onchange = e => save({ friendEnabled: e.target.checked });
+$('friendInGame').onchange = e => save({ friendInGame: e.target.checked });
 $('friendCorner').onchange = e => save({ friendCorner: e.target.value });
 $('friendSeconds').oninput = e => { $('friendSecondsVal').textContent = e.target.value; };
 $('friendSeconds').onchange = e => save({ friendSeconds: +e.target.value });

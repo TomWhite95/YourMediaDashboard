@@ -51,6 +51,7 @@ const DEFAULTS = {
   friendEnabled: true,           // pop up your friend's unlocks (from your dashboard's Friends link)
   friendCorner: 'top-left',      // same choices as toastCorner
   friendSeconds: 8,              // how long each friend pop-up stays
+  friendInGame: true,            // only while a game is in front of you, like the G badge. The rest wait for your next game
   friendPollSeconds: 15,         // how often to ask your dashboard for news
   soundMine: true,               // short "ta-da" when one of your achievements pops
   soundFriend: true,             // a different, softer sound for your friend's
@@ -299,12 +300,16 @@ function testToast() {
   toastTick();
 }
 // ------------------------------------------------------------------ friend pop-ups (their own corner, own sound)
+// Friends' pop-ups only come while you're in a game yourself. Where that can't be told, they come as they always did.
+const friendsWait = () => cfg.friendInGame !== false && !!(fgCtl && fgCtl.available) && !games.inGame(fgState, cfg);
 function friendTick(hold) {
   const now = Date.now(), before = friendLive.length;
-  friendLive = friendLive.filter(t => t.until > now);
+  const wait = friendsWait();
+  friendLive = friendLive.filter(t => t.until > now && !(wait && !t.bypass)); // out of the game: off the screen
+  friendQueue = games.stillNews(friendQueue, now);
   let changed = friendLive.length !== before, rang = false;
   while (friendLive.length < 3 && friendQueue.length) {
-    const i = hold ? friendQueue.findIndex(t => t.bypass) : 0;
+    const i = hold || wait ? friendQueue.findIndex(t => t.bypass) : 0;
     if (i < 0) break;
     const t = friendQueue.splice(i, 1)[0];
     t.shownAt = now; t.until = now + cfg.friendSeconds * 1000; friendLive.push(t); changed = true;
@@ -314,7 +319,7 @@ function friendTick(hold) {
 }
 function friendNews(items) {
   if (!cfg.friendEnabled) return;
-  for (const it of items) friendQueue.push({ uid: ++friendUid, kind: 'friend', ...it });
+  for (const it of items) friendQueue.push({ uid: ++friendUid, kind: 'friend', born: Date.now(), ...it });
   if (friendQueue.length > 12) friendQueue = friendQueue.slice(-12);
   toastTick();
 }
@@ -1180,7 +1185,7 @@ function setConfigImpl(patch) {
   if ('friendSeconds' in p) { const n = Math.round(+p.friendSeconds); if (Number.isFinite(n)) p.friendSeconds = Math.min(30, Math.max(3, n)); else delete p.friendSeconds; }
   if ('friendPollSeconds' in p) { const n = Math.round(+p.friendPollSeconds); if (Number.isFinite(n)) p.friendPollSeconds = Math.min(300, Math.max(5, n)); else delete p.friendPollSeconds; }
   if ('soundVolume' in p) { const n = +p.soundVolume; if (Number.isFinite(n)) p.soundVolume = Math.min(1, Math.max(0, n)); else delete p.soundVolume; }
-  for (const k of ['friendEnabled', 'soundMine', 'soundFriend']) if (k in p) p[k] = !!p[k];
+  for (const k of ['friendEnabled', 'friendInGame', 'soundMine', 'soundFriend']) if (k in p) p[k] = !!p[k];
   for (const k of Object.keys(p)) if (k in DEFAULTS && !['last', 'overlayBounds', 'badgePos', 'setupDone'].includes(k)) cfg[k] = p[k];
   if ('startWithWindows' in p && process.platform === 'win32') app.setLoginItemSettings({ openAtLogin: !!cfg.startWithWindows, args: ['--background'] });
   if ('keyHotkey' in p || 'dismissHotkey' in p || 'badgeHotkey' in p) errors.push(...registerHotkeys());

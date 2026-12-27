@@ -111,6 +111,16 @@ function decide(cfg, f) {
   return has(cfg.gameLinks, exe) ? 'open' : cfg.gameAsk ? 'ask' : 'nothing';
 }
 
+// Is a game in front right now? The same rule as the G badge: full screen, and not a browser, a film or anything you said isn't a game.
+// A program you listed or linked to a walkthrough is a game in a window as well.
+function inGame(f, cfg) {
+  const exe = exeName(f && f.exe); if (!exe || (cfg.gameNever || []).includes(exe)) return false;
+  if ((cfg.gameList || []).includes(exe) || has(cfg.gameLinks, exe)) return true;
+  return cfg.badgeAutoHide !== 'games' && isGame(f, cfg.gameAllowed);
+}
+// Friends' pop-ups that came while you weren't in a game wait for the next one, but not for ever.
+const stillNews = (list, now) => list.filter(t => t.bypass || now - t.born < 2 * 3600 * 1000);
+
 // Settings as they were saved, with anything odd left out.
 function tidy(cfg) {
   const links = {}, one = v => ({ item: v.item, title: String(v.title || '').slice(0, 200) });
@@ -123,4 +133,4 @@ function tidy(cfg) {
   }
   return { gameLinks: links, gameAllowed: [...new Set((Array.isArray(cfg.gameAllowed) ? cfg.gameAllowed : []).map(exeName).filter(Boolean))].slice(-50), gameNever: [...new Set((Array.isArray(cfg.gameNever) ? cfg.gameNever : []).map(exeName).filter(Boolean))].slice(-300), gameAsk: cfg.gameAsk !== false, gameOpen: cfg.gameOpen === true };
 }
-module.exports = { choices, guess, decide, tidy, exeName, has, known, meaning, shared, linked, mayChange, link, unlink, refresh, which };
+module.exports = { inGame, stillNews, choices, guess, decide, tidy, exeName, has, known, meaning, shared, linked, mayChange, link, unlink, refresh, which };
