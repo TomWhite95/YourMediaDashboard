@@ -26,7 +26,7 @@ function fill(d) {
   $('soundMine').checked = C.soundMine !== false; $('soundFriend').checked = C.soundFriend !== false;
   const vol = Math.round((C.soundVolume == null ? 0.6 : C.soundVolume) * 100); $('soundVolume').value = vol; $('soundVolumeVal').textContent = vol;
   $('freezeExclude').value = (C.freezeExclude || []).join('\n');
-  renderFreezeSeen();
+  renderFreezeSeen(); renderGames(); $('gameAsk').checked = C.gameAsk !== false; $('gameOpen').checked = !!C.gameOpen;
   $('keyHotkey').value = pretty(C.keyHotkey); $('keyHotkey').dataset.acc = C.keyHotkey || '';
   $('dismissHotkey').value = pretty(C.dismissHotkey); $('dismissHotkey').dataset.acc = C.dismissHotkey || '';
   $('badgeHotkey').value = pretty(C.badgeHotkey); $('badgeHotkey').dataset.acc = C.badgeHotkey || '';
@@ -93,6 +93,20 @@ function renderFreezeSeen() {
   list.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = '+ ' + x; b.style.margin = '2px 4px 2px 0'; b.style.padding = '3px 9px';
     b.onclick = async () => { await save({ freezeExclude: [...(C.freezeExclude || []), x] }); $('freezeExclude').value = C.freezeExclude.join('\n'); renderFreezeSeen(); }; el.append(b); });
 }
+// Which walkthrough goes with which program.
+function renderGames() {
+  const line = (exe, title, buttons) => { const d = document.createElement('div'), t = document.createElement('div'); d.className = 'prog';
+    if (title) { const b = document.createElement('b'); b.textContent = title; t.append(b); }
+    const s = document.createElement('span'); s.textContent = exe; t.append(s); d.append(t);
+    for (const [text, act] of buttons) { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', `${text}: ${title || exe}`); b.onclick = () => window.gso.invoke(act, exe); d.append(b); } return d; };
+  const none = text => { const p = document.createElement('p'); p.className = 'hint'; p.textContent = text; return p; };
+  const links = Object.entries(C.gameLinks || {}).sort((a, b) => a[1].title.localeCompare(b[1].title)), never = [...(C.gameNever || [])].sort();
+  $('gameLinks').replaceChildren(...(links.length ? links.map(([exe, g]) => line(exe, g.title, [['Change', 'game-pick'], ['Forget', 'game-forget']])) : [none('None yet. Start a game in Borderless mode, and it asks.')]));
+  $('gameNever').replaceChildren(...(never.length ? never.map(exe => line(exe, '', [['Ask again', 'game-forget']])) : [none('None.')]));
+}
+window.gso.on('games', g => { C = { ...C, ...g }; renderGames(); });
+$('gameAsk').onchange = e => save({ gameAsk: e.target.checked });
+$('gameOpen').onchange = e => save({ gameOpen: e.target.checked });
 // Game name for the guide that's on the badge now.
 let curLast = null, curManual = false;
 function showName(s) {

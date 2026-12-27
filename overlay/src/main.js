@@ -7,6 +7,7 @@ const fs = require('fs');
 const pad = require('./pad');
 const firstTime = require('./setup'), { guideKey } = firstTime;
 const fgMod = require('./foreground');
+const games = require('./games');
 const { NAV } = require('./nav');
 const { INJECT, STATUS_LINE, DIAG, LOOKUP, cleanTitle, latestAchievement, validPayload } = require('./capture');
 
@@ -54,6 +55,10 @@ const DEFAULTS = {
   soundMine: true,               // short "ta-da" when one of your achievements pops
   soundFriend: true,             // a different, softer sound for your friend's
   soundVolume: 0.6,
+  gameAsk: true,                 // when a new full-screen program starts: ask which walkthrough goes with it
+  gameOpen: false,               // also open the overlay when a game with a walkthrough starts
+  gameLinks: {},                 // { 'shadowofmordor.exe': { item, title } }: opened by itself from then on
+  gameNever: [],                 // programs that aren't games: never asked about, and no badge there
   names: {},                     // game name per guide page: { key: { name, rank } }; rank 9 = typed in Settings
   padHoldMs: 500,
   startWithWindows: false,
@@ -67,6 +72,7 @@ function loadCfg() {
   let saved = null;
   try { saved = JSON.parse(fs.readFileSync(cfgPath(), 'utf8')); } catch (e) {}
   cfg = { ...DEFAULTS, ...saved, setupDone: (TEST && !process.env.GSO_FIRST) || firstTime.alreadyUsed(saved) };
+  Object.assign(cfg, games.tidy(cfg));
 }
 function writeCfg() {
   try { fs.mkdirSync(app.getPath('userData'), { recursive: true }); fs.writeFileSync(cfgPath(), JSON.stringify(cfg, null, 2)); } catch (e) {}
@@ -206,8 +212,8 @@ function toastTick() {
     const i = hold ? toastQueue.findIndex(t => t.bypass) : 0;
     if (i < 0) break;
     const t = toastQueue.splice(i, 1)[0];
-    t.shownAt = Date.now(); t.until = t.shownAt + cfg.toastSeconds * 1000; toastLive.push(t); changed = true;
-    t.sound = !rang && cfg.soundMine ? 'mine' : null; rang = true;
+    t.shownAt = Date.now(); t.until = t.shownAt + (t.note ? 6 : cfg.toastSeconds) * 1000; toastLive.push(t); changed = true;
+    t.sound = !t.note && !rang && cfg.soundMine ? 'mine' : null; if (!t.note) rang = true;
     recentPopups.push(t.log = { title: t.title, victoryLine: t.quote ? t.quoteFrom : 'still looking', at: new Date().toISOString() }); recentPopups = recentPopups.slice(-6); }
   if (changed) sendToasts();
   friendTick(hold);
@@ -384,7 +390,8 @@ function autoAllows() {
   if (overlay && overlay.isVisible()) return true;
   if (cfg.badgeAutoHide === 'always' || !fgCtl || !fgCtl.available) return true; // no detection: just show
   const f = fgState || {};
-  if (cfg.badgeAutoHide === 'games') return !!f.exe && cfg.gameList.includes(f.exe);
+  if (cfg.gameNever.includes(games.exeName(f.exe))) return false; // you said it isn't a game
+  if (cfg.badgeAutoHide === 'games') return !!f.exe && (cfg.gameList.includes(f.exe) || games.has(cfg.gameLinks, f.exe));
   return !!f.fullscreen;
 }
 function badgeShownNow() { return !!cfg.badgeVisible && (override === 'shown' || autoAllows()); }
@@ -408,7 +415,8 @@ function toggleBadge() {
   saveCfg(); updateBadgeVisibility(); buildTrayMenu(); pushState();
 }
 function onForeground(f) {
-  fgState = { fullscreen: !!f.fullscreen, exe: f.exe || '' };
+  fgState = { fullscreen: !!f.fullscreen, exe: f.exe || '', pid: f.pid || 0, title: f.title || '' };
+  noticeGame();
   if (f.fullscreen && f.exe && !['desktop', 'explorer.exe'].includes(f.exe)) {
     const seen = [f.exe, ...cfg.seenApps.filter(x => x !== f.exe)].slice(0, 12);
     if (seen.join() !== cfg.seenApps.join()) { cfg.seenApps = seen; saveCfg(); }
@@ -514,7 +522,7 @@ function freezeCandidate() {
   if (!fgCtl || !fgCtl.suspend || !fgCtl.foreground) return null;
   const cur = fgCtl.foreground();
   const pick = cur && cur.pid && !ownPids().includes(cur.pid) ? cur : null;
-  if (!pick || !pick.exe || NEVER_FREEZE.has(pick.exe) || cfg.freezeExclude.includes(pick.exe)) return null;
+  if (!pick || !pick.exe || NEVER_FREEZE.has(pick.exe) || cfg.freezeExclude.includes(pick.exe) || cfg.gameNever.includes(pick.exe)) return null;
   // Only something you were playing: full screen, or on your games list.
   if (!(pick.fullscreen || (fgState && fgState.fullscreen && fgState.exe === pick.exe) || cfg.gameList.includes(pick.exe))) return null;
   return { pid: pick.pid, exe: pick.exe };
@@ -582,6 +590,8 @@ let lastFocusReturn = null;
 function toggleOverlay() {
   if (setupWin && !setupWin.isDestroyed() && setupWin.isVisible()) { setupWin.webContents.send('gso:pressed', true); return; } // trying the shortcut out during setup
   if (overlay && overlay.isVisible()) return hideOverlay();
+  if (pickWin && !pickWin.isDestroyed()) { pickWin.focus(); return; }
+  if (askWin) return pickGame(); // the card is up: a keyboard or controller answers it this way
   if (!cfg.setupDone) return openSetup();
   showOverlay();
 }
@@ -889,6 +899,117 @@ function finishSetup(how) {
   updateBadgeVisibility();
   pushState();
 }
+// ------------------------------------------------------------------ which game is this?
+// A new full-screen program: ask which walkthrough goes with it, once. From then on that walkthrough is opened by itself whenever
+// the program runs. What isn't a game is never asked about again. Nothing is linked without you saying so.
+const ASK_W = 420, ASK_H = 372;
+let askWin = null, askTimer = null, pickWin = null, nowGame = null; // nowGame: { exe, pid, title, since, settled, tries, games, guess }
+function noticeGame() {
+  if (firstTime.isGame(fgState)) {
+    const exe = games.exeName(fgState.exe);
+    if (!nowGame || nowGame.exe !== exe || (fgState.pid && nowGame.pid && nowGame.pid !== fgState.pid)) { closeAsk(); nowGame = { exe, pid: fgState.pid, title: fgState.title, since: Date.now(), settled: false, tries: 0 }; }
+  } else closeAsk(); // back at the desktop: it returns with the game, unless you've answered
+}
+async function listGames() {
+  if (await letIn() !== 'yes') return null;
+  const r = await askSite('/api/items?type=games');
+  return r.ok ? games.choices((await r.json()).items) : null;
+}
+const inTheWay = () => !!(overlay && overlay.isVisible()) || !!(setupWin && !setupWin.isDestroyed()) || !!cardWin || !!askWin || !!(pickWin && !pickWin.isDestroyed());
+let lookingAt = null;
+async function gameTick() {
+  const g = nowGame;
+  // A few seconds' grace: launchers and intro screens come and go.
+  if (!g || g.settled || lookingAt || !cfg.setupDone || !cfg.url || inTheWay() || Date.now() - g.since < 3500 || Date.now() < (g.wait || 0)) return;
+  if (!fgState || !fgState.fullscreen || games.exeName(fgState.exe) !== g.exe) return;
+  const what = games.decide(cfg, { fullscreen: true, exe: g.exe });
+  if (what === 'nothing') { g.settled = true; return; }
+  lookingAt = g;
+  try {
+    let list = null; try { list = await listGames(); } catch (e) {}
+    if (!list) { g.wait = Date.now() + 8000; if (++g.tries >= 15) g.settled = true; return; } // the dashboard may still be starting
+    if (nowGame !== g || inTheWay() || !fgState.fullscreen || games.exeName(fgState.exe) !== g.exe) return;
+    g.games = list;
+    if (what === 'open') {
+      const link = cfg.gameLinks[g.exe], hit = list.find(x => x.id === link.item) || list.find(x => x.title === link.title);
+      if (hit) { g.settled = true; openGuide(g.exe, hit, 'started'); return; }
+      delete cfg.gameLinks[g.exe]; saveCfg(); gamesChanged(); // its walkthrough is gone
+      if (!cfg.gameAsk) { g.settled = true; return; }
+    }
+    if (!list.length) { g.settled = true; return; } // nothing to choose from
+    try { g.title = (fgCtl && fgCtl.title && fgCtl.title()) || g.title; } catch (e) {}
+    g.guess = games.guess(g, list); showAsk();
+  } finally { lookingAt = null; }
+}
+setInterval(() => { gameTick().catch(() => {}); }, 1000);
+function gamesChanged() { toSettings('games', { gameLinks: cfg.gameLinks, gameNever: cfg.gameNever }); }
+function openGuide(exe, game, why) {
+  cfg.gameLinks[exe] = { item: game.id, title: game.title }; cfg.gameNever = cfg.gameNever.filter(x => x !== exe); saveCfg(); gamesChanged();
+  const address = `${new URL(cfg.url).origin}/walkthrough/${game.id}`;
+  if (guideKey(site.webContents.getURL()).split('#')[0] !== address) site.webContents.loadURL(address).catch(() => {});
+  if (why === 'picked' || cfg.gameOpen) showOverlay();
+  else if (cfg.toastEnabled) { toastQueue.push({ uid: ++toastUid, note: 'Walkthrough ready', id: 'game', title: game.title, desc: cfg.keyHotkey ? `Press ${cfg.keyHotkey.replace(/Control/g, 'Ctrl').replace(/\+/g, ' + ')} to open it.` : '', game: '', points: null, quote: '', born: Date.now() }); toastTick(); }
+  updateBadgeVisibility();
+}
+function showAsk() {
+  const d = screen.getPrimaryDisplay().workArea;
+  askWin = new BrowserWindow({
+    x: d.x + d.width - ASK_W - 14, y: d.y + 14, width: ASK_W, height: ASK_H, frame: false, transparent: true, resizable: false, movable: false,
+    alwaysOnTop: true, skipTaskbar: true, focusable: false, hasShadow: false, show: false, fullscreenable: false,
+    webPreferences: { preload: path.join(__dirname, 'preload-ui.js'), contextIsolation: true, sandbox: true }
+  });
+  const own = askWin, id = own.webContents.id; uiSenders.add(id);
+  own.setAlwaysOnTop(true, 'screen-saver', 2); own.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  own.loadFile(path.join(__dirname, 'ui', 'ask.html'));
+  own.once('ready-to-show', () => { if (!own.isDestroyed()) own.showInactive(); });
+  own.on('closed', () => { uiSenders.delete(id); if (askWin === own) askWin = null; });
+  clearTimeout(askTimer); askTimer = setTimeout(() => answered(), 60000); // no answer: it asks again the next time the program starts
+}
+function closeAsk() { clearTimeout(askTimer); const w = askWin; askWin = null; if (w && !w.isDestroyed()) w.destroy(); }
+function answered() { if (nowGame) nowGame.settled = true; closeAsk(); }
+let picking = null; // { exe, settings }: which program the picker is about
+async function pickGame(exe) {
+  const forSettings = !!exe, about = exe || (nowGame && nowGame.exe); if (!about) return;
+  let list = null; try { list = !forSettings && nowGame.games || await listGames(); } catch (e) {}
+  if (!forSettings) { answered(); captureReturnTarget(); }
+  if (!list) return;
+  if (pickWin && !pickWin.isDestroyed()) pickWin.destroy();
+  picking = { exe: about, settings: forSettings, games: list, guess: games.has(cfg.gameLinks, about) ? null : games.guess(!forSettings && nowGame ? nowGame : { exe: about }, list), linked: games.has(cfg.gameLinks, about) ? cfg.gameLinks[about].item : null };
+  pickWin = new BrowserWindow({
+    width: 540, height: 600, title: 'Which game is this?', autoHideMenuBar: true, show: false, minimizable: false, maximizable: false, fullscreenable: false, alwaysOnTop: true, skipTaskbar: true,
+    backgroundColor: '#f6f1ea', webPreferences: { preload: path.join(__dirname, 'preload-ui.js'), contextIsolation: true, sandbox: true }
+  });
+  const own = pickWin, id = own.webContents.id; uiSenders.add(id);
+  own.setAlwaysOnTop(true, 'screen-saver', 1); own.loadFile(path.join(__dirname, 'ui', 'pick.html'));
+  own.once('ready-to-show', () => { if (!own.isDestroyed()) { own.show(); own.focus(); } });
+  own.on('closed', () => { uiSenders.delete(id); if (pickWin === own) { pickWin = null; picking = null; } });
+}
+function closePick(back) {
+  const w = pickWin, was = picking; pickWin = null; picking = null;
+  if (!w || w.isDestroyed()) return;
+  if (back && was && !was.settings) lastFocusReturn = returnFocusToGame(); // the game first, then the window goes
+  w.destroy();
+}
+function linkGame(id) {
+  const about = picking || (nowGame && { exe: nowGame.exe, games: nowGame.games || [] }), game = about && about.games.find(x => x.id === id); if (!game) return false;
+  if (about.settings) { cfg.gameLinks[about.exe] = { item: game.id, title: game.title }; saveCfg(); gamesChanged(); closePick(false); return true; }
+  answered(); closePick(false); openGuide(about.exe, game, 'picked'); return true;
+}
+function neverGame() {
+  const about = picking || nowGame; if (!about) return;
+  cfg.gameNever = [...cfg.gameNever.filter(x => x !== about.exe), about.exe]; delete cfg.gameLinks[about.exe]; saveCfg(); gamesChanged();
+  if (!about.settings) answered(); closePick(true); updateBadgeVisibility(); pushState();
+}
+function laterGame(how) {
+  const settings = picking && picking.settings; if (!settings) answered();
+  closePick(how !== 'open'); if (how === 'open') showOverlay();
+}
+// From Settings: forget what was said about a program. A game that's running is asked about again.
+function forgetGame(exe) {
+  exe = games.exeName(exe); delete cfg.gameLinks[exe]; cfg.gameNever = cfg.gameNever.filter(x => x !== exe); saveCfg(); gamesChanged(); updateBadgeVisibility();
+  if (nowGame && nowGame.exe === exe) { nowGame.settled = false; nowGame.tries = 0; }
+}
+
 // ------------------------------------------------------------------ signing in by itself
 // The dashboard writes a new key into the person's own data folder each time it starts. Reading it shows that this is the same
 // person on the same PC, so there is no password to type. The key only ever goes to a dashboard on this PC.
@@ -961,6 +1082,12 @@ handle('setup', () => openSetup());
 handle('setup-later', () => { setupLater = true; closeCard(); });
 handle('setup-done', how => finishSetup(how));
 handle('signed-in', () => letIn());
+handle('game-now', () => picking ? { exe: picking.exe, games: picking.games, guess: picking.guess, linked: picking.linked, settings: picking.settings } : nowGame ? { exe: nowGame.exe, games: nowGame.games || [], guess: nowGame.guess || null } : null);
+handle('game-pick', exe => pickGame(typeof exe === 'string' ? games.exeName(exe) : undefined));
+handle('game-link', id => linkGame(id));
+handle('game-never', () => neverGame());
+handle('game-later', how => laterGame(how));
+handle('game-forget', exe => forgetGame(exe));
 handle('nav', a => {
   const wc = site.webContents, h = wc.navigationHistory;
   if (a === 'back' && h.canGoBack()) h.goBack();
@@ -988,7 +1115,9 @@ function setConfigImpl(patch) {
   if ('badgeAutoHide' in p && !['always', 'fullscreen', 'games'].includes(p.badgeAutoHide)) delete p.badgeAutoHide;
   if ('gameList' in p) p.gameList = [...new Set((Array.isArray(p.gameList) ? p.gameList : String(p.gameList).split(/[\n,;]+/))
     .map(x => String(x).trim().toLowerCase().split(/[\\/]/).pop()).filter(Boolean).map(x => x.endsWith('.exe') ? x : x + '.exe'))].slice(0, 100);
-  delete p.seenApps; delete p.names;
+  delete p.seenApps; delete p.names; delete p.gameLinks; delete p.gameNever; // those have their own buttons
+  for (const k of ['gameAsk', 'gameOpen']) if (k in p) p[k] = !!p[k];
+  if (p.gameAsk === false) closeAsk();
   if ('freezeExclude' in p) p.freezeExclude = [...new Set((Array.isArray(p.freezeExclude) ? p.freezeExclude : String(p.freezeExclude).split(/[\n,;]+/))
     .map(x => String(x).trim().toLowerCase().split(/[\\/]/).pop()).filter(Boolean).map(x => x.endsWith('.exe') ? x : x + '.exe'))].slice(0, 100);
   if ('freezeGame' in p) { p.freezeGame = !!p.freezeGame; if (!p.freezeGame) unfreezeGame('turned off'); }
@@ -1051,7 +1180,7 @@ function startTestServer() {
         if (q.get('front') === 'overlay') global.__fakeFront = { h: 'HWND-OVERLAY', pid: process.pid, exe: 'gamerscore overlay.exe' };
         if (q.get('front') === 'other') global.__fakeFront = { h: 'HWND-OTHER', pid: 88888, exe: 'discord.exe' };
         if (q.get('front') === 'game') global.__fakeFront = { h: 'HWND-GAME', pid: 99999, exe: q.get('exe') || 'game.exe', fullscreen: q.get('gfull') !== '0' };
-        if (q.has('full')) onForeground({ fullscreen: q.get('full') === '1', exe: q.get('exe') || '' });
+        if (q.has('full')) onForeground({ fullscreen: q.get('full') === '1', exe: q.get('exe') || '', title: q.get('title') || '', pid: +q.get('pid') || 0 });
       }
       if (u.pathname === '/toggle-badge') toggleBadge();
       if (u.pathname === '/blur') overlay.blur();
@@ -1068,7 +1197,7 @@ function startTestServer() {
       if (u.pathname === '/friend-poll') await friends.poll();
       if (u.pathname === '/friend-reset') friends.resetSeen();
       if (u.pathname === '/friend-js') out.result = await friendWin.webContents.executeJavaScript(q.get('js'));
-      if (u.pathname === '/setup-js') out.result = await (q.get('w') === 'card' ? cardWin : setupWin).webContents.executeJavaScript(q.get('js'));
+      if (u.pathname === '/setup-js') out.result = await (q.get('w') === 'card' ? cardWin : q.get('w') === 'ask' ? askWin : q.get('w') === 'pick' ? pickWin : setupWin).webContents.executeJavaScript(q.get('js'));
       if (u.pathname === '/settings-js') out.result = await settingsView.webContents.executeJavaScript(q.get('js'));
       if (u.pathname === '/toast-js') out.result = await toastWin.webContents.executeJavaScript(q.get('js'));
       if (u.pathname === '/cursor') global.__fakeCursor = { x: +q.get('x'), y: +q.get('y') };
@@ -1077,10 +1206,11 @@ function startTestServer() {
       if (u.pathname === '/displays') out.displays = screen.getAllDisplays().map(d => d.bounds);
       if (u.pathname === '/frames') out.frames = site.webContents.mainFrame.framesInSubtree.map(f => f.url);
       if (u.pathname === '/shot' && q.get('w') === 'site') { const img = await site.webContents.capturePage(); fs.writeFileSync(q.get('path'), img.toPNG()); }
-      else if (u.pathname === '/shot') { const w = q.get('w') === 'badge' ? badge : q.get('w') === 'toast' ? toastWin : q.get('w') === 'friend' ? friendWin : q.get('w') === 'settings' ? settingsView : q.get('w') === 'setup' ? setupWin : q.get('w') === 'card' ? cardWin : overlay; const img = await w.webContents.capturePage(); fs.writeFileSync(q.get('path'), img.toPNG()); }
+      else if (u.pathname === '/shot') { const w = q.get('w') === 'badge' ? badge : q.get('w') === 'toast' ? toastWin : q.get('w') === 'friend' ? friendWin : q.get('w') === 'settings' ? settingsView : q.get('w') === 'setup' ? setupWin : q.get('w') === 'card' ? cardWin : q.get('w') === 'ask' ? askWin : q.get('w') === 'pick' ? pickWin : overlay; const img = await w.webContents.capturePage(); fs.writeFileSync(q.get('path'), img.toPNG()); }
       if (u.pathname === '/settings') openSettings();
       if (u.pathname === '/quit') { quitting = true; setTimeout(() => app.quit(), 50); }
       out.state = state(); out.setup = { done: cfg.setupDone, card: !!cardWin, open: !!(setupWin && !setupWin.isDestroyed()), showing: !!(setupWin && !setupWin.isDestroyed() && setupWin.isVisible()), access, settings: !!settingsView };
+      out.games = { ask: !!askWin, pick: !!pickWin, now: nowGame && { exe: nowGame.exe, settled: nowGame.settled, guess: nowGame.guess && nowGame.guess.title }, links: cfg.gameLinks, never: cfg.gameNever, page: site.webContents.getURL() };
       out.badgeBounds = badge.getBounds(); out.badgeVisible = badge.isVisible(); out.overlayBounds = overlay.getBounds();
       out.opacity = currentOpacity; out.cfgOpacity = cfg.opacity; out.hotkeyErrors = hotkeyErrors; out.padStatus = padStatus;
       out.overlayFocusable = overlay.isFocusable(); out.focusCalls = global.__focusCalls || []; out.returnTo = returnTo; out.lastFocusReturn = lastFocusReturn; out.dragging = !!drag; out.badgePos = cfg.badgePos; out.badgeWinVisible = badge.isVisible(); out.cfgBadgeVisible = cfg.badgeVisible; out.seenApps = cfg.seenApps; out.gameList = cfg.gameList;

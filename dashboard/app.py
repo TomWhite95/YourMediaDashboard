@@ -17,7 +17,7 @@ from suite import Profile
 import artwork, episodes, guidein, guides, importer, lookup, noai, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='2.0.0'
+VERSION='2.1.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -373,7 +373,7 @@ const mediaType='__MEDIA_GUIDE_TYPE__';
 let debounce;
 // Artwork imported inside a guide is kept by the dashboard. New guides ask for it directly.
 const waiting={};let ticket=0;
-window.MediaDashboardGuide=Object.freeze({saveArt(art){return new Promise((ok,no)=>{
+window.MediaDashboardGuide=Object.freeze({popups:__POPUPS_ON__,saveArt(art){return new Promise((ok,no)=>{
  const id=++ticket;waiting[id]=[ok,no];
  setTimeout(()=>{if(waiting[id]){delete waiting[id];no(Error('No answer from the dashboard'))}},20000);
  parent.postMessage({kind:'your-media-dashboard-guide-art-v1',id,art},'*');
@@ -730,9 +730,27 @@ window.MediaDashboardGamerscore=Object.freeze({
   catch(_){return false}
  }
 });
+// The guide's own pop-ups: on, unless Your Overlay is there to show them over the game. That is only where the guide's switch
+// starts. Once somebody flips it, it stays the way they left it, whatever happens to the overlay.
+const POPS='media-dashboard-popups-v1',popupsOn=__POPUPS_ON__,flips={};
+function popSwitch(text){
+ if(mediaType!=='games')return null;
+ try{const o=JSON.parse(text);if(!o||typeof o!=='object'||Array.isArray(o))return null;
+  const name=['notify','notifications','showNotifications','showToasts','toasts'].find(n=>typeof o[n]==='boolean');return name?{o,name,on:o[name]}:null}catch(_){return null}
+}
 window.guideStore={
- getItem(k){return Object.prototype.hasOwnProperty.call(memory,String(k))?memory[String(k)]:null},
- setItem(k,v){memory[String(k)]=String(v);queue()},
+ getItem(k){
+  k=String(k);if(!Object.prototype.hasOwnProperty.call(memory,k))return null;
+  const s=k===POPS?null:popSwitch(memory[k]);if(!s)return memory[k];
+  if(!memory[POPS])memory[POPS]=s.on?'"start"':'"chosen"';   // from before this existed: off can only have been a choice
+  if(memory[POPS]!=='"chosen"'&&s.on!==popupsOn){s.o[s.name]=s.on=popupsOn;memory[k]=JSON.stringify(s.o)}
+  flips[k]=s.on;return memory[k];
+ },
+ setItem(k,v){
+  k=String(k);v=String(v);const s=k===POPS?null:popSwitch(v);
+  if(s){if(k in flips&&flips[k]!==s.on)memory[POPS]='"chosen"';else if(!memory[POPS])memory[POPS]='"start"';flips[k]=s.on}
+  memory[k]=v;queue();
+ },
  removeItem(k){delete memory[String(k)];queue()},
  clear(){for(const k of Object.keys(memory))delete memory[k];queue()},
  key(n){return Object.keys(memory)[n]??null},
@@ -765,7 +783,7 @@ def adapted_guide_page(payload, row):
     if PROFILE.on('achievements'):
         with db() as c:guide,rows=steam_rows(c,row)
         if guide:follows=[{k:r[k] for k in ('api','id','at')} for r in rows]
-    js=GUIDE_BRIDGE_JS.replace('__STATE_BASE64__',state_b64).replace('__MEDIA_GUIDE_TYPE__',row['type']).replace('__STEAM_JSON__',json.dumps(follows).replace('<','\\u003c'))
+    js=GUIDE_BRIDGE_JS.replace('__STATE_BASE64__',state_b64).replace('__MEDIA_GUIDE_TYPE__',row['type']).replace('__POPUPS_ON__','false' if PROFILE.on('overlay') and not PROFILE.get().get('overlay_off') else 'true').replace('__STEAM_JSON__',json.dumps(follows).replace('<','\\u003c'))
     # Before any of the guide's own scripts.
     page,count=re.subn(r'(?i)<head(\s[^>]*)?>',lambda m:m.group(0)+js,page,count=1)
     if not count:page=re.sub(r'(?i)<html(\s[^>]*)?>',lambda m:m.group(0)+js,page,count=1)

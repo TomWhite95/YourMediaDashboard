@@ -33,6 +33,8 @@ jobs:
       - run: python tests/test_sharing.py
       - run: python tests/test_several.py
       - run: python tests/test_episodes.py
+      - run: node tests/overlay_games.mjs
+      - run: node tests/guide_popups.mjs
       - run: python tools/build.py --bundle-python
       - name: Attach to the release, or draft one
         shell: bash

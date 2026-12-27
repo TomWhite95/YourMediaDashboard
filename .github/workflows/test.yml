@@ -36,6 +36,8 @@ jobs:
       - run: python tests/test_episodes.py
       - run: python tests/test_overlay.py
       - run: node tests/overlay_setup.mjs
+      - run: node tests/overlay_games.mjs
+      - run: node tests/guide_popups.mjs
       - run: npm ci && npm run build && npm run check && npm test
         shell: bash
         working-directory: wishlist
@@ -51,6 +53,8 @@ jobs:
         continue-on-error: true
       # The whole installer, so a release can't be the first time it is built.
       - run: python tools/build.py --bundle-python
+        if: runner.os == 'Windows'
+      - run: node tests/overlay_windows.mjs
         if: runner.os == 'Windows'
       # The phone link as it is installed, as far as the page where a person signs in to Tailscale.
       - run: python tests/test_phone.py RealTest

@@ -19,8 +19,8 @@ The installer appears in `build/`, next to its SHA-256 fingerprint.
 Change `VERSION` and push. When the tests are green, either draft a new release on GitHub with a matching tag (`v` and the version) and publish it, or push the tag yourself:
 
 ```
-git tag v2.0.0
-git push origin v2.0.0
+git tag v2.1.0
+git push origin v2.1.0
 ```
 
 [The release workflow](../.github/workflows/release.yml) runs the tests, and builds the installer on Windows, which takes a few minutes. It attaches the installer to the release you published, or to a new **draft** if there isn't one yet. Try a draft, then publish it.
@@ -66,6 +66,8 @@ python tests/test_ready.py         # ready-made guides, against a stand-in for G
 python tests/test_update.py        # finding a newer version, against a stand-in for GitHub
 python tests/test_phone.py         # the phone link: strangers, codes, linked phones, with a stand-in for Tailscale
 python tests/test_several.py       # adding several titles or seasons at once, against a stand-in for TVmaze
+node tests/overlay_games.mjs        # which walkthrough goes with which program
+node tests/guide_popups.mjs         # a guide's own pop-ups, with and without the overlay
 python tests/test_episodes.py      # episode guides: the list, ticks that last, and what comes next
 python tests/test_sharing.py       # what each friend gets to see, and private entries
 python tests/test_shelf.py         # statuses, categories, editing several at once, dates from Steam, JSON and ZIP

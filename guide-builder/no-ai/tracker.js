@@ -6,11 +6,12 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
   const A = GUIDE_DATA.achievements, BY = new Map(A.map(a => [a.id, a])), KEY = document.documentElement.dataset.code + "-tracker-v1";
   const el = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const full = a => a.desc ? `${a.title} - ${a.desc}` : a.title, num = n => String(Math.round(n * 1000) / 1000);
-  let S = {done: {}, parts: {}, last: "", notify: true}, view = "path", show = "all", query = "", shown = new Set();
+  const POPUPS = window.MediaDashboardGuide?.popups !== false;   // off to begin with where Your Overlay shows them
+  let S = {done: {}, parts: {}, last: "", notify: POPUPS}, view = "path", show = "all", query = "", shown = new Set();
 
   // ---- keeping and checking what is ticked
   function tidy(raw) {
-    const out = {done: {}, parts: {}, last: "", notify: raw.notify !== false}; let skipped = 0;
+    const out = {done: {}, parts: {}, last: "", notify: typeof raw.notify === "boolean" ? raw.notify : POPUPS}; let skipped = 0;
     for (const [id, at] of Object.entries(raw.done || {})) { if (BY.has(id) && Number.isFinite(Date.parse(at))) out.done[id] = new Date(at).toISOString(); else skipped++; }
     for (const [id, list] of Object.entries(raw.parts || {})) { const a = BY.get(id); if (a && Array.isArray(list)) out.parts[id] = [...new Set(list.filter(n => Number.isInteger(n) && n >= 0 && n < a.parts.length))]; }
     if (BY.has(raw.last)) out.last = raw.last;

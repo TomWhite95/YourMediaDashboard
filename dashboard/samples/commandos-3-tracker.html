@@ -817,7 +817,7 @@ const VN = Object.fromEntries(VIEWS);
 const FINISH = ACHIEVEMENTS[ACHIEVEMENTS.length - 1];
 
 /* ---------- state ---------- */
-const blank = () => ({v: 1, ticks: {}, open: {}, reveal: {}, earned: {}, last: null, ask: null, notify: true, view: "tr"});
+const blank = () => ({v: 1, ticks: {}, open: {}, reveal: {}, earned: {}, last: null, ask: null, notify: window.MediaDashboardGuide?.popups !== false, view: "tr"});
 const isObj = o => o && typeof o === "object" && !Array.isArray(o);
 const iso = t => typeof t === "string" && /(Z|[+-]\d\d:\d\d)$/.test(t) && !isNaN(Date.parse(t)) ? t : null;
 let lastStamp = 0;

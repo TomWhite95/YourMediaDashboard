@@ -1171,7 +1171,7 @@ const FEEDS={};for(const a of ACHIEVEMENTS)for(const r of a.req)(FEEDS[r]=FEEDS[
 const UNITS=ITEMS.reduce((n,i)=>n+(i.max||1),0);
 const GOLD=new Set(["story","jedi","kits","char","mini","bonus","bounty"]);
 const VIEWS=[...EPS.map((e,i)=>["e"+(i+1),"Episode "+e[0]]),["bonus","Bonus Room"],["bounty","Bounties"],["awards","Achievements"]];
-const blank=()=>({v:1,game:CODE,done:{},count:{},revealed:{},revealAll:false,notify:true,earned:{},last:null});
+const blank=()=>({v:1,game:CODE,done:{},count:{},revealed:{},revealAll:false,notify:window.MediaDashboardGuide?.popups !== false,earned:{},last:null});
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
 let S=blank(),view="e1",F={show:"all",sort:"list",cat:""},lastQuery="",asked={};
 const obj=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{};

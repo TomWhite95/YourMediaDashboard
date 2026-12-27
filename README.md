@@ -21,7 +21,7 @@ You need Windows 10 or 11 (64-bit).
 - **Keeps track of your shows.** An [episode guide](docs/GUIDES.md#episode-guides-for-tv) lists every episode with its date and a short description. See how far you are, and when the next one is due.
 - **Links you with friends.** Press **Make a code** and send it. Compare scores and browse each other's collections. You choose what each one sees.
 - **Goes with you.** Press **Use it on my phone**, scan the code, and it opens anywhere. Nothing to install on your phone.
-- **Floats over your game.** Your Overlay shows your guide while you play, and pops up when you or a friend unlocks something.
+- **Floats over your game.** Your Overlay remembers which walkthrough goes with which game, shows it while you play, and pops up when you or a friend unlocks something.
 - **Watches prices.** Your Wishlist scores Steam and GOG deals against each game's own price history.
 
 Achievements, friends, the overlay and the wishlist are all optional.

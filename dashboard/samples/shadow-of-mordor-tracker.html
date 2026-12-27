@@ -664,7 +664,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 
 // ---------------------------------------------------------------- state
 function defaults() {
-  return {v: 1, game: GAME, ticks: {}, levels: {}, earned: {}, revealed: {}, auto: {}, notify: true, showNames: false, resume: null,
+  return {v: 1, game: GAME, ticks: {}, levels: {}, earned: {}, revealed: {}, auto: {}, notify: window.MediaDashboardGuide?.popups !== false, showNames: false, resume: null,
           view: "overview", region: "udun", achFilter: "all", achSort: "order"};
 }
 const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/;

@@ -126,7 +126,13 @@ Your dashboard and guides on top of any borderless or windowed game, with pop-up
 | Ctrl + Shift + X | View + B | Dismisses the pop-ups on screen |
 | Ctrl + Shift + B | View + RB | Shows or hides the score badge |
 
-The first time you play a full-screen game, a small card offers to set the overlay up: try the shortcut, choose where pop-ups go, and pick a guide. There is no password to type: it opens the dashboard on your own PC by itself. After that it stays out of the way until you call it. To turn it off, use the switch in your dashboard's **Settings → You**.
+The first time you play a full-screen game, a small card offers to set the overlay up: try the shortcut, choose where pop-ups go, and pick a guide. There is no password to type: it opens the dashboard on your own PC by itself. After that it stays out of the way until you call it.
+
+**It learns your games.** When a new full-screen program starts, a card asks **New game just started?** Pick its walkthrough, and it's opened by itself every time you play from then on. If it recognises the game, it suggests the right one. Not a game? Press **It's not a game**, and it never asks in that program again. No answer? It goes away after a minute, and asks the next time. Browsers and video players are left alone from the start. Change, forget or switch off any of it under **Games and walkthroughs** in the overlay's settings, where you can also have the overlay open by itself when a game starts. It only looks at the program's file name and window title, and they stay on your PC.
+
+**No double pop-ups.** While you have the overlay, a guide's own pop-ups start switched off. Without it, they start switched on. The switch is in each guide's settings, and once you've used it, it stays the way you left it.
+
+To turn the overlay off, use the switch in your dashboard's **Settings → You**.
 
 It can also pause the game while it is open, so your controller doesn't reach it. **Pausing is off** until you switch it on in the overlay's settings. Use it for single-player games only, and don't use the overlay with online games that have anti-cheat.
 

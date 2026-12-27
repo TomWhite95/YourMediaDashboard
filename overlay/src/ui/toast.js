@@ -27,10 +27,10 @@ function card(t) {
   const c = el('div', 't');
   const m = el('div', 'medal');
   const hasPts = typeof t.points === 'number' && t.points > 0;
-  m.append(el('b', '', hasPts ? fmt(t.points) : '★'));
+  m.append(el('b', '', hasPts ? fmt(t.points) : t.note ? '✓' : '★'));
   if (hasPts) m.append(el('small', '', 'G'));
   const b = el('div', 'body');
-  const e = el('div', 'e'); e.append('Achievement unlocked'); if (hasPts) { e.append(' · '); e.append(el('em', '', fmt(t.points) + 'G')); }
+  const e = el('div', 'e'); e.append(t.note || 'Achievement unlocked'); if (hasPts) { e.append(' · '); e.append(el('em', '', fmt(t.points) + 'G')); }
   b.append(e, el('div', 'name', t.title));
   if (t.desc) b.append(el('div', 'd', t.desc));
   if (t.quote) b.append(el('div', 'q', t.quote));

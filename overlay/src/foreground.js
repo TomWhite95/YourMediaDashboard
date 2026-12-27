@@ -18,6 +18,7 @@ function load() {
     const GetMonitorInfoW = user32.func('int __stdcall GetMonitorInfoW(void *hMonitor, _Inout_ GSO_MONITORINFO *lpmi)');
     const GetWindowThreadProcessId = user32.func('uint32 __stdcall GetWindowThreadProcessId(GSO_HWND hWnd, _Out_ uint32 *lpdwProcessId)');
     const GetClassNameW = user32.func('int __stdcall GetClassNameW(GSO_HWND hWnd, _Out_ uint16 *lpClassName, int nMaxCount)');
+    const GetWindowTextW = user32.func('int __stdcall GetWindowTextW(GSO_HWND hWnd, _Out_ uint16 *lpString, int nMaxCount)');
     const OpenProcess = kernel32.func('void * __stdcall OpenProcess(uint32 dwDesiredAccess, int bInheritHandle, uint32 dwProcessId)');
     const QueryFullProcessImageNameW = kernel32.func('int __stdcall QueryFullProcessImageNameW(void *hProcess, uint32 dwFlags, _Out_ uint16 *lpExeName, _Inout_ uint32 *lpdwSize)');
     const CloseHandle = kernel32.func('int __stdcall CloseHandle(void *hObject)');
@@ -33,7 +34,7 @@ function load() {
     const SKIP_CLASSES = new Set(['Progman', 'WorkerW', 'Shell_TrayWnd', 'Shell_SecondaryTrayWnd']);
     const exeCache = new Map();
     const exeOf = pid => {
-      if (exeCache.has(pid)) return exeCache.get(pid);
+      const known = exeCache.get(pid); if (known && Date.now() - known.at < 60000) return known.name; // Windows hands numbers out again
       let name = '';
       const h = OpenProcess(0x1000 /* PROCESS_QUERY_LIMITED_INFORMATION */, 0, pid);
       if (h) {
@@ -42,7 +43,7 @@ function load() {
         CloseHandle(h);
       }
       if (exeCache.size > 200) exeCache.clear();
-      exeCache.set(pid, name);
+      exeCache.set(pid, { name, at: Date.now() });
       return name;
     };
     api = {
@@ -77,6 +78,10 @@ function load() {
           full = r.left <= m.left && r.top <= m.top && r.right >= m.right && r.bottom >= m.bottom;
         }
         return { fullscreen: full && exe !== 'explorer.exe', exe, pid, klass, h: hwnd };
+      },
+      // The words in a window's title bar: often the game's own name.
+      title(h) {
+        try { const buf = new Uint16Array(256), n = GetWindowTextW(h, buf, 256); return String.fromCharCode(...buf.subarray(0, Math.max(0, n))); } catch (e) { return ''; }
       }
     };
   } catch (e) { loadError = 'Game detection failed to load: ' + e.message; }
@@ -104,6 +109,7 @@ function start(onChange, ownPids) {
     available: true, error: null, stop() { clearInterval(t); }, current: () => cur,
     foreground: () => { try { return a.read(); } catch (e) { return null; } },
     lastExternal: () => external,
+    title: () => cur.h ? a.title(cur.h) : '',
     focusWindow: h => a.focus(h),
     suspend: pid => a.suspend(pid),
     resume: pid => a.resume(pid)
