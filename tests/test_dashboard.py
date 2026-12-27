@@ -299,6 +299,20 @@ class SuiteTest(unittest.TestCase):
         item = d.add('Slate'); self.assertTrue(send(item, page(slot % '{}'))); self.assertFalse(send(item, page(slot % '{"savedAt":"2026-12-26T10:00:00.000Z"}'))); self.assertFalse(send(item, page('')))
         self.assertNotIn('id="find-art">', d.raw(f'/walkthrough/{item}')[0].decode()); send(item, page(slot % '{}')); self.assertIn('id="find-art">', d.raw(f'/walkthrough/{item}')[0].decode()); self.assertIn('findArt', d.raw(re.search(r'src="(/walkthrough-files/[^"]+)"', d.raw(f'/walkthrough/{item}')[0].decode()).group(1))[0].decode())
 
+    def test_ea_where_achievements_come_from(self):
+        d = Dashboard('Kay')
+        try:
+            put = lambda item, html: d.api(f'/items/{item}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(html.encode()).decode()})['item']['achievement_kind']
+            steam_list = '<script type="application/json" id="steam-achievements">' + json.dumps({'appid': 620, 'achievements': [{'api': 'A', 'id': 'x-ach-0001', 'title': 'Start', 'points': 1000}]}) + '</script>'
+            page = lambda body: f'<!DOCTYPE html><html><head></head><body>{body}</body></html>'
+            bare, plain, own, steam, show = d.add('Bare'), d.add('Plain'), d.add('Own'), d.add('Steamy'), d.add('A show', type='shows')
+            self.assertEqual([put(plain, page('A checklist')), put(own, page('<li id="lamp-ach-0001">')), put(steam, page(steam_list))], ['', 'custom', 'steam'])
+            kinds = lambda: {i['id']: i['achievement_kind'] for i in d.api('/items')['items']}
+            self.assertEqual(kinds(), {bare: '', plain: '', own: 'custom', steam: 'steam', show: ''})
+            d.guide(plain, [('First - Go', 5)]); self.assertEqual(kinds()[plain], 'custom')  # an older guide, by its score
+            self.assertEqual(put(steam, page('<li id="lamp-ach-0001">')), 'custom'); d.api(f'/items/{own}/walkthrough', {}, method='DELETE'); self.assertEqual(kinds()[own], '')
+        finally: d.close()
+
     def test_f_sandbox_mode(self):
         sys.path.insert(0, str(APP.parent)); import guides
         for voice in guides.VOICES:

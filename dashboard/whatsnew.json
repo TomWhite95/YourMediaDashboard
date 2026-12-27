@@ -1,4 +1,6 @@
 [
+ {"version": "4.0.1", "date": "2026-12-27", "title": "Filter your games by achievements", "parts": [
+  {"name": "Games", "points": ["A new filter on your Games page: with achievements, Steam achievements, custom achievements, or none. It goes by each game’s guide, so a game without a guide counts as none."]}]},
  {"version": "4.0.0", "date": "2026-12-27", "title": "Your currency, your cover sizes, and an experiment", "parts": [
   {"name": "Your Wishlist", "points": ["See prices in 36 currencies. Choose yours the first time you open it, and change it whenever you like in its settings.", "Each currency keeps its own price history, so changing back loses nothing."]},
   {"name": "Artwork", "points": ["Choose the shape of your covers under Settings, Look: poster, 660 × 930, square, SteamGridDB’s wide ones, or a size of your own. For everything, or for each library.", "Stretch them, cut them to fit, or fill the gap with a blurred copy. SteamGridDB is searched for the matching size.", "Nothing changes until you choose."]},

@@ -76,6 +76,10 @@ function pillRow(i,all=false){
  return `<div class="pill-row">${statusPill(i)}${shown.map(n=>all?`<button type="button" class="pill-button" data-open-category="${H(n)}" title="Open ${H(n)}">${categoryPill(n)}</button>`:categoryPill(n)).join('')}${more.length?`<span class="pill category-pill" style="${toneStyle('grey','soft')}" title="${H(more.join(', '))}">+${more.length}</span>`:''}</div>`;
 }
 const categoryDots=name=>`<div class="tone-dots" role="group" aria-label="Colour for ${H(name)}">${Object.keys(state.profile.tones).map(t=>`<button type="button" data-category-tone="${t}" data-for="${H(name)}" aria-pressed="${categoryTone(name)===t}" title="${t[0].toUpperCase()+t.slice(1)}" style="background:${state.profile.tones[t][2]}"></button>`).join('')}</div>`;
+// Games by where their achievements come from: Steam's own list, the guide's own, or nowhere.
+const ACH_KINDS={any:'With achievements',steam:'Steam achievements',custom:'Custom achievements',none:'No achievements'};
+const achKind=i=>i.achievement_kind||'none',isKind=(i,k)=>k==='any'?achKind(i)!=='none':achKind(i)===k,ofKind=i=>!state.ach||i.type!=='games'||isKind(i,state.ach);
+const achFilter=(items,type)=>type!=='games'||!feature('achievements')?'':`<select id="ach-filter" class="filter-select" aria-label="Filter by achievements"><option value="">Achievements: all</option>${Object.entries(ACH_KINDS).map(([k,v])=>`<option value="${k}" ${state.ach===k?'selected':''}>${v} (${fmt(items.filter(i=>isKind(i,k)).length)})</option>`).join('')}</select>`;
 function categoryFilter(items){
  const all=everyCategory(items);if(!all.length||state.category)return '';const option=(mark,c)=>`<option value="${H(mark+c.name)}" ${state.cat===mark+c.name?'selected':''}>${mark==='-'?'Hide ':''}${ownIcon(c.name)}${H(c.name)}</option>`;
  return `<select id="category-filter" class="filter-select" aria-label="Filter category"><option value="">All categories</option><optgroup label="Show only">${all.map(c=>option('+',c)).join('')}</optgroup><optgroup label="Hide">${all.map(c=>option('-',c)).join('')}</optgroup></select>`;

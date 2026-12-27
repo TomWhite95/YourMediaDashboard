@@ -17,7 +17,7 @@ from suite import Profile
 import artwork, bulk, clubs, covers, episodes, guidein, guides, importer, layout, lookup, noai, ownlibs, releases, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='4.0.0'
+VERSION='4.0.1'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -170,11 +170,26 @@ def extract_cookies(header):
     if len(values)>=8:break
  return values
 
+_kinds={}
+def achievement_kind(row):
+ """Where a game's achievements come from: 'steam', 'custom' (its guide's own), or '' for none."""
+ if row['type']!='games' or not row['walkthrough_dir'] or not row['walkthrough_entry']:return ''
+ file=guide_file(row)
+ if steam.guide_map(file):return 'steam'
+ try:
+  if (json.loads(row['guide_progress'] or '{}').get('gamerscore') or {}).get('total',0)>0:return 'custom'
+ except (ValueError,AttributeError,TypeError):pass
+ try:
+  stamp=(file.stat().st_mtime_ns,file.stat().st_size)
+  if _kinds.get(str(file),(None,))[0]!=stamp:_kinds[str(file)]=(stamp,'custom' if re.search(rb'-ach-\d',file.read_bytes()) else '')  # the ids every guide type gives its achievements
+  return _kinds[str(file)][1]
+ except (OSError,AttributeError):return ''
+
 def item_json(row):
  return {'id':row['id'],'type':row['type'],'title':row['title'],'attrs':json.loads(row['attrs'] or '{}'),
          'cover':row['cover'],'hero':row['hero'],'source_sheet':row['source_sheet'],'source_row':row['source_row'],
          'created_at':row['created_at'],'updated_at':row['updated_at'],
-         'walkthrough_file':bool(row['walkthrough_dir'] and row['walkthrough_entry']),
+         'walkthrough_file':bool(row['walkthrough_dir'] and row['walkthrough_entry']),'achievement_kind':achievement_kind(row),
          'guide_progress':json.loads(row['guide_progress']) if row['guide_progress'] else None}
 
 def own_items(kind):
