@@ -17,7 +17,7 @@ from suite import Profile
 import artwork, clubs, episodes, guidein, guides, importer, layout, lookup, noai, releases, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='3.2.0'
+VERSION='3.2.1'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -1806,8 +1806,8 @@ class App(BaseHTTPRequestHandler):
     with db() as c:
      if category in ALLOWED_TYPES:rows=c.execute('SELECT * FROM items WHERE type=? ORDER BY id',(category,)).fetchall()
      else:rows=c.execute("SELECT * FROM items WHERE type IN ('games','books','movies','shows') ORDER BY id").fetchall()
-    with db() as c:sample=samples.ids(c)
-    self.result({'items':[item_json(r) for r in rows],'samples':sample,'known':known_days()});return
+    with db() as c:sample=samples.ids(c);from_steam=[r[0] for r in c.execute('SELECT item_id FROM steam_games ORDER BY item_id')]
+    self.result({'items':[item_json(r) for r in rows],'samples':sample,'known':known_days(),'steam':from_steam});return
    if p=='/api/items' and method=='POST':
     d=self.parse_body();typ=d.get('type');title=str(d.get('title','')).strip()
     if typ not in ALLOWED_TYPES or not title or len(title)>300:self.error('Select a library and provide a title (300 characters max)');return

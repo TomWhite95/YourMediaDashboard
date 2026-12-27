@@ -1,4 +1,6 @@
 [
+ {"version": "3.2.1", "date": "2026-12-27", "title": "Your Steam hours, where you can see them", "parts": [
+  {"name": "Steam", "points": ["Games from Steam show their hours on their cards, finished or not. You can switch it off under Settings, Look, What your cards show.", "When Steam sends no hours for any game, the import page says so and tells you what to do, in place of calling them all Not played."]}]},
  {"version": "3.2.0", "date": "2026-12-27", "title": "Dark mode, and a proper artwork editor for your guides", "parts": [
   {"name": "Dark mode", "points": ["Press ☾ at the top, or choose Light, Dark or Same as my device under Settings, Look. Your dashboard, guides, wishlist and Your Overlay all follow.", "It works with your own colour scheme, and with every guide you already have."]},
   {"name": "Colours for each guide", "points": ["Open a guide and press Colours: its own main colour and background, light or dark, or the same as your dashboard. A tick in Settings, Look gives all of them your dashboard’s colours."]},

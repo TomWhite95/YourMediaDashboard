@@ -158,13 +158,14 @@ function heading(title,description,kicker='THE COLLECTION',action=''){return `<d
 function section(title,subtitle='',action=''){return `<div class="section-heading"><div><h2>${title}</h2>${subtitle?`<p>${H(subtitle)}</p>`:''}</div>${action}</div>`}
 const seasonName=i=>i.type==='shows'&&isSeason(i.attrs)&&i.attrs.series_number?'Season '+i.attrs.series_number:'';
 function itemSub(i){let a=i.attrs||{};const season=seasonName(i);return [season,a.creator||a.brand,a.genre||a.type,a.year].filter(Boolean).slice(0,season?3:2).join(' · ')||('From your '+allNames[i.type]+' collection')}
+const steamTime=i=>!!state.fromSteam?.has(i.id)&&state.profile.cards?.steam_hours!==false;  // games from Steam show their hours, finished or not
 function completionFacts(i){
  const show=state.profile.cards||{},started=show.start&&i.attrs.start_date?['Started '+labelDate(i.attrs.start_date)]:[];
  if(!isCompleted(i)){  // only what was asked for in Settings, and only what is known
   const base=statusBase(i.attrs.status,i.attrs.status_like),stopped=i.attrs.stopped_date,amount=Number(i.attrs.length),read=i.type==='books'?bookProgress(i.attrs.progress_percent):null,pages=fmt(Math.round(amount));
   if(stopped&&show.abandoned&&base==='Abandoned')started.push('Abandoned '+labelDate(stopped));
   if(stopped&&show.on_hold&&base==='On Hold')started.push('On hold since '+labelDate(stopped));
-  if(show.hours&&amount>0)started.push(i.type!=='books'?`${fmt(Math.round(amount*10)/10)} ${amount===1?'hour':'hours'}`:read!==null?`${fmt(Math.round(amount*read/100))} of ${pages} pages`:`${pages} pages`);
+  if((show.hours||steamTime(i))&&amount>0)started.push(i.type!=='books'?`${fmt(Math.round(amount*10)/10)} ${amount===1?'hour':'hours'}`:read!==null?`${fmt(Math.round(amount*read/100))} of ${pages} pages`:`${pages} pages`);
   return started;
  }
  const parts=[];

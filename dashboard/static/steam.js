@@ -24,14 +24,17 @@ function steamPage(){
  ${steamView.error?`<p class="field-error" role="alert">${H(steamView.error)}</p>`:''}
  ${shelf.last?`<section class="panel make-part steam-last"><div><b>Last time:</b> ${fmt(shelf.last.added)} added${shelf.last.filled?`, ${fmt(shelf.last.filled)} matched with your own`:''}.</div><button type="button" class="button button-outline" id="steam-undo">Undo it</button></section>`:''}
  <div id="steam-filling">${fillingLine()}</div>
- ${shelf.games.length?`<section class="panel make-part"><h2>Nothing is added until you choose</h2><p>Tick the games you want. Entries you already have keep everything you wrote. Steam only fills in the hours.</p>
+ ${shelf.games.length?`<section class="panel make-part"><h2>Nothing is added until you choose</h2><p>Tick the games you want. Entries you already have keep everything you wrote. Steam only fills in the hours.</p>${hoursHelp()}
  <div class="steam-tools"><div class="where-tabs" role="radiogroup" aria-label="Which games to show">${Object.entries(SHOWS).map(([k,[label,test]])=>`<label><input type="radio" name="steam-show" value="${k}" ${steamView.show===k?'checked':''}><span>${label} <b>${fmt(shelf.games.filter(test).length)}</b></span></label>`).join('')}</div><input type="search" id="steam-q" placeholder="Search" aria-label="Search your Steam games" value="${H(steamView.q)}"></div>
  <div id="steam-list">${steamList()}</div></section>`:steamView.error?'':'<p>Steam says this account has no games.</p>'}
  ${steamDays()}`;
 }
 const listed=g=>['same','linked'].includes(g.state),SHOWS={new:['All games',g=>!listed(g)],played:['Games I’ve played',g=>!listed(g)&&g.minutes>0],hour:['Over an hour',g=>!listed(g)&&g.minutes>=60],never:['Never played',g=>!listed(g)&&!g.minutes],mine:['Already in my collection',g=>g.state!=='new']};
 const steamShown=()=>{const q=steamView.q.trim().toLowerCase();return shelf.games.filter(g=>SHOWS[steamView.show][1](g)&&(!q||g.name.toLowerCase().includes(q))).sort((a,b)=>b.minutes-a.minutes||a.name.localeCompare(b.name))};
-const playedText=g=>g.hours?`${H(g.hours)} h`:'Not played';
+// Steam leaves the time out, or sends 0, when it won't share it. Every game at once is then far likelier than nothing ever played.
+const noHours=()=>shelf.games.length>4&&!shelf.games.some(g=>g.minutes>0);
+const playedText=g=>g.hours?`${H(g.hours)} h`:noHours()?'No hours from Steam':'Not played';
+const hoursHelp=()=>!noHours()?'':`<div class="make-note" id="steam-no-hours"><b>Steam didn’t send hours for any of your games.</b><p>You can add them anyway. Their hours fill in by themselves once Steam sends them. If you have played some, it’s one of these:</p><p>• <b>The key belongs to another account.</b> Make it while signed in to Steam as <b>${H(steam.name||'the account you use here')}</b>. To change it, disconnect in Steam settings and connect again.</p><p>• <b>Your playtime is private.</b> On ${ext('https://steamcommunity.com/my/edit/settings','Steam’s privacy page')}, untick <b>Always keep my total playtime private</b>.</p><p>Then press <b>Ask Steam again</b>.</p></div>`;
 function steamAction(g){return steamView.picked.get(g.appid)||'keep'}
 function steamRow(g){
  const on=steamView.picked.has(g.appid),what=steamAction(g),choose=options=>`<select data-steam-do="${g.appid}" aria-label="What to do with ${H(g.name)}">${options.map(([v,l])=>`<option value="${v}" ${what===v?'selected':''}>${l}</option>`).join('')}</select>`;

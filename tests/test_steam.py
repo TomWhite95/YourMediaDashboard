@@ -117,6 +117,8 @@ class SteamTest(unittest.TestCase):
         pick = lambda *g: self.d.api('/steam/import', {'games': [{'appid': a, 'do': w} for a, w in g]})
         r = pick((620, 'keep'), (622, 'keep'), (623, 'keep'), (624, 'keep')); self.assertEqual((r['added'], r['filled']), (2, 2))
         lamp = self.named('The Long Lamp'); self.assertEqual((lamp['attrs']['status'], lamp['attrs']['length'], lamp['attrs']['platform']), ('Backlog', '42.3', 'PC (Steam)'))
+        known = self.d.api('/items')['steam']; self.assertIn(lamp['id'], known); self.assertIn(self.mine, known)  # these show their hours on their cards
+        self.assertNotIn('steam', self.d.api('/items')['items'][0])
         mine = self.item(self.mine)['attrs']; self.assertEqual((mine['length'], mine['rating'], mine['notes'], mine['status'], mine['completed_date']), ('100', '4.5', 'Loved the pears', 'Completed', '2025-02-03'))
         self.assertEqual(self.item(self.typed)['attrs']['length'], '7'); self.assertIsNone(self.named('Paper Comets'))
         self.assertTrue(self.d.api('/steam')['hours']); self.assertFalse(self.d.api('/steam/sync', {'hours': False})['hours']); self.assertTrue(self.d.api('/steam')['sync'])

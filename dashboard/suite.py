@@ -11,6 +11,13 @@ from peers import image_type
 
 LIBRARIES = ('games', 'books', 'movies', 'shows')
 CARDS = ('start', 'abandoned', 'on_hold', 'hours')  # extra facts on your cards, all off until switched on
+
+
+def cards(raw):
+    """Which extra facts cards show. Hours that Steam filled in are the one thing that shows until it is switched off."""
+    raw = raw if isinstance(raw, dict) else {}
+    return {**{k: raw.get(k) is True for k in CARDS}, 'steam_hours': raw.get('steam_hours') is not False}
+
 FEATURES = {'achievements': True, 'friends': False, 'overlay': False, 'gamevault': False}
 LOCK = threading.Lock()
 
@@ -48,7 +55,7 @@ class Profile:
                 'libraries': [k for k in LIBRARIES if k in chosen] or list(LIBRARIES),
                 'features': {k: bool(features.get(k, default)) for k, default in FEATURES.items()},
                 'overlay_off': raw.get('overlay_off') is True,  # installed, but switched off in Settings: the background runner reads this
-                'theme': theme.clean(raw.get('theme')), 'mode': theme.mode(raw.get('mode')), 'guide_colours': raw.get('guide_colours') is True, 'statuses': shelf.clean(raw.get('statuses')), 'status_look': shelf.look(raw.get('status_look')), 'category_tones': shelf.tones(raw.get('category_tones')), 'category_icons': shelf.icons(raw.get('category_icons')), 'cards': {k: isinstance(raw.get('cards'), dict) and raw['cards'].get(k) is True for k in CARDS}, 'share_notes': raw.get('share_notes') is True, 'share_guides': raw.get('share_guides') is not False, 'guide': guides.clean(raw.get('guide')), 'guide_ai': raw.get('guide_ai') if raw.get('guide_ai') in guides.AIS else 'claude', 'guide_where': 'app' if raw.get('guide_where') == 'app' else 'web',
+                'theme': theme.clean(raw.get('theme')), 'mode': theme.mode(raw.get('mode')), 'guide_colours': raw.get('guide_colours') is True, 'statuses': shelf.clean(raw.get('statuses')), 'status_look': shelf.look(raw.get('status_look')), 'category_tones': shelf.tones(raw.get('category_tones')), 'category_icons': shelf.icons(raw.get('category_icons')), 'cards': cards(raw.get('cards')), 'share_notes': raw.get('share_notes') is True, 'share_guides': raw.get('share_guides') is not False, 'guide': guides.clean(raw.get('guide')), 'guide_ai': raw.get('guide_ai') if raw.get('guide_ai') in guides.AIS else 'claude', 'guide_where': 'app' if raw.get('guide_where') == 'app' else 'web',
                 'rotation': layout.rotation(raw.get('rotation')), 'calendar': layout.calendar(raw.get('calendar')), 'feed': layout.feed(raw.get('feed')), 'tell_updates': raw.get('tell_updates') is not False,
                 'ports': {'gamevault': port} if type(port) is int and 0 < port < 65536 else {}}
 

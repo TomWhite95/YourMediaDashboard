@@ -34,7 +34,7 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Hide a status.** Don't want to look at what you gave up on? Hide Abandoned, or any other status, from the status filter or **Settings → Look**. Nothing is deleted, and it still counts in your totals.
 
-**More on your cards.** Completed entries show when you finished and how long it took. In **Settings → Look**, you can add start dates, the day you abandoned something or put it on hold, and the hours or pages so far.
+**More on your cards.** Completed entries show when you finished and how long it took. In **Settings → Look**, you can add start dates, the day you abandoned something or put it on hold, and the hours or pages so far. Games from Steam always show their hours, unless you untick that there.
 
 **Episode guides.** For a show, a page with every episode, its date and a short description. Your home page shows how far you are and when the next one is due. See [Episode guides for TV](GUIDES.md#episode-guides-for-tv).
 

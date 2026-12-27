@@ -104,8 +104,8 @@ class Whole(unittest.TestCase):
         self.assertEqual(do(action='remove', old='Parked')['hidden'], ['Abandoned']); self.assertEqual(do(action='hide', name='Abandoned', on=False)['hidden'], []); self.assertIn('gone', d.fails('/statuses', {'action': 'hide', 'name': 'Nope', 'on': True})[1])
 
     def test_ac_what_cards_show(self):
-        self.assertEqual(self.d.api('/profile')['cards'], {'start': False, 'abandoned': False, 'on_hold': False, 'hours': False})
-        self.assertEqual(self.d.api('/profile', {'cards': {'start': True, 'hours': 'yes', 'other': True}})['cards'], {'start': True, 'abandoned': False, 'on_hold': False, 'hours': False}); self.d.api('/profile', {'cards': {}})
+        self.assertEqual(self.d.api('/profile')['cards'], {'start': False, 'abandoned': False, 'on_hold': False, 'hours': False, 'steam_hours': True})
+        self.assertEqual(self.d.api('/profile', {'cards': {'start': True, 'hours': 'yes', 'other': True}})['cards'], {'start': True, 'abandoned': False, 'on_hold': False, 'hours': False, 'steam_hours': True}); self.assertFalse(self.d.api('/profile', {'cards': {'steam_hours': False}})['cards']['steam_hours']); self.d.api('/profile', {'cards': {}})
 
     def test_aa_category_colours(self):
         d = self.d; tone = lambda **k: d.api('/statuses', {'action': 'category', **k})['profile']['category_tones']

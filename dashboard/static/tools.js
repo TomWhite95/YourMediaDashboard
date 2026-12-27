@@ -2,7 +2,7 @@
 'use strict';
 
 // ------------------------------------------------------------------ sample data
-function takeItems(r){state.known=r.known||{};state.items=r.items.filter(i=>Boolean(names[i.type]));state.samples=r.samples||[]}
+function takeItems(r){state.known=r.known||{};state.items=r.items.filter(i=>Boolean(names[i.type]));state.samples=r.samples||[];state.fromSteam=new Set(r.steam||[])}
 function sampleBanner(type=''){
  if(!state.items.some(i=>state.samples?.includes(i.id)&&(!type||i.type===type)))return '';
  return `<div class="sample-banner" role="note"><div><b>You’re looking at sample data.</b><span>Have a look around, open a guide, tick something off. Anything you add yourself stays when you remove it.</span></div><div class="sample-actions"><button type="button" class="button button-primary" data-samples="remove">Ready to start? Remove the sample data</button><button type="button" class="subtle-link" data-samples="keep">Keep it</button></div></div>`;

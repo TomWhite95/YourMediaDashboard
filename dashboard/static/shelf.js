@@ -47,7 +47,7 @@ function countLine(shown,base){
 }
 
 // ---- what else to show on your cards
-const CARD_FACTS={start:['Start dates','On anything that has one.'],abandoned:['The day you abandoned something','Add it when you edit an entry with that status.'],on_hold:['Since when something is on hold','Add it when you edit an entry with that status.'],hours:['Hours and pages so far','On everything, not just what’s completed.']};
+const CARD_FACTS={start:['Start dates','On anything that has one.'],abandoned:['The day you abandoned something','Add it when you edit an entry with that status.'],on_hold:['Since when something is on hold','Add it when you edit an entry with that status.'],steam_hours:['Hours on games from Steam','Finished or not. On unless you untick it.'],hours:['Hours and pages so far','On everything, not just what’s completed.']};
 const cardSettings=()=>`<p>Completed entries always show when you finished and how long it took. Add more:</p>${Object.entries(CARD_FACTS).map(([k,[name,note]])=>`<label class="tick"><input type="checkbox" data-card-fact="${k}" ${state.profile.cards?.[k]?'checked':''}><span><b>${name}</b><br><small>${note}</small></span></label>`).join('')}`;
 document.addEventListener('change',async e=>{const k=e.target.dataset?.cardFact;if(!k)return;const on=e.target.checked;
  try{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({cards:{...state.profile.cards,[k]:on}})}))}catch(x){e.target.checked=!on;toast(x.message,true)}
