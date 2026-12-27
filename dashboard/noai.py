@@ -453,7 +453,7 @@ def identify(rows, code):
     return rows
 
 
-def page(game, rows, kind, voice, official=False, appid=0, platform='', code=''):
+def page(game, rows, kind, voice, official=False, appid=0, platform='', code='', bulk=False):
     game = tidy_name(game)[:150]; voice = voice if voice in TOASTS else 'neutral'
     if not game: raise ValueError('Enter the name of the game.')
     rows = share(rows, kind, official); chosen = [r for r in rows if r['on']]
@@ -463,7 +463,7 @@ def page(game, rows, kind, voice, official=False, appid=0, platform='', code='')
         mood = 'win' if r['finish'] else r['kind']; lines = TOASTS[voice][mood]; counts[mood] = counts.get(mood, 0) + 1
         out.append({'id': r['id'], 'title': r['title'], 'desc': r['desc'], 'points': r['points'], 'kind': r['kind'], 'toast': lines[(counts[mood] - 1) % len(lines)], 'parts': r['parts'],
                     **{k: r[k] for k in ('missable', 'hidden', 'win', 'ref', 'official', 'percent', 'worth') if r.get(k) and not (k == 'worth' and r[k] == 2)}, **({'api': r['api']} if r['api'] and appid else {})})
-    data = {'game': game, 'platform': line(platform, 60), 'type': kind, 'typeName': guides.TYPES[kind][0], 'voice': voice, 'byPoints': bool(official), 'appid': appid, 'kinds': KINDS, 'total': 1000, 'achievements': out}
+    data = {'game': game, 'platform': line(platform, 60), 'type': kind, 'typeName': guides.TYPES[kind][0], 'voice': voice, 'byPoints': bool(official), 'appid': appid, 'kinds': KINDS, 'total': 1000, 'achievements': out, **({'bulk': True} if bulk else {})}
     full = lambda a: f'{a["title"]} - {a["desc"]}' if a['desc'] else a['title']
     linked = [{'api': a['api'], 'id': a['id'], 'title': full(a), 'points': a['points'], 'toast': a['toast']} for a in out if a.get('api')]
     blocks = {'guide-data': data, **({'steam-achievements': {'appid': appid, 'total': 1000, 'count': len(out), 'achievements': linked}} if linked else {})}

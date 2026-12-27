@@ -286,3 +286,4 @@ label[for=sev-text]{display:block;letter-spacing:normal;font-size:13px;margin:4p
 .mode-pick{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:13px;background:var(--light);max-width:100%;flex-wrap:wrap}
 .mode-pick button{border:1px solid transparent;border-radius:10px;background:none;color:var(--ink);font-weight:700;font-size:13px;padding:10px 15px}
 .mode-pick button[aria-checked=true]{background:var(--white);border-color:var(--line);box-shadow:0 1px 4px #0002}.mode-pick button:focus-visible,#mode-button:focus-visible{outline:3px solid #668d6d;outline-offset:2px}
+.lot-names{columns:220px;margin:8px 0;padding:0;list-style:none}.lot-names li{break-inside:avoid;margin:2px 0}#lot-done details{margin:8px 0}#lot-now .job-track{display:block;max-width:none;margin:10px 0}

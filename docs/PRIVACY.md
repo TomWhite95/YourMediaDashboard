@@ -21,6 +21,6 @@ Steam is entirely optional. If you never connect it, this app never contacts you
 - **Treat the key like a password.** Don't give it to anyone who asks. You can cancel it on the same Steam page.
 - **RetroAchievements** is optional too, and its key is kept the same way: encrypted on your PC, sent only to that site, and left out of backups.
 - **Disconnect** in **Settings → Connections** whenever you like. That deletes the key, your Steam ID and the days Steam gave from your PC, and so does uninstalling. Your games stay.
-- Games you add are part of your collection, so friends you've linked see them there, with their hours. Covers come from Steam, and titles and Steam game numbers are looked up on Wikipedia and Wikidata.
+- Games you add are part of your collection, so friends you've linked see them there, with their hours. Covers come from Steam, as do the wallpapers and logos of guides you make for all your Steam games, and titles and Steam game numbers are looked up on Wikipedia and Wikidata.
 
 Found a security problem? Please report it privately through the **Security** tab.

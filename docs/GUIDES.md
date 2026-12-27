@@ -115,6 +115,18 @@ An AI guide is still richer: it researches the game, writes its own descriptions
 
 ![Build without AI](images/build-without-ai.webp)
 
+### All your Steam games at once
+
+**Guides → Make them for all my Steam games** does the same for every Steam game in your library. Choose the style, the voice, and whether each guide gets Steam's wallpaper and logo. Untick the games you don't want, and press the button.
+
+- It works in the background, a few seconds per game. Close your dashboard, and it carries on next time.
+- What you've unlocked on Steam already is ticked. Each guide is worth 1000 G, so your Gamerscore may jump.
+- A guide of your own is never replaced. Guides it made can be made again in another style, and keep their ticks.
+- Games without achievements on Steam are skipped, and listed at the end.
+- **Undo** takes the whole lot out again.
+
+Rules pick the achievements, so look over the ones you care about. To change one, open it in **Build one without AI**.
+
 ## Episode guides for TV
 
 ![An episode guide](images/episode-guide.webp)

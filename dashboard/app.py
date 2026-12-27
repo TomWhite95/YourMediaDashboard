@@ -14,10 +14,10 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import artwork, clubs, episodes, guidein, guides, importer, layout, lookup, noai, releases, retro, samples, several, sharing, shelf, steam, theme, updates
+import artwork, bulk, clubs, episodes, guidein, guides, importer, layout, lookup, noai, releases, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='3.2.2'
+VERSION='3.3.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -80,6 +80,7 @@ def initialize():
   c.execute('CREATE TABLE IF NOT EXISTS to_fill (item_id INTEGER PRIMARY KEY, found TEXT NOT NULL, season INTEGER)')  # added together, cover and details still to come
   c.execute('CREATE TABLE IF NOT EXISTS releases (item_id INTEGER PRIMARY KEY, looked_for TEXT NOT NULL, checked INTEGER NOT NULL, events TEXT NOT NULL)')  # when things come out, for the calendar
   c.execute('CREATE TABLE IF NOT EXISTS episode_ticks (rev INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, episode TEXT NOT NULL, ticked INTEGER NOT NULL)')  # ticked outside the guide itself
+  c.execute('CREATE TABLE IF NOT EXISTS guide_queue (item_id INTEGER PRIMARY KEY, appid INTEGER NOT NULL, state TEXT NOT NULL, note TEXT NOT NULL DEFAULT \'\', folder TEXT, FOREIGN KEY(item_id) REFERENCES items(id) ON DELETE CASCADE)')  # guides for many Steam games at once
   c.execute('CREATE TABLE IF NOT EXISTS steam_unlocks (appid INTEGER NOT NULL, api TEXT NOT NULL, at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(appid,api))')
   tidy_entries(c);waiting_lists(c)
   if not c.execute("SELECT 1 FROM settings WHERE key='walkthrough_key'").fetchone(): c.execute("INSERT INTO settings(key,value) VALUES('walkthrough_key',?)",(secrets.token_hex(32),))
@@ -941,9 +942,9 @@ def steam_guides():
   if guide:found.setdefault(guide['appid'],[]).append(row)
  return found
 
-def steam_update(appid,have):
+def steam_update(appid,have,entries=None):
  """Record what Steam has, and tick it off everywhere. The first look at a game is what you already had, not news."""
- entries=steam_guides().get(appid,[]);now=int(time.time())
+ entries=steam_guides().get(appid,[]) if entries is None else entries;now=int(time.time())
  with db() as c:
   c.execute('BEGIN IMMEDIATE')
   known={r['api'] for r in c.execute('SELECT api FROM steam_unlocks WHERE appid=?',(appid,))}
@@ -995,6 +996,67 @@ def fill_started(c,before,fresh):
  """How many games the progress bar counts to. before: how many were still waiting when these joined."""
  row=c.execute("SELECT value FROM settings WHERE key='steam_fill'").fetchone();old=json.loads(row['value']) if row else {}
  c.execute("INSERT INTO settings(key,value) VALUES('steam_fill',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(json.dumps({'total':(max(old.get('total',0),before) if before else 0)+fresh}),))
+
+# ---------------------------------------------------------------- guides for many Steam games at once
+
+def guide_job():
+ """How far it is, and what came of the last lot."""
+ job=json.loads(setting('guide_bulk') or '{}')
+ with db() as c:rows=c.execute('SELECT q.state,q.note,q.folder,i.id,i.title,i.walkthrough_dir FROM guide_queue q JOIN items i ON i.id=q.item_id ORDER BY i.title COLLATE NOCASE').fetchall()
+ mine=[r for r in rows if r['state']!='none' or r['note']==job.get('at')];of=lambda *s:[r for r in mine if r['state'] in s];names=lambda rows:[{'id':r['id'],'title':r['title']} for r in rows]
+ return {'left':len(of('waiting','again')),'total':job.get('total',0),'made':len(of('made','remade')),'wider':names(r for r in of('made','remade') if r['note']=='wider'),'none':names(of('none')),'failed':names(of('failed')),
+         'undo':sum(r['state']=='made' and r['folder']==r['walkthrough_dir'] for r in mine),'stuck':guide_maker.stuck,'at':job.get('at',''),'closed':job.get('closed') is True}
+
+def attach_made(item_id,made,art):
+ """Puts a finished guide on its game, unless something changed there in the meantime. Ticks from an earlier copy stay."""
+ folder,entry=unpack_walkthrough(made['file'],base64.b64encode(made['html'].encode()).decode());old=None
+ try:
+  if art:put_art(WALKS/folder/entry,clean_art(art))
+ except (ValueError,OSError):pass  # a guide without a picture is still a guide
+ with LOCK,db() as c:
+  c.execute('BEGIN IMMEDIATE');row=c.execute("SELECT i.*,q.state FROM items i JOIN guide_queue q ON q.item_id=i.id WHERE i.id=? AND i.type='games' AND q.state IN ('waiting','again')",(item_id,)).fetchone()
+  again=bool(row) and row['state']=='again' and bool(row['walkthrough_dir']) and bool(bulk.ours(read_guide(row)))
+  if row and (again or not row['walkthrough_dir']):
+   old=row['walkthrough_dir'];c.execute('UPDATE items SET walkthrough_dir=?,walkthrough_entry=?,guide_progress=NULL WHERE id=?',(folder,entry,item_id))
+   c.execute('UPDATE guide_queue SET state=?,note=?,folder=? WHERE item_id=?',('remade' if again else 'made','wider' if made['wider'] else '',folder,item_id));c.execute("INSERT INTO audit_log(event,item_id) VALUES('walkthrough-bulk',?)",(item_id,))
+   kept=True
+  else:c.execute("DELETE FROM guide_queue WHERE item_id=? AND state IN ('waiting','again')",(item_id,));kept=False  # it has a guide by now, or somebody pressed Stop
+ gone=old if kept else folder
+ if gone and re.fullmatch('[a-f0-9]{36}',gone):shutil.rmtree(WALKS/gone,ignore_errors=True)
+ return kept
+
+def read_guide(row):
+ try:return guide_file(row).read_bytes()
+ except (OSError,AttributeError):return b''
+
+def guide_maker():
+ """Makes the guides that are waiting, one by one. Closing the dashboard only pauses it."""
+ misses=0;tries={};pause=float(os.environ.get('MEDIA_STEAM_PAUSE','.5'))
+ while True:
+  with db() as c:row=c.execute("SELECT q.appid,q.state,i.* FROM guide_queue q JOIN items i ON i.id=q.item_id WHERE q.state IN ('waiting','again') ORDER BY q.rowid LIMIT 1").fetchone()
+  if not row:guide_maker.stuck='';misses=0;tries={};guide_maker.wake.wait(60);guide_maker.wake.clear();continue
+  if not steam.ready():guide_maker.stuck='Steam isn’t connected. Connect it again and this carries on.';guide_maker.wake.wait(20);guide_maker.wake.clear();continue
+  job=json.loads(setting('guide_bulk') or '{}');appid=row['appid'];state=note=''
+  try:
+   before=read_guide(row) if row['state']=='again' else b'';made=bulk.make(appid,row['title'],job,bulk.ours(before))
+   was=guide_art(before);art=was if was and was.get('savedAt') else bulk.art(appid) if job.get('art') else None
+   if attach_made(row['id'],made,art) and steam.sync_on() and PROFILE.on('achievements'):
+    with db() as c:mine=c.execute('SELECT * FROM items WHERE id=?',(row['id'],)).fetchone()
+    if mine:
+     try:steam_update(appid,steam.unlocked(appid),[mine])  # what they had already is ticked right away
+     except steam.SteamError:pass  # the guide is there; the usual check gets them later
+   misses=0;guide_maker.stuck=''
+  except steam.SteamError as error:
+   if error.code==steam.NOTHING:state,note='none',job.get('at','')
+   else:
+    tries[appid]=tries.get(appid,0)+1;misses+=1
+    if error.code>=400 and error.code not in (401,429) and tries[appid]>2:state='failed'  # this one game; out of reach or too busy is not its fault
+    elif misses>1 or error.code in (401,429):guide_maker.stuck=str(error)
+  except Exception as error:print('Making a guide failed:',type(error).__name__);state='failed'
+  if state:
+   with db() as c:c.execute("UPDATE guide_queue SET state=?,note=? WHERE item_id=? AND state IN ('waiting','again')",(state,note,row['id']))
+  guide_maker.wake.wait(min(300,15*misses)*min(1,pause*2) if misses else pause);guide_maker.wake.clear()
+guide_maker.wake=threading.Event();guide_maker.stuck=''
 
 WAITING="SELECT COUNT(*) FROM steam_games WHERE details IN ('wikipedia','steam','facts','redo')"
 
@@ -2352,6 +2414,7 @@ class App(BaseHTTPRequestHandler):
    console=q.get('console',[''])[0]
    if not re.fullmatch(r'\d{1,5}',console):raise ValueError('Choose the console first.')
    self.result({'games':retro.search(console,q.get('q',[''])[0][:150])});return True
+  if part=='steam' or part.startswith('steam/'):return self.bulk_routes(part[6:],method)
   opened=re.fullmatch(r'open/(\d{1,12})',part)
   if opened and method=='GET':
    with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(int(opened.group(1)),)).fetchone()
@@ -2390,6 +2453,44 @@ class App(BaseHTTPRequestHandler):
   if part not in ('sort','match') or d.get('resort') is True:noai.sort(out['rows'],kind,online)
   noai.identify(out['rows'],noai.code_for(d.get('game') or out.get('game'),d.get('code')))
   noai.share(out['rows'],kind,d.get('byPoints') is True);self.result(out);return True
+ def bulk_routes(self,part,method):
+  """One guide for each Steam game in the library, by the same rules; see bulk.py."""
+  if part=='job' and method=='GET':self.result(guide_job());return True
+  if part=='' and method=='GET':
+   with db() as c:rows=c.execute("SELECT i.*,s.appid,q.state AS last FROM steam_games s JOIN items i ON i.id=s.item_id LEFT JOIN guide_queue q ON q.item_id=i.id WHERE i.type='games' ORDER BY i.title COLLATE NOCASE").fetchall()
+   self.result({'ready':steam.ready(),'job':guide_job(),'choice':PROFILE.get()['guide'],'types':[{'id':k,'name':v[0],'text':v[1]} for k,v in guides.TYPES.items()],'voices':[{'id':k,'name':guides.VOICES[k][0],'text':guides.VOICES[k][1]} for k in noai.VOICES],
+                'games':[{'id':r['id'],'guide':('bulk' if bulk.ours(read_guide(r)) else 'own') if r['walkthrough_dir'] else '','none':r['last']=='none'} for r in rows]});return True
+  if method!='POST':return False
+  d=self.parse_body(2*1024*1024)
+  if part=='start':
+   ids={x for x in (d.get('items') if isinstance(d.get('items'),list) else []) if type(x) is int}
+   if not ids:raise ValueError('Tick at least one game.')
+   if not steam.ready():raise ValueError('Connect Steam first.')
+   steam.games(fresh=True)  # says so now when the key doesn't work, not once for every game
+   how=bulk.choices(d,PROFILE.get()['guide']);at=utcnow().isoformat()+'Z'
+   with db() as c:
+    if c.execute("SELECT 1 FROM guide_queue WHERE state IN ('waiting','again')").fetchone():raise ValueError('It’s still busy with the last lot. Wait for that, or press Stop.')
+    rows=c.execute("SELECT i.*,s.appid FROM steam_games s JOIN items i ON i.id=s.item_id WHERE i.type='games' ORDER BY i.title COLLATE NOCASE").fetchall()
+   chosen=[(r['id'],r['appid'],'again' if r['walkthrough_dir'] else 'waiting') for r in rows if r['id'] in ids and (not r['walkthrough_dir'] or bulk.ours(read_guide(r)))]
+   if not chosen:raise ValueError('Those games have a guide already.')
+   with LOCK,db() as c:
+    c.execute('BEGIN IMMEDIATE');c.execute("DELETE FROM guide_queue WHERE state!='none'");c.executemany("INSERT OR REPLACE INTO guide_queue(item_id,appid,state) VALUES(?,?,?)",chosen)
+    c.execute("INSERT INTO settings(key,value) VALUES('guide_bulk',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(json.dumps({**how,'at':at,'total':len(chosen)}),))
+  elif part=='stop':
+   with LOCK,db() as c:c.execute("DELETE FROM guide_queue WHERE state IN ('waiting','again')")
+  elif part=='retry':
+   with LOCK,db() as c:c.execute("UPDATE guide_queue SET state=CASE WHEN (SELECT walkthrough_dir FROM items WHERE id=item_id) IS NULL THEN 'waiting' ELSE 'again' END WHERE state='failed'")
+  elif part=='undo':
+   with LOCK,db() as c:
+    c.execute('BEGIN IMMEDIATE');rows=c.execute("SELECT i.id,q.folder FROM guide_queue q JOIN items i ON i.id=q.item_id WHERE q.state='made' AND q.folder=i.walkthrough_dir").fetchall()
+    for r in rows:c.execute('UPDATE items SET walkthrough_dir=NULL,walkthrough_entry=NULL,guide_progress=NULL WHERE id=?',(r['id'],));c.execute('UPDATE achievement_unlocks SET checked=0 WHERE item_id=?',(r['id'],));c.execute("INSERT INTO audit_log(event,item_id) VALUES('walkthrough-remove',?)",(r['id'],))
+    c.execute("DELETE FROM guide_queue WHERE state!='none'")
+   for r in rows:
+    if re.fullmatch('[a-f0-9]{36}',r['folder']):shutil.rmtree(WALKS/r['folder'],ignore_errors=True)
+   job=json.loads(setting('guide_bulk') or '{}');set_setting('guide_bulk',json.dumps({**job,'closed':True}));self.result({'removed':len(rows),**guide_job()});return True
+  elif part=='close':job=json.loads(setting('guide_bulk') or '{}');set_setting('guide_bulk',json.dumps({**job,'closed':True}))
+  else:return False
+  guide_maker.wake.set();self.result(guide_job());return True
  def episode_routes(self,part):
   """Episode guides for shows; see episodes.py."""
   if 'shows' not in PROFILE.get()['libraries']:raise ValueError('Switch TV shows on in Settings → You first.')
@@ -2676,7 +2777,7 @@ if __name__=='__main__':
  except OSError as e:
   raise SystemExit(f'\nCould not start at http://{HOST}:{PORT}: {e}\nAnother program is probably using that port.')
  start_peers();start_phone();new_overlay_key()
- threading.Thread(target=steam.watch,args=(steam_guides,steam_update),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=steam_hours,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start();os.environ.get('MEDIA_WATCH')=='0' or threading.Thread(target=release_watcher,daemon=True).start()
+ threading.Thread(target=steam.watch,args=(steam_guides,steam_update),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=guide_maker,daemon=True).start();threading.Thread(target=steam_hours,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start();os.environ.get('MEDIA_WATCH')=='0' or threading.Thread(target=release_watcher,daemon=True).start()
  with server as http:
   print(f'\n{PROFILE.owner()} dashboard (Your Media Dashboard {VERSION}) is ready: http://{HOST}:{PORT}',flush=True)
   if os.environ.get('MEDIA_OPEN_BROWSER')=='1':

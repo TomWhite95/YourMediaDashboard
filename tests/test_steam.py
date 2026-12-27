@@ -182,7 +182,7 @@ class SteamTest(unittest.TestCase):
 
     def test_g_nothing_leaks(self):
         for path, address, _ in FakeSteam.asked: self.assertNotIn(KEY, address.upper())
-        self.assertEqual({p for p, *_ in FakeSteam.asked} - {'/openid/login'}, set(__import__('steam').READS.values()))
+        self.assertEqual({p for p, *_ in FakeSteam.asked if not p.startswith('/assets/')} - {'/openid/login'}, set(__import__('steam').READS.values()))
         log = (self.d.data.parent / 'log.txt').read_text(); backup = self.d.raw('/api/backup')[0]
         import io, zipfile
         z = zipfile.ZipFile(io.BytesIO(backup)); everything = log.encode() + b''.join(z.read(n) for n in z.namelist())

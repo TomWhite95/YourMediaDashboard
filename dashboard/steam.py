@@ -236,6 +236,7 @@ def unlocked(appid):
 
 
 LISTS = {}
+NOTHING = 204  # an answer, and it is empty
 
 
 def achievements(appid):
@@ -250,7 +251,7 @@ def achievements(appid):
     except (SteamError, TypeError, ValueError, AttributeError): rarity = {}
     out = [{'api': r['name'], 'name': tidy_name(r.get('displayName')) or r['name'], 'description': tidy_name(r.get('description')), 'hidden': r.get('hidden') == 1, 'percent': round(rarity[r['name']], 1) if r['name'] in rarity else None}
            for r in rows if isinstance(r, dict) and isinstance(r.get('name'), str) and 0 < len(r['name']) <= 200][:5000]
-    if not out: raise SteamError('Steam has no achievements for this game. Choose Custom achievements instead.')
+    if not out: raise SteamError('Steam has no achievements for this game. Choose Custom achievements instead.', NOTHING)
     LISTS[appid] = (time.time(), out); return out
 
 
@@ -331,7 +332,7 @@ def guide_map(file):
             # Some guides have achievements of their own next to Steam's, and say how much there is in all.
             if rows: value = {'appid': raw['appid'], 'achievements': rows, 'total': total if type(total) in (int, float) and whole <= total <= 1000000 else whole, 'count': count if type(count) is int and len(rows) <= count <= 10000 else len(rows)}
     except (OSError, ValueError): pass
-    if len(_guides) > 400: _guides.clear()
+    if len(_guides) > 4000: _guides.clear()
     _guides[str(file)] = (stamp, value); return value
 
 
@@ -389,7 +390,8 @@ def watch(linked, update):
     """linked() -> {appid: …} for guides that follow Steam; update(appid, {api: when}) records what is new.
 
     The game being played is checked every 20 seconds, and for two minutes after it closes. All of them are
-    checked at the start, when something changes, and every half an hour, for games played somewhere else.
+    checked at the start, when something changes, and every half an hour, for games played somewhere else. With hundreds
+    of them that is less often, as Steam allows each key only so many questions a day.
     """
     last_all, last_asked, playing, closed = 0, 0, 0, {}
     while True:
@@ -406,7 +408,7 @@ def watch(linked, update):
                 if playing: closed[playing] = now
                 playing = here
             closed = {a: t for a, t in closed.items() if now - t < 120}
-            due = apps if woken or now - last_all > 1800 else apps & ({playing} | set(closed))
+            due = apps if woken or now - last_all > max(1800, 9 * len(apps)) else apps & ({playing} | set(closed))
             if due == apps: last_all = now
             for appid in sorted(due, key=lambda a: a != playing):
                 update(appid, unlocked(appid))
@@ -423,21 +425,38 @@ def watch(linked, update):
 def is_picture(raw): return bool(raw) and (raw[:3] == b'\xff\xd8\xff' or raw[:8] == b'\x89PNG\r\n\x1a\n' or raw[:4] == b'RIFF')
 
 
+ASSETS = f'{_TEST}/assets/' if _TEST else 'https://shared.steamstatic.com/store_item_assets/'
+
+
+def store_assets(appids):
+    """{appid: Steam's own list of picture names}. Empty when it can't be had."""
+    try:
+        items = (read('cover', input_json=json.dumps({'ids': [{'appid': a} for a in appids], 'context': {'language': 'english', 'country_code': 'GB'}, 'data_request': {'include_assets': True}})).get('response') or {}).get('store_items') or []
+        return {i['appid']: i['assets'] for i in items if isinstance(i, dict) and type(i.get('appid')) is int and isinstance(i.get('assets'), dict)}
+    except (SteamError, AttributeError, TypeError): return {}
+
+
+def picture_places(appid, assets, sizes, usual):
+    """Newer games keep their pictures under addresses only the store knows, older ones at fixed ones."""
+    own, place = [], str(assets.get('asset_url_format') or '')
+    if re.fullmatch(rf'steam/apps/{appid}/\$\{{FILENAME\}}(\?t=\d{{1,12}})?', place):
+        for size in sizes:
+            name = str(assets.get(size) or '')
+            if re.fullmatch(r'(?:[0-9a-f]{40}/)?[\w.-]{1,120}\.(?:jpg|png|webp)', name): own.append(ASSETS + place.replace('${FILENAME}', name))
+    return list(dict.fromkeys(own + [f'{ASSETS}steam/apps/{appid}/{name}' for name in usual]))
+
+
+def banner(appid):
+    """{'wall', 'logo'}: the wide picture and the logo Steam shows above a game in its library, or None for what it hasn't got."""
+    assets = store_assets([appid]).get(appid) or {}
+    return {'wall': own_cover(picture_places(appid, assets, ('library_hero',), ('library_hero.jpg',)))[0],
+            'logo': own_cover(picture_places(appid, assets, ('library_logo', 'logo'), ('logo.png',)))[0]}
+
+
 def cover_places(appids, ask=True):
     """{appid: [addresses]} of each game's own portrait cover, asked for all at once. Newer games keep theirs under an address only the store knows, older ones at a fixed one."""
-    base, out, found = 'https://shared.steamstatic.com/store_item_assets/', {}, {}
-    try:
-        items = [] if not ask else (read('cover', input_json=json.dumps({'ids': [{'appid': a} for a in appids], 'context': {'language': 'english', 'country_code': 'GB'}, 'data_request': {'include_assets': True}})).get('response') or {}).get('store_items') or []
-        found = {i['appid']: i['assets'] for i in items if isinstance(i, dict) and type(i.get('appid')) is int and isinstance(i.get('assets'), dict)}
-    except (SteamError, AttributeError, TypeError): pass
-    for appid in appids:
-        assets, own = found.get(appid) or {}, []; place = str(assets.get('asset_url_format') or '')
-        if re.fullmatch(rf'steam/apps/{appid}/\$\{{FILENAME\}}(\?t=\d{{1,12}})?', place):
-            for size in ('library_capsule_2x', 'library_capsule'):
-                name = str(assets.get(size) or '')
-                if re.fullmatch(r'(?:[0-9a-f]{40}/)?[\w.-]{1,120}\.(?:jpg|png|webp)', name): own.append(base + place.replace('${FILENAME}', name))
-        out[appid] = list(dict.fromkeys(own + [f'{base}steam/apps/{appid}/{name}' for name in ('library_600x900_2x.jpg', 'library_600x900.jpg')]))
-    return out
+    found = store_assets(appids) if ask else {}
+    return {a: picture_places(a, found.get(a) or {}, ('library_capsule_2x', 'library_capsule'), ('library_600x900_2x.jpg', 'library_600x900.jpg')) for a in appids}
 
 
 def cover_addresses(appid): return cover_places([appid])[appid]

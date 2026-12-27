@@ -9,6 +9,9 @@ KNOWN = {400: 'Portal', 620: 'Portal 2', 220: 'Half-Life 2', 550: 'Left 4 Dead 2
          391540: 'Undertale', 48700: 'Mount & Blade: Warband', 72850: 'The Elder Scrolls V: Skyrim', 17410: "Mirror's Edge", 7670: 'BioShock', 8870: 'BioShock Infinite', 35140: 'Batman: Arkham Asylum GOTY', 200260: 'Batman: Arkham City GOTY'}
 start = time.time(); got = {a: raw for a, raw, again in steam.covers(list(KNOWN))}
 print(f'covers: {sum(bool(r) for r in got.values())} of {len(KNOWN)} in {time.time() - start:.1f}s, {sum(len(r or b"") for r in got.values()) // 1024} KB; without:', [KNOWN[a] for a, r in got.items() if not r])
+start = time.time(); shown = list(KNOWN)[:16]; names = steam.store_assets(shown); art = {a: steam.banner(a) for a in shown}
+print('names Steam gives its pictures:', sorted({k for v in names.values() for k in v}))
+print(f'banners: {sum(bool(b["wall"]) for b in art.values())} wallpapers and {sum(bool(b["logo"]) for b in art.values())} logos of {len(shown)} in {time.time() - start:.1f}s; largest', max(len(b['wall'] or b'') for b in art.values()) // 1024, 'and', max(len(b['logo'] or b'') for b in art.values()) // 1024, 'KB; without a wallpaper:', [KNOWN[a] for a, b in art.items() if not b['wall']], 'without a logo:', [KNOWN[a] for a, b in art.items() if not b['logo']])
 start = time.time(); ready = lookup.steam_batch(KNOWN); listed = [a for a in KNOWN if ready and ready['items'][a]]
 print(f'Wikidata: {len(listed)} of {len(KNOWN)} listed in {time.time() - start:.1f}s; not:', [KNOWN[a] for a in KNOWN if a not in listed])
 for a in listed: found = steam.details(KNOWN[a], a, 'facts', True, ready); assert not found['asked'] and not found['again']; print('  ', KNOWN[a], '|', {k: v for k, v in found['attrs'].items() if k != 'links'})
@@ -16,4 +19,5 @@ time.sleep(30)
 for a in listed[:4]:
     start = time.time(); alone = steam.details(KNOWN[a], a, 'facts', True); took = time.time() - start; many = steam.details(KNOWN[a], a, 'facts', True, ready)
     print('on its own:', KNOWN[a], f'{took:.1f}s', 'busy, not compared' if alone['again'] else 'the same' if alone['attrs'] == many['attrs'] else f'DIFFERENT {alone["attrs"]}'); assert alone['again'] or alone['attrs'] == many['attrs']; time.sleep(8)
+assert sum(bool(b['wall']) for b in art.values()) > 10 and sum(bool(b['logo']) for b in art.values()) > 8
 assert len(listed) > 25 and sum(bool(r) for r in got.values()) > 30

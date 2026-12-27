@@ -264,7 +264,7 @@ document.addEventListener('change',async e=>{
 
 // Both return true when they have dealt with the event.
 function suiteClick(e){
- if(shelfClick(e)||toolsClick(e)||steamClick(e)||buildClick(e)||guideInClick(e))return true;
+ if(shelfClick(e)||toolsClick(e)||steamClick(e)||lotsClick(e)||buildClick(e)||guideInClick(e))return true;
  const hit=s=>e.target.closest(s);let b;
  if(b=hit('[data-friend-pick]')){state.clubPick='';state.friendId=b.dataset.friendPick;state.friendLibrary=null;loadFriends().then(()=>{if(state.page==='friend-library')loadFriendLibrary();render()});return true}
  if(b=hit('#avatar-clear')){busyButton(b,async()=>{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({avatar_data:''})}));pendingAvatar=null;render()});return true}
