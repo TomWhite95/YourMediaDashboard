@@ -24,7 +24,7 @@ class Dashboard:
         self.csrf = self.api('/setup', {'password': PASSWORD})['csrf']
 
     def start(self):
-        env = {**os.environ, 'MEDIA_DATA': str(self.data), 'MEDIA_PORT': str(self.port), 'MEDIA_PEER_PORT': str(self.peer), 'PYTHONDONTWRITEBYTECODE': '1', 'MEDIA_SAMPLES': '1' if getattr(self, 'samples', False) else '0'}
+        env = {'MEDIA_WATCH': '1' if os.environ.get('MEDIA_TV_TEST') else '0', **os.environ, 'MEDIA_DATA': str(self.data), 'MEDIA_PORT': str(self.port), 'MEDIA_PEER_PORT': str(self.peer), 'PYTHONDONTWRITEBYTECODE': '1', 'MEDIA_SAMPLES': '1' if getattr(self, 'samples', False) else '0'}
         self.log = open(self.data.parent / 'log.txt', 'a')
         self.process = subprocess.Popen([sys.executable, str(APP)], env=env, stdout=self.log, stderr=self.log)
         for _ in range(100):

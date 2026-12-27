@@ -27,7 +27,7 @@ function guess(f, games) {
 
 // What to do about the program in front: 'nothing', 'open' the walkthrough it is linked to, or 'ask'.
 function decide(cfg, f) {
-  if (!isGame(f)) return 'nothing';
+  if (!isGame(f, cfg.gameAllowed)) return 'nothing';
   const exe = exeName(f.exe);
   if (cfg.gameNever.includes(exe)) return 'nothing';
   return has(cfg.gameLinks, exe) ? 'open' : cfg.gameAsk ? 'ask' : 'nothing';
@@ -37,6 +37,6 @@ function decide(cfg, f) {
 function tidy(cfg) {
   const links = {};
   for (const [k, v] of Object.entries(cfg.gameLinks && typeof cfg.gameLinks === 'object' ? cfg.gameLinks : {}).slice(-300)) if (exeName(k) === k && k && k !== '__proto__' && v && Number.isInteger(v.item)) links[k] = { item: v.item, title: String(v.title || '').slice(0, 200) };
-  return { gameLinks: links, gameNever: [...new Set((Array.isArray(cfg.gameNever) ? cfg.gameNever : []).map(exeName).filter(Boolean))].slice(-300), gameAsk: cfg.gameAsk !== false, gameOpen: cfg.gameOpen === true };
+  return { gameLinks: links, gameAllowed: [...new Set((Array.isArray(cfg.gameAllowed) ? cfg.gameAllowed : []).map(exeName).filter(Boolean))].slice(-50), gameNever: [...new Set((Array.isArray(cfg.gameNever) ? cfg.gameNever : []).map(exeName).filter(Boolean))].slice(-300), gameAsk: cfg.gameAsk !== false, gameOpen: cfg.gameOpen === true };
 }
 module.exports = { choices, guess, decide, tidy, exeName, has };

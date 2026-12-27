@@ -103,7 +103,12 @@ function renderGames() {
   const links = Object.entries(C.gameLinks || {}).sort((a, b) => a[1].title.localeCompare(b[1].title)), never = [...(C.gameNever || [])].sort();
   $('gameLinks').replaceChildren(...(links.length ? links.map(([exe, g]) => line(exe, g.title, [['Change', 'game-pick'], ['Forget', 'game-forget']])) : [none('None yet. Start a game in Borderless mode, and it asks.')]));
   $('gameNever').replaceChildren(...(never.length ? never.map(exe => line(exe, '', [['Ask again', 'game-forget']])) : [none('None.')]));
+  const allowed = [...(C.gameAllowed || [])].sort();
+  $('gameAllowed').replaceChildren(...allowed.map(exe => { const row = document.createElement('div'); row.className = 'prog'; const t = document.createElement('div'), b = document.createElement('button'); t.textContent = exe + ': treated as a game'; b.type = 'button'; b.textContent = 'Leave it alone again'; b.onclick = () => window.gso.invoke('game-allow', exe, false); row.append(t, b); return row; }));
+  $('allowPick').replaceChildren(...[['Browsers', alone.browsers], ['Video and music', alone.video]].map(([name, list]) => { const g = document.createElement('optgroup'); g.label = name; for (const exe of list) if (!allowed.includes(exe)) { const o = document.createElement('option'); o.textContent = exe; g.append(o); } return g; }));
 }
+let alone = { browsers: [], video: [] }; window.gso.invoke('left-alone').then(a => { alone = a; renderGames(); }).catch(() => {});
+$('allowAdd').onclick = () => { if ($('allowPick').value) window.gso.invoke('game-allow', $('allowPick').value, true); };
 window.gso.on('games', g => { C = { ...C, ...g }; renderGames(); });
 $('gameAsk').onchange = e => save({ gameAsk: e.target.checked });
 $('gameOpen').onchange = e => save({ gameOpen: e.target.checked });

@@ -52,7 +52,7 @@ function ownList(){
 }
 function ownBuild(){
  const ready=own.game.trim()&&own.rows.some(r=>r.on),match=ownedGame(own.game),games=totals('games').slice().sort((a,b)=>a.title.localeCompare(b.title)),target=own.target&&games.some(g=>String(g.id)===own.target)?own.target:match?String(match.id):'new';
- return `<p>One page with your achievements in order, 1000 G in all, pop-ups, and progress that saves itself. You can add a wallpaper and logo to it afterwards.</p><label class="import-type">Save it to <select id="own-target"><option value="new" ${target==='new'?'selected':''}>A new game in my backlog</option>${games.map(g=>`<option value="${g.id}" ${target===String(g.id)?'selected':''}>${H(g.title)}</option>`).join('')}</select></label>
+ return `<p>One page with your achievements in order, 1000 G in all, pop-ups, and progress that saves itself. You can add a wallpaper and logo to it afterwards.</p><label class="import-type">Save it to <select id="own-target">${draftFor('games')?`<option value="draft" ${target==='draft'?'selected':''}>${H(draftTitle())}, which you’re adding</option>`:''}<option value="new" ${target==='new'?'selected':''}>A new game in my backlog</option>${games.map(g=>`<option value="${g.id}" ${target===String(g.id)?'selected':''}>${H(g.title)}</option>`).join('')}</select></label>
  <div class="make-actions"><button type="button" class="button button-primary" id="own-save" ${ready?'':'disabled'}>Build and save to my dashboard</button><button type="button" class="button button-outline" id="own-download" ${ready?'':'disabled'}>↓ Build and download</button></div>${ready?'':`<p class="small muted">${own.game.trim()?'Tick at least one achievement first.':'Type the game’s name first.'}</p>`}
  ${ownDone?`<div class="make-note good"><b>✓ ${H(ownDone.text)}</b><p>${ownDone.id?`<a class="button button-primary" href="/walkthrough/${ownDone.id}" target="_blank" rel="noopener">Open it ↗</a>`:'To use it, press <b>＋ Add walkthrough</b> on the game on your home page.'}</p></div>`:''}`;
 }
@@ -91,6 +91,7 @@ function buildClick(e){
  if(b=hit('#own-download')){busyButton(b,async()=>{const r=await makeOwn(),a=document.createElement('a'),u=URL.createObjectURL(r.blob);a.href=u;a.download=r.file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);ownDone={text:`Built: ${fmt(r.count)} achievements, 1000 G. It’s in your downloads.`};redrawOwn()});return true}
  if(b=hit('#own-save')){busyButton(b,async()=>{
   readOwn();let id=$('#own-target').value,item=state.items.find(x=>String(x.id)===id);
+  if(id==='draft'&&draftFor('games')){const r=await makeOwn();own.target='';keepBuild();navigate('games');return draftGuide(new File([r.blob],r.file,{type:'text/html'}))}
   if(item?.walkthrough_file&&!confirm(`${item.title} already has a guide. Replace it? If it’s one you built here, your ticks stay.`))return;
   const r=await makeOwn();
   if(!item){item=(await api('/items',{method:'POST',body:JSON.stringify({type:'games',title:own.game.trim(),attrs:{status:'Backlog',platform:own.platform.trim()}})})).item;state.items.unshift(item)}

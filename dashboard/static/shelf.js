@@ -4,23 +4,27 @@
 
 // ------------------------------------------------------------------ statuses
 const ownStatuses=()=>state.profile.statuses||[];
-const allStatuses=()=>[...STATUSES,...ownStatuses().map(s=>s.name)];
+// The seven usual ones and your own. In a library, the waiting list has the name that fits there.
+const statusFor=(name,type)=>name==='Wishlist'&&type?waitName(type):name;
+const allStatuses=type=>[...STATUSES.map(s=>statusFor(s,type)),...ownStatuses().map(s=>s.name)];
+const WAIT_WORDS=/^(wishlist|watchlist|reading list)$/;
 const DONE_WORDS=/^(completed|finished|read|watched|played)$/,BACKLOG_WORDS=/^(backlog|not started|unplayed|unread|unwatched|owned)$/,DROPPED_WORDS=/^(dropped|abandoned|did not finish|dnf)$/;
 // Which of the seven usual statuses this one counts as. hint: what a friend's dashboard says about a status of theirs.
 function statusBase(value,hint=''){
  const s=normalizedStatus(value);
- return DONE_WORDS.test(s)?'Completed':activeValues.has(s)?'In-Progress':BACKLOG_WORDS.test(s)?'Backlog':DROPPED_WORDS.test(s)?'Abandoned':STATUSES.find(x=>normalizedStatus(x)===s)||(STATUSES.includes(hint)?hint:'')||ownStatuses().find(o=>normalizedStatus(o.name)===s)?.like||'';
+ return DONE_WORDS.test(s)?'Completed':activeValues.has(s)?'In-Progress':BACKLOG_WORDS.test(s)?'Backlog':WAIT_WORDS.test(s)?'Wishlist':DROPPED_WORDS.test(s)?'Abandoned':STATUSES.find(x=>normalizedStatus(x)===s)||(STATUSES.includes(hint)?hint:'')||ownStatuses().find(o=>normalizedStatus(o.name)===s)?.like||'';
 }
 const toneOf=(name,hint='')=>{const look=state.profile.status_look||{tones:{}};return look.tones[name]||look.tones[statusBase(name,hint)]||'grey'};
 function toneStyle(tone,style=state.profile.status_look?.style){const c=state.profile.tones?.[tone];return !c?'':style==='bold'?`background:${c[2]};color:#fff`:`background:${c[0]};color:${c[1]}`}
 const statusPill=i=>`<span class="pill" style="${toneStyle(toneOf(status(i),i.attrs.status_like))}">${H(status(i))}</span>`;
 const likeOptions=now=>STATUSES.map(s=>`<option ${s===now?'selected':''}>${s}</option>`).join('');
+const waitWords=n=>n==='Wishlist'?[...new Set(TYPES().map(waitName))].join(' / '):n;
 function statusSettings(){
  const p=state.profile,look=p.status_look,same=s=>s.style===look.style&&STATUSES.every(n=>s.tones[n]===look.tones[n]),count=name=>state.items.filter(i=>normalizedStatus(i.attrs.status)===normalizedStatus(name)).length;
  const dots=name=>`<div class="tone-dots" role="group" aria-label="Colour for ${H(name)}">${Object.keys(p.tones).map(t=>`<button type="button" data-tone="${t}" data-for="${H(name)}" aria-pressed="${toneOf(name)===t}" title="${t[0].toUpperCase()+t.slice(1)}" style="background:${p.tones[t][2]}"></button>`).join('')}</div>`;
  return `<p class="tick-title">Colours</p><div class="status-sets" role="radiogroup" aria-label="Status colours">${Object.entries(p.status_sets).map(([k,s])=>`<button type="button" class="status-set" role="radio" aria-checked="${same(s)}" data-status-set="${k}"><b>${H(s.name)}</b><span>${STATUSES.map(n=>`<i class="pill" style="${toneStyle(s.tones[n],s.style)}">${n}</i>`).join('')}</span></button>`).join('')}</div>
- <details class="status-each" ${state.statusOpen?'open':''}><summary>Choose each colour yourself</summary>${allStatuses().map(n=>`<div class="status-line"><span class="pill" style="${toneStyle(toneOf(n))}">${H(n)}</span>${dots(n)}</div>`).join('')}<label class="tick"><input type="checkbox" id="status-bold" ${look.style==='bold'?'checked':''}><span>Strong colours with white text</span></label>${everyCategory().length?`<p class="tick-title">Your categories</p>${everyCategory().map(c=>`<div class="status-line">${categoryPill(c.name)}${categoryDots(c.name)}</div>`).join('')}`:''}</details>
- <p class="tick-title">Hide on my library pages</p><div class="hide-ticks">${allStatuses().map(n=>`<label class="tick"><input type="checkbox" data-hide-status="${H(n)}" ${hiddenStatuses().includes(n)?'checked':''}><span>${H(n)}</span></label>`).join('')}</div><p class="small muted">Nothing is deleted. They still count in your totals, friends still see them, and choosing one in the status filter shows it.</p>
+ <details class="status-each" ${state.statusOpen?'open':''}><summary>Choose each colour yourself</summary>${allStatuses().map(n=>`<div class="status-line"><span class="pill" style="${toneStyle(toneOf(n))}">${H(waitWords(n))}</span>${dots(n)}</div>`).join('')}<label class="tick"><input type="checkbox" id="status-bold" ${look.style==='bold'?'checked':''}><span>Strong colours with white text</span></label>${everyCategory().length?`<p class="tick-title">Your categories</p>${everyCategory().map(c=>`<div class="status-line">${categoryPill(c.name)}${categoryDots(c.name)}</div>`).join('')}`:''}</details>
+ <p class="tick-title">Hide on my library pages</p><div class="hide-ticks">${allStatuses().map(n=>`<label class="tick"><input type="checkbox" data-hide-status="${H(n)}" ${hiddenStatuses().includes(n)?'checked':''}><span>${H(waitWords(n))}</span></label>`).join('')}</div><p class="small muted">Nothing is deleted. They still count in your totals, friends still see them, and choosing one in the status filter shows it.</p>
  <p class="tick-title">Your own statuses</p>${ownStatuses().length?`<ul class="own-statuses">${ownStatuses().map(s=>`<li><form data-status-form="${H(s.name)}"><input name="name" maxlength="30" value="${H(s.name)}" aria-label="Name"><label>counts as <select name="like" aria-label="Counts as">${likeOptions(s.like)}</select></label><span class="small muted">${fmt(count(s.name))} ${count(s.name)===1?'entry':'entries'}</span><button class="button button-outline" type="submit">Save</button><button type="button" class="button button-danger" data-status-remove="${H(s.name)}">Remove</button><div class="field-error" role="alert"></div></form></li>`).join('')}</ul>`:'<p class="small muted">None yet. For example “Replaying”, “100% done” or “Lent to a friend”.</p>'}
  <form data-status-form="" class="new-status-form"><input name="name" maxlength="30" placeholder="Name it" aria-label="Name of the new status" autocomplete="off"><label>counts as <select name="like" aria-label="Counts as">${likeOptions('In-Progress')}</select></label><button class="button button-primary" type="submit">Add</button><div class="field-error" role="alert"></div></form>
  <p class="small muted">“Counts as” keeps your totals, charts and home page right. A status that counts as Completed is added to what you’ve finished.</p>`;
@@ -34,9 +38,9 @@ const saveStatusLook=look=>saveStatus({action:'look',look:{style:look.style,tone
 // ---- statuses kept out of sight on the library pages. They still count, and choosing one in the filter shows it.
 const hiddenStatuses=()=>state.profile.status_look?.hidden||[];
 function isHidden(i){const h=hiddenStatuses();if(!h.length)return false;const s=normalizedStatus(status(i)),own=ownStatuses().find(o=>normalizedStatus(o.name)===s);return h.includes(own?own.name:statusBase(s))}
-const outOfSight=i=>state.filter==='all'&&!state.peek&&isHidden(i);
+const outOfSight=i=>state.filter==='all'&&state.libTab!=='waiting'&&!state.peek&&isHidden(i);
 const hideStatus=(name,on)=>saveStatus({action:'hide',name,on});
-function hideOptions(statuses){const h=hiddenStatuses(),there=allStatuses().filter(s=>h.includes(s)||statuses.some(x=>x===s||statusChoice(x)===s));return there.length?`<optgroup label="Out of sight">${there.map(s=>`<option value="@${h.includes(s)?'show':'hide'}:${H(s)}">${h.includes(s)?'Stop hiding':'Hide'} ${H(s)}</option>`).join('')}</optgroup>`:''}
+function hideOptions(statuses){const h=hiddenStatuses(),there=allStatuses().filter(s=>h.includes(s)||statuses.some(x=>x===s||statusChoice(x)===s||s==='Wishlist'&&statusBase(x)===s));return there.length?`<optgroup label="Out of sight">${there.map(s=>`<option value="@${h.includes(s)?'show':'hide'}:${H(s)}">${h.includes(s)?'Stop hiding':'Hide'} ${H(statusFor(s,names[state.page]?state.page:''))}</option>`).join('')}</optgroup>`:''}
 function countLine(shown,base){
  const away=state.filter==='all'?base.filter(i=>isHidden(i)):[];const all=`Showing ${fmt(shown)} of ${fmt(base.length)} entries`;if(!away.length)return all;
  return `${all} · ${fmt(away.length)} ${state.peek?'normally hidden':'hidden'} (${H([...new Set(away.map(i=>{const s=status(i);return ownStatuses().some(o=>o.name===s)?s:statusBase(s)}))].join(', '))}) <button type="button" class="subtle-link" data-peek>${state.peek?'Hide them again':'Show them'}</button>`;
@@ -85,8 +89,8 @@ function categoriesPage(){
  ${all.length?`<div class="category-shelf">${all.map(c=>`<button type="button" class="category-card" data-open-category="${H(c.name)}"><span class="category-covers">${c.items.filter(i=>i.cover).slice(0,4).map(i=>`<img src="${H(i.cover)}" alt="" loading="lazy">`).join('')||'<i>◈</i>'}</span><b><i class="tone-spot" style="background:${state.profile.tones[categoryTone(c.name)][2]}"></i>${H(c.name)}</b><small>${fmt(c.items.length)} ${c.items.length===1?'entry':'entries'}</small></button>`).join('')}</div>`:''}`;
 }
 function openCategory(name){closeModal();navigate('categories');state.category=name;render();window.scrollTo({top:0})}
-const listPage=()=>Boolean(names[state.page])||state.page==='search'||state.page==='categories'&&Boolean(state.category);
-const shownItems=()=>names[state.page]?totals(state.page):state.page==='search'?state.items:state.page==='categories'&&state.category?state.items.filter(i=>hasCategory(i,state.category)):[];
+const listPage=()=>Boolean(names[state.page])&&!['calendar','unwatched'].includes(state.libTab)||state.page==='search'||state.page==='categories'&&Boolean(state.category);
+const shownItems=()=>names[state.page]?totals(state.page).filter(i=>state.libTab!=='waiting'||isWaiting(i)):state.page==='search'?state.items:state.page==='categories'&&state.category?state.items.filter(i=>hasCategory(i,state.category)):[];
 
 // ------------------------------------------------------------------ several at once
 const countRow=()=>`<div class="count-row"><span id="result-count" class="small muted"></span><button type="button" class="button button-outline pick-start" id="pick-start">${picks.on?'Stop selecting':'Edit multiple'}</button></div>`;
@@ -111,7 +115,7 @@ const entries=n=>`${fmt(n)} ${n===1?'entry':'entries'}`;
 function editPicked(){
  const list=picked(),known=k=>list.filter(i=>state.known[i.id]?.[k]).length,got=known('got'),played=known('played'),inUse=everyCategory(list);
  openModal(`<div class="modal bulk-modal" role="dialog" aria-modal="true" aria-label="Edit multiple">${modalTop('EDIT MULTIPLE',`Edit ${entries(list.length)}`)}<form id="bulk-form"><p class="small muted">Only what you change here is changed. You can undo it straight afterwards.</p>
- <div class="form-grid"><div class="form-field wide"><label for="bulk-status">Status</label><select id="bulk-status" name="status"><option value="">Leave as it is</option>${allStatuses().map(s=>`<option>${H(s)}</option>`).join('')}</select></div>
+ <div class="form-grid"><div class="form-field wide"><label for="bulk-status">Status</label><select id="bulk-status" name="status"><option value="">Leave as it is</option>${allStatuses(new Set(list.map(i=>i.type)).size===1?list[0].type:'').map(s=>`<option value="${H(s)}">${H(s==='Wishlist'&&new Set(list.map(i=>i.type)).size>1?'Wishlist, Watchlist or Reading List':s)}</option>`).join('')}</select></div>
  ${categoryField('','Put in these categories')}
  ${inUse.length?`<div class="form-field wide"><label>Take out of</label><div class="bulk-out">${inUse.map(c=>`<label class="tick"><input type="checkbox" name="remove" value="${H(c.name)}"><span>${H(c.name)} (${fmt(c.items.length)})</span></label>`).join('')}</div></div>`:''}
  <div class="form-field"><label for="bulk-start">Start date</label><select id="bulk-start" name="start_date"><option value="">Leave as it is</option>${got?`<option value="got">The day I got it on Steam (known for ${fmt(got)})</option>`:''}<option value="here">The day I added it here</option><option value="day">Choose a day</option><option value="clear">Empty it</option></select><input type="date" name="start_date_day" aria-label="Start date: day" hidden></div>
@@ -140,7 +144,7 @@ function jobBar(){
   const total=Math.max(f.total||0,f.left),done=total-f.left,pct=Math.round(100*done/total),[from,to]=[pace.at(-8)||pace[0],pace.at(-1)],each=from&&to&&from[1]>to[1]?(to[0]-from[0])/(from[1]-to[1])/60000:0,left=each*f.left;
   fillDone=true;rows.push(`<div class="job"><span><b>Steam: covers and details</b> ${fmt(done)} of ${fmt(total)} games${f.stuck?' · Waiting for an answer from the internet. It tries again by itself.':left?` · ${left<1.5?'about a minute':`about ${fmt(Math.round(left))} minutes`} left`:''}</span><span class="job-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Steam import"><i style="width:${Math.max(pct,2)}%"></i></span><b class="job-pct">${pct}%</b></div>`);
  }else if(f?.total)rows.push(`<div class="job done"><span><b>✓ Your Steam import is finished.</b> ${fmt(f.total)} ${f.total===1?'game':'games'} looked up${f.none?`, ${fmt(f.none)} without a cover or details`:''}.</span><button type="button" class="button button-outline" data-finished-look>See my games</button><button type="button" class="button button-outline" data-job-close aria-label="Close this message">Close</button></div>`);
- rows.push(sevBar());
+ rows.push(sevBar(),draftBar());
  if(changedLast)rows.push(`<div class="job done"><span><b>${entries(changedLast.n)} changed.</b></span><button type="button" class="button button-outline" data-change-undo>Undo</button></div>`);
  bar.innerHTML=rows.join('');
 }

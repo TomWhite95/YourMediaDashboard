@@ -47,6 +47,7 @@ class Phone:
         self.open_until = 0        # pages open by themselves only shortly after the button was pressed on this PC
         self.opened = set()
         self.state = {'on': False, 'name': '', 'icon': secrets.token_hex(12), 'phones': [],
+                      'left': '', 'moved': 0,             # after signing out: the address friends still have, and since when there is another one
                       'friends': False, 'given': '', 'before': ''}   # for friends: the address they got, and the one there was before
         try: self.state.update(json.loads(self.file.read_text(encoding='utf-8')))
         except (OSError, ValueError): pass
@@ -67,8 +68,14 @@ class Phone:
         with self.lock:
             now = dict(self.now)
             if not here: now.pop('url', None)
-            return {**now, 'on': self.state['on'], 'can': self.ready_to_use(), 'here': here, 'friends': self.for_friends(),
+            return {**now, 'lost': self.out_of_touch(), 'on': self.state['on'], 'can': self.ready_to_use(), 'here': here, 'friends': self.for_friends(),
                     'phones': [{k: p[k] for k in ('id', 'name', 'created', 'seen')} for p in self.state['phones']]}
+
+    def out_of_touch(self):
+        """Friends who still have an address from before a sign-out: they pasted my code, and haven't been back since it changed."""
+        if not self.peers or not (self.state['moved'] or self.state['left']): return []
+        since = self.state['moved'] or time.time() + 1
+        return [f['gamertag'] or f['name'] for f in self.peers.friends() if f.get('invited') and f.get('linked') and not f.get('url') and (f.get('last_ok') or 0) < since]
 
     # ---------------------------------------------------------------- the door
     def open_door(self, app):
@@ -163,7 +170,9 @@ class Phone:
                 if now != address:
                     if now != given: self.state['before'] = now
                     self.peers.own(address)
-                if given != address: self.state['given'] = address; self.save()
+                if given != address:
+                    if self.state['left'] and self.state['left'] != address: self.state.update(moved=int(time.time()), left='')
+                    self.state['given'] = address; self.save()
             elif given:
                 if now == given: self.peers.own(self.state['before'])
                 self.state.update(given='', before=''); self.save()
@@ -171,7 +180,9 @@ class Phone:
     def forget(self):
         """Sign this PC out of Tailscale, unlink every phone, and start from nothing next time."""
         self.unlink()
-        with self.lock: self.state.update(on=False, friends=False); self.save()
+        with self.lock:
+            if self.state['given']: self.state.update(left=self.state['given'], moved=0)
+            self.state.update(on=False, friends=False); self.save()
         self.tell_friends('')
         self.stop('forget')
         folder = self.dir / 'tailscale'

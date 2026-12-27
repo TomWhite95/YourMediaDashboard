@@ -14,7 +14,7 @@ const fields={
  movies:[['creator','Director'],['genre','Genre'],['platform','Viewing platform'],['length','How long it took to watch (hours)','number'],['year','Release year','number'],['status','Status','status'],['series','Series'],['series_number','Series number'],['rating','Rating'],['completed_date','Date watched','date'],['stopped_date','Date you stopped or paused','date'],['start_date','Start date','date'],['ownership','Ownership'],['quote','Favourite quote','textarea'],['review','Brief review','textarea'],['links','Related links (one per line)','textarea'],['notes','Notes / thoughts','textarea']],
  shows:[['scope','What are you adding?','scope'],['creator','Network'],['genre','Genre'],['platform','Viewing platform'],['length','How long it took to watch (hours)','number'],['year','Release year','number'],['status','Status','status'],['series_number','Season','with-scope'],['series','Franchise (if it has one)'],['rating','Rating'],['completed_date','Date watched','date'],['stopped_date','Date you stopped or paused','date'],['start_date','Start date','date'],['ownership','Ownership'],['quote','Favourite quote','textarea'],['review','Brief review','textarea'],['links','Related links (one per line)','textarea'],['episode_guide_url','Episode guide URL'],['notes','Notes / thoughts','textarea']]
 };
-const state={profile:{name:'',display:'',features:{},libraries:[],avatar:''},friendId:'',items:[],page:'home',view:'grid',filter:'all',q:'',sort:'added',year:new Date().getFullYear(),modal:null,csrf:null,friends:null,friendLibrary:null,friendLibraryFilter:'all',friendLibraryQuery:'',friendLibraryStatus:'all',friendLibraryGuide:'all',friendLibraryRating:'all',friendLibrarySort:'added',achievements:null,achievementTab:'overview',achievementRivalryPeriod:'monthly',achievementRivalryAnchor:null,achievementDay:'',achievementMonth:new Date().toISOString().slice(0,7),achievementYear:new Date().getFullYear(),chartYear:new Date().getFullYear()};
+const state={profile:{name:'',display:'',features:{},libraries:[],avatar:''},friendId:'',items:[],page:'home',view:'grid',filter:'all',q:'',sort:'added',year:new Date().getFullYear(),modal:null,csrf:null,friends:null,friendLibrary:null,friendLibraryFilter:'all',friendLibraryQuery:'',friendLibraryStatus:'all',friendLibraryGuide:'all',friendLibraryRating:'all',friendLibrarySort:'added',achievements:null,achievementTab:'overview',achievementRivalryPeriod:'monthly',achievementRivalryAnchor:null,achievementDay:'',achievementMonth:new Date().toISOString().slice(0,7),achievementYear:new Date().getFullYear(),chartYear:new Date().getFullYear(),libTab:'all'};
 const $=s=>document.querySelector(s);
 const H=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const txt=s=>H(s).replace(/\n/g,'<br>');
@@ -140,14 +140,14 @@ $('#auth-form').addEventListener('submit',async ev=>{
  try{const d=await api($('#auth-form').dataset.setup==='yes'?'/setup':'/login',{method:'POST',body:JSON.stringify({password})});state.csrf=d.csrf;const s=await api('/status');if(!s.logged_in)throw Error('Password accepted, but the login session was not recognised. Reload and try again; check your tunnel if this continues.');state.csrf=s.csrf;await showApp();}
  catch(e){$('#auth-error').textContent=e.message}
 });
-async function showApp(){applyProfile(await api('/profile'));takeItems(await api('/items'));$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');render();if(state.arrive){arriveAt(state.arrive);state.arrive=''}loadFriends();loadAchievements();watchGuides();greetGuide();watchFilling(true);phoneWatch();sevWatch(true);freshenEpisodes();}
+async function showApp(){applyProfile(await api('/profile'));takeItems(await api('/items'));$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');render();if(state.arrive){arriveAt(state.arrive);state.arrive=''}loadFriends();loadAchievements();watchGuides();greetGuide();watchFilling(true);phoneWatch();sevWatch(true);freshenEpisodes();watchNews();loadClubs();setTimeout(askFinished,1200);}
 // Pages that moved. Old links and bookmarks still arrive.
-const PAGES=/^(home|games|books|movies|shows|achievements|rewind|search|help|friend-library|settings|make|import|steam|build|add-guide|find-guide|categories|several|guides|report|episodes)$/;
+const PAGES=/^(home|games|books|movies|shows|achievements|rewind|search|help|friend-library|settings|make|import|steam|build|add-guide|find-guide|categories|several|guides|report|episodes|calendar|championships)$/;
 const MOVED={phone:['settings','phone']};
-function navigate(page,at=''){if(MOVED[page])[page,at]=MOVED[page];if(!pageAllowed(page))page='home';if(page==='settings')state.section=SETTINGS[at]?at:at?state.section:'you';if(page==='add-guide')inbox.done=inbox.busy?inbox.done:null;state.page=page;state.q='';state.filter='all';state.peek=false;state.cat='';state.category='';importError='';if(!picks.target)stopPicking();state.sort='added';state.view='grid';state.modal=null;$('#sidebar').classList.remove('open');history.replaceState(null,'','#'+page);render();if(['home','games','achievements'].includes(page))loadFriends();if(page==='achievements')loadAchievements();if(page==='friend-library')loadFriendLibrary();if(['home','make','add-guide'].includes(page))watchGuides();window.scrollTo({top:0,behavior:'instant'});if(at)arriveAt(at);}
+function navigate(page,at=''){if(MOVED[page])[page,at]=MOVED[page];if(!pageAllowed(page))page='home';if(page==='settings')state.section=SETTINGS[at]?at:at?state.section:'you';if(page==='add-guide')inbox.done=inbox.busy?inbox.done:null;state.page=page;state.libTab=names[page]&&tabsOf(page).includes(at)?at:'all';if(names[page])at='';state.q='';state.filter='all';state.peek=false;state.cat='';state.category='';importError='';if(!picks.target)stopPicking();state.sort='added';state.view='grid';state.modal=null;$('#sidebar').classList.remove('open');history.replaceState(null,'','#'+page+(names[page]&&state.libTab!=='all'?'-'+state.libTab:''));if(page!=='championships')clubs.edit=null;render();if(['home','games','achievements'].includes(page))loadFriends();if(page==='achievements')loadAchievements();if(page==='friend-library')loadFriendLibrary();if(['home','make','add-guide'].includes(page))watchGuides();window.scrollTo({top:0,behavior:'instant'});if(at)arriveAt(at);}
 function arriveAt(at){if(state.page==='settings'){settingsAt(at);if(state.section==='phone')phoneOpened()}else document.getElementById(at)?.scrollIntoView({block:'start'})}
 // '#settings-friends' is Settings, opened at Friends.
-function fromHash(hash){const h=hash.slice(1);if(MOVED[h])return MOVED[h];const part=h.match(/^settings-(\w+)$/)?.[1];return part&&SETTINGS[part]?['settings',part]:PAGES.test(h)?[h,'']:null}
+function fromHash(hash){const h=hash.slice(1);if(MOVED[h])return MOVED[h];const tab=h.match(/^(games|books|movies|shows)-(calendar|waiting|unwatched)$/);if(tab)return [tab[1],tab[2]];const part=h.match(/^settings-(\w+)$/)?.[1];return part&&SETTINGS[part]?['settings',part]:PAGES.test(h)?[h,'']:null}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)navigate(b.dataset.page)});
 $('#go-home').addEventListener('click',()=>{navigate('home');window.scrollTo({top:0})});
 $('#mobile-menu').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
@@ -245,25 +245,12 @@ function drawCard(i,hideCompletion=false,pick=false){
  const platinum=i.type==='games'&&gameOverallPercent(i)===100;
  return `<article class="media-card ${platinum?'platinum-card':''} ${pick?'pickable':''}" ${pick?`data-pick="${i.id}" role="checkbox" aria-checked="${picks.set.has(i.id)}" tabindex="0" aria-label="${H(i.title)}"`:`data-entry="${i.id}" role="button" tabindex="0" aria-label="View ${H(i.title)}"`}><div class="media-poster">${pick?'<i class="pick-mark" aria-hidden="true"></i>':''}${cover(i)||`<div class="poster-blank">${emoji[i.type]}<span>${names[i.type].toUpperCase()}</span></div>`}${platinum?'<span class="platinum-seal">✦ PLATINUM</span>':''}${hideCompletion?'':libraryMetrics(i)}</div><div class="media-info"><strong>${H(i.title)}${isPrivate(i)?' <span class="private-mark" title="Private. Your friends don’t see it." role="img" aria-label="Private">🔒</span>':''}</strong><small>${H(itemSub(i))}</small>${pillRow(i)}${completionDetail(i)}${gameStars(i.attrs.rating)}${hideCompletion?'':libraryListMetrics(i)}</div></article>`;
 }function drawRecent(i){return `<button class="recent-row" data-entry="${i.id}">${cover(i,'recent-cover')||`<div class="recent-placeholder">${emoji[i.type]}</div>`}<div class="recent-info"><strong>${H(i.title)}</strong><small>${names[i.type]} · ${H(itemSub(i))}</small></div><span class="recent-date">${H(labelDate(cardDate(i)))}</span></button>`}
-function currentRotationCard(i){
- const type=i.type,label=singular[type].toUpperCase(),seen=type==='shows'&&i.walkthrough_file&&i.guide_progress?.episodes?.total>0?i.guide_progress:null;
- const pct=type==='games'?gameOverallPercent(i):type==='books'?bookProgress(i.attrs.progress_percent):Number.isInteger(seen?.episodes_pct)?seen.episodes_pct:null;
- const progressLine=pct===null?'':`<div class="guide-progress"><span>${type==='games'?'Overall guide progress':type==='books'?'Reading progress':`${seen.episodes.done} / ${seen.episodes.total} episodes`}: <b>${pct}%</b></span><div class="guide-progress-track"><span style="width:${pct}%"></span></div>${ownEpisodes(i)?`<p class="next-episode">${H(nextEpisode(i))}</p>`:''}</div>`;
- const action=type==='books'?`<button type="button" class="rotation-walkthrough" data-book-progress="${i.id}">Update Progress ↗</button>`:type==='movies'?'':walkthrough(i)?walkthroughButton(i,'rotation-walkthrough'):type==='shows'?`<button type="button" class="rotation-walkthrough rotation-setup" data-walkthrough-edit="${i.id}">＋ Episode guide</button>`:`<button type="button" class="rotation-walkthrough rotation-setup" data-walkthrough-edit="${i.id}">＋ Add walkthrough</button>`;
- return `<div class="rotation-card ${i.hero?'has-wallpaper':''}"${backdrop(i)} data-entry="${i.id}" role="button" tabindex="0">${cover(i,'rotation-cover')||`<div class="rotation-placeholder">${emoji[type]}</div>`}<div class="rotation-content"><span class="mini-label">CURRENT ${label}</span><strong>${H(i.title)}</strong><small>${H(itemSub(i))}</small>${completionDetail(i)}<div class="rotation-bottom"><div class="rotation-progress-slot">${progressLine}</div><div class="rotation-action-slot">${action}</div></div></div></div>`;
-}
-// One of something: together in a single row. Several: a folding group for that library, which stays the way you left it.
+// The rows of the current rotation (rotation.js) fold, and stay the way you left them.
 let foldedDecks=[];try{const kept=JSON.parse(localStorage.getItem('folded-decks')||'[]');if(Array.isArray(kept))foldedDecks=kept}catch{}
 document.addEventListener('toggle',e=>{const type=e.target.dataset?.deck;if(!type)return;
  foldedDecks=foldedDecks.filter(t=>t!==type);if(!e.target.open)foldedDecks.push(type);
  try{localStorage.setItem('folded-decks',JSON.stringify(foldedDecks))}catch{}
 },true);
-function homeCurrentRotation(){
- const decks=TYPES().map(type=>[type,activeEntries(type)]).filter(([,list])=>list.length);if(!decks.length)return '';
- const grid=list=>`<div class="rotation-grid">${list.map(currentRotationCard).join('')}</div>`,lone=decks.filter(([,list])=>list.length===1).map(([,list])=>list[0]);
- return section('Currently in rotation','Everything you have on the go')+(lone.length?grid(lone):'')+decks.filter(([,list])=>list.length>1).map(([type,list])=>`<details class="deck" data-deck="${type}" ${foldedDecks.includes(type)?'':'open'}><summary><span aria-hidden="true">${emoji[type]}</span><b>Active ${H(names[type].toLowerCase())}</b><i>${fmt(list.length)}</i><small>${H(list.map(i=>i.title).join(', '))}</small></summary>${grid(list)}</details>`).join('');
-}
-
 function upNextCard(i){return `<article class="rotation-card up-next-card" data-entry="${i.id}" role="button" tabindex="0" aria-label="View ${H(i.title)}"><div class="rotation-cover-wrap">${cover(i,'rotation-cover')||`<div class="rotation-placeholder">${emoji[i.type]}</div>`}</div><div class="rotation-content"><span class="mini-label">UP NEXT · ${H(names[i.type])}</span><strong>${H(i.title)}</strong><small>${H(itemSub(i))}</small><div class="rotation-bottom"><div class="rotation-progress-slot"></div><div class="rotation-action-slot"><span class="mini-tag up-next-tag">Queued</span></div></div></div></article>`}
 function upNextShelf(){const picks=TYPES().flatMap(t=>upNextEntries(t));if(!picks.length)return '';return `${section('Up next','A neat queue for the titles you want to tackle soon')}<div class="rotation-grid">${picks.slice(0,8).map(upNextCard).join('')}</div>`;}
 function genreBars(items){const by={};items.filter(isCompleted).forEach(i=>{let g=i.attrs.genre||'Other';by[g]=(by[g]||0)+1});return Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>`<div class="bar-row"><span title="${H(k)}">${H(k.length>21?k.slice(0,20)+'…':k)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/Math.max(...Object.values(by))*100)}%"></div></div><strong>${n}</strong></div>`).join('')||'<p class="small muted">Complete a title to start tracking your genres.</p>'}
@@ -300,7 +287,7 @@ function startHeroRotation(){stopHeroRotation();const root=document.querySelecto
 }
 function home(){const items=state.items,completed=items.filter(isCompleted);const recent=completed.filter(i=>cardDate(i)).sort((a,b)=>cardDate(b).localeCompare(cardDate(a))).slice(0,5);
  return `<div class="hero hero-games">${heroMosaic()}<div class="hero-copy"><div class="eyebrow">✦ &nbsp; ${TYPES().length===1&&names.games?'PLAY / PROGRESS / ACHIEVE':'PLAY / READ / WATCH'}</div><h1>Welcome home,<br>${H(state.profile.name)}<span class="hero-accent">.</span></h1><p>${TYPES().length===1&&names.games?'Every game, every achievement, every challenge. Your gaming world, all in one place.':'Every game played, page turned and story watched. All together in one beautiful place.'}</p></div></div>
- ${phoneBanner()}${guideBanner()}${sampleBanner()}
+ <div id="news-banner">${newsBanner()}</div>${phoneBanner()}<div id="club-banner">${clubBanner()}</div>${guideBanner()}${sampleBanner()}
  <div class="stat-grid">${TYPES().map((t)=>`<button type="button" class="stat-card stat-link" data-finished="${t}"><span class="stat-icon">${emoji[t]}</span><span><strong>${fmt(totals(t).filter(isCompleted).length)}</strong><small>${t==='games'?'Games completed':t==='books'?'Books read':t==='movies'?'Movies watched':'Shows watched'}</small></span></button>`).join('')}</div>
  ${homeCurrentRotation()}
  ${upNextShelf()}
@@ -313,7 +300,7 @@ function home(){const items=state.items,completed=items.filter(isCompleted);cons
  ${section('Explore your libraries','Pick up exactly where you left off')}
  <div class="stat-grid">${TYPES().map(t=>`<button class="stat-card" data-to="${t}" style="border:0;text-align:left;cursor:pointer"><span class="stat-icon">${emoji[t]}</span><span><strong style="font-size:18px">${names[t]}</strong><small>${totals(t).length} in your library ↗</small></span></button>`).join('')}</div>`;
 }
-function filters(items,showType){const order=allStatuses(),place=s=>{const n=order.indexOf(s);return n<0?99:n};let statuses=[...new Set(items.map(i=>status(i)).filter(Boolean))].sort((a,b)=>place(a)-place(b)||a.localeCompare(b));return `<div class="toolbar"><div class="toolbar-left"><div class="search-wrap"><input id="lib-search" class="search-input" placeholder="Search ${showType?names[showType].toLowerCase():'all libraries'}..." value="${H(state.q)}" aria-label="Search library"></div><select id="status-filter" class="filter-select" aria-label="Filter status"><option value="all">All statuses</option>${statuses.filter(s=>statusBase(s)==='Completed').length>1||state.filter==='@done'?`<option value="@done" ${state.filter==='@done'?'selected':''}>Everything finished</option>`:''}${statuses.map(s=>`<option ${state.filter===s?'selected':''}>${H(s)}</option>`).join('')}${hideOptions(statuses)}</select>${categoryFilter(items)}</div><div class="toolbar-right"><select id="sort-filter" class="filter-select" aria-label="Sort entries"><option value="added" ${state.sort==='added'?'selected':''}>Recently added</option><option value="alpha" ${state.sort==='alpha'?'selected':''}>Title A–Z</option><option value="oldest" ${state.sort==='oldest'?'selected':''}>Oldest added</option><option value="year" ${state.sort==='year'?'selected':''}>Release year</option><option value="completed" ${state.sort==='completed'?'selected':''}>Recently completed</option><option value="started" ${state.sort==='started'?'selected':''}>Date started: newest first</option><option value="started_oldest" ${state.sort==='started_oldest'?'selected':''}>Date started: oldest first</option><option value="rating" ${state.sort==='rating'?'selected':''}>Game rating: highest</option><option value="rating_asc" ${state.sort==='rating_asc'?'selected':''}>Game rating: lowest</option><option value="length_desc" ${state.sort==='length_desc'?'selected':''}>Time to complete / pages / length: longest</option><option value="length_asc" ${state.sort==='length_asc'?'selected':''}>Time to complete / pages / length: shortest</option><option value="progress_asc" ${state.sort==='progress_asc'?'selected':''}>Completion: low to high</option><option value="progress_desc" ${state.sort==='progress_desc'?'selected':''}>Completion: high to low</option></select><div class="view-switch"><button id="grid-toggle" aria-label="Grid view" class="${state.view==='grid'?'active':''}">▦</button><button id="list-toggle" aria-label="List view" class="${state.view==='list'?'active':''}">☷</button></div></div></div>`}
+function filters(items,showType){const order=allStatuses(),place=s=>{const n=order.indexOf(s);return n<0?(statusBase(s)==='Wishlist'?order.indexOf('Wishlist'):99):n};let statuses=[...new Set(items.map(i=>status(i)).filter(Boolean))].sort((a,b)=>place(a)-place(b)||a.localeCompare(b));return `<div class="toolbar"><div class="toolbar-left"><div class="search-wrap"><input id="lib-search" class="search-input" placeholder="Search ${showType?names[showType].toLowerCase():'all libraries'}..." value="${H(state.q)}" aria-label="Search library"></div><select id="status-filter" class="filter-select" aria-label="Filter status"><option value="all">All statuses</option>${statuses.filter(s=>statusBase(s)==='Completed').length>1||state.filter==='@done'?`<option value="@done" ${state.filter==='@done'?'selected':''}>Everything finished</option>`:''}${statuses.map(s=>`<option ${state.filter===s?'selected':''}>${H(s)}</option>`).join('')}${hideOptions(statuses)}</select>${categoryFilter(items)}</div><div class="toolbar-right"><select id="sort-filter" class="filter-select" aria-label="Sort entries"><option value="added" ${state.sort==='added'?'selected':''}>Recently added</option><option value="alpha" ${state.sort==='alpha'?'selected':''}>Title A–Z</option><option value="oldest" ${state.sort==='oldest'?'selected':''}>Oldest added</option><option value="year" ${state.sort==='year'?'selected':''}>Release year</option><option value="completed" ${state.sort==='completed'?'selected':''}>Recently completed</option><option value="started" ${state.sort==='started'?'selected':''}>Date started: newest first</option><option value="started_oldest" ${state.sort==='started_oldest'?'selected':''}>Date started: oldest first</option><option value="rating" ${state.sort==='rating'?'selected':''}>Game rating: highest</option><option value="rating_asc" ${state.sort==='rating_asc'?'selected':''}>Game rating: lowest</option><option value="length_desc" ${state.sort==='length_desc'?'selected':''}>Time to complete / pages / length: longest</option><option value="length_asc" ${state.sort==='length_asc'?'selected':''}>Time to complete / pages / length: shortest</option><option value="progress_asc" ${state.sort==='progress_asc'?'selected':''}>Completion: low to high</option><option value="progress_desc" ${state.sort==='progress_desc'?'selected':''}>Completion: high to low</option></select><div class="view-switch"><button id="grid-toggle" aria-label="Grid view" class="${state.view==='grid'?'active':''}">▦</button><button id="list-toggle" aria-label="List view" class="${state.view==='list'?'active':''}">☷</button></div></div></div>`}
 function filtered(items){let result=items.filter(i=>!outOfSight(i)&&(state.filter==='all'||(state.filter==='@done'?isCompleted(i):status(i)===state.filter))&&inCategory(i)&&(!state.q||(i.title+' '+itemSub(i)+' '+status(i)+' '+(i.attrs.categories||'')).toLowerCase().includes(state.q.toLowerCase())));if(state.sort==='rating'||state.sort==='rating_asc')sortByMetric(result,'rating',state.sort==='rating_asc');
  else if(state.sort==='length_desc'||state.sort==='length_asc')sortByMetric(result,'length',state.sort==='length_asc');
  else if(state.sort==='started'||state.sort==='started_oldest')sortByDate(result,'start_date',state.sort==='started_oldest');
@@ -350,7 +337,7 @@ function friendLeaderboard(){
 }
 function sharedCover(which,item){
  const url=item.cover?`/api/friends/${which==='self'?'self':state.friends?.friend?.id}/cover/${Number(item.id)}`:null;
- return url?`<img class="friend-cover" src="${url}" loading="lazy" alt="Cover art for ${H(item.title)}">`:'<span class="friend-cover friend-no-cover" aria-hidden="true">🎮</span>';
+ return url?`<img class="friend-cover" src="${url}" loading="lazy" alt="Cover art for ${H(item.title)}">`:`<span class="friend-cover friend-no-cover" aria-hidden="true">${emoji[item.type]||'🎮'}</span>`;
 }
 function feedDate(value){
  if(!value)return 'Date not recorded';
@@ -366,23 +353,22 @@ function latestDatedEntry(items){
  return dated[0]||list[0]||null;
 }
 function friendQueues(person){
- const games=Array.isArray(person?.games)?person.games:[];
- const picking=(statuses)=>games.filter(g=>statuses.includes(normalizedStatus(g.status_like||g.status))).slice(0,6);
- const playing=picking(['in progress','playing','currently playing','active']);
- const upnext=picking(['up next']);
+ const side=state.friends?.feed?.friend,picking=list=>(list||[]).filter(g=>feedLibraries().includes(g.type)).slice(0,8);
+ const playing=picking(side?.doing);
+ const upnext=picking(side?.next);
  if(!playing.length&&!upnext.length)return '';
- const group=(label,items)=>items.length?`<div class="friend-queue-column"><strong>${H(label)}</strong><div>${items.map(g=>`<span class="friend-queue-chip">${H(g.title)}</span>`).join('')}</div></div>`:'';
- return `<div class="friend-queue">${group('Currently playing',playing)}${group('Up next',upnext)}</div>`;
+ const group=(label,items)=>items.length?`<div class="friend-queue-column"><strong>${H(label)}</strong><div>${items.map(g=>`<span class="friend-queue-chip"><span aria-hidden="true">${emoji[g.type]}</span> ${H(g.title)}</span>`).join('')}</div></div>`:'';
+ return `<div class="friend-queue">${group('On the go',playing)}${group('Up next',upnext)}</div>`;
 }
 
 function friendSnapshotPanel(person){
  if(!person)return '';
- const latestCompletion=latestDatedEntry(person.completions||[]);
+ const latestCompletion=feedFinished(state.friends?.feed?.friend)[0]||null;
  const latestAchievement=latestDatedEntry(person.achievements||[]);
  const gap=Math.max(0,(state.friends?.self?.earned||0)-(person.earned||0));
  const trail=Math.max(0,(person.earned||0)-(state.friends?.self?.earned||0));
  const comparison=!person.tracks_achievements||!state.friends?.self?.tracks_achievements?'':trail?`${H(person.name)} is ahead by <b>${fmt(trail)} G</b>.`:gap?`You are ahead by <b>${fmt(gap)} G</b>.`:'You are tied on Gamerscore right now.';
- return `<section class="friend-snapshot"><div class="friends-title"><h3>${H(person.name)} snapshot</h3><span>Read-only shared view</span></div><div class="friend-snapshot-grid"><article class="friend-snapshot-card friend-snapshot-player"><div class="friend-feed-summary">${playerAvatar(person)}<div><strong>${H(person.name)}</strong><span>${person.tracks_achievements?`${fmt(person.earned)} / ${fmt(person.possible)} G · ${fmt(person.scored_games)} scored ${person.scored_games===1?'game':'games'}`:'Not using achievements'}</span></div></div><p class="small muted" style="margin:12px 0 0">${comparison}</p><div class="friend-snapshot-stats"><span><b>${fmt(person.completed_games||0)}</b> completed</span><span><b>${fmt((person.achievements||[]).length)}</b> achievements shared</span></div></article><article class="friend-snapshot-card"><div class="friend-snapshot-label">Latest completion</div>${latestCompletion?`<div class="friend-snapshot-item">${sharedCover('friend',latestCompletion)}<div><strong>${H(latestCompletion.title)}</strong><span>Completed ${H(feedDate(latestCompletion.date))}</span></div></div>`:'<p class="small muted">No completed game shared yet.</p>'}</article><article class="friend-snapshot-card"><div class="friend-snapshot-label">Latest achievement</div>${latestAchievement?`<div class="friend-snapshot-item">${sharedCover('friend',latestAchievement)}<div><strong>${H(latestAchievement.achievement||latestAchievement.title)}</strong><span>${H(latestAchievement.title)}${latestAchievement.points?` · ${fmt(latestAchievement.points)} G`:''}</span><span>${H(feedDate(latestAchievement.date))}</span></div></div>`:'<p class="small muted">No achievements shared yet.</p>'}</article></div>${friendQueues(person)}</section>`;
+ return `<section class="friend-snapshot"><div class="friends-title"><h3>${H(person.name)} snapshot</h3><span>Read-only shared view</span></div><div class="friend-snapshot-grid"><article class="friend-snapshot-card friend-snapshot-player"><div class="friend-feed-summary">${playerAvatar(person)}<div><strong>${H(person.name)}</strong><span>${person.tracks_achievements?`${fmt(person.earned)} / ${fmt(person.possible)} G · ${fmt(person.scored_games)} scored ${person.scored_games===1?'game':'games'}`:'Not using achievements'}</span></div></div><p class="small muted" style="margin:12px 0 0">${comparison}</p><div class="friend-snapshot-stats"><span><b>${fmt(feedFinished(state.friends?.feed?.friend).length)}</b> finished</span><span><b>${fmt((person.achievements||[]).length)}</b> achievements shared</span></div></article><article class="friend-snapshot-card"><div class="friend-snapshot-label">Latest completion</div>${latestCompletion?`<div class="friend-snapshot-item">${sharedCover('friend',latestCompletion)}<div><strong>${H(latestCompletion.title)}</strong><span>${FINISHED[latestCompletion.type]} · ${H(feedDate(latestCompletion.date))}</span></div></div>`:'<p class="small muted">Nothing finished and shared yet.</p>'}</article><article class="friend-snapshot-card"><div class="friend-snapshot-label">Latest achievement</div>${latestAchievement?`<div class="friend-snapshot-item">${sharedCover('friend',latestAchievement)}<div><strong>${H(latestAchievement.achievement||latestAchievement.title)}</strong><span>${H(latestAchievement.title)}${latestAchievement.points?` · ${fmt(latestAchievement.points)} G`:''}</span><span>${H(feedDate(latestAchievement.date))}</span></div></div>`:'<p class="small muted">No achievements shared yet.</p>'}</article></div>${friendQueues(person)}</section>`;
 }
 
 function feedList(items,kind,friendName){
@@ -393,21 +379,29 @@ function feedList(items,kind,friendName){
  return first+rest;
 }
 
+const feedLibraries=()=>{const some=state.profile.feed?.libraries;return Object.keys(names).filter(k=>!Array.isArray(some)||some.includes(k))};
+const feedFinished=side=>(side?.finished||[]).filter(i=>feedLibraries().includes(i.type));
 function pairedActivityFeeds(f){
  if(!f?.enabled)return '';
  const sorted=(xs)=>[...(xs||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const feed=(person,which,kind)=>{
-  const items=sorted(kind==='achievement'?person.achievements:person.completions);
-  const row=(entry)=>`<div class="friend-feed-row">${sharedCover(which,entry)}<div class="friend-feed-details"><strong>${H(kind==='achievement'?(entry.achievement||entry.title):entry.title)}</strong><span class="friend-achievement-label">${kind==='achievement'?`${H(entry.title)} · ${fmt(entry.points||0)} G`:'Completed game'}</span></div><time datetime="${H(entry.date||'')}">${H(feedDate(entry.date))}</time></div>`;
+  const items=kind==='achievement'?sorted(person.achievements):feedFinished(f.feed?.[which]);
+  const row=(entry)=>`<div class="friend-feed-row">${sharedCover(which,entry)}<div class="friend-feed-details"><strong>${H(kind==='achievement'?(entry.achievement||entry.title):entry.title)}</strong><span class="friend-achievement-label">${kind==='achievement'?`${H(entry.title)} · ${fmt(entry.points||0)} G`:FINISHED[entry.type]+(entry.season?', season '+H(entry.season):'')}</span></div><time datetime="${H(entry.date||'')}">${H(feedDate(entry.date))}</time></div>`;
   const slice=items.slice(0,9);
   return `<div class="v7-feed-column"><div class="v7-feed-player">${playerAvatar(person)}<div><strong>${H(person.name)}</strong><small>${fmt(items.length)} recorded ${kind==='achievement'?'unlocks':'completions'}</small></div></div>${slice.map(row).join('')||'<p class="small muted">Nothing recorded yet.</p>'}${items.length>9?`<details class="friend-more"><summary>Show ${fmt(Math.min(items.length-9,41))} more</summary>${items.slice(9,50).map(row).join('')}</details>`:''}</div>`;
  };
- return `<section class="v7-paired-feeds" aria-label="Both players' achievement and completion feeds">${!feature('achievements')?'':`<div class="section-heading"><div><h2>Achievement feed</h2><p>Both players side by side · most recent recorded unlocks</p></div></div><div class="v7-feed-grid">${feed(f.self,'self','achievement')}${feed(f.friend,'friend','achievement')}</div>`}<div class="section-heading"><div><h2>Completion feed</h2><p>Both players side by side · game completion dates</p></div></div><div class="v7-feed-grid">${feed(f.self,'self','completion')}${feed(f.friend,'friend','completion')}</div></section>`;
+ return `<section class="v7-paired-feeds" aria-label="Both players' achievement and completion feeds">${!feature('achievements')?'':`<div class="section-heading"><div><h2>Achievement feed</h2><p>Both players side by side · most recent recorded unlocks</p></div></div><div class="v7-feed-grid">${feed(f.self,'self','achievement')}${feed(f.friend,'friend','achievement')}</div>`}<div class="section-heading"><div><h2>Completion feed</h2><p>Side by side · ${feedLibraries().map(k=>names[k].toLowerCase()).join(', ')||'nothing'} you’ve each finished</p></div></div><div class="v7-feed-grid">${feed(f.self,'self','completion')}${feed(f.friend,'friend','completion')}</div></section>`;
+}
+// The friends and the championships next to each other: pick whose news you see.
+function homePicker(f,cups,cup){
+ const people=(f?.friends||[]).filter(x=>x.linked);if(people.length+cups.length<2)return '';
+ return `<div class="friend-picker" role="group" aria-label="Whose news">${people.map(x=>`<button type="button" class="friend-pick ${!cup&&x.id===f.friend?.id?'selected':''}" data-friend-pick="${x.id}" aria-pressed="${!cup&&x.id===f.friend?.id}"><img src="${H(x.avatar)}" alt="">${H(x.name)}${x.online?'<span class="online-dot" title="Online"></span>':''}</button>`).join('')}${cups.map(c=>`<button type="button" class="friend-pick ${cup?.id===c.id?'selected':''}" data-club-pick="${c.id}" aria-pressed="${cup?.id===c.id}">${clubPic(c)} ${H(c.name)}</button>`).join('')}</div>`;
 }
 function friendHome(){
- const f=state.friends;
- if(!f?.enabled)return '';
- return `<div class="v7-friend-home">${friendPicker(f.friends,f.friend.id)}${friendSnapshotPanel(f.friend)}${pairedActivityFeeds(f)}<div class="v7-friend-link"><button type="button" class="button button-primary" data-to="friend-library">Visit ${H(f.friend.name)}'s dashboard →</button><span class="small muted">Read-only: their games and guides, and everything else they share</span></div></div>`;
+ const f=state.friends,cups=joined(),cup=homeClub();
+ if(!f?.enabled&&!cups.length)return '';
+ const picks=homePicker(f,cups,cup);if(cup)return `<div class="v7-friend-home">${picks}${clubHome(cup)}</div>`;if(!f?.enabled)return `<div class="v7-friend-home">${picks}</div>`;
+ return `<div class="v7-friend-home">${picks}${friendSnapshotPanel(f.friend)}${pairedActivityFeeds(f)}<div class="v7-friend-link"><button type="button" class="button button-primary" data-to="friend-library">Visit ${H(f.friend.name)}'s dashboard →</button><span class="small muted">Read-only: their games and guides, and everything else they share</span></div></div>`;
 }
 
 async function loadFriends(){
@@ -435,10 +429,10 @@ function gamingIdentity(){
 }
 function library(type){const list=totals(type),done=list.filter(isCompleted).length;let count=list.reduce((x,i)=>x+(isCompleted(i)?Number(i.attrs.length)||0:0),0);
  return `${heading('My '+names[type],`Your personal ${type==='shows'?'TV':type.slice(0,-1)} collection. Add new entries, edit existing records and follow your progress.`, '— '+(type==='games'?'PLAY':type==='books'?'READ':'WATCH')+' / COLLECT —',`<div class="heading-actions">${type==='games'?'<button class="button button-outline" data-to="make">✦ Make a guide</button>':''}${type==='games'?'<button class="button button-outline" data-to="steam">Add from Steam</button>':''}<button class="button button-outline" data-to="import">Import a list</button><button type="button" class="button button-outline" data-sev-open="${type}">Add several</button><button class="button button-primary" data-add="${type}">＋ Add ${singular[type]}</button></div>`)}
- ${sampleBanner(type)}
- ${type==='games'&&feature('achievements')?gamingIdentity()+'<div id="friends-games-slot">'+friendLeaderboard()+'</div>':''}
- <div class="library-summary"><div class="summary-chip">✦ &nbsp; Total entries <strong>${fmt(list.length)}</strong></div><div class="summary-chip">✓ &nbsp; Completed <strong>${fmt(done)}</strong></div><div class="summary-chip">◷ &nbsp; ${type==='books'?'Pages read':'Hours completed'} <strong>${fmt(Math.round(count*10)/10)}</strong></div></div>
- ${filters(list,type)}${countRow()}<div id="library-results"></div>`}
+ ${sampleBanner(type)}${libraryTabs(type)}
+ ${['calendar','unwatched'].includes(state.libTab)?libTabBody(type):`${state.libTab==='all'&&type==='games'&&feature('achievements')?gamingIdentity()+'<div id="friends-games-slot">'+friendLeaderboard()+'</div>':''}
+ ${state.libTab!=='all'?'':`<div class="library-summary"><div class="summary-chip">✦ &nbsp; Total entries <strong>${fmt(list.length)}</strong></div><div class="summary-chip">✓ &nbsp; Completed <strong>${fmt(done)}</strong></div><div class="summary-chip">◷ &nbsp; ${type==='books'?'Pages read':'Hours completed'} <strong>${fmt(Math.round(count*10)/10)}</strong></div></div>`}
+ ${filters(shownItems(),type)}${countRow()}<div id="library-results"></div>`}`}
 function renderResults(){const base=shownItems();const matches=filtered(base);let list=$('#library-results');if(!list)return;
  list.innerHTML=matches.length?`<div class="${state.view==='grid'?'media-grid':'media-list'}">${matches.map(i=>drawCard(i,false,picks.on)).join('')}</div>`:`<div class="empty-state"><div class="empty-symbol">✦</div><h3>Nothing here just yet</h3><p>Try another search or filter, or add a new entry.</p><button class="button button-secondary" data-add="${names[state.page]?state.page:'games'}">＋ Add an entry</button></div>`;
  $('#result-count').innerHTML=countLine(matches.length,base);pickBar();
@@ -452,12 +446,12 @@ function rewind(){const y=state.year;const items=state.items.filter(i=>isComplet
  <div class="two-col"><div class="panel"><h3>Your ${y} genres</h3><p class="panel-caption">Most common genres this year</p>${genreBars(items)}</div><div class="panel"><h3>Your year in numbers</h3><p class="panel-caption">Combined progress across your libraries</p><div style="font-size:45px;letter-spacing:-.05em;color:var(--green)">${fmt(items.length)}</div><p class="small muted">Finished entries in ${y}</p><div class="section-divider"></div><div class="small muted">The rewind updates automatically when you complete entries and assign completion dates.</div></div></div>
  ${section('The '+y+' collection',`${items.length} finished entries`)}<div class="media-grid">${items.slice().sort((a,b)=>cardDate(b).localeCompare(cardDate(a))).map(i=>drawCard(i,true)).join('')||'<div class="empty-state">No completed entries with dates for this year yet.</div>'}</div>`;
 }
-function render(){stopHeroRotation();for(const type of TYPES()){$('#nav-'+type).textContent=totals(type).length}
- $('#breadcrumb').textContent=({home:'HOME',achievements:'ACHIEVEMENT HQ','friend-library':'FRIEND VIEW',rewind:'YEARLY REWIND',make:'MAKE A GUIDE',build:'BUILD WITHOUT AI','add-guide':'ADD A FINISHED GUIDE','find-guide':'READY-MADE GUIDES',episodes:'EPISODE GUIDE',categories:'MY CATEGORIES',steam:'STEAM',import:'IMPORT A LIST',search:'SEARCH ALL LIBRARIES',guides:'GUIDES',several:'ADD SEVERAL',settings:'SETTINGS',report:'REPORT OR SUGGEST',help:'HOW TO USE',...Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v.toUpperCase()]))})[state.page]||'HOME';
+function render(){if(dragged)return;stopHeroRotation();for(const type of TYPES()){$('#nav-'+type).textContent=totals(type).length}
+ $('#breadcrumb').textContent=({home:'HOME',achievements:'ACHIEVEMENT HQ','friend-library':'FRIEND VIEW',rewind:'YEARLY REWIND',make:'MAKE A GUIDE',build:'BUILD WITHOUT AI','add-guide':'ADD A FINISHED GUIDE','find-guide':'READY-MADE GUIDES',episodes:'EPISODE GUIDE',calendar:'CALENDAR',championships:'CHAMPIONSHIPS',categories:'MY CATEGORIES',steam:'STEAM',import:'IMPORT A LIST',search:'SEARCH ALL LIBRARIES',guides:'GUIDES',several:'ADD SEVERAL',settings:'SETTINGS',report:'REPORT OR SUGGEST',help:'HOW TO USE',...Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v.toUpperCase()]))})[state.page]||'HOME';
  document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.page===state.page||n.dataset.page==='guides'&&GUIDE_PAGES.includes(state.page)));
- $('#content').innerHTML=state.page==='home'?home():names[state.page]?library(state.page):state.page==='search'?searchAll():state.page==='achievements'?achievementHQ():state.page==='friend-library'?friendLibraryPage():state.page==='rewind'?rewind():state.page==='guides'?guidesPage():state.page==='several'?severalPage():state.page==='settings'?settingsPage():state.page==='help'?helpPage():state.page==='report'?reportPage():state.page==='steam'?steamPage():state.page==='categories'?categoriesPage():state.page==='build'?buildPage():state.page==='add-guide'?addGuidePage():state.page==='find-guide'?findGuidePage():state.page==='episodes'?episodesPage():state.page==='make'?makePage():state.page==='import'?importPage():home();
+ $('#content').innerHTML=state.page==='home'?home():names[state.page]?library(state.page):state.page==='search'?searchAll():state.page==='calendar'?calendarPage():state.page==='championships'?clubsPage():state.page==='achievements'?achievementHQ():state.page==='friend-library'?friendLibraryPage():state.page==='rewind'?rewind():state.page==='guides'?guidesPage():state.page==='several'?severalPage():state.page==='settings'?settingsPage():state.page==='help'?helpPage():state.page==='report'?reportPage():state.page==='steam'?steamPage():state.page==='categories'?categoriesPage():state.page==='build'?buildPage():state.page==='add-guide'?addGuidePage():state.page==='find-guide'?findGuidePage():state.page==='episodes'?episodesPage():state.page==='make'?makePage():state.page==='import'?importPage():home();
  if(GUIDE_PAGES.includes(state.page))$('#content').insertAdjacentHTML('afterbegin',guidesBack());
- if(listPage())renderResults();else pickBar();if(state.page==='home')startHeroRotation();if(state.page==='settings'){loadFriendManager();lookForUpdate()}if(state.page==='make')loadAiAppsIfNeeded();
+ if(listPage())renderResults();else pickBar();if(state.page==='home')startHeroRotation();if(state.page==='settings'){loadFriendManager();lookForUpdate()}if(state.page==='make')loadAiAppsIfNeeded();if(calendarOpen())loadCalendar();if(unwatchedOpen())loadUnwatched();
 }
 // Event delegation keeps library forms responsive without rerendering the whole page.
 $('#content').addEventListener('click',e=>{
@@ -473,7 +467,7 @@ $('#content').addEventListener('click',e=>{
  const peerFilter=e.target.closest('[data-peer-filter]');if(peerFilter){state.friendLibraryFilter=peerFilter.dataset.peerFilter;state.friendLibraryStatus='all';render();return}
  const peerEntry=e.target.closest('[data-peer-entry]');if(peerEntry){openFriendItem(Number(peerEntry.dataset.peerEntry));return}
  // External walkthrough links must bypass the parent card's open-details handler.
- if(e.target.closest('a[href]'))return;
+ if(e.target.closest('a[href],[data-grip],.next-tick,.unw-tick'))return;
  const bookProgressButton=e.target.closest('[data-book-progress]');if(bookProgressButton){editBookProgress(+bookProgressButton.dataset.bookProgress);return}
  const relatedEdit=e.target.closest('[data-related-edit]');if(relatedEdit){editItem(+relatedEdit.dataset.relatedEdit);return}
  const walkEdit=e.target.closest('[data-walkthrough-edit]');
@@ -512,7 +506,7 @@ $('#content').addEventListener('submit',async e=>{
 async function logout(){try{await api('/logout',{method:'POST'});state.csrf=null;state.items=[];if(location.hostname.endsWith('.ts.net')){location.reload();return}showAuth(false);toast('Signed out')}catch(err){toast(err.message,true)}}
 // 2.82 reads better as 2 h 49 min.
 const hoursText=v=>{const m=Math.round(Number(v)*60),h=Math.floor(m/60);return `${h?fmt(h)+' h':''}${h&&m%60?' ':''}${m%60?m%60+' min':''}`||v};
-const readable={genre:'Genre',platform:'Platform / format',year:'Year',creator:'Creator',status:'Status',length:'Length',rating:'Rating / review',completed_date:'Completed',start_date:'Started',stopped_date:'Stopped or paused',progress:'Progress',series:'Series',brand:'Brand',unit:'Unit',nation:'Nation',type:'Type',condition:'Condition',shelf:'Shelf',ownership:'Ownership',subscription:'Subscription',quote:'Quote',notes:'Notes',review:'Review',cost:'Cost',comments:'Comments',listening_platform:'Listened on',narrator:'Narrator'};
+const readable={genre:'Genre',platform:'Platform / format',year:'Year',creator:'Creator',status:'Status',length:'Length',rating:'Rating / review',completed_date:'Completed',start_date:'Started',release_date:'Comes out',stopped_date:'Stopped or paused',progress:'Progress',series:'Series',brand:'Brand',unit:'Unit',nation:'Nation',type:'Type',condition:'Condition',shelf:'Shelf',ownership:'Ownership',subscription:'Subscription',quote:'Quote',notes:'Notes',review:'Review',cost:'Cost',comments:'Comments',listening_platform:'Listened on',narrator:'Narrator'};
 function viewItem(id){let i=state.items.find(i=>i.id===id);if(!i)return;
  const ignore=new Set(['_source_cells','quote','notes','review','comments','links','walkthrough_url','episode_guide_url','extra_genre','extra_series','total_minutes','progress_percent','categories','private']);
  const linked=[...(validUrl(i.attrs.walkthrough_url)?[{label:'Walkthrough',url:validUrl(i.attrs.walkthrough_url)}]:[]),...(validUrl(i.attrs.episode_guide_url)?[{label:'Episode guide',url:validUrl(i.attrs.episode_guide_url)}]:[]),...linkEntries(i.attrs.links)];const uniqueLinked=linked.filter((l,n)=>linked.findIndex(z=>z.url===l.url)===n);
@@ -544,12 +538,13 @@ function scopeField(a){
 }
 // ---- a date, or as much of one as you remember
 const MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const dateKeys=['completed_date','start_date','stopped_date'];
+const dateKeys=['completed_date','start_date','stopped_date','release_date'];
+for(const list of Object.values(fields))list.splice(list.findIndex(f=>f[0]==='start_date')+1,0,['release_date','Release date (for your calendar)','date']);
 // The day you stopped is only asked for when that is what the status says.
 const stoppedNow=()=>['Abandoned','On Hold'].includes(statusBase($('#field-status')?.value));
 function stoppedSync(){const box=$('[data-date=stopped_date]');if(box)box.hidden=!stoppedNow()}
 function dateField(key,label,type,value){
- const v=PARTIAL.test(value)?value:'',mode=v.length===4?'year':v.length===7?'month':'day',stopped=key==='stopped_date',screen=['movies','shows'].includes(type)&&!stopped,start=key==='start_date';
+ const v=PARTIAL.test(value)?value:'',mode=v.length===4?'year':v.length===7?'month':'day',stopped=key==='stopped_date',screen=['movies','shows'].includes(type)&&!stopped&&key!=='release_date',start=key==='start_date';
  const modes=[['day','Exact day'],['month','Just the month'],['year','Just the year'],...(screen?[['released',type==='movies'?'The day it came out':start?'When it first aired':'When it finished airing']]:[]),...(start?[['same','Same as the day finished']]:[]),...(stopped?[['today','Today']]:[]),['none','I don’t know']];
  return `<div class="form-field date-field" data-date="${key}"><label for="${key}-mode">${H(label)}</label><div class="date-row"><select id="${key}-mode" class="date-mode">${modes.map(([k,l])=>`<option value="${k}" ${k==='today'?`data-day="${localDate()}"`:''} ${k===mode?'selected':''}>${l}</option>`).join('')}</select>
   <input class="date-day" type="date" min="1900-01-01" max="2100-12-31" value="${v.length===10?v:''}" aria-label="${H(label)}: day"><select class="date-month" aria-label="${H(label)}: month">${MONTH_NAMES.map((m,n)=>`<option value="${String(n+1).padStart(2,'0')}" ${v.slice(5,7)===String(n+1).padStart(2,'0')?'selected':''}>${m}</option>`).join('')}</select><input class="date-year" type="number" min="1900" max="2100" step="1" placeholder="Year" value="${v.slice(0,4)}" aria-label="${H(label)}: year"></div><p class="date-note small muted" role="status"></p><input type="hidden" id="field-${key}" name="${key}" value="${H(v)}"></div>`;
@@ -606,8 +601,8 @@ if(key==='year'&&v==='0')v='';if(kind==='percent')v=bookProgress(v)??'';let id='
  if(key==='rating')return gameRatingField(v);
  if(kind==='textarea')return `<div class="form-field wide"><label for="${id}">${H(label)}</label><textarea id="${id}" name="${key}" rows="3">${H(v)}</textarea></div>`;
  if(kind==='status'){
-  const now=statusChoice(v),known=allStatuses().includes(now);
-  return `<div class="form-field"><label for="${id}">${H(label)} *</label><select id="${id}" name="${key}" required><option value="">Choose…</option>${allStatuses().map(s=>`<option value="${H(s)}" ${s===now?'selected':''}>${H(s)}${s==='Backlog'?` (${{books:'to read',movies:'to watch',shows:'to watch'}[type]||'to play'})`:''}</option>`).join('')}${now&&!known?`<option value="${H(now)}" selected>${H(now)}</option>`:''}</select><button type="button" class="subtle-link" data-new-status>＋ Make your own status</button><div class="new-status" hidden></div></div>`}
+  const now=statusChoice(v),known=allStatuses(type).includes(now);
+  return `<div class="form-field"><label for="${id}">${H(label)} *</label><select id="${id}" name="${key}" required><option value="">Choose…</option>${allStatuses(type).map(s=>`<option value="${H(s)}" ${s===now?'selected':''}>${H(s)}${s==='Backlog'?` (${{books:'to read',movies:'to watch',shows:'to watch'}[type]||'to play'})`:''}</option>`).join('')}${now&&!known?`<option value="${H(now)}" selected>${H(now)}</option>`:''}</select><button type="button" class="subtle-link" data-new-status>＋ Make your own status</button><div class="new-status" hidden></div></div>`}
  if(kind==='categories')return categoryField(v);
  return `<div class="form-field ${['walkthrough_url','episode_guide_url'].includes(key)?'walkthrough-field wide':''}"><label for="${id}">${H(label)}${['walkthrough_url','episode_guide_url'].includes(key)?' (Home Page button)':''}</label><input id="${id}" name="${key}" type="${kind==='date'?'date':kind==='number'?'number':['walkthrough_url','episode_guide_url'].includes(key)?'url':'text'}" ${kind==='number'?'step="any"':''} value="${H(v)}" ${kind==='date'?'max="2100-12-31"':''} placeholder="${['walkthrough_url','episode_guide_url'].includes(key)?'https://example.com/my-guide':H(hint||label)}">${note}${['walkthrough_url','episode_guide_url'].includes(key)?'<p class="small muted">Optional online alternative. Upload the HTML/ZIP guide below for automatic progress tracking; external links cannot report progress.</p>':''}</div>`;
 }
@@ -642,20 +637,42 @@ function editBookProgress(id){
  $('#quick-book-percent').select();
 }
 
+// A half-filled entry is never lost: going off to get a guide, or a click next to the window, only puts it aside, exactly as it was.
+let draft=null;
+const draftTitle=()=>draft.title||(draft.id?'an entry':`a ${singular[draft.type].toLowerCase()}`);
+function parkDraft(wantsGuide=false){
+ const form=$('#entry-form');if(!form)return false;const id=form.dataset.itemId;
+ const box=document.createDocumentFragment();box.append(...$('#modal-root').childNodes);draft={box,type:form.dataset.type,id:id?+id:0,title:form.querySelector('#edit-title').value.trim(),wantsGuide};closeModal();jobBar();return true;
+}
+function resumeDraft(){
+ if(!draft)return;const root=$('#modal-root');root.innerHTML='';root.append(draft.box);draft=null;root.classList.remove('hidden');root.setAttribute('aria-hidden','false');jobBar();
+}
+// A guide that was made for it goes in with it, as if the file had been chosen by hand.
+function draftGuide(file,{watched=false,saved=false}={}){
+ resumeDraft();const input=$('#edit-walkthrough');if(!input)return;
+ if(!saved){const files=new DataTransfer();files.items.add(file);input.files=files.files;if(watched)$('#entry-form').dataset.watched='yes'}
+ const note=$('#draft-guide')||document.createElement('p');note.id='draft-guide';note.className='make-note good';note.setAttribute('role','status');note.innerHTML=saved?'<b>✓ Your guide is attached.</b>':`<b>✓ Guide ready: ${H(file.name)}</b> It’s saved with this entry when you press <b>${$('#entry-form').dataset.itemId?'Save changes':'Add to collection'}</b>.`;
+ input.after(note);note.scrollIntoView({block:'center'});toast('Your guide is in. Carry on where you left off');
+}
+const draftBar=()=>draft?`<div class="job done draft-bar"><span><b>You were ${draft.id?'editing':'adding'} ${H(draftTitle())}.</b> Everything you filled in is still there.</span><button type="button" class="button button-primary" data-draft-back>Go back to it</button><button type="button" class="button button-outline" data-draft-drop>Throw it away</button></div>`:'';
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-draft-back]'))resumeDraft();else if(e.target.closest?.('[data-draft-drop]')){draft=null;jobBar()}});
+for(const kind of ['input','change'])document.addEventListener(kind,e=>{const form=e.target.closest?.('#entry-form');if(form&&e.isTrusted)form.dataset.touched='yes'});
+const setAside=()=>Boolean($('#entry-form')?.dataset.touched)&&parkDraft();
 function closeModal(){$('#modal-root').classList.add('hidden');$('#modal-root').setAttribute('aria-hidden','true');$('#modal-root').innerHTML=''}
 // Selecting text and letting go outside the window also ends in a "click" there, so the press has to start there too.
 let pressedOutside=false;
 $('#modal-root').addEventListener('pointerdown',e=>{pressedOutside=e.target===$('#modal-root')});
 $('#modal-root').addEventListener('click',e=>{
  if(episodesClick(e))return;
- if((e.target===$('#modal-root')&&pressedOutside)||e.target.closest('[data-close]')){closeModal();return}
+ if(e.target===$('#modal-root')&&pressedOutside){setAside()||closeModal();return}
+ if(e.target.closest('[data-close]')){closeModal();return}
  const kind=e.target.closest('[data-new-type]');if(kind){editItem(null,kind.dataset.newType);return}
  const ed=e.target.closest('[data-edit]');if(ed){editItem(+ed.dataset.edit);return}
  const guide=e.target.closest('[data-make-guide]');if(guide){closeModal();makeFor(+guide.dataset.makeGuide);return}
  const hide=e.target.closest('[data-private]');if(hide){setPrivate(+hide.dataset.private,hide);return}
  const del=e.target.closest('[data-delete]');if(del)removeItem(+del.dataset.delete);
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#modal-root').classList.contains('hidden')&&picks.on){stopPicking();render()}else closeModal()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#modal-root').classList.contains('hidden')&&picks.on){stopPicking();render()}else setAside()||closeModal()});
 async function setPrivate(id,button){
  const i=state.items.find(x=>x.id===id);if(!i)return;button.disabled=true;
  try{const r=await api('/items/'+id,{method:'PATCH',body:JSON.stringify({attrs:{private:isPrivate(i)?'':'yes'}})});state.items[state.items.findIndex(x=>x.id===id)]=r.item;render();viewItem(id);toast(isPrivate(r.item)?'Private. Your friends don’t see it any more.':'Your friends can see it again')}
@@ -723,20 +740,20 @@ $('#modal-root').addEventListener('submit',async e=>{
   let b=$('#entry-submit');b.disabled=true;b.textContent='Saving…';
   const d=await api('/items'+(id?'/'+id:''),{method:id?'PATCH':'POST',body:JSON.stringify(body)});
   const savedId=d.item.id;let wantsArt=null;
-  if(walkthroughUpload){const changed=await api(`/items/${savedId}/walkthrough`,{method:'POST',body:JSON.stringify({...walkthroughUpload,reset:Boolean($('#reset-walkthrough')?.checked)})});d.item=changed.item;if(changed.art_wanted&&$('#guide-art-auto')?.checked)wantsArt={id:savedId,name:title}}
+  if(walkthroughUpload){const watched=form.dataset.watched==='yes';const changed=await api(`/items/${savedId}/walkthrough`,{method:'POST',body:JSON.stringify({...walkthroughUpload,reset:Boolean($('#reset-walkthrough')?.checked)})});d.item=changed.item;if(changed.art_wanted&&$('#guide-art-auto')?.checked)wantsArt={id:savedId,name:title};if(watched&&type==='shows')d.item=(await api('/episodes/tick',{method:'POST',body:JSON.stringify({item:savedId,all:true})})).item}
   else if(['games','shows'].includes(type)&&id&&$('#remove-walkthrough')?.checked){const changed=await api(`/items/${savedId}/walkthrough`,{method:'DELETE',body:'{}'});d.item=changed.item}
   if(id){let at=state.items.findIndex(x=>x.id===+id);state.items[at]=d.item;}else state.items.unshift(d.item);
   closeModal();render();toast(id?'Changes saved':'New entry added');if(wantsArt)addGuideArt(wantsArt);
  }catch(err){$('#entry-error').textContent=err.message;let b=$('#entry-submit');if(b){b.disabled=false;b.textContent=id?'Save changes':'Add to collection'}}
 });
-{const to=fromHash(location.hash);if(to){state.page=to[0];state.arrive=to[1];if(to[0]==='settings')state.section=to[1]||'you'}}
+{const to=fromHash(location.hash);if(to){state.page=to[0];if(names[to[0]])state.libTab=to[1]||'all';else state.arrive=to[1];if(to[0]==='settings')state.section=to[1]||'you'}}
 window.addEventListener('hashchange',()=>{const to=fromHash(location.hash);if(to&&!$('#app').classList.contains('hidden'))navigate(...to)});
 let lastQuoteDay=localDate();setInterval(()=>{const today=localDate();if(today!==lastQuoteDay){lastQuoteDay=today;if(state.page==='home'&&!$('#app').classList.contains('hidden'))render()}},60000);
 boot();
 
 // Re-read saved guide progress when the user comes back from an HTML guide tab.
 window.addEventListener('focus',()=>{if(['home','games','shows'].includes(state.page)&&!$('#app').classList.contains('hidden')){
- api('/items').then(r=>{takeItems(r);render()}).catch(()=>{});
+ api('/items').then(r=>{takeItems(r);if(!dragged)render();askFinished()}).catch(()=>{});
 }});
 
 // Lightweight progress polling: stays in sync with guides edited on other devices.
@@ -751,10 +768,11 @@ setInterval(()=>{
     item.guide_progress=next;changed=true;
    }
   }
-  if(changed)render();
+  if(changed){if($('#modal-root').classList.contains('hidden'))render();askFinished()}
  }).catch(()=>{});
 },15000);
 
+setInterval(()=>{if(['home','championships'].includes(state.page)&&document.visibilityState==='visible'&&!$('#app').classList.contains('hidden'))loadClubs()},45000);
 setInterval(()=>{if(['home','games','achievements'].includes(state.page)&&document.visibilityState==='visible'&&!$('#app').classList.contains('hidden')){loadFriends();if(state.page==='achievements')loadAchievements()}},60000);
 
 /* V6 Achievement HQ. All statistics are derived from existing saved game/guide records. */

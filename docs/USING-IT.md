@@ -1,6 +1,6 @@
 # Everything it does
 
-[Setup](#what-you-choose-during-setup) · [The dashboard](#the-dashboard) · [Add several at once](#add-several-at-once) · [Settings](#settings) · [Friends](#friends) · [On your phone](#on-your-phone) · [Your Overlay](#your-overlay) · [Your Wishlist](#your-wishlist) · [Everyday use](#everyday-use)
+[Setup](#what-you-choose-during-setup) · [The dashboard](#the-dashboard) · [Current Rotation](#current-rotation) · [Calendar](#calendar-and-watchlist) · [Add several at once](#add-several-at-once) · [Settings](#settings) · [Friends](#friends) · [Championships](#championships) · [On your phone](#on-your-phone) · [Your Overlay](#your-overlay) · [Your Wishlist](#your-wishlist) · [Everyday use](#everyday-use)
 
 Guides and achievements have [a page of their own](GUIDES.md).
 
@@ -40,7 +40,7 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Edit multiple.** Tick several entries, or all that are shown, and change their status, categories and dates in one go, with an **Undo**. Deleting several asks you to type `DELETE` first.
 
-**Import what you already have.** Press **Import a list** on any library page and choose a CSV, Excel (`.xlsx`) or JSON file, or a ZIP with any of those inside. It works out what each column holds, from the headings and the contents, and which library each sheet belongs to. It understands your own spreadsheets and exports from sites such as Goodreads, StoryGraph, Letterboxd, IMDb, Trakt, Backloggd and HowLongToBeat. A title that is in several lists of one ZIP, such as watched and ratings, becomes one entry. You check the result and correct anything before it is saved. Things you own but haven't started go into **Backlog**, and things you'd like to have into **Wishlist**. Entries you already have are skipped, and one button undoes the whole import.
+**Import what you already have.** Press **Import a list** on any library page and choose a CSV, Excel (`.xlsx`) or JSON file, or a ZIP with any of those inside. It works out what each column holds, from the headings and the contents, and which library each sheet belongs to. It understands your own spreadsheets and exports from sites such as Goodreads, StoryGraph, Letterboxd, IMDb, Trakt, Backloggd and HowLongToBeat. A title that is in several lists of one ZIP, such as watched and ratings, becomes one entry. You check the result and correct anything before it is saved. Things you own but haven't started go into **Backlog**, and things you'd like to have into **Wishlist**, **Watchlist** or **Reading List**. Entries you already have are skipped, and one button undoes the whole import.
 
 ![Importing a spreadsheet](images/import.webp)
 
@@ -68,6 +68,23 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 For a wallpaper from anywhere else, choose **Google** in the wallpaper finder. It opens Google Images with large, wide pictures; copy the one you like and paste or drag it back. Google doesn't let other programs show its results.
 
 Wikipedia keeps most covers small, so they can look a little soft. Add keys during setup or in **Settings → Connections**. They stay on your PC.
+
+## Current Rotation
+What you have on the go, on your home page: **Active Games**, **Active TV**, **Active Books** and **Active Movies**. Every row folds.
+
+- **👁** hides titles from a row, and brings them back.
+- **⚙** chooses what its cards show: when you started, hours or pages, progress, rating, the guide button and more.
+- **⠿** drags a row or a card to where you want it. The arrow keys work too.
+- **Arrange** leaves a row out, or adds one for any of your own categories.
+
+When the next episode of a show is out, the card says so. Tick it there and it's marked in your guide. Finish the last one, and it asks whether to mark the show as complete. More episodes still to come? Then it waits.
+
+## Calendar and Watchlist
+**Calendar**, in the menu, shows what's coming: new episodes, and release dates of anything on a waiting list. That's your **Watchlist** for films and shows, your **Reading List** for books, and your **Wishlist** for games. Each library has its own calendar as well.
+
+Dates are looked up once a day. Under the calendar you can make that twice a day, once a week or only when you ask, and choose your country. Films, books and games come from Wikidata, which doesn't know every date; for films, a free TMDB key helps a lot. If a date is missing or wrong, type your own as the **Release date** of that entry.
+
+**Shows** has one more tab: **Unwatched Episodes**. It lists each show you're watching with only its next episode. Tick it, and the one after takes its place.
 
 ## Add several at once
 Press **Add several** on any library page, or under **＋ Add entry**. Type or paste titles, one per line, check what was found, and add them all in one press.
@@ -98,6 +115,8 @@ Seen something you like? **＋ Add to mine** copies it into your own library: yo
 
 **You choose what each friend sees.** Under **Settings → Friends**, pick the libraries for each one, also while you're linking up. Anything can be made **🔒 private**, one entry or many at once: no friend sees it, its guide or its score.
 
+The home page shows what each of you unlocked and finished lately, in every library you share. Choose which ones count under **Settings → Look**.
+
 | How to be reachable | Cost | Encrypted |
 |---|---|---|
 | Your own domain with a Cloudflare Tunnel | The domain | Yes |
@@ -107,6 +126,13 @@ Seen something you like? **＋ Add to mine** copies it into your own library: yo
 The **Friends** page walks you through it until someone is linked. Step by step: **[Connecting friends](CONNECTING-FRIENDS.md)**. Rather use your own domain? See **[Your own address: the basics](YOUR-OWN-ADDRESS.md)**.
 
 ![A friend's dashboard](images/friends.webp)
+
+## Championships
+Compete with as many linked friends as you like. Press **New championship** and choose a name, a picture, who's in, and what counts: Gamerscore, achievements unlocked or things finished. Then make up the titles: "Lord of the Sofa" for first place, "Rotten Egg" for last. Players can give each other titles too.
+
+Everyone gets an invitation, and only counts once they accept. The page shows the standings and a breakdown with all players side by side. Tick **Show it on my home page** to have it there, next to your friends.
+
+Scores go through the dashboard of whoever made the championship, so players don't need to be linked with each other. While that PC is off, everyone sees the last standings. Every player needs version 3.0 or newer.
 
 ## On your phone
 Your whole dashboard, at home and out of the house. Nothing to install on your phone.
@@ -128,7 +154,7 @@ Your dashboard and guides on top of any borderless or windowed game, with pop-up
 
 The first time you play a full-screen game, a small card offers to set the overlay up: try the shortcut, choose where pop-ups go, and pick a guide. There is no password to type: it opens the dashboard on your own PC by itself. After that it stays out of the way until you call it.
 
-**It learns your games.** When a new full-screen program starts, a card asks **New game just started?** Pick its walkthrough, and it's opened by itself every time you play from then on. If it recognises the game, it suggests the right one. Not a game? Press **It's not a game**, and it never asks in that program again. No answer? It goes away after a minute, and asks the next time. Browsers and video players are left alone from the start. Change, forget or switch off any of it under **Games and walkthroughs** in the overlay's settings, where you can also have the overlay open by itself when a game starts. It only looks at the program's file name and window title, and they stay on your PC.
+**It learns your games.** When a new full-screen program starts, a card asks **New game just started?** Pick its walkthrough, and it's opened by itself every time you play from then on. If it recognises the game, it suggests the right one. Not a game? Press **It's not a game**, and it never asks in that program again. No answer? It goes away after a minute, and asks the next time. Browsers, Netflix, YouTube and other video apps are left alone from the start: no question, no badge and no pausing. Play games in one of them? Choose **Treat it as a game**. Change, forget or switch off any of it under **Games and walkthroughs** in the overlay's settings, where you can also have the overlay open by itself when a game starts. It only looks at the program's file name and window title, and they stay on your PC.
 
 **No double pop-ups.** While you have the overlay, a guide's own pop-ups start switched off. Without it, they start switched on. The switch is in each guide's settings, and once you've used it, it stays the way you left it.
 
@@ -165,6 +191,7 @@ You can also open the control panel, or uninstall, from the dashboard's **Settin
 You can change these ports during setup.
 
 - **Your data** is in `%LOCALAPPDATA%\Your Media Dashboard`. Updates never touch it. Uninstalling closes everything, offers to save a backup first, and keeps your data unless you tick the box to delete it.
+- **A new version** shows up on your home page. Press **Update now**, or **Later**. Afterwards you can read what's new. You can switch the message off under **Settings → Updates and uninstall**.
 - **Update** from **Settings → Updates and uninstall**, or with **Update** in the Start menu: it finds the newest version, checks the download against its fingerprint and installs it, with every choice you made. You can also run a newer `YourMediaDashboardSetup.exe`, which offers **Just update** or going through setup again. If you have version 1.0, which was called Media Suite, your collection moves over and the old program is removed.
 - **Back up** from **Settings → Backups**. Your Wishlist has its own backup in its Settings.
 - **Move to another PC:** install there, stop Your Media Dashboard, then follow `HOW-TO-RESTORE.txt` inside your backup.

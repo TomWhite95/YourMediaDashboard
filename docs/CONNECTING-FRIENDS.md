@@ -19,6 +19,8 @@ The next code takes one press. Already using your dashboard on your phone? Then 
 
 No domain, no router settings, nothing to install, and it's free. Your PC has to be on and awake for friends to reach it. Friends get only what you share with them. They reach the friend link and nothing else: your login page isn't at that address, and your dashboard only opens there for phones you linked yourself. **Turn it off** in the same place whenever you like.
 
+**Signing out gives you a new address.** Friends who used your code lose touch until they enter it, so your dashboard warns you first and names them. Only want a break? **Turn it off** keeps your address. If you did sign out, press **Make a code** again to get your new address, send it to them, and they put it under **New address** next to your name. No new code is needed.
+
 ## Use an address of your own instead
 
 Press **Use my own domain or an open port instead** in **Settings → Friends**, enter it under **My address**, and press **Save address**. Codes you make from then on use it.

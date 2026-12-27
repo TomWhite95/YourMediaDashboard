@@ -14,7 +14,8 @@ const cfg={gameAsk:true,gameNever:["editor.exe"],gameLinks:{"tidewrack.exe":{ite
 assert.equal(decide(cfg,on("Tidewrack.exe")),"open");assert.equal(decide(cfg,on("new.exe")),"ask");assert.equal(decide(cfg,on("Editor.exe")),"nothing");assert.equal(decide(cfg,on("chrome.exe")),"nothing");
 assert.equal(decide(cfg,{fullscreen:false,exe:"new.exe"}),"nothing");assert.equal(decide({...cfg,gameAsk:false},on("new.exe")),"nothing");assert.equal(decide({...cfg,gameAsk:false},on("tidewrack.exe")),"open");
 for(const odd of ["constructor","toString","__proto__"])assert.equal(decide(cfg,on(odd)),"ask");
-assert.deepEqual(tidy({}),{gameLinks:{},gameNever:[],gameAsk:true,gameOpen:false});
-assert.deepEqual(tidy({gameLinks:{"a.exe":{item:1},"b.exe":{item:"1"},"C:\\x\\d.exe":{item:2},"e.exe":null},gameNever:["C:\\Tools\\Editor.EXE","editor.exe",7,""],gameAsk:false,gameOpen:"yes"}),{gameLinks:{"a.exe":{item:1,title:""}},gameNever:["editor.exe","7"],gameAsk:false,gameOpen:false});
+assert.deepEqual(tidy({}),{gameLinks:{},gameAllowed:[],gameNever:[],gameAsk:true,gameOpen:false});
+assert.deepEqual(tidy({gameLinks:{"a.exe":{item:1},"b.exe":{item:"1"},"C:\\x\\d.exe":{item:2},"e.exe":null},gameNever:["C:\\Tools\\Editor.EXE","editor.exe",7,""],gameAsk:false,gameOpen:"yes"}),{gameLinks:{"a.exe":{item:1,title:""}},gameAllowed:[],gameNever:["editor.exe","7"],gameAsk:false,gameOpen:false});
+assert.deepEqual(tidy({gameAllowed:["Chrome.EXE",3]}).gameAllowed,["chrome.exe","3"]);assert.equal(decide({...cfg,gameAllowed:["chrome.exe"]},on("chrome.exe")),"ask");
 assert.deepEqual(tidy({gameLinks:[1],gameNever:"x"}).gameNever,[]);
 console.log("Overlay games: OK");

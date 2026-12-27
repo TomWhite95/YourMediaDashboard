@@ -195,8 +195,29 @@ def progress(data, storage):
     rows, done = data['episodes'], ticks(data, storage); seen = [e['id'] in done for e in rows]; count = sum(seen)
     furthest = max((i for i, s in enumerate(seen) if s), default=-1); left = [i for i, s in enumerate(seen) if not s]
     picks = dict.fromkeys(([i for i in left if i > furthest][:1]) + left[:1])
+    whole = count == len(rows) and (data['status'] == 'Ended' or data.get('seasons') != 'all')   # nothing left, now or later
     return {'mode': 'episodes', 'core': None, 'core_pct': None, 'optional': None, 'optional_pct': None, 'episodes': {'done': count, 'total': len(rows)}, 'episodes_pct': 100 * count // len(rows),
-            'next': [{k: rows[i][k] for k in ('s', 'n', 'date', 'at', 'out') if k in rows[i]} for i in picks], 'ended': data['status'] == 'Ended'}
+            'next': [{k: rows[i][k] for k in ('id', 's', 'n', 'title', 'date', 'at', 'out') if k in rows[i]} for i in picks], 'ended': data['status'] == 'Ended', 'finished': whole}
+
+
+def upcoming(data, storage, now=None):
+    """The one to watch now: {'next': episode, 'left': how many are out and unwatched}, or None when there is nothing."""
+    now = now or datetime.now().astimezone(); rows, done = data['episodes'], ticks(data, storage)
+    ready = [i for i, e in enumerate(rows) if e['id'] not in done and is_out(e, now)]
+    if not ready: return None
+    furthest = max((i for i, e in enumerate(rows) if e['id'] in done), default=-1)
+    return {'next': rows[next((i for i in ready if i > furthest), ready[0])], 'left': len(ready)}
+
+
+def tick(data, storage, wanted, on=True):
+    """The saved state with some episodes ticked or unticked, everything else in it as it was."""
+    try: kept = json.loads((storage or {}).get(key(data)) or '{}')
+    except (ValueError, TypeError): kept = {}
+    kept = kept if isinstance(kept, dict) else {}; done = dict(ticks(data, storage)); now = datetime.now().astimezone().isoformat(timespec='seconds')
+    for e in wanted:
+        if on: done.setdefault(e, now)
+        else: done.pop(e, None)
+    return {**(storage or {}), key(data): json.dumps({**kept, 'done': done}, ensure_ascii=False)}
 
 
 def stale(data):

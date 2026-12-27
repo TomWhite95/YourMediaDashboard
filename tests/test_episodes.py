@@ -28,7 +28,7 @@ class FakeTV(BaseHTTPRequestHandler):
         if u.path.startswith('/img/'): self.send_response(200); self.send_header('Content-Type', 'image/png'); self.end_headers(); self.wfile.write(png(9)); return
         shows = {7: {'id': 7, 'name': 'Harbour Lights', 'premiered': '2020-01-05', 'status': 'Running', 'genres': ['Drama'], 'network': {'name': 'Channel 9'}, 'image': {'medium': f'{base}/img/1', 'original': f'{base}/img/1'}},
                  8: {'id': 8, 'name': 'Old Quay', 'premiered': '1984-02-01', 'status': 'Ended', 'genres': [], 'network': None, 'image': None}, 9: {'id': 9, 'name': 'Empty', 'premiered': None, 'status': 'In Development', 'image': None}}
-        if u.path == '/wiki': data = {'query': {'pages': [{'title': 'List of Old Quay episodes', 'revisions': [{'slots': {'main': {'content': WIKI}}}]}] if 'Old Quay' in q['titles'][0] else []}}
+        if u.path == '/wiki': data = {'query': {'pages': [{'title': 'List of Old Quay episodes', 'revisions': [{'slots': {'main': {'content': WIKI}}}]}] if 'Old Quay' in q.get('titles', [''])[0] else []}}
         elif u.path == '/search/shows': data = [{'show': s} for s in shows.values() if set(q['q'][0].lower().split()) & set(s['name'].lower().split())]
         elif m := re.fullmatch(r'/shows/(\d+)', u.path):
             if int(m.group(1)) not in shows: self.send_error(404); return
@@ -115,7 +115,7 @@ class EpisodesTest(unittest.TestCase):
 
     def test_2_make_tick_and_next(self):
         d = self.d; i = self.add('Harbour Lights'); r = d.api('/episodes/save', {'id': '7', 'seasons': 'all', 'item': i}); self.assertEqual((r['count'], r['art_wanted'], r['added'], r['item']['walkthrough_file']), (6, True, False, True))
-        p = r['item']['guide_progress']; self.assertEqual((p['episodes'], p['episodes_pct'], p['next']), ({'done': 0, 'total': 6}, 0, [{'s': 1, 'n': 1, 'date': '2020-01-05'}]))
+        p = r['item']['guide_progress']; self.assertEqual((p['episodes'], p['episodes_pct'], p['next']), ({'done': 0, 'total': 6}, 0, [{'id': 'tvm-101', 's': 1, 'n': 1, 'title': 'Low Water', 'date': '2020-01-05'}]))
         page = self.file(i).read_text(encoding='utf-8'); self.assertNotIn('<script>alert(1)', page); self.assertNotIn('onerror=alert', page); self.assertIn('may contain inaccuracies', page); self.assertNotIn('Game Name', page); self.assertNotIn('SteamGridDB', page); facts = self.guide(i); self.assertEqual((facts['episodes'][0]['title'], facts['episodes'][0]['about'], facts['episodes'][1]['about']), ('Low Water', 'A boat comes in & nobody is aboard.', 'Fog.'))
         self.tick(i, 101, 102, 201); p = self.item(i)['guide_progress']; self.assertEqual((p['episodes'], p['episodes_pct'], p['next'][0]['n'], p['next'][0]['s']), ({'done': 3, 'total': 6}, 50, 2, 2))   # counted from the ticks, not from what the page claims
         self.tick(i, 101, 102, 201, 202); p = self.item(i)['guide_progress']; self.assertEqual((p['next'][0]['date'], p['ended']), (ahead(6), False)); self.assertIn('at', p['next'][0])

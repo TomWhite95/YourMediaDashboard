@@ -79,8 +79,21 @@ document.addEventListener('click',async e=>{
  else if(hit('[data-phone-another]')){phone.news='';phone.want=true;phoneCode()}
  else if(hit('[data-phone-copy]')){try{await navigator.clipboard.writeText(phone.code.link);toast('Link copied. It works once, for ten minutes.')}catch{toast('Your browser didn’t allow copying.',true)}}
  else if(b=hit('[data-phone-remove]')){const p=phone.now.phones.find(x=>x.id===b.dataset.phoneRemove);if(p&&confirm(`Remove ${p.name}? It can’t open your dashboard any more.`))phoneDo('unlink',{id:p.id})}
- else if(hit('[data-phone-forget]')){if(confirm('Unlink every phone and sign this PC out of Tailscale? You get a new address next time.'+(phone.now?.friends?' Friends you made a code for can’t reach you any more, and need a new code.':'')))phoneDo('forget').then(()=>{if($('#invite-box'))loadFriendManager()})}
+ else if(hit('[data-phone-forget]'))forgetDialog();
+ else if(b=hit('[data-phone-forget-yes]')){closeModal();phoneDo('forget').then(()=>{if($('#invite-box'))loadFriendManager()})}
+ else if(hit('[data-copy-address]')){try{await navigator.clipboard.writeText(manager?.url||phone.now?.address||'');toast('Address copied')}catch{toast('Your browser didn’t allow copying.',true)}}
 });
+
+// Signing out can't be taken back: the next address is another one. So first it says who that cuts off.
+async function forgetDialog(){
+ let who=[];const uses=phone.now?.friends;if(uses)try{const m=await api('/friends/manage');who=m.friends.filter(f=>f.invited&&f.linked&&!f.url&&!f.local).map(f=>f.name)}catch{}
+ openModal(`<div class="modal" style="max-width:560px" role="alertdialog" aria-modal="true" aria-label="Sign out of Tailscale">${modalTop('BEFORE YOU SIGN OUT','You’ll get a new address')}<p>Signing out of Tailscale can’t be undone. If you turn this on again later, your PC gets a <b>different address</b>.</p>
+ ${who.length?`<div class="make-note"><b>${who.length===1?H(who[0])+' loses':`${H(who.slice(0,-1).join(', '))} and ${H(who.at(-1))} lose`} touch with you</b><p>They used your code, so they still have the old address. They stay cut off until you send them the new one and they enter it: <b>Settings → Friends → New address</b>, next to your name. No new code needed.</p></div>`:uses?'<div class="make-note"><b>Codes you’ve sent stop working</b><p>Anyone who hasn’t pasted theirs yet needs a new one.</p></div>':''}
+ <p>${phone.now?.phones?.length?`${phone.now.phones.length===1?'Your linked phone is':'Your linked phones are'} unlinked too, and ${phone.now.phones.length===1?'has':'have'} to scan a new code. `:''}Only want a break? <b>Turn it off</b> instead. That keeps your address, and everything works again when you turn it back on.</p>
+ <div class="modal-footer"><div></div><div class="right-actions"><button type="button" class="button button-primary" data-close="1">Keep my address</button><button type="button" class="button button-danger" data-phone-forget-yes>Sign out anyway</button></div></div></div>`);
+}
+const lostNote=()=>{const who=manager?.phone?.lost||[];if(!who.length)return '';const now=manager.phone.friends&&manager.url;
+ return `<div class="make-note" role="status"><b>${H(who.join(', '))} can’t reach you yet</b><p>You signed out of Tailscale, so your address changed. ${now?`Send them the new one: <code>${H(manager.url)}</code> <button type="button" class="subtle-link" data-copy-address>Copy it</button><br>They enter it in their own <b>Settings → Friends</b>, with <b>New address</b> next to your name.`:'Make a code or turn it on again below, and you’ll see the new address to send them here.'}</p></div>`};
 
 // ---- A code for a friend. The first time, the same steps give this PC the address that goes into it.
 const invite={shown:'',want:null,timer:0,busy:false,error:''};

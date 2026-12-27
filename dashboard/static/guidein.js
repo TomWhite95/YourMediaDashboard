@@ -47,6 +47,7 @@ function addGuidePage(){
 }
 const guideKind=r=>r?.show?'shows':'games',guideTitle=r=>r.show?r.game.replace(/: (Season \d+|Specials)$/,''):r.game;
 function guideTarget(){
+ if(draftFor(guideKind(inbox.card))&&draft.wantsGuide&&!inbox.item)return 'draft';
  const r=inbox.card,preset=state.items.find(i=>String(i.id)===inbox.item),same=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu,' ').trim(),match=preset||state.items.find(i=>i.type===guideKind(r)&&same(i.title)===same(guideTitle(r)));
  return match?String(match.id):'new';
 }
@@ -55,7 +56,7 @@ function guideCard(){
  if(!r.whole)return `<section class="panel make-part"><h2>Nearly there: the end is missing</h2><p>${r.game?`This is your guide for <b>${H(r.game)}</b>, but it`:'It'} stops halfway. AIs do that when a page is long. Nothing is wrong with what you have.</p><ol class="help-steps"><li><span class="help-num">1</span><div><strong>Ask for the rest</strong><p>In the same chat, write <b>continue</b> and send it. <button type="button" class="subtle-link" data-guide-copy="continue">Copy that word</button></p></div></li><li><span class="help-num">2</span><div><strong>Copy the new part, and paste it here</strong><p>It’s joined to what you already have.</p><div class="make-actions"><button type="button" class="button button-primary" data-guide-paste>Paste the next part</button></div><textarea id="guide-text" rows="3" spellcheck="false" aria-label="Or paste the next part in this box" placeholder="Or click here and press Ctrl + V"></textarea></div></li></ol>${inbox.error?`<p class="field-error" role="alert">${H(inbox.error)}</p>`:''}<button type="button" class="subtle-link" data-guide-again>Start again</button></section>`;
  const target=inbox.target||guideTarget(),kind=guideKind(r),thing=kind==='shows'?'show':'game',games=state.items.filter(i=>i.type===kind||String(i.id)===inbox.item).sort((a,b)=>a.title.localeCompare(b.title)),item=games.find(i=>String(i.id)===target);
  return `<section class="panel make-part"><h2>✓ Got it${r.game?`: ${H(r.game)}`:''}</h2>${r.by?`<p>Made by ${H(r.by)}.</p>`:''}${r.gaps?'<div class="make-note"><b>Your AI may have left something out.</b><p>There’s a note in the code like “rest stays the same”. You can add it and see, or ask your AI: “Give me the whole page again, with nothing left out.”</p></div>':''}${r.score||r.show?'':'<div class="make-note"><b>It doesn’t seem to keep score.</b><p>You can still add it and tick things off, but it may not earn Gamerscore.</p></div>'}
- <div class="form-field"><label for="guide-target">Which ${thing} is it for?</label><select id="guide-target"><option value="new" ${target==='new'?'selected':''}>${r.game?`${H(r.game)} (new, in my backlog)`:`A new ${thing}`}</option>${games.map(g=>`<option value="${g.id}" ${target===String(g.id)?'selected':''}>${H(g.title)}${seasonName(g)?', '+H(seasonName(g).toLowerCase()):''}</option>`).join('')}</select></div>
+ <div class="form-field"><label for="guide-target">Which ${thing} is it for?</label><select id="guide-target">${draftFor(kind)?`<option value="draft" ${target==='draft'?'selected':''}>${H(draftTitle())}, which you’re adding</option>`:''}<option value="new" ${target==='new'?'selected':''}>${r.game?`${H(r.game)} (new, in my backlog)`:`A new ${thing}`}</option>${games.map(g=>`<option value="${g.id}" ${target===String(g.id)?'selected':''}>${H(g.title)}${seasonName(g)?', '+H(seasonName(g).toLowerCase()):''}</option>`).join('')}</select></div>
  ${target==='new'&&!r.game?`<div class="form-field"><label for="guide-name">What’s the ${thing} called?</label><input id="guide-name" maxlength="150" autocomplete="off" value="${H(inbox.name||'')}"></div>`:''}
  ${item?.walkthrough_file?'<p class="small muted">It already has a guide. This one takes its place. If it’s a newer version of the same guide, your ticks stay.</p>':''}
  <div class="field-error" id="guide-error" role="alert"></div><div class="make-actions"><button type="button" class="button button-primary" id="guide-save">Add to my dashboard</button><button type="button" class="button button-outline" data-guide-again>Cancel</button></div><p class="small muted">Only add guides from your own AI or people you trust. Guides can’t see your dashboard, your files or the internet.</p></section>`;
@@ -74,7 +75,7 @@ async function loadShared(fresh=false){
  try{const r=await api('/guides/ready'+(fresh?'?fresh=1':''));shared={...shared,list:r.guides,home:r.home,error:'',busy:false};if(fresh)toast('Up to date')}catch(e){shared={...shared,list:shared.list||[],error:e.message,busy:false}}
  if(state.page==='find-guide')render();
 }
-function findGuide(title='',id=''){closeModal();shared.q=title;shared.type='';shared.mine=false;inbox={...inbox,item:id?String(id):'',card:null,done:null,error:'',before:''};navigate('find-guide');$('#shared-q')?.focus()}
+function findGuide(title='',id=''){parkDraft(true)||closeModal();shared.q=title;shared.type='';shared.mine=false;inbox={...inbox,item:id?String(id):'',card:null,done:null,error:'',before:''};navigate('find-guide');$('#shared-q')?.focus()}
 const ownedFor=g=>state.items.find(i=>i.type==='games'&&sameWords(i.title)===sameWords(g.game));
 function sharedRows(){
  const words=sameWords(shared.q).split(' ').filter(Boolean),rows=shared.list.filter(g=>(!shared.type||g.type===shared.type)&&(!shared.mine||ownedFor(g))&&words.every(w=>sameWords([g.game,g.platform,g.type,g.voice,g.by,g.about].join(' ')).includes(w)));
@@ -105,14 +106,19 @@ async function pasteGuide(){
  takeText(text);
 }
 async function saveGuide(){
- const r=inbox.card,target=$('#guide-target').value,name=($('#guide-name')?.value||guideTitle(r)).trim();let item=state.items.find(i=>String(i.id)===target);
+ const r=inbox.card,target=$('#guide-target').value,name=($('#guide-name')?.value||guideTitle(r)).trim();
+ if(target==='draft'&&draftFor(guideKind(r))){
+  const file=new File([Uint8Array.from(atob(r.data),c=>c.charCodeAt(0))],r.filename);if(r.id&&inbox.here)api('/guides/found/'+r.id,{method:'DELETE',body:'{}'}).catch(()=>{});
+  inbox={...inbox,card:null,item:'',before:'',found:inbox.found.filter(f=>f.id!==r.id)};navigate(guideKind(r));return draftGuide(file);
+ }
+ let item=state.items.find(i=>String(i.id)===target);
  if(!item&&!name)throw Error(`Type the name of the ${guideKind(r)==='shows'?'show':'game'} first.`);
  if(!item){item=(await api('/items',{method:'POST',body:JSON.stringify({type:guideKind(r),title:name,attrs:{status:'Backlog'}})})).item;state.items.unshift(item);inbox.target=String(item.id)}
  const d=await api(`/items/${item.id}/walkthrough`,{method:'POST',body:JSON.stringify({filename:r.filename,data:r.data})});state.items[state.items.findIndex(i=>i.id===item.id)]=d.item;
  if(r.id&&inbox.here)api('/guides/found/'+r.id,{method:'DELETE',body:'{}'}).catch(()=>{});
  inbox={...inbox,card:null,item:'',before:'',found:inbox.found.filter(f=>f.id!==r.id),done:{id:item.id,title:item.title,state:item.type==='games'&&feature('achievements')?'checking':'plain'}};render();window.scrollTo({top:0});
  if(d.art_wanted&&state.profile.steamgriddb)addGuideArt({id:item.id,name:item.title});
- if(inbox.done.state==='checking')tryGuide(item.id);
+ if(inbox.done.state==='checking')tryGuide(item.id);if(draft&&draft.id===item.id)draftGuide(null,{saved:true});
 }
 // Opens it out of sight once, to see that it runs and keeps score.
 function tryGuide(id){

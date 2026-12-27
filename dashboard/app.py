@@ -6,7 +6,7 @@ Uses only the Python standard library. First run asks you to create a password.
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs, unquote
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import sys, ipaddress
 import math, base64, hashlib, hmac, io, json, mimetypes, os, re, secrets, sqlite3, threading, time, zipfile, tempfile, shutil, html
 
@@ -14,10 +14,10 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import artwork, episodes, guidein, guides, importer, lookup, noai, retro, samples, several, sharing, shelf, steam, theme, updates
+import artwork, clubs, episodes, guidein, guides, importer, layout, lookup, noai, releases, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='2.1.0'
+VERSION='3.0.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -78,9 +78,15 @@ def initialize():
     FOREIGN KEY(item_id) REFERENCES items(id) ON DELETE CASCADE
   )''')
   c.execute('CREATE TABLE IF NOT EXISTS to_fill (item_id INTEGER PRIMARY KEY, found TEXT NOT NULL, season INTEGER)')  # added together, cover and details still to come
+  c.execute('CREATE TABLE IF NOT EXISTS releases (item_id INTEGER PRIMARY KEY, looked_for TEXT NOT NULL, checked INTEGER NOT NULL, events TEXT NOT NULL)')  # when things come out, for the calendar
+  c.execute('CREATE TABLE IF NOT EXISTS episode_ticks (rev INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, episode TEXT NOT NULL, ticked INTEGER NOT NULL)')  # ticked outside the guide itself
   c.execute('CREATE TABLE IF NOT EXISTS steam_unlocks (appid INTEGER NOT NULL, api TEXT NOT NULL, at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(appid,api))')
-  tidy_entries(c)
+  tidy_entries(c);waiting_lists(c)
   if not c.execute("SELECT 1 FROM settings WHERE key='walkthrough_key'").fetchone(): c.execute("INSERT INTO settings(key,value) VALUES('walkthrough_key',?)",(secrets.token_hex(32),))
+
+def note_version():
+ """Which version this person last read about, so what is new can be shown once after an update."""
+ if not setting('seen_version'):set_setting('seen_version','2.1.0' if setting('password') else VERSION)
 
 def first_samples():
  """A brand-new dashboard starts with a few sample entries. One that has ever been used never gets them by itself."""
@@ -103,6 +109,19 @@ def tidy_entries(c):
   if stars:attrs['rating']=stars.group(1)
   if attrs!=before:c.execute('UPDATE items SET attrs=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),row['id']))
  c.execute("INSERT INTO settings(key,value) VALUES('tidied_12','1')")
+
+def waiting_lists(c):
+ """Once, for version 3: Wishlist becomes Watchlist for films and shows, and Reading List for books. And the guides learn which episode is next by name."""
+ if c.execute("SELECT 1 FROM settings WHERE key='waiting_30'").fetchone():return
+ for row in c.execute("SELECT id,type,attrs FROM items WHERE type IN ('books','movies','shows')").fetchall():
+  attrs=json.loads(row['attrs'] or '{}');status=shelf.fit(attrs.get('status'),row['type'])
+  if status!=attrs.get('status'):attrs['status']=status;c.execute('UPDATE items SET attrs=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),row['id']))
+ for row in c.execute("SELECT * FROM items WHERE type='shows' AND walkthrough_dir IS NOT NULL").fetchall():with_episodes(c,row)
+ c.execute("INSERT INTO settings(key,value) VALUES('waiting_30','1')")
+
+def fitted(kind,attrs):
+ """The fields of an entry, with the waiting list called what it is called in its library."""
+ return {**attrs,'status':shelf.fit(attrs['status'],kind)} if attrs.get('status') else attrs
 
 def setting(name):
  with db() as c:
@@ -269,6 +288,33 @@ def save_episodes(item_id,page,watched=False):
   shutil.rmtree(WALKS/folder,ignore_errors=True);raise
  if old and re.fullmatch('[a-f0-9]{36}',old):shutil.rmtree(WALKS/old,ignore_errors=True)
  return saved
+def tick_episodes(item_id,wanted=None,on=True,every=False):
+ """Ticks episodes from outside the guide. wanted None: the one that is next. Returns the entry and what was ticked."""
+ with LOCK,db() as c:
+  c.execute('BEGIN IMMEDIATE');row=c.execute("SELECT * FROM items WHERE id=? AND type='shows'",(item_id,)).fetchone()
+  try:data=episodes.read(guide_file(row).read_bytes()) if row and row['walkthrough_dir'] else None
+  except OSError:data=None
+  if not data:raise ValueError('That show has no episode guide.')
+  state=json.loads(row['guide_state'] or '{}');known={e['id']:e for e in data['episodes']}
+  if every:now=datetime.now().astimezone();ids=[e['id'] for e in data['episodes'] if episodes.is_out(e,now)]
+  elif wanted:ids=[wanted]
+  else:up=episodes.upcoming(data,state);ids=[up['next']['id']] if up else []
+  if not ids or any(i not in known for i in ids):raise ValueError('That episode isn’t in the guide any more. Reload the page.')
+  c.execute('UPDATE items SET guide_state=? WHERE id=?',(json.dumps(episodes.tick(data,state,ids,on),ensure_ascii=False),item_id))
+  c.executemany('INSERT INTO episode_ticks(item_id,episode,ticked) VALUES(?,?,?)',[(item_id,i,int(on)) for i in ids])
+  with_episodes(c,c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone());saved=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
+ return saved,[{k:known[i].get(k) for k in ('id','s','n','title')} for i in ids[:1]]
+def ticks_since(c,row,storage,rev):
+ """A guide that was open all along doesn't know about ticks made elsewhere in the meantime, so they are put back into what it saves."""
+ if type(rev) is not int:return storage
+ later=c.execute('SELECT episode,ticked FROM episode_ticks WHERE item_id=? AND rev>? ORDER BY rev',(row['id'],rev)).fetchall()
+ if not later:return storage
+ try:data=episodes.read(guide_file(row).read_bytes())
+ except OSError:data=None
+ for r in later if data else []:storage=episodes.tick(data,storage,[r['episode']],bool(r['ticked']))
+ return storage
+def tick_rev(item_id):
+ with db() as c:return c.execute('SELECT COALESCE(MAX(rev),0) FROM episode_ticks WHERE item_id=?',(item_id,)).fetchone()[0]
 def renew_episodes(item_id):
  """(entry, how many are new) after fetching the newest list into its guide."""
  with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='shows'",(item_id,)).fetchone()
@@ -999,6 +1045,100 @@ def several_filler():
   if spare:(MEDIA/spare).unlink(missing_ok=True)
   time.sleep(min(600,20*misses) if retry else float(os.environ.get('MEDIA_STEAM_PAUSE','.4' if row['type']=='shows' else '2')))  # Wikipedia likes it slower
 several_filler.wake=threading.Event();several_filler.stuck=False
+
+WAITING_NOW=('Wishlist','Up Next')
+def season_of(attrs):n=str(attrs.get('series_number') or '').strip();return int(n) if attrs.get('scope','One season' if n else '')=='One season' and n.isdigit() else None
+def release_country():return PROFILE.get()['calendar']['country']
+def releases_due(c,fresh=False):
+ """Entries whose dates have to be looked up now: new ones on a waiting list straight away, the rest as often as was chosen."""
+ every=layout.EVERY[PROFILE.get()['calendar']['every']];country=release_country();now=int(time.time());out=[]
+ if not every and not fresh:return []
+ sample=samples.ids(c)
+ for row in c.execute('SELECT i.*,r.looked_for,r.checked,r.events FROM items i LEFT JOIN releases r ON r.item_id=i.id ORDER BY i.id DESC').fetchall():
+  attrs=json.loads(row['attrs'] or '{}')
+  if row['id'] in sample or row['type'] not in PROFILE.get()['libraries'] or attrs.get('release_date') or like(attrs.get('status')) not in WAITING_NOW or row['type']=='shows' and row['guide_progress'] and '"mode": "episodes"' in row['guide_progress']:continue
+  key=releases.key(row,attrs,season_of(attrs),country)
+  if row['looked_for']!=key or (fresh and now-row['checked']>60) or now-row['checked']>=every and not releases.settled(json.loads(row['events'])):out.append((row,attrs,key))
+ return out
+def guides_due(c,fresh=False):
+ """Episode guides whose list may have grown, for every show that wasn't given up on."""
+ if not layout.EVERY[PROFILE.get()['calendar']['every']] and not fresh:return []
+ out=[]
+ for row in c.execute("SELECT * FROM items WHERE type='shows' AND walkthrough_dir IS NOT NULL").fetchall():
+  if like(json.loads(row['attrs'] or '{}').get('status'))=='Abandoned':continue
+  try:data=episodes.read(guide_file(row).read_bytes())
+  except OSError:continue
+  if data and episodes.stale(data):out.append(row['id'])
+ return out
+def release_watcher():
+ """Keeps the calendar right, quietly: one question at a time, and it waits when a website is busy."""
+ pause=float(os.environ.get('MEDIA_STEAM_PAUSE','2'))
+ while True:
+  fresh,release_watcher.fresh=release_watcher.fresh,False;stuck=False
+  try:
+   with db() as c:todo=releases_due(c,fresh)
+   release_watcher.left=len(todo)
+   for row,attrs,key in todo:
+    try:events=releases.find(row,attrs,season_of(attrs),release_country(),artwork.key_for('tmdb'))
+    except ValueError as e:
+     if re.search('limiting|busy|reach',str(e)):stuck=True;break
+     events=[]
+    except Exception as e:print('Looking up a release date failed:',type(e).__name__);events=[]
+    with db() as c:
+     if c.execute('SELECT 1 FROM items WHERE id=?',(row['id'],)).fetchone():c.execute('INSERT OR REPLACE INTO releases(item_id,looked_for,checked,events) VALUES(?,?,?,?)',(row['id'],key,int(time.time()),json.dumps(events,ensure_ascii=False)))
+    release_watcher.left-=1;time.sleep(pause if row['type']!='shows' else pause/3)
+   # Guides take their day from themselves: each asks at most once a day. With "once a week" the whole round waits.
+   last=int(setting('guides_checked') or 0)
+   if not stuck and (fresh or time.time()-last>=min(layout.EVERY[PROFILE.get()['calendar']['every']] or 1,12*3600)):
+    with db() as c:due=guides_due(c,fresh)
+    if PROFILE.get()['calendar']['every']!='week' or fresh or time.time()-last>=7*24*3600:
+     for item_id in due:
+      try:renew_episodes(item_id)
+      except ValueError as e:
+       if re.search('limiting|reach',str(e)):stuck=True;break
+     if not stuck:set_setting('guides_checked',int(time.time()))
+   if not stuck:set_setting('releases_checked',int(time.time()))
+   with db() as c:c.execute('DELETE FROM releases WHERE item_id NOT IN (SELECT id FROM items)')
+  except sqlite3.Error as e:print('The calendar could not be brought up to date:',repr(e))
+  release_watcher.stuck=stuck;release_watcher.left=0 if not stuck else release_watcher.left;release_watcher.wake.wait(600);release_watcher.wake.clear()
+release_watcher.wake=threading.Event();release_watcher.fresh=False;release_watcher.stuck=False;release_watcher.left=0
+
+def calendar_events():
+ """Everything with a day: episodes from the guides, and releases of what is on a waiting list, up next or dated by hand."""
+ out=[];now=datetime.now().astimezone();since=(now.date()-timedelta(days=400)).isoformat()
+ with db() as c:rows=c.execute("SELECT i.*,r.events AS found FROM items i LEFT JOIN releases r ON r.item_id=i.id WHERE i.type IN ('games','books','movies','shows')").fetchall()
+ for row in rows:
+  if row['type'] not in PROFILE.get()['libraries']:continue
+  attrs=json.loads(row['attrs'] or '{}');state=like(attrs.get('status'));base={'item':row['id'],'type':row['type'],'title':row['title']}
+  if state=='Abandoned':continue
+  data=None
+  if row['type']=='shows' and row['walkthrough_dir'] and row['guide_progress'] and '"mode": "episodes"' in row['guide_progress']:
+   try:data=episodes.read(guide_file(row).read_bytes())
+   except OSError:data=None
+  if data:
+   done=episodes.ticks(data,json.loads(row['guide_state'] or '{}'))
+   for e in data['episodes']:
+    if e['date']>=since and e['date']:out.append({**base,'date':e['date'],'kind':'episode','id':e['id'],'s':e['s'],'n':e['n'],'what':e['title'],'first':e['n']==1,'seen':e['id'] in done,'out':episodes.is_out(e,now)})
+   continue
+  mine=str(attrs.get('release_date') or '')
+  if releases.PARTIAL.fullmatch(mine):out.append({**base,'date':mine,'kind':'release','what':'Out','own':True});continue
+  if state not in (*WAITING_NOW,'In-Progress') or not row['found']:continue
+  for e in json.loads(row['found']):
+   if e['date'][:4]>=since[:4] and (len(e['date'])<10 or e['date']>=since):out.append({**base,'date':e['date'],'kind':'release','what':e['what'],'name':e.get('title','')})
+ return sorted(out,key=lambda e:(e['date'],e['title'],e.get('s') or 0,e.get('n') or 0))
+def unwatched():
+ """Per show the one episode to watch now, never the whole list."""
+ out=[]
+ with db() as c:rows=c.execute("SELECT * FROM items WHERE type='shows' AND walkthrough_dir IS NOT NULL ORDER BY id").fetchall()
+ for row in rows:
+  state=like(json.loads(row['attrs'] or '{}').get('status'))
+  if state=='Abandoned':continue
+  try:data=episodes.read(guide_file(row).read_bytes())
+  except OSError:continue
+  if not data:continue
+  storage=json.loads(row['guide_state'] or '{}');up=episodes.upcoming(data,storage);done=len(episodes.ticks(data,storage))
+  if up:e=up['next'];out.append({'item':row['id'],'left':up['left'],'done':done,'total':len(data['episodes']),'status':state,'next':{k:e.get(k) for k in ('id','s','n','title','date','about','min')}})
+ return out
 def several_filling():
  with db() as c:left=c.execute('SELECT COUNT(*) FROM to_fill f JOIN items i ON i.id=f.item_id').fetchone()[0]
  job=json.loads(setting('several_fill') or '{}');return {'left':left,'total':max(left,job.get('total',0)),'none':job.get('none',0),'stuck':several_filler.stuck and left>0}
@@ -1192,7 +1332,7 @@ def add_from_friend(fid,d):
  kind,title=entry.get('type'),str(entry.get('title') or '').strip()[:300]
  if kind not in PROFILE.get()['libraries'] or not title:raise ValueError('Switch that library on in Settings → You first.')
  status=str(d.get('status') or '')  # left out: Backlog for something new, unchanged for what I have
- if status and status not in shelf.STATUSES and status not in [s['name'] for s in PROFILE.get()['statuses']]:raise ValueError('Choose a status from the list.')
+ if status and status not in (*shelf.STATUSES,*shelf.WAITING.values()) and status not in [s['name'] for s in PROFILE.get()['statuses']]:raise ValueError('Choose a status from the list.')
  wants=lambda k:d.get(k) is True
  # Hours and dates come along when it was done together. Their rating never does. Pages are the book's.
  take=(['creator','genre','year']+(['length'] if kind=='books' else []) if wants('details') else [])+(['platform'] if wants('platform') else [])+(['notes'] if wants('notes') else [])+(['length'] if wants('hours') and kind!='books' else [])+(['start_date','completed_date','stopped_date'] if wants('dates') else [])+(['scope','series_number'] if kind=='shows' else [])
@@ -1211,10 +1351,10 @@ def add_from_friend(fid,d):
   if row:row=c.execute('SELECT * FROM items WHERE id=?',(row['id'],)).fetchone()
   if row:
    attrs=json.loads(row['attrs'] or '{}');attrs.update({k:v for k,v in fresh.items() if not str(attrs.get(k) or '').strip()})
-   if status:attrs['status']=status
+   if status:attrs['status']=shelf.fit(status,kind)
    c.execute('UPDATE items SET attrs=?,cover=COALESCE(cover,?),walkthrough_dir=COALESCE(walkthrough_dir,?),walkthrough_entry=COALESCE(walkthrough_entry,?),updated_at=CURRENT_TIMESTAMP WHERE id=?',(json.dumps(attrs,ensure_ascii=False),cover,folder,page,row['id']));item_id=row['id']
   else:
-   item_id=c.execute('INSERT INTO items (type,title,attrs,cover,walkthrough_dir,walkthrough_entry) VALUES(?,?,?,?,?,?)',(kind,title,json.dumps({**fresh,'status':status or 'Backlog'},ensure_ascii=False),cover,folder,page)).lastrowid
+   item_id=c.execute('INSERT INTO items (type,title,attrs,cover,walkthrough_dir,walkthrough_entry) VALUES(?,?,?,?,?,?)',(kind,title,json.dumps(fitted(kind,{**fresh,'status':status or 'Backlog'}),ensure_ascii=False),cover,folder,page)).lastrowid
   c.execute("INSERT INTO audit_log(event,item_id) VALUES('copy-from-friend',?)",(item_id,))
   if folder:with_episodes(c,c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone())
   saved=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
@@ -1227,16 +1367,27 @@ def friend_snapshot(friend):
  libraries=libraries_for(friend)
  with db() as c:hidden=set(samples.ids(c))|private_ids(c)  # samples are yours to look at, not part of your collection
  return {'gaming':{**gamers_public_snapshot(DB,PROFILE.display(),on,hidden),'tracks_achievements':on} if 'games' in libraries else {**EMPTY_GAMING,'name':PROFILE.display()},
-         'library':library_snapshot(hidden,libraries),'avatar_v':profile['avatar'],'copies':profile['share_guides']}
+         'library':library_snapshot(hidden,libraries),'avatar_v':profile['avatar'],'copies':profile['share_guides'],'championships':CLUBS.for_friend(friend) if CLUBS else {'v':1,'hosting':[],'answers':{}}}
+
+def activity(library):
+ """What the feed shows of somebody, from every library they share: the latest they finished, and what they're in the middle of."""
+ rows=[i for i in library if isinstance(i,dict) and i.get('type') in ALLOWED_TYPES and type(i.get('id')) is int];small=lambda i:{'id':i['id'],'type':i['type'],'title':str(i.get('title') or '')[:300],'cover':bool(i.get('cover')),'season':str(i.get('series_number') or '')[:8] if i['type']=='shows' and i.get('scope')!='Whole show' else ''}
+ ended=[{**small(i),'date':i['completed_date']} for i in rows if i.get('status_like')=='Completed' and re.fullmatch(r'\d{4}(-\d\d(-\d\d)?)?',str(i.get('completed_date') or ''))]
+ return {'finished':sorted(ended,key=lambda i:(i['date'],i['id']),reverse=True)[:240],'doing':[small(i) for i in rows if i.get('status_like')=='In-Progress'][:40],'next':[small(i) for i in rows if i.get('status_like')=='Up Next'][:40]}
 
 EMPTY_GAMING={'earned':0,'possible':0,'scored_games':0,'completed_games':0,'completions':[],'achievements':[],'games':[],'tracks_achievements':False}
 
-PEERS=None
+def own_figures():
+ """My side of a championship: everything that isn't private or a sample."""
+ with db() as c:hidden=set(samples.ids(c))|private_ids(c)
+ return gamers_public_snapshot(DB,PROFILE.display(),PROFILE.on('achievements'),hidden),library_snapshot(hidden)
+PEERS=CLUBS=None
 def start_peers():
- global PEERS
+ global PEERS,CLUBS
  PEERS=Peers(DATA,me=lambda:{'name':PROFILE.display(),'gamertag':PROFILE.get()['gamertag']},snapshot=friend_snapshot,
              cover=lambda f,i:None if kept_from(f,i) or not (file:=shared_cover(i)) else file.read_bytes(),guide=lambda f,i,path:None if kept_from(f,i) else shared_guide(i,path),
              avatar=PROFILE.avatar_bytes,copy=lambda f,i:None if kept_from(f,i) else guide_copy(i))
+ CLUBS=clubs.Clubs(lambda k:json.loads(setting(k) or '{}'),lambda k,v:set_setting(k,json.dumps(v,ensure_ascii=False)),PEERS,lambda:PROFILE.display(),own_figures)
  if PROFILE.on('friends'):PEERS.start(PEER_PORT)
 
 PHONE=None
@@ -1250,7 +1401,7 @@ def friend_card(friend):
  gaming=snap.get('gaming') or {}
  # Judged by when they were last in touch, which is right whichever of the two does the calling.
  fresh=bool(friend.get('last_ok')) and time.time()-friend['last_ok']<200
- return {'id':friend['id'],'name':friend['gamertag'] or friend['name'],'linked':bool(friend.get('linked')),'online':fresh,'invited':bool(friend.get('invited')),'shares':friend.get('shares') if isinstance(friend.get('shares'),list) else None,
+ return {'id':friend['id'],'name':friend['gamertag'] or friend['name'],'linked':bool(friend.get('linked')),'online':fresh,'invited':bool(friend.get('invited')),'shares':friend.get('shares') if isinstance(friend.get('shares'),list) else None,'clubs':isinstance(snap.get('championships'),dict),
          'url':friend.get('url',''),'last_ok':friend.get('last_ok'),'error':'' if fresh else friend.get('error',''),
          'avatar':f"/api/friends/{friend['id']}/avatar?v={hashlib.sha256((str(snap.get('avatar_v'))+friend['name']).encode()).hexdigest()[:8]}",
          'earned':gaming.get('earned',0),'possible':gaming.get('possible',0),'scored_games':gaming.get('scored_games',0),'tracks_achievements':bool(gaming.get('tracks_achievements'))}
@@ -1423,6 +1574,7 @@ class App(BaseHTTPRequestHandler):
      row=c.execute("SELECT id,type,walkthrough_dir,walkthrough_entry FROM items WHERE id=? AND type IN ('games','shows')",(item_id,)).fetchone()
      if not row or not row['walkthrough_dir']:self.error('No guide attached',404);return
      guide,rows=steam_rows(c,row) if PROFILE.on('achievements') else (None,[])
+     if row['type']=='shows':storage=ticks_since(c,row,storage,data.get('rev'))
      if rows:progress=steam.merge(progress,guide,rows)  # what Steam has counts, whatever the guide itself says
      if progress and progress.get('gamerscore') is not None and row['type']!='games':
       self.error('Gamerscore is only supported for games');return
@@ -1433,7 +1585,9 @@ class App(BaseHTTPRequestHandler):
       achievements=progress['achievements']
       record_achievements(c,item_id,achievements)
      c.execute('UPDATE items SET guide_state=?,guide_progress=? WHERE id=?',(json.dumps(storage,ensure_ascii=False),json.dumps(progress) if progress else None,item_id))
-     if row['type']=='shows':with_episodes(c,c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone())
+     if row['type']=='shows':
+      now=with_episodes(c,c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone());full=c.execute('SELECT attrs FROM items WHERE id=?',(item_id,)).fetchone()
+      if now and now['finished'] and like(json.loads(full['attrs'] or '{}').get('status'))!='Completed':self.result({'ok':True,'finished':now['episodes']['total']});return
     self.result({'ok':True});return
    art_match=re.fullmatch(r'/api/items/(\d+)/guide-art',p)
    if art_match and method=='POST':
@@ -1540,10 +1694,28 @@ class App(BaseHTTPRequestHandler):
     cards=[friend_card(f) for f in PEERS.friends()];friend=chosen_friend(q.get('friend',[''])[0])
     if not friend:self.result({'enabled':False,'friends':cards,'reason':'No friends linked yet. Add one in Settings → Friends.'});return
     card=friend_card(friend);theirs={**EMPTY_GAMING,**(PEERS.snapshot_of(friend['id']).get('gaming') or {})}
-    on=PROFILE.on('achievements')
-    self.result({'enabled':True,'friends':cards,
+    on=PROFILE.on('achievements');theirs_too=(PEERS.snapshot_of(friend['id']) or {}).get('library') or []
+    with db() as c:sample=set(samples.ids(c))
+    self.result({'enabled':True,'friends':cards,'feed':{'self':activity(library_snapshot(sample)),'friend':activity(theirs_too)},
      'self':{**gamers_public_snapshot(DB,PROFILE.display(),on),'tracks_achievements':on,'id':'self','avatar':PROFILE.public()['avatar']},
      'friend':{**theirs,'name':card['name'],'id':card['id'],'avatar':card['avatar'],'online':card['online'],'last_ok':card['last_ok']}});return
+   if p=='/api/championships' and method in ('GET','POST'):
+    if not PROFILE.on('friends'):self.result({'off':True,'clubs':[],'friends':[]});return
+    if method=='POST':
+     d=self.parse_body(400000);do=d.get('do')
+     if do=='save':saved=CLUBS.save(d)
+     elif do=='delete':CLUBS.delete(d.get('id'));saved=None
+     elif do=='answer':CLUBS.answer(d.get('id'),d.get('yes') is True,d.get('face'));saved=None
+     elif do=='title':CLUBS.give(d.get('id'),d.get('player'),d.get('title'));saved=None
+     else:self.error('Unknown request');return
+     self.result({'ok':True,'id':saved,'clubs':CLUBS.all()});return
+    self.result({'clubs':CLUBS.all(),'friends':[{k:f[k] for k in ('id','name','avatar','linked','clubs','tracks_achievements')} for f in (friend_card(x) for x in PEERS.friends())]});return
+   if p=='/api/calendar' and method=='GET':
+    self.result({'events':calendar_events(),'checked':int(setting('releases_checked') or 0),'left':release_watcher.left,'stuck':release_watcher.stuck,**PROFILE.get()['calendar']});return
+   if p=='/api/calendar' and method=='POST':release_watcher.fresh=True;release_watcher.wake.set();self.result({'ok':True});return
+   if p=='/api/changes':
+    if method=='POST':set_setting('seen_version',VERSION);self.result({'ok':True});return
+    if method=='GET':self.result({'version':VERSION,'since':setting('seen_version') or VERSION,'changes':json.loads((BASE/'whatsnew.json').read_text(encoding='utf-8'))});return
    if p=='/api/guide-progress' and method=='GET':
     with db() as c:
      rows=c.execute("SELECT id,guide_progress FROM items WHERE type IN ('games','shows') AND guide_progress IS NOT NULL").fetchall()
@@ -1558,7 +1730,7 @@ class App(BaseHTTPRequestHandler):
    if p=='/api/items' and method=='POST':
     d=self.parse_body();typ=d.get('type');title=str(d.get('title','')).strip()
     if typ not in ALLOWED_TYPES or not title or len(title)>300:self.error('Select a library and provide a title (300 characters max)');return
-    attrs=clean_attrs(d.get('attrs',{}));validate_book_percent(typ,attrs);cover=store_image(d.get('image_data')) if d.get('image_data') else None
+    attrs=fitted(typ,clean_attrs(d.get('attrs',{})));validate_book_percent(typ,attrs);cover=store_image(d.get('image_data')) if d.get('image_data') else None
     hero=store_image(d.get('hero_data')) if d.get('hero_data') else None
     with db() as c:
      cur=c.execute('INSERT INTO items (type,title,attrs,cover,hero) VALUES(?,?,?,?,?)',(typ,title,json.dumps(attrs,ensure_ascii=False),cover,hero))
@@ -1583,7 +1755,7 @@ class App(BaseHTTPRequestHandler):
      if row is None:self.error('Entry not found',404);return
      typ=d.get('type',row['type']);title=str(d.get('title',row['title'])).strip()
      if typ not in ALLOWED_TYPES or not title or len(title)>300:self.error('Invalid entry title or type');return
-     new_attrs=clean_attrs(d.get('attrs',{}));validate_book_percent(typ,new_attrs);old=json.loads(row['attrs']);old.update(new_attrs)
+     new_attrs=clean_attrs(d.get('attrs',{}));validate_book_percent(typ,new_attrs);old=json.loads(row['attrs']);old.update(new_attrs);old=fitted(typ,old)
      cover=store_image(d.get('image_data')) if d.get('image_data') else row['cover']
      if d.get('remove_cover'):cover=None
      hero=store_image(d.get('hero_data')) if d.get('hero_data') else row['hero']
@@ -1670,6 +1842,10 @@ class App(BaseHTTPRequestHandler):
          '<p id="guide-note" role="status" hidden style="position:fixed;z-index:9;right:22px;bottom:18px;margin:0;padding:14px 18px;border-radius:12px;color:#fff;font-weight:600;max-width:min(420px,80vw);box-shadow:0 8px 30px #0006"></p>'
          f'<iframe id="guide-frame" title="Guide for {title}" sandbox="allow-scripts allow-forms allow-downloads allow-modals" src="{html.escape(src,quote=True)}"></iframe>'
          f'<script src="/static/guideart.js?v={VERSION}"></script><script src="/static/guidelinks.js?v={VERSION}"></script>'
+         +(f'<script>let rev={tick_rev(item_id)};window.addEventListener("focus",async()=>{{try{{await pending.catch(()=>{{}});const r=await(await fetch("/api/episodes/rev/{item_id}",{{credentials:"same-origin"}})).json();if(r.rev>rev){{rev=r.rev;frame.src=frame.src}}}}catch{{}}}});'
+           f'const doneBar=(total)=>{{const key="finish-asked",asked=(()=>{{try{{return JSON.parse(localStorage.getItem(key)||"{{}}")}}catch{{return {{}}}}}})();if(asked[{item_id}]===total||document.getElementById("guide-done"))return;const box=document.createElement("div");box.id="guide-done";box.setAttribute("role","dialog");box.style.cssText="position:fixed;z-index:8;left:50%;bottom:22px;transform:translateX(-50%);background:#fffdf8;color:#26302a;border-radius:16px;padding:18px 22px;box-shadow:0 14px 50px #0008;max-width:min(460px,86vw);font:15px/1.5 system-ui";'
+           f'box.innerHTML="<b style=\\"font-size:17px\\">Looks like you’ve finished this one.</b><p style=\\"margin:4px 0 14px\\">Mark it as complete?</p>";const keep=()=>{{asked[{item_id}]=total;try{{localStorage.setItem(key,JSON.stringify(asked))}}catch{{}}box.remove()}},b=(t,main,go)=>{{const x=document.createElement("button");x.textContent=t;x.style.cssText="font:600 14px system-ui;padding:10px 16px;border-radius:10px;cursor:pointer;margin-right:8px;border:1px solid #3f5e4f;"+(main?"background:#3f5e4f;color:#fff":"background:none;color:#3f5e4f");x.onclick=go;box.append(x)}};'
+           f'b("Yes, mark it complete",true,async()=>{{try{{const r=await fetch("/api/episodes/complete",{{method:"POST",credentials:"same-origin",headers:{{"Content-Type":"application/json","X-CSRF-Token":"{self.session()["csrf"]}"}},body:JSON.stringify({{item:{item_id}}})}});if(!r.ok)throw Error();keep();say("✓ Marked as complete")}}catch{{say("⚠ That didn’t work. Try it from your dashboard.",true)}}}});b("Not yet",false,keep);document.body.append(box)}};</script>' if row['type']=='shows' else '')+
          f'<script>const frame=document.getElementById("guide-frame"),label=document.getElementById("guide-save");'
          f'const note=document.getElementById("guide-note");let noteTimer;const say=(text,bad)=>{{note.textContent=text;note.style.background=bad?"#7d3f38":"#2e5a43";note.hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>note.hidden=true,9000)}};'
          f'window.addEventListener("message",async event=>{{if(event.source!==frame.contentWindow||!event.data||event.data.kind!=="your-media-dashboard-guide-art-v1")return;'
@@ -1680,12 +1856,12 @@ class App(BaseHTTPRequestHandler):
          f'const findArt=()=>GuideArt.open({{...{art_script},onSaved:async()=>{{await pending.catch(()=>{{}});frame.src=frame.src;say("✓ Artwork added. It stays with this guide.")}}}});document.getElementById("find-art")?.addEventListener("click",findArt);window.addEventListener("message",event=>{{if(event.source===frame.contentWindow&&event.data?.kind==="your-media-dashboard-guide-find-art-v1"&&document.getElementById("find-art"))findArt()}});'
          f'let lastPayload="",pending=Promise.resolve();window.addEventListener("message",event=>{{'
          f'if(event.source!==frame.contentWindow || !event.data || event.data.kind!=="your-media-dashboard-guide-progress-v1")return;'
-         f'const recognised=Boolean(event.data.progress),score=event.data.progress?.gamerscore;const provider=event.data.provider||"unknown";const payload=JSON.stringify({{storage:event.data.storage,progress:event.data.progress}});'
+         f'const recognised=Boolean(event.data.progress),score=event.data.progress?.gamerscore;const provider=event.data.provider||"unknown";const payload=JSON.stringify({{storage:event.data.storage,progress:event.data.progress{",rev" if row["type"]=="shows" else ""}}});'
          f'if(payload===lastPayload)return;lastPayload=payload;'
          f'pending=pending.catch(()=>{{}}).then(async()=>{{'
          f'const res=await fetch("/api/items/{item_id}/guide-progress",{{method:"POST",credentials:"same-origin",'
          f'headers:{{"Content-Type":"application/json","X-CSRF-Token":"{self.session()["csrf"]}"}},body:payload}});'
-         f'if(!res.ok){{const reason=await res.json().catch(()=>null);throw Error(reason?.error||("Save failed ("+res.status+")"))}}label.textContent={str(PROFILE.on("achievements") and row["type"]=="games").lower()}?(score?"✓ Gamerscore synchronised: "+score.earned+" / "+score.total+" G":recognised?"⚠ Progress saved, but no Gamerscore was detected ("+provider+")":"⚠ Saved checkmarks only; this guide reports no progress or Gamerscore ("+provider+")"):"✓ Progress saved";'
+         f'if(!res.ok){{const reason=await res.json().catch(()=>null);throw Error(reason?.error||("Save failed ("+res.status+")"))}}{"const said=await res.json().catch(()=>null);if(said?.finished)doneBar(said.finished);" if row["type"]=="shows" else ""}label.textContent={str(PROFILE.on("achievements") and row["type"]=="games").lower()}?(score?"✓ Gamerscore synchronised: "+score.earned+" / "+score.total+" G":recognised?"⚠ Progress saved, but no Gamerscore was detected ("+provider+")":"⚠ Saved checkmarks only; this guide reports no progress or Gamerscore ("+provider+")"):"✓ Progress saved";'
          f'}}).catch(err=>{{label.textContent="⚠ Guide progress not saved — "+err.message;lastPayload=""}});'
          f'}});'
          +(f'const told=new Set();setInterval(async()=>{{try{{const r=await fetch("/api/items/{item_id}/steam",{{credentials:"same-origin"}});if(!r.ok)return;const now=(await r.json()).unlocked,fresh=now.filter(x=>!told.has(x.id));if(fresh.length){{fresh.forEach(x=>told.add(x.id));frame.contentWindow.postMessage({{kind:"your-media-dashboard-steam-v1",unlocked:fresh}},"*")}}}}catch{{}}}},4000);frame.addEventListener("load",()=>told.clear());' if live else '')+
@@ -1728,7 +1904,7 @@ class App(BaseHTTPRequestHandler):
   if icon:
    file=PROFILE.icon(icon);self.send_file(theme.paint(file.read_text(encoding='utf-8'),PROFILE.get()['theme']).encode() if icon=='svg' else file.read_bytes(),{'svg':'image/svg+xml','ico':'image/x-icon','png':'image/png'}[icon],file.name,attachment=False);return
   if not p.startswith('/static/') or '..' in p:self.error('Not found',404);return
-  if not self.session() and p not in ('/static/app.js','/static/suite.js','/static/artwork.js','/static/tools.js','/static/guideart.js','/static/steam.js','/static/build.js','/static/episodes.js','/static/guidein.js','/static/shelf.js','/static/phone.js','/static/several.js','/static/report.js','/static/styles.css','/static/suite.css'):
+  if not self.session() and p not in ('/static/app.js','/static/suite.js','/static/artwork.js','/static/tools.js','/static/guideart.js','/static/steam.js','/static/build.js','/static/episodes.js','/static/guidein.js','/static/shelf.js','/static/phone.js','/static/several.js','/static/report.js','/static/rotation.js','/static/calendar.js','/static/clubs.js','/static/news.js','/static/styles.css','/static/suite.css'):
    self.error('Please sign in',401);return
   if p in ('/static/styles.css','/static/suite.css','/static/guideart.js','/static/guidelinks.js'):
    # The colours are in the address, so Settings can show a scheme before it is saved.
@@ -1746,9 +1922,10 @@ class App(BaseHTTPRequestHandler):
    if 'name' in data and not str(data.get('name') or '').strip():self.error('Your name can’t be empty');return True
    if 'avatar_data' in data:PROFILE.set_avatar(data['avatar_data'])
    before=PROFILE.on('friends')
-   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','cards') if k in data}
+   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','cards','rotation','calendar','feed','tell_updates') if k in data}
    if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
    PROFILE.save(changes)
+   if 'calendar' in changes:release_watcher.wake.set()
    if PROFILE.on('friends') and not before and not PEERS.port:PEERS.start(PEER_PORT)
    if PHONE and PROFILE.on('friends')!=before:PHONE.settle()
    self.result({**PROFILE.public(),**art_keys()});return True
@@ -1786,6 +1963,8 @@ class App(BaseHTTPRequestHandler):
    choice=guides.clean({k:q.get(k,[''])[0] for k in ('type','voice')},PROFILE.get()['guide'])
    self.send_file(guides.pack(choice,q.get('ai',['other'])[0],q.get('controller',[''])[0]=='1',self.guide_choices(lambda k:q.get(k,[''])[0])),'application/zip',guides.file_name(choice));return True
   if p.startswith('/api/guides'):return self.guide_routes(p,method)
+  rev=re.fullmatch(r'/api/episodes/rev/(\d{1,12})',p)
+  if rev and method=='GET':self.result({'rev':tick_rev(int(rev.group(1)))});return True
   if p.startswith('/api/episodes/') and method=='POST':return self.episode_routes(p[14:])
   if p=='/api/build' or p.startswith('/api/build/'):return self.build_routes(p.removeprefix('/api/build').strip('/'),method,q)
   if p=='/api/steam' or p.startswith('/api/steam/'):return self.steam_routes(p,method,q)
@@ -1879,7 +2058,7 @@ class App(BaseHTTPRequestHandler):
      attrs=json.loads(row['attrs'] or '{}')
      if undo:
       old=clean_attrs({k:v for k,v in (before[row['id']] or {}).items() if k in shelf.KEEP});new={**{k:v for k,v in attrs.items() if k not in shelf.KEEP},**old}
-     else:new=shelf.change(attrs,d,own,{'here':day_added(row),**known.get(str(row['id']),{})})
+     else:new=fitted(row['type'],shelf.change(attrs,d,own,{'here':day_added(row),**known.get(str(row['id']),{})}))
      if new==attrs:continue
      back.append({'id':row['id'],'attrs':{k:attrs[k] for k in shelf.KEEP if k in attrs}});changed.append(row['id'])
      c.execute('UPDATE items SET attrs=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(json.dumps(new,ensure_ascii=False),row['id']))
@@ -1894,7 +2073,7 @@ class App(BaseHTTPRequestHandler):
    if tone not in shelf.TONES:raise ValueError('Choose one of the colours.')
    mine.pop(old,None)
    if name:mine[name]=tone
-   PROFILE.save({'category_tones':mine});self.result({'profile':{**PROFILE.public(),**art_keys()},'moved':0});return True
+   PROFILE.save({'category_tones':mine,**({'rotation':layout.renamed(PROFILE.get()['rotation'],d['old'],name and shelf.line(d.get('name'),shelf.MAX_NAME+10))} if d.get('old') else {})});self.result({'profile':{**PROFILE.public(),**art_keys()},'moved':0});return True
   if action=='look':look=shelf.look({**(d.get('look') if isinstance(d.get('look'),dict) else {}),'hidden':look['hidden']})
   elif action=='hide':  # only out of sight on your own library pages: nothing is changed, counted differently or kept from friends
    name=shelf.named(d.get('name'),own)
@@ -2125,6 +2304,19 @@ class App(BaseHTTPRequestHandler):
   if 'shows' not in PROFILE.get()['libraries']:raise ValueError('Switch TV shows on in Settings → You first.')
   d=self.parse_body(20000)
   if part=='look':self.result(episodes.look(d.get('id')));return True
+  if part=='unwatched':self.result({'shows':unwatched()});return True
+  if part in ('tick','complete') and type(d.get('item')) is not int:raise ValueError('Unknown show')
+  if part=='tick':
+   saved,first=tick_episodes(d['item'],str(d['id']) if d.get('id') else None,d.get('on') is not False,d.get('all') is True);self.result({'item':item_json(saved),'episode':first[0]});return True
+  if part=='complete':
+   with LOCK,db() as c:
+    c.execute('BEGIN IMMEDIATE');row=c.execute("SELECT * FROM items WHERE id=? AND type='shows'",(d['item'],)).fetchone()
+    if not row:raise ValueError('That show isn’t in your library any more.')
+    attrs=json.loads(row['attrs'] or '{}');attrs['status']='Completed'
+    if not str(attrs.get('completed_date') or '').strip():attrs['completed_date']=datetime.now().date().isoformat()
+    c.execute('UPDATE items SET attrs=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(json.dumps(attrs,ensure_ascii=False),row['id']));c.execute("INSERT INTO audit_log(event,item_id) VALUES('update',?)",(row['id'],))
+    saved=c.execute('SELECT * FROM items WHERE id=?',(row['id'],)).fetchone()
+   self.result({'item':item_json(saved)});return True
   if part=='page':
    made=episodes.make(episodes.tidy(d));self.result({'html':made['html'],'file':made['file'],'count':len(made['data']['episodes'])});return True
   if part=='save':
@@ -2142,6 +2334,7 @@ class App(BaseHTTPRequestHandler):
   if part=='fresh' and d.get('item') is not None:
    if type(d['item']) is not int:raise ValueError('Unknown show')
    saved,new=renew_episodes(d['item']);self.result({'item':item_json(saved),'new':new});return True
+  if part=='fresh' and PROFILE.get()['calendar']['every']=='off':self.result({'items':[]});return True
   if part=='fresh':
    # Shows on the go whose list may have grown: once a day each, and only the ones that asked for it.
    own=PROFILE.get()['statuses'];changed=[]
@@ -2239,7 +2432,7 @@ class App(BaseHTTPRequestHandler):
      if key in seen:skipped+=1;continue
      seen.add(key);attrs={**shared,**{k:str(e.get(k) or '')[:20] for k in ('year','length') if re.fullmatch(r'\d{1,5}(\.\d{1,2})?',str(e.get(k) or ''))}}
      if kind=='shows':attrs.update({'scope':'Whole show'} if number is None else {'scope':'One season','series_number':str(number)})
-     item_id=c.execute('INSERT INTO items(type,title,attrs) VALUES(?,?,?)',(kind,title,json.dumps({k:v for k,v in clean_attrs(attrs).items() if v},ensure_ascii=False))).lastrowid;added.append(item_id)
+     item_id=c.execute('INSERT INTO items(type,title,attrs) VALUES(?,?,?)',(kind,title,json.dumps({k:v for k,v in fitted(kind,clean_attrs(attrs)).items() if v},ensure_ascii=False))).lastrowid;added.append(item_id)
      found=str(e.get('id') or '')
      if re.fullmatch(r'\d{1,9}|Q\d{1,12}',found):c.execute('INSERT OR REPLACE INTO to_fill(item_id,found,season) VALUES(?,?,?)',(item_id,found,number))
     if not added:raise ValueError('You have all of these already.')
@@ -2296,7 +2489,7 @@ class App(BaseHTTPRequestHandler):
    with db() as c:
     for e in fresh:
      attrs=clean_attrs(e['attrs']);validate_book_percent(e['type'],attrs)
-     added.append(c.execute('INSERT INTO items(type,title,attrs,source_sheet,source_row) VALUES(?,?,?,?,?)',(e['type'],e['title'],json.dumps(attrs,ensure_ascii=False),e['sheet'],e['row'])).lastrowid)
+     added.append(c.execute('INSERT INTO items(type,title,attrs,source_sheet,source_row) VALUES(?,?,?,?,?)',(e['type'],e['title'],json.dumps(fitted(e['type'],attrs),ensure_ascii=False),e['sheet'],e['row'])).lastrowid)
     for item_id,old,extra in fill:c.execute('UPDATE items SET attrs=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(json.dumps({**old,**clean_attrs(extra)},ensure_ascii=False),item_id))
     c.execute("INSERT INTO audit_log(event,item_id) VALUES('import',NULL)")
     c.execute('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',('last_import',json.dumps(
@@ -2386,13 +2579,13 @@ if __name__=='__main__':
  initialize()
  if len(sys.argv)>2 and sys.argv[1]=='--backup':  # used by the uninstaller: app.py --backup FILE [wishlist backup]
   write_backup(Path(sys.argv[2]),Path(sys.argv[3]) if len(sys.argv)>3 else None);raise SystemExit(0)
- first_samples()
+ note_version();first_samples()
  try:
   server=ThreadingHTTPServer((HOST,PORT),App)
  except OSError as e:
   raise SystemExit(f'\nCould not start at http://{HOST}:{PORT}: {e}\nAnother program is probably using that port.')
  start_peers();start_phone();new_overlay_key()
- threading.Thread(target=steam.watch,args=(steam_guides,steam_update),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start()
+ threading.Thread(target=steam.watch,args=(steam_guides,steam_update),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start();os.environ.get('MEDIA_WATCH')=='0' or threading.Thread(target=release_watcher,daemon=True).start()
  with server as http:
   print(f'\n{PROFILE.owner()} dashboard (Your Media Dashboard {VERSION}) is ready: http://{HOST}:{PORT}',flush=True)
   if os.environ.get('MEDIA_OPEN_BROWSER')=='1':

@@ -34,6 +34,7 @@ jobs:
       - run: python tests/test_sharing.py
       - run: python tests/test_several.py
       - run: python tests/test_episodes.py
+      - run: python tests/test_version3.py
       - run: python tests/test_overlay.py
       - run: node tests/overlay_setup.mjs
       - run: node tests/overlay_games.mjs

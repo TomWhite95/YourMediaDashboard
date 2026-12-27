@@ -8,7 +8,8 @@ import re, unicodedata
 STATUSES = ('Completed', 'In-Progress', 'Up Next', 'Backlog', 'On Hold', 'Abandoned', 'Wishlist')
 ALSO = {  # older wordings, and what other programs write
     'Completed': 'completed finished read watched played', 'In-Progress': 'in progress|currently reading|currently watching|currently playing',
-    'Up Next': 'up next', 'Backlog': 'backlog|not started|unplayed|unread|unwatched|owned', 'On Hold': 'on hold', 'Abandoned': 'abandoned|dropped|did not finish|dnf', 'Wishlist': 'wishlist'}
+    'Up Next': 'up next', 'Backlog': 'backlog|not started|unplayed|unread|unwatched|owned', 'On Hold': 'on hold', 'Abandoned': 'abandoned|dropped|did not finish|dnf', 'Wishlist': 'wishlist|watchlist|reading list'}
+WAITING = {'games': 'Wishlist', 'books': 'Reading List', 'movies': 'Watchlist', 'shows': 'Watchlist'}  # one status, called what fits the library
 ALSO = {word: status for status, words in ALSO.items() for word in (words.split('|') if '|' in words or status in ('Up Next', 'On Hold') else words.split())}
 
 # name: (soft background, soft text, bold background with white text). Every pair has a contrast of at least 5 to 1.
@@ -63,7 +64,12 @@ def base(value, own=()):
 def named(value, own=()):
     """The status with exactly this name, written the way it is written in the list, or ''."""
     word = plain(value)
-    return next((s for s in (*STATUSES, *(o['name'] for o in own)) if plain(s) == word), '')
+    return next((s for s in (*STATUSES, 'Watchlist', 'Reading List', *(o['name'] for o in own)) if plain(s) == word), '')
+
+
+def fit(value, kind):
+    """The waiting list under the name it has in this library: a book is never on a Wishlist. Anything else stays as it is."""
+    return WAITING[kind] if kind in WAITING and plain(value) in {plain(w) for w in WAITING.values()} else value
 
 
 def categories(value):
