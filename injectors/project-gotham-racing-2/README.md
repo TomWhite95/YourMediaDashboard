@@ -29,7 +29,7 @@ It puts the 183 achievements (1000 G) of the [ready-made guide](https://github.c
 
 - The port's own 64 achievements are replaced while this is installed. Undo brings them back, with your unlocks.
 - Your save game is not changed. What it has already done unlocks when your profile loads, all with that day's date.
-- The guide in your dashboard doesn't tick itself yet. You still do that by hand.
+- This doesn't tick the guide in your dashboard. Automatic achievements for the guide are in beta testing, for dev build only (not public). They work without this injector, are working correctly, and haven't been tested to 100% completion. See [#51](https://github.com/TomWhite95/YourMediaDashboard/issues/51).
 - An update of the port removes it.
 - Antivirus software may object to a modified program.
 - The port's author has nothing to do with this. If something goes wrong, undo it first, and tell us [here](https://github.com/TomWhite95/YourMediaDashboard/issues/51), not them.
