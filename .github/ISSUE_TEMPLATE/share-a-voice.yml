@@ -1,0 +1,113 @@
+name: Share a voice
+description: You've written a voice of your own for the pop-ups in guides.
+title: "Voice: "
+labels: ["voices-pending"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A voice decides how a guide talks: its achievement titles and the lines that pop up. The dashboard comes with Creator's Vision, Neutral, Epic and Game by Game.
+
+        Your voice starts as **pending**, and is checked before it's offered to anyone in the dashboard. Everything here is public.
+  - type: checkboxes
+    id: warning
+    attributes:
+      label: "⚠ Not verified yet"
+      description: This stays on the page as a warning to other people.
+      options:
+        - label: Nobody has checked this voice yet. Read it before you give it to an AI, and use it at your own risk.
+          required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name of the voice
+      placeholder: Tired Detective
+    validations:
+      required: true
+  - type: input
+    id: short
+    attributes:
+      label: In one line
+      placeholder: Weary, dry, and has seen it all before.
+    validations:
+      required: true
+  - type: input
+    id: by
+    attributes:
+      label: Made by
+      description: The name you'd like shown with it.
+    validations:
+      required: true
+  - type: textarea
+    id: titles
+    attributes:
+      label: How it writes titles
+      placeholder: Short, like the name of a case file. No puns.
+    validations:
+      required: true
+  - type: textarea
+    id: popups
+    attributes:
+      label: How it writes pop-ups
+      description: What it sounds like, what it notices, and what it never does.
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: Lines for the story
+      description: One per line, three or four if you can. They're used for any game, so don't name one.
+    validations:
+      required: true
+  - type: textarea
+    id: side
+    attributes:
+      label: Lines for side quests
+      description: One per line.
+    validations:
+      required: true
+  - type: textarea
+    id: challenge
+    attributes:
+      label: Lines for challenges
+      description: One per line.
+    validations:
+      required: true
+  - type: textarea
+    id: collect
+    attributes:
+      label: Lines for collectibles
+      description: One per line.
+    validations:
+      required: true
+  - type: textarea
+    id: build
+    attributes:
+      label: Lines for levelling up
+      description: One per line.
+    validations:
+      required: true
+  - type: textarea
+    id: online
+    attributes:
+      label: Lines for playing online
+      description: One per line.
+    validations:
+      required: true
+  - type: textarea
+    id: win
+    attributes:
+      label: Line for finishing the game
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before you send it
+      options:
+        - label: I wrote it myself. No lines are copied from a game, film, book or song.
+          required: true
+        - label: It isn't hateful, and it doesn't pretend to be a real person.
+          required: true
+        - label: It has no links in it.
+          required: true

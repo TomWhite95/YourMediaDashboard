@@ -1,0 +1,82 @@
+name: Share a guide
+description: You've made a guide for a game, and you'd like other people to have it.
+title: "Game - Guide type"
+labels: ["guides-pending"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for sharing! Your guide starts as **pending**. Once it has been checked, it's added to the ready-made guides in the dashboard, with your name on it.
+
+        Change the title above to the game and the guide type, such as `Inside - Completionist`. Everything here is public.
+  - type: checkboxes
+    id: warning
+    attributes:
+      label: "⚠ Not verified yet"
+      description: This stays on the page as a warning to other people.
+      options:
+        - label: Nobody has checked this guide yet. Anyone who downloads it does so at their own risk.
+          required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: PC (Steam)
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Guide type
+      options:
+        - Creator's Vision
+        - Main Story Only
+        - Curated
+        - Completionist
+        - Sandbox Mode
+    validations:
+      required: true
+  - type: input
+    id: voice
+    attributes:
+      label: Voice
+      placeholder: Creator's Vision, Neutral, Epic, Game by Game, or your own
+  - type: input
+    id: by
+    attributes:
+      label: Made by
+      description: The name you'd like shown with it.
+    validations:
+      required: true
+  - type: input
+    id: needs
+    attributes:
+      label: Needs DLC or online play
+      placeholder: "No"
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Where the facts came from, such as a wiki, a walkthrough or your own notes.
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Guide file
+      description: Drag your guide in here, as the HTML file or a ZIP with only that file in it.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before you send it
+      options:
+        - label: There's no official artwork in it, such as wallpapers, logos or screenshots.
+          required: true
+        - label: It has no text copied from somebody else's guide.
+          required: true
+        - label: It has nothing private in it.
+          required: true
