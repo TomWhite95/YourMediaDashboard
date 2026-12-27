@@ -1,0 +1,1283 @@
+[
+ {
+  "id": "pgr2-a-kws-first",
+  "title": "Lights Out",
+  "desc": "Medal Your First Kudos World Series Event",
+  "points": 2,
+  "condition": "1=1S0xX35dda4>=1S0xX35ddc0>=1S0xX35dddc>=1S0xX35ddf8>=1S0xX35de14>=1S0xX35de30>=1S0xX35de4c>=1S0xX35de68>=1S0xX35de84>=1S0xX35dea0>=1S0xX35debc>=1S0xX35ded8>=1S0xX35def4>=1S0xX35df10>=1S0xX35df2c>=1S0xX35df48>=1S0xX35df64>=1S0xX35df80>=1S0xX35df9c>=1S0xX35dfb8>=1S0xX35dfd4>=1S0xX35dff0>=1S0xX35e00c>=1S0xX35e028>=1S0xX35e044>=1S0xX35e060>=1S0xX35e07c>=1S0xX35e098>=1S0xX35e0b4>=1S0xX35e0d0>=1S0xX35e0ec>=1S0xX35e108>=1S0xX35e124>=1S0xX35e140>=1S0xX35e15c>=1S0xX35e178>=1S0xX35e194>=1S0xX35e1b0>=1S0xX35e1cc>=1S0xX35e1e8>=1S0xX35e204>=1S0xX35e220>=1S0xX35e23c>=1S0xX35e258>=1S0xX35e274>=1S0xX35e290>=1S0xX35e2ac>=1S0xX35e2c8>=1S0xX35e2e4>=1S0xX35e300>=1S0xX35e31c>=1S0xX35e338>=1S0xX35e354>=1S0xX35e370>=1S0xX35e38c>=1S0xX35e3a8>=1S0xX35e3c4>=1S0xX35e3e0>=1S0xX35e3fc>=1S0xX35e418>=1S0xX35e434>=1S0xX35e450>=1S0xX35e46c>=1S0xX35e488>=1S0xX35e4a4>=1S0xX35e4c0>=1S0xX35e4dc>=1S0xX35e4f8>=1S0xX35e514>=1S0xX35e530>=1S0xX35e54c>=1S0xX35e568>=1S0xX35e584>=1S0xX35e5a0>=1S0xX35e5bc>=1S0xX35e5d8>=1S0xX35e5f4>=1S0xX35e610>=1S0xX35e62c>=1S0xX35e648>=1S0xX35e664>=1S0xX35e680>=1S0xX35e69c>=1S0xX35e6b8>=1S0xX35e6d4>=1S0xX35e6f0>=1S0xX35e70c>=1S0xX35e728>=1S0xX35e744>=1S0xX35e760>=1S0xX35e77c>=1S0xX35e798>=1S0xX35e7b4>=1S0xX35e7d0>=1S0xX35e7ec>=1S0xX35e808>=1S0xX35e824>=1S0xX35e840>=1S0xX35e85c>=1S0xX35e878>=1S0xX35e894>=1S0xX35e8b0>=1S0xX35e8cc>=1S0xX35e8e8>=1S0xX35e904>=1S0xX35e920>=1S0xX35e93c>=1S0xX35e958>=1S0xX35e974>=1S0xX35e990>=1S0xX35e9ac>=1S0xX35e9c8>=1S0xX35e9e4>=1S0xX35ea00>=1S0xX35ea1c>=1S0xX35ea38>=1S0xX35ea54>=1S0xX35ea70>=1S0xX35ea8c>=1S0xX35eaa8>=1S0xX35eac4>=1S0xX35eae0>=1S0xX35eafc>=1S0xX35eb18>=1S0xX35eb34>=1S0xX35eb50>=1S0xX35eb6c>=1S0xX35eb88>=1S0xX35eba4>=1S0xX35ebc0>=1S0xX35ebdc>=1S0xX35ebf8>=1S0xX35ec14>=1S0xX35ec30>=1S0xX35ec4c>=1S0xX35ec68>=1S0xX35ec84>=1S0xX35eca0>=1S0xX35ecbc>=1S0xX35ecd8>=1S0xX35ecf4>=1S0xX35ed10>=1S0xX35ed2c>=1S0xX35ed48>=1S0xX35ed64>=1S0xX35ed80>=1S0xX35ed9c>=1S0xX35edb8>=1S0xX35edd4>=1S0xX35edf0>=1S0xX35ee0c>=1S0xX35ee28>=1S0xX35ee44>=1S0xX35ee60>=1S0xX35ee7c>=1S0xX35ee98>=1S0xX35eeb4>=1S0xX35eed0>=1S0xX35eeec>=1S0xX35ef08>=1S0xX35ef24>=1S0xX35ef40>=1S0xX35ef5c>=1S0xX35ef78>=1S0xX35ef94>=1S0xX35efb0>=1S0xX35efcc>=1S0xX35efe8>=1S0xX35f004>=1S0xX35f020>=1S0xX35f03c>=1S0xX35f058>=1"
+ },
+ {
+  "id": "pgr2-a-kws-compact-t1",
+  "title": "Renaissance Hatch",
+  "desc": "Medal Both Events in Tier 1 of the Compact Sports Series",
+  "points": 2,
+  "condition": "0xX35dda4>=1_0xX35ddc0>=1"
+ },
+ {
+  "id": "pgr2-a-kws-compact-t2",
+  "title": "Under Down Under",
+  "desc": "Medal Both Events in Tier 2 of the Compact Sports Series",
+  "points": 2,
+  "condition": "0xX35dddc>=1_0xX35ddf8>=1"
+ },
+ {
+  "id": "pgr2-a-kws-compact-t3",
+  "title": "Stockholm Syndrome",
+  "desc": "Medal Every Event in Tier 3 of the Compact Sports Series",
+  "points": 3,
+  "condition": "0xX35de14>=1_0xX35de30>=1_0xX35de4c>=1"
+ },
+ {
+  "id": "pgr2-a-kws-compact",
+  "title": "Small but Mighty",
+  "desc": "Medal Every Event in the Compact Sports Series",
+  "points": 6,
+  "condition": "0xX35dda4>=1_0xX35ddc0>=1_0xX35dddc>=1_0xX35ddf8>=1_0xX35de14>=1_0xX35de30>=1_0xX35de4c>=1"
+ },
+ {
+  "id": "pgr2-a-kws-convertible-t1",
+  "title": "From Russia With Lunge",
+  "desc": "Medal Both Events in Tier 1 of the Sports Convertible Series",
+  "points": 2,
+  "condition": "0xX35de68>=1_0xX35de84>=1"
+ },
+ {
+  "id": "pgr2-a-kws-convertible-t2",
+  "title": "Uffizi Does It",
+  "desc": "Medal Both Events in Tier 2 of the Sports Convertible Series",
+  "points": 2,
+  "condition": "0xX35dea0>=1_0xX35debc>=1"
+ },
+ {
+  "id": "pgr2-a-kws-convertible-t3",
+  "title": "Square Go",
+  "desc": "Medal Every Event in Tier 3 of the Sports Convertible Series",
+  "points": 3,
+  "condition": "0xX35ded8>=1_0xX35def4>=1_0xX35df10>=1"
+ },
+ {
+  "id": "pgr2-a-kws-convertible",
+  "title": "Roof Down in Red Square",
+  "desc": "Medal Every Event in the Sports Convertible Series",
+  "points": 6,
+  "condition": "0xX35de68>=1_0xX35de84>=1_0xX35dea0>=1_0xX35debc>=1_0xX35ded8>=1_0xX35def4>=1_0xX35df10>=1"
+ },
+ {
+  "id": "pgr2-a-kws-coupe-t1",
+  "title": "Shrimp on the Barrier",
+  "desc": "Medal Every Event in Tier 1 of the Coupe Series",
+  "points": 3,
+  "condition": "0xX35df2c>=1_0xX35df48>=1_0xX35df64>=1"
+ },
+ {
+  "id": "pgr2-a-kws-coupe-t2",
+  "title": "Bridge It Jones",
+  "desc": "Medal the One on One on Harbour Bridge in the Coupe Series",
+  "points": 2,
+  "condition": "0xX35df80>=1"
+ },
+ {
+  "id": "pgr2-a-kws-coupe-t3",
+  "title": "Island Hoppy",
+  "desc": "Medal Both Events in Tier 3 of the Coupe Series",
+  "points": 3,
+  "condition": "0xX35df9c>=1_0xX35dfb8>=1"
+ },
+ {
+  "id": "pgr2-a-kws-coupe-t4",
+  "title": "Riks and Reward",
+  "desc": "Medal Both Events in Tier 4 of the Coupe Series",
+  "points": 3,
+  "condition": "0xX35dfd4>=1_0xX35dff0>=1"
+ },
+ {
+  "id": "pgr2-a-kws-coupe",
+  "title": "Coupe de Grâce",
+  "desc": "Medal Every Event in the Coupe Series",
+  "points": 8,
+  "condition": "0xX35df2c>=1_0xX35df48>=1_0xX35df64>=1_0xX35df80>=1_0xX35df9c>=1_0xX35dfb8>=1_0xX35dfd4>=1_0xX35dff0>=1"
+ },
+ {
+  "id": "pgr2-a-kws-utility-t1",
+  "title": "Auld Reekie's Wheels",
+  "desc": "Medal Every Event in Tier 1 of the Sport Utility Series",
+  "points": 3,
+  "condition": "0xX35e00c>=1_0xX35e028>=1_0xX35e044>=1"
+ },
+ {
+  "id": "pgr2-a-kws-utility-t2",
+  "title": "Market Forces",
+  "desc": "Medal the One on One on Grassmarket Eight in the Sport Utility Series",
+  "points": 2,
+  "condition": "0xX35e060>=1"
+ },
+ {
+  "id": "pgr2-a-kws-utility-t3",
+  "title": "Ponte Heavy-o",
+  "desc": "Medal Both Events in Tier 3 of the Sport Utility Series",
+  "points": 3,
+  "condition": "0xX35e07c>=1_0xX35e098>=1"
+ },
+ {
+  "id": "pgr2-a-kws-utility-t4",
+  "title": "Kremlin Gremlin",
+  "desc": "Medal Both Events in Tier 4 of the Sport Utility Series",
+  "points": 4,
+  "condition": "0xX35e0b4>=1_0xX35e0d0>=1"
+ },
+ {
+  "id": "pgr2-a-kws-utility",
+  "title": "Heavy Lifting",
+  "desc": "Medal Every Event in the Sport Utility Series",
+  "points": 8,
+  "condition": "0xX35e00c>=1_0xX35e028>=1_0xX35e044>=1_0xX35e060>=1_0xX35e07c>=1_0xX35e098>=1_0xX35e0b4>=1_0xX35e0d0>=1"
+ },
+ {
+  "id": "pgr2-a-kws-pacific-t1",
+  "title": "Kong Vindaloo",
+  "desc": "Medal Every Event in Tier 1 of the Pacific Muscle Series",
+  "points": 3,
+  "condition": "0xX35e0ec>=1_0xX35e108>=1_0xX35e124>=1"
+ },
+ {
+  "id": "pgr2-a-kws-pacific-t2",
+  "title": "Yokohama Mama",
+  "desc": "Medal Both Events in Tier 2 of the Pacific Muscle Series",
+  "points": 3,
+  "condition": "0xX35e140>=1_0xX35e15c>=1"
+ },
+ {
+  "id": "pgr2-a-kws-pacific-t3",
+  "title": "Seaside Rocked",
+  "desc": "Medal the One on One on Seaside Loop in the Pacific Muscle Series",
+  "points": 2,
+  "condition": "0xX35e178>=1"
+ },
+ {
+  "id": "pgr2-a-kws-pacific-t4",
+  "title": "Minato Tornado",
+  "desc": "Medal Both Events in Tier 4 of the Pacific Muscle Series",
+  "points": 3,
+  "condition": "0xX35e194>=1_0xX35e1b0>=1"
+ },
+ {
+  "id": "pgr2-a-kws-pacific-t5",
+  "title": "Admiral Nelson",
+  "desc": "Medal Both Events in Tier 5 of the Pacific Muscle Series",
+  "points": 4,
+  "condition": "0xX35e1cc>=1_0xX35e1e8>=1"
+ },
+ {
+  "id": "pgr2-a-kws-pacific",
+  "title": "Pacific Rim",
+  "desc": "Medal Every Event in the Pacific Muscle Series",
+  "points": 10,
+  "condition": "0xX35e0ec>=1_0xX35e108>=1_0xX35e124>=1_0xX35e140>=1_0xX35e15c>=1_0xX35e178>=1_0xX35e194>=1_0xX35e1b0>=1_0xX35e1cc>=1_0xX35e1e8>=1"
+ },
+ {
+  "id": "pgr2-a-kws-roadster-t1",
+  "title": "Phantom of the Opera House",
+  "desc": "Medal Every Event in Tier 1 of the Roadster Series",
+  "points": 3,
+  "condition": "0xX35e204>=1_0xX35e220>=1_0xX35e23c>=1"
+ },
+ {
+  "id": "pgr2-a-kws-roadster-t2",
+  "title": "Hickson Impossible",
+  "desc": "Medal Both Events in Tier 2 of the Roadster Series",
+  "points": 3,
+  "condition": "0xX35e258>=1_0xX35e274>=1"
+ },
+ {
+  "id": "pgr2-a-kws-roadster-t3",
+  "title": "Princes Among Men",
+  "desc": "Medal Every Event in Tier 3 of the Roadster Series",
+  "points": 4,
+  "condition": "0xX35e290>=1_0xX35e2ac>=1_0xX35e2c8>=1"
+ },
+ {
+  "id": "pgr2-a-kws-roadster-t4",
+  "title": "Bridge of Sighs",
+  "desc": "Medal Every Event in Tier 4 of the Roadster Series",
+  "points": 4,
+  "condition": "0xX35e2e4>=1_0xX35e300>=1_0xX35e31c>=1"
+ },
+ {
+  "id": "pgr2-a-kws-roadster",
+  "title": "Wind in Your Hair",
+  "desc": "Medal Every Event in the Roadster Series",
+  "points": 10,
+  "condition": "0xX35e204>=1_0xX35e220>=1_0xX35e23c>=1_0xX35e258>=1_0xX35e274>=1_0xX35e290>=1_0xX35e2ac>=1_0xX35e2c8>=1_0xX35e2e4>=1_0xX35e300>=1_0xX35e31c>=1"
+ },
+ {
+  "id": "pgr2-a-kws-classics-t1",
+  "title": "Barcelona Chair",
+  "desc": "Medal Every Event in Tier 1 of the Classics Series",
+  "points": 3,
+  "condition": "0xX35e338>=1_0xX35e354>=1_0xX35e370>=1"
+ },
+ {
+  "id": "pgr2-a-kws-classics-t2",
+  "title": "Catalan Not Catalan't",
+  "desc": "Medal the One on One on Catalan Challenge in the Classics Series",
+  "points": 2,
+  "condition": "0xX35e38c>=1"
+ },
+ {
+  "id": "pgr2-a-kws-classics-t3",
+  "title": "Antiques Roadshow",
+  "desc": "Medal Every Event in Tier 3 of the Classics Series",
+  "points": 4,
+  "condition": "0xX35e3a8>=1_0xX35e3c4>=1_0xX35e3e0>=1_0xX35e3fc>=1"
+ },
+ {
+  "id": "pgr2-a-kws-classics-t4",
+  "title": "Gothic Revival",
+  "desc": "Medal Every Event in Tier 4 of the Classics Series",
+  "points": 4,
+  "condition": "0xX35e418>=1_0xX35e434>=1_0xX35e450>=1"
+ },
+ {
+  "id": "pgr2-a-kws-classics",
+  "title": "Old School",
+  "desc": "Medal Every Event in the Classics Series",
+  "points": 10,
+  "condition": "0xX35e338>=1_0xX35e354>=1_0xX35e370>=1_0xX35e38c>=1_0xX35e3a8>=1_0xX35e3c4>=1_0xX35e3e0>=1_0xX35e3fc>=1_0xX35e418>=1_0xX35e434>=1_0xX35e450>=1"
+ },
+ {
+  "id": "pgr2-a-kws-sportscoupe-t1",
+  "title": "ABBA-solutely Flying",
+  "desc": "Medal Every Event in Tier 1 of the Sports Coupe Series",
+  "points": 3,
+  "condition": "0xX35e46c>=1_0xX35e488>=1_0xX35e4a4>=1"
+ },
+ {
+  "id": "pgr2-a-kws-sportscoupe-t2",
+  "title": "Northern Soul",
+  "desc": "Medal the One on One on Northern 3 in the Sports Coupe Series",
+  "points": 2,
+  "condition": "0xX35e4c0>=1"
+ },
+ {
+  "id": "pgr2-a-kws-sportscoupe-t3",
+  "title": "Warehouse Party",
+  "desc": "Medal Every Event in Tier 3 of the Sports Coupe Series",
+  "points": 4,
+  "condition": "0xX35e4dc>=1_0xX35e4f8>=1_0xX35e514>=1_0xX35e530>=1"
+ },
+ {
+  "id": "pgr2-a-kws-sportscoupe-t4",
+  "title": "Loop the Loser",
+  "desc": "Medal the One on One on Warehouse Loop in the Sports Coupe Series",
+  "points": 2,
+  "condition": "0xX35e54c>=1"
+ },
+ {
+  "id": "pgr2-a-kws-sportscoupe-t5",
+  "title": "Tram Lines",
+  "desc": "Medal Every Event in Tier 5 of the Sports Coupe Series",
+  "points": 5,
+  "condition": "0xX35e568>=1_0xX35e584>=1_0xX35e5a0>=1_0xX35e5bc>=1"
+ },
+ {
+  "id": "pgr2-a-kws-sportscoupe",
+  "title": "Grand Theft Coupe",
+  "desc": "Medal Every Event in the Sports Coupe Series",
+  "points": 12,
+  "condition": "0xX35e46c>=1_0xX35e488>=1_0xX35e4a4>=1_0xX35e4c0>=1_0xX35e4dc>=1_0xX35e4f8>=1_0xX35e514>=1_0xX35e530>=1_0xX35e54c>=1_0xX35e568>=1_0xX35e584>=1_0xX35e5a0>=1_0xX35e5bc>=1"
+ },
+ {
+  "id": "pgr2-a-kws-muscle-t1",
+  "title": "Magnificent Mile Eater",
+  "desc": "Medal Both Events in Tier 1 of the American Muscle Series",
+  "points": 3,
+  "condition": "0xX35e5d8>=1_0xX35e5f4>=1"
+ },
+ {
+  "id": "pgr2-a-kws-muscle-t2",
+  "title": "Loop Dogg",
+  "desc": "Medal Every Event in Tier 2 of the American Muscle Series",
+  "points": 4,
+  "condition": "0xX35e610>=1_0xX35e62c>=1_0xX35e648>=1_0xX35e664>=1"
+ },
+ {
+  "id": "pgr2-a-kws-muscle-t3",
+  "title": "Capitol Offence",
+  "desc": "Medal Both Events in Tier 3 of the American Muscle Series",
+  "points": 3,
+  "condition": "0xX35e680>=1_0xX35e69c>=1"
+ },
+ {
+  "id": "pgr2-a-kws-muscle-t4",
+  "title": "Constitutional",
+  "desc": "Medal Every Event in Tier 4 of the American Muscle Series",
+  "points": 4,
+  "condition": "0xX35e6b8>=1_0xX35e6d4>=1_0xX35e6f0>=1"
+ },
+ {
+  "id": "pgr2-a-kws-muscle-t5",
+  "title": "Wacker It In",
+  "desc": "Medal Every Event in Tier 5 of the American Muscle Series",
+  "points": 4,
+  "condition": "0xX35e70c>=1_0xX35e728>=1_0xX35e744>=1"
+ },
+ {
+  "id": "pgr2-a-kws-muscle",
+  "title": "Stars and Stripes",
+  "desc": "Medal Every Event in the American Muscle Series",
+  "points": 12,
+  "condition": "0xX35e5d8>=1_0xX35e5f4>=1_0xX35e610>=1_0xX35e62c>=1_0xX35e648>=1_0xX35e664>=1_0xX35e680>=1_0xX35e69c>=1_0xX35e6b8>=1_0xX35e6d4>=1_0xX35e6f0>=1_0xX35e70c>=1_0xX35e728>=1_0xX35e744>=1"
+ },
+ {
+  "id": "pgr2-a-kws-supercar-t1",
+  "title": "Florence Nightingale",
+  "desc": "Medal Both Events in Tier 1 of the Super Car Series",
+  "points": 3,
+  "condition": "0xX35e760>=1_0xX35e77c>=1"
+ },
+ {
+  "id": "pgr2-a-kws-supercar-t2",
+  "title": "Vecchio Behaviour",
+  "desc": "Medal Every Event in Tier 2 of the Super Car Series",
+  "points": 4,
+  "condition": "0xX35e798>=1_0xX35e7b4>=1_0xX35e7d0>=1"
+ },
+ {
+  "id": "pgr2-a-kws-supercar-t3",
+  "title": "Haggis Hunter",
+  "desc": "Medal Every Event in Tier 3 of the Super Car Series",
+  "points": 3,
+  "condition": "0xX35e7ec>=1_0xX35e808>=1_0xX35e824>=1"
+ },
+ {
+  "id": "pgr2-a-kws-supercar-t4",
+  "title": "Loop of Luxury",
+  "desc": "Medal the One on One on Princes Street Loop in the Super Car Series",
+  "points": 2,
+  "condition": "0xX35e840>=1"
+ },
+ {
+  "id": "pgr2-a-kws-supercar-t5",
+  "title": "Kangaroo Caught",
+  "desc": "Medal Both Events in Tier 5 of the Super Car Series",
+  "points": 3,
+  "condition": "0xX35e85c>=1_0xX35e878>=1"
+ },
+ {
+  "id": "pgr2-a-kws-supercar-t6",
+  "title": "Rocks and Rolls",
+  "desc": "Medal Every Event in Tier 6 of the Super Car Series",
+  "points": 5,
+  "condition": "0xX35e894>=1_0xX35e8b0>=1_0xX35e8cc>=1"
+ },
+ {
+  "id": "pgr2-a-kws-supercar",
+  "title": "Super, Thanks",
+  "desc": "Medal Every Event in the Super Car Series",
+  "points": 13,
+  "condition": "0xX35e760>=1_0xX35e77c>=1_0xX35e798>=1_0xX35e7b4>=1_0xX35e7d0>=1_0xX35e7ec>=1_0xX35e808>=1_0xX35e824>=1_0xX35e840>=1_0xX35e85c>=1_0xX35e878>=1_0xX35e894>=1_0xX35e8b0>=1_0xX35e8cc>=1"
+ },
+ {
+  "id": "pgr2-a-kws-gt-t1",
+  "title": "Grand Tourist",
+  "desc": "Medal Every Event in Tier 1 of the Grand Touring Series",
+  "points": 3,
+  "condition": "0xX35e8e8>=1_0xX35e904>=1_0xX35e920>=1"
+ },
+ {
+  "id": "pgr2-a-kws-gt-t2",
+  "title": "Duty Free",
+  "desc": "Medal Every Event in Tier 2 of the Grand Touring Series",
+  "points": 4,
+  "condition": "0xX35e93c>=1_0xX35e958>=1_0xX35e974>=1"
+ },
+ {
+  "id": "pgr2-a-kws-gt-t3",
+  "title": "KGB and Q",
+  "desc": "Medal Every Event in Tier 3 of the Grand Touring Series",
+  "points": 4,
+  "condition": "0xX35e990>=1_0xX35e9ac>=1_0xX35e9c8>=1"
+ },
+ {
+  "id": "pgr2-a-kws-gt-t4",
+  "title": "Speed Freak Show",
+  "desc": "Medal the One on One on Speed Freak in the Grand Touring Series",
+  "points": 2,
+  "condition": "0xX35e9e4>=1"
+ },
+ {
+  "id": "pgr2-a-kws-gt-t5",
+  "title": "Gaudi Bodywork",
+  "desc": "Medal Every Event in Tier 5 of the Grand Touring Series",
+  "points": 4,
+  "condition": "0xX35ea00>=1_0xX35ea1c>=1_0xX35ea38>=1_0xX35ea54>=1"
+ },
+ {
+  "id": "pgr2-a-kws-gt-t6",
+  "title": "Tour of Duty",
+  "desc": "Medal Both Events in Tier 6 of the Grand Touring Series",
+  "points": 5,
+  "condition": "0xX35ea70>=1_0xX35ea8c>=1"
+ },
+ {
+  "id": "pgr2-a-kws-gt",
+  "title": "Around the World",
+  "desc": "Medal Every Event in the Grand Touring Series",
+  "points": 14,
+  "condition": "0xX35e8e8>=1_0xX35e904>=1_0xX35e920>=1_0xX35e93c>=1_0xX35e958>=1_0xX35e974>=1_0xX35e990>=1_0xX35e9ac>=1_0xX35e9c8>=1_0xX35e9e4>=1_0xX35ea00>=1_0xX35ea1c>=1_0xX35ea38>=1_0xX35ea54>=1_0xX35ea70>=1_0xX35ea8c>=1"
+ },
+ {
+  "id": "pgr2-a-kws-track-t1",
+  "title": "Ringer",
+  "desc": "Medal Every Event in Tier 1 of the Track Specials Series",
+  "points": 5,
+  "condition": "0xX35eaa8>=1_0xX35eac4>=1_0xX35eae0>=1_0xX35eafc>=1"
+ },
+ {
+  "id": "pgr2-a-kws-track-t2",
+  "title": "Green Hell of a Guy",
+  "desc": "Medal the One on One on Nordschleife 6 in the Track Specials Series",
+  "points": 2,
+  "condition": "0xX35eb18>=1"
+ },
+ {
+  "id": "pgr2-a-kws-track-t3",
+  "title": "Meatball Service",
+  "desc": "Medal Every Event in Tier 3 of the Track Specials Series",
+  "points": 5,
+  "condition": "0xX35eb34>=1_0xX35eb50>=1_0xX35eb6c>=1_0xX35eb88>=1"
+ },
+ {
+  "id": "pgr2-a-kws-track-t4",
+  "title": "Northern Exposure",
+  "desc": "Medal the One on One on Northern in the Track Specials Series",
+  "points": 2,
+  "condition": "0xX35eba4>=1"
+ },
+ {
+  "id": "pgr2-a-kws-track-t5",
+  "title": "Da Vinci Load",
+  "desc": "Medal Every Event in Tier 5 of the Track Specials Series",
+  "points": 5,
+  "condition": "0xX35ebc0>=1_0xX35ebdc>=1_0xX35ebf8>=1_0xX35ec14>=1"
+ },
+ {
+  "id": "pgr2-a-kws-track-t6",
+  "title": "Cornered by the KGB",
+  "desc": "Medal the One on One on KGB Corner in the Track Specials Series",
+  "points": 2,
+  "condition": "0xX35ec30>=1"
+ },
+ {
+  "id": "pgr2-a-kws-track-t7",
+  "title": "Ring Leader",
+  "desc": "Medal Both Events in Tier 7 of the Track Specials Series",
+  "points": 5,
+  "condition": "0xX35ec4c>=1_0xX35ec68>=1"
+ },
+ {
+  "id": "pgr2-a-kws-track",
+  "title": "Green Hell, Green Light",
+  "desc": "Medal Every Event in the Track Specials Series",
+  "points": 15,
+  "condition": "0xX35eaa8>=1_0xX35eac4>=1_0xX35eae0>=1_0xX35eafc>=1_0xX35eb18>=1_0xX35eb34>=1_0xX35eb50>=1_0xX35eb6c>=1_0xX35eb88>=1_0xX35eba4>=1_0xX35ebc0>=1_0xX35ebdc>=1_0xX35ebf8>=1_0xX35ec14>=1_0xX35ec30>=1_0xX35ec4c>=1_0xX35ec68>=1"
+ },
+ {
+  "id": "pgr2-a-kws-extreme-t1",
+  "title": "Chicago Hope",
+  "desc": "Medal Every Event in Tier 1 of the Extreme Series",
+  "points": 4,
+  "condition": "0xX35ec84>=1_0xX35eca0>=1_0xX35ecbc>=1"
+ },
+ {
+  "id": "pgr2-a-kws-extreme-t2",
+  "title": "Triple Bypass",
+  "desc": "Medal Every Event in Tier 2 of the Extreme Series",
+  "points": 4,
+  "condition": "0xX35ecd8>=1_0xX35ecf4>=1_0xX35ed10>=1"
+ },
+ {
+  "id": "pgr2-a-kws-extreme-t3",
+  "title": "Cone of Silence",
+  "desc": "Medal Every Event in Tier 3 of the Extreme Series",
+  "points": 5,
+  "condition": "0xX35ed2c>=1_0xX35ed48>=1_0xX35ed64>=1"
+ },
+ {
+  "id": "pgr2-a-kws-extreme-t4",
+  "title": "Executive Disorder",
+  "desc": "Medal Every Event in Tier 4 of the Extreme Series",
+  "points": 6,
+  "condition": "0xX35ed80>=1_0xX35ed9c>=1_0xX35edb8>=1"
+ },
+ {
+  "id": "pgr2-a-kws-extreme-t5",
+  "title": "Gothic Horror",
+  "desc": "Medal Both Events in Tier 5 of the Extreme Series",
+  "points": 3,
+  "condition": "0xX35edd4>=1_0xX35edf0>=1"
+ },
+ {
+  "id": "pgr2-a-kws-extreme-t6",
+  "title": "Bay Watch",
+  "desc": "Medal Every Event in Tier 6 of the Extreme Series",
+  "points": 5,
+  "condition": "0xX35ee0c>=1_0xX35ee28>=1_0xX35ee44>=1"
+ },
+ {
+  "id": "pgr2-a-kws-extreme",
+  "title": "Extreme Measures",
+  "desc": "Medal Every Event in the Extreme Series",
+  "points": 16,
+  "condition": "0xX35ec84>=1_0xX35eca0>=1_0xX35ecbc>=1_0xX35ecd8>=1_0xX35ecf4>=1_0xX35ed10>=1_0xX35ed2c>=1_0xX35ed48>=1_0xX35ed64>=1_0xX35ed80>=1_0xX35ed9c>=1_0xX35edb8>=1_0xX35edd4>=1_0xX35edf0>=1_0xX35ee0c>=1_0xX35ee28>=1_0xX35ee44>=1"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-t1",
+  "title": "Three Rings Circus",
+  "desc": "Medal Every Event in Tier 1 of the Ultimate Series",
+  "points": 6,
+  "condition": "0xX35ee60>=1_0xX35ee7c>=1_0xX35ee98>=1"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-t2",
+  "title": "Eleventh Hour",
+  "desc": "Medal the Street Race on Nordschleife 11 in the Ultimate Series",
+  "points": 3,
+  "condition": "0xX35eeb4>=1"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-t3",
+  "title": "Renaissance Man",
+  "desc": "Medal Both Events in Tier 3 of the Ultimate Series",
+  "points": 4,
+  "condition": "0xX35eed0>=1_0xX35eeec>=1"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-t4",
+  "title": "Speed Smörgåsbord",
+  "desc": "Medal Both Events in Tier 4 of the Ultimate Series",
+  "points": 4,
+  "condition": "0xX35ef08>=1_0xX35ef24>=1"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-t5",
+  "title": "Basil's Faulty Powers",
+  "desc": "Medal the Street Race on St Basil's Circle in the Ultimate Series",
+  "points": 3,
+  "condition": "0xX35ef40>=1"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-t6",
+  "title": "Cotton On",
+  "desc": "Medal the Street Race on Cotton Tree Drive in the Ultimate Series",
+  "points": 3,
+  "condition": "0xX35ef5c>=1"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-t7",
+  "title": "Raising the Tsunami",
+  "desc": "Medal the Street Race on Yokohama Challenge in the Ultimate Series",
+  "points": 3,
+  "condition": "0xX35ef78>=1"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-t8",
+  "title": "Rock the Wharf",
+  "desc": "Medal Both Events in Tier 8 of the Ultimate Series",
+  "points": 4,
+  "condition": "0xX35ef94>=1_0xX35efb0>=1"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-t9",
+  "title": "Windy City Wing",
+  "desc": "Medal Both Events in Tier 9 of the Ultimate Series",
+  "points": 4,
+  "condition": "0xX35efcc>=1_0xX35efe8>=1"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-t10",
+  "title": "Say Cheese, Mr President",
+  "desc": "Medal the Speed Camera on Speed Camera Track 2 in the Ultimate Series",
+  "points": 3,
+  "condition": "0xX35f004>=1"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-t11",
+  "title": "Spanish Acquisition",
+  "desc": "Medal the Street Race on Catalan Challenge in the Ultimate Series",
+  "points": 3,
+  "condition": "0xX35f020>=1"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-t12",
+  "title": "Grass Kicker",
+  "desc": "Medal the Street Race on Grassmarket West in the Ultimate Series",
+  "points": 3,
+  "condition": "0xX35f03c>=1"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-t13",
+  "title": "Lord of the Ring",
+  "desc": "Medal the Street Race on Nordschleife 1 in the Ultimate Series",
+  "points": 7,
+  "condition": "0xX35f058>=1"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate",
+  "title": "The Ultimate Driver",
+  "desc": "Medal Every Event in the Ultimate Series",
+  "points": 20,
+  "condition": "0xX35ee60>=1_0xX35ee7c>=1_0xX35ee98>=1_0xX35eeb4>=1_0xX35eed0>=1_0xX35eeec>=1_0xX35ef08>=1_0xX35ef24>=1_0xX35ef40>=1_0xX35ef5c>=1_0xX35ef78>=1_0xX35ef94>=1_0xX35efb0>=1_0xX35efcc>=1_0xX35efe8>=1_0xX35f004>=1_0xX35f020>=1_0xX35f03c>=1_0xX35f058>=1"
+ },
+ {
+  "id": "pgr2-a-kws-all",
+  "title": "World Series Champion",
+  "desc": "Medal Every Event in the Kudos World Series",
+  "points": 100,
+  "condition": "0xX35dda4>=1_0xX35ddc0>=1_0xX35dddc>=1_0xX35ddf8>=1_0xX35de14>=1_0xX35de30>=1_0xX35de4c>=1_0xX35de68>=1_0xX35de84>=1_0xX35dea0>=1_0xX35debc>=1_0xX35ded8>=1_0xX35def4>=1_0xX35df10>=1_0xX35df2c>=1_0xX35df48>=1_0xX35df64>=1_0xX35df80>=1_0xX35df9c>=1_0xX35dfb8>=1_0xX35dfd4>=1_0xX35dff0>=1_0xX35e00c>=1_0xX35e028>=1_0xX35e044>=1_0xX35e060>=1_0xX35e07c>=1_0xX35e098>=1_0xX35e0b4>=1_0xX35e0d0>=1_0xX35e0ec>=1_0xX35e108>=1_0xX35e124>=1_0xX35e140>=1_0xX35e15c>=1_0xX35e178>=1_0xX35e194>=1_0xX35e1b0>=1_0xX35e1cc>=1_0xX35e1e8>=1_0xX35e204>=1_0xX35e220>=1_0xX35e23c>=1_0xX35e258>=1_0xX35e274>=1_0xX35e290>=1_0xX35e2ac>=1_0xX35e2c8>=1_0xX35e2e4>=1_0xX35e300>=1_0xX35e31c>=1_0xX35e338>=1_0xX35e354>=1_0xX35e370>=1_0xX35e38c>=1_0xX35e3a8>=1_0xX35e3c4>=1_0xX35e3e0>=1_0xX35e3fc>=1_0xX35e418>=1_0xX35e434>=1_0xX35e450>=1_0xX35e46c>=1_0xX35e488>=1_0xX35e4a4>=1_0xX35e4c0>=1_0xX35e4dc>=1_0xX35e4f8>=1_0xX35e514>=1_0xX35e530>=1_0xX35e54c>=1_0xX35e568>=1_0xX35e584>=1_0xX35e5a0>=1_0xX35e5bc>=1_0xX35e5d8>=1_0xX35e5f4>=1_0xX35e610>=1_0xX35e62c>=1_0xX35e648>=1_0xX35e664>=1_0xX35e680>=1_0xX35e69c>=1_0xX35e6b8>=1_0xX35e6d4>=1_0xX35e6f0>=1_0xX35e70c>=1_0xX35e728>=1_0xX35e744>=1_0xX35e760>=1_0xX35e77c>=1_0xX35e798>=1_0xX35e7b4>=1_0xX35e7d0>=1_0xX35e7ec>=1_0xX35e808>=1_0xX35e824>=1_0xX35e840>=1_0xX35e85c>=1_0xX35e878>=1_0xX35e894>=1_0xX35e8b0>=1_0xX35e8cc>=1_0xX35e8e8>=1_0xX35e904>=1_0xX35e920>=1_0xX35e93c>=1_0xX35e958>=1_0xX35e974>=1_0xX35e990>=1_0xX35e9ac>=1_0xX35e9c8>=1_0xX35e9e4>=1_0xX35ea00>=1_0xX35ea1c>=1_0xX35ea38>=1_0xX35ea54>=1_0xX35ea70>=1_0xX35ea8c>=1_0xX35eaa8>=1_0xX35eac4>=1_0xX35eae0>=1_0xX35eafc>=1_0xX35eb18>=1_0xX35eb34>=1_0xX35eb50>=1_0xX35eb6c>=1_0xX35eb88>=1_0xX35eba4>=1_0xX35ebc0>=1_0xX35ebdc>=1_0xX35ebf8>=1_0xX35ec14>=1_0xX35ec30>=1_0xX35ec4c>=1_0xX35ec68>=1_0xX35ec84>=1_0xX35eca0>=1_0xX35ecbc>=1_0xX35ecd8>=1_0xX35ecf4>=1_0xX35ed10>=1_0xX35ed2c>=1_0xX35ed48>=1_0xX35ed64>=1_0xX35ed80>=1_0xX35ed9c>=1_0xX35edb8>=1_0xX35edd4>=1_0xX35edf0>=1_0xX35ee0c>=1_0xX35ee28>=1_0xX35ee44>=1_0xX35ee60>=1_0xX35ee7c>=1_0xX35ee98>=1_0xX35eeb4>=1_0xX35eed0>=1_0xX35eeec>=1_0xX35ef08>=1_0xX35ef24>=1_0xX35ef40>=1_0xX35ef5c>=1_0xX35ef78>=1_0xX35ef94>=1_0xX35efb0>=1_0xX35efcc>=1_0xX35efe8>=1_0xX35f004>=1_0xX35f020>=1_0xX35f03c>=1_0xX35f058>=1"
+ },
+ {
+  "id": "pgr2-a-kws-first-plat",
+  "title": "Expert Opinion",
+  "desc": "Earn a Platinum Medal on Any Kudos World Series Event",
+  "points": 5,
+  "condition": "1=1S0xX35dda4>=5S0xX35ddc0>=5S0xX35dddc>=5S0xX35ddf8>=5S0xX35de14>=5S0xX35de30>=5S0xX35de4c>=5S0xX35de68>=5S0xX35de84>=5S0xX35dea0>=5S0xX35debc>=5S0xX35ded8>=5S0xX35def4>=5S0xX35df10>=5S0xX35df2c>=5S0xX35df48>=5S0xX35df64>=5S0xX35df80>=5S0xX35df9c>=5S0xX35dfb8>=5S0xX35dfd4>=5S0xX35dff0>=5S0xX35e00c>=5S0xX35e028>=5S0xX35e044>=5S0xX35e060>=5S0xX35e07c>=5S0xX35e098>=5S0xX35e0b4>=5S0xX35e0d0>=5S0xX35e0ec>=5S0xX35e108>=5S0xX35e124>=5S0xX35e140>=5S0xX35e15c>=5S0xX35e178>=5S0xX35e194>=5S0xX35e1b0>=5S0xX35e1cc>=5S0xX35e1e8>=5S0xX35e204>=5S0xX35e220>=5S0xX35e23c>=5S0xX35e258>=5S0xX35e274>=5S0xX35e290>=5S0xX35e2ac>=5S0xX35e2c8>=5S0xX35e2e4>=5S0xX35e300>=5S0xX35e31c>=5S0xX35e338>=5S0xX35e354>=5S0xX35e370>=5S0xX35e38c>=5S0xX35e3a8>=5S0xX35e3c4>=5S0xX35e3e0>=5S0xX35e3fc>=5S0xX35e418>=5S0xX35e434>=5S0xX35e450>=5S0xX35e46c>=5S0xX35e488>=5S0xX35e4a4>=5S0xX35e4c0>=5S0xX35e4dc>=5S0xX35e4f8>=5S0xX35e514>=5S0xX35e530>=5S0xX35e54c>=5S0xX35e568>=5S0xX35e584>=5S0xX35e5a0>=5S0xX35e5bc>=5S0xX35e5d8>=5S0xX35e5f4>=5S0xX35e610>=5S0xX35e62c>=5S0xX35e648>=5S0xX35e664>=5S0xX35e680>=5S0xX35e69c>=5S0xX35e6b8>=5S0xX35e6d4>=5S0xX35e6f0>=5S0xX35e70c>=5S0xX35e728>=5S0xX35e744>=5S0xX35e760>=5S0xX35e77c>=5S0xX35e798>=5S0xX35e7b4>=5S0xX35e7d0>=5S0xX35e7ec>=5S0xX35e808>=5S0xX35e824>=5S0xX35e840>=5S0xX35e85c>=5S0xX35e878>=5S0xX35e894>=5S0xX35e8b0>=5S0xX35e8cc>=5S0xX35e8e8>=5S0xX35e904>=5S0xX35e920>=5S0xX35e93c>=5S0xX35e958>=5S0xX35e974>=5S0xX35e990>=5S0xX35e9ac>=5S0xX35e9c8>=5S0xX35e9e4>=5S0xX35ea00>=5S0xX35ea1c>=5S0xX35ea38>=5S0xX35ea54>=5S0xX35ea70>=5S0xX35ea8c>=5S0xX35eaa8>=5S0xX35eac4>=5S0xX35eae0>=5S0xX35eafc>=5S0xX35eb18>=5S0xX35eb34>=5S0xX35eb50>=5S0xX35eb6c>=5S0xX35eb88>=5S0xX35eba4>=5S0xX35ebc0>=5S0xX35ebdc>=5S0xX35ebf8>=5S0xX35ec14>=5S0xX35ec30>=5S0xX35ec4c>=5S0xX35ec68>=5S0xX35ec84>=5S0xX35eca0>=5S0xX35ecbc>=5S0xX35ecd8>=5S0xX35ecf4>=5S0xX35ed10>=5S0xX35ed2c>=5S0xX35ed48>=5S0xX35ed64>=5S0xX35ed80>=5S0xX35ed9c>=5S0xX35edb8>=5S0xX35edd4>=5S0xX35edf0>=5S0xX35ee0c>=5S0xX35ee28>=5S0xX35ee44>=5S0xX35ee60>=5S0xX35ee7c>=5S0xX35ee98>=5S0xX35eeb4>=5S0xX35eed0>=5S0xX35eeec>=5S0xX35ef08>=5S0xX35ef24>=5S0xX35ef40>=5S0xX35ef5c>=5S0xX35ef78>=5S0xX35ef94>=5S0xX35efb0>=5S0xX35efcc>=5S0xX35efe8>=5S0xX35f004>=5S0xX35f020>=5S0xX35f03c>=5S0xX35f058>=5"
+ },
+ {
+  "id": "pgr2-a-kws-compact-gold",
+  "title": "Pocket Rocket Gold",
+  "desc": "Earn Gold or Better on Every Event in the Compact Sports Series",
+  "points": 3,
+  "condition": "0xX35dda4>=4_0xX35ddc0>=4_0xX35dddc>=4_0xX35ddf8>=4_0xX35de14>=4_0xX35de30>=4_0xX35de4c>=4"
+ },
+ {
+  "id": "pgr2-a-kws-compact-plat",
+  "title": "Compact Disc",
+  "desc": "Earn Platinum on Every Event in the Compact Sports Series",
+  "points": 4,
+  "condition": "0xX35dda4>=5_0xX35ddc0>=5_0xX35dddc>=5_0xX35ddf8>=5_0xX35de14>=5_0xX35de30>=5_0xX35de4c>=5"
+ },
+ {
+  "id": "pgr2-a-kws-convertible-gold",
+  "title": "Golden Tan",
+  "desc": "Earn Gold or Better on Every Event in the Sports Convertible Series",
+  "points": 3,
+  "condition": "0xX35de68>=4_0xX35de84>=4_0xX35dea0>=4_0xX35debc>=4_0xX35ded8>=4_0xX35def4>=4_0xX35df10>=4"
+ },
+ {
+  "id": "pgr2-a-kws-convertible-plat",
+  "title": "Topless Model",
+  "desc": "Earn Platinum on Every Event in the Sports Convertible Series",
+  "points": 4,
+  "condition": "0xX35de68>=5_0xX35de84>=5_0xX35dea0>=5_0xX35debc>=5_0xX35ded8>=5_0xX35def4>=5_0xX35df10>=5"
+ },
+ {
+  "id": "pgr2-a-kws-coupe-gold",
+  "title": "Gold Coupe-on",
+  "desc": "Earn Gold or Better on Every Event in the Coupe Series",
+  "points": 3,
+  "condition": "0xX35df2c>=4_0xX35df48>=4_0xX35df64>=4_0xX35df80>=4_0xX35df9c>=4_0xX35dfb8>=4_0xX35dfd4>=4_0xX35dff0>=4"
+ },
+ {
+  "id": "pgr2-a-kws-coupe-plat",
+  "title": "Two-Door Cinema Club",
+  "desc": "Earn Platinum on Every Event in the Coupe Series",
+  "points": 5,
+  "condition": "0xX35df2c>=5_0xX35df48>=5_0xX35df64>=5_0xX35df80>=5_0xX35df9c>=5_0xX35dfb8>=5_0xX35dfd4>=5_0xX35dff0>=5"
+ },
+ {
+  "id": "pgr2-a-kws-utility-gold",
+  "title": "Chelsea Tractor",
+  "desc": "Earn Gold or Better on Every Event in the Sport Utility Series",
+  "points": 3,
+  "condition": "0xX35e00c>=4_0xX35e028>=4_0xX35e044>=4_0xX35e060>=4_0xX35e07c>=4_0xX35e098>=4_0xX35e0b4>=4_0xX35e0d0>=4"
+ },
+ {
+  "id": "pgr2-a-kws-utility-plat",
+  "title": "Soft Roader, Hard Case",
+  "desc": "Earn Platinum on Every Event in the Sport Utility Series",
+  "points": 5,
+  "condition": "0xX35e00c>=5_0xX35e028>=5_0xX35e044>=5_0xX35e060>=5_0xX35e07c>=5_0xX35e098>=5_0xX35e0b4>=5_0xX35e0d0>=5"
+ },
+ {
+  "id": "pgr2-a-kws-pacific-gold",
+  "title": "Rising Sun Gold",
+  "desc": "Earn Gold or Better on Every Event in the Pacific Muscle Series",
+  "points": 4,
+  "condition": "0xX35e0ec>=4_0xX35e108>=4_0xX35e124>=4_0xX35e140>=4_0xX35e15c>=4_0xX35e178>=4_0xX35e194>=4_0xX35e1b0>=4_0xX35e1cc>=4_0xX35e1e8>=4"
+ },
+ {
+  "id": "pgr2-a-kws-pacific-plat",
+  "title": "Drift King",
+  "desc": "Earn Platinum on Every Event in the Pacific Muscle Series",
+  "points": 6,
+  "condition": "0xX35e0ec>=5_0xX35e108>=5_0xX35e124>=5_0xX35e140>=5_0xX35e15c>=5_0xX35e178>=5_0xX35e194>=5_0xX35e1b0>=5_0xX35e1cc>=5_0xX35e1e8>=5"
+ },
+ {
+  "id": "pgr2-a-kws-roadster-gold",
+  "title": "Goldilocks",
+  "desc": "Earn Gold or Better on Every Event in the Roadster Series",
+  "points": 4,
+  "condition": "0xX35e204>=4_0xX35e220>=4_0xX35e23c>=4_0xX35e258>=4_0xX35e274>=4_0xX35e290>=4_0xX35e2ac>=4_0xX35e2c8>=4_0xX35e2e4>=4_0xX35e300>=4_0xX35e31c>=4"
+ },
+ {
+  "id": "pgr2-a-kws-roadster-plat",
+  "title": "Weight Watcher",
+  "desc": "Earn Platinum on Every Event in the Roadster Series",
+  "points": 6,
+  "condition": "0xX35e204>=5_0xX35e220>=5_0xX35e23c>=5_0xX35e258>=5_0xX35e274>=5_0xX35e290>=5_0xX35e2ac>=5_0xX35e2c8>=5_0xX35e2e4>=5_0xX35e300>=5_0xX35e31c>=5"
+ },
+ {
+  "id": "pgr2-a-kws-classics-gold",
+  "title": "Golden Oldies",
+  "desc": "Earn Gold or Better on Every Event in the Classics Series",
+  "points": 4,
+  "condition": "0xX35e338>=4_0xX35e354>=4_0xX35e370>=4_0xX35e38c>=4_0xX35e3a8>=4_0xX35e3c4>=4_0xX35e3e0>=4_0xX35e3fc>=4_0xX35e418>=4_0xX35e434>=4_0xX35e450>=4"
+ },
+ {
+  "id": "pgr2-a-kws-classics-plat",
+  "title": "Vintage Year",
+  "desc": "Earn Platinum on Every Event in the Classics Series",
+  "points": 6,
+  "condition": "0xX35e338>=5_0xX35e354>=5_0xX35e370>=5_0xX35e38c>=5_0xX35e3a8>=5_0xX35e3c4>=5_0xX35e3e0>=5_0xX35e3fc>=5_0xX35e418>=5_0xX35e434>=5_0xX35e450>=5"
+ },
+ {
+  "id": "pgr2-a-kws-sportscoupe-gold",
+  "title": "Gold Card Member",
+  "desc": "Earn Gold or Better on Every Event in the Sports Coupe Series",
+  "points": 4,
+  "condition": "0xX35e46c>=4_0xX35e488>=4_0xX35e4a4>=4_0xX35e4c0>=4_0xX35e4dc>=4_0xX35e4f8>=4_0xX35e514>=4_0xX35e530>=4_0xX35e54c>=4_0xX35e568>=4_0xX35e584>=4_0xX35e5a0>=4_0xX35e5bc>=4"
+ },
+ {
+  "id": "pgr2-a-kws-sportscoupe-plat",
+  "title": "Executive Decision",
+  "desc": "Earn Platinum on Every Event in the Sports Coupe Series",
+  "points": 7,
+  "condition": "0xX35e46c>=5_0xX35e488>=5_0xX35e4a4>=5_0xX35e4c0>=5_0xX35e4dc>=5_0xX35e4f8>=5_0xX35e514>=5_0xX35e530>=5_0xX35e54c>=5_0xX35e568>=5_0xX35e584>=5_0xX35e5a0>=5_0xX35e5bc>=5"
+ },
+ {
+  "id": "pgr2-a-kws-muscle-gold",
+  "title": "Fort Knocks",
+  "desc": "Earn Gold or Better on Every Event in the American Muscle Series",
+  "points": 5,
+  "condition": "0xX35e5d8>=4_0xX35e5f4>=4_0xX35e610>=4_0xX35e62c>=4_0xX35e648>=4_0xX35e664>=4_0xX35e680>=4_0xX35e69c>=4_0xX35e6b8>=4_0xX35e6d4>=4_0xX35e6f0>=4_0xX35e70c>=4_0xX35e728>=4_0xX35e744>=4"
+ },
+ {
+  "id": "pgr2-a-kws-muscle-plat",
+  "title": "Rubber Baron",
+  "desc": "Earn Platinum on Every Event in the American Muscle Series",
+  "points": 7,
+  "condition": "0xX35e5d8>=5_0xX35e5f4>=5_0xX35e610>=5_0xX35e62c>=5_0xX35e648>=5_0xX35e664>=5_0xX35e680>=5_0xX35e69c>=5_0xX35e6b8>=5_0xX35e6d4>=5_0xX35e6f0>=5_0xX35e70c>=5_0xX35e728>=5_0xX35e744>=5"
+ },
+ {
+  "id": "pgr2-a-kws-supercar-gold",
+  "title": "Goldfinger",
+  "desc": "Earn Gold or Better on Every Event in the Super Car Series",
+  "points": 5,
+  "condition": "0xX35e760>=4_0xX35e77c>=4_0xX35e798>=4_0xX35e7b4>=4_0xX35e7d0>=4_0xX35e7ec>=4_0xX35e808>=4_0xX35e824>=4_0xX35e840>=4_0xX35e85c>=4_0xX35e878>=4_0xX35e894>=4_0xX35e8b0>=4_0xX35e8cc>=4"
+ },
+ {
+  "id": "pgr2-a-kws-supercar-plat",
+  "title": "Poster Child",
+  "desc": "Earn Platinum on Every Event in the Super Car Series",
+  "points": 7,
+  "condition": "0xX35e760>=5_0xX35e77c>=5_0xX35e798>=5_0xX35e7b4>=5_0xX35e7d0>=5_0xX35e7ec>=5_0xX35e808>=5_0xX35e824>=5_0xX35e840>=5_0xX35e85c>=5_0xX35e878>=5_0xX35e894>=5_0xX35e8b0>=5_0xX35e8cc>=5"
+ },
+ {
+  "id": "pgr2-a-kws-gt-gold",
+  "title": "Gold Reserve",
+  "desc": "Earn Gold or Better on Every Event in the Grand Touring Series",
+  "points": 5,
+  "condition": "0xX35e8e8>=4_0xX35e904>=4_0xX35e920>=4_0xX35e93c>=4_0xX35e958>=4_0xX35e974>=4_0xX35e990>=4_0xX35e9ac>=4_0xX35e9c8>=4_0xX35e9e4>=4_0xX35ea00>=4_0xX35ea1c>=4_0xX35ea38>=4_0xX35ea54>=4_0xX35ea70>=4_0xX35ea8c>=4"
+ },
+ {
+  "id": "pgr2-a-kws-gt-plat",
+  "title": "Continental Shift",
+  "desc": "Earn Platinum on Every Event in the Grand Touring Series",
+  "points": 8,
+  "condition": "0xX35e8e8>=5_0xX35e904>=5_0xX35e920>=5_0xX35e93c>=5_0xX35e958>=5_0xX35e974>=5_0xX35e990>=5_0xX35e9ac>=5_0xX35e9c8>=5_0xX35e9e4>=5_0xX35ea00>=5_0xX35ea1c>=5_0xX35ea38>=5_0xX35ea54>=5_0xX35ea70>=5_0xX35ea8c>=5"
+ },
+ {
+  "id": "pgr2-a-kws-track-gold",
+  "title": "Gold Digger",
+  "desc": "Earn Gold or Better on Every Event in the Track Specials Series",
+  "points": 5,
+  "condition": "0xX35eaa8>=4_0xX35eac4>=4_0xX35eae0>=4_0xX35eafc>=4_0xX35eb18>=4_0xX35eb34>=4_0xX35eb50>=4_0xX35eb6c>=4_0xX35eb88>=4_0xX35eba4>=4_0xX35ebc0>=4_0xX35ebdc>=4_0xX35ebf8>=4_0xX35ec14>=4_0xX35ec30>=4_0xX35ec4c>=4_0xX35ec68>=4"
+ },
+ {
+  "id": "pgr2-a-kws-track-plat",
+  "title": "Slick Rick",
+  "desc": "Earn Platinum on Every Event in the Track Specials Series",
+  "points": 8,
+  "condition": "0xX35eaa8>=5_0xX35eac4>=5_0xX35eae0>=5_0xX35eafc>=5_0xX35eb18>=5_0xX35eb34>=5_0xX35eb50>=5_0xX35eb6c>=5_0xX35eb88>=5_0xX35eba4>=5_0xX35ebc0>=5_0xX35ebdc>=5_0xX35ebf8>=5_0xX35ec14>=5_0xX35ec30>=5_0xX35ec4c>=5_0xX35ec68>=5"
+ },
+ {
+  "id": "pgr2-a-kws-extreme-gold",
+  "title": "Au Naturel",
+  "desc": "Earn Gold or Better on Every Event in the Extreme Series",
+  "points": 6,
+  "condition": "0xX35ec84>=4_0xX35eca0>=4_0xX35ecbc>=4_0xX35ecd8>=4_0xX35ecf4>=4_0xX35ed10>=4_0xX35ed2c>=4_0xX35ed48>=4_0xX35ed64>=4_0xX35ed80>=4_0xX35ed9c>=4_0xX35edb8>=4_0xX35edd4>=4_0xX35edf0>=4_0xX35ee0c>=4_0xX35ee28>=4_0xX35ee44>=4"
+ },
+ {
+  "id": "pgr2-a-kws-extreme-plat",
+  "title": "Bedroom Wall of Fame",
+  "desc": "Earn Platinum on Every Event in the Extreme Series",
+  "points": 9,
+  "condition": "0xX35ec84>=5_0xX35eca0>=5_0xX35ecbc>=5_0xX35ecd8>=5_0xX35ecf4>=5_0xX35ed10>=5_0xX35ed2c>=5_0xX35ed48>=5_0xX35ed64>=5_0xX35ed80>=5_0xX35ed9c>=5_0xX35edb8>=5_0xX35edd4>=5_0xX35edf0>=5_0xX35ee0c>=5_0xX35ee28>=5_0xX35ee44>=5"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-gold",
+  "title": "Gold Bar None",
+  "desc": "Earn Gold or Better on Every Event in the Ultimate Series",
+  "points": 6,
+  "condition": "0xX35ee60>=4_0xX35ee7c>=4_0xX35ee98>=4_0xX35eeb4>=4_0xX35eed0>=4_0xX35eeec>=4_0xX35ef08>=4_0xX35ef24>=4_0xX35ef40>=4_0xX35ef5c>=4_0xX35ef78>=4_0xX35ef94>=4_0xX35efb0>=4_0xX35efcc>=4_0xX35efe8>=4_0xX35f004>=4_0xX35f020>=4_0xX35f03c>=4_0xX35f058>=4"
+ },
+ {
+  "id": "pgr2-a-kws-ultimate-plat",
+  "title": "Hyper Drive",
+  "desc": "Earn Platinum on Every Event in the Ultimate Series",
+  "points": 10,
+  "condition": "0xX35ee60>=5_0xX35ee7c>=5_0xX35ee98>=5_0xX35eeb4>=5_0xX35eed0>=5_0xX35eeec>=5_0xX35ef08>=5_0xX35ef24>=5_0xX35ef40>=5_0xX35ef5c>=5_0xX35ef78>=5_0xX35ef94>=5_0xX35efb0>=5_0xX35efcc>=5_0xX35efe8>=5_0xX35f004>=5_0xX35f020>=5_0xX35f03c>=5_0xX35f058>=5"
+ },
+ {
+  "id": "pgr2-a-kws-bronze",
+  "title": "Bronze Age",
+  "desc": "Earn Bronze or Better on Every Kudos World Series Event",
+  "points": 12,
+  "condition": "0xX35dda4>=2_0xX35ddc0>=2_0xX35dddc>=2_0xX35ddf8>=2_0xX35de14>=2_0xX35de30>=2_0xX35de4c>=2_0xX35de68>=2_0xX35de84>=2_0xX35dea0>=2_0xX35debc>=2_0xX35ded8>=2_0xX35def4>=2_0xX35df10>=2_0xX35df2c>=2_0xX35df48>=2_0xX35df64>=2_0xX35df80>=2_0xX35df9c>=2_0xX35dfb8>=2_0xX35dfd4>=2_0xX35dff0>=2_0xX35e00c>=2_0xX35e028>=2_0xX35e044>=2_0xX35e060>=2_0xX35e07c>=2_0xX35e098>=2_0xX35e0b4>=2_0xX35e0d0>=2_0xX35e0ec>=2_0xX35e108>=2_0xX35e124>=2_0xX35e140>=2_0xX35e15c>=2_0xX35e178>=2_0xX35e194>=2_0xX35e1b0>=2_0xX35e1cc>=2_0xX35e1e8>=2_0xX35e204>=2_0xX35e220>=2_0xX35e23c>=2_0xX35e258>=2_0xX35e274>=2_0xX35e290>=2_0xX35e2ac>=2_0xX35e2c8>=2_0xX35e2e4>=2_0xX35e300>=2_0xX35e31c>=2_0xX35e338>=2_0xX35e354>=2_0xX35e370>=2_0xX35e38c>=2_0xX35e3a8>=2_0xX35e3c4>=2_0xX35e3e0>=2_0xX35e3fc>=2_0xX35e418>=2_0xX35e434>=2_0xX35e450>=2_0xX35e46c>=2_0xX35e488>=2_0xX35e4a4>=2_0xX35e4c0>=2_0xX35e4dc>=2_0xX35e4f8>=2_0xX35e514>=2_0xX35e530>=2_0xX35e54c>=2_0xX35e568>=2_0xX35e584>=2_0xX35e5a0>=2_0xX35e5bc>=2_0xX35e5d8>=2_0xX35e5f4>=2_0xX35e610>=2_0xX35e62c>=2_0xX35e648>=2_0xX35e664>=2_0xX35e680>=2_0xX35e69c>=2_0xX35e6b8>=2_0xX35e6d4>=2_0xX35e6f0>=2_0xX35e70c>=2_0xX35e728>=2_0xX35e744>=2_0xX35e760>=2_0xX35e77c>=2_0xX35e798>=2_0xX35e7b4>=2_0xX35e7d0>=2_0xX35e7ec>=2_0xX35e808>=2_0xX35e824>=2_0xX35e840>=2_0xX35e85c>=2_0xX35e878>=2_0xX35e894>=2_0xX35e8b0>=2_0xX35e8cc>=2_0xX35e8e8>=2_0xX35e904>=2_0xX35e920>=2_0xX35e93c>=2_0xX35e958>=2_0xX35e974>=2_0xX35e990>=2_0xX35e9ac>=2_0xX35e9c8>=2_0xX35e9e4>=2_0xX35ea00>=2_0xX35ea1c>=2_0xX35ea38>=2_0xX35ea54>=2_0xX35ea70>=2_0xX35ea8c>=2_0xX35eaa8>=2_0xX35eac4>=2_0xX35eae0>=2_0xX35eafc>=2_0xX35eb18>=2_0xX35eb34>=2_0xX35eb50>=2_0xX35eb6c>=2_0xX35eb88>=2_0xX35eba4>=2_0xX35ebc0>=2_0xX35ebdc>=2_0xX35ebf8>=2_0xX35ec14>=2_0xX35ec30>=2_0xX35ec4c>=2_0xX35ec68>=2_0xX35ec84>=2_0xX35eca0>=2_0xX35ecbc>=2_0xX35ecd8>=2_0xX35ecf4>=2_0xX35ed10>=2_0xX35ed2c>=2_0xX35ed48>=2_0xX35ed64>=2_0xX35ed80>=2_0xX35ed9c>=2_0xX35edb8>=2_0xX35edd4>=2_0xX35edf0>=2_0xX35ee0c>=2_0xX35ee28>=2_0xX35ee44>=2_0xX35ee60>=2_0xX35ee7c>=2_0xX35ee98>=2_0xX35eeb4>=2_0xX35eed0>=2_0xX35eeec>=2_0xX35ef08>=2_0xX35ef24>=2_0xX35ef40>=2_0xX35ef5c>=2_0xX35ef78>=2_0xX35ef94>=2_0xX35efb0>=2_0xX35efcc>=2_0xX35efe8>=2_0xX35f004>=2_0xX35f020>=2_0xX35f03c>=2_0xX35f058>=2"
+ },
+ {
+  "id": "pgr2-a-kws-silver",
+  "title": "Silver Service",
+  "desc": "Earn Silver or Better on Every Kudos World Series Event",
+  "points": 16,
+  "condition": "0xX35dda4>=3_0xX35ddc0>=3_0xX35dddc>=3_0xX35ddf8>=3_0xX35de14>=3_0xX35de30>=3_0xX35de4c>=3_0xX35de68>=3_0xX35de84>=3_0xX35dea0>=3_0xX35debc>=3_0xX35ded8>=3_0xX35def4>=3_0xX35df10>=3_0xX35df2c>=3_0xX35df48>=3_0xX35df64>=3_0xX35df80>=3_0xX35df9c>=3_0xX35dfb8>=3_0xX35dfd4>=3_0xX35dff0>=3_0xX35e00c>=3_0xX35e028>=3_0xX35e044>=3_0xX35e060>=3_0xX35e07c>=3_0xX35e098>=3_0xX35e0b4>=3_0xX35e0d0>=3_0xX35e0ec>=3_0xX35e108>=3_0xX35e124>=3_0xX35e140>=3_0xX35e15c>=3_0xX35e178>=3_0xX35e194>=3_0xX35e1b0>=3_0xX35e1cc>=3_0xX35e1e8>=3_0xX35e204>=3_0xX35e220>=3_0xX35e23c>=3_0xX35e258>=3_0xX35e274>=3_0xX35e290>=3_0xX35e2ac>=3_0xX35e2c8>=3_0xX35e2e4>=3_0xX35e300>=3_0xX35e31c>=3_0xX35e338>=3_0xX35e354>=3_0xX35e370>=3_0xX35e38c>=3_0xX35e3a8>=3_0xX35e3c4>=3_0xX35e3e0>=3_0xX35e3fc>=3_0xX35e418>=3_0xX35e434>=3_0xX35e450>=3_0xX35e46c>=3_0xX35e488>=3_0xX35e4a4>=3_0xX35e4c0>=3_0xX35e4dc>=3_0xX35e4f8>=3_0xX35e514>=3_0xX35e530>=3_0xX35e54c>=3_0xX35e568>=3_0xX35e584>=3_0xX35e5a0>=3_0xX35e5bc>=3_0xX35e5d8>=3_0xX35e5f4>=3_0xX35e610>=3_0xX35e62c>=3_0xX35e648>=3_0xX35e664>=3_0xX35e680>=3_0xX35e69c>=3_0xX35e6b8>=3_0xX35e6d4>=3_0xX35e6f0>=3_0xX35e70c>=3_0xX35e728>=3_0xX35e744>=3_0xX35e760>=3_0xX35e77c>=3_0xX35e798>=3_0xX35e7b4>=3_0xX35e7d0>=3_0xX35e7ec>=3_0xX35e808>=3_0xX35e824>=3_0xX35e840>=3_0xX35e85c>=3_0xX35e878>=3_0xX35e894>=3_0xX35e8b0>=3_0xX35e8cc>=3_0xX35e8e8>=3_0xX35e904>=3_0xX35e920>=3_0xX35e93c>=3_0xX35e958>=3_0xX35e974>=3_0xX35e990>=3_0xX35e9ac>=3_0xX35e9c8>=3_0xX35e9e4>=3_0xX35ea00>=3_0xX35ea1c>=3_0xX35ea38>=3_0xX35ea54>=3_0xX35ea70>=3_0xX35ea8c>=3_0xX35eaa8>=3_0xX35eac4>=3_0xX35eae0>=3_0xX35eafc>=3_0xX35eb18>=3_0xX35eb34>=3_0xX35eb50>=3_0xX35eb6c>=3_0xX35eb88>=3_0xX35eba4>=3_0xX35ebc0>=3_0xX35ebdc>=3_0xX35ebf8>=3_0xX35ec14>=3_0xX35ec30>=3_0xX35ec4c>=3_0xX35ec68>=3_0xX35ec84>=3_0xX35eca0>=3_0xX35ecbc>=3_0xX35ecd8>=3_0xX35ecf4>=3_0xX35ed10>=3_0xX35ed2c>=3_0xX35ed48>=3_0xX35ed64>=3_0xX35ed80>=3_0xX35ed9c>=3_0xX35edb8>=3_0xX35edd4>=3_0xX35edf0>=3_0xX35ee0c>=3_0xX35ee28>=3_0xX35ee44>=3_0xX35ee60>=3_0xX35ee7c>=3_0xX35ee98>=3_0xX35eeb4>=3_0xX35eed0>=3_0xX35eeec>=3_0xX35ef08>=3_0xX35ef24>=3_0xX35ef40>=3_0xX35ef5c>=3_0xX35ef78>=3_0xX35ef94>=3_0xX35efb0>=3_0xX35efcc>=3_0xX35efe8>=3_0xX35f004>=3_0xX35f020>=3_0xX35f03c>=3_0xX35f058>=3"
+ },
+ {
+  "id": "pgr2-a-kws-gold",
+  "title": "Golden Touch",
+  "desc": "Earn Gold or Better on Every Kudos World Series Event",
+  "points": 24,
+  "condition": "0xX35dda4>=4_0xX35ddc0>=4_0xX35dddc>=4_0xX35ddf8>=4_0xX35de14>=4_0xX35de30>=4_0xX35de4c>=4_0xX35de68>=4_0xX35de84>=4_0xX35dea0>=4_0xX35debc>=4_0xX35ded8>=4_0xX35def4>=4_0xX35df10>=4_0xX35df2c>=4_0xX35df48>=4_0xX35df64>=4_0xX35df80>=4_0xX35df9c>=4_0xX35dfb8>=4_0xX35dfd4>=4_0xX35dff0>=4_0xX35e00c>=4_0xX35e028>=4_0xX35e044>=4_0xX35e060>=4_0xX35e07c>=4_0xX35e098>=4_0xX35e0b4>=4_0xX35e0d0>=4_0xX35e0ec>=4_0xX35e108>=4_0xX35e124>=4_0xX35e140>=4_0xX35e15c>=4_0xX35e178>=4_0xX35e194>=4_0xX35e1b0>=4_0xX35e1cc>=4_0xX35e1e8>=4_0xX35e204>=4_0xX35e220>=4_0xX35e23c>=4_0xX35e258>=4_0xX35e274>=4_0xX35e290>=4_0xX35e2ac>=4_0xX35e2c8>=4_0xX35e2e4>=4_0xX35e300>=4_0xX35e31c>=4_0xX35e338>=4_0xX35e354>=4_0xX35e370>=4_0xX35e38c>=4_0xX35e3a8>=4_0xX35e3c4>=4_0xX35e3e0>=4_0xX35e3fc>=4_0xX35e418>=4_0xX35e434>=4_0xX35e450>=4_0xX35e46c>=4_0xX35e488>=4_0xX35e4a4>=4_0xX35e4c0>=4_0xX35e4dc>=4_0xX35e4f8>=4_0xX35e514>=4_0xX35e530>=4_0xX35e54c>=4_0xX35e568>=4_0xX35e584>=4_0xX35e5a0>=4_0xX35e5bc>=4_0xX35e5d8>=4_0xX35e5f4>=4_0xX35e610>=4_0xX35e62c>=4_0xX35e648>=4_0xX35e664>=4_0xX35e680>=4_0xX35e69c>=4_0xX35e6b8>=4_0xX35e6d4>=4_0xX35e6f0>=4_0xX35e70c>=4_0xX35e728>=4_0xX35e744>=4_0xX35e760>=4_0xX35e77c>=4_0xX35e798>=4_0xX35e7b4>=4_0xX35e7d0>=4_0xX35e7ec>=4_0xX35e808>=4_0xX35e824>=4_0xX35e840>=4_0xX35e85c>=4_0xX35e878>=4_0xX35e894>=4_0xX35e8b0>=4_0xX35e8cc>=4_0xX35e8e8>=4_0xX35e904>=4_0xX35e920>=4_0xX35e93c>=4_0xX35e958>=4_0xX35e974>=4_0xX35e990>=4_0xX35e9ac>=4_0xX35e9c8>=4_0xX35e9e4>=4_0xX35ea00>=4_0xX35ea1c>=4_0xX35ea38>=4_0xX35ea54>=4_0xX35ea70>=4_0xX35ea8c>=4_0xX35eaa8>=4_0xX35eac4>=4_0xX35eae0>=4_0xX35eafc>=4_0xX35eb18>=4_0xX35eb34>=4_0xX35eb50>=4_0xX35eb6c>=4_0xX35eb88>=4_0xX35eba4>=4_0xX35ebc0>=4_0xX35ebdc>=4_0xX35ebf8>=4_0xX35ec14>=4_0xX35ec30>=4_0xX35ec4c>=4_0xX35ec68>=4_0xX35ec84>=4_0xX35eca0>=4_0xX35ecbc>=4_0xX35ecd8>=4_0xX35ecf4>=4_0xX35ed10>=4_0xX35ed2c>=4_0xX35ed48>=4_0xX35ed64>=4_0xX35ed80>=4_0xX35ed9c>=4_0xX35edb8>=4_0xX35edd4>=4_0xX35edf0>=4_0xX35ee0c>=4_0xX35ee28>=4_0xX35ee44>=4_0xX35ee60>=4_0xX35ee7c>=4_0xX35ee98>=4_0xX35eeb4>=4_0xX35eed0>=4_0xX35eeec>=4_0xX35ef08>=4_0xX35ef24>=4_0xX35ef40>=4_0xX35ef5c>=4_0xX35ef78>=4_0xX35ef94>=4_0xX35efb0>=4_0xX35efcc>=4_0xX35efe8>=4_0xX35f004>=4_0xX35f020>=4_0xX35f03c>=4_0xX35f058>=4"
+ },
+ {
+  "id": "pgr2-a-kws-platinum",
+  "title": "Platinum Standard",
+  "desc": "Earn Platinum on Every Kudos World Series Event",
+  "points": 40,
+  "condition": "0xX35dda4>=5_0xX35ddc0>=5_0xX35dddc>=5_0xX35ddf8>=5_0xX35de14>=5_0xX35de30>=5_0xX35de4c>=5_0xX35de68>=5_0xX35de84>=5_0xX35dea0>=5_0xX35debc>=5_0xX35ded8>=5_0xX35def4>=5_0xX35df10>=5_0xX35df2c>=5_0xX35df48>=5_0xX35df64>=5_0xX35df80>=5_0xX35df9c>=5_0xX35dfb8>=5_0xX35dfd4>=5_0xX35dff0>=5_0xX35e00c>=5_0xX35e028>=5_0xX35e044>=5_0xX35e060>=5_0xX35e07c>=5_0xX35e098>=5_0xX35e0b4>=5_0xX35e0d0>=5_0xX35e0ec>=5_0xX35e108>=5_0xX35e124>=5_0xX35e140>=5_0xX35e15c>=5_0xX35e178>=5_0xX35e194>=5_0xX35e1b0>=5_0xX35e1cc>=5_0xX35e1e8>=5_0xX35e204>=5_0xX35e220>=5_0xX35e23c>=5_0xX35e258>=5_0xX35e274>=5_0xX35e290>=5_0xX35e2ac>=5_0xX35e2c8>=5_0xX35e2e4>=5_0xX35e300>=5_0xX35e31c>=5_0xX35e338>=5_0xX35e354>=5_0xX35e370>=5_0xX35e38c>=5_0xX35e3a8>=5_0xX35e3c4>=5_0xX35e3e0>=5_0xX35e3fc>=5_0xX35e418>=5_0xX35e434>=5_0xX35e450>=5_0xX35e46c>=5_0xX35e488>=5_0xX35e4a4>=5_0xX35e4c0>=5_0xX35e4dc>=5_0xX35e4f8>=5_0xX35e514>=5_0xX35e530>=5_0xX35e54c>=5_0xX35e568>=5_0xX35e584>=5_0xX35e5a0>=5_0xX35e5bc>=5_0xX35e5d8>=5_0xX35e5f4>=5_0xX35e610>=5_0xX35e62c>=5_0xX35e648>=5_0xX35e664>=5_0xX35e680>=5_0xX35e69c>=5_0xX35e6b8>=5_0xX35e6d4>=5_0xX35e6f0>=5_0xX35e70c>=5_0xX35e728>=5_0xX35e744>=5_0xX35e760>=5_0xX35e77c>=5_0xX35e798>=5_0xX35e7b4>=5_0xX35e7d0>=5_0xX35e7ec>=5_0xX35e808>=5_0xX35e824>=5_0xX35e840>=5_0xX35e85c>=5_0xX35e878>=5_0xX35e894>=5_0xX35e8b0>=5_0xX35e8cc>=5_0xX35e8e8>=5_0xX35e904>=5_0xX35e920>=5_0xX35e93c>=5_0xX35e958>=5_0xX35e974>=5_0xX35e990>=5_0xX35e9ac>=5_0xX35e9c8>=5_0xX35e9e4>=5_0xX35ea00>=5_0xX35ea1c>=5_0xX35ea38>=5_0xX35ea54>=5_0xX35ea70>=5_0xX35ea8c>=5_0xX35eaa8>=5_0xX35eac4>=5_0xX35eae0>=5_0xX35eafc>=5_0xX35eb18>=5_0xX35eb34>=5_0xX35eb50>=5_0xX35eb6c>=5_0xX35eb88>=5_0xX35eba4>=5_0xX35ebc0>=5_0xX35ebdc>=5_0xX35ebf8>=5_0xX35ec14>=5_0xX35ec30>=5_0xX35ec4c>=5_0xX35ec68>=5_0xX35ec84>=5_0xX35eca0>=5_0xX35ecbc>=5_0xX35ecd8>=5_0xX35ecf4>=5_0xX35ed10>=5_0xX35ed2c>=5_0xX35ed48>=5_0xX35ed64>=5_0xX35ed80>=5_0xX35ed9c>=5_0xX35edb8>=5_0xX35edd4>=5_0xX35edf0>=5_0xX35ee0c>=5_0xX35ee28>=5_0xX35ee44>=5_0xX35ee60>=5_0xX35ee7c>=5_0xX35ee98>=5_0xX35eeb4>=5_0xX35eed0>=5_0xX35eeec>=5_0xX35ef08>=5_0xX35ef24>=5_0xX35ef40>=5_0xX35ef5c>=5_0xX35ef78>=5_0xX35ef94>=5_0xX35efb0>=5_0xX35efcc>=5_0xX35efe8>=5_0xX35f004>=5_0xX35f020>=5_0xX35f03c>=5_0xX35f058>=5"
+ },
+ {
+  "id": "pgr2-a-arc-street-t1",
+  "title": "Arcade Racer",
+  "desc": "Medal All Four Street Race Events in Arcade Tier 1",
+  "points": 2,
+  "condition": "0xX35f074>=1_0xX35f090>=1_0xX35f0ac>=1_0xX35f0c8>=1"
+ },
+ {
+  "id": "pgr2-a-arc-street-t2",
+  "title": "Street Smart",
+  "desc": "Medal All Four Street Race Events in Arcade Tier 2",
+  "points": 2,
+  "condition": "0xX35f0e4>=1_0xX35f100>=1_0xX35f11c>=1_0xX35f138>=1"
+ },
+ {
+  "id": "pgr2-a-arc-street-t3",
+  "title": "Main Street",
+  "desc": "Medal All Four Street Race Events in Arcade Tier 3",
+  "points": 3,
+  "condition": "0xX35f154>=1_0xX35f170>=1_0xX35f18c>=1_0xX35f1a8>=1"
+ },
+ {
+  "id": "pgr2-a-arc-street-t4",
+  "title": "High Street",
+  "desc": "Medal All Four Street Race Events in Arcade Tier 4",
+  "points": 3,
+  "condition": "0xX35f1c4>=1_0xX35f1e0>=1_0xX35f1fc>=1_0xX35f218>=1"
+ },
+ {
+  "id": "pgr2-a-arc-street-t5",
+  "title": "King of the Streets",
+  "desc": "Medal All Four Street Race Events in Arcade Tier 5",
+  "points": 4,
+  "condition": "0xX35f234>=1_0xX35f250>=1_0xX35f26c>=1_0xX35f288>=1"
+ },
+ {
+  "id": "pgr2-a-arc-street-gold",
+  "title": "Easy Street",
+  "desc": "Earn Gold or Better on Every Arcade Street Race",
+  "points": 3,
+  "condition": "0xX35f074>=4_0xX35f090>=4_0xX35f0ac>=4_0xX35f0c8>=4_0xX35f0e4>=4_0xX35f100>=4_0xX35f11c>=4_0xX35f138>=4_0xX35f154>=4_0xX35f170>=4_0xX35f18c>=4_0xX35f1a8>=4_0xX35f1c4>=4_0xX35f1e0>=4_0xX35f1fc>=4_0xX35f218>=4_0xX35f234>=4_0xX35f250>=4_0xX35f26c>=4_0xX35f288>=4"
+ },
+ {
+  "id": "pgr2-a-arc-timed-t1",
+  "title": "Clock Watcher",
+  "desc": "Medal All Four Timed Run Events in Arcade Tier 1",
+  "points": 2,
+  "condition": "0xX35f2a4>=1_0xX35f2c0>=1_0xX35f2dc>=1_0xX35f2f8>=1"
+ },
+ {
+  "id": "pgr2-a-arc-timed-t2",
+  "title": "Against the Clock",
+  "desc": "Medal All Four Timed Run Events in Arcade Tier 2",
+  "points": 2,
+  "condition": "0xX35f314>=1_0xX35f330>=1_0xX35f34c>=1_0xX35f368>=1"
+ },
+ {
+  "id": "pgr2-a-arc-timed-t3",
+  "title": "Beat the Clock",
+  "desc": "Medal All Four Timed Run Events in Arcade Tier 3",
+  "points": 3,
+  "condition": "0xX35f384>=1_0xX35f3a0>=1_0xX35f3bc>=1_0xX35f3d8>=1"
+ },
+ {
+  "id": "pgr2-a-arc-timed-t4",
+  "title": "Time Lord",
+  "desc": "Medal All Four Timed Run Events in Arcade Tier 4",
+  "points": 3,
+  "condition": "0xX35f3f4>=1_0xX35f410>=1_0xX35f42c>=1_0xX35f448>=1"
+ },
+ {
+  "id": "pgr2-a-arc-timed-t5",
+  "title": "Out of Time",
+  "desc": "Medal All Four Timed Run Events in Arcade Tier 5",
+  "points": 4,
+  "condition": "0xX35f464>=1_0xX35f480>=1_0xX35f49c>=1_0xX35f4b8>=1"
+ },
+ {
+  "id": "pgr2-a-arc-timed-gold",
+  "title": "Golden Hour",
+  "desc": "Earn Gold or Better on Every Arcade Timed Run",
+  "points": 3,
+  "condition": "0xX35f2a4>=4_0xX35f2c0>=4_0xX35f2dc>=4_0xX35f2f8>=4_0xX35f314>=4_0xX35f330>=4_0xX35f34c>=4_0xX35f368>=4_0xX35f384>=4_0xX35f3a0>=4_0xX35f3bc>=4_0xX35f3d8>=4_0xX35f3f4>=4_0xX35f410>=4_0xX35f42c>=4_0xX35f448>=4_0xX35f464>=4_0xX35f480>=4_0xX35f49c>=4_0xX35f4b8>=4"
+ },
+ {
+  "id": "pgr2-a-arc-cone-t1",
+  "title": "Cone Zone",
+  "desc": "Medal All Four Cone Challenge Events in Arcade Tier 1",
+  "points": 2,
+  "condition": "0xX35f4d4>=1_0xX35f4f0>=1_0xX35f50c>=1_0xX35f528>=1"
+ },
+ {
+  "id": "pgr2-a-arc-cone-t2",
+  "title": "Cone Ranger",
+  "desc": "Medal All Four Cone Challenge Events in Arcade Tier 2",
+  "points": 2,
+  "condition": "0xX35f544>=1_0xX35f560>=1_0xX35f57c>=1_0xX35f598>=1"
+ },
+ {
+  "id": "pgr2-a-arc-cone-t3",
+  "title": "Traffic Cone",
+  "desc": "Medal All Four Cone Challenge Events in Arcade Tier 3",
+  "points": 3,
+  "condition": "0xX35f5b4>=1_0xX35f5d0>=1_0xX35f5ec>=1_0xX35f608>=1"
+ },
+ {
+  "id": "pgr2-a-arc-cone-t4",
+  "title": "Cone Head",
+  "desc": "Medal All Four Cone Challenge Events in Arcade Tier 4",
+  "points": 3,
+  "condition": "0xX35f624>=1_0xX35f640>=1_0xX35f65c>=1_0xX35f678>=1"
+ },
+ {
+  "id": "pgr2-a-arc-cone-t5",
+  "title": "Cone Master",
+  "desc": "Medal All Four Cone Challenge Events in Arcade Tier 5",
+  "points": 4,
+  "condition": "0xX35f694>=1_0xX35f6b0>=1_0xX35f6cc>=1_0xX35f6e8>=1"
+ },
+ {
+  "id": "pgr2-a-arc-cone-gold",
+  "title": "99 With a Flake",
+  "desc": "Earn Gold or Better on Every Arcade Cone Challenge",
+  "points": 3,
+  "condition": "0xX35f4d4>=4_0xX35f4f0>=4_0xX35f50c>=4_0xX35f528>=4_0xX35f544>=4_0xX35f560>=4_0xX35f57c>=4_0xX35f598>=4_0xX35f5b4>=4_0xX35f5d0>=4_0xX35f5ec>=4_0xX35f608>=4_0xX35f624>=4_0xX35f640>=4_0xX35f65c>=4_0xX35f678>=4_0xX35f694>=4_0xX35f6b0>=4_0xX35f6cc>=4_0xX35f6e8>=4"
+ },
+ {
+  "id": "pgr2-a-arc-all",
+  "title": "Sixty Not Out",
+  "desc": "Medal Every Arcade Racing Event",
+  "points": 10,
+  "condition": "0xX35f074>=1_0xX35f090>=1_0xX35f0ac>=1_0xX35f0c8>=1_0xX35f0e4>=1_0xX35f100>=1_0xX35f11c>=1_0xX35f138>=1_0xX35f154>=1_0xX35f170>=1_0xX35f18c>=1_0xX35f1a8>=1_0xX35f1c4>=1_0xX35f1e0>=1_0xX35f1fc>=1_0xX35f218>=1_0xX35f234>=1_0xX35f250>=1_0xX35f26c>=1_0xX35f288>=1_0xX35f2a4>=1_0xX35f2c0>=1_0xX35f2dc>=1_0xX35f2f8>=1_0xX35f314>=1_0xX35f330>=1_0xX35f34c>=1_0xX35f368>=1_0xX35f384>=1_0xX35f3a0>=1_0xX35f3bc>=1_0xX35f3d8>=1_0xX35f3f4>=1_0xX35f410>=1_0xX35f42c>=1_0xX35f448>=1_0xX35f464>=1_0xX35f480>=1_0xX35f49c>=1_0xX35f4b8>=1_0xX35f4d4>=1_0xX35f4f0>=1_0xX35f50c>=1_0xX35f528>=1_0xX35f544>=1_0xX35f560>=1_0xX35f57c>=1_0xX35f598>=1_0xX35f5b4>=1_0xX35f5d0>=1_0xX35f5ec>=1_0xX35f608>=1_0xX35f624>=1_0xX35f640>=1_0xX35f65c>=1_0xX35f678>=1_0xX35f694>=1_0xX35f6b0>=1_0xX35f6cc>=1_0xX35f6e8>=1"
+ },
+ {
+  "id": "pgr2-a-arc-gold",
+  "title": "Arcade Gold",
+  "desc": "Earn Gold or Better on Every Arcade Racing Event",
+  "points": 8,
+  "condition": "0xX35f074>=4_0xX35f090>=4_0xX35f0ac>=4_0xX35f0c8>=4_0xX35f0e4>=4_0xX35f100>=4_0xX35f11c>=4_0xX35f138>=4_0xX35f154>=4_0xX35f170>=4_0xX35f18c>=4_0xX35f1a8>=4_0xX35f1c4>=4_0xX35f1e0>=4_0xX35f1fc>=4_0xX35f218>=4_0xX35f234>=4_0xX35f250>=4_0xX35f26c>=4_0xX35f288>=4_0xX35f2a4>=4_0xX35f2c0>=4_0xX35f2dc>=4_0xX35f2f8>=4_0xX35f314>=4_0xX35f330>=4_0xX35f34c>=4_0xX35f368>=4_0xX35f384>=4_0xX35f3a0>=4_0xX35f3bc>=4_0xX35f3d8>=4_0xX35f3f4>=4_0xX35f410>=4_0xX35f42c>=4_0xX35f448>=4_0xX35f464>=4_0xX35f480>=4_0xX35f49c>=4_0xX35f4b8>=4_0xX35f4d4>=4_0xX35f4f0>=4_0xX35f50c>=4_0xX35f528>=4_0xX35f544>=4_0xX35f560>=4_0xX35f57c>=4_0xX35f598>=4_0xX35f5b4>=4_0xX35f5d0>=4_0xX35f5ec>=4_0xX35f608>=4_0xX35f624>=4_0xX35f640>=4_0xX35f65c>=4_0xX35f678>=4_0xX35f694>=4_0xX35f6b0>=4_0xX35f6cc>=4_0xX35f6e8>=4"
+ },
+ {
+  "id": "pgr2-a-arc-plat",
+  "title": "Arcade Perfect",
+  "desc": "Earn Platinum on Every Arcade Racing Event",
+  "points": 14,
+  "condition": "0xX35f074>=5_0xX35f090>=5_0xX35f0ac>=5_0xX35f0c8>=5_0xX35f0e4>=5_0xX35f100>=5_0xX35f11c>=5_0xX35f138>=5_0xX35f154>=5_0xX35f170>=5_0xX35f18c>=5_0xX35f1a8>=5_0xX35f1c4>=5_0xX35f1e0>=5_0xX35f1fc>=5_0xX35f218>=5_0xX35f234>=5_0xX35f250>=5_0xX35f26c>=5_0xX35f288>=5_0xX35f2a4>=5_0xX35f2c0>=5_0xX35f2dc>=5_0xX35f2f8>=5_0xX35f314>=5_0xX35f330>=5_0xX35f34c>=5_0xX35f368>=5_0xX35f384>=5_0xX35f3a0>=5_0xX35f3bc>=5_0xX35f3d8>=5_0xX35f3f4>=5_0xX35f410>=5_0xX35f42c>=5_0xX35f448>=5_0xX35f464>=5_0xX35f480>=5_0xX35f49c>=5_0xX35f4b8>=5_0xX35f4d4>=5_0xX35f4f0>=5_0xX35f50c>=5_0xX35f528>=5_0xX35f544>=5_0xX35f560>=5_0xX35f57c>=5_0xX35f598>=5_0xX35f5b4>=5_0xX35f5d0>=5_0xX35f5ec>=5_0xX35f608>=5_0xX35f624>=5_0xX35f640>=5_0xX35f65c>=5_0xX35f678>=5_0xX35f694>=5_0xX35f6b0>=5_0xX35f6cc>=5_0xX35f6e8>=5"
+ },
+ {
+  "id": "pgr2-a-ta-florence",
+  "title": "Room With a Skid Mark",
+  "desc": "Set a Lap Time on Every Florence Circuit",
+  "points": 3,
+  "condition": "0xH361500=1_0xH361550=1_0xH3615a0=1_0xH3615f0=1_0xH361640=1_0xH361690=1_0xH3616e0=1_0xH361730=1_0xH361780=1_0xH3617d0=1_0xH361820=1"
+ },
+ {
+  "id": "pgr2-a-ta-sydney",
+  "title": "Harbour Master",
+  "desc": "Set a Lap Time on Every Sydney Circuit",
+  "points": 4,
+  "condition": "0xH362db0=1_0xH362e00=1_0xH362e50=1_0xH362ea0=1_0xH362ef0=1_0xH362f40=1_0xH362f90=1_0xH362fe0=1_0xH363030=1_0xH363080=1_0xH3630d0=1_0xH363120=1"
+ },
+ {
+  "id": "pgr2-a-ta-stockholm",
+  "title": "Gamla Your Socks Off",
+  "desc": "Set a Lap Time on Every Stockholm Circuit",
+  "points": 3,
+  "condition": "0xH361d70=1_0xH361dc0=1_0xH361e10=1_0xH361e60=1_0xH361eb0=1_0xH361f00=1_0xH361f50=1_0xH361fa0=1_0xH361ff0=1_0xH362040=1"
+ },
+ {
+  "id": "pgr2-a-ta-moscow",
+  "title": "Moscow Rules",
+  "desc": "Set a Lap Time on Every Moscow Circuit",
+  "points": 3,
+  "condition": "0xH362400=1_0xH362450=1_0xH3624a0=1_0xH3624f0=1_0xH362540=1_0xH362590=1_0xH3625e0=1"
+ },
+ {
+  "id": "pgr2-a-ta-edinburgh",
+  "title": "Fringe Benefits",
+  "desc": "Set a Lap Time on Every Edinburgh Circuit",
+  "points": 3,
+  "condition": "0xH3610f0=1_0xH361140=1_0xH361190=1_0xH3611e0=1_0xH361230=1_0xH361280=1_0xH3612d0=1_0xH361320=1_0xH361370=1_0xH3613c0=1"
+ },
+ {
+  "id": "pgr2-a-ta-hongkong",
+  "title": "Dim Sum Total",
+  "desc": "Set a Lap Time on Every Hong Kong Circuit",
+  "points": 3,
+  "condition": "0xH3626d0=1_0xH362720=1_0xH362770=1_0xH3627c0=1_0xH362810=1_0xH362860=1_0xH3628b0=1_0xH362900=1"
+ },
+ {
+  "id": "pgr2-a-ta-yokohama",
+  "title": "Bay City Roller",
+  "desc": "Set a Lap Time on Every Yokohama Circuit",
+  "points": 3,
+  "condition": "0xH3629f0=1_0xH362a40=1_0xH362a90=1_0xH362ae0=1_0xH362b30=1_0xH362b80=1_0xH362bd0=1_0xH362c20=1_0xH362c70=1_0xH362cc0=1"
+ },
+ {
+  "id": "pgr2-a-ta-barcelona",
+  "title": "Ramblas Man",
+  "desc": "Set a Lap Time on Every Barcelona Circuit",
+  "points": 3,
+  "condition": "0xH362130=1_0xH362180=1_0xH3621d0=1_0xH362220=1_0xH362270=1_0xH3622c0=1"
+ },
+ {
+  "id": "pgr2-a-ta-chicago",
+  "title": "Blues Brother",
+  "desc": "Set a Lap Time on Every Chicago Circuit",
+  "points": 3,
+  "condition": "0xH360d30=1_0xH360d80=1_0xH360dd0=1_0xH360e20=1_0xH360e70=1_0xH360ec0=1_0xH360f10=1_0xH360f60=1_0xH360fb0=1_0xH361000=1"
+ },
+ {
+  "id": "pgr2-a-ta-washington",
+  "title": "Lap Dance on Capitol Hill",
+  "desc": "Set a Lap Time on Every Washington D.C. Circuit",
+  "points": 3,
+  "condition": "0xH360a10=1_0xH360a60=1_0xH360ab0=1_0xH360b00=1_0xH360b50=1_0xH360ba0=1_0xH360bf0=1"
+ },
+ {
+  "id": "pgr2-a-ta-nurburgring",
+  "title": "Hell of a Lap",
+  "desc": "Set a Lap Time on Nordschleife 1",
+  "points": 4,
+  "condition": "0xH361960=1"
+ },
+ {
+  "id": "pgr2-a-ta-circuit-92",
+  "title": "Every Corner of the Map",
+  "desc": "Set a Lap Time on Every Base Game Circuit",
+  "points": 12,
+  "condition": "0xH361500=1_0xH361550=1_0xH3615a0=1_0xH3615f0=1_0xH361640=1_0xH361690=1_0xH3616e0=1_0xH361730=1_0xH361780=1_0xH3617d0=1_0xH361820=1_0xH362db0=1_0xH362e00=1_0xH362e50=1_0xH362ea0=1_0xH362ef0=1_0xH362f40=1_0xH362f90=1_0xH362fe0=1_0xH363030=1_0xH363080=1_0xH3630d0=1_0xH363120=1_0xH361d70=1_0xH361dc0=1_0xH361e10=1_0xH361e60=1_0xH361eb0=1_0xH361f00=1_0xH361f50=1_0xH361fa0=1_0xH361ff0=1_0xH362040=1_0xH362400=1_0xH362450=1_0xH3624a0=1_0xH3624f0=1_0xH362540=1_0xH362590=1_0xH3625e0=1_0xH3610f0=1_0xH361140=1_0xH361190=1_0xH3611e0=1_0xH361230=1_0xH361280=1_0xH3612d0=1_0xH361320=1_0xH361370=1_0xH3613c0=1_0xH3626d0=1_0xH362720=1_0xH362770=1_0xH3627c0=1_0xH362810=1_0xH362860=1_0xH3628b0=1_0xH362900=1_0xH3629f0=1_0xH362a40=1_0xH362a90=1_0xH362ae0=1_0xH362b30=1_0xH362b80=1_0xH362bd0=1_0xH362c20=1_0xH362c70=1_0xH362cc0=1_0xH362130=1_0xH362180=1_0xH3621d0=1_0xH362220=1_0xH362270=1_0xH3622c0=1_0xH360d30=1_0xH360d80=1_0xH360dd0=1_0xH360e20=1_0xH360e70=1_0xH360ec0=1_0xH360f10=1_0xH360f60=1_0xH360fb0=1_0xH361000=1_0xH360a10=1_0xH360a60=1_0xH360ab0=1_0xH360b00=1_0xH360b50=1_0xH360ba0=1_0xH360bf0=1_0xH361960=1"
+ },
+ {
+  "id": "pgr2-a-car-compact",
+  "title": "Hot Hatch Hoarder",
+  "desc": "Set a Car Challenge Time in Every Compact Sports Car",
+  "points": 2,
+  "condition": "0xH35bab8=1_0xH35bad4=1_0xH35baf0=1_0xH35bb0c=1_0xH35bb28=1_0xH35bb44=1_0xH35bb60=1_0xH35bb7c=1"
+ },
+ {
+  "id": "pgr2-a-car-convertible",
+  "title": "Sun Trap",
+  "desc": "Set a Car Challenge Time in Every Sports Convertible Car",
+  "points": 2,
+  "condition": "0xH35bb98=1_0xH35bbb4=1_0xH35bbd0=1_0xH35bbec=1_0xH35bc08=1_0xH35bc24=1"
+ },
+ {
+  "id": "pgr2-a-car-coupe",
+  "title": "Coupe d'État",
+  "desc": "Set a Car Challenge Time in Every Coupe Car",
+  "points": 3,
+  "condition": "0xH35bc40=1_0xH35bc5c=1_0xH35bc78=1_0xH35bc94=1_0xH35bcb0=1_0xH35bccc=1_0xH35bce8=1"
+ },
+ {
+  "id": "pgr2-a-car-utility",
+  "title": "Off-Road Rage",
+  "desc": "Set a Car Challenge Time in Every Sport Utility Car",
+  "points": 2,
+  "condition": "0xH35bd04=1_0xH35bd20=1_0xH35bd3c=1_0xH35bd58=1_0xH35bd74=1_0xH35bd90=1"
+ },
+ {
+  "id": "pgr2-a-car-pacific",
+  "title": "Boost Junkie",
+  "desc": "Set a Car Challenge Time in Every Pacific Muscle Car",
+  "points": 2,
+  "condition": "0xH35bdac=1_0xH35bdc8=1_0xH35bde4=1_0xH35be00=1_0xH35be1c=1_0xH35be38=1"
+ },
+ {
+  "id": "pgr2-a-car-roadster",
+  "title": "Kit Car Kid",
+  "desc": "Set a Car Challenge Time in Every Roadster Car",
+  "points": 2,
+  "condition": "0xH35be54=1_0xH35be70=1_0xH35be8c=1_0xH35bea8=1_0xH35bec4=1_0xH35bee0=1"
+ },
+ {
+  "id": "pgr2-a-car-classics",
+  "title": "Concours d'Elegance",
+  "desc": "Set a Car Challenge Time in Every Classics Car",
+  "points": 4,
+  "condition": "0xH35befc=1_0xH35bf18=1_0xH35bf34=1_0xH35bf50=1_0xH35bf6c=1_0xH35bf88=1_0xH35bfa4=1_0xH35bfc0=1_0xH35bfdc=1_0xH35bff8=1"
+ },
+ {
+  "id": "pgr2-a-car-sportscoupe",
+  "title": "Company Car Park",
+  "desc": "Set a Car Challenge Time in Every Sports Coupe Car",
+  "points": 3,
+  "condition": "0xH35c014=1_0xH35c030=1_0xH35c04c=1_0xH35c068=1_0xH35c084=1_0xH35c0a0=1_0xH35c0bc=1_0xH35c0d8=1"
+ },
+ {
+  "id": "pgr2-a-car-muscle",
+  "title": "Bonnet Bulge",
+  "desc": "Set a Car Challenge Time in Every American Muscle Car",
+  "points": 3,
+  "condition": "0xH35c0f4=1_0xH35c110=1_0xH35c12c=1_0xH35c148=1_0xH35c164=1_0xH35c180=1_0xH35c19c=1"
+ },
+ {
+  "id": "pgr2-a-car-supercar",
+  "title": "Kid in a Supercar Shop",
+  "desc": "Set a Car Challenge Time in Every Super Car Car",
+  "points": 3,
+  "condition": "0xH35c1b8=1_0xH35c1d4=1_0xH35c1f0=1_0xH35c20c=1_0xH35c228=1_0xH35c244=1_0xH35c260=1_0xH35c27c=1"
+ },
+ {
+  "id": "pgr2-a-car-gt",
+  "title": "Gentleman Racer",
+  "desc": "Set a Car Challenge Time in Every Grand Touring Car",
+  "points": 3,
+  "condition": "0xH35c298=1_0xH35c2b4=1_0xH35c2d0=1_0xH35c2ec=1_0xH35c308=1_0xH35c324=1_0xH35c340=1"
+ },
+ {
+  "id": "pgr2-a-car-track",
+  "title": "Roll Cage Match",
+  "desc": "Set a Car Challenge Time in Every Track Specials Car",
+  "points": 3,
+  "condition": "0xH35c35c=1_0xH35c378=1_0xH35c394=1_0xH35c3b0=1_0xH35c3cc=1_0xH35c3e8=1_0xH35c404=1"
+ },
+ {
+  "id": "pgr2-a-car-extreme",
+  "title": "Widow Shaker",
+  "desc": "Set a Car Challenge Time in Every Extreme Car",
+  "points": 4,
+  "condition": "0xH35c420=1_0xH35c43c=1_0xH35c458=1_0xH35c474=1_0xH35c490=1_0xH35c4ac=1_0xH35c4c8=1"
+ },
+ {
+  "id": "pgr2-a-car-ultimate",
+  "title": "Fantasy Garage",
+  "desc": "Set a Car Challenge Time in Every Ultimate Car",
+  "points": 4,
+  "condition": "0xH35c4e4=1_0xH35c500=1_0xH35c51c=1_0xH35c538=1_0xH35c554=1_0xH35c570=1_0xH35c58c=1_0xH35c5a8=1_0xH35c5c4=1"
+ },
+ {
+  "id": "pgr2-a-ta-car-102",
+  "title": "Know Every Car",
+  "desc": "Set a Car Challenge Time in Every Base Game Car",
+  "points": 12,
+  "condition": "0xH35bab8=1_0xH35bad4=1_0xH35baf0=1_0xH35bb0c=1_0xH35bb28=1_0xH35bb44=1_0xH35bb60=1_0xH35bb7c=1_0xH35bb98=1_0xH35bbb4=1_0xH35bbd0=1_0xH35bbec=1_0xH35bc08=1_0xH35bc24=1_0xH35bc40=1_0xH35bc5c=1_0xH35bc78=1_0xH35bc94=1_0xH35bcb0=1_0xH35bccc=1_0xH35bce8=1_0xH35bd04=1_0xH35bd20=1_0xH35bd3c=1_0xH35bd58=1_0xH35bd74=1_0xH35bd90=1_0xH35bdac=1_0xH35bdc8=1_0xH35bde4=1_0xH35be00=1_0xH35be1c=1_0xH35be38=1_0xH35be54=1_0xH35be70=1_0xH35be8c=1_0xH35bea8=1_0xH35bec4=1_0xH35bee0=1_0xH35befc=1_0xH35bf18=1_0xH35bf34=1_0xH35bf50=1_0xH35bf6c=1_0xH35bf88=1_0xH35bfa4=1_0xH35bfc0=1_0xH35bfdc=1_0xH35bff8=1_0xH35c014=1_0xH35c030=1_0xH35c04c=1_0xH35c068=1_0xH35c084=1_0xH35c0a0=1_0xH35c0bc=1_0xH35c0d8=1_0xH35c0f4=1_0xH35c110=1_0xH35c12c=1_0xH35c148=1_0xH35c164=1_0xH35c180=1_0xH35c19c=1_0xH35c1b8=1_0xH35c1d4=1_0xH35c1f0=1_0xH35c20c=1_0xH35c228=1_0xH35c244=1_0xH35c260=1_0xH35c27c=1_0xH35c298=1_0xH35c2b4=1_0xH35c2d0=1_0xH35c2ec=1_0xH35c308=1_0xH35c324=1_0xH35c340=1_0xH35c35c=1_0xH35c378=1_0xH35c394=1_0xH35c3b0=1_0xH35c3cc=1_0xH35c3e8=1_0xH35c404=1_0xH35c420=1_0xH35c43c=1_0xH35c458=1_0xH35c474=1_0xH35c490=1_0xH35c4ac=1_0xH35c4c8=1_0xH35c4e4=1_0xH35c500=1_0xH35c51c=1_0xH35c538=1_0xH35c554=1_0xH35c570=1_0xH35c58c=1_0xH35c5a8=1_0xH35c5c4=1"
+ },
+ {
+  "id": "pgr2-a-paris-first",
+  "title": "Bonjour, Paris",
+  "desc": "Set a Lap Time on Your First Paris Route",
+  "points": 2,
+  "condition": "1=1S0xH363990=1S0xH363940=1S0xH3638f0=1S0xH3638a0=1S0xH363850=1S0xH363800=1S0xH3637b0=1"
+ },
+ {
+  "id": "pgr2-a-paris-routes",
+  "title": "Tour de Force",
+  "desc": "Set a Lap Time on Every Paris Route",
+  "points": 6,
+  "condition": "0xH363990=1_0xH363940=1_0xH3638f0=1_0xH3638a0=1_0xH363850=1_0xH363800=1_0xH3637b0=1"
+ },
+ {
+  "id": "pgr2-a-paris-cars-first",
+  "title": "New Wheels in Paris",
+  "desc": "Set a Car Challenge Time in Your First Paris Booster Pack Car",
+  "points": 2,
+  "condition": "1=1S0xH35c5e0=1S0xH35c66c=1S0xH35c5fc=1S0xH35c618=1S0xH35c688=1S0xH35c650=1S0xH35c634=1S0xH35c6a4=1"
+ },
+ {
+  "id": "pgr2-a-paris-cars-all",
+  "title": "Le Garage Complet",
+  "desc": "Set a Car Challenge Time in Every Paris Booster Pack Car",
+  "points": 7,
+  "condition": "0xH35c5e0=1_0xH35c66c=1_0xH35c5fc=1_0xH35c618=1_0xH35c688=1_0xH35c650=1_0xH35c634=1_0xH35c6a4=1"
+ },
+ {
+  "id": "pgr2-a-lb-first",
+  "title": "Hello, Long Beach",
+  "desc": "Set a Lap Time on Your First Long Beach Route",
+  "points": 2,
+  "condition": "1=1S0xH363bc0=1S0xH363c10=1S0xH363ad0=1S0xH363b20=1S0xH363a30=1S0xH363b70=1S0xH363c60=1S0xH363a80=1"
+ },
+ {
+  "id": "pgr2-a-lb-routes",
+  "title": "Pacific Coast Highway",
+  "desc": "Set a Lap Time on Every Long Beach Route",
+  "points": 6,
+  "condition": "0xH363bc0=1_0xH363c10=1_0xH363ad0=1_0xH363b20=1_0xH363a30=1_0xH363b70=1_0xH363c60=1_0xH363a80=1"
+ },
+ {
+  "id": "pgr2-a-lb-cars-first",
+  "title": "New Wheels in California",
+  "desc": "Set a Car Challenge Time in Your First Long Beach Booster Pack Car",
+  "points": 2,
+  "condition": "1=1S0xH35c6dc=1S0xH35c714=1S0xH35c6f8=1S0xH35c730=1S0xH35c768=1S0xH35c784=1S0xH35c6c0=1S0xH35c74c=1"
+ },
+ {
+  "id": "pgr2-a-lb-cars-all",
+  "title": "Booster Seat",
+  "desc": "Set a Car Challenge Time in Every Long Beach Booster Pack Car",
+  "points": 7,
+  "condition": "0xH35c6dc=1_0xH35c714=1_0xH35c6f8=1_0xH35c730=1_0xH35c768=1_0xH35c784=1_0xH35c6c0=1_0xH35c74c=1"
+ },
+ {
+  "id": "pgr2-a-gw-play",
+  "title": "Insert Coin",
+  "desc": "Play Geometry Wars on the Garage Arcade Machine",
+  "points": 2,
+  "condition": "1=1S0xX45a308>=1S0xX366fec>=1"
+ },
+ {
+  "id": "pgr2-a-gw-life",
+  "title": "Shape Up",
+  "desc": "Earn an Extra Life in Geometry Wars",
+  "points": 4,
+  "condition": "1=1S0xX45a308>=20000S0xX366fec>=20000"
+ },
+ {
+  "id": "pgr2-a-gw-best",
+  "title": "Geometry Lesson",
+  "desc": "Score 100,000 Points in One Game of Geometry Wars",
+  "points": 9,
+  "condition": "1=1S0xX45a308>=100000S0xX366fec>=100000"
+ }
+]
