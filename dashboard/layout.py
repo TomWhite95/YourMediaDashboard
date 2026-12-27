@@ -21,7 +21,7 @@ def rotation(raw):
     for row in (raw if isinstance(raw, list) else [])[:60]:
         key = row.get('key') if isinstance(row, dict) else None
         if not isinstance(key, str): continue
-        if key not in LIBRARIES:
+        if key not in LIBRARIES and not re.fullmatch(r'own-[a-z0-9]{4,16}', key):  # own-…: a library somebody made; see ownlibs.py
             if not key.startswith('cat:') or not key[4:].strip(): continue
             key = 'cat:' + ' '.join(key[4:].split())[:40]
         if key.lower() in seen: continue

@@ -7,8 +7,8 @@ const freshRow=key=>({key,show:null,which:'open',hidden:[],order:[],off:false});
 // What was saved, and the libraries nobody has moved yet in their usual place.
 function rotationRows(){
  const kept=(state.profile.rotation||[]).map(r=>({...freshRow(r.key),...r}));
- for(const key of ROW_ORDER)if(!kept.some(r=>r.key===key)){const before=ROW_ORDER.slice(0,ROW_ORDER.indexOf(key)).reverse().find(k=>kept.some(r=>r.key===k));kept.splice(before?kept.findIndex(r=>r.key===before)+1:0,0,freshRow(key))}
- return kept.filter(r=>rowIsCategory(r.key)||names[r.key]);
+ for(const key of [...ROW_ORDER,...(state.profile.own||[]).filter(l=>l.rotation).map(l=>l.id)])if(!kept.some(r=>r.key===key)){if(isOwn(key)){kept.push(freshRow(key));continue}const before=ROW_ORDER.slice(0,ROW_ORDER.indexOf(key)).reverse().find(k=>kept.some(r=>r.key===k));kept.splice(before?kept.findIndex(r=>r.key===before)+1:0,0,freshRow(key))}
+ return kept.filter(r=>rowIsCategory(r.key)||names[r.key]&&(!isOwn(r.key)||ownLib(r.key).rotation));
 }
 async function saveRotation(rows){
  // Rows of a library that is switched off now are kept for when it comes back.
@@ -27,7 +27,7 @@ const ROW_FACTS={sub:['Season, maker and genre',['games','shows','books','movies
  platform:['Platform, format or where you watch',['games','shows','books','movies']],rating:['Your rating',['games','shows','books','movies']],categories:['Your categories',['games','shows','books','movies']],button:['The button: guide, walkthrough or reading progress',['games','shows','books']]};
 const usualFacts=()=>['sub','start',...(state.profile.cards?.hours?['time']:[]),'progress','next','button'];
 const rowFacts=row=>row.show||usualFacts();
-const factsOn=key=>Object.entries(ROW_FACTS).filter(([,[,kinds]])=>rowIsCategory(key)||kinds.includes(key));
+const factsOn=key=>Object.entries(ROW_FACTS).filter(([,[,kinds]])=>rowIsCategory(key)||(isOwn(key)?kinds.includes('movies')&&kinds.length===4:kinds.includes(key)));
 
 // ---- the page
 function homeCurrentRotation(){
@@ -44,9 +44,9 @@ function currentRotationCard(i,row=freshRow(i.type)){
  const pct=type==='games'?gameOverallPercent(i):type==='books'?bookProgress(i.attrs.progress_percent):Number.isInteger(seen?.episodes_pct)?seen.episodes_pct:null;
  const bar=pct===null||!on.has('progress')?'':`<span>${type==='games'?'Overall guide progress':type==='books'?'Reading progress':`${seen.episodes.done} / ${seen.episodes.total} episodes`}: <b>${pct}%</b></span><div class="guide-progress-track"><span style="width:${pct}%"></span></div>`;
  const next=type==='shows'&&ownEpisodes(i)?[on.has('next')?nextEpisodeLine(i):'',on.has('left')&&i.guide_progress.episodes.total>i.guide_progress.episodes.done?`<p class="next-episode">${fmt(i.guide_progress.episodes.total-i.guide_progress.episodes.done)} episodes to go</p>`:''].join(''):'';
- const action=!on.has('button')||type==='movies'?'':type==='books'?`<button type="button" class="rotation-walkthrough" data-book-progress="${i.id}">Update Progress ↗</button>`:walkthrough(i)?walkthroughButton(i,'rotation-walkthrough'):`<button type="button" class="rotation-walkthrough rotation-setup" data-walkthrough-edit="${i.id}">＋ ${type==='shows'?'Episode guide':'Add walkthrough'}</button>`;
+ const action=!on.has('button')||type==='movies'||isOwn(type)?'':type==='books'?`<button type="button" class="rotation-walkthrough" data-book-progress="${i.id}">Update Progress ↗</button>`:walkthrough(i)?walkthroughButton(i,'rotation-walkthrough'):`<button type="button" class="rotation-walkthrough rotation-setup" data-walkthrough-edit="${i.id}">＋ ${type==='shows'?'Episode guide':'Add walkthrough'}</button>`;
  const amount=Number(i.attrs.length),read=type==='books'?bookProgress(i.attrs.progress_percent):null;
- const facts=[on.has('start')&&i.attrs.start_date?'Started '+labelDate(i.attrs.start_date):'',(on.has('time')||!row.show&&steamTime(i))&&amount>0?(type!=='books'?`${fmt(Math.round(amount*10)/10)} ${amount===1?'hour':'hours'}`:read!==null?`${fmt(Math.round(amount*read/100))} of ${fmt(Math.round(amount))} pages`:`${fmt(Math.round(amount))} pages`):'',on.has('platform')&&i.attrs.platform?(type==='books'?bookFormat(i.attrs):i.attrs.platform):''].filter(Boolean);
+ const facts=[on.has('start')&&i.attrs.start_date?'Started '+labelDate(i.attrs.start_date):'',(on.has('time')||!row.show&&steamTime(i))&&amount>0?(type!=='books'?`${fmt(Math.round(amount*10)/10)} ${amountUnit(type,amount)}`:read!==null?`${fmt(Math.round(amount*read/100))} of ${fmt(Math.round(amount))} pages`:`${fmt(Math.round(amount))} pages`):'',on.has('platform')&&i.attrs.platform?(type==='books'?bookFormat(i.attrs):i.attrs.platform):''].filter(Boolean);
  return `<div class="rotation-card ${i.hero?'has-wallpaper':''}"${backdrop(i)} data-entry="${i.id}" data-card="${i.id}" role="button" tabindex="0"><button type="button" class="grip card-grip" data-grip title="Drag to move" aria-label="Move ${H(i.title)}. Use the arrow keys, or drag.">⠿</button>${cover(i,'rotation-cover')||`<div class="rotation-placeholder">${emoji[type]}</div>`}<div class="rotation-content"><span class="mini-label">CURRENT ${singular[type].toUpperCase()}</span><strong>${H(i.title)}</strong>${on.has('sub')?`<small>${H(itemSub(i))}</small>`:''}${facts.length?`<div class="completion-meta"><span aria-hidden="true">◷</span> ${facts.map(H).join('<span class="completion-dot">·</span>')}</div>`:''}${on.has('rating')?gameStars(i.attrs.rating):''}${on.has('categories')&&categoriesOf(i).length?`<div class="pill-row">${categoriesOf(i).slice(0,4).map(categoryPill).join('')}</div>`:''}<div class="rotation-bottom"><div class="rotation-progress-slot">${bar||next?`<div class="guide-progress">${bar}${next}</div>`:''}</div><div class="rotation-action-slot">${action}</div></div></div></div>`;
 }
 

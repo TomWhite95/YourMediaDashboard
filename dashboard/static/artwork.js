@@ -6,13 +6,15 @@ const ART_SITES={
  wikipedia:{name:'Wikipedia',site:'https://en.wikipedia.org/',note:'No key needed. Wikipedia keeps most covers small, so they can look a little soft.'},
  tvmaze:{name:'TVmaze',site:'https://www.tvmaze.com/',note:'No key needed.'},
  openlibrary:{name:'Open Library',site:'https://openlibrary.org/',note:'No key needed.'},
+ musicbrainz:{name:'MusicBrainz',site:'https://musicbrainz.org/',note:'No key needed. Covers come from the Cover Art Archive.'},anime:{name:'AniList',site:'https://anilist.co/',note:'No key needed.'},manga:{name:'AniList',site:'https://anilist.co/',note:'No key needed.'},
+ bgg:{name:'BoardGameGeek',site:'https://boardgamegeek.com/',keys:'https://boardgamegeek.com/applications',where:'boardgamegeek.com → Applications'},
  google:{name:'Google',site:'https://www.google.com/imghp'}};
 const ART_ASK={games:'Game name',movies:'Movie name',shows:'Show name',books:'Title and author'};
 let artType='games';
 const TMDB_CREDIT='<span class="tmdb-credit"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" referrerpolicy="no-referrer"> This product uses the TMDB API but is not endorsed or certified by TMDB.</span>';
 function artMount(type){
  artType=type;
- for(const kind of type==='books'?['cover']:['cover','hero']){
+ for(const kind of type==='books'||isOwn(type)?['cover']:['cover','hero']){
   const input=$('#edit-'+kind);if(!input)continue;
   const box=document.createElement('div');box.className='art-box';
   box.innerHTML=`<button type="button" class="button button-outline art-open" aria-expanded="false">⌕ Find ${kind==='cover'?'a cover':'a wallpaper'} online</button><div class="art-chosen hidden" role="status"></div><div class="art-panel hidden"></div>`;
@@ -97,7 +99,7 @@ function artSearchView(box,kind){
  const show=list=>{
   for(const item of list){
    const b=document.createElement('button'),about=item.name||(item.author?'By '+item.author:'');b.type='button';b.className='art-pick'+(kind==='cover'&&coverLook(artType)?' cv':'');if(kind==='cover'){const [w,h]=coverSize(coverLook(artType));b.style.setProperty('--cr',w/h)}b.title=about;
-   const img=document.createElement('img');img.loading='lazy';img.referrerPolicy='no-referrer';img.src=item.thumb;img.alt=`${kind==='cover'?'Cover':'Wallpaper'} option${about?': '+about:''}`;
+   const img=document.createElement('img');img.loading='lazy';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>{if(isOwn(artType))b.remove()});img.src=item.thumb;img.alt=`${kind==='cover'?'Cover':'Wallpaper'} option${about?': '+about:''}`;
    b.append(img);if(item.name){const label=document.createElement('span');label.textContent=item.name;b.append(label)}
    b.addEventListener('click',()=>choose(item,b));grid.append(b);
   }
@@ -118,7 +120,7 @@ function artSearchView(box,kind){
   const mine=++ticket;games.innerHTML='';grid.innerHTML='';more.classList.add('hidden');say('Searching…');
   try{
    const r=await api('/art/search?'+new URLSearchParams({type:artType,source:box.source,shape:kind,q:term}));if(mine!==ticket||!panel.isConnected)return;
-   if(r.images){show(r.images);say(r.images.length?'Tap a picture to use it.':'Wikipedia has no picture for that. Try another name.');return}
+   if(r.images){show(r.images);say(r.images.length?'Tap a picture to use it.':`${site.name} has no picture for that. Try another name.`);return}
    if(!r.found.length){say('Nothing found. Try a shorter name.');return}
    for(const g of r.found){const b=document.createElement('button');b.type='button';b.className='art-game';b.dataset.game=g.id;b.textContent=g.name+(g.year?` (${g.year})`:'');b.addEventListener('click',()=>pickGame(g.id));games.append(b)}
    pickGame(r.found[0].id);

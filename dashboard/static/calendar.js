@@ -5,13 +5,13 @@ const cal={data:null,busy:false,error:'',month:'',day:'',types:null},unw={data:n
 const waitName=type=>state.profile.waiting?.[type]||'Wishlist';
 const isWaiting=i=>statusBase(i.attrs.status)==='Wishlist';
 const TABS={waiting:type=>waitName(type),calendar:()=>'Calendar',unwatched:()=>'Unwatched Episodes'};
-const tabsOf=type=>['all',...(type==='shows'?['calendar','unwatched','waiting']:['calendar','waiting'])];
+const tabsOf=type=>['all',...(isOwn(type)?['waiting']:type==='shows'?['calendar','unwatched','waiting']:['calendar','waiting'])];
 function libraryTabs(type){
  const n=totals(type).filter(isWaiting).length;
  return `<div class="ach-tabs lib-tabs" role="tablist" aria-label="${H(names[type])}">${tabsOf(type).map(t=>`<button type="button" class="ach-tab ${state.libTab===t?'selected':''}" data-lib-tab="${t}" role="tab" aria-selected="${state.libTab===t}">${t==='all'?'Collection':H(TABS[t](type))}${t==='waiting'&&n?` <i>${fmt(n)}</i>`:''}</button>`).join('')}</div>`;
 }
 const libTabBody=type=>state.libTab==='calendar'?`<div id="calendar">${calendarBody([type])}</div>`:`<div id="unwatched">${unwatchedBody()}</div>`;
-const calendarPage=()=>`${heading('Calendar','What’s coming: new episodes, and everything on your waiting lists.','✦ — COMING UP —')}<div id="calendar">${calendarBody(TYPES())}</div>`;
+const calendarPage=()=>`${heading('Calendar','What’s coming: new episodes, and everything on your waiting lists.','✦ — COMING UP —')}<div id="calendar">${calendarBody(builtIn())}</div>`;
 const calendarOpen=()=>state.page==='calendar'||Boolean(names[state.page])&&state.libTab==='calendar';
 const unwatchedOpen=()=>state.page==='shows'&&state.libTab==='unwatched';
 
@@ -24,7 +24,7 @@ async function loadCalendar(){
  try{cal.data=await api('/calendar');cal.error=''}catch(e){cal.error=e.message}
  clearTimeout(loadCalendar.timer);if(calendarOpen()){calShow();if(cal.data?.left||cal.busy)loadCalendar.timer=setTimeout(loadCalendar,4000)}cal.busy=false;
 }
-function calShow(){const box=$('#calendar');if(box&&!box.querySelector('select:focus'))box.innerHTML=calendarBody(state.page==='calendar'?TYPES():[state.page])}
+function calShow(){const box=$('#calendar');if(box&&!box.querySelector('select:focus'))box.innerHTML=calendarBody(state.page==='calendar'?builtIn():[state.page])}
 // Several episodes of one show on the same day are one line: a whole season often arrives at once.
 function calEvents(types){
  const out=new Map();
@@ -111,7 +111,7 @@ document.addEventListener('click',e=>{
  if(b=hit('[data-lib-tab]')){libraryAt(b.dataset.libTab)}
  else if(b=hit('[data-cal-move]')){const n=+b.dataset.calMove;cal.month=n?moveMonth(cal.month,n):thisMonth();cal.day='';calShow()}
  else if(b=hit('[data-cal-day]')){cal.day=cal.day===b.dataset.calDay?'':b.dataset.calDay;calShow();$(`[data-cal-day="${b.dataset.calDay}"]`)?.focus()}
- else if(b=hit('[data-cal-type]')){const all=TYPES();cal.types??=new Set(all);const t=b.dataset.calType;cal.types.has(t)?cal.types.delete(t):cal.types.add(t);if(!cal.types.size)cal.types=null;calShow()}
+ else if(b=hit('[data-cal-type]')){const all=builtIn();cal.types??=new Set(all);const t=b.dataset.calType;cal.types.has(t)?cal.types.delete(t):cal.types.add(t);if(!cal.types.size)cal.types=null;calShow()}
  else if(b=hit('[data-cal-check]')){b.disabled=true;api('/calendar',{method:'POST',body:'{}'}).then(()=>{toast('Looking for new dates');cal.busy=true;setTimeout(loadCalendar,1500)}).catch(x=>toast(x.message,true))}
  else if(hit('[data-finish-later]'))closeModal();
  else if(b=hit('[data-finish-yes]')){const id=+hit('[data-finish]').dataset.finish;busyButton(b,async()=>{swapItem((await api('/episodes/complete',{method:'POST',body:JSON.stringify({item:id})})).item);closeModal();render();toast('Marked as complete')})}

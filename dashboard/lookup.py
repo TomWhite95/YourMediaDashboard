@@ -44,12 +44,13 @@ def words(text):
 def bare(title): return re.sub(r'\s*\([^()]*\)\s*$', '', title)
 
 
-def pages(kind, title, pictures=False):
-    """Wikipedia articles that fit, best first."""
+def pages(kind, title, pictures=False, hint=''):
+    """Wikipedia articles that fit, best first. hint: what sort of thing it is, for a library somebody made themselves."""
     title = ' '.join(str(title or '').split())[:150]
     if not title: raise ValueError('Enter a title first.')
-    if kind not in HINT: raise ValueError('Unknown library')
-    data = get(WIKIPEDIA, {'action': 'query', 'generator': 'search', 'gsrsearch': f'{title} {HINT[kind]}', 'gsrlimit': 14, 'prop': 'pageprops|description' + ('|pageimages' if pictures else ''), 'ppprop': 'wikibase_item',
+    if kind not in HINT and kind != 'own': raise ValueError('Unknown library')
+    fits = FITS.get(kind) or '|'.join(rf'\b{re.escape(w)}' for w in words(hint)) or r'(?!)'
+    data = get(WIKIPEDIA, {'action': 'query', 'generator': 'search', 'gsrsearch': f'{title} {HINT.get(kind, hint)}'.strip(), 'gsrlimit': 14, 'prop': 'pageprops|description' + ('|pageimages' if pictures else ''), 'ppprop': 'wikibase_item',
         **({'piprop': 'thumbnail|original', 'pithumbsize': 600, 'pilimit': 50, 'pilicense': 'any'} if pictures else {})})
     asked, found = words(title), []
     for page in data.get('query', {}).get('pages', []):
@@ -57,7 +58,7 @@ def pages(kind, title, pictures=False):
         if not re.fullmatch(r'Q\d{1,12}', item): continue
         name, about = str(page.get('title', '')), str(page.get('description') or '')
         have = words(bare(name)); shared = len(asked & have)
-        score = 4 * shared / max(len(asked), 1) + shared / max(len(have), 1) + 2.5 * bool(re.search(FITS[kind], f'{about} {name}', re.I)) - .05 * page.get('index', 14)
+        score = 4 * shared / max(len(asked), 1) + shared / max(len(have), 1) + 2.5 * bool(re.search(fits, f'{about} {name}', re.I)) - .05 * page.get('index', 14)
         if re.search(r'\b(franchise|soundtrack|list of|character|characters|disambiguation|series by|video game series|book series|film series)\b', f'{about} {name}', re.I) and kind != 'shows': score -= 1.5
         if shared: found.append((score, page))
     return [page for _, page in sorted(found, key=lambda f: -f[0])]

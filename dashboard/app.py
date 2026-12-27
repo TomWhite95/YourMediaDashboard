@@ -14,7 +14,7 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import artwork, bulk, clubs, covers, episodes, guidein, guides, importer, layout, lookup, noai, releases, retro, samples, several, sharing, shelf, steam, theme, updates
+import artwork, bulk, clubs, covers, episodes, guidein, guides, importer, layout, lookup, noai, ownlibs, releases, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
 VERSION='3.3.0'
@@ -25,6 +25,7 @@ HOST=os.environ.get('MEDIA_HOST','127.0.0.1'); PORT=int(os.environ.get('MEDIA_PO
 guides.HOME=f'http://127.0.0.1:{PORT}'
 artwork.ART_CONFIG=DATA/'art-config.json';steam.FILE=DATA/'steam.json';retro.FILE=DATA/'retro.json';retro.CACHE=DATA/'retro-lists.json'  # none of them is ever part of a backup
 PROFILE=Profile(DATA,STATIC/'icons')
+artwork.own_of=lambda kind:own_lib(kind) if ownlibs.ID.fullmatch(str(kind)) else None
 artwork.shape_of=lambda kind:covers.nearest(PROFILE.get()['covers'],kind)  # so a search on SteamGridDB asks for the size that is shown
 LAUNCHER=Launcher(DATA)
 IMPORTS={}  # spreadsheets being looked at, before anything is saved
@@ -34,6 +35,10 @@ MAX_BODY=22*1024*1024
 WALK_EXT={'.html','.htm','.css','.js','.json','.jpg','.jpeg','.png','.gif','.webp','.svg','.ico','.woff','.woff2','.ttf','.txt','.map','.pdf','.mp4','.webm'}
 ATTEMPTS={}
 ALLOWED_TYPES={'games','books','movies','shows'}
+def own_lib(kind):
+ """A library somebody made themselves (experimental; see ownlibs.py), or None."""
+ return next((l for l in PROFILE.get()['own'] if l['id']==kind),None)
+def known_type(kind):return kind in ALLOWED_TYPES or bool(isinstance(kind,str) and own_lib(kind))
 LOCK=threading.Lock()
 def utcnow():return datetime.now(timezone.utc).replace(tzinfo=None)
 
@@ -168,6 +173,9 @@ def item_json(row):
          'created_at':row['created_at'],'updated_at':row['updated_at'],
          'walkthrough_file':bool(row['walkthrough_dir'] and row['walkthrough_entry']),
          'guide_progress':json.loads(row['guide_progress']) if row['guide_progress'] else None}
+
+def own_items(kind):
+ with db() as c:return [item_json(r) for r in c.execute('SELECT * FROM items WHERE type=? ORDER BY id',(kind,)).fetchall()]
 
 def read_items():
  with db() as c: return [item_json(r) for r in c.execute("SELECT * FROM items WHERE type IN ('games','books','movies','shows') ORDER BY id").fetchall()]
@@ -1190,7 +1198,7 @@ def releases_due(c,fresh=False):
  every=layout.EVERY[PROFILE.get()['calendar']['every']];country=release_country();now=int(time.time());out=[]
  if not every and not fresh:return []
  sample=samples.ids(c)
- for row in c.execute('SELECT i.*,r.looked_for,r.checked,r.events FROM items i LEFT JOIN releases r ON r.item_id=i.id ORDER BY i.id DESC').fetchall():
+ for row in c.execute("SELECT i.*,r.looked_for,r.checked,r.events FROM items i LEFT JOIN releases r ON r.item_id=i.id WHERE i.type IN ('games','books','movies','shows') ORDER BY i.id DESC").fetchall():
   attrs=json.loads(row['attrs'] or '{}')
   if row['id'] in sample or row['type'] not in PROFILE.get()['libraries'] or attrs.get('release_date') or like(attrs.get('status')) not in WAITING_NOW or row['type']=='shows' and row['guide_progress'] and '"mode": "episodes"' in row['guide_progress']:continue
   key=releases.key(row,attrs,season_of(attrs),country)
@@ -1867,13 +1875,13 @@ class App(BaseHTTPRequestHandler):
    if p=='/api/items' and method=='GET':
     category=q.get('type',['all'])[0]
     with db() as c:
-     if category in ALLOWED_TYPES:rows=c.execute('SELECT * FROM items WHERE type=? ORDER BY id',(category,)).fetchall()
-     else:rows=c.execute("SELECT * FROM items WHERE type IN ('games','books','movies','shows') ORDER BY id").fetchall()
+     types=[category] if known_type(category) else [*sorted(ALLOWED_TYPES),*(l['id'] for l in PROFILE.get()['own'] if not l['off'])]
+     rows=c.execute(f"SELECT * FROM items WHERE type IN ({','.join('?'*len(types))}) ORDER BY id",types).fetchall()
     with db() as c:sample=samples.ids(c);from_steam=[r[0] for r in c.execute('SELECT item_id FROM steam_games ORDER BY item_id')]
     self.result({'items':[item_json(r) for r in rows],'samples':sample,'known':known_days(),'steam':from_steam});return
    if p=='/api/items' and method=='POST':
     d=self.parse_body();typ=d.get('type');title=str(d.get('title','')).strip()
-    if typ not in ALLOWED_TYPES or not title or len(title)>300:self.error('Select a library and provide a title (300 characters max)');return
+    if not known_type(typ) or not title or len(title)>300:self.error('Select a library and provide a title (300 characters max)');return
     attrs=fitted(typ,clean_attrs(d.get('attrs',{})));validate_book_percent(typ,attrs);cover=store_image(d.get('image_data')) if d.get('image_data') else None
     hero=store_image(d.get('hero_data')) if d.get('hero_data') else None
     with db() as c:
@@ -1898,7 +1906,7 @@ class App(BaseHTTPRequestHandler):
      row=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
      if row is None:self.error('Entry not found',404);return
      typ=d.get('type',row['type']);title=str(d.get('title',row['title'])).strip()
-     if typ not in ALLOWED_TYPES or not title or len(title)>300:self.error('Invalid entry title or type');return
+     if not known_type(typ) or not title or len(title)>300:self.error('Invalid entry title or type');return
      new_attrs=clean_attrs(d.get('attrs',{}));validate_book_percent(typ,new_attrs);old=json.loads(row['attrs']);old.update(new_attrs);old=fitted(typ,old)
      cover=store_image(d.get('image_data')) if d.get('image_data') else row['cover']
      if d.get('remove_cover'):cover=None
@@ -1910,8 +1918,9 @@ class App(BaseHTTPRequestHandler):
     self.result({'item':item_json(new)});return
    if p=='/api/export' and method=='GET':
     kind=q.get('type',['all'])[0]
-    if kind!='all' and kind not in ALLOWED_TYPES:self.error('Choose one of your libraries, or everything');return
+    if kind!='all' and not known_type(kind):self.error('Choose one of your libraries, or everything');return
     data={'exported_at':utcnow().isoformat()+'Z','items':[i for i in read_items() if kind in ('all',i['type'])]}
+    if made:=[{**l,'items':own_items(l['id'])} for l in PROFILE.get()['own'] if kind in ('all',l['id'])]:data['own_libraries']=made  # apart from the rest, so that an import never takes an album for a game
     blob=json.dumps(data,ensure_ascii=False,indent=2).encode()
     self.send_file(blob,'application/json',f"media-dashboard-{'export' if kind=='all' else kind}.json");return
    if p=='/api/password' and method=='POST':
@@ -2138,6 +2147,7 @@ class App(BaseHTTPRequestHandler):
     file=MEDIA/Path(picture).name
     if re.fullmatch(r'user-[a-f0-9]{32}\.\w+',file.name):file.unlink(missing_ok=True)
    self.result({'ok':True});return True
+  if p=='/api/own' or p.startswith('/api/own/'):return self.own_routes(p.removeprefix('/api/own').strip('/'),method,q)
   if p=='/api/lookup' and method=='GET':self.result({'found':lookup.search(q.get('type',[''])[0],q.get('q',[''])[0])});return True
   if p=='/api/lookup/entry' and method=='GET':self.result(lookup.details(q.get('type',[''])[0],q.get('id',[''])[0],q.get('title',[''])[0][:300]));return True
   if not p.startswith('/api/friends/'):return False
@@ -2492,6 +2502,43 @@ class App(BaseHTTPRequestHandler):
   elif part=='close':job=json.loads(setting('guide_bulk') or '{}');set_setting('guide_bulk',json.dumps({**job,'closed':True}))
   else:return False
   guide_maker.wake.set();self.result(guide_job());return True
+ def own_routes(self,part,method,q):
+  """EXPERIMENTAL: libraries people make themselves; see ownlibs.py."""
+  if part=='' and method=='GET':
+   with db() as c:counts={r[0]:r[1] for r in c.execute("SELECT type,COUNT(*) FROM items WHERE type LIKE 'own-%' GROUP BY type")}
+   self.result({'libraries':[{**l,'entries':counts.get(l['id'],0)} for l in PROFILE.get()['own']],'most':ownlibs.MOST,'fields':{k:{'label':v[0],'kind':v[1]} for k,v in ownlibs.FIELDS.items()},'presets':ownlibs.PRESETS,
+                'sources':[{'id':k,'name':v[0],'text':v[1],'key':ownlibs.KEYED.get(k,''),'ready':k not in ownlibs.KEYED or bool(artwork.key_for(k))} for k,v in ownlibs.SOURCES.items()]});return True
+  if part in ('find','facts') and method=='GET':
+   lib=own_lib(q.get('lib',[''])[0])
+   if not lib:raise ValueError('That library is gone. Reload the page.')
+   if part=='facts':self.result({'attrs':ownlibs.fitted(lib,ownlibs.facts(q.get('id',[''])[0]))});return True
+   self.result({'found':[{**r,'attrs':ownlibs.fitted(lib,r['attrs']),'cover':r['cover'] if artwork.allowed(r['cover']) else '','thumb':r['thumb'] if artwork.allowed(r['thumb']) else ''} for r in ownlibs.find(lib['source'],q.get('q',[''])[0],artwork.key_for(lib['source']),lib['one'])]});return True
+  if method!='POST':return False
+  d=self.parse_body(60000);libs=PROFILE.get()['own'];lib=own_lib(d.get('id'))
+  if part=='build':
+   if d.get('confirm')!='CONFIRM':raise ValueError('Type CONFIRM to build it.')
+   if len(libs)>=ownlibs.MOST:raise ValueError(f'You can have {ownlibs.MOST} libraries of your own.')
+   raw=d.get('library') if isinstance(d.get('library'),dict) else {};new=ownlibs.clean_one({k:v for k,v in raw.items() if k not in ('id','off','next')})
+   if not new:raise ValueError('Give your library a name.')
+   if any(shelf.plain(new['name'])==shelf.plain(n) for n in ('Games','Books','Movies','Shows',*(l['name'] for l in libs))):raise ValueError(f'You already have a library called “{new["name"]}”.')
+   changes={'own':[*libs,new]};look=covers.clean({'all':raw.get('cover')}).get('all') if isinstance(raw.get('cover'),dict) else None
+   if look:changes['covers']={**PROFILE.get()['covers'],new['id']:look}
+   PROFILE.save(changes)
+   with db() as c:c.execute("INSERT INTO audit_log(event,item_id) VALUES('own-library-build',NULL)")
+   self.result({'id':new['id'],'profile':{**PROFILE.public(),**art_keys()}},201);return True
+  if not lib:raise ValueError('That library is gone. Reload the page.')
+  if part=='change':
+   new=ownlibs.clean_one({**lib,**{k:v for k,v in (d.get('library') or {}).items() if k in ('name','one','icon','fields','extra','unit','source','rotation','off')}},lib['id'])
+   if not new:raise ValueError('Give your library a name.')
+   PROFILE.save({'own':[new if l is lib else l for l in libs]})
+  elif part=='delete':
+   # Its entries go for good, so the same word is asked for as anywhere else.
+   if d.get('confirm')!='DELETE':raise ValueError('Type DELETE to delete it.')
+   with LOCK,db() as c:
+    c.execute('BEGIN IMMEDIATE');rows=c.execute('SELECT * FROM items WHERE type=?',(lib['id'],)).fetchall();c.execute('DELETE FROM items WHERE type=?',(lib['id'],));c.execute("INSERT INTO audit_log(event,item_id) VALUES('own-library-delete',NULL)")
+   remove_files(rows);PROFILE.save({'own':[l for l in libs if l is not lib],'covers':{k:v for k,v in PROFILE.get()['covers'].items() if k!=lib['id']},'rotation':[r for r in PROFILE.get()['rotation'] if r['key']!=lib['id']]})
+  else:return False
+  self.result({'profile':{**PROFILE.public(),**art_keys()}});return True
  def episode_routes(self,part):
   """Episode guides for shows; see episodes.py."""
   if 'shows' not in PROFILE.get()['libraries']:raise ValueError('Switch TV shows on in Settings → You first.')

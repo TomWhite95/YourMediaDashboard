@@ -6,7 +6,7 @@ Settings page), so the code itself never needs editing.
 import base64, hashlib, html, json, re, threading, unicodedata
 from pathlib import Path
 
-import covers, guides, layout, shelf, theme
+import covers, guides, layout, ownlibs, shelf, theme
 from peers import image_type
 
 LIBRARIES = ('games', 'books', 'movies', 'shows')
@@ -55,7 +55,7 @@ class Profile:
                 'libraries': [k for k in LIBRARIES if k in chosen] or list(LIBRARIES),
                 'features': {k: bool(features.get(k, default)) for k, default in FEATURES.items()},
                 'overlay_off': raw.get('overlay_off') is True,  # installed, but switched off in Settings: the background runner reads this
-                'theme': theme.clean(raw.get('theme')), 'mode': theme.mode(raw.get('mode')), 'guide_colours': raw.get('guide_colours') is True, 'statuses': shelf.clean(raw.get('statuses')), 'status_look': shelf.look(raw.get('status_look')), 'category_tones': shelf.tones(raw.get('category_tones')), 'category_icons': shelf.icons(raw.get('category_icons')), 'cards': cards(raw.get('cards')), 'covers': covers.clean(raw.get('covers')), 'share_notes': raw.get('share_notes') is True, 'share_guides': raw.get('share_guides') is not False, 'guide': guides.clean(raw.get('guide')), 'guide_ai': raw.get('guide_ai') if raw.get('guide_ai') in guides.AIS else 'claude', 'guide_where': 'app' if raw.get('guide_where') == 'app' else 'web',
+                'theme': theme.clean(raw.get('theme')), 'mode': theme.mode(raw.get('mode')), 'guide_colours': raw.get('guide_colours') is True, 'statuses': shelf.clean(raw.get('statuses')), 'status_look': shelf.look(raw.get('status_look')), 'category_tones': shelf.tones(raw.get('category_tones')), 'category_icons': shelf.icons(raw.get('category_icons')), 'cards': cards(raw.get('cards')), 'covers': covers.clean(raw.get('covers')), 'own': ownlibs.clean(raw.get('own')), 'share_notes': raw.get('share_notes') is True, 'share_guides': raw.get('share_guides') is not False, 'guide': guides.clean(raw.get('guide')), 'guide_ai': raw.get('guide_ai') if raw.get('guide_ai') in guides.AIS else 'claude', 'guide_where': 'app' if raw.get('guide_where') == 'app' else 'web',
                 'rotation': layout.rotation(raw.get('rotation')), 'calendar': layout.calendar(raw.get('calendar')), 'feed': layout.feed(raw.get('feed')), 'tell_updates': raw.get('tell_updates') is not False,
                 'ports': {'gamevault': port} if type(port) is int and 0 < port < 65536 else {}}
 
@@ -121,7 +121,7 @@ class Profile:
 
     def public(self):
         p = self.get()
-        return {k: p[k] for k in ('name', 'gamertag', 'libraries', 'features', 'share_notes', 'share_guides', 'ports', 'guide', 'overlay_off', 'theme', 'mode', 'guide_colours', 'statuses', 'status_look', 'category_tones', 'category_icons', 'cards', 'covers', 'rotation', 'calendar', 'feed', 'tell_updates')} | {'status_sets': shelf.SETS, 'tones': shelf.TONES, 'night_tones': shelf.NIGHT, 'waiting': shelf.WAITING, 'countries': {k: v[0] for k, v in layout.COUNTRIES.items()},
+        return {k: p[k] for k in ('name', 'gamertag', 'libraries', 'features', 'share_notes', 'share_guides', 'ports', 'guide', 'overlay_off', 'theme', 'mode', 'guide_colours', 'statuses', 'status_look', 'category_tones', 'category_icons', 'cards', 'covers', 'own', 'rotation', 'calendar', 'feed', 'tell_updates')} | {'status_sets': shelf.SETS, 'tones': shelf.TONES, 'night_tones': shelf.NIGHT, 'waiting': shelf.WAITING, 'countries': {k: v[0] for k, v in layout.COUNTRIES.items()},
             'creator': theme.CREATOR, 'display': self.display(), 'owner': self.owner(), 'has_avatar': bool(p['avatar']), 'avatar': '/api/profile/avatar?v=' + (p['avatar'] or hashlib.sha256(self.display().encode()).hexdigest()[:8])}
 
     def page(self, source):

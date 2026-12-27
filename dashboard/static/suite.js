@@ -12,6 +12,7 @@ function applyProfile(profile){
   if(profile.libraries.includes(type))names[type]=allNames[type];
   else delete names[type];
  }
+ wearOwn();
  document.querySelectorAll('[data-library]').forEach(el=>el.classList.toggle('hidden',!el.dataset.library.split(' ').some(k=>profile.libraries.includes(k))));
  document.querySelectorAll('[data-feature]').forEach(el=>el.classList.toggle('hidden',!profile.features[el.dataset.feature]));
  const vault=$('#nav-gamevault');if(vault&&profile.ports?.gamevault)vault.href=`${location.protocol}//${location.hostname}:${profile.ports.gamevault}/`;
@@ -24,11 +25,11 @@ function applyProfile(profile){
  if(letterChanged)document.querySelectorAll('link[rel="icon"],.logo-mark img,.brand-symbol img').forEach(el=>{
   const key=el.tagName==='LINK'?'href':'src';el[key]=el.getAttribute(key).split('?')[0]+'?v='+Date.now()});
 }
-const feedSettings=()=>`<p>The latest things you and your friends finished, on your home page. Friends’ entries only show if they share that library with you.</p>${Object.entries(names).map(([k,v])=>`<label class="tick"><input type="checkbox" data-feed-library="${k}" ${feedLibraries().includes(k)?'checked':''}><span>${H(v)}</span></label>`).join('')}`;
+const feedSettings=()=>`<p>The latest things you and your friends finished, on your home page. Friends’ entries only show if they share that library with you.</p>${builtIn().map(k=>[k,names[k]]).map(([k,v])=>`<label class="tick"><input type="checkbox" data-feed-library="${k}" ${feedLibraries().includes(k)?'checked':''}><span>${H(v)}</span></label>`).join('')}`;
 function pageAllowed(page){
  if(page==='championships')return feature('friends');
  if(page==='calendar')return true;
- if(allNames[page])return Boolean(names[page]);
+ if(allNames[page]||isOwn(page))return Boolean(names[page]);
  if(page==='achievements')return feature('achievements');
  if(page==='friend-library')return feature('friends');
  if(page==='episodes')return Boolean(names.shows);
@@ -53,7 +54,7 @@ async function loadFriendManager(){
 // Which libraries a friend gets. All of them, unless you untick some.
 const isPrivate=i=>i?.attrs?.private==='yes';
 const shareWords=s=>!s?'Everything':Object.keys(names).filter(k=>s.includes(k)).map(k=>names[k]).join(', ')||'Nothing';
-const shareTicks=s=>`<div class="share-ticks">${Object.entries(names).map(([k,v])=>`<label class="tick"><input type="checkbox" name="share" value="${k}" ${!s||s.includes(k)?'checked':''}><span>${H(v)}</span></label>`).join('')}</div><p class="small muted">${names.games&&feature('achievements')?'Games includes your achievements and Gamerscore. ':''}Entries you marked 🔒 private are never shown to anyone.</p>`;
+const shareTicks=s=>`<div class="share-ticks">${builtIn().map(k=>[k,names[k]]).map(([k,v])=>`<label class="tick"><input type="checkbox" name="share" value="${k}" ${!s||s.includes(k)?'checked':''}><span>${H(v)}</span></label>`).join('')}</div><p class="small muted">${names.games&&feature('achievements')?'Games includes your achievements and Gamerscore. ':''}Entries you marked 🔒 private are never shown to anyone.</p>`;
 const shareOf=form=>{const all=[...form.querySelectorAll('[name=share]')],on=all.filter(x=>x.checked);return on.length===all.length?null:on.map(x=>x.value)};
 const shareNew=()=>`<details class="share-new"><summary>What they’ll see: <b data-share-words>Everything</b></summary>${shareTicks(null)}</details>`;
 document.addEventListener('change',e=>{if(e.target.name!=='share')return;const form=e.target.closest('form'),words=form?.querySelector('[data-share-words]');if(words)words.textContent=shareWords(shareOf(form))});
@@ -151,6 +152,7 @@ function settingsPage(){const p=state.profile,name=p.name==='My'?'':p.name;state
   ${tick('achievements','<b>Achievements</b> and Gamerscore from your guides',feature('achievements'),'data-feature-tick')}${tick('friends','<b>Friends</b>: compare and browse each other’s collections',feature('friends'),'data-feature-tick')}
   <p class="tick-title">Libraries</p>${Object.entries(allNames).map(([k,v])=>tick(k,v,p.libraries.includes(k),'data-library-tick')).join('')}
   <div class="field-error" role="alert"></div><button class="button button-primary" type="submit">Save choices</button></form></div>
+  <div class="settings-box wide-box" id="own-libraries"><h3>🧪 Your own libraries</h3>${ownSettings()}</div>
   <div class="settings-box wide-box" id="overlay-box"><h3>🎮 Your Overlay</h3>${feature('overlay')?`<label class="tick switch-line"><input type="checkbox" id="overlay-switch" role="switch" ${p.overlay_off?'':'checked'}><span><b>Show Your Overlay</b><br>Your guides, pop-ups and the G badge on top of games.</span></label><p class="small muted">Turning it off closes it straight away, and it stays off until you turn it back on. Its own settings are inside it, under <b>Settings</b>.</p>${p.overlay_off?'':'<button type="button" class="button button-outline" data-control="overlay">Start it now</button> <span class="small muted">if it isn’t running</span>'}`:`<p>Your guides on top of the game you’re playing. It isn’t installed yet.</p>${feature('achievements')?'':'<p class="small muted">It’s made for achievements, and isn’t much use without them.</p>'}<p class="small muted">To add it, run <b>YourMediaDashboardSetup.exe</b> again and choose <b>Yes</b> on the overlay page.</p>`}</div>
   <div class="settings-box"><h3>🔒 Change your password</h3><p>At least 12 characters. Changing it signs you out everywhere, linked phones too.</p><form id="pw-form"><label>Current password</label><input type="password" name="current" required autocomplete="current-password"><label>New password</label><input type="password" name="new" minlength="12" required autocomplete="new-password"><div class="field-error" id="pw-error"></div><button class="button button-primary" type="submit">Update password</button></form></div>
   <div class="settings-box"><h3>⏻ Sign out</h3><p>Signs you out in this browser only.</p><button class="button button-outline" id="logout">⏻ Sign out</button></div>`,
