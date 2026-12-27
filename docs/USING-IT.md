@@ -34,6 +34,8 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Filter by achievements.** On your Games page, show only games with achievements, with Steam's, with custom ones, or with none. It goes by the game's guide, so a game without a guide counts as none.
 
+**Completion that matches your score.** The percentage on a game follows its Gamerscore: 720 of 1000 G is 72%. Press **% on** on your Games page to hide it. Under **Settings → Look → What your cards show**, you can also have it go by everything in the guide.
+
 **Hide a status.** Don't want to look at what you gave up on? Hide Abandoned, or any other status, from the status filter or **Settings → Look**. Nothing is deleted, and it still counts in your totals.
 
 **More on your cards.** Completed entries show when you finished and how long it took. In **Settings → Look**, you can add start dates, the day you abandoned something or put it on hold, and the hours or pages so far. Games from Steam always show their hours, unless you untick that there.

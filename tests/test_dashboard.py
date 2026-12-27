@@ -313,6 +313,11 @@ class SuiteTest(unittest.TestCase):
             self.assertEqual(put(steam, page('<li id="lamp-ach-0001">')), 'custom'); d.api(f'/items/{own}/walkthrough', {}, method='DELETE'); self.assertEqual(kinds()[own], '')
         finally: d.close()
 
+    def test_eb_percentage_choices_are_kept(self):
+        p = self.guest.api('/profile'); self.assertEqual((p['completion'], p['completion_off']), ('score', False))
+        p = self.guest.api('/profile', {'completion': 'guide', 'completion_off': True}); self.assertEqual((p['completion'], p['completion_off']), ('guide', True))
+        p = self.guest.api('/profile', {'completion': 'x', 'completion_off': 'x'}); self.assertEqual((p['completion'], p['completion_off']), ('score', False))
+
     def test_f_sandbox_mode(self):
         sys.path.insert(0, str(APP.parent)); import guides
         for voice in guides.VOICES:

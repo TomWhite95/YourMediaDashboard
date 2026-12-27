@@ -48,10 +48,14 @@ function countLine(shown,base){
 
 // ---- what else to show on your cards
 const CARD_FACTS={start:['Start dates','On anything that has one.'],abandoned:['The day you abandoned something','Add it when you edit an entry with that status.'],on_hold:['Since when something is on hold','Add it when you edit an entry with that status.'],steam_hours:['Hours on games from Steam','Finished or not. On unless you untick it.'],hours:['Hours and pages so far','On everything, not just what’s completed.']};
-const cardSettings=()=>`<p>Completed entries always show when you finished and how long it took. Add more:</p>${Object.entries(CARD_FACTS).map(([k,[name,note]])=>`<label class="tick"><input type="checkbox" data-card-fact="${k}" ${state.profile.cards?.[k]?'checked':''}><span><b>${name}</b><br><small>${note}</small></span></label>`).join('')}`;
+const cardSettings=()=>`${feature('achievements')&&names.games?`<label class="import-type">Completion percentage on games <select id="pct-mode">${[['score','Same as Gamerscore'],['guide','Everything in the guide'],['off','Off']].map(([k,l])=>`<option value="${k}" ${(percentsOff()?'off':state.profile.completion)===k?'selected':''}>${l}</option>`).join('')}</select></label><p class="small muted">With Gamerscore, 720 of 1000 G is 72%. A guide without a score uses its checklist.</p>`:''}<p>Completed entries always show when you finished and how long it took. Add more:</p>${Object.entries(CARD_FACTS).map(([k,[name,note]])=>`<label class="tick"><input type="checkbox" data-card-fact="${k}" ${state.profile.cards?.[k]?'checked':''}><span><b>${name}</b><br><small>${note}</small></span></label>`).join('')}`;
 document.addEventListener('change',async e=>{const k=e.target.dataset?.cardFact;if(!k)return;const on=e.target.checked;
  try{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({cards:{...state.profile.cards,[k]:on}})}))}catch(x){e.target.checked=!on;toast(x.message,true)}
 });
+
+async function setPercents(change){applyProfile(await api('/profile',{method:'POST',body:JSON.stringify(change)}))}
+document.addEventListener('change',e=>{if(e.target.id!=='pct-mode')return;const v=e.target.value;setPercents(v==='off'?{completion_off:true}:{completion:v,completion_off:false}).catch(x=>toast(x.message,true))});
+document.addEventListener('click',e=>{const b=e.target.closest?.('#pct-switch');if(b)busyButton(b,async()=>{await setPercents({completion_off:!percentsOff()});const y=scrollY;render();window.scrollTo({top:y});$('#pct-switch')?.focus({preventScroll:true})})});
 
 // ------------------------------------------------------------------ categories
 const splitCategories=text=>{const seen=new Map();for(const c of String(text||'').split(/[,;|\n]/)){const name=c.trim().replace(/\s+/g,' ').slice(0,40);if(name&&!seen.has(name.toLowerCase()))seen.set(name.toLowerCase(),name)}return [...seen.values()]};
