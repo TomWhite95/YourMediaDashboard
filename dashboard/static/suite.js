@@ -224,6 +224,9 @@ async function saveLook(theme){
  catch(e){wearLook(state.profile.theme);toast(e.message,true)}
 }
 document.addEventListener('input',e=>{if(!e.target.dataset?.colour)return;e.target.parentElement.querySelector('small').textContent=e.target.value;clearTimeout(lookTimer);lookTimer=setTimeout(()=>wearLook(pickedLook()),90)});
+document.addEventListener('change',async e=>{const k=e.target.dataset?.feedLibrary;if(!k)return;const on=e.target.checked;
+ const libraries=[...document.querySelectorAll('[data-feed-library]')].filter(x=>x.checked).map(x=>x.dataset.feedLibrary);
+ try{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({feed:{...state.profile.feed,libraries}})}))}catch(x){e.target.checked=!on;toast(x.message,true)}});
 document.addEventListener('change',e=>{if(e.target.dataset?.colour){clearTimeout(lookTimer);saveLook(pickedLook())}});
 
 let pendingAvatar=null;
