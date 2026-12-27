@@ -287,3 +287,5 @@ label[for=sev-text]{display:block;letter-spacing:normal;font-size:13px;margin:4p
 .mode-pick button{border:1px solid transparent;border-radius:10px;background:none;color:var(--ink);font-weight:700;font-size:13px;padding:10px 15px}
 .mode-pick button[aria-checked=true]{background:var(--white);border-color:var(--line);box-shadow:0 1px 4px #0002}.mode-pick button:focus-visible,#mode-button:focus-visible{outline:3px solid #668d6d;outline-offset:2px}
 .lot-names{columns:220px;margin:8px 0;padding:0;list-style:none}.lot-names li{break-inside:avoid;margin:2px 0}#lot-done details{margin:8px 0}#lot-now .job-track{display:block;max-width:none;margin:10px 0}
+/* Artwork lines up along the top of every row. A card that is a button centres what is in it when the row makes it taller. */
+.v72-peer-card,.category-card{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}.rotation-cover,.rotation-placeholder{align-self:flex-start}
