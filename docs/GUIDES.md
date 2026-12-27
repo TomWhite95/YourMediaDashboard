@@ -33,7 +33,7 @@ You choose what goes in and how it sounds, 20 combinations in all. Pick a defaul
 |---|---|---|
 | **Which ones** | Your AI designs them for the guide | The official ones your guide type would include |
 | **Order, G and pop-ups** | Yes, 1000 G in all | The same |
-| **Ticking off** | **By hand, always.** The guide can't see what you do in the game | **By themselves**, usually within a minute of unlocking. Only the ones in your guide |
+| **Ticking off** | **By hand.** A way to do it by itself is in beta testing, and [not public yet](https://github.com/TomWhite95/YourMediaDashboard/issues/51) | **By themselves**, usually within a minute of unlocking. Only the ones in your guide |
 | **Works for** | Any game, any platform | Games you play on Steam, with Steam connected |
 
 With Steam's achievements, your guide type decides which go in:
