@@ -12,5 +12,8 @@ print(f'covers: {sum(bool(r) for r in got.values())} of {len(KNOWN)} in {time.ti
 start = time.time(); ready = lookup.steam_batch(KNOWN); listed = [a for a in KNOWN if ready and ready['items'][a]]
 print(f'Wikidata: {len(listed)} of {len(KNOWN)} listed in {time.time() - start:.1f}s; not:', [KNOWN[a] for a in KNOWN if a not in listed])
 for a in listed: found = steam.details(KNOWN[a], a, 'facts', True, ready); assert not found['asked'] and not found['again']; print('  ', KNOWN[a], '|', {k: v for k, v in found['attrs'].items() if k != 'links'})
-time.sleep(20); start = time.time(); alone = [steam.details(KNOWN[a], a, 'facts', True) for a in listed[:4]]; print(f'one at a time: {(time.time() - start) / 4:.1f}s each'); assert [x['attrs'] for x in alone] == [steam.details(KNOWN[a], a, 'facts', True, ready)['attrs'] for a in listed[:4]]
+time.sleep(30)
+for a in listed[:4]:
+    start = time.time(); alone = steam.details(KNOWN[a], a, 'facts', True); took = time.time() - start; many = steam.details(KNOWN[a], a, 'facts', True, ready)
+    print('on its own:', KNOWN[a], f'{took:.1f}s', 'busy, not compared' if alone['again'] else 'the same' if alone['attrs'] == many['attrs'] else f'DIFFERENT {alone["attrs"]}'); assert alone['again'] or alone['attrs'] == many['attrs']; time.sleep(8)
 assert len(listed) > 25 and sum(bool(r) for r in got.values()) > 30
