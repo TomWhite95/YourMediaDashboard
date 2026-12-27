@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en" data-code="ac1" data-game="Assassin's Creed: Director's Cut" data-file="ac1-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assassin's Creed: Director's Cut</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="Yes">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto}
+  .hero-logo svg{width:440px}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+
+  /* ---------- tracker (everything below the hero) ---------- */
+  :root{--tint:#f8ebee;--soft:#f6efe6;--rung:#dccfc0;--navh:57px}
+  h2,h3,h4{font-family:var(--display);margin:0;line-height:1.25}
+  [hidden]{display:none!important}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .nav{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid var(--line)}
+  .tabs{max-width:1040px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs .lead{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap;margin-right:4px}
+  .tab{position:relative;flex:none;height:40px;min-width:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer;overflow:hidden}
+  .tab i{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);width:0}
+  .tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tab[aria-selected=true] i{background:#fff}
+  .tabs .gap{flex:1;min-width:6px}
+  main{max-width:1040px;margin:0 auto;padding:22px 20px 120px;min-height:calc(100vh - 122px)}
+  .view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .view-head h2{font-size:28px;letter-spacing:-.01em}
+  .view-head p{margin:2px 0 0;color:var(--muted)}
+  .big{font-family:var(--display);font-size:22px;font-weight:700;white-space:nowrap}
+  .big small{font-size:13px;font-weight:400;color:var(--muted)}
+  .strand{display:block;width:100%;height:46px;margin:12px 0 18px}
+  .strand line{stroke:var(--rung);stroke-width:2.5;vector-effect:non-scaling-stroke}
+  .strand line.on{stroke:var(--accent)}
+  .strand path{fill:none;stroke:var(--ink);stroke-width:1.5;opacity:.32;vector-effect:non-scaling-stroke}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin:0 0 18px;padding:20px 22px}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:6px}
+  .card-top h3{font-size:20px}.card-top p{margin:2px 0 0;color:var(--muted)}
+  .cols{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:6px 34px}
+  .grp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 2px;min-height:34px}
+  .grp h4{font-size:15px}.grp h4 span{font-weight:400;color:var(--muted);margin-left:6px}
+  .note{margin:0 0 4px;color:var(--muted);font-size:13.5px}
+  .warn{border-left:3px solid var(--accent);padding-left:10px;margin:4px 0 6px}
+  .lk{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap;min-height:30px}
+  .lk:hover,.tab:not([aria-selected=true]):hover,.sq:hover{background:var(--soft)}
+  .lk.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+  .lk[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .row{border-top:1px solid var(--line);padding:9px 0;border-radius:4px;scroll-margin:150px}
+  .line{display:flex;gap:11px;align-items:flex-start}
+  .line label{flex:1;min-width:0;cursor:pointer;display:block}
+  .nm{display:block;font-weight:600;line-height:1.35}.ht{display:block;color:var(--muted);font-size:13.5px;line-height:1.4}
+  input[type=checkbox]{appearance:none;flex:none;width:22px;height:22px;margin:1px 0 0;border:1.5px solid #cbb9a6;border-radius:7px;background:#fff;cursor:pointer;display:grid;place-items:center}
+  input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+  input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1.5px) rotate(43deg)}
+  .row.done .nm{color:var(--muted);font-weight:500}
+  .side{display:flex;gap:6px;align-items:center;flex:none;flex-wrap:wrap;justify-content:flex-end;max-width:44%}
+  .gain{background:var(--tint);color:var(--accent);font-weight:700;font-size:12.5px;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .pc{font-size:12px;font-weight:600;color:var(--ink);background:var(--soft);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+  .fly{margin:8px 0 2px 33px;display:grid;gap:4px}
+  .fly button{display:flex;justify-content:space-between;gap:12px;text-align:left;border:0;background:var(--soft);border-radius:9px;padding:7px 11px;cursor:pointer;font-size:13.5px;color:var(--ink)}
+  .fly button b{font-weight:600}.fly button span{color:var(--muted);white-space:nowrap}
+  .fly button.next{background:var(--tint)}.fly button.next span{color:var(--accent);font-weight:700}
+  .pips{display:flex;gap:3px;margin:8px 0;height:12px}
+  .pips i{flex:1;background:var(--rung);opacity:.55;border-radius:3px;transform:skewX(-14deg)}
+  .pips i.on{background:var(--accent);opacity:1}
+  .steps{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .steps .lk{min-width:44px;font-size:14px}
+  .steps .lk[aria-disabled=true]{opacity:.45;cursor:default}
+  .cnt{margin-left:auto;font-weight:700}
+  .prompt{background:var(--tint);border-radius:12px;padding:10px 12px;margin:2px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+  .prompt p{margin:0;flex:1 0 100%}
+  .areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 18px;align-items:start}
+  .card>.grp:first-child{margin-top:0}.card>.row:first-child{border-top:0;padding-top:0}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:0 0 18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:13px 16px}
+  .stat b{display:block;font:700 23px/1.2 var(--display)}.stat b small{font-size:14px;color:var(--muted);font-weight:500}.stat span{color:var(--muted);font-size:13.5px}
+  .track{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:8px}.track i{display:block;height:100%;background:var(--accent);border-radius:99px;width:0}
+  .region{display:grid;grid-template-columns:1.5fr repeat(4,1fr) 26px;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 4px;cursor:pointer;color:var(--ink)}
+  .region:hover{background:var(--soft)}
+  .region>b{font-weight:600}.region .c{font-size:13.5px}.region .c em{font-style:normal;color:var(--muted);display:none}
+  .region .track{height:6px;margin-top:4px}
+  .rhead{display:grid;grid-template-columns:1.5fr repeat(4,1fr) 26px;gap:12px;padding:4px;color:var(--muted);font-size:13px}
+  .bar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:14px 0 18px}
+  .bar .lk{min-height:36px;padding:5px 15px}.bar select{margin-left:auto;height:36px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 12px;color:var(--ink)}
+  .ach{border-top:1px solid var(--line)}
+  .ach-b{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:11px 2px;cursor:pointer;color:var(--ink);border-radius:10px}
+  .pts{justify-self:start;min-width:50px;text-align:center;border-radius:10px;background:var(--soft);color:var(--muted);font-weight:700;padding:7px 4px;font-size:14px}
+  .ach.got .pts{background:var(--accent);color:#fff}
+  .ach .when{color:var(--muted);font-size:13px;text-align:right;white-space:nowrap}
+  .ach .more{padding:2px 2px 14px 70px}.ach .more p{margin:0 0 8px}.quote{font-style:italic}
+  .feeds{display:flex;flex-wrap:wrap;gap:6px}
+  .flash{animation:fl 1.8s ease-out}@keyframes fl{0%,45%{background:var(--tint)}100%{background:transparent}}
+  /* modal */
+  .dim{position:fixed;inset:0;z-index:50;background:rgba(31,26,22,.5);display:grid;place-items:center;padding:16px}
+  .modal{background:var(--card);border-radius:20px;width:min(640px,100%);max-height:min(86vh,820px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(40,20,10,.3)}
+  .m-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}.m-top h2{font-size:19px}
+  .m-body{overflow:auto;padding:16px 20px 22px}
+  .m-body h3{font-size:15.5px;margin:20px 0 6px}.m-body h3:first-child{margin-top:0}.m-body p{margin:0 0 8px}
+  .field{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 13px;color:var(--ink)}
+  textarea.field{min-height:76px;font:12px/1.4 ui-monospace,Consolas,monospace}
+  .res{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 4px;cursor:pointer;color:var(--ink)}
+  .res:hover{background:var(--soft)}.res span span{display:block;color:var(--muted);font-size:13px}.res em{font-style:normal;color:var(--muted);font-size:13px;white-space:nowrap}
+  .setrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0}.setrow label{display:flex;gap:10px;align-items:center;cursor:pointer}
+  .corr{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:7px 2px}
+  .msg{background:var(--tint);border-radius:10px;padding:8px 12px;margin:8px 0}
+  .m-body ul{margin:0;padding-left:18px}.m-body a{color:var(--accent)}
+  /* toasts */
+  .toasts{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;gap:10px;width:min(370px,calc(100vw - 36px));pointer-events:none}
+  .toast{pointer-events:auto;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;box-shadow:0 10px 34px rgba(50,25,15,.2);padding:11px 13px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;animation:up .25s ease-out}
+  @keyframes up{from{transform:translateY(14px);opacity:0}}
+  .toast .pts{background:var(--accent);color:#fff;grid-row:span 3;align-self:start}
+  .toast b{line-height:1.3}.toast .d{grid-column:2/4;font-size:13px;color:var(--muted);line-height:1.35}.toast .q{grid-column:2/4;font-size:14px;line-height:1.4;margin-top:3px}
+  .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:2px 4px}
+  .t-more{pointer-events:auto;align-self:flex-end}
+  /* controller layout */
+  .padbar{position:fixed;left:18px;bottom:16px;z-index:40;display:none;gap:5px 14px;align-items:center;flex-wrap:wrap;max-width:min(600px,calc(100vw - 430px));background:var(--ink);color:#fbf5ef;border-radius:16px;padding:9px 15px;font-size:13px;box-shadow:0 8px 26px rgba(31,26,22,.28)}
+  .padbar kbd{font:700 12px/1 var(--text);background:#fbf5ef;color:var(--ink);border-radius:6px;padding:3px 6px;margin-right:5px}
+  .padbar .tip{font-weight:700}.padbar .tip:empty{display:none}
+  body.pad .padbar{display:flex}
+  body.pad :focus{outline:3px solid var(--accent);outline-offset:3px}
+  body.pad .row:focus-within,body.pad .step:focus-within,body.pad .ach:focus-within,body.pad .grp:focus-within,body.pad .region:focus,body.pad .res:focus,body.pad .corr:focus-within{background:var(--tint);box-shadow:0 0 0 6px var(--tint)}
+  body.pad input[type=checkbox]{width:28px;height:28px}
+  body.pad .row{min-height:52px;padding:12px 0}body.pad .lk{min-height:42px;padding:7px 16px;font-size:14.5px}
+  body.pad .tab{height:46px;min-width:50px;font-size:16px}body.pad .gain{font-size:14px;padding:5px 11px}
+  body.pad .fly button,body.pad .res,body.pad .region{min-height:46px}body.pad .fly button{align-items:center}
+  body.pad main{padding-bottom:170px}
+  @media (max-width:1100px){.padbar{max-width:calc(100vw - 36px)}body.pad .toasts{bottom:92px}}
+  @media (max-width:760px){
+    .tabs .lead,.tabs .gap{display:none}.cols{grid-template-columns:minmax(0,1fr)}.card{padding:16px 15px}
+    .stats{grid-template-columns:repeat(2,1fr)}.stat:first-child{grid-column:1/-1}
+    .rhead{display:none}.region{grid-template-columns:1fr 1fr}.region>b{grid-column:1/-1}.region .go{display:none}.region .c em{display:inline}
+    .view-head h2{font-size:24px}.ach-b{grid-template-columns:52px minmax(0,1fr);gap:4px 12px}.ach .when{grid-column:2;text-align:left}.ach .more{padding-left:4px}
+    .side{flex-direction:column;align-items:flex-end;max-width:none}
+    .bar select{margin-left:0}.fly{margin-left:0}
+    .padbar{left:10px;right:10px;bottom:8px;max-width:none;justify-content:center;gap:4px 10px;padding:8px}.padbar .opt{display:none}
+    .toasts{right:12px;left:12px;width:auto;bottom:12px}body.pad .toasts{bottom:64px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">Assassin's Creed / <b>Memory Block 1</b></div>
+    <button class="sq" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Assassin's Creed: Director's Cut">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">Assassin's Creed: Director's Cut</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<nav class="nav" aria-label="Sections"><div class="tabs" role="tablist"><span class="lead" aria-hidden="true">Memory Block</span><button class="tab" type="button" role="tab" data-v="b1" aria-label="Memory Block 1" aria-selected="false">1<i></i></button><button class="tab" type="button" role="tab" data-v="b2" aria-label="Memory Block 2" aria-selected="false">2<i></i></button><button class="tab" type="button" role="tab" data-v="b3" aria-label="Memory Block 3" aria-selected="false">3<i></i></button><button class="tab" type="button" role="tab" data-v="b4" aria-label="Memory Block 4" aria-selected="false">4<i></i></button><button class="tab" type="button" role="tab" data-v="b5" aria-label="Memory Block 5" aria-selected="false">5<i></i></button><button class="tab" type="button" role="tab" data-v="b6" aria-label="Memory Block 6" aria-selected="false">6<i></i></button><button class="tab" type="button" role="tab" data-v="b7" aria-label="Memory Block 7" aria-selected="false">7<i></i></button><span class="gap"></span><button class="tab" type="button" role="tab" data-v="kingdom" aria-selected="false">Kingdom<i></i></button><button class="tab" type="button" role="tab" data-v="land" aria-selected="false">Holy Land<i></i></button><button class="tab" type="button" role="tab" data-v="ach" aria-selected="false">Achievements<i></i></button></div></nav>
+<main></main>
+<div class="toasts" role="status" aria-live="polite"><button class="lk t-more" type="button" tabindex="-1" hidden></button></div>
+<div class="padbar" aria-hidden="true"><span class="tip"></span><span><kbd>LB RB</kbd>Sections</span><span><kbd>✚</kbd>Move</span><span><kbd>A</kbd>Tick / choose</span><span class="opt"><kbd>X</kbd>Reveal</span><span><kbd>Y</kbd>Search</span><span class="opt"><kbd>LT RT</kbd>Cards</span><span class="opt"><kbd>☰</kbd>Settings</span><span><kbd>B</kbd>Back</span></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+"use strict";
+/* ---- data ---- */
+const STORY=[
+{"id": "ac1-story-b1-tutorial", "block": 1, "card": "b1", "name": "Animus Tutorial", "safe": "Animus Tutorial", "done": "The loading-room lesson ends and the first memory starts", "spoil": false},
+{"id": "ac1-story-b1-acquisition", "block": 1, "card": "b1", "name": "Acquisition", "safe": "First memory", "done": "You are out and on your way home", "spoil": true},
+{"id": "ac1-story-b1-failure", "block": 1, "card": "b1", "name": "Failure", "safe": "Second memory", "done": "You have made your report", "spoil": true},
+{"id": "ac1-story-b1-guardian", "block": 1, "card": "b1", "name": "Guardian", "safe": "Third memory", "done": "The fight is over and you are called back up the hill", "spoil": true},
+{"id": "ac1-story-b1-glory", "block": 1, "card": "b1", "name": "Glory", "safe": "Fourth memory", "done": "The memory ends and the block closes", "spoil": true},
+{"id": "ac1-story-b1-present", "block": 1, "card": "b1", "name": "Abstergo, End of Day 1", "safe": "Abstergo, end of day 1", "done": "You have gone to bed and the day ends", "spoil": false},
+{"id": "ac1-story-b2-eavesdrop", "block": 2, "card": "masyaf", "name": "Masyaf: Eavesdropping", "safe": "Masyaf: first lesson", "done": "You have overheard the conversation", "spoil": true},
+{"id": "ac1-story-b2-pickpocket", "block": 2, "card": "masyaf", "name": "Masyaf: Pickpocketing", "safe": "Masyaf: second lesson", "done": "You have stolen what you were sent for", "spoil": true},
+{"id": "ac1-story-b2-interrogate", "block": 2, "card": "masyaf", "name": "Masyaf: Interrogation", "safe": "Masyaf: third lesson", "done": "He has talked", "spoil": true},
+{"id": "ac1-story-b2-knowledge", "block": 2, "card": "masyaf", "name": "Masyaf: Knowledge", "safe": "Masyaf: report back", "done": "You have your new orders", "spoil": true},
+{"id": "ac1-story-t1-dp-knowledge", "block": 2, "card": "dp", "name": "Knowledge (Tamir)", "safe": "Bureau briefing", "done": "The Bureau leader hands you the feather", "spoil": true},
+{"id": "ac1-story-t1-dp-assassination", "block": 2, "card": "dp", "name": "Assassination (Tamir)", "safe": "The assassination", "done": "You have escaped and reported to the Bureau", "spoil": true},
+{"id": "ac1-story-b2-present", "block": 2, "card": "present", "name": "Abstergo, End of Day 2", "safe": "Abstergo, end of day 2", "done": "You have gone to bed and the day ends", "spoil": false},
+{"id": "ac1-story-t2-ap-knowledge", "block": 3, "card": "ap", "name": "Knowledge (Garnier de Naplouse)", "safe": "Bureau briefing", "done": "The Bureau leader hands you the feather", "spoil": true},
+{"id": "ac1-story-t2-ap-assassination", "block": 3, "card": "ap", "name": "Assassination (Garnier de Naplouse)", "safe": "The assassination", "done": "You have escaped and reported to the Bureau", "spoil": true},
+{"id": "ac1-story-t3-jr-knowledge", "block": 3, "card": "jr", "name": "Knowledge (Talal)", "safe": "Bureau briefing", "done": "The Bureau leader hands you the feather", "spoil": true},
+{"id": "ac1-story-t3-jr-assassination", "block": 3, "card": "jr", "name": "Assassination (Talal)", "safe": "The assassination", "done": "You have escaped and reported to the Bureau", "spoil": true},
+{"id": "ac1-story-b3-present", "block": 3, "card": "present", "name": "Abstergo, End of Day 3", "safe": "Abstergo, end of day 3", "done": "You have gone to bed and the day ends", "spoil": false},
+{"id": "ac1-story-t4-dr-knowledge", "block": 4, "card": "dr", "name": "Knowledge (Abu'l Nuqoud)", "safe": "Bureau briefing", "done": "The Bureau leader hands you the feather", "spoil": true},
+{"id": "ac1-story-t4-dr-assassination", "block": 4, "card": "dr", "name": "Assassination (Abu'l Nuqoud)", "safe": "The assassination", "done": "You have escaped and reported to the Bureau", "spoil": true},
+{"id": "ac1-story-t5-ar-knowledge", "block": 4, "card": "ar", "name": "Knowledge (William of Montferrat)", "safe": "Bureau briefing", "done": "The Bureau leader hands you the feather", "spoil": true},
+{"id": "ac1-story-t5-ar-assassination", "block": 4, "card": "ar", "name": "Assassination (William of Montferrat)", "safe": "The assassination", "done": "You have escaped and reported to the Bureau", "spoil": true},
+{"id": "ac1-story-t6-jp-knowledge", "block": 4, "card": "jp", "name": "Knowledge (Majd Addin)", "safe": "Bureau briefing", "done": "The Bureau leader hands you the feather", "spoil": true},
+{"id": "ac1-story-t6-jp-assassination", "block": 4, "card": "jp", "name": "Assassination (Majd Addin)", "safe": "The assassination", "done": "You have escaped and reported to the Bureau", "spoil": true},
+{"id": "ac1-story-b4-present", "block": 4, "card": "present", "name": "Abstergo, End of Day 4", "safe": "Abstergo, end of day 4", "done": "You have gone to bed and the day ends", "spoil": false},
+{"id": "ac1-story-t7-am-knowledge", "block": 5, "card": "am", "name": "Knowledge (Sibrand)", "safe": "Bureau briefing", "done": "The Bureau leader hands you the feather", "spoil": true},
+{"id": "ac1-story-t7-am-assassination", "block": 5, "card": "am", "name": "Assassination (Sibrand)", "safe": "The assassination", "done": "You have escaped and reported to the Bureau", "spoil": true},
+{"id": "ac1-story-t8-dm-knowledge", "block": 5, "card": "dm", "name": "Knowledge (Jubair al Hakim)", "safe": "Bureau briefing", "done": "The Bureau leader hands you the feather", "spoil": true},
+{"id": "ac1-story-t8-dm-assassination", "block": 5, "card": "dm", "name": "Assassination (Jubair al Hakim)", "safe": "The assassination", "done": "You have escaped and reported to the Bureau", "spoil": true},
+{"id": "ac1-story-b5-present", "block": 5, "card": "present", "name": "Abstergo, End of Day 5", "safe": "Abstergo, end of day 5", "done": "You have gone to bed and the day ends", "spoil": false},
+{"id": "ac1-story-t9-jm-knowledge", "block": 6, "card": "jm", "name": "Knowledge (Robert de Sable)", "safe": "Bureau briefing", "done": "The Bureau leader hands you the feather", "spoil": true},
+{"id": "ac1-story-t9-jm-assassination", "block": 6, "card": "jm", "name": "Assassination (Robert de Sable)", "safe": "The assassination", "done": "The fight ends and the memory moves on", "spoil": true},
+{"id": "ac1-story-b6-arsuf-road", "block": 6, "card": "arsuf", "name": "The Road Through Arsuf", "safe": "The road onwards", "done": "You have fought your way to the far end", "spoil": true},
+{"id": "ac1-story-b6-arsuf-robert", "block": 6, "card": "arsuf", "name": "Assassination II (Robert de Sable)", "safe": "The confrontation", "done": "The confrontation is over", "spoil": true},
+{"id": "ac1-story-b6-present", "block": 6, "card": "present", "name": "Abstergo, End of Day 6", "safe": "Abstergo, end of day 6", "done": "You are back in the Animus for the last time", "spoil": false},
+{"id": "ac1-story-b7-paradise", "block": 7, "card": "b7", "name": "Paradise: Assassination (Al Mualim)", "safe": "The last memory", "done": "The last fight is won", "spoil": true},
+{"id": "ac1-story-b7-finale", "block": 7, "card": "b7", "name": "The Final Scene", "safe": "The final scene", "done": "The credits roll", "spoil": true}
+];
+const INVESTIGATIONS=[
+{"id": "ac1-inv-dp-pickpocketing", "d": "dp", "ty": "pickpocketing", "name": "Pickpocketing", "hint": "North side: two men talking in an alley", "pc": false},
+{"id": "ac1-inv-dp-pickpocketing-2", "d": "dp", "ty": "pickpocketing", "name": "Pickpocketing II", "hint": "Near a well, towards the centre and north-east", "pc": false},
+{"id": "ac1-inv-dp-interrogation", "d": "dp", "ty": "interrogation", "name": "Interrogation", "hint": "West side: a man on a platform between two guards", "pc": false},
+{"id": "ac1-inv-dp-eavesdropping", "d": "dp", "ty": "eavesdropping", "name": "Eavesdropping", "hint": "South side: a bench by the market", "pc": false},
+{"id": "ac1-inv-dp-race", "d": "dp", "ty": "race", "name": "Rooftop Race", "hint": "South-west: 90 seconds to the next informer", "pc": true},
+{"id": "ac1-inv-dp-escort", "d": "dp", "ty": "escort", "name": "Informer Escort", "hint": "South-east: see the informer safely out", "pc": true},
+{"id": "ac1-inv-ap-flags", "d": "ap", "ty": "flags", "name": "Flag Collection", "hint": "North-east corner: three minutes on the clock", "pc": false},
+{"id": "ac1-inv-ap-interrogation", "d": "ap", "ty": "interrogation", "name": "Interrogation", "hint": "Southern edge: a speaker at the top of some steps", "pc": false},
+{"id": "ac1-inv-ap-pickpocketing", "d": "ap", "ty": "pickpocketing", "name": "Pickpocketing", "hint": "Centre: guarded, on or around a long building", "pc": false},
+{"id": "ac1-inv-ap-archer", "d": "ap", "ty": "archer", "name": "Archer Assassination", "hint": "Two archers, neither of whom may see you", "pc": true},
+{"id": "ac1-inv-ap-eavesdropping", "d": "ap", "ty": "eavesdropping", "name": "Eavesdropping", "hint": "North-east: a bench by the fountain", "pc": false},
+{"id": "ac1-inv-ap-stealth", "d": "ap", "ty": "stealth", "name": "Stealth Assassination", "hint": "South-west corner: a guard among broken buildings", "pc": false},
+{"id": "ac1-inv-jr-stealth", "d": "jr", "ty": "stealth", "name": "Stealth Assassination", "hint": "North-side market: two targets, then back to the informer", "pc": false},
+{"id": "ac1-inv-jr-interrogation", "d": "jr", "ty": "interrogation", "name": "Interrogation", "hint": "First courtyard as you enter: follow him to an alley", "pc": false},
+{"id": "ac1-inv-jr-pickpocketing", "d": "jr", "ty": "pickpocketing", "name": "Pickpocketing", "hint": "South-west corner, by the crossroads", "pc": false},
+{"id": "ac1-inv-jr-escort", "d": "jr", "ty": "escort", "name": "Informer Escort", "hint": "Two guards jump you at the gate", "pc": true},
+{"id": "ac1-inv-jr-flags", "d": "jr", "ty": "flags", "name": "Flag Collection", "hint": "South-east corner: three minutes on the clock", "pc": false},
+{"id": "ac1-inv-jr-eavesdropping", "d": "jr", "ty": "eavesdropping", "name": "Eavesdropping", "hint": "North-west: pews inside the guarded building", "pc": false},
+{"id": "ac1-inv-dr-interrogation", "d": "dr", "ty": "interrogation", "name": "Interrogation", "hint": "North-west courtyard", "pc": false},
+{"id": "ac1-inv-dr-eavesdropping", "d": "dr", "ty": "eavesdropping", "name": "Eavesdropping", "hint": "A plaza bench (guides disagree on which side)", "pc": false},
+{"id": "ac1-inv-dr-pickpocketing", "d": "dr", "ty": "pickpocketing", "name": "Pickpocketing", "hint": "The covered market, near an alcove", "pc": false},
+{"id": "ac1-inv-dr-stealth", "d": "dr", "ty": "stealth", "name": "Stealth Assassination", "hint": "South-east: two targets, three minutes", "pc": false},
+{"id": "ac1-inv-dr-stands", "d": "dr", "ty": "stands", "name": "Merchant Stand Destruction", "hint": "North side: wreck two stalls by throwing people into them", "pc": true},
+{"id": "ac1-inv-dr-flags", "d": "dr", "ty": "flags", "name": "Flag Collection", "hint": "Inside the guarded north-west area: three minutes", "pc": false},
+{"id": "ac1-inv-ar-flags", "d": "ar", "ty": "flags", "name": "Flag Collection", "hint": "South side: three minutes on the clock", "pc": false},
+{"id": "ac1-inv-ar-stands", "d": "ar", "ty": "stands", "name": "Merchant Stand Destruction", "hint": "North-west: wreck the stalls", "pc": true},
+{"id": "ac1-inv-ar-interrogation", "d": "ar", "ty": "interrogation", "name": "Interrogation", "hint": "East of the big central building", "pc": false},
+{"id": "ac1-inv-ar-stealth", "d": "ar", "ty": "stealth", "name": "Stealth Assassination", "hint": "North side: two targets, no clock", "pc": false},
+{"id": "ac1-inv-ar-archer", "d": "ar", "ty": "archer", "name": "Archer Assassination", "hint": "South-west: three archers, unseen", "pc": true},
+{"id": "ac1-inv-ar-pickpocketing", "d": "ar", "ty": "pickpocketing", "name": "Pickpocketing", "hint": "The fort on the east side", "pc": false},
+{"id": "ac1-inv-jp-interrogation", "d": "jp", "ty": "interrogation", "name": "Interrogation", "hint": "Along the western boundary", "pc": false},
+{"id": "ac1-inv-jp-stealth", "d": "jp", "ty": "stealth", "name": "Stealth Assassination", "hint": "North-west: two targets, no clock", "pc": false},
+{"id": "ac1-inv-jp-pickpocketing", "d": "jp", "ty": "pickpocketing", "name": "Pickpocketing", "hint": "The central street", "pc": false},
+{"id": "ac1-inv-jp-escort", "d": "jp", "ty": "escort", "name": "Informer Escort", "hint": "Three ambushes between you and the drop-off", "pc": true},
+{"id": "ac1-inv-jp-archer", "d": "jp", "ty": "archer", "name": "Archer Assassination", "hint": "South side: three archers, unseen", "pc": true},
+{"id": "ac1-inv-jp-eavesdropping", "d": "jp", "ty": "eavesdropping", "name": "Eavesdropping", "hint": "The far south of the district", "pc": false},
+{"id": "ac1-inv-am-eavesdropping", "d": "am", "ty": "eavesdropping", "name": "Eavesdropping", "hint": "Northern gate: benches round an obelisk", "pc": false},
+{"id": "ac1-inv-am-race", "d": "am", "ty": "race", "name": "Rooftop Race", "hint": "A dash to a second informer", "pc": true},
+{"id": "ac1-inv-am-interrogation", "d": "am", "ty": "interrogation", "name": "Interrogation", "hint": "East side, overlooking the docks", "pc": false},
+{"id": "ac1-inv-am-escort", "d": "am", "ty": "escort", "name": "Informer Escort", "hint": "Two ambushes, three guards each", "pc": true},
+{"id": "ac1-inv-am-stealth", "d": "am", "ty": "stealth", "name": "Stealth Assassination", "hint": "Steps by the eastern gate: three knights, three minutes", "pc": false},
+{"id": "ac1-inv-am-pickpocketing", "d": "am", "ty": "pickpocketing", "name": "Pickpocketing", "hint": "By the hay cart outside the southern dock entrance", "pc": false},
+{"id": "ac1-inv-dm-race", "d": "dm", "ty": "race", "name": "Rooftop Race", "hint": "Across the rooftops to the informer", "pc": true},
+{"id": "ac1-inv-dm-eavesdropping", "d": "dm", "ty": "eavesdropping", "name": "Eavesdropping", "hint": "Inner courtyard on the east side, by the well", "pc": false},
+{"id": "ac1-inv-dm-interrogation", "d": "dm", "ty": "interrogation", "name": "Interrogation", "hint": "Central building, by the tree-lined walkway", "pc": false},
+{"id": "ac1-inv-dm-stealth", "d": "dm", "ty": "stealth", "name": "Stealth Assassination", "hint": "North of centre by a shallow pool: beat the clock", "pc": false},
+{"id": "ac1-inv-dm-stands", "d": "dm", "ty": "stands", "name": "Merchant Stand Destruction", "hint": "Three stalls, three minutes", "pc": true},
+{"id": "ac1-inv-dm-pickpocketing", "d": "dm", "ty": "pickpocketing", "name": "Pickpocketing", "hint": "A courtyard crowd on the northern border", "pc": false},
+{"id": "ac1-inv-jm-eavesdropping", "d": "jm", "ty": "eavesdropping", "name": "Eavesdropping", "hint": "North-west corner of the guarded area", "pc": false},
+{"id": "ac1-inv-jm-pickpocketing", "d": "jm", "ty": "pickpocketing", "name": "Pickpocketing", "hint": "Inside the big north-east building", "pc": false},
+{"id": "ac1-inv-jm-interrogation", "d": "jm", "ty": "interrogation", "name": "Interrogation", "hint": "Central courtyard: a preacher on a staircase", "pc": false},
+{"id": "ac1-inv-jm-stealth", "d": "jm", "ty": "stealth", "name": "Stealth Assassination", "hint": "South of the big north-east building: five targets, five minutes", "pc": false},
+{"id": "ac1-inv-jm-archer", "d": "jm", "ty": "archer", "name": "Archer Assassination", "hint": "South-west: every archer in the zone, unseen", "pc": true},
+{"id": "ac1-inv-jm-race", "d": "jm", "ty": "race", "name": "Rooftop Race", "hint": "Sixty seconds across the city", "pc": true}
+];
+const TEMPLARS=[
+{"id": "ac1-tmp-k-west-01", "d": "k-west", "n": 1, "name": "Templar 1", "hint": "South-west plateau, south-east of the tower"},
+{"id": "ac1-tmp-k-west-02", "d": "k-west", "n": 2, "name": "Templar 2", "hint": "Roof of the first building on the right, foot of the hill"},
+{"id": "ac1-tmp-k-west-03", "d": "k-west", "n": 3, "name": "Templar 3", "hint": "The end of the docks"},
+{"id": "ac1-tmp-k-west-04", "d": "k-west", "n": 4, "name": "Templar 4", "hint": "South-west plateau by the horse, at the south exit"},
+{"id": "ac1-tmp-k-roads-01", "d": "k-roads", "n": 1, "name": "Templar 1", "hint": "West side of the road, coming south"},
+{"id": "ac1-tmp-k-roads-02", "d": "k-roads", "n": 2, "name": "Templar 2", "hint": "Past the broken bridge, left of the path"},
+{"id": "ac1-tmp-k-roads-03", "d": "k-roads", "n": 3, "name": "Templar 3", "hint": "Corner of the five-building group"},
+{"id": "ac1-tmp-k-roads-04", "d": "k-roads", "n": 4, "name": "Templar 4", "hint": "On the road near a raised platform"},
+{"id": "ac1-tmp-k-roads-05", "d": "k-roads", "n": 5, "name": "Templar 5", "hint": "Corner near a horse, further along the same road"},
+{"id": "ac1-tmp-k-roads-06", "d": "k-roads", "n": 6, "name": "Templar 6", "hint": "Where the road turns north, east of the horse"},
+{"id": "ac1-tmp-k-roads-07", "d": "k-roads", "n": 7, "name": "Templar 7", "hint": "Far west of the Acre military camp, behind a tent"},
+{"id": "ac1-tmp-k-roads-08", "d": "k-roads", "n": 8, "name": "Templar 8", "hint": "South Central Ruins: east of the ruined wall"},
+{"id": "ac1-tmp-k-central-01", "d": "k-central", "n": 1, "name": "Templar 1", "hint": "On the road up from the South Central Ruins"},
+{"id": "ac1-tmp-k-central-02", "d": "k-central", "n": 2, "name": "Templar 2", "hint": "Beside a small square building"},
+{"id": "ac1-tmp-k-central-03", "d": "k-central", "n": 3, "name": "Templar 3", "hint": "Behind the second building, first plateau"},
+{"id": "ac1-tmp-k-central-04", "d": "k-central", "n": 4, "name": "Templar 4", "hint": "Behind a tower at the end of its path"},
+{"id": "ac1-tmp-k-central-05", "d": "k-central", "n": 5, "name": "Templar 5", "hint": "A building's courtyard"},
+{"id": "ac1-tmp-k-central-06", "d": "k-central", "n": 6, "name": "Templar 6", "hint": "North-west side of the eastern building"},
+{"id": "ac1-tmp-k-damascus-01", "d": "k-damascus", "n": 1, "name": "Templar 1", "hint": "The corner where the water ends"},
+{"id": "ac1-tmp-k-damascus-02", "d": "k-damascus", "n": 2, "name": "Templar 2", "hint": "North-west side of a tower"},
+{"id": "ac1-tmp-k-damascus-03", "d": "k-damascus", "n": 3, "name": "Templar 3", "hint": "South shore of the stream, in front of a tent"},
+{"id": "ac1-tmp-k-damascus-04", "d": "k-damascus", "n": 4, "name": "Templar 4", "hint": "Halfway along the south-east path to Jerusalem"},
+{"id": "ac1-tmp-k-damascus-05", "d": "k-damascus", "n": 5, "name": "Templar 5", "hint": "South-east side of the twin-domed building"},
+{"id": "ac1-tmp-k-damascus-06", "d": "k-damascus", "n": 6, "name": "Templar 6", "hint": "The fork turning south, east of the twin domes"},
+{"id": "ac1-tmp-k-east-01", "d": "k-east", "n": 1, "name": "Templar 1", "hint": "South side of the cone-roofed building"},
+{"id": "ac1-tmp-k-east-02", "d": "k-east", "n": 2, "name": "Templar 2", "hint": "East side of the twin-domed building, near the hay"},
+{"id": "ac1-tmp-k-east-03", "d": "k-east", "n": 3, "name": "Templar 3", "hint": "Courtyard of the first twin-domed building on the plateau"},
+{"id": "ac1-tmp-k-east-04", "d": "k-east", "n": 4, "name": "Templar 4", "hint": "East side of another twin-domed building"},
+{"id": "ac1-tmp-k-east-05", "d": "k-east", "n": 5, "name": "Templar 5", "hint": "In front of a cone-roofed building"},
+{"id": "ac1-tmp-k-east-06", "d": "k-east", "n": 6, "name": "Templar 6", "hint": "South-east of a cone-roofed building, two levels down"},
+{"id": "ac1-tmp-dp-01", "d": "dp", "n": 1, "name": "Templar 1", "hint": "Street level, where the city wall turns east"},
+{"id": "ac1-tmp-dp-02", "d": "dp", "n": 2, "name": "Templar 2", "hint": "An alley that bends north-east"},
+{"id": "ac1-tmp-dp-03", "d": "dp", "n": 3, "name": "Templar 3", "hint": "One block east of the north-west vigilantes"},
+{"id": "ac1-tmp-ap-01", "d": "ap", "n": 1, "name": "Templar 1", "hint": "Ground level in the ruined building on the west wall"},
+{"id": "ac1-tmp-ap-02", "d": "ap", "n": 2, "name": "Templar 2", "hint": "End of the path past the vigilantes, north-east of the Bureau"},
+{"id": "ac1-tmp-ap-03", "d": "ap", "n": 3, "name": "Templar 3", "hint": "North-east corner of a narrowing path"},
+{"id": "ac1-tmp-ap-04", "d": "ap", "n": 4, "name": "Templar 4", "hint": "Behind a railing west of the park, by the city wall"},
+{"id": "ac1-tmp-jr-01", "d": "jr", "n": 1, "name": "Templar 1", "hint": "South-east corner of the enclosed palace, by the wall"},
+{"id": "ac1-tmp-jr-02", "d": "jr", "n": 2, "name": "Templar 2", "hint": "Round the corner of a crossroads, past an arch"},
+{"id": "ac1-tmp-jr-03", "d": "jr", "n": 3, "name": "Templar 3", "hint": "Street level, where the north wall juts out"},
+{"id": "ac1-tmp-jr-04", "d": "jr", "n": 4, "name": "Templar 4", "hint": "North-east corner of the cemetery, east of the church"},
+{"id": "ac1-tmp-dr-01", "d": "dr", "n": 1, "name": "Templar 1", "hint": "Against the north wall, below a rooftop drop"},
+{"id": "ac1-tmp-dr-02", "d": "dr", "n": 2, "name": "Templar 2", "hint": "Enclosed courtyard against the north wall"},
+{"id": "ac1-tmp-dr-03", "d": "dr", "n": 3, "name": "Templar 3", "hint": "Tucked behind barrels, round several corners"},
+{"id": "ac1-tmp-dr-04", "d": "dr", "n": 4, "name": "Templar 4", "hint": "South-west of a street orator"},
+{"id": "ac1-tmp-ar-01", "d": "ar", "n": 1, "name": "Templar 1", "hint": "South-west side of a courtyard, south of the view point tower"},
+{"id": "ac1-tmp-ar-02", "d": "ar", "n": 2, "name": "Templar 2", "hint": "The very north-west corner of the district"},
+{"id": "ac1-tmp-ar-03", "d": "ar", "n": 3, "name": "Templar 3", "hint": "On the cathedral roof"},
+{"id": "ac1-tmp-jp-01", "d": "jp", "n": 1, "name": "Templar 1", "hint": "South-east corner of the southernmost section, past the gate"},
+{"id": "ac1-tmp-jp-02", "d": "jp", "n": 2, "name": "Templar 2", "hint": "Down a ladder south of a roof garden"},
+{"id": "ac1-tmp-jp-03", "d": "jp", "n": 3, "name": "Templar 3", "hint": "A block west of a raised platform, past the north fence"},
+{"id": "ac1-tmp-am-01", "d": "am", "n": 1, "name": "Templar 1", "hint": "Near the sea wall"},
+{"id": "ac1-tmp-am-02", "d": "am", "n": 2, "name": "Templar 2", "hint": "On the ground below a roof garden"},
+{"id": "ac1-tmp-am-03", "d": "am", "n": 3, "name": "Templar 3", "hint": "Directly below the wall, past a stairway"},
+{"id": "ac1-tmp-dm-01", "d": "dm", "n": 1, "name": "Templar 1", "hint": "East of a courtyard corner"},
+{"id": "ac1-tmp-dm-02", "d": "dm", "n": 2, "name": "Templar 2", "hint": "A walled courtyard"},
+{"id": "ac1-tmp-dm-03", "d": "dm", "n": 3, "name": "Templar 3", "hint": "Between two tall rooftops"},
+{"id": "ac1-tmp-jm-01", "d": "jm", "n": 1, "name": "Templar 1", "hint": "South side of the road, west end"},
+{"id": "ac1-tmp-jm-02", "d": "jm", "n": 2, "name": "Templar 2", "hint": "A ground-level corner"},
+{"id": "ac1-tmp-jm-03", "d": "jm", "n": 3, "name": "Templar 3", "hint": "A rooftop garden, north-east of a ladder"}
+];
+const COUNTERS=[
+{"id": "ac1-vp-k", "label": "Kingdom View Points", "max": 12, "kind": "vp", "d": "k"},
+{"id": "ac1-vp-dp", "label": "Damascus Poor District View Points", "max": 9, "kind": "vp", "d": "dp"},
+{"id": "ac1-cit-dp", "label": "Damascus Poor District Citizens", "max": 12, "kind": "cit", "d": "dp"},
+{"id": "ac1-vp-ap", "label": "Acre Poor District View Points", "max": 11, "kind": "vp", "d": "ap"},
+{"id": "ac1-cit-ap", "label": "Acre Poor District Citizens", "max": 12, "kind": "cit", "d": "ap"},
+{"id": "ac1-vp-jr", "label": "Jerusalem Rich District View Points", "max": 9, "kind": "vp", "d": "jr"},
+{"id": "ac1-cit-jr", "label": "Jerusalem Rich District Citizens", "max": 12, "kind": "cit", "d": "jr"},
+{"id": "ac1-vp-dr", "label": "Damascus Rich District View Points", "max": 10, "kind": "vp", "d": "dr"},
+{"id": "ac1-cit-dr", "label": "Damascus Rich District Citizens", "max": 10, "kind": "cit", "d": "dr"},
+{"id": "ac1-vp-ar", "label": "Acre Rich District View Points", "max": 11, "kind": "vp", "d": "ar"},
+{"id": "ac1-cit-ar", "label": "Acre Rich District Citizens", "max": 9, "kind": "cit", "d": "ar"},
+{"id": "ac1-vp-jp", "label": "Jerusalem Poor District View Points", "max": 6, "kind": "vp", "d": "jp"},
+{"id": "ac1-cit-jp", "label": "Jerusalem Poor District Citizens", "max": 8, "kind": "cit", "d": "jp"},
+{"id": "ac1-vp-am", "label": "Acre Middle District View Points", "max": 9, "kind": "vp", "d": "am"},
+{"id": "ac1-cit-am", "label": "Acre Middle District Citizens", "max": 7, "kind": "cit", "d": "am"},
+{"id": "ac1-vp-dm", "label": "Damascus Middle District View Points", "max": 7, "kind": "vp", "d": "dm"},
+{"id": "ac1-cit-dm", "label": "Damascus Middle District Citizens", "max": 8, "kind": "cit", "d": "dm"},
+{"id": "ac1-vp-jm", "label": "Jerusalem Middle District View Points", "max": 7, "kind": "vp", "d": "jm"},
+{"id": "ac1-cit-jm", "label": "Jerusalem Middle District Citizens", "max": 6, "kind": "cit", "d": "jm"}
+];
+const TARGETS=[
+{"k": "dp", "n": 1, "b": 2, "city": "Damascus", "dist": "Poor District", "target": "Tamir", "need": 2},
+{"k": "ap", "n": 2, "b": 3, "city": "Acre", "dist": "Poor District", "target": "Garnier de Naplouse", "need": 2},
+{"k": "jr", "n": 3, "b": 3, "city": "Jerusalem", "dist": "Rich District", "target": "Talal", "need": 2},
+{"k": "dr", "n": 4, "b": 4, "city": "Damascus", "dist": "Rich District", "target": "Abu'l Nuqoud", "need": 3},
+{"k": "ar", "n": 5, "b": 4, "city": "Acre", "dist": "Rich District", "target": "William of Montferrat", "need": 3},
+{"k": "jp", "n": 6, "b": 4, "city": "Jerusalem", "dist": "Poor District", "target": "Majd Addin", "need": 3},
+{"k": "am", "n": 7, "b": 5, "city": "Acre", "dist": "Middle District", "target": "Sibrand", "need": 3},
+{"k": "dm", "n": 8, "b": 5, "city": "Damascus", "dist": "Middle District", "target": "Jubair al Hakim", "need": 3},
+{"k": "jm", "n": 9, "b": 6, "city": "Jerusalem", "dist": "Middle District", "target": "Robert de Sable", "need": 3}
+];
+const KAREAS={"k-west": "Western Village", "k-roads": "Western Roads and Ruins", "k-central": "Central Village", "k-damascus": "Damascus Roads", "k-east": "Eastern Village"};
+const SOURCES=[["Steam: Director's Cut Edition", "https://store.steampowered.com/app/15100/", "edition"], ["StrategyWiki", "https://strategywiki.org/wiki/Assassin%27s_Creed/Memory_Block_Four", "district counts, investigations, PC differences"], ["Gamer Walkthroughs", "https://gamerwalkthroughs.com/assassins-creed/memory-4/", "the six investigations per district on PC"], ["All Sounds of Assassin's Creed", "https://allsoundsasscreed.tumblr.com/ACMemories", "memory names"], ["XboxAchievements forum", "https://www.xboxachievements.com/forum/topic/35133-templarflag-locations-discussion/", "view point, citizen and Templar counts"], ["BellaOnline", "https://www.bellaonline.com/gaming/w/assassinscreed/templars.html", "Templar locations"], ["TCRF", "https://tcrf.net/Assassin%27s_Creed", "the four PC-only investigation types"]];
+// need: all = every listed tick, full = every listed counter at its maximum, any = at least one of them
+const ACHIEVEMENTS=[
+{"id": "ac1-ach-0001", "title": "Some Assembly Required", "desc": "Finish the Animus Tutorial", "points": 5, "cat": "Main Memories", "tier": "story", "secret": false, "safe": "", "need": {"all": ["ac1-story-b1-tutorial"]}, "toast": "You can walk, run and shove strangers. That is most of the job, honestly."},
+{"id": "ac1-ach-0002", "title": "Raiders of the Lost Manners", "desc": "Play Through the Acquisition Memory in Solomon's Temple", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 1 story memory", "need": {"all": ["ac1-story-b1-acquisition"]}, "toast": "Three tenets of the Creed, all broken before breakfast. Impressive, in a way."},
+{"id": "ac1-ach-0003", "title": "Performance Review", "desc": "Report Back to Al Mualim in the Failure Memory", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 1 story memory", "need": {"all": ["ac1-story-b1-failure"]}, "toast": "\"How did it go?\" \"Define go.\""},
+{"id": "ac1-ach-0004", "title": "Neighbourhood Watch", "desc": "Defend the Village of Masyaf in the Guardian Memory", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 1 story memory", "need": {"all": ["ac1-story-b1-guardian"]}, "toast": "You brought the trouble home and then hit it with a sword. Swings and roundabouts."},
+{"id": "ac1-ach-0005", "title": "Log Off", "desc": "Spring the Trap Above Masyaf in the Glory Memory", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 1 story memory", "need": {"all": ["ac1-story-b1-glory"]}, "toast": "Several tonnes of timber, one very bad afternoon for the lads at the gate."},
+{"id": "ac1-ach-0006", "title": "No Checkout Time", "desc": "Reach the End of Day 1 at Abstergo", "points": 5, "cat": "Main Memories", "tier": "story", "secret": false, "safe": "", "need": {"all": ["ac1-story-b1-present"]}, "toast": "Free bed, free shower, locked door. Two stars, would not be kidnapped again."},
+{"id": "ac1-ach-0007", "title": "A Bad First Impression", "desc": "Complete Every Main Memory in Memory Block 1", "points": 8, "cat": "Main Memories", "tier": "story", "secret": false, "safe": "", "need": {"all": ["ac1-story-b1-tutorial", "ac1-story-b1-acquisition", "ac1-story-b1-failure", "ac1-story-b1-guardian", "ac1-story-b1-glory", "ac1-story-b1-present"]}, "toast": "One block down. The boss hates you, the village is on fire and your sword's in the post."},
+{"id": "ac1-ach-0008", "title": "Sit Down, Shut Up", "desc": "Complete the Eavesdropping Memory in Masyaf", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 2 story memory", "need": {"all": ["ac1-story-b2-eavesdrop"]}, "toast": "Demoted to sitting on a bench and listening. So, retirement."},
+{"id": "ac1-ach-0009", "title": "Basket Case", "desc": "Pickpocket the Basket Weaver in Masyaf", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 2 story memory", "need": {"all": ["ac1-story-b2-pickpocket"]}, "toast": "You robbed a man who makes baskets. Hope you're proud."},
+{"id": "ac1-ach-0010", "title": "A Frank Exchange of Views", "desc": "Interrogate Masun in Masyaf", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 2 story memory", "need": {"all": ["ac1-story-b2-interrogate"]}, "toast": "He had a lot of opinions. You had a lot of knuckles."},
+{"id": "ac1-ach-0011", "title": "To-Die List", "desc": "Bring the Traitor to Al Mualim and Receive Your Orders", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 2 story memory", "need": {"all": ["ac1-story-b2-knowledge"]}, "toast": "Nine names. No pressure, no pension, and he wants the feather back."},
+{"id": "ac1-ach-0012", "title": "Permission to Haggle", "desc": "Get the Bureau's Blessing to Kill Tamir", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 2 story memory", "need": {"all": ["ac1-story-t1-dp-knowledge"]}, "toast": "A feather, a safe house and a man with an attitude. Welcome to middle management."},
+{"id": "ac1-ach-0013", "title": "Everything Must Go", "desc": "Assassinate Tamir", "points": 12, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 2 story memory", "need": {"all": ["ac1-story-t1-dp-assassination"]}, "toast": "Closing-down sale at the souk. One careless owner."},
+{"id": "ac1-ach-0014", "title": "Company Policy", "desc": "Reach the End of Day 2 at Abstergo", "points": 5, "cat": "Main Memories", "tier": "story", "secret": false, "safe": "", "need": {"all": ["ac1-story-b2-present"]}, "toast": "Everyone here is very keen that you lie down. Most jobs would kill for that."},
+{"id": "ac1-ach-0015", "title": "Back on the Payroll", "desc": "Complete Every Main Memory in Memory Block 2", "points": 8, "cat": "Main Memories", "tier": "story", "secret": false, "safe": "", "need": {"all": ["ac1-story-b2-eavesdrop", "ac1-story-b2-pickpocket", "ac1-story-b2-interrogate", "ac1-story-b2-knowledge", "ac1-story-t1-dp-knowledge", "ac1-story-t1-dp-assassination", "ac1-story-b2-present"]}, "toast": "You're officially a novice again. Everyone starts somewhere. Twice, in your case."},
+{"id": "ac1-ach-0016", "title": "Doctor's Appointment", "desc": "Get the Bureau's Blessing to Kill Garnier de Naplouse", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 3 story memory", "need": {"all": ["ac1-story-t2-ap-knowledge"]}, "toast": "The receptionist says he can fit you in this afternoon."},
+{"id": "ac1-ach-0017", "title": "Second Opinion", "desc": "Assassinate Garnier de Naplouse", "points": 13, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 3 story memory", "need": {"all": ["ac1-story-t2-ap-assassination"]}, "toast": "The waiting list just got a lot shorter. So did the consultant."},
+{"id": "ac1-ach-0018", "title": "Walk of Shame", "desc": "Get the Bureau's Blessing to Kill Talal", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 3 story memory", "need": {"all": ["ac1-story-t3-jr-knowledge"]}, "toast": "Malik was thrilled to see you. You could tell by the way he wasn't."},
+{"id": "ac1-ach-0019", "title": "Return to Sender", "desc": "Assassinate Talal", "points": 13, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 3 story memory", "need": {"all": ["ac1-story-t3-jr-assassination"]}, "toast": "He had a warehouse, a trap and a head start. You had cardio."},
+{"id": "ac1-ach-0020", "title": "Key Worker", "desc": "Reach the End of Day 3 at Abstergo", "points": 5, "cat": "Main Memories", "tier": "story", "secret": false, "safe": "", "need": {"all": ["ac1-story-b3-present"]}, "toast": "You found something you weren't meant to. Put it back. Don't put it back."},
+{"id": "ac1-ach-0021", "title": "Two Down, Several to Go", "desc": "Complete Every Main Memory in Memory Block 3", "points": 10, "cat": "Main Memories", "tier": "story", "secret": false, "safe": "", "need": {"all": ["ac1-story-t2-ap-knowledge", "ac1-story-t2-ap-assassination", "ac1-story-t3-jr-knowledge", "ac1-story-t3-jr-assassination", "ac1-story-b3-present"]}, "toast": "Al Mualim says you're improving. He says it the way a dentist says \"hmm\"."},
+{"id": "ac1-ach-0022", "title": "Plus One", "desc": "Get the Bureau's Blessing to Kill Abu'l Nuqoud", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 4 story memory", "need": {"all": ["ac1-story-t4-dr-knowledge"]}, "toast": "Dress code: white hood, sensible boots, one concealed blade."},
+{"id": "ac1-ach-0023", "title": "Party Foul", "desc": "Assassinate Abu'l Nuqoud", "points": 14, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 4 story memory", "need": {"all": ["ac1-story-t4-dr-assassination"]}, "toast": "Never trust a host who isn't drinking his own wine. Lovely balcony, though."},
+{"id": "ac1-ach-0024", "title": "Storming the Paperwork", "desc": "Get the Bureau's Blessing to Kill William of Montferrat", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 4 story memory", "need": {"all": ["ac1-story-t5-ar-knowledge"]}, "toast": "It's only the most heavily guarded building in the city. Pop round the back."},
+{"id": "ac1-ach-0025", "title": "Citadel Crash", "desc": "Assassinate William of Montferrat", "points": 14, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 4 story memory", "need": {"all": ["ac1-story-t5-ar-assassination"]}, "toast": "He was mid-rant at his own men. Frankly, they looked relieved."},
+{"id": "ac1-ach-0026", "title": "Front Row Seats", "desc": "Get the Bureau's Blessing to Kill Majd Addin", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 4 story memory", "need": {"all": ["ac1-story-t6-jp-knowledge"]}, "toast": "Public event, big crowd, one speaker who won't finish. Standing room only."},
+{"id": "ac1-ach-0027", "title": "Stay of Execution", "desc": "Assassinate Majd Addin", "points": 14, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 4 story memory", "need": {"all": ["ac1-story-t6-jp-assassination"]}, "toast": "He did love an audience. Tough crowd, mind."},
+{"id": "ac1-ach-0028", "title": "Inbox Zero Privacy", "desc": "Reach the End of Day 4 at Abstergo", "points": 5, "cat": "Main Memories", "tier": "story", "secret": false, "safe": "", "need": {"all": ["ac1-story-b4-present"]}, "toast": "They really should lock their computers. Rookie stuff."},
+{"id": "ac1-ach-0029", "title": "Hat-Trick Hero", "desc": "Complete Every Main Memory in Memory Block 4", "points": 12, "cat": "Main Memories", "tier": "story", "secret": false, "safe": "", "need": {"all": ["ac1-story-t4-dr-knowledge", "ac1-story-t4-dr-assassination", "ac1-story-t5-ar-knowledge", "ac1-story-t5-ar-assassination", "ac1-story-t6-jp-knowledge", "ac1-story-t6-jp-assassination", "ac1-story-b4-present"]}, "toast": "Three cities, three targets, one increasingly tired horse."},
+{"id": "ac1-ach-0030", "title": "Dockside Manner", "desc": "Get the Bureau's Blessing to Kill Sibrand", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 5 story memory", "need": {"all": ["ac1-story-t7-am-knowledge"]}, "toast": "Bring a towel. Don't bring anyone dressed in white. Oh."},
+{"id": "ac1-ach-0031", "title": "Just Because You're Paranoid", "desc": "Assassinate Sibrand", "points": 15, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 5 story memory", "need": {"all": ["ac1-story-t7-am-assassination"]}, "toast": "He thought someone in white was coming to kill him. Top marks, that man."},
+{"id": "ac1-ach-0032", "title": "Library Card", "desc": "Get the Bureau's Blessing to Kill Jubair al Hakim", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 5 story memory", "need": {"all": ["ac1-story-t8-dm-knowledge"]}, "toast": "Several scholars, one target, matching outfits. It's Where's Wally with consequences."},
+{"id": "ac1-ach-0033", "title": "Overdue", "desc": "Assassinate Jubair al Hakim", "points": 15, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 5 story memory", "need": {"all": ["ac1-story-t8-dm-assassination"]}, "toast": "The man burned books. The fine has been collected in full."},
+{"id": "ac1-ach-0034", "title": "Bed Without Supper", "desc": "Reach the End of Day 5 at Abstergo", "points": 5, "cat": "Main Memories", "tier": "story", "secret": false, "safe": "", "need": {"all": ["ac1-story-b5-present"]}, "toast": "Six walls, one mattress and a scientist in a mood. Sleep tight."},
+{"id": "ac1-ach-0035", "title": "Asking Questions", "desc": "Complete Every Main Memory in Memory Block 5", "points": 10, "cat": "Main Memories", "tier": "story", "secret": false, "safe": "", "need": {"all": ["ac1-story-t7-am-knowledge", "ac1-story-t7-am-assassination", "ac1-story-t8-dm-knowledge", "ac1-story-t8-dm-assassination", "ac1-story-b5-present"]}, "toast": "You've started thinking for yourself. Historically, that goes brilliantly."},
+{"id": "ac1-ach-0036", "title": "Funeral Arrangements", "desc": "Get the Bureau's Blessing to Kill Robert de Sable", "points": 5, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 6 story memory", "need": {"all": ["ac1-story-t9-jm-knowledge"]}, "toast": "Malik actually wished you luck. Mark the calendar."},
+{"id": "ac1-ach-0037", "title": "Wrong Number", "desc": "Face Robert de Sable at the Cemetery in Jerusalem", "points": 15, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 6 story memory", "need": {"all": ["ac1-story-t9-jm-assassination"]}, "toast": "That's not Robert. That is very much not Robert."},
+{"id": "ac1-ach-0038", "title": "The Scenic Route", "desc": "Fight Through Arsuf to Reach King Richard", "points": 12, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 6 story memory", "need": {"all": ["ac1-story-b6-arsuf-road"]}, "toast": "Two armies, no manners, and not one of them asked for ID."},
+{"id": "ac1-ach-0039", "title": "Right Number", "desc": "Defeat Robert de Sable at Arsuf", "points": 16, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 6 story memory", "need": {"all": ["ac1-story-b6-arsuf-robert"]}, "toast": "Trial by combat, and the jury is lying down. Took him long enough to turn up."},
+{"id": "ac1-ach-0040", "title": "Overtime", "desc": "Reach the End of Day 6 at Abstergo", "points": 5, "cat": "Main Memories", "tier": "story", "secret": false, "safe": "", "need": {"all": ["ac1-story-b6-present"]}, "toast": "The boss is nervous. That's never your problem until it suddenly is."},
+{"id": "ac1-ach-0041", "title": "The Plot Thickens", "desc": "Complete Every Main Memory in Memory Block 6", "points": 14, "cat": "Main Memories", "tier": "story", "secret": false, "safe": "", "need": {"all": ["ac1-story-t9-jm-knowledge", "ac1-story-t9-jm-assassination", "ac1-story-b6-arsuf-road", "ac1-story-b6-arsuf-robert", "ac1-story-b6-present"]}, "toast": "Well. That escalated. Best get your boots on."},
+{"id": "ac1-ach-0042", "title": "Death of a Salesman", "desc": "Defeat Al Mualim in the Garden", "points": 20, "cat": "Main Memories", "tier": "story", "secret": true, "safe": "Secret: a Memory Block 7 story memory", "need": {"all": ["ac1-story-b7-paradise"]}, "toast": "Ten names on a list of nine. The maths was always a bit off, wasn't it?"},
+{"id": "ac1-ach-0043", "title": "Light Fingers", "desc": "Complete the Pickpocketing Investigation in Damascus Poor District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dp-pickpocketing"]}, "toast": "He'll be patting that pocket all the way home."},
+{"id": "ac1-ach-0044", "title": "Well, Well, Well", "desc": "Complete the Pickpocketing II Investigation in Damascus Poor District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dp-pickpocketing-2"]}, "toast": "He walked away from the well. His belongings did not."},
+{"id": "ac1-ach-0045", "title": "Hecklers Welcome", "desc": "Complete the Interrogation Investigation in Damascus Poor District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dp-interrogation"]}, "toast": "Public speaking is most people's worst fear. His is now you."},
+{"id": "ac1-ach-0046", "title": "Bench Warmer", "desc": "Complete the Eavesdropping Investigation in Damascus Poor District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dp-eavesdropping"]}, "toast": "Nobody ever suspects the bloke on the bench in full armour."},
+{"id": "ac1-ach-0047", "title": "Terracotta Dash", "desc": "Complete the Rooftop Race Investigation in Damascus Poor District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dp-race"]}, "toast": "Ninety seconds, forty roof tiles, one bruised shin."},
+{"id": "ac1-ach-0048", "title": "Walk Me Home", "desc": "Complete the Informer Escort Investigation in Damascus Poor District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dp-escort"]}, "toast": "He could have walked faster. They could ALL walk faster."},
+{"id": "ac1-ach-0049", "title": "Flagging Already", "desc": "Complete the Flag Collection Investigation in Acre Poor District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ap-flags"]}, "toast": "A master killer, reduced to a school sports day. Lovely form."},
+{"id": "ac1-ach-0050", "title": "Bedside Manner", "desc": "Complete the Interrogation Investigation in Acre Poor District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ap-interrogation"]}, "toast": "Tell me where it hurts. No? Allow me."},
+{"id": "ac1-ach-0051", "title": "Hand Luggage", "desc": "Complete the Pickpocketing Investigation in Acre Poor District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ap-pickpocketing"]}, "toast": "Knights all round and not one of them watching the pockets."},
+{"id": "ac1-ach-0052", "title": "Bow Selecta", "desc": "Complete the Archer Assassination Investigation in Acre Poor District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ap-archer"]}, "toast": "Both archers down and not a peep. Craig David would be proud."},
+{"id": "ac1-ach-0053", "title": "Water Cooler Gossip", "desc": "Complete the Eavesdropping Investigation in Acre Poor District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ap-eavesdropping"]}, "toast": "Medieval office chat: same moaning, more plague."},
+{"id": "ac1-ach-0054", "title": "Knight Knight", "desc": "Complete the Stealth Assassination Investigation in Acre Poor District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ap-stealth"]}, "toast": "Tucked him in and everything. In a bush, but still."},
+{"id": "ac1-ach-0055", "title": "Buy One, Get One", "desc": "Complete the Stealth Assassination Investigation in Jerusalem Rich District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jr-stealth"]}, "toast": "Two for one at the market. Excellent value."},
+{"id": "ac1-ach-0056", "title": "Alley Cat", "desc": "Complete the Interrogation Investigation in Jerusalem Rich District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jr-interrogation"]}, "toast": "Dark alley, quick chat, no witnesses. Textbook."},
+{"id": "ac1-ach-0057", "title": "X Marks the Pocket", "desc": "Complete the Pickpocketing Investigation in Jerusalem Rich District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jr-pickpocketing"]}, "toast": "Free map! Well. Free to you."},
+{"id": "ac1-ach-0058", "title": "Mind the Gate", "desc": "Complete the Informer Escort Investigation in Jerusalem Rich District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jr-escort"]}, "toast": "\"I'll just stand here while you handle it.\" Cheers, mate. Great help."},
+{"id": "ac1-ach-0059", "title": "Capture the Flags", "desc": "Complete the Flag Collection Investigation in Jerusalem Rich District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jr-flags"]}, "toast": "Who is putting these up? Genuinely, whose job is it?"},
+{"id": "ac1-ach-0060", "title": "Pew, That Was Close", "desc": "Complete the Eavesdropping Investigation in Jerusalem Rich District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jr-eavesdropping"]}, "toast": "In you go with the scholars, out you come with the gossip."},
+{"id": "ac1-ach-0061", "title": "Rich Tea and Sympathy", "desc": "Complete the Interrogation Investigation in Damascus Rich District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dr-interrogation"]}, "toast": "No biscuits were offered. Just the sympathy, and very little of that."},
+{"id": "ac1-ach-0062", "title": "Loose Lips", "desc": "Complete the Eavesdropping Investigation in Damascus Rich District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dr-eavesdropping"]}, "toast": "The rich do love discussing their arrangements at full volume."},
+{"id": "ac1-ach-0063", "title": "Undercover Shopper", "desc": "Complete the Pickpocketing Investigation in Damascus Rich District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dr-pickpocketing"]}, "toast": "Browsed, selected, did not pay. Five stars."},
+{"id": "ac1-ach-0064", "title": "Speed Dating", "desc": "Complete the Stealth Assassination Investigation in Damascus Rich District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dr-stealth"]}, "toast": "Met two men in three minutes. Neither called back."},
+{"id": "ac1-ach-0065", "title": "Market Crash", "desc": "Complete the Merchant Stand Destruction Investigation in Damascus Rich District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dr-stands"]}, "toast": "You threw a man through a fruit stall. For intelligence purposes."},
+{"id": "ac1-ach-0066", "title": "Flag Officer", "desc": "Complete the Flag Collection Investigation in Damascus Rich District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dr-flags"]}, "toast": "Another informer, another scavenger hunt. They're doing this on purpose."},
+{"id": "ac1-ach-0067", "title": "Red Flags", "desc": "Complete the Flag Collection Investigation in Acre Rich District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ar-flags"]}, "toast": "You ignored every one of them and ran straight at it. Classic."},
+{"id": "ac1-ach-0068", "title": "Stalled", "desc": "Complete the Merchant Stand Destruction Investigation in Acre Rich District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ar-stands"]}, "toast": "Trading has been suspended. So has the trader, over a railing."},
+{"id": "ac1-ach-0069", "title": "Tower of Babble", "desc": "Complete the Interrogation Investigation in Acre Rich District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ar-interrogation"]}, "toast": "He wouldn't stop talking, then he wouldn't start, then he wouldn't stop."},
+{"id": "ac1-ach-0070", "title": "No Rush", "desc": "Complete the Stealth Assassination Investigation in Acre Rich District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ar-stealth"]}, "toast": "Take your time, they said. So you did it from a haystack."},
+{"id": "ac1-ach-0071", "title": "Roof Clearance", "desc": "Complete the Archer Assassination Investigation in Acre Rich District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ar-archer"]}, "toast": "Three archers retired early. No leaving do."},
+{"id": "ac1-ach-0072", "title": "Fort Knocked", "desc": "Complete the Pickpocketing Investigation in Acre Rich District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ar-pickpocketing"]}, "toast": "Picked a pocket inside a fort. Cheeky even by your standards."},
+{"id": "ac1-ach-0073", "title": "West Side Story", "desc": "Complete the Interrogation Investigation in Jerusalem Poor District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jp-interrogation"]}, "toast": "More punching than the musical, about the same amount of jumping."},
+{"id": "ac1-ach-0074", "title": "Double Tap", "desc": "Complete the Stealth Assassination Investigation in Jerusalem Poor District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jp-stealth"]}, "toast": "Nip in, nip out, nip back for your thank-you."},
+{"id": "ac1-ach-0075", "title": "High Street Discount", "desc": "Complete the Pickpocketing Investigation in Jerusalem Poor District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jp-pickpocketing"]}, "toast": "One hundred per cent off. The sale ends when he turns round."},
+{"id": "ac1-ach-0076", "title": "Third Time's the Harm", "desc": "Complete the Informer Escort Investigation in Jerusalem Poor District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jp-escort"]}, "toast": "Three ambushes. At some point, mate, ask what YOU did."},
+{"id": "ac1-ach-0077", "title": "Arrow to the Knee-Jerk", "desc": "Complete the Archer Assassination Investigation in Jerusalem Poor District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jp-archer"]}, "toast": "They used to be archers like you. Then they weren't."},
+{"id": "ac1-ach-0078", "title": "Deep South", "desc": "Complete the Eavesdropping Investigation in Jerusalem Poor District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jp-eavesdropping"]}, "toast": "Sat in the furthest corner of the map to hear two men whinge. Dedication."},
+{"id": "ac1-ach-0079", "title": "Pointed Remarks", "desc": "Complete the Eavesdropping Investigation in Acre Middle District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-am-eavesdropping"]}, "toast": "You sat beneath an obelisk and got to the point."},
+{"id": "ac1-ach-0080", "title": "Tiles per Hour", "desc": "Complete the Rooftop Race Investigation in Acre Middle District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-am-race"]}, "toast": "No spoiler, no seatbelt, no roof left unscuffed."},
+{"id": "ac1-ach-0081", "title": "Harbour a Grudge", "desc": "Complete the Interrogation Investigation in Acre Middle District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-am-interrogation"]}, "toast": "Sea view, fresh air, light concussion."},
+{"id": "ac1-ach-0082", "title": "Personal Space Invader", "desc": "Complete the Informer Escort Investigation in Acre Middle District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-am-escort"]}, "toast": "He stood on your heels the entire way, and you didn't stab him once."},
+{"id": "ac1-ach-0083", "title": "Three Knights' Stay", "desc": "Complete the Stealth Assassination Investigation in Acre Middle District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-am-stealth"]}, "toast": "All three checked out early. Leave the keys in the haystack."},
+{"id": "ac1-ach-0084", "title": "Hay Fever", "desc": "Complete the Pickpocketing Investigation in Acre Middle District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-am-pickpocketing"]}, "toast": "You were in the hay for ages. It's in your hood, by the way."},
+{"id": "ac1-ach-0085", "title": "Tile and Error", "desc": "Complete the Rooftop Race Investigation in Damascus Middle District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dm-race"]}, "toast": "Fell off twice, blamed the controller once. Still counts."},
+{"id": "ac1-ach-0086", "title": "Hear, Hear", "desc": "Complete the Eavesdropping Investigation in Damascus Middle District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dm-eavesdropping"]}, "toast": "You've now spent more time on benches than most pensioners."},
+{"id": "ac1-ach-0087", "title": "Punch and Judicious", "desc": "Complete the Interrogation Investigation in Damascus Middle District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dm-interrogation"]}, "toast": "He gave you nothing useful. You gave him plenty."},
+{"id": "ac1-ach-0088", "title": "High Five", "desc": "Complete the Stealth Assassination Investigation in Damascus Middle District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dm-stealth"]}, "toast": "A tidy little list, tidily crossed off."},
+{"id": "ac1-ach-0089", "title": "Stand and Deliver", "desc": "Complete the Merchant Stand Destruction Investigation in Damascus Middle District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dm-stands"]}, "toast": "Three stalls, three minutes, no refunds. Dick Turpin salutes you."},
+{"id": "ac1-ach-0090", "title": "Crowd Funding", "desc": "Complete the Pickpocketing Investigation in Damascus Middle District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dm-pickpocketing"]}, "toast": "Everyone was watching the speaker. Ideal conditions."},
+{"id": "ac1-ach-0091", "title": "Guarded Conversation", "desc": "Complete the Eavesdropping Investigation in Jerusalem Middle District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jm-eavesdropping"]}, "toast": "Guarded by six men. Overheard by one. Embarrassing for them."},
+{"id": "ac1-ach-0092", "title": "Inside Job", "desc": "Complete the Pickpocketing Investigation in Jerusalem Middle District", "points": 2, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jm-pickpocketing"]}, "toast": "Walked in, took it, walked out. Nobody blinked."},
+{"id": "ac1-ach-0093", "title": "Stairway to Heavin'", "desc": "Complete the Interrogation Investigation in Jerusalem Middle District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jm-interrogation"]}, "toast": "He's got a stitch, you've got answers."},
+{"id": "ac1-ach-0094", "title": "A Minute Each", "desc": "Complete the Stealth Assassination Investigation in Jerusalem Middle District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jm-stealth"]}, "toast": "Five targets, five minutes. That's what you call time management."},
+{"id": "ac1-ach-0095", "title": "Clear Skies", "desc": "Complete the Archer Assassination Investigation in Jerusalem Middle District", "points": 4, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jm-archer"]}, "toast": "Forecast: no arrows, light screaming."},
+{"id": "ac1-ach-0096", "title": "Gone in Sixty Seconds", "desc": "Complete the Rooftop Race Investigation in Jerusalem Middle District", "points": 3, "cat": "Investigations", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jm-race"]}, "toast": "Sixty seconds and you still stopped to check your hood. We saw."},
+{"id": "ac1-ach-0097", "title": "Background Check", "desc": "Complete All Six Investigations in Damascus Poor District", "points": 8, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dp-pickpocketing", "ac1-inv-dp-pickpocketing-2", "ac1-inv-dp-interrogation", "ac1-inv-dp-eavesdropping", "ac1-inv-dp-race", "ac1-inv-dp-escort"]}, "toast": "Six ways to learn one man's business. He never stood a chance."},
+{"id": "ac1-ach-0098", "title": "Full Medical History", "desc": "Complete All Six Investigations in Acre Poor District", "points": 8, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ap-flags", "ac1-inv-ap-interrogation", "ac1-inv-ap-pickpocketing", "ac1-inv-ap-archer", "ac1-inv-ap-eavesdropping", "ac1-inv-ap-stealth"]}, "toast": "Every symptom, every side effect, every guard rota. Thorough."},
+{"id": "ac1-ach-0099", "title": "Terms and Conditions", "desc": "Complete All Six Investigations in Jerusalem Rich District", "points": 8, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jr-stealth", "ac1-inv-jr-interrogation", "ac1-inv-jr-pickpocketing", "ac1-inv-jr-escort", "ac1-inv-jr-flags", "ac1-inv-jr-eavesdropping"]}, "toast": "You read the lot. Nobody ever reads the lot."},
+{"id": "ac1-ach-0100", "title": "Know Your Host", "desc": "Complete All Six Investigations in Damascus Rich District", "points": 8, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dr-interrogation", "ac1-inv-dr-eavesdropping", "ac1-inv-dr-pickpocketing", "ac1-inv-dr-stealth", "ac1-inv-dr-stands", "ac1-inv-dr-flags"]}, "toast": "You could do his catering at this point."},
+{"id": "ac1-ach-0101", "title": "Siege Mentality", "desc": "Complete All Six Investigations in Acre Rich District", "points": 8, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ar-flags", "ac1-inv-ar-stands", "ac1-inv-ar-interrogation", "ac1-inv-ar-stealth", "ac1-inv-ar-archer", "ac1-inv-ar-pickpocketing"]}, "toast": "You know that place better than the men who sleep in it."},
+{"id": "ac1-ach-0102", "title": "Case for the Prosecution", "desc": "Complete All Six Investigations in Jerusalem Poor District", "points": 8, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jp-interrogation", "ac1-inv-jp-stealth", "ac1-inv-jp-pickpocketing", "ac1-inv-jp-escort", "ac1-inv-jp-archer", "ac1-inv-jp-eavesdropping"]}, "toast": "Six bits of evidence, no jury, one verdict."},
+{"id": "ac1-ach-0103", "title": "Shipping Forecast", "desc": "Complete All Six Investigations in Acre Middle District", "points": 8, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-am-eavesdropping", "ac1-inv-am-race", "ac1-inv-am-interrogation", "ac1-inv-am-escort", "ac1-inv-am-stealth", "ac1-inv-am-pickpocketing"]}, "toast": "Dogger, Fisher, German Bight, stabbing later. Good."},
+{"id": "ac1-ach-0104", "title": "Extra Credit", "desc": "Complete All Six Investigations in Damascus Middle District", "points": 8, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dm-race", "ac1-inv-dm-eavesdropping", "ac1-inv-dm-interrogation", "ac1-inv-dm-stealth", "ac1-inv-dm-stands", "ac1-inv-dm-pickpocketing"]}, "toast": "Did all the reading. Even the optional reading. Swot."},
+{"id": "ac1-ach-0105", "title": "Leave No Rumour Unturned", "desc": "Complete All Six Investigations in Jerusalem Middle District", "points": 8, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-jm-eavesdropping", "ac1-inv-jm-pickpocketing", "ac1-inv-jm-interrogation", "ac1-inv-jm-stealth", "ac1-inv-jm-archer", "ac1-inv-jm-race"]}, "toast": "Every whisper in the city, gathered and filed. Now for the awkward part."},
+{"id": "ac1-ach-0106", "title": "Professional Nosey Parker", "desc": "Complete Every Eavesdropping Investigation", "points": 6, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dp-eavesdropping", "ac1-inv-ap-eavesdropping", "ac1-inv-jr-eavesdropping", "ac1-inv-dr-eavesdropping", "ac1-inv-jp-eavesdropping", "ac1-inv-am-eavesdropping", "ac1-inv-dm-eavesdropping", "ac1-inv-jm-eavesdropping"]}, "toast": "You've sat on every important bench in the Holy Land."},
+{"id": "ac1-ach-0107", "title": "Deep Pockets", "desc": "Complete Every Pickpocketing Investigation", "points": 6, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dp-pickpocketing", "ac1-inv-dp-pickpocketing-2", "ac1-inv-ap-pickpocketing", "ac1-inv-jr-pickpocketing", "ac1-inv-dr-pickpocketing", "ac1-inv-ar-pickpocketing", "ac1-inv-jp-pickpocketing", "ac1-inv-am-pickpocketing", "ac1-inv-dm-pickpocketing", "ac1-inv-jm-pickpocketing"]}, "toast": "Ten pockets emptied. Yours must be bulging, you absolute magpie."},
+{"id": "ac1-ach-0108", "title": "Fist of All", "desc": "Complete Every Interrogation Investigation", "points": 6, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dp-interrogation", "ac1-inv-ap-interrogation", "ac1-inv-jr-interrogation", "ac1-inv-dr-interrogation", "ac1-inv-ar-interrogation", "ac1-inv-jp-interrogation", "ac1-inv-am-interrogation", "ac1-inv-dm-interrogation", "ac1-inv-jm-interrogation"]}, "toast": "Nine loudmouths, nine sore ribs, zero follow-up questions."},
+{"id": "ac1-ach-0109", "title": "Favour for a Friend", "desc": "Complete Every Stealth Assassination Investigation", "points": 6, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ap-stealth", "ac1-inv-jr-stealth", "ac1-inv-dr-stealth", "ac1-inv-ar-stealth", "ac1-inv-jp-stealth", "ac1-inv-am-stealth", "ac1-inv-dm-stealth", "ac1-inv-jm-stealth"]}, "toast": "Your informer mates have never once lifted a finger, have they?"},
+{"id": "ac1-ach-0110", "title": "Standard Procedure", "desc": "Complete Every Flag Collection Investigation", "points": 6, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ap-flags", "ac1-inv-jr-flags", "ac1-inv-dr-flags", "ac1-inv-ar-flags"]}, "toast": "No more timed flags. You can stop twitching now."},
+{"id": "ac1-ach-0111", "title": "Bow Out", "desc": "Complete Every Archer Assassination Investigation", "points": 6, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-ap-archer", "ac1-inv-ar-archer", "ac1-inv-jp-archer", "ac1-inv-jm-archer"]}, "toast": "Not one of them saw you. That's rather the point."},
+{"id": "ac1-ach-0112", "title": "Mind How You Go", "desc": "Complete Every Informer Escort Investigation", "points": 6, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dp-escort", "ac1-inv-jr-escort", "ac1-inv-jp-escort", "ac1-inv-am-escort"]}, "toast": "All of them delivered alive. They'll never thank you. They never do."},
+{"id": "ac1-ach-0113", "title": "Over the Tiles", "desc": "Complete Every Rooftop Race Investigation", "points": 6, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dp-race", "ac1-inv-am-race", "ac1-inv-dm-race", "ac1-inv-jm-race"]}, "toast": "The locals have started a petition about the footsteps."},
+{"id": "ac1-ach-0114", "title": "Bull in a Bazaar", "desc": "Complete Every Merchant Stand Destruction Investigation", "points": 6, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dr-stands", "ac1-inv-ar-stands", "ac1-inv-dm-stands"]}, "toast": "The merchants' guild has a drawing of you up behind the till."},
+{"id": "ac1-ach-0115", "title": "Bonus Features", "desc": "Complete Every Investigation Exclusive to the Director's Cut", "points": 15, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dp-race", "ac1-inv-dp-escort", "ac1-inv-ap-archer", "ac1-inv-jr-escort", "ac1-inv-dr-stands", "ac1-inv-ar-stands", "ac1-inv-ar-archer", "ac1-inv-jp-escort", "ac1-inv-jp-archer", "ac1-inv-am-race", "ac1-inv-am-escort", "ac1-inv-dm-race", "ac1-inv-dm-stands", "ac1-inv-jm-archer", "ac1-inv-jm-race"]}, "toast": "All the bits console players never got. Bring it up at parties. Constantly."},
+{"id": "ac1-ach-0116", "title": "Nothing Is Unknown, Everything Is Annotated", "desc": "Complete Every Investigation in the Game", "points": 25, "cat": "Dossiers and Disciplines", "tier": "side", "secret": false, "safe": "", "need": {"all": ["ac1-inv-dp-pickpocketing", "ac1-inv-dp-pickpocketing-2", "ac1-inv-dp-interrogation", "ac1-inv-dp-eavesdropping", "ac1-inv-dp-race", "ac1-inv-dp-escort", "ac1-inv-ap-flags", "ac1-inv-ap-interrogation", "ac1-inv-ap-pickpocketing", "ac1-inv-ap-archer", "ac1-inv-ap-eavesdropping", "ac1-inv-ap-stealth", "ac1-inv-jr-stealth", "ac1-inv-jr-interrogation", "ac1-inv-jr-pickpocketing", "ac1-inv-jr-escort", "ac1-inv-jr-flags", "ac1-inv-jr-eavesdropping", "ac1-inv-dr-interrogation", "ac1-inv-dr-eavesdropping", "ac1-inv-dr-pickpocketing", "ac1-inv-dr-stealth", "ac1-inv-dr-stands", "ac1-inv-dr-flags", "ac1-inv-ar-flags", "ac1-inv-ar-stands", "ac1-inv-ar-interrogation", "ac1-inv-ar-stealth", "ac1-inv-ar-archer", "ac1-inv-ar-pickpocketing", "ac1-inv-jp-interrogation", "ac1-inv-jp-stealth", "ac1-inv-jp-pickpocketing", "ac1-inv-jp-escort", "ac1-inv-jp-archer", "ac1-inv-jp-eavesdropping", "ac1-inv-am-eavesdropping", "ac1-inv-am-race", "ac1-inv-am-interrogation", "ac1-inv-am-escort", "ac1-inv-am-stealth", "ac1-inv-am-pickpocketing", "ac1-inv-dm-race", "ac1-inv-dm-eavesdropping", "ac1-inv-dm-interrogation", "ac1-inv-dm-stealth", "ac1-inv-dm-stands", "ac1-inv-dm-pickpocketing", "ac1-inv-jm-eavesdropping", "ac1-inv-jm-pickpocketing", "ac1-inv-jm-interrogation", "ac1-inv-jm-stealth", "ac1-inv-jm-archer", "ac1-inv-jm-race"]}, "toast": "Fifty-four investigations. MI5 called; they'd like their hobby back."},
+{"id": "ac1-ach-0117", "title": "Leap Year", "desc": "Synchronise Your First View Point", "points": 2, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"any": ["ac1-vp-k", "ac1-vp-dp", "ac1-vp-ap", "ac1-vp-jr", "ac1-vp-dr", "ac1-vp-ar", "ac1-vp-jp", "ac1-vp-am", "ac1-vp-dm", "ac1-vp-jm"]}, "toast": "The hay is always there. Don't think about it. Never think about it."},
+{"id": "ac1-ach-0118", "title": "Kingdom Come", "desc": "Synchronise Every View Point in the Kingdom", "points": 5, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-vp-k"]}, "toast": "Twelve towers and a horse that waits at the bottom judging you."},
+{"id": "ac1-ach-0119", "title": "Poor Visibility", "desc": "Synchronise Every View Point in Damascus Poor District", "points": 4, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-vp-dp"]}, "toast": "Lovely view of the poor bit. Mostly washing, some crime."},
+{"id": "ac1-ach-0120", "title": "High and Dry", "desc": "Synchronise Every View Point in Acre Poor District", "points": 5, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-vp-ap"]}, "toast": "Eleven climbs in a city that is ninety per cent rubble and coughing."},
+{"id": "ac1-ach-0121", "title": "Penthouse Views", "desc": "Synchronise Every View Point in Jerusalem Rich District", "points": 4, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-vp-jr"]}, "toast": "Nine rooftops you could never afford, and you put footprints on all of them."},
+{"id": "ac1-ach-0122", "title": "How the Other Half Lives", "desc": "Synchronise Every View Point in Damascus Rich District", "points": 4, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-vp-dr"]}, "toast": "You can see right into their gardens. Which is weird of you."},
+{"id": "ac1-ach-0123", "title": "Spire and Brimstone", "desc": "Synchronise Every View Point in Acre Rich District", "points": 5, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-vp-ar"]}, "toast": "You went up that cathedral like the gift shop was on the roof."},
+{"id": "ac1-ach-0124", "title": "Six of the Best", "desc": "Synchronise Every View Point in Jerusalem Poor District", "points": 3, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-vp-jp"]}, "toast": "Six towers. Barely a warm-up. You didn't even spill your tea."},
+{"id": "ac1-ach-0125", "title": "Mast Appeal", "desc": "Synchronise Every View Point in Acre Middle District", "points": 4, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-vp-am"]}, "toast": "Sea air, wet stone and a drop that makes your knees go funny."},
+{"id": "ac1-ach-0126", "title": "Minaret Late", "desc": "Synchronise Every View Point in Damascus Middle District", "points": 3, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-vp-dm"]}, "toast": "Seven towers up, seven haystacks down. The straw gets everywhere."},
+{"id": "ac1-ach-0127", "title": "Dome Improvement", "desc": "Synchronise Every View Point in Jerusalem Middle District", "points": 3, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-vp-jm"]}, "toast": "Seven up, seven down. The Duke of York would like a word."},
+{"id": "ac1-ach-0128", "title": "Damascus Steeplejack", "desc": "Synchronise Every View Point in Damascus", "points": 3, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-vp-dp", "ac1-vp-dr", "ac1-vp-dm"]}, "toast": "You've seen every inch of it from above. And several alleys, briefly, on the way down."},
+{"id": "ac1-ach-0129", "title": "Acre and Pains", "desc": "Synchronise Every View Point in Acre", "points": 3, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-vp-ap", "ac1-vp-ar", "ac1-vp-am"]}, "toast": "Thirty-one climbs. Your fingertips have filed a grievance."},
+{"id": "ac1-ach-0130", "title": "Jerusalem Skyline", "desc": "Synchronise Every View Point in Jerusalem", "points": 3, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-vp-jr", "ac1-vp-jp", "ac1-vp-jm"]}, "toast": "And did those feet in ancient time? Yes. All over the roof tiles."},
+{"id": "ac1-ach-0131", "title": "Eagle-Eyed", "desc": "Synchronise All 91 View Points", "points": 14, "cat": "View Points", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-vp-k", "ac1-vp-dp", "ac1-vp-ap", "ac1-vp-jr", "ac1-vp-dr", "ac1-vp-ar", "ac1-vp-jp", "ac1-vp-am", "ac1-vp-dm", "ac1-vp-jm"]}, "toast": "Ninety-one leaps of faith and not one lost bet with a haystack. Unbelievable scenes."},
+{"id": "ac1-ach-0132", "title": "Unhand That Peasant", "desc": "Save Your First Citizen", "points": 2, "cat": "Save the Citizens", "tier": "hunt", "secret": false, "safe": "", "need": {"any": ["ac1-cit-dp", "ac1-cit-ap", "ac1-cit-jr", "ac1-cit-dr", "ac1-cit-ar", "ac1-cit-jp", "ac1-cit-am", "ac1-cit-dm", "ac1-cit-jm"]}, "toast": "Four guards against one scholar. Then you showed up and ruined their maths."},
+{"id": "ac1-ach-0133", "title": "Pillar of the Community", "desc": "Save Every Citizen in Damascus Poor District", "points": 5, "cat": "Save the Citizens", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-cit-dp"]}, "toast": "Twelve rescues. The vigilantes are practically your fan club."},
+{"id": "ac1-ach-0134", "title": "Care in the Community", "desc": "Save Every Citizen in Acre Poor District", "points": 5, "cat": "Save the Citizens", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-cit-ap"]}, "toast": "You've done more for public health here than the hospital has."},
+{"id": "ac1-ach-0135", "title": "Rich Pickings On", "desc": "Save Every Citizen in Jerusalem Rich District", "points": 5, "cat": "Save the Citizens", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-cit-jr"]}, "toast": "Even posh people get picked on. You've helped twelve of them. Socialism?"},
+{"id": "ac1-ach-0136", "title": "Gated Community Service", "desc": "Save Every Citizen in Damascus Rich District", "points": 4, "cat": "Save the Citizens", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-cit-dr"]}, "toast": "Not one tip. Typical."},
+{"id": "ac1-ach-0137", "title": "Noblesse Oblige", "desc": "Save Every Citizen in Acre Rich District", "points": 4, "cat": "Save the Citizens", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-cit-ar"]}, "toast": "Nine citizens saved, nine identical speeches about gratitude endured."},
+{"id": "ac1-ach-0138", "title": "Local Hero", "desc": "Save Every Citizen in Jerusalem Poor District", "points": 3, "cat": "Save the Citizens", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-cit-jp"]}, "toast": "Free drinks for life, if anyone there could afford drinks."},
+{"id": "ac1-ach-0139", "title": "Port in a Storm", "desc": "Save Every Citizen in Acre Middle District", "points": 3, "cat": "Save the Citizens", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-cit-am"]}, "toast": "Seven people safe and several guards in the sea. Efficient."},
+{"id": "ac1-ach-0140", "title": "Middle-Class Warrior", "desc": "Save Every Citizen in Damascus Middle District", "points": 3, "cat": "Save the Citizens", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-cit-dm"]}, "toast": "Eight rescues. They've invited you to a dinner party. Don't go."},
+{"id": "ac1-ach-0141", "title": "Peacekeeping by Sword", "desc": "Save Every Citizen in Jerusalem Middle District", "points": 3, "cat": "Save the Citizens", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-cit-jm"]}, "toast": "You restored the peace by being the loudest thing in it."},
+{"id": "ac1-ach-0142", "title": "Damascus Steel Yourself", "desc": "Save Every Citizen in Damascus", "points": 3, "cat": "Save the Citizens", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-cit-dp", "ac1-cit-dr", "ac1-cit-dm"]}, "toast": "The guards have stopped bothering people. Mostly because there are fewer guards."},
+{"id": "ac1-ach-0143", "title": "Good Deeds in a Grim Place", "desc": "Save Every Citizen in Acre", "points": 3, "cat": "Save the Citizens", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-cit-ap", "ac1-cit-ar", "ac1-cit-am"]}, "toast": "Acre is still miserable, but now it's miserable and grateful."},
+{"id": "ac1-ach-0144", "title": "Friend in High Places", "desc": "Save Every Citizen in Jerusalem", "points": 3, "cat": "Save the Citizens", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-cit-jr", "ac1-cit-jp", "ac1-cit-jm"]}, "toast": "The whole city owes you one. Shame about the shouting when you climb their houses."},
+{"id": "ac1-ach-0145", "title": "People Person", "desc": "Save All 84 Citizens", "points": 14, "cat": "Save the Citizens", "tier": "hunt", "secret": false, "safe": "", "need": {"full": ["ac1-cit-dp", "ac1-cit-ap", "ac1-cit-jr", "ac1-cit-dr", "ac1-cit-ar", "ac1-cit-jp", "ac1-cit-am", "ac1-cit-dm", "ac1-cit-jm"]}, "toast": "For a hooded murderer, you are incredibly nice."},
+{"id": "ac1-ach-0146", "title": "Cross Purposes", "desc": "Kill Your First Hidden Templar", "points": 2, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"any": ["ac1-tmp-k-west-01", "ac1-tmp-k-west-02", "ac1-tmp-k-west-03", "ac1-tmp-k-west-04", "ac1-tmp-k-roads-01", "ac1-tmp-k-roads-02", "ac1-tmp-k-roads-03", "ac1-tmp-k-roads-04", "ac1-tmp-k-roads-05", "ac1-tmp-k-roads-06", "ac1-tmp-k-roads-07", "ac1-tmp-k-roads-08", "ac1-tmp-k-central-01", "ac1-tmp-k-central-02", "ac1-tmp-k-central-03", "ac1-tmp-k-central-04", "ac1-tmp-k-central-05", "ac1-tmp-k-central-06", "ac1-tmp-k-damascus-01", "ac1-tmp-k-damascus-02", "ac1-tmp-k-damascus-03", "ac1-tmp-k-damascus-04", "ac1-tmp-k-damascus-05", "ac1-tmp-k-damascus-06", "ac1-tmp-k-east-01", "ac1-tmp-k-east-02", "ac1-tmp-k-east-03", "ac1-tmp-k-east-04", "ac1-tmp-k-east-05", "ac1-tmp-k-east-06", "ac1-tmp-dp-01", "ac1-tmp-dp-02", "ac1-tmp-dp-03", "ac1-tmp-ap-01", "ac1-tmp-ap-02", "ac1-tmp-ap-03", "ac1-tmp-ap-04", "ac1-tmp-jr-01", "ac1-tmp-jr-02", "ac1-tmp-jr-03", "ac1-tmp-jr-04", "ac1-tmp-dr-01", "ac1-tmp-dr-02", "ac1-tmp-dr-03", "ac1-tmp-dr-04", "ac1-tmp-ar-01", "ac1-tmp-ar-02", "ac1-tmp-ar-03", "ac1-tmp-jp-01", "ac1-tmp-jp-02", "ac1-tmp-jp-03", "ac1-tmp-am-01", "ac1-tmp-am-02", "ac1-tmp-am-03", "ac1-tmp-dm-01", "ac1-tmp-dm-02", "ac1-tmp-dm-03", "ac1-tmp-jm-01", "ac1-tmp-jm-02", "ac1-tmp-jm-03"]}, "toast": "Big lad, wasn't he? Fifty-nine more where that came from."},
+{"id": "ac1-ach-0147", "title": "Go West", "desc": "Kill Every Templar in the Kingdom's Western Village", "points": 3, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-k-west-01", "ac1-tmp-k-west-02", "ac1-tmp-k-west-03", "ac1-tmp-k-west-04"]}, "toast": "The village is quiet now. Well, quieter. The goats remain."},
+{"id": "ac1-ach-0148", "title": "Highway Maintenance", "desc": "Kill Every Templar in the Kingdom's Western Roads and Ruins", "points": 5, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-k-roads-01", "ac1-tmp-k-roads-02", "ac1-tmp-k-roads-03", "ac1-tmp-k-roads-04", "ac1-tmp-k-roads-05", "ac1-tmp-k-roads-06", "ac1-tmp-k-roads-07", "ac1-tmp-k-roads-08"]}, "toast": "Eight fewer hazards on the road. The potholes stay."},
+{"id": "ac1-ach-0149", "title": "Right in the Middle of It", "desc": "Kill Every Templar in the Kingdom's Central Village", "points": 4, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-k-central-01", "ac1-tmp-k-central-02", "ac1-tmp-k-central-03", "ac1-tmp-k-central-04", "ac1-tmp-k-central-05", "ac1-tmp-k-central-06"]}, "toast": "Six knights in one village. Somebody was planning something. Was."},
+{"id": "ac1-ach-0150", "title": "Damascus Road Conversion", "desc": "Kill Every Templar in the Kingdom's Damascus Roads", "points": 4, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-k-damascus-01", "ac1-tmp-k-damascus-02", "ac1-tmp-k-damascus-03", "ac1-tmp-k-damascus-04", "ac1-tmp-k-damascus-05", "ac1-tmp-k-damascus-06"]}, "toast": "Six men saw the light. Then a hood. Then the light again."},
+{"id": "ac1-ach-0151", "title": "Look East", "desc": "Kill Every Templar in the Kingdom's Eastern Village", "points": 4, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-k-east-01", "ac1-tmp-k-east-02", "ac1-tmp-k-east-03", "ac1-tmp-k-east-04", "ac1-tmp-k-east-05", "ac1-tmp-k-east-06"]}, "toast": "Cleared out house by house, like the world's worst estate agent."},
+{"id": "ac1-ach-0152", "title": "Poor Sods", "desc": "Kill Every Templar in Damascus Poor District", "points": 3, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-dp-01", "ac1-tmp-dp-02", "ac1-tmp-dp-03"]}, "toast": "Three fewer knights lurking behind the laundry."},
+{"id": "ac1-ach-0153", "title": "Knights Off Duty", "desc": "Kill Every Templar in Acre Poor District", "points": 4, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-ap-01", "ac1-tmp-ap-02", "ac1-tmp-ap-03", "ac1-tmp-ap-04"]}, "toast": "Four of them, all standing guard over absolutely nothing."},
+{"id": "ac1-ach-0154", "title": "Eviction Notice", "desc": "Kill Every Templar in Jerusalem Rich District", "points": 4, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-jr-01", "ac1-tmp-jr-02", "ac1-tmp-jr-03", "ac1-tmp-jr-04"]}, "toast": "They were lowering the tone of the neighbourhood."},
+{"id": "ac1-ach-0155", "title": "Rich Man, Poor Man, Dead Man", "desc": "Kill Every Templar in Damascus Rich District", "points": 4, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-dr-01", "ac1-tmp-dr-02", "ac1-tmp-dr-03", "ac1-tmp-dr-04"]}, "toast": "Four knights in the posh end. The property values thank you."},
+{"id": "ac1-ach-0156", "title": "Holy Orders", "desc": "Kill Every Templar in Acre Rich District", "points": 3, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-ar-01", "ac1-tmp-ar-02", "ac1-tmp-ar-03"]}, "toast": "One of them was on the cathedral roof. Fair play to him, honestly."},
+{"id": "ac1-ach-0157", "title": "Cross Them Off", "desc": "Kill Every Templar in Jerusalem Poor District", "points": 3, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-jp-01", "ac1-tmp-jp-02", "ac1-tmp-jp-03"]}, "toast": "Three crosses, three crossed off. Admin is so satisfying."},
+{"id": "ac1-ach-0158", "title": "Middle Management", "desc": "Kill Every Templar in Acre Middle District", "points": 3, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-am-01", "ac1-tmp-am-02", "ac1-tmp-am-03"]}, "toast": "Restructured. With immediate effect."},
+{"id": "ac1-ach-0159", "title": "Street Cleaning", "desc": "Kill Every Templar in Damascus Middle District", "points": 3, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-dm-01", "ac1-tmp-dm-02", "ac1-tmp-dm-03"]}, "toast": "The council has been promising that for years."},
+{"id": "ac1-ach-0160", "title": "Out of Order", "desc": "Kill Every Templar in Jerusalem Middle District", "points": 3, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-jm-01", "ac1-tmp-jm-02", "ac1-tmp-jm-03"]}, "toast": "Three knights, one order, no survivors, two puns."},
+{"id": "ac1-ach-0161", "title": "Thirty Pieces of Slaughter", "desc": "Kill All 30 Templars in the Kingdom", "points": 8, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-k-west-01", "ac1-tmp-k-west-02", "ac1-tmp-k-west-03", "ac1-tmp-k-west-04", "ac1-tmp-k-roads-01", "ac1-tmp-k-roads-02", "ac1-tmp-k-roads-03", "ac1-tmp-k-roads-04", "ac1-tmp-k-roads-05", "ac1-tmp-k-roads-06", "ac1-tmp-k-roads-07", "ac1-tmp-k-roads-08", "ac1-tmp-k-central-01", "ac1-tmp-k-central-02", "ac1-tmp-k-central-03", "ac1-tmp-k-central-04", "ac1-tmp-k-central-05", "ac1-tmp-k-central-06", "ac1-tmp-k-damascus-01", "ac1-tmp-k-damascus-02", "ac1-tmp-k-damascus-03", "ac1-tmp-k-damascus-04", "ac1-tmp-k-damascus-05", "ac1-tmp-k-damascus-06", "ac1-tmp-k-east-01", "ac1-tmp-k-east-02", "ac1-tmp-k-east-03", "ac1-tmp-k-east-04", "ac1-tmp-k-east-05", "ac1-tmp-k-east-06"]}, "toast": "Thirty knights, one horse, zero small talk."},
+{"id": "ac1-ach-0162", "title": "Damascus Knights", "desc": "Kill All 10 Templars in Damascus", "points": 3, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-dp-01", "ac1-tmp-dp-02", "ac1-tmp-dp-03", "ac1-tmp-dr-01", "ac1-tmp-dr-02", "ac1-tmp-dr-03", "ac1-tmp-dr-04", "ac1-tmp-dm-01", "ac1-tmp-dm-02", "ac1-tmp-dm-03"]}, "toast": "All ten gone. The nightlife was never the same."},
+{"id": "ac1-ach-0163", "title": "Ten Hut", "desc": "Kill All 10 Templars in Acre", "points": 3, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-ap-01", "ac1-tmp-ap-02", "ac1-tmp-ap-03", "ac1-tmp-ap-04", "ac1-tmp-ar-01", "ac1-tmp-ar-02", "ac1-tmp-ar-03", "ac1-tmp-am-01", "ac1-tmp-am-02", "ac1-tmp-am-03"]}, "toast": "Ten more off the parade ground. Dismissed."},
+{"id": "ac1-ach-0164", "title": "Crusade Control", "desc": "Kill All 10 Templars in Jerusalem", "points": 3, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-jr-01", "ac1-tmp-jr-02", "ac1-tmp-jr-03", "ac1-tmp-jr-04", "ac1-tmp-jp-01", "ac1-tmp-jp-02", "ac1-tmp-jp-03", "ac1-tmp-jm-01", "ac1-tmp-jm-02", "ac1-tmp-jm-03"]}, "toast": "Ten knights, one city, a very sore sword arm."},
+{"id": "ac1-ach-0165", "title": "Sixty and Out", "desc": "Kill All 60 Hidden Templars", "points": 22, "cat": "Templar Hunt", "tier": "hunt", "secret": false, "safe": "", "need": {"all": ["ac1-tmp-k-west-01", "ac1-tmp-k-west-02", "ac1-tmp-k-west-03", "ac1-tmp-k-west-04", "ac1-tmp-k-roads-01", "ac1-tmp-k-roads-02", "ac1-tmp-k-roads-03", "ac1-tmp-k-roads-04", "ac1-tmp-k-roads-05", "ac1-tmp-k-roads-06", "ac1-tmp-k-roads-07", "ac1-tmp-k-roads-08", "ac1-tmp-k-central-01", "ac1-tmp-k-central-02", "ac1-tmp-k-central-03", "ac1-tmp-k-central-04", "ac1-tmp-k-central-05", "ac1-tmp-k-central-06", "ac1-tmp-k-damascus-01", "ac1-tmp-k-damascus-02", "ac1-tmp-k-damascus-03", "ac1-tmp-k-damascus-04", "ac1-tmp-k-damascus-05", "ac1-tmp-k-damascus-06", "ac1-tmp-k-east-01", "ac1-tmp-k-east-02", "ac1-tmp-k-east-03", "ac1-tmp-k-east-04", "ac1-tmp-k-east-05", "ac1-tmp-k-east-06", "ac1-tmp-dp-01", "ac1-tmp-dp-02", "ac1-tmp-dp-03", "ac1-tmp-ap-01", "ac1-tmp-ap-02", "ac1-tmp-ap-03", "ac1-tmp-ap-04", "ac1-tmp-jr-01", "ac1-tmp-jr-02", "ac1-tmp-jr-03", "ac1-tmp-jr-04", "ac1-tmp-dr-01", "ac1-tmp-dr-02", "ac1-tmp-dr-03", "ac1-tmp-dr-04", "ac1-tmp-ar-01", "ac1-tmp-ar-02", "ac1-tmp-ar-03", "ac1-tmp-jp-01", "ac1-tmp-jp-02", "ac1-tmp-jp-03", "ac1-tmp-am-01", "ac1-tmp-am-02", "ac1-tmp-am-03", "ac1-tmp-dm-01", "ac1-tmp-dm-02", "ac1-tmp-dm-03", "ac1-tmp-jm-01", "ac1-tmp-jm-02", "ac1-tmp-jm-03"]}, "toast": "Nobody told you to. Nobody rewarded you. You did it anyway, you magnificent weirdo."},
+{"id": "ac1-ach-0166", "title": "Waking Up Is Hard to Do", "desc": "Complete the Story of Assassin's Creed", "points": 100, "cat": "The Finish", "tier": "story", "secret": false, "safe": "", "need": {"all": ["ac1-story-b1-tutorial", "ac1-story-b1-acquisition", "ac1-story-b1-failure", "ac1-story-b1-guardian", "ac1-story-b1-glory", "ac1-story-b1-present", "ac1-story-b2-eavesdrop", "ac1-story-b2-pickpocket", "ac1-story-b2-interrogate", "ac1-story-b2-knowledge", "ac1-story-t1-dp-knowledge", "ac1-story-t1-dp-assassination", "ac1-story-b2-present", "ac1-story-t2-ap-knowledge", "ac1-story-t2-ap-assassination", "ac1-story-t3-jr-knowledge", "ac1-story-t3-jr-assassination", "ac1-story-b3-present", "ac1-story-t4-dr-knowledge", "ac1-story-t4-dr-assassination", "ac1-story-t5-ar-knowledge", "ac1-story-t5-ar-assassination", "ac1-story-t6-jp-knowledge", "ac1-story-t6-jp-assassination", "ac1-story-b4-present", "ac1-story-t7-am-knowledge", "ac1-story-t7-am-assassination", "ac1-story-t8-dm-knowledge", "ac1-story-t8-dm-assassination", "ac1-story-b5-present", "ac1-story-t9-jm-knowledge", "ac1-story-t9-jm-assassination", "ac1-story-b6-arsuf-road", "ac1-story-b6-arsuf-robert", "ac1-story-b6-present", "ac1-story-b7-paradise", "ac1-story-b7-finale"]}, "toast": "Roll credits. You finished it, and now you're staring at a wall wondering what on earth just happened. Perfect ending, that."}
+];
+
+
+/* ---- lookups ---- */
+const KEY="ac1-tracker-v1", TOTAL=1000;
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const M={}; // every loggable member by id
+STORY.forEach(s=>M[s.id]={...s,fam:"story"});
+INVESTIGATIONS.forEach(i=>M[i.id]={...i,fam:"inv"});
+TEMPLARS.forEach(t=>M[t.id]={...t,fam:"tmp"});
+COUNTERS.forEach(c=>M[c.id]={...c,fam:c.kind});
+const DIST=Object.fromEntries(TARGETS.map(t=>[t.k,t]));
+const dname=k=>k==="k"?"The Kingdom":k.startsWith("k-")?"Kingdom, "+KAREAS[k]:DIST[k].city+", "+DIST[k].dist;
+const ACH=Object.fromEntries(ACHIEVEMENTS.map(a=>[a.id,a]));
+const members=a=>a.need.all||a.need.full||a.need.any;
+const FEEDS={}; ACHIEVEMENTS.forEach(a=>members(a).forEach(id=>(FEEDS[id]=FEEDS[id]||[]).push(a.id)));
+const UNITS=Object.values(M).reduce((n,m)=>n+(m.max||1),0);
+const VIEWS=[...[1,2,3,4,5,6,7].map(b=>["b"+b,"Memory Block "+b]),["kingdom","The Kingdom"],["land","Holy Land"],["ach","Achievements"]];
+const vname=k=>VIEWS.find(v=>v[0]===k)[1];
+const homeOf=m=>m.fam==="story"?"b"+m.block:m.d[0]==="k"?"kingdom":"b"+DIST[m.d].b;
+
+/* ---- state ---- */
+const fresh=()=>({game:"ac1",version:1,ticks:{},counts:{},revealed:{},awards:{},resume:null,notify:window.MediaDashboardGuide?.popups!==false});
+function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
+  if(!raw)return fresh();
+  try{const j=JSON.parse(raw);if(j&&j.game==="ac1")return clean(j).state}catch(e){console.error("Saved progress could not be read",e)}
+  try{localStorage.setItem(KEY+"-recovery",raw)}catch(e){} // never overwrite an unreadable save without keeping it
+  return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const isDate=v=>typeof v==="string"&&!isNaN(Date.parse(v));
+function clean(j){
+  const s=fresh(); let skipped=0; const now=new Date().toISOString(), o=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
+  for(const [k,v] of Object.entries(o(j.ticks))){ if(M[k]&&!M[k].max){if(v)s.ticks[k]=isDate(v)?v:now}else skipped++ }
+  for(const [k,v] of Object.entries(o(j.counts))){ if(M[k]&&M[k].max){const n=Math.max(0,Math.min(M[k].max,Math.floor(+v)||0));if(n)s.counts[k]=n}else skipped++ }
+  for(const k of Object.keys(o(j.revealed))) if(M[k]||ACH[k]) s.revealed[k]=1;
+  for(const [k,v] of Object.entries(o(j.awards))){ if(ACH[k]){if(isDate(v))s.awards[k]=v}else skipped++ }
+  if(j.resume&&M[j.resume.id]) s.resume={id:j.resume.id};
+  const no=j.notify??(j.settings&&j.settings.toasts); if(typeof no==="boolean") s.notify=no; // kept under settings before
+  return {state:s,skipped};
+}
+let S=load();
+const have=id=>M[id].max?(S.counts[id]||0):(S.ticks[id]?1:0);
+const full=id=>have(id)>=(M[id].max||1);
+function prog(a){const m=members(a); if(a.need.any){const n=m.reduce((t,id)=>t+have(id),0);return [Math.min(1,n),1]}
+  return [m.reduce((t,id)=>t+have(id),0),m.reduce((t,id)=>t+(M[id].max||1),0)]}
+const met=a=>{const [n,t]=prog(a);return n>=t};
+function recompute(){const now=new Date().toISOString(),got=[];
+  for(const a of ACHIEVEMENTS){ if(met(a)){if(!S.awards[a.id]){S.awards[a.id]=now;got.push(a)}} else delete S.awards[a.id] }
+  return got}
+const earnedG=()=>ACHIEVEMENTS.reduce((t,a)=>t+(S.awards[a.id]?a.points:0),0);
+const doneUnits=()=>Object.keys(M).reduce((n,id)=>n+have(id),0);
+function payload(){return {earned:earnedG(),total:TOTAL,objectives:{completed:doneUnits(),total:UNITS},
+  achievements:ACHIEVEMENTS.filter(a=>S.awards[a.id]).map(a=>({id:a.id,title:a.title+" - "+a.desc,points:a.points,earnedAt:S.awards[a.id]}))}}
+function publish(){const p=payload();
+  try{localStorage.setItem("gamerscore",JSON.stringify(p))}catch(e){}
+  try{window.MediaDashboardGamerscore?.publish(p)}catch(e){}}
+function commit(o){const got=recompute();save();publish();refresh();if(!(o&&o.silent)&&S.notify)got.forEach(toast)}
+function setTick(id,on,o){if(on){if(!S.ticks[id])S.ticks[id]=new Date().toISOString()}else delete S.ticks[id];S.resume={id};if(!(o&&o.batch))commit(o)}
+function setCount(id,n,o){n=Math.max(0,Math.min(M[id].max,n));if(n)S.counts[id]=n;else delete S.counts[id];S.resume={id};if(!(o&&o.batch))commit(o)}
+
+/* ---- names and spoilers ---- */
+const shown=id=>{const m=M[id];return !m.spoil||S.ticks[id]||S.revealed[id]};
+const label=id=>{const m=M[id];return m.fam==="story"?(shown(id)?m.name:m.safe):m.fam==="inv"?m.name:m.fam==="tmp"?m.name:m.label};
+const whereis=id=>{const m=M[id];return m.fam==="story"?"Memory Block "+m.block:m.fam==="vp"||m.fam==="cit"?"":dname(m.d)};
+const open_=a=>!a.secret||S.awards[a.id]||S.revealed[a.id];
+const atitle=a=>open_(a)?a.title:"Secret achievement", adesc=a=>open_(a)?a.desc:a.safe;
+const targetKnown=k=>STORY.some(s=>s.card===k&&(S.ticks[s.id]||S.revealed[s.id]));
+
+/* ---- pieces ---- */
+// points that would land if one more unit of this member were logged
+function gain(id){if(full(id))return 0;return FEEDS[id].reduce((t,x)=>{const a=ACH[x];if(S.awards[x])return t;const [n,c]=prog(a);return t+(c-n===1?a.points:0)},0)}
+function strand(r){let h="",N=64,W=960,p1="",p2="";const y=x=>14*Math.sin(x/960*Math.PI*9);
+  for(let i=0;i<N;i++){const x=(i+.5)*W/N,a=y(x);h+=`<line class="${i<Math.round(r*N)||(r>0&&i===0)?"on":""}" x1="${x}" x2="${x}" y1="${23-a}" y2="${23+a}"/>`}
+  for(let x=0;x<=W;x+=8){p1+=(x?"L":"M")+x+" "+(23+y(x)*1.25).toFixed(1);p2+=(x?"L":"M")+x+" "+(23-y(x)*1.25).toFixed(1)}
+  return `<svg class="strand" viewBox="0 0 960 46" preserveAspectRatio="none" aria-hidden="true">${h}<path d="${p1}"/><path d="${p2}"/></svg>`}
+const flyBtn=id=>`<button class="lk" type="button" data-fly="${id}" aria-expanded="false" aria-label="Awards for ${esc(label(id))}">${FEEDS[id].length} award${FEEDS[id].length>1?"s":""}</button>`;
+function row(id){const m=M[id],s=m.fam==="story";
+  return `<div class="row" data-id="${id}"><div class="line"><input type="checkbox" id="${id}" data-tick="${id}"><label for="${id}"><span class="nm"></span><span class="ht">${esc(s?"Done when: "+m.done:m.hint)}</span></label>
+  <span class="side"><span class="gain" hidden></span>${s&&m.spoil?`<button class="lk" type="button" data-reveal="${id}">Reveal</button>`:""}${flyBtn(id)}</span></div><div class="fly" hidden></div></div>`}
+function step(id,title,verb){const m=M[id];
+  return `<div class="row step-row" data-id="${id}"><div class="line"><span style="flex:1"><span class="nm" style="font-size:15px">${title}</span></span><span class="gain" hidden></span><span class="cnt" aria-live="polite"></span></div>
+  <div class="pips" aria-hidden="true">${"<i></i>".repeat(m.max)}</div>
+  <div class="steps"><button class="lk" type="button" data-add="${id}" aria-label="${verb}: add one to ${esc(m.label)}">+1 ${verb}</button><button class="lk" type="button" data-sub="${id}" aria-label="Take one off ${esc(m.label)}">−1</button><button class="lk" type="button" data-all="${id}" aria-label="Mark all ${esc(m.label)}">All ${m.max}</button>${flyBtn(id)}</div><div class="fly" hidden></div></div>`}
+const grp=(t,note,ids,key)=>`<div class="grp"><h4>${t}<span data-grp="${key}"></span></h4>${ids.length>1?`<button class="lk" type="button" data-markall="${key}">Mark all</button>`:""}</div>${note?`<p class="note">${note}</p>`:""}`;
+const GROUPS={};
+function group(key,title,note,ids){GROUPS[key]={title:title.replace(/<.*?>/g,""),ids};return grp(title,note,ids,key)+ids.map(row).join("")}
+
+function targetCard(t){const inv=INVESTIGATIONS.filter(i=>i.d===t.k).map(i=>i.id),st=STORY.filter(s=>s.card===t.k).map(s=>s.id),tp=TEMPLARS.filter(x=>x.d===t.k).map(x=>x.id);
+  return `<section class="card" data-card="${t.k}" aria-label="${esc(dname(t.k))}"><div class="card-top"><div><h3>${t.city}, ${t.dist}</h3><p data-target="${t.k}"></p></div><div class="big" data-sum="${[...inv,...st,...tp,"ac1-vp-"+t.k,"ac1-cit-"+t.k].join(" ")}"></div></div>
+  <div class="cols"><div>${group("inv-"+t.k,"Investigations",`<span class="warn" style="display:block">Do all six before the kill. After it, the leftovers mean replaying this Memory Block. The Bureau only needs ${t.need}.</span>`,inv)}
+  ${group("st-"+t.k,"The memory","",st)}</div>
+  <div><div class="grp"><h4>The district</h4></div>${step("ac1-vp-"+t.k,"View points","Synchronised")}${step("ac1-cit-"+t.k,"Citizens","Saved")}
+  ${group("tmp-"+t.k,"Hidden Templars","Locations are one guide's landmarks, so treat them as directions rather than gospel.",tp)}</div></div></section>`}
+function storyCard(key,title,note,ids){return `<section class="card" data-card="${key}" aria-label="${esc(title)}"><div class="card-top"><div><h3 data-ctitle="${key}">${esc(title)}</h3>${note?`<p>${note}</p>`:""}</div><div class="big" data-sum="${ids.join(" ")}"></div></div>${group("st-"+key+ids[0],"Main memories","",ids)}</section>`}
+const st=c=>b=>STORY.filter(s=>s.block===b&&s.card===c).map(s=>s.id);
+const head=(t,p,sum)=>`<div class="view-head"><div><h2>${t}</h2><p>${p}</p></div><div class="big" data-sum="${sum.join(" ")}"></div></div><div data-strand="${sum.join(" ")}"></div>`;
+const viewIds=v=>Object.keys(M).filter(id=>homeOf(M[id])===v);
+const BLURB={1:"Where it all starts going wrong.",2:"Back to basics, then your first city.",3:"Two cities, two targets, either order.",4:"Three cities, three targets, any order.",5:"Two middle districts, either order.",6:"The final city district.",7:"The last memory. No districts, no side work."};
+
+const flt={show:"all",sort:"list"};
+function render(v){const m=$("main");
+  if(/^b\d/.test(v)){const b=+v[1];let h=head("Memory Block "+b,BLURB[b],viewIds(v));
+    if(b===1)h+=storyCard("b1","The first memories","",st("b1")(1));
+    else if(b===7)h+=storyCard("b7","The last memory","",st("b7")(7));
+    else{ if(b===2)h+=storyCard("masyaf","Masyaf","Three short lessons in the village, then the road opens up.",st("masyaf")(2));
+      h+=TARGETS.filter(t=>t.b===b).map(targetCard).join("");
+      if(b===6)h+=storyCard("arsuf","The road onwards","",st("arsuf")(6));
+      h+=storyCard("present","Abstergo","The day ends outside the Animus.",st("present")(b)); }
+    m.innerHTML=h}
+  else if(v==="kingdom"){m.innerHTML=head("The Kingdom","The open country between the cities. Clear it whenever you like once Memory Block 2 lets you out of Masyaf.",viewIds(v))+
+    `<div class="areas"><section class="card" data-card="k" aria-label="Kingdom view points">${step("ac1-vp-k","View points","Synchronised")}</section>`+
+    Object.entries(KAREAS).map(([k,n])=>`<section class="card" data-card="${k}" aria-label="${n}">${group("tmp-"+k,n+": hidden Templars","",TEMPLARS.filter(t=>t.d===k).map(t=>t.id))}</section>`).join("")+"</div>"}
+  else if(v==="land"){m.innerHTML=head("Holy Land","Everything at a glance. Pick a district to go to it.",Object.keys(M))+
+    `<div class="stats">${[["Main memories","story"],["Investigations","inv"],["View points","vp"],["Citizens","cit"],["Templars","tmp"]].map(([n,f])=>`<div class="stat"><b data-fam="${f}"></b><span>${n}</span><div class="track"><i data-famt="${f}"></i></div></div>`).join("")}</div>
+    <section class="card" aria-label="Closest awards"><div class="card-top"><div><h3>Closest awards</h3><p>Sets you have started, nearest to done first.</p></div></div><div id="near"></div></section>
+    <section class="card" aria-label="Districts"><div class="card-top"><h3>Districts</h3></div><div class="rhead" aria-hidden="true"><span></span><span>Investigations</span><span>View points</span><span>Citizens</span><span>Templars</span><span></span></div>
+    ${["Damascus","Acre","Jerusalem"].flatMap(c=>["Poor","Middle","Rich"].map(d=>TARGETS.find(t=>t.city===c&&t.dist.startsWith(d)).k)).concat("k").map(k=>`<button class="region" type="button" data-region="${k}"><b>${esc(dname(k))}</b>${["inv","vp","cit","tmp"].map(f=>`<span class="c" data-cell="${k}|${f}"></span>`).join("")}<span class="go" aria-hidden="true">›</span></button>`).join("")}</section>`}
+  else {m.innerHTML=`<div class="view-head"><div><h2>Achievements</h2><p id="acount"></p></div><div class="big" id="ag"></div></div><div class="track" style="height:12px;margin:14px 0 0"><i id="abar"></i></div>
+    <div class="bar" role="group" aria-label="Filter and sort">${[["all","All"],["got","Earned"],["not","Unearned"]].map(([k,n])=>`<button class="lk" type="button" data-show="${k}">${n}</button>`).join("")}<select id="asort" aria-label="Sort achievements"><option value="list">List order</option><option value="points">Most points</option><option value="recent">Recently earned</option></select></div><div id="alist"></div>`;
+    $("#asort").value=flt.sort;renderAch()}
+  refresh()}
+function renderAch(){let L=ACHIEVEMENTS.filter(a=>flt.show==="all"||(flt.show==="got")===!!S.awards[a.id]);
+  const item=a=>`<div class="ach" data-ach="${a.id}"><button class="ach-b" type="button" aria-expanded="false"><span class="pts">${a.points}G</span><span><span class="nm"></span><span class="ht"></span></span><span class="when"></span></button><div class="more" hidden></div></div>`;
+  const wrap=(t,l)=>`<section class="card"><div class="card-top"><h3>${t}</h3><p>${l.filter(a=>S.awards[a.id]).length} of ${l.length} shown earned</p></div>${l.map(item).join("")}</section>`;
+  let h="";
+  if(!L.length)h=`<section class="card"><p class="note" style="margin:0">${flt.show==="got"?"Nothing earned yet. Tick something off in Memory Block 1 and it will land here.":"Nothing left to earn. All 1000G is yours."}</p></section>`;
+  else if(flt.sort==="points")h=wrap("Most points first",[...L].sort((a,b)=>b.points-a.points));
+  else if(flt.sort==="recent")h=wrap("Recently earned first",[...L].sort((a,b)=>(S.awards[b.id]||"").localeCompare(S.awards[a.id]||"")));
+  else h=[...new Set(ACHIEVEMENTS.map(a=>a.cat))].map(c=>[c,L.filter(a=>a.cat===c)]).filter(x=>x[1].length).map(([c,l])=>wrap(c,l)).join("");
+  $("#alist").innerHTML=h}
+const fmt=iso=>{try{return new Date(iso).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}};
+function flyHTML(id){return FEEDS[id].map(x=>{const a=ACH[x],[n,t]=prog(a),got=S.awards[x],nx=!got&&t-n===1&&!full(id);
+  return `<button type="button" data-goach="${x}" class="${nx?"next":""}"><b>${esc(atitle(a))}</b><span>${got?"Earned":nx?"Next one lands it":n+" of "+t} · ${a.points}G</span></button>`}).join("")}
+
+/* ---- live refresh: updates what is on screen without rebuilding it, so focus and scroll never move ---- */
+function refresh(){
+  for(const r of $$("main [data-id]")){const id=r.dataset.id,m=M[id],n=have(id),g=gain(id);
+    r.classList.toggle("done",full(id));
+    if(m.max){$(".cnt",r).textContent=n+" / "+m.max;$$(".pips i",r).forEach((p,i)=>p.classList.toggle("on",i<n));
+      $("[data-add]",r).setAttribute("aria-disabled",n>=m.max);$("[data-all]",r).setAttribute("aria-disabled",n>=m.max);$("[data-sub]",r).setAttribute("aria-disabled",n<=0)}
+    else{$("input",r).checked=!!n;$(".nm",r).innerHTML=esc(label(id))+(m.pc?'<span class="pc">PC only</span>':"");const rv=$("[data-reveal]",r);if(rv)rv.hidden=!!shown(id)}
+    const e=$(".gain",r);e.hidden=!g;e.textContent="+"+g+"G";e.title="Lands on your next tick here";
+    const f=$(".fly",r);if(!f.hidden)f.innerHTML=flyHTML(id)}
+  for(const e of $$("[data-sum]")){const ids=e.dataset.sum.split(" "),t=ids.reduce((n,i)=>n+(M[i].max||1),0),n=ids.reduce((x,i)=>x+have(i),0);e.innerHTML=`${n} <small>of ${t} logged</small>`}
+  for(const e of $$("[data-strand]")){const ids=e.dataset.strand.split(" "),t=ids.reduce((n,i)=>n+(M[i].max||1),0),n=ids.reduce((x,i)=>x+have(i),0);e.innerHTML=strand(n/t)}
+  for(const e of $$("[data-grp]")){const g=GROUPS[e.dataset.grp].ids;e.textContent=g.filter(full).length+" / "+g.length}
+  for(const e of $$("[data-target]")){const t=DIST[e.dataset.target];e.textContent="Target "+t.n+": "+(targetKnown(t.k)?t.target:"name hidden until you log or reveal it")}
+  const ar=$('[data-ctitle="arsuf"]');if(ar)ar.textContent=STORY.some(s=>s.card==="arsuf"&&(S.ticks[s.id]||S.revealed[s.id]))?"Arsuf":"The road onwards";
+  for(const b of $$(".tab")){const v=b.dataset.v;let r;if(v==="ach")r=earnedG()/TOTAL;else{const ids=v==="land"?Object.keys(M):viewIds(v);r=ids.reduce((x,i)=>x+have(i),0)/ids.reduce((n,i)=>n+(M[i].max||1),0)}$("i",b).style.width=(r*100)+"%"}
+  if(view==="land"){
+    const F=f=>Object.values(M).filter(m=>m.fam===f).map(m=>m.id), T=ids=>[ids.reduce((x,i)=>x+have(i),0),ids.reduce((x,i)=>x+(M[i].max||1),0)];
+    $$("[data-fam]").forEach(e=>{const [n,t]=T(F(e.dataset.fam));e.innerHTML=`${n}<small> / ${t}</small>`});$$("[data-famt]").forEach(e=>{const [n,t]=T(F(e.dataset.famt));e.style.width=n/t*100+"%"});
+    $$("[data-cell]").forEach(e=>{const [k,f]=e.dataset.cell.split("|"),ids=F(f).filter(i=>k==="k"?M[i].d[0]==="k":M[i].d===k);if(!ids.length){e.textContent="";return}const [n,t]=T(ids);e.innerHTML=`<em>${{inv:"Investigations",vp:"View points",cit:"Citizens",tmp:"Templars"}[f]} </em>${n} / ${t}<div class="track"><i style="width:${n/t*100}%"></i></div>`});
+    const near=ACHIEVEMENTS.filter(a=>!S.awards[a.id]).map(a=>[a,...prog(a)]).filter(x=>x[2]>1&&x[1]>0).sort((a,b)=>(a[2]-a[1])-(b[2]-b[1])||b[0].points-a[0].points).slice(0,5);
+    $("#near").innerHTML=near.length?near.map(([a,n,t])=>`<button class="res" type="button" data-goach="${a.id}"><span>${esc(atitle(a))}<span>${esc(adesc(a))}</span></span><em>${n} of ${t} · ${a.points}G</em></button>`).join(""):`<p class="note">Nothing part-done yet. Start with Memory Block 1.</p>`}
+  if(view==="ach"){const g=earnedG(),n=Object.keys(S.awards).length;$("#ag").innerHTML=`${g} <small>of ${TOTAL}G</small>`;$("#abar").style.width=g/TOTAL*100+"%";$("#acount").textContent=`${n} of ${ACHIEVEMENTS.length} earned`;
+    $$("[data-show]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.show===flt.show));
+    $$(".ach").forEach(e=>{const a=ACH[e.dataset.ach],w=S.awards[a.id],[x,t]=prog(a);e.classList.toggle("got",!!w);$(".nm",e).textContent=atitle(a);$(".ht",e).textContent=adesc(a);$(".when",e).textContent=w?fmt(w):x+" of "+t;const mo=$(".more",e);if(!mo.hidden)mo.innerHTML=moreHTML(a)})}
+}
+function moreHTML(a){return (S.awards[a.id]?`<p class="quote">${esc(a.toast)}</p>`:"")+(open_(a)?"":`<p><button class="lk" type="button" data-reveal="${a.id}">Reveal</button></p>`)+
+  `<div class="feeds">${members(a).map(id=>`<button class="lk" type="button" data-go="${id}" aria-pressed="${full(id)}">${esc(label(id))}${M[id].fam==="tmp"||M[id].fam==="inv"?", "+esc(M[id].d.startsWith("k-")?KAREAS[M[id].d]:dname(M[id].d)):""}${M[id].max?" "+have(id)+"/"+M[id].max:""}</button>`).join("")}</div>`}
+
+/* ---- navigation: works with or without browser history ---- */
+let view="b1",hi=0;
+const snap=()=>({i:hi,view,y:Math.round(scrollY),show:flt.show,sort:flt.sort,q:lastQ});
+function show(v){view=v;render(v);$(".topbar .crumb").innerHTML="Assassin's Creed / <b>"+vname(v)+"</b>";
+  $$(".tab").forEach(b=>{const on=b.dataset.v===v;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;if(on){const p=b.parentElement;p.scrollLeft=b.offsetLeft-p.clientWidth/2+b.offsetWidth/2}})}
+function navigate(v){if(v===view)return;try{history.replaceState(snap(),"")}catch(e){}
+  show(v);hi++;try{history.pushState(snap(),"")}catch(e){}}
+addEventListener("popstate",e=>{const s=e.state;if(!s||!s.view)return;if(modal)closeModal();hi=s.i;flt.show=s.show;flt.sort=s.sort;lastQ=s.q||"";show(s.view);scrollTo({top:s.y,behavior:"instant"})});
+const navEl=$(".nav"), dock=()=>Math.max(0,Math.round($("main").getBoundingClientRect().top+scrollY-navEl.getBoundingClientRect().bottom));
+function tabTo(v){const d=dock(),was=scrollY>=d-2&&scrollY>0;navigate(v);if(was)scrollTo({top:d,behavior:"instant"})}
+function land(el,ctrl){if(!el)return;const r=el.getBoundingClientRect(),top=navEl.getBoundingClientRect().bottom;scrollTo({top:Math.max(0,scrollY+r.top-top-Math.max(20,(innerHeight-top)/3-r.height/2)),behavior:"instant"});
+  (ctrl||$("input,button",el)||el).focus({preventScroll:true});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}
+function goMember(id){navigate(homeOf(M[id]));land($(`main [data-id="${id}"]`))}
+function goAch(id){if(view!=="ach"){navigate("ach")}if(!$(`[data-ach="${id}"]`)){flt.show="all";renderAch();refresh()}const e=$(`[data-ach="${id}"]`);toggleAch(e,true);land(e)}
+function toggleAch(e,on){const m=$(".more",e);m.hidden=on===undefined?!m.hidden:!on;$(".ach-b",e).setAttribute("aria-expanded",!m.hidden);if(!m.hidden)m.innerHTML=moreHTML(ACH[e.dataset.ach])}
+function resume(){goMember(S.resume?S.resume.id:STORY[0].id)}
+
+/* ---- prompts after a story tick ---- */
+function earlier(id){const s=M[id];return STORY.filter(x=>x.id!==id&&!S.ticks[x.id]&&(x.block<s.block||(x.block===s.block&&(STORY.findIndex(y=>y.id===x.id)<STORY.findIndex(y=>y.id===id))&&(x.card===s.card||x.card==="masyaf"||s.card==="present"||s.card==="arsuf")))).map(x=>x.id)}
+function prompt_(id){$$(".prompt").forEach(p=>p.remove());const s=M[id];if(s.fam!=="story"||!S.ticks[id])return;let msgs="",miss=earlier(id);
+  if(DIST[s.card]){const t=DIST[s.card],n=INVESTIGATIONS.filter(i=>i.d===t.k&&S.ticks[i.id]).length;if(n<t.need)msgs+=`<p>The Bureau needed ${t.need} investigations here and you have logged ${n}. Tick off the ones you did.</p>`}
+  if(miss.length)msgs+=`<p>${miss.length===1?"An earlier story step isn't":miss.length+" earlier story steps aren't"} logged yet.</p><button class="lk solid" type="button" data-catch="${id}">Log ${miss.length===1?"it":"them"} too</button>`;
+  if(!msgs)return;const r=$(`main [data-id="${id}"]`);if(r)r.insertAdjacentHTML("afterend",`<div class="prompt" role="status">${msgs}<button class="lk" type="button" data-noprompt>Dismiss</button></div>`)}
+
+/* ---- modal ---- */
+let modal=null,lastFocus=null,lastY=0,lastQ="";
+function openModal(title,html){closeModal(true);lastFocus=document.activeElement;lastY=scrollY;
+  const d=document.createElement("div");d.className="dim";d.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="m-top setrow"><h2>${esc(title)}</h2><button class="lk" type="button" data-close>Close</button></div><div class="m-body">${html}</div></div>`;
+  document.body.append(d);modal=d;document.body.style.overflow="hidden";
+  d.addEventListener("mousedown",e=>{if(e.target===d)closeModal()});return d}
+function closeModal(quiet){if(artDlg.open){artDlg.close();return}if(!modal)return;modal.remove();modal=null;document.body.style.overflow="";scrollTo({top:lastY,behavior:"instant"});if(!quiet&&lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true})}
+addEventListener("keydown",e=>{
+  if(artDlg.open)return;
+  if(modal){if(e.key==="Escape"){e.preventDefault();closeModal()}
+    else if(e.key==="Tab"){const f=$$("button,input,select,textarea,a[href]",modal).filter(x=>x.offsetParent&&!x.disabled);if(!f.length)return;const a=document.activeElement;
+      if(!modal.contains(a)){e.preventDefault();f[0].focus()}else if(e.shiftKey&&a===f[0]){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&a===f.at(-1)){e.preventDefault();f[0].focus()}}
+    return}
+  if(e.target.matches&&e.target.matches(".tab")&&/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key)){e.preventDefault();const i=VIEWS.findIndex(v=>v[0]===view),n=e.key==="Home"?0:e.key==="End"?VIEWS.length-1:(i+(e.key==="ArrowRight"?1:-1)+VIEWS.length)%VIEWS.length;tabTo(VIEWS[n][0]);$(".tab[aria-selected=true]").focus({preventScroll:true})}
+  if(e.key==="/"&&!e.target.matches("input,textarea,select")){e.preventDefault();openSearch()}});
+function confirm_(title,text,yes,fn){const d=openModal(title,`<p>${text}</p><div class="setrow"><button class="lk solid" type="button" data-yes>${yes}</button><button class="lk" type="button" data-close>Cancel</button></div>`);$("[data-yes]",d).onclick=()=>{closeModal();fn()};$("[data-yes]",d).focus()}
+
+function openSearch(){const d=openModal("Search",`<div class="setrow"><input class="field" type="search" id="q" placeholder="Memory, district, investigation or achievement" aria-label="Search" autocomplete="off"></div><div id="hits" class="results"></div>`);
+  const q=$("#q",d);q.value=lastQ;const run=()=>{lastQ=q.value;const w=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if(!w.length){$("#hits").innerHTML='<p class="note">Try "rooftop", "Acre" or "Templar". Hidden story names stay hidden here too.</p>';return}
+    const ok=t=>w.every(x=>t.toLowerCase().includes(x)),R=[];
+    for(const id in M){const m=M[id],nm=label(id),sub=[whereis(id),m.hint||"",m.fam==="tmp"?"Hidden Templar":m.fam==="inv"?"Investigation"+(m.pc?", PC only":""):m.fam==="story"?"Main memory":""].filter(Boolean).join(" · ");if(ok(nm+" "+sub))R.push([`data-go="${id}"`,nm,sub,m.max?have(id)+" / "+m.max:have(id)?"Logged":"Not logged"])}
+    for(const a of ACHIEVEMENTS)if(ok(atitle(a)+" "+adesc(a)+" achievement"))R.push([`data-goach="${a.id}"`,atitle(a),adesc(a),a.points+"G"]);
+    $("#hits").innerHTML=R.length?R.slice(0,60).map(r=>`<button class="res" type="button" ${r[0]}><span>${esc(r[1])}<span>${esc(r[2])}</span></span><em>${r[3]}</em></button>`).join("")+(R.length>60?`<p class="note">${R.length-60} more. Add a word to narrow it down.</p>`:""):'<p class="note">No matches. Check the spelling or try a district name.</p>'};
+  q.oninput=run;run();q.focus();q.select()}
+
+function openSettings(msg){const d=openModal("Settings & corrections",`${msg?`<p class="msg" role="status">${esc(msg)}</p>`:""}
+  <h3>Notifications</h3><div class="setrow"><input type="checkbox" id="set-t"${S.notify?" checked":""}><label for="set-t">Show a pop-up when an achievement unlocks</label></div>
+  <h3>Corrections</h3><p class="note">Find something you logged by mistake and take it off. Any award that depended on it goes too.</p><div class="setrow"><input class="field" type="search" id="cq" placeholder="Search what you have logged" aria-label="Search logged items"></div><div id="corr"></div>
+  <h3>Backup</h3><div class="setrow"><button class="lk" type="button" id="exp">Export progress</button><button class="lk" type="button" id="impf">Import a file</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+  <div class="setrow"><textarea class="field" id="io" aria-label="Backup text" placeholder="Or paste a backup here"></textarea></div><div class="setrow"><button class="lk" type="button" id="impt">Import pasted text</button></div>
+  <h3>Reset</h3><div class="setrow"><button class="lk" type="button" id="rst">Reset all progress</button></div>
+  <h3>Hero art</h3><p>Your own wallpaper and logo at the top of the page.</p><div class="setrow"><button type="button" class="lk" data-art-open data-art-label>${artLabel()}</button></div>
+  <h3>About</h3><p>Assassin's Creed: Director's Cut, PC. ${UNITS} things to log, ${ACHIEVEMENTS.length} achievements, ${TOTAL}G. The game has no DLC. A personal custom-achievement tracker, not made or endorsed by Ubisoft.</p><p>Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. No DLC needed. Custom achievements, ticked off by hand. Built for a controller too.</p><ul>${SOURCES.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>: ${esc(s[2])}</li>`).join("")}</ul>`);
+  $("#set-t",d).onchange=e=>{S.notify=e.target.checked;save()};
+  const corr=()=>{const w=$("#cq").value.trim().toLowerCase(),L=Object.keys(M).filter(id=>have(id)&&(label(id)+" "+whereis(id)+" "+(M[id].hint||"")).toLowerCase().includes(w));
+    $("#corr").innerHTML=(L.slice(0,12).map(id=>`<div class="corr"><span>${esc(label(id))}${whereis(id)?`<span class="ht">${esc(whereis(id))}</span>`:""}</span><button class="lk" type="button" data-fix="${id}">${M[id].max?"Take one off ("+have(id)+")":"Remove"}</button></div>`).join("")||`<p class="note">${w?"Nothing logged matches that.":"Nothing logged yet."}</p>`)+(L.length>12?`<p class="note">${L.length-12} more. Search to find them.</p>`:"")};
+  $("#cq",d).oninput=corr;corr();
+  $("#corr",d).onclick=e=>{const b=e.target.closest("[data-fix]");if(!b)return;const id=b.dataset.fix;M[id].max?setCount(id,have(id)-1,{silent:1}):setTick(id,false,{silent:1});corr();($("#corr button")||$("#cq")).focus()};
+  $("#exp",d).onclick=()=>{const t=JSON.stringify({...S,exportedAt:new Date().toISOString()},null,1);$("#io").value=t;try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download="ac1-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){}};
+  $("#impf",d).onclick=()=>$("#file").click();$("#file",d).onchange=async e=>{const f=e.target.files[0];if(f)importText(await f.text())};
+  $("#impt",d).onclick=()=>importText($("#io").value);
+  $("#rst",d).onclick=()=>confirm_("Reset all progress?","This clears every tick, count and award in this tracker. Export a backup first if you might want it back.","Reset everything",()=>{const t=S.notify;S=fresh();S.notify=t;commit({silent:1});show(view)});
+  $("[data-close]",d).focus()}
+function importText(t){let j;try{j=JSON.parse(t)}catch(e){return openSettings("That isn't valid JSON, so nothing was changed.")}
+  if(!j||typeof j!=="object"||j.game!=="ac1")return openSettings("That backup is for a different game, so nothing was changed.");
+  const r=clean(j);S=r.state;commit({silent:1});show(view);openSettings("Backup restored."+(r.skipped?` Skipped ${r.skipped} unknown item${r.skipped>1?"s":""}.`:""))}
+
+/* ---- toasts: 15 seconds each, never take focus ---- */
+const TQ=[];let live=0;const tbox=$(".toasts"),tmore=$(".t-more");
+function toast(a){TQ.push(a);pump()}
+function pump(){const cap=innerWidth<=760?2:4;while(live<cap&&TQ.length){const a=TQ.shift();live++;const e=document.createElement("div");e.className="toast";e.dataset.toast=a.id;
+    e.innerHTML=`<span class="pts">${a.points}G</span><b>${esc(a.title)}</b><button class="x" type="button" tabindex="-1" aria-label="Dismiss">×</button><span class="d">${esc(a.desc)}</span><span class="q">${esc(a.toast)}</span>`;
+    let gone=false;const end=()=>{if(gone)return;gone=true;e.remove();live--;pump()};$(".x",e).onclick=end;setTimeout(end,15000);tbox.insertBefore(e,tmore)}
+  tmore.hidden=!TQ.length;tmore.textContent=TQ.length+" more to come. Skip them"}
+tmore.onclick=()=>{TQ.length=0;pump()};
+
+/* ---- events ---- */
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.tick){setTick(t.dataset.tick,t.checked);prompt_(t.dataset.tick)}
+  if(t.id==="asort"){flt.sort=t.value;renderAch();refresh()}});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if("close" in d)return closeModal();
+  if(d.v)return tabTo(d.v);
+  if(b.closest(".modal")&&(d.go||d.goach)){closeModal(true)}
+  if(d.go)return goMember(d.go); if(d.goach)return goAch(d.goach);
+  if(d.add)return void(have(d.add)<M[d.add].max&&setCount(d.add,have(d.add)+1));
+  if(d.sub)return void(have(d.sub)>0&&setCount(d.sub,have(d.sub)-1));
+  if(d.all){const m=M[d.all];if(full(d.all))return;return confirm_("Mark all "+m.max+"?","This logs every one of the "+m.max+" "+esc(m.label)+".","Mark all "+m.max,()=>setCount(d.all,m.max))}
+  if(d.markall){const g=GROUPS[d.markall],L=g.ids.filter(i=>!full(i));if(!L.length)return;return confirm_("Mark "+L.length+(L.length===1?" item?":" items?"),"This logs everything left under "+esc(g.title)+".","Mark "+(L.length===1?"it":"all "+L.length),()=>{L.forEach(i=>setTick(i,true,{batch:1}));commit()})}
+  if(d.fly){const f=$(".fly",b.closest(".row"));f.hidden=!f.hidden;b.setAttribute("aria-expanded",!f.hidden);if(!f.hidden)f.innerHTML=flyHTML(d.fly);return}
+  if(d.reveal){const r=b.closest(".row,.ach"),go=()=>{S.revealed[d.reveal]=1;save();refresh();$("input,.ach-b",r)?.focus({preventScroll:true})};return go()}
+  if(d.catch){const L=earlier(d.catch),p=b.closest(".prompt"),r=p.previousElementSibling;L.forEach(i=>setTick(i,true,{batch:1}));S.resume={id:d.catch};p.remove();commit();$("input",r)?.focus({preventScroll:true});return}
+  if("noprompt" in d){const p=b.closest(".prompt"),r=p.previousElementSibling;p.remove();$("input",r)?.focus({preventScroll:true});return}
+  if(d.show){flt.show=d.show;renderAch();refresh();return}
+  if(d.region){const k=d.region;tabTo(k==="k"?"kingdom":"b"+DIST[k].b);return land($(`[data-card="${k}"]`))}
+  if(b.matches(".ach-b"))return toggleAch(b.closest(".ach"))});
+const [bMenu,bSearch]=$$(".topbar .sq"),bResume=$(".topbar .resume");
+bMenu.onclick=()=>openSettings();bSearch.onclick=openSearch;bResume.onclick=resume;
+
+/* ---- controller layer: controller-reference.js V5.1.1 with this tracker's adapter ---- */
+function createGuidePad(cfg) {
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const vis = el => el && el.offsetParent !== null && !el.disabled && !el.closest("[hidden]");
+  const scope = () => cfg.modal() || cfg.content();
+  const unitOf = el => el.closest(cfg.units) || el;
+  const box = el => el.getBoundingClientRect();
+  const overlapX = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const overlapY = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  // A graded picker is one stop: land on its checked option.
+  const target = el => el.type === "radio" ? (el.closest("fieldset")?.querySelector("input:checked") || el) : el;
+
+  function padMode(on) { document.body.classList.toggle("pad", on); }
+  let tipTimer = 0;
+  function tip(text) {
+    if (!cfg.hintTip) return;
+    cfg.hintTip.textContent = text; clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => (cfg.hintTip.textContent = ""), 1800);
+  }
+
+  // ---- scrolling: only when the focused row would be out of sight, only by as much as it takes
+  function keepInView(el) {
+    const r = box(unitOf(el));
+    const modal = cfg.modal();
+    if (modal) { el.scrollIntoView({block: "nearest"}); return; }
+    const h = cfg.header && cfg.header();
+    const top = (h ? box(h).bottom : 0) + 8;
+    const bar = cfg.hintBar;
+    let bottom = innerHeight - 8;
+    // a fixed element's offsetParent is always null, so measure it instead; pop-ups over this column count too
+    for (const o of [bar, ...$$(".toast")]) {
+      if (!o || !o.getClientRects().length) continue;
+      const b = box(o);
+      if (overlapX(b, r) > 0 && b.top - 8 - top > r.height) bottom = Math.min(bottom, b.top - 8);
+    }
+    if (r.top < top) window.scrollBy(0, r.top - top);
+    else if (r.bottom > bottom) window.scrollBy(0, Math.min(r.bottom - bottom, r.top - top));
+  }
+  function go(el, stay) {
+    if (!el) return false;
+    padMode(true);
+    el.focus({preventScroll: true});
+    if (!stay) keepInView(el);
+    return true;
+  }
+  const current = () => { const a = document.activeElement; return a && a !== document.body && scope().contains(a) ? a : null; };
+
+  // ---- stops: one per unit (row, grade picker, card head, achievement, search result), in reading order
+  function units() {
+    const seen = new Map();
+    for (const el of $$('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])', scope()).filter(vis)) {
+      if (el.type === "radio" && !el.checked) continue;
+      const u = unitOf(el);
+      if (!seen.has(u)) seen.set(u, el);
+    }
+    return [...seen.entries()];
+  }
+
+  // Up/down follow the column you're in (cards side by side stay in their column) and never jump back up the page.
+  function vertical(d) {
+    const list = units(); if (!list.length) return false;
+    const a = current();
+    if (!a) {
+      const first = list.find(([u]) => box(u).top >= 0 && box(u).bottom <= innerHeight) || list[0];
+      return go(target(first[1]));
+    }
+    const cu = unitOf(a), cr = box(cu);
+    let best = null, bestGap = Infinity;
+    for (const [u, ctrl] of list) {
+      if (u === cu || u.contains(a)) continue;
+      const r = box(u);
+      if (overlapX(r, cr) < Math.min(r.width, cr.width) * 0.3) continue;   // another column
+      const gap = d > 0 ? r.top - cr.bottom : cr.top - r.bottom;
+      if (gap < -4) continue;                                             // not in the direction pressed
+      if (gap < bestGap) { bestGap = gap; best = ctrl; }
+    }
+    if (!best) { // end of the column: carry on in reading order, but never back up the page
+      const i = list.findIndex(([x]) => x === cu || x.contains(a));
+      for (let k = i + d; k >= 0 && k < list.length; k += d) {
+        const r = box(list[k][0]);
+        if (d > 0 ? r.top >= cr.top : r.top <= cr.top) { best = list[k][1]; break; }
+      }
+    }
+    return best ? go(target(best)) : false;
+  }
+  // Left/right move along a row (its award chips, Reveal, a picker's grades), then across to the card beside it.
+  function horizontal(d) {
+    const a = current(); if (!a) return vertical(1);
+    const u = unitOf(a);
+    const inUnit = $$("button, input, select, a[href]", u).filter(vis);
+    const n = inUnit[inUnit.indexOf(a) + d];
+    if (n) return go(n);
+    const cr = box(u); let best = null, bestD = Infinity;
+    for (const [v, ctrl] of units()) {
+      if (v === u) continue;
+      const r = box(v);
+      if (d > 0 ? r.left < cr.right - 4 : r.right > cr.left + 4) continue;
+      if (overlapY(r, cr) <= 0 && Math.abs(r.top - cr.top) > 200) continue;
+      const dist = Math.abs(r.top - cr.top) + Math.abs(d > 0 ? r.left - cr.right : cr.left - r.right) * 0.5;
+      if (dist < bestD) { bestD = dist; best = ctrl; }
+    }
+    return best ? go(target(best)) : false;
+  }
+  function card(d) {
+    const cards = $$(cfg.cards).filter(vis);
+    const a = current(); const i = a ? cards.findIndex(c => c.contains(a)) : -1;
+    const c = cards[Math.max(0, Math.min(cards.length - 1, i + d))]; if (!c) return false;
+    const f = $$("input[type=checkbox], input[type=radio]:checked, button, a[href]", c).filter(vis)[0];
+    return f ? go(target(f)) : (keepInView(c), true);
+  }
+  // LB/RB never scroll: at the top nothing moves; scrolled past the hero, the header stays put and the
+  // section changes underneath it. Returns the new section's name (the overlay shows it).
+  function tab(d) {
+    if (cfg.modal()) return false;
+    const views = cfg.views(), i = views.findIndex(v => v.key === cfg.currentView());
+    const n = views[(i + d + views.length) % views.length];
+    const h = cfg.header && cfg.header(), main = cfg.content();
+    const headerBottom = h ? box(h).bottom : 0;
+    const dockAt = main ? Math.max(0, Math.round(box(main).top + scrollY - headerBottom)) : 0;
+    const docked = scrollY > 0 && scrollY >= dockAt - 2;
+    cfg.navigate(n.key);
+    if (docked) window.scrollTo({top: dockAt});
+    tip(n.name);
+    if (!current()) {
+      const first = units().find(([u]) => { const r = box(u); return r.top >= 0 && r.bottom <= innerHeight; });
+      if (first) go(target(first[1]), true);
+    }
+    padMode(true);
+    return n.name;
+  }
+  function press() {
+    const a = current(); if (!a) return vertical(1);
+    padMode(true);
+    if (a.matches("select")) { a.selectedIndex = (a.selectedIndex + 1) % a.options.length; a.dispatchEvent(new Event("change", {bubbles: true})); return true; }
+    a.click(); return true;
+  }
+  function back() {
+    if (cfg.modal()) { cfg.closeModal(); return true; }
+    if (cfg.canBack()) { history.back(); return true; }
+    return false;
+  }
+  function reveal() {
+    const a = current(); const r = a && unitOf(a).querySelector(cfg.reveal);
+    if (r) { r.click(); return true; }
+    return false;
+  }
+
+  // ---- the command set (the overlay calls these by name)
+  function cmd(name, arg) {
+    switch (name) {
+      case "tab": return tab(arg);                 // LB = -1, RB = +1
+      case "up": return vertical(-1);
+      case "down": return vertical(1);
+      case "left": return horizontal(-1);
+      case "right": return horizontal(1);
+      case "a": return press();
+      case "b": return back();                     // browser only; in the overlay B means "close"
+      case "close": if (cfg.modal()) { cfg.closeModal(); return true; } return false;  // false → the overlay closes itself
+      case "x": return reveal();
+      case "y": if (!cfg.modal()) { cfg.openSearch(); padMode(true); } return true;
+      case "menu": if (!cfg.modal()) { cfg.openSettings(); padMode(true); } else cfg.closeModal(); return true;
+      case "view": if (!cfg.modal()) cfg.resume(); return true;
+      case "card": return card(arg);               // LT = -1, RT = +1
+      case "scroll": window.scrollBy({top: arg}); return true;
+    }
+    return false;
+  }
+
+  // ---- browser Gamepad API (stands down when the Gamerscore Overlay app is driving)
+  const BTN = {0: "a", 1: "b", 2: "x", 3: "y", 4: "lb", 5: "rb", 6: "lt", 7: "rt", 8: "view", 9: "menu", 12: "up", 13: "down", 14: "left", 15: "right"};
+  const REPEAT = new Set(["up", "down", "left", "right"]);
+  let prev = {}, nextAt = {}, raf = 0;
+  function fire(nm) {
+    if (nm === "lb") return cmd("tab", -1);
+    if (nm === "rb") return cmd("tab", 1);
+    if (nm === "lt") return cmd("card", -1);
+    if (nm === "rt") return cmd("card", 1);
+    return cmd(nm);
+  }
+  function poll() {
+    raf = 0;
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    if (!pads.length) { prev = {}; return; }
+    raf = requestAnimationFrame(poll);
+    if (window.__GSO_PAD__ || !document.hasFocus()) { prev = {}; return; }
+    const g = pads[0], now = performance.now(), cur = {}, ax = g.axes || [];
+    for (const [i, nm] of Object.entries(BTN)) cur[nm] = !!(g.buttons[i] && g.buttons[i].pressed);
+    if ((ax[1] || 0) < -0.6) cur.up = true;
+    if ((ax[1] || 0) > 0.6) cur.down = true;
+    if ((ax[0] || 0) < -0.6) cur.left = true;
+    if ((ax[0] || 0) > 0.6) cur.right = true;
+    for (const [nm, down] of Object.entries(cur)) {
+      if (down && !prev[nm]) { nextAt[nm] = now + 380; fire(nm); }                       // press
+      else if (down && REPEAT.has(nm) && now >= nextAt[nm]) { nextAt[nm] = now + 110; fire(nm); } // hold to repeat
+    }
+    const ry = ax[3] || 0;
+    if (Math.abs(ry) > 0.25) window.scrollBy({top: ry * 18});                            // right stick scrolls
+    prev = cur;
+  }
+  addEventListener("gamepadconnected", () => { padMode(true); if (!raf) raf = requestAnimationFrame(poll); });
+  addEventListener("mousedown", () => padMode(false), true);                             // the mouse switches back
+  if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) raf = requestAnimationFrame(poll);
+
+  return {cmd, tip};
+}
+
+const Pad=createGuidePad({
+  views:()=>VIEWS.map(([key,name])=>({key,name})),currentView:()=>view,navigate,
+  openSearch:()=>openSearch(),openSettings:()=>openSettings(),resume,
+  modal:()=>modal,closeModal:()=>closeModal(),content:()=>$("main"),header:()=>navEl,
+  units:".row, .ach, .res, .region, .corr, .setrow, .bar, .prompt, .grp",cards:"main .card",reveal:"[data-reveal]",
+  canBack:()=>!!(history.state&&history.state.i>0),
+  hintBar:$(".padbar"),hintTip:$(".padbar .tip")});
+window.GuidePad={cmd:(name,arg)=>Pad.cmd(name,arg),version:1};
+
+/* ---- start ---- */
+recompute();save();
+$(".tabs").addEventListener("wheel",e=>{if(!e.deltaX&&e.currentTarget.scrollWidth>e.currentTarget.clientWidth){e.currentTarget.scrollLeft+=e.deltaY}},{passive:true});
+show(S.resume?homeOf(M[S.resume.id]):"b1");
+try{history.scrollRestoration="manual"}catch(e){}
+try{history.replaceState(snap(),"")}catch(e){}
+publish();
+
+</script>
+</body>
+</html>

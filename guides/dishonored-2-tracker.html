@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en" data-code="dh2" data-game="Dishonored 2" data-file="dh2-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dishonored 2</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="Yes: Death of the Outsider">
+<meta name="guide-controller" content="No">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* ---- Tracker (everything below the hero) ---- */
+  :root{--tint:#f8ecef;--tint2:#f4e9df;--good:#2f6b57;--warnbg:#fbf0dc;--warnink:#7a4b10;--r:16px}
+  body{padding-bottom:80px}
+  body:has(.toast){padding-bottom:440px} /* room to scroll any control clear of the pop-ups */
+  body.lock{overflow:hidden}
+  h1,h2,h3,p,ul{margin:0}
+  ul{list-style:none;padding:0}
+  button{color:inherit}
+  main{max-width:1040px;margin:0 auto;padding:18px 20px 0}
+  h2,h3,.num{font-family:var(--display)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .nav{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid var(--line)}
+  .nav-row{max-width:1040px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;gap:8px}
+  .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:3px}
+  .tabs::-webkit-scrollbar{display:none}
+  .pill{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 15px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+  .pill:hover{border-color:#dcc9b8}
+  .pill[aria-selected=true],.pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .score{flex:none;font-size:13px;color:var(--muted);white-space:nowrap}
+  .score b{color:var(--ink);font-size:16px;font-family:var(--display)}
+  .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .3s}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:16px}
+  .card-head{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:16px 20px 12px}
+  .card-head h2{font-size:18px;line-height:1.3;flex:1;min-width:min(200px,100%)}
+  .card-head p{flex-basis:100%;color:var(--muted);font-size:13.5px;margin-top:-6px}
+  .count{color:var(--muted);font-size:13px;white-space:nowrap}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 13px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:#d9c3b0;background:#fff}
+  .btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.main:hover{background:#8d2843}
+  /* mission rail */
+  .rail{display:grid;gap:8px;margin-bottom:16px}
+  .stop{position:relative;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 4px 12px;cursor:pointer;text-align:center;box-shadow:var(--shadow);overflow:hidden;min-width:0}
+  .stop .num{font-size:20px;font-weight:700;line-height:1.2;display:block}
+  .stop small{display:block;font-size:11.5px;color:var(--muted)}
+  .stop i{position:absolute;left:0;bottom:0;height:4px;background:var(--accent)}
+  .stop.done .num::after{content:"";display:inline-block;width:7px;height:12px;border:solid var(--accent);border-width:0 2.5px 2.5px 0;transform:rotate(42deg) translate(2px,-3px);margin-left:7px}
+  .stop[aria-current=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .stop[aria-current=true] small{color:#c9cfd1}
+  .stop[aria-current=true] .num::after{border-color:#fff}
+  .sheet-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
+  .sheet-title h1{font:700 25px/1.25 var(--display);letter-spacing:-.01em}
+  .cols{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:16px;align-items:start}
+  /* rows */
+  .row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 13px;padding:13px 20px;border-top:1px solid var(--line);align-items:start;position:relative}
+  .row.flash,.ach.flash{animation:fl 1.8s}
+  @keyframes fl{0%,55%{background:var(--tint)}}
+  .row input[type=checkbox]{appearance:none;width:22px;height:22px;margin:1px 0 0;border:1.5px solid #cbb8a7;border-radius:6px;background:#fff;cursor:pointer;display:grid;place-items:center}
+  .row input:checked{background:var(--accent);border-color:var(--accent)}
+  .row input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.4px 2.4px 0;transform:translateY(-1px) rotate(43deg)}
+  .row label{cursor:pointer;display:block}
+  .row label b{font-weight:650;display:block;line-height:1.4}
+  .row label span{color:var(--muted);font-size:13.5px;display:block;line-height:1.45}
+  .row .chips,.row .warn{grid-column:2/-1}
+  .tag{font-size:12px;color:var(--muted);font-weight:500;margin-left:7px}
+  .warn{background:var(--warnbg);color:var(--warnink);border-radius:8px;padding:5px 10px;font-size:13px;line-height:1.4;margin-top:6px;justify-self:start}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .chip{border:1px solid var(--line);background:var(--page);border-radius:999px;padding:2px 10px;font-size:12.5px;cursor:pointer;color:#4a5458;max-width:100%;text-align:left}
+  .chip:hover{border-color:#d3bda9}
+  .chip b{color:var(--ink);font-weight:650}
+  .chip.got{background:var(--tint);border-color:#ecd0d7;color:var(--accent)}.chip.got b{color:var(--accent)}
+  .chip.next{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.chip.next b{color:var(--accent)}
+  /* two sides of a choice: split like the mask on the box */
+  .split{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);position:relative}
+  .split::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:linear-gradient(180deg,transparent,var(--accent) 18%,var(--accent) 82%,transparent);opacity:.5;z-index:1}
+  .split .row{border-top:0;padding:16px 20px;transition:background .2s}
+  .split .row.on{background:var(--tint)}
+  .split .row:first-child{border-bottom-left-radius:var(--r)}.split .row:last-child{border-bottom-right-radius:var(--r)}
+  .split.four .row:nth-child(n+3){border-top:1px solid var(--line)}.split.four .row:first-child{border-bottom-left-radius:0}
+  .split.four .row:nth-last-child(2){border-bottom-left-radius:var(--r)}
+  .solo{border-top:0}
+  .prompt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--tint2);border-radius:12px;padding:10px 16px;margin-bottom:16px;font-size:14px}
+  .prompt span{flex:1;min-width:200px}
+  /* grade picker */
+  fieldset.grade{border:0;margin:0;padding:14px 20px 18px;border-top:1px solid var(--line);min-width:0}
+  fieldset.grade legend{font-weight:650;padding:0;float:left;width:100%}
+  fieldset.grade p{clear:both;color:var(--muted);font-size:13.5px;margin-bottom:10px}
+  .levels{display:flex;flex-wrap:wrap;gap:6px}
+  .levels label{position:relative;cursor:pointer}
+  .levels input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+  .levels span{display:block;border:1px solid var(--line);background:var(--page);border-radius:999px;padding:6px 14px;font-weight:600;font-size:13.5px}
+  .levels .met span{background:var(--tint);border-color:#ecd0d7;color:var(--accent)}
+  .levels input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+  .levels input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+  /* achievements */
+  .total{padding:18px 20px 20px}
+  .total .big{font:700 34px/1.1 var(--display);letter-spacing:-.02em}
+  .total .big small{font-size:17px;color:var(--muted);font-weight:500;letter-spacing:0}
+  .total .bar{height:9px;margin:12px 0 8px}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+  .tools label{margin-left:auto;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+  select,input[type=search]{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;color:var(--ink)}
+  .ach{border-top:1px solid var(--line);padding:12px 20px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:0 14px;align-items:start}
+  .pts{font:700 14px/1 var(--display);background:var(--tint2);color:#66594c;border-radius:10px;padding:10px 0;text-align:center}
+  .ach.got .pts{background:var(--accent);color:#fff}
+  .ach h3{font-size:15px;line-height:1.4;font-weight:650}
+  .ach p{color:var(--muted);font-size:13.5px;line-height:1.45}
+  .ach .toastline{color:var(--ink);margin-top:3px}
+  .ach .when{font-size:12.5px;color:var(--muted);text-align:right;white-space:nowrap;padding-top:3px}
+  .ach .when .bar{width:84px;margin-top:5px}
+  .ach details{grid-column:2/-1;margin-top:3px;font-size:13.5px}
+  .ach summary{cursor:pointer;color:var(--accent);font-weight:600;width:max-content;max-width:100%;border-radius:6px}
+  .feeds{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 4px}
+  .empty{padding:26px 20px;color:var(--muted);text-align:center}
+  /* modals */
+  .veil{position:fixed;inset:0;background:rgba(31,20,14,.46);z-index:50;display:grid;place-items:center;padding:20px}
+  .modal{background:var(--card);border-radius:20px;width:min(640px,100%);max-height:min(82vh,820px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(30,15,5,.3)}
+  .modal header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .modal header h2{flex:1;font-size:19px}
+  .modal .body{overflow:auto;padding:16px 20px 22px;overscroll-behavior:contain}
+  .modal section+section{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+  .modal h3{font-size:15.5px;margin-bottom:4px}
+  .modal p{font-size:14px;color:var(--muted);margin-bottom:10px}
+  .modal input[type=search]{width:100%;margin-bottom:8px}
+  .acts{display:flex;flex-wrap:wrap;gap:8px}
+  .res li+li{border-top:1px solid var(--line)}
+  .res button.hit{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;padding:10px 8px;cursor:pointer;border-radius:8px;align-items:baseline}
+  .res button.hit:hover{background:var(--tint2)}
+  .res b{font-weight:620;flex:1;min-width:0}.res small{color:var(--muted);text-align:right}
+  .res .fix{display:flex;align-items:center;gap:10px;padding:8px}
+  .switch{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14.5px}
+  .switch input{width:20px;height:20px;accent-color:var(--accent)}
+  .msg{font-size:14px;color:var(--good);font-weight:600;min-height:1.5em;margin-top:8px}.msg.bad{color:var(--accent)}
+  .src a{color:var(--accent)}.src li{font-size:13.5px;margin-top:4px}
+  /* toasts */
+  #toasts{position:fixed;right:18px;bottom:18px;z-index:45;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 36px));pointer-events:none}
+  .toast{background:var(--ink);color:#fff;border-radius:16px;padding:13px 14px 13px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:0 13px;box-shadow:0 10px 30px rgba(20,10,5,.32);animation:up .28s ease-out;border-left:4px solid var(--accent)}
+  @keyframes up{from{transform:translateY(14px);opacity:0}}
+  .toast .g{font:700 17px/1 var(--display);align-self:center;background:var(--accent);border-radius:10px;padding:12px 9px;min-width:50px;text-align:center}
+  .toast b{display:block;line-height:1.35}.toast small{display:block;color:#c5cccf;font-size:12.5px;line-height:1.4}
+  .toast em{display:block;font-style:normal;font-size:13.5px;line-height:1.42;margin-top:4px}
+  .toast button{pointer-events:auto;border:0;background:none;color:#c5cccf;font-size:19px;line-height:1;width:28px;height:28px;cursor:pointer;border-radius:8px}
+  .toast button:focus-visible{outline-color:#fff}
+  #snack{position:fixed;left:18px;bottom:18px;z-index:55;background:var(--tint2);border:1px solid #e2d0bf;border-radius:12px;padding:9px 14px;font-size:13.5px;max-width:min(420px,calc(100vw - 36px));box-shadow:var(--shadow)}
+  #snack:empty{display:none}
+  @media (max-width:820px){.cols{grid-template-columns:minmax(0,1fr);gap:0}}
+  @media (max-width:760px){
+    main,.nav-row{padding-left:20px;padding-right:20px}
+    .rail.nine{grid-template-columns:repeat(9,minmax(0,1fr))!important;gap:4px}.rail.nine .stop{padding:9px 0 12px}.rail.nine small,.rail.nine .done .num::after{display:none}
+    .rail.nine .stop.done{border-color:var(--accent)}.rail.nine .stop .num{font-size:16px}
+    .split{grid-template-columns:minmax(0,1fr)}.split::before{display:none}.split .row+.row{border-top:1px solid var(--line)}
+    .split .row{border-radius:0!important}.split .row:last-child{border-radius:0 0 var(--r) var(--r)!important}
+    .row,.card-head,.ach,fieldset.grade{padding-left:15px;padding-right:15px}
+    .ach{grid-template-columns:46px minmax(0,1fr);gap:0 12px}.ach .when{grid-column:2;text-align:left;padding-top:2px}.ach .when .bar{display:none}
+    .tools label{margin-left:0;width:100%}.tools select{flex:1}
+    .score .of{display:none}
+    #toasts{right:12px;bottom:12px;width:calc(100vw - 24px)}#snack{left:12px;bottom:12px}
+    .sheet-title h1{font-size:22px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">Dishonored 2 / <b>Missions</b></div>
+    <button class="sq" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Dishonored 2">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">Dishonored 2</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+"use strict";
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+(() => {
+const KEY = "dh2-tracker-v1", GAME = "dh2";
+const ITEMS = [
+  {"id": "dh2-m1", "name": "A Long Day in Dunwall", "safe": "Mission 1", "fam": "story", "tier": "story", "game": "base", "m": 1, "how": "The mission results screen appears.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-m2", "name": "Edge of the World", "safe": "Mission 2", "fam": "story", "tier": "story", "game": "base", "m": 2, "how": "The mission results screen appears.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-m3", "name": "The Good Doctor", "safe": "Mission 3", "fam": "story", "tier": "story", "game": "base", "m": 3, "how": "The mission results screen appears.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-m4", "name": "The Clockwork Mansion", "safe": "Mission 4", "fam": "story", "tier": "story", "game": "base", "m": 4, "how": "The mission results screen appears.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-m5", "name": "The Royal Conservatory", "safe": "Mission 5", "fam": "story", "tier": "story", "game": "base", "m": 5, "how": "The mission results screen appears.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-m6", "name": "Dust District", "safe": "Mission 6", "fam": "story", "tier": "story", "game": "base", "m": 6, "how": "The mission results screen appears.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-m7", "name": "A Crack in the Slab", "safe": "Mission 7", "fam": "story", "tier": "story", "game": "base", "m": 7, "how": "The mission results screen appears.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-m8", "name": "The Grand Palace", "safe": "Mission 8", "fam": "story", "tier": "story", "game": "base", "m": 8, "how": "The mission results screen appears.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-m9", "name": "Death to the Empress", "safe": "Mission 9", "fam": "story", "tier": "story", "game": "base", "m": 9, "how": "The credits roll.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-d1", "name": "One Last Fight", "safe": "Mission 1", "fam": "dlc", "tier": "side", "game": "doto", "m": 1, "how": "The mission results screen appears.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-d2", "name": "Follow the Ink", "safe": "Mission 2", "fam": "dlc", "tier": "side", "game": "doto", "m": 2, "how": "The mission results screen appears.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-d3", "name": "The Bank Job", "safe": "Mission 3", "fam": "dlc", "tier": "side", "game": "doto", "m": 3, "how": "The mission results screen appears.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-d4", "name": "The Stolen Archive", "safe": "Mission 4", "fam": "dlc", "tier": "side", "game": "doto", "m": 4, "how": "The mission results screen appears.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-d5", "name": "A Hole in the World", "safe": "Mission 5", "fam": "dlc", "tier": "side", "game": "doto", "m": 5, "how": "The credits roll.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-fate-ramsey-blade", "name": "Kill Mortimer Ramsey", "safe": "Mission 1 target: lethal", "fam": "fate", "tier": "story", "game": "base", "m": 1, "how": "Ramsey is dead when you leave Dunwall.", "hint": "The target is dead when the mission ends.", "warn": null, "grants": []},
+  {"id": "dh2-fate-ramsey-mercy", "name": "The Ramsey Fortune", "safe": "Mission 1 target: non-lethal", "fam": "fate", "tier": "story", "game": "base", "m": 1, "how": "Lock Ramsey inside the Safe Room.", "hint": "Deal with the target without killing him.", "warn": null, "grants": []},
+  {"id": "dh2-fate-hypatia-blade", "name": "Kill the Crown Killer", "safe": "Mission 3 target: lethal", "fam": "fate", "tier": "story", "game": "base", "m": 3, "how": "Dr Hypatia is dead when the mission ends.", "hint": "The target is dead when the mission ends.", "warn": null, "grants": []},
+  {"id": "dh2-fate-hypatia-mercy", "name": "The Counter-Serum", "safe": "Mission 3 target: non-lethal", "fam": "fate", "tier": "story", "game": "base", "m": 3, "how": "Craft the antidote and use it to free Dr Hypatia from Grim Alex.", "hint": "Deal with the target without killing them.", "warn": null, "grants": []},
+  {"id": "dh2-fate-jindosh-blade", "name": "Kill Kirin Jindosh", "safe": "Mission 4 target: lethal", "fam": "fate", "tier": "story", "game": "base", "m": 4, "how": "Jindosh is dead when the mission ends.", "hint": "The target is dead when the mission ends.", "warn": null, "grants": []},
+  {"id": "dh2-fate-jindosh-mercy", "name": "Unplug Kirin Jindosh", "safe": "Mission 4 target: non-lethal", "fam": "fate", "tier": "story", "game": "base", "m": 4, "how": "Use the electroshock machine in his own laboratory on him.", "hint": "Deal with the target without killing him.", "warn": null, "grants": []},
+  {"id": "dh2-fate-ashworth-blade", "name": "Kill Breanna Ashworth", "safe": "Mission 5 target: lethal", "fam": "fate", "tier": "story", "game": "base", "m": 5, "how": "Ashworth is dead when the mission ends.", "hint": "The target is dead when the mission ends.", "warn": null, "grants": []},
+  {"id": "dh2-fate-ashworth-mercy", "name": "Witch No More", "safe": "Mission 5 target: non-lethal", "fam": "fate", "tier": "story", "game": "base", "m": 5, "how": "Sever Ashworth's connection to the Void.", "hint": "Deal with the target without killing her.", "warn": null, "grants": []},
+  {"id": "dh2-dust-howlers", "name": "Power of the Streets", "safe": "Back the gang", "fam": "fate", "tier": "story", "game": "base", "m": 6, "how": "Side with Paolo: bring him Vice Overseer Byrne.", "hint": "Deliver the other side’s leader to the gang.", "warn": null, "grants": []},
+  {"id": "dh2-dust-abbey", "name": "Theocratic Support", "safe": "Back the Overseers", "fam": "fate", "tier": "story", "game": "base", "m": 6, "how": "Side with Vice Overseer Byrne: bring him Paolo.", "hint": "Deliver the other side’s leader to the Overseers.", "warn": null, "grants": []},
+  {"id": "dh2-dust-both", "name": "Another Solution", "safe": "Remove both leaders", "fam": "fate", "tier": "story", "game": "base", "m": 6, "how": "Eliminate both Paolo and Byrne, lethally or by shipping them out in crates.", "hint": "Take both faction leaders out of the picture.", "warn": null, "grants": []},
+  {"id": "dh2-dust-neither", "name": "Uninvolved", "safe": "Leave both leaders alone", "fam": "fate", "tier": "story", "game": "base", "m": 6, "how": "Eliminate neither leader and take no side.", "hint": "Finish the mission with both leaders untouched.", "warn": null, "grants": []},
+  {"id": "dh2-fate-stilton", "name": "A Mind Made Whole", "safe": "Mission 7: rewrite one man’s luck", "fam": "fate", "tier": "story", "game": "base", "m": 7, "how": "In the past, knock Aramis Stilton out before he sees the ritual.", "hint": "One person in this mission can be spared something terrible.", "warn": null, "grants": []},
+  {"id": "dh2-fate-abele-blade", "name": "Kill Duke Luca Abele", "safe": "Mission 8 target: lethal", "fam": "fate", "tier": "story", "game": "base", "m": 8, "how": "The real Duke is dead when the mission ends.", "hint": "The target is dead when the mission ends.", "warn": "Settle which leader you want in charge of Karnaca before you act: this choice feeds the city's ending.", "grants": []},
+  {"id": "dh2-fate-abele-mercy", "name": "Friends in High Places", "safe": "Mission 8 target: non-lethal", "fam": "fate", "tier": "story", "game": "base", "m": 8, "how": "Replace the Duke with his body double.", "hint": "Deal with the target without killing him.", "warn": "Settle which leader you want in charge of Karnaca before you act: this choice feeds the city's ending.", "grants": []},
+  {"id": "dh2-fate-delilah-blade", "name": "Kill Delilah Copperspoon", "safe": "Mission 9 target: lethal", "fam": "fate", "tier": "story", "game": "base", "m": 9, "how": "Delilah is dead when the mission ends.", "hint": "The target is dead when the mission ends.", "warn": null, "grants": []},
+  {"id": "dh2-fate-delilah-mercy", "name": "World As It Should Be", "safe": "Mission 9 target: non-lethal", "fam": "fate", "tier": "story", "game": "base", "m": 9, "how": "Fit the corrupted rune to the throne and leave Delilah in her own painting.", "hint": "Deal with the target without killing her.", "warn": null, "grants": []},
+  {"id": "dh2-end-emily-frees", "name": "Saving Your Father", "safe": "Dunwall ending A", "fam": "ending", "tier": "story", "game": "base", "m": 9, "how": "As Emily, free Corvo from the stone.", "hint": "Played as Emily. Decided in the final scene.", "warn": null, "grants": ["dh2-m9", "dh2-run-emily"]},
+  {"id": "dh2-end-emily-leaves", "name": "Your Father Is Safe", "safe": "Dunwall ending B", "fam": "ending", "tier": "story", "game": "base", "m": 9, "how": "As Emily in high chaos, take the throne and leave Corvo a statue.", "hint": "Played as Emily. Decided in the final scene, high chaos only.", "warn": null, "grants": ["dh2-m9", "dh2-run-emily", "dh2-run-high"]},
+  {"id": "dh2-end-corvo-frees", "name": "Saving Your Daughter", "safe": "Dunwall ending C", "fam": "ending", "tier": "story", "game": "base", "m": 9, "how": "As Corvo, free Emily from the stone.", "hint": "Played as Corvo. Decided in the final scene.", "warn": null, "grants": ["dh2-m9", "dh2-run-corvo"]},
+  {"id": "dh2-end-corvo-leaves", "name": "Your Daughter Is Safe", "safe": "Dunwall ending D", "fam": "ending", "tier": "story", "game": "base", "m": 9, "how": "As Corvo in high chaos, take the throne and leave Emily a statue.", "hint": "Played as Corvo. Decided in the final scene, high chaos only.", "warn": null, "grants": ["dh2-m9", "dh2-run-corvo", "dh2-run-high"]},
+  {"id": "dh2-end-k-double", "name": "The Double Takes the Chair", "safe": "Karnaca ending A", "fam": "ending", "tier": "story", "game": "base", "m": 9, "how": "The epilogue shows the Duke’s body double in charge, without both Paolo and Byrne at his table.", "hint": "Shown in the epilogue.", "warn": null, "grants": ["dh2-m9"]},
+  {"id": "dh2-end-k-council", "name": "The Full Council", "safe": "Karnaca ending B", "fam": "ending", "tier": "story", "game": "base", "m": 9, "how": "The epilogue shows the body double governing with both Paolo and Byrne on his council.", "hint": "Shown in the epilogue.", "warn": null, "grants": ["dh2-m9"]},
+  {"id": "dh2-end-k-abbey", "name": "The Abbey Governs", "safe": "Karnaca ending C", "fam": "ending", "tier": "story", "game": "base", "m": 9, "how": "The epilogue shows Vice Overseer Byrne in charge of Karnaca.", "hint": "Shown in the epilogue.", "warn": null, "grants": ["dh2-m9"]},
+  {"id": "dh2-end-k-howlers", "name": "The Howlers Govern", "safe": "Karnaca ending D", "fam": "ending", "tier": "story", "game": "base", "m": 9, "how": "The epilogue shows Paolo in charge of Karnaca.", "hint": "Shown in the epilogue.", "warn": null, "grants": ["dh2-m9"]},
+  {"id": "dh2-end-k-corvo", "name": "Duke Corvo", "safe": "Karnaca ending E", "fam": "ending", "tier": "story", "game": "base", "m": 9, "how": "The epilogue shows Corvo governing Karnaca.", "hint": "Shown in the epilogue.", "warn": null, "grants": ["dh2-m9"]},
+  {"id": "dh2-end-k-ruin", "name": "Nobody Governs", "safe": "Karnaca ending F", "fam": "ending", "tier": "story", "game": "base", "m": 9, "how": "The epilogue shows Karnaca with no ruler left, sliding into anarchy.", "hint": "Shown in the epilogue.", "warn": null, "grants": ["dh2-m9"]},
+  {"id": "dh2-end-o-kill", "name": "Deicide", "safe": "Expansion ending A", "fam": "ending", "tier": "story", "game": "doto", "m": 5, "how": "Kill the Outsider.", "hint": "Decided in the final scene.", "warn": null, "grants": ["dh2-d5"]},
+  {"id": "dh2-end-o-free", "name": "Final Release", "safe": "Expansion ending B", "fam": "ending", "tier": "story", "game": "doto", "m": 5, "how": "Learn his name in Malchiodi's lodging, then have Daud speak it and release the Outsider.", "hint": "Decided in the final scene, after an optional errand in the same mission.", "warn": "Needs an optional errand earlier in Mission 5. Save before the final scene to see both endings.", "grants": ["dh2-d5"]},
+  {"id": "dh2-run-emily", "name": "Finish as Emily Kaldwin", "safe": null, "fam": "run", "tier": "story", "game": "base", "m": 0, "how": "Complete the game as Emily.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-run-corvo", "name": "Finish as Corvo Attano", "safe": null, "fam": "run", "tier": "story", "game": "base", "m": 0, "how": "Complete the game as Corvo.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-run-low", "name": "Finish in low chaos", "safe": null, "fam": "run", "tier": "story", "game": "base", "m": 0, "how": "Complete the game with a low chaos ending.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-run-high", "name": "Finish in high chaos", "safe": null, "fam": "run", "tier": "story", "game": "base", "m": 0, "how": "Complete the game with a high chaos ending.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-run-flesh", "name": "Finish without powers", "safe": null, "fam": "run", "tier": "story", "game": "base", "m": 0, "how": "Refuse the Outsider’s offer and complete the game with no supernatural powers.", "hint": null, "warn": "The offer comes early and the refusal lasts the whole game.", "grants": []},
+  {"id": "dh2-press", "name": "Freedom of the Press", "safe": null, "fam": "action", "tier": "side", "game": "base", "m": 1, "how": "Stop the guard before he kills the editor on the upper floor of the Dunwall Courier.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-galvani", "name": "Dr. Galvani's Safe", "safe": null, "fam": "action", "tier": "hunt", "game": "base", "m": 1, "how": "Open the safe in Dr Galvani's laboratory and empty it.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-capsule", "name": "Time Capsule", "safe": null, "fam": "action", "tier": "hunt", "game": "base", "m": 1, "how": "Find the room boarded up since the Rat Plague, late in the mission. Follow the pipes.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-grave", "name": "A Fresh Grave", "safe": null, "fam": "action", "tier": "side", "game": "base", "m": 2, "how": "Snatch a body for Mindy Blanchard.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-unlock", "name": "Try to Unlock Me", "safe": null, "fam": "action", "tier": "side", "game": "base", "m": 2, "how": "Win the locksmith's safe contest in the Winslow building.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-nest", "name": "The Nest Keeper", "safe": null, "fam": "action", "tier": "side", "game": "base", "m": 2, "how": "Put down the Nest Keeper in the bloodfly-infested building.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-push", "name": "Push Comes to Shove", "safe": null, "fam": "action", "tier": "side", "game": "base", "m": 2, "how": "Save the merchant from being shoved into the Wall of Light.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-hypatia-flat", "name": "Hypatia's Apartment", "safe": null, "fam": "action", "tier": "hunt", "game": "base", "m": 2, "how": "Find and explore Dr Hypatia's apartment in the city.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-heist-2", "name": "Black Market Heist: the bloodfly flat", "safe": null, "fam": "heist", "tier": "hunt", "game": "base", "m": 2, "how": "Get the shop key from the bloodfly-infested apartment and rob the black market.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-witnesses", "name": "Three Witnesses", "safe": null, "fam": "action", "tier": "side", "game": "base", "m": 3, "how": "Save Hamilton, read Valiente's letter and talk to Vasco.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-hounds", "name": "Release the Hounds!", "safe": null, "fam": "action", "tier": "side", "game": "base", "m": 3, "how": "Let the starving wolfhounds loose on the Grand Guard.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-wreck", "name": "Sunken Wreck", "safe": null, "fam": "action", "tier": "hunt", "game": "base", "m": 3, "how": "Swim out to the half-submerged boat.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-basement", "name": "Abandoned Basement", "safe": null, "fam": "action", "tier": "hunt", "game": "base", "m": 3, "how": "Bring the lift crashing down to open up the basement. It is loud.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-cogs", "name": "Ghost Between the Cogs", "safe": null, "fam": "action", "tier": "side", "game": "base", "m": 4, "how": "Reach Jindosh without anyone, including him, knowing you are there. Leave the levers alone.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-extraction", "name": "Flawless Extraction", "safe": null, "fam": "action", "tier": "side", "game": "base", "m": 4, "how": "Free the prisoner without alerting or destroying the Clockwork Soldier in the Assessment Chamber.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-paolo-once", "name": "A Man of the People", "safe": "An optional kill in Mission 4", "fam": "action", "tier": "side", "game": "base", "m": 4, "how": "Kill Paolo, the Howlers’ leader, in Aventa.", "hint": "Take on an optional target in the streets, once.", "warn": "Also the first step of a longer job that finishes in Mission 6.", "grants": []},
+  {"id": "dh2-repository", "name": "Hidden Repository", "safe": null, "fam": "action", "tier": "hunt", "game": "base", "m": 4, "how": "Find Jindosh's hidden store by moving the mansion's walls.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-aventa", "name": "Looted Aventa Station", "safe": null, "fam": "action", "tier": "hunt", "game": "base", "m": 4, "how": "Rob the ticket booth at the Aventa carriage station.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-heist-4", "name": "Black Market Heist: the loud way in", "safe": null, "fam": "heist", "tier": "hunt", "game": "base", "m": 4, "how": "Blast through the wall of the black market.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-prototype", "name": "Shrewd Negotiations", "safe": null, "fam": "action", "tier": "side", "game": "base", "m": 5, "how": "Get the best price for the Roseburrow Prototype.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-parley", "name": "Parley with Delilah", "safe": "A word after the job is done", "fam": "action", "tier": "side", "game": "base", "m": 5, "how": "Talk to the statue in Ashworth's office after eliminating her.", "hint": "Have one more conversation after the main target is dealt with.", "warn": null, "grants": []},
+  {"id": "dh2-outpost", "name": "Spying Overseers", "safe": "A hidden outpost over the Conservatory", "fam": "action", "tier": "hunt", "game": "base", "m": 5, "how": "Find Vice Overseer Byrne's lookout.", "hint": "Find who else is watching the building.", "warn": null, "grants": []},
+  {"id": "dh2-heist-5", "name": "Black Market Heist: Cyria", "safe": null, "fam": "heist", "tier": "hunt", "game": "base", "m": 5, "how": "Rob the black market.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-lock", "name": "The Jindosh Lock", "safe": null, "fam": "action", "tier": "side", "game": "base", "m": 6, "how": "Solve the riddle door yourself, with no answer taken from anyone or anywhere else.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-book", "name": "Book of the Fallen", "safe": "Paperwork for the Abbey", "fam": "action", "tier": "side", "game": "base", "m": 6, "how": "Kill Vice Overseer Byrne and add his name to the Book of the Fallen, in the room beside his office.", "hint": "Leave an entry in a certain book. Someone has to die for it.", "warn": null, "grants": []},
+  {"id": "dh2-three-deaths", "name": "Paolo’s Third Funeral", "safe": "A man who will not stay down", "fam": "action", "tier": "side", "game": "base", "m": 6, "how": "Kill Paolo three times: once in Mission 4, twice in Mission 6.", "hint": "A feud that starts in Mission 4 and ends here, after three rounds.", "warn": "Must already have started in Mission 4 of the same playthrough.", "grants": ["dh2-paolo-once"]},
+  {"id": "dh2-home", "name": "Childhood Home", "safe": null, "fam": "action", "tier": "hunt", "game": "base", "m": 6, "how": "Find the way into Corvo's childhood home, near the Overseer outpost.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-heist-6", "name": "Black Market Heist: the wedding date", "safe": null, "fam": "heist", "tier": "hunt", "game": "base", "m": 6, "how": "Work out the door code from the shopkeeper’s wedding date.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-table", "name": "Under the Table", "safe": null, "fam": "action", "tier": "side", "game": "base", "m": 7, "how": "Lift the master key while hiding under the dining table.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-study", "name": "Temporal Investigator", "safe": "Reach the study the clever way", "fam": "action", "tier": "side", "game": "base", "m": 7, "how": "Reach the study without using the door code.", "hint": "Get into the study without using its door code.", "warn": null, "grants": []},
+  {"id": "dh2-better", "name": "A Better Today", "safe": "See what you changed", "fam": "action", "tier": "side", "game": "base", "m": 7, "how": "Visit Stilton's office in the altered present.", "hint": "One act in this mission has a visible result. Go and see it.", "warn": "Only possible after a particular choice in this mission.", "grants": []},
+  {"id": "dh2-leaky", "name": "Leaky Basement", "safe": "Drain the basement", "fam": "action", "tier": "hunt", "game": "base", "m": 7, "how": "Move the wheel in the past so the flooded basement drains, and get inside.", "hint": "Get into the flooded basement.", "warn": null, "grants": []},
+  {"id": "dh2-balcony", "name": "Collapsed Balcony", "safe": "Bring down a balcony", "fam": "action", "tier": "hunt", "game": "base", "m": 7, "how": "Use the timepiece to collapse the balcony and open the way behind it.", "hint": "Make a balcony fall and see what it opens.", "warn": null, "grants": []},
+  {"id": "dh2-speech", "name": "Addressing Karnaca", "safe": null, "fam": "action", "tier": "side", "game": "base", "m": 8, "how": "Use the speaker in the Duke's chambers.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-pantry", "name": "Through the Pantry", "safe": null, "fam": "action", "tier": "hunt", "game": "base", "m": 8, "how": "Enter the Vault through the secret pantry passage.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-storage", "name": "Sunken Storage", "safe": null, "fam": "action", "tier": "hunt", "game": "base", "m": 8, "how": "Swim into the flooded store beneath the Palace.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-gazelle", "name": "Haunted by the Past", "safe": null, "fam": "action", "tier": "hunt", "game": "base", "m": 8, "how": "Take the broken gazelle from the Vault.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-heist-8", "name": "Black Market Heist: the password", "safe": null, "fam": "heist", "tier": "hunt", "game": "base", "m": 8, "how": "Trick the shopkeeper into opening the back door.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-jessamine", "name": "Avenging Jessamine", "safe": "Settle an old score", "fam": "action", "tier": "side", "game": "base", "m": 9, "how": "Kill Meagan Foster, once known as Billie Lurk, for her part in Jessamine’s murder.", "hint": "An optional and very personal choice before you go ashore.", "warn": "Only possible aboard ship, before the mission proper starts.", "grants": []},
+  {"id": "dh2-coven", "name": "In the Coven's Wake", "safe": "Say a few words", "fam": "action", "tier": "side", "game": "base", "m": 9, "how": "Address the survivors over the street speakers near the Tower.", "hint": "Find a microphone in the streets.", "warn": null, "grants": []},
+  {"id": "dh2-cabin", "name": "Captain's Quarters", "safe": null, "fam": "action", "tier": "hunt", "game": "base", "m": 9, "how": "Get the key to Meagan Foster's cabin and search it.", "hint": null, "warn": "Only possible aboard ship, before the mission proper starts.", "grants": []},
+  {"id": "dh2-tower", "name": "Heart of the Tower", "safe": null, "fam": "action", "tier": "hunt", "game": "base", "m": 9, "how": "Reach the Royal Protector's chambers in Dunwall Tower.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-heist-9", "name": "Black Market Heist: from below", "safe": null, "fam": "heist", "tier": "hunt", "game": "base", "m": 9, "how": "Come up into the shop through the Boyle Industries warehouse.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-ghostly-1", "name": "Ghostly", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 1, "how": "The results screen marks you as never spotted.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-merciful-1", "name": "Merciful", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 1, "how": "The results screen marks you as having killed no one.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-ghostly-2", "name": "Ghostly", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 2, "how": "The results screen marks you as never spotted.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-merciful-2", "name": "Merciful", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 2, "how": "The results screen marks you as having killed no one.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-ghostly-3", "name": "Ghostly", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 3, "how": "The results screen marks you as never spotted.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-merciful-3", "name": "Merciful", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 3, "how": "The results screen marks you as having killed no one.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-ghostly-4", "name": "Ghostly", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 4, "how": "The results screen marks you as never spotted.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-merciful-4", "name": "Merciful", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 4, "how": "The results screen marks you as having killed no one.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-ghostly-5", "name": "Ghostly", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 5, "how": "The results screen marks you as never spotted.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-merciful-5", "name": "Merciful", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 5, "how": "The results screen marks you as having killed no one.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-ghostly-6", "name": "Ghostly", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 6, "how": "The results screen marks you as never spotted.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-merciful-6", "name": "Merciful", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 6, "how": "The results screen marks you as having killed no one.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-ghostly-7", "name": "Ghostly", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 7, "how": "The results screen marks you as never spotted.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-merciful-7", "name": "Merciful", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 7, "how": "The results screen marks you as having killed no one.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-ghostly-8", "name": "Ghostly", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 8, "how": "The results screen marks you as never spotted.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-merciful-8", "name": "Merciful", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 8, "how": "The results screen marks you as having killed no one.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-ghostly-9", "name": "Ghostly", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 9, "how": "The results screen marks you as never spotted.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-merciful-9", "name": "Merciful", "safe": null, "fam": "rating", "tier": "side", "game": "base", "m": 9, "how": "The results screen marks you as having killed no one.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-iron", "name": "Finish in Iron Mode", "safe": null, "fam": "mode", "tier": "side", "game": "base", "m": 0, "how": "Complete the game with Iron Mode on: one life, no manual saves or loads.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-ngplus", "name": "Finish New Game Plus", "safe": null, "fam": "mode", "tier": "side", "game": "base", "m": 0, "how": "Complete the game from a New Game Plus start.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-ogplus", "name": "Finish Original Game Plus", "safe": null, "fam": "mode", "tier": "side", "game": "doto", "m": 0, "how": "Complete the expansion in Original Game Plus.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-shadow", "name": "Finish the expansion unseen", "safe": null, "fam": "mode", "tier": "side", "game": "doto", "m": 0, "how": "Complete all five missions in one playthrough without being spotted.", "hint": null, "warn": "One playthrough. Mission replays do not count towards it.", "grants": []},
+  {"id": "dh2-con-hound", "name": "Burn the White Hound", "safe": null, "fam": "contract", "tier": "side", "game": "doto", "m": 1, "how": "Put Milky the white wolfhound down and burn the body.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-con-spirits", "name": "Industrial Espionage", "safe": null, "fam": "contract", "tier": "side", "game": "doto", "m": 1, "how": "Take the liquor recipe and smash every bottle of the stock.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-con-bartender", "name": "Kidnap the Bartender", "safe": null, "fam": "contract", "tier": "side", "game": "doto", "m": 2, "how": "Carry the Spector Club bartender, alive, to the crate on the rooftops.", "hint": null, "warn": "Stirs up the whole club, so leave it until last.", "grants": []},
+  {"id": "dh2-con-mime", "name": "Death to the Mime", "safe": null, "fam": "contract", "tier": "side", "game": "doto", "m": 2, "how": "Knock the mime out, then throw him off Dead Man's Bluff.", "hint": null, "warn": "Fails if you kill him any other way or are seen.", "grants": []},
+  {"id": "dh2-con-workplace", "name": "Workplace Harassment", "safe": null, "fam": "contract", "tier": "side", "game": "doto", "m": 2, "how": "Follow the blackmailer to her employer and kill both.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-con-brother", "name": "The Missing Brother", "safe": null, "fam": "contract", "tier": "side", "game": "doto", "m": 2, "how": "Free Alberto at the Spector Club and carry him to the canal cabin.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-con-rags", "name": "Rags to Riches to Rags", "safe": null, "fam": "contract", "tier": "side", "game": "doto", "m": 3, "how": "Take the gemstone from the marked lockbox at the bank.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-con-mouse", "name": "Quiet as a Mouse", "safe": null, "fam": "contract", "tier": "side", "game": "doto", "m": 3, "how": "Copy the page from the address book, unseen and with no bank staff harmed.", "hint": null, "warn": "Being seen or hurting staff afterwards undoes it.", "grants": []},
+  {"id": "dh2-con-art", "name": "The Art Connoisseur", "safe": null, "fam": "contract", "tier": "side", "game": "doto", "m": 3, "how": "Steal the painting from the delivery boat.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-con-pickpocket", "name": "Pickpocket's Delight", "safe": null, "fam": "contract", "tier": "side", "game": "doto", "m": 3, "how": "Lift the note from the Elite Guard's belt without anyone noticing.", "hint": null, "warn": "Alerting the guards first fails it.", "grants": []},
+  {"id": "dh2-con-alvaro", "name": "Álvaro and the Abbey", "safe": null, "fam": "contract", "tier": "side", "game": "doto", "m": 4, "how": "Kill every Overseer and Oracular Sister except Cardoza, then sit him in his own chair.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-con-prophecies", "name": "Pilfer the Prophecies", "safe": null, "fam": "contract", "tier": "side", "game": "doto", "m": 4, "how": "Steal Sister Rosewyn's book of visions.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-con-wager", "name": "A Risky Wager", "safe": null, "fam": "contract", "tier": "side", "game": "doto", "m": 4, "how": "Take the relic from the trapped apartment.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-ringleader", "name": "Tormentor of the Ringleader", "safe": "An optional kill at the Baths", "fam": "action", "tier": "side", "game": "doto", "m": 1, "how": "Eliminate Jeanette Lee, who runs the boxing club.", "hint": "Deal with the person running the place.", "warn": null, "grants": []},
+  {"id": "dh2-jackpot", "name": "Hit the Jackpot", "safe": null, "fam": "action", "tier": "hunt", "game": "doto", "m": 1, "how": "Rob the bookmaker's safe.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-music", "name": "Stop the Music", "safe": "The first mark: lethal", "fam": "action", "tier": "side", "game": "doto", "m": 2, "how": "Eliminate Shan Yun, the opera singer.", "hint": "Take the permanent route with one of the two marks.", "warn": null, "grants": []},
+  {"id": "dh2-political", "name": "Political Assassination", "safe": "The other mark: lethal", "fam": "action", "tier": "side", "game": "doto", "m": 2, "how": "Eliminate Ivan Jacobi, the city administrator.", "hint": "Take the permanent route with the other mark.", "warn": null, "grants": []},
+  {"id": "dh2-slander", "name": "Bloody Politics", "safe": "The other mark: ruined", "fam": "action", "tier": "side", "game": "doto", "m": 2, "how": "Find enough evidence to accuse Ivan Jacobi of murder and hand it over.", "hint": "There is a paperwork route for the other mark.", "warn": null, "grants": []},
+  {"id": "dh2-taxidermy", "name": "Rogue Taxidermy", "safe": null, "fam": "action", "tier": "side", "game": "doto", "m": 2, "how": "Free the prisoner from the taxidermist's basement.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-tattoo", "name": "Girl with the Eyeless Tattoo", "safe": null, "fam": "action", "tier": "side", "game": "doto", "m": 2, "how": "Get inked at the Red Camellia.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-skiff", "name": "Once a Sailor", "safe": null, "fam": "action", "tier": "hunt", "game": "doto", "m": 2, "how": "Find your skiff in the canal.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-sweet-deal", "name": "Sweet Deal", "safe": null, "fam": "heist", "tier": "hunt", "game": "doto", "m": 2, "how": "Rob the black market in Upper Cyria.", "hint": null, "warn": "Decides which heist Mission 3 offers you.", "grants": []},
+  {"id": "dh2-slumber", "name": "A Pleasant Slumber", "safe": null, "fam": "action", "tier": "side", "game": "doto", "m": 3, "how": "Sedate the bank staff with the poppy tincture.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-unlucky", "name": "Unlucky Target", "safe": null, "fam": "action", "tier": "hunt", "game": "doto", "m": 3, "how": "Crack Dr Galvani's safe. Again. Poor man.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-its-a-steal", "name": "It's a Steal!", "safe": null, "fam": "heist", "tier": "hunt", "game": "doto", "m": 3, "how": "Rob the black market here for the first time.", "hint": null, "warn": "Only if you left the shop alone in Mission 2.", "grants": []},
+  {"id": "dh2-repeat", "name": "Repeat Offender", "safe": null, "fam": "heist", "tier": "hunt", "game": "doto", "m": 3, "how": "Rob the same black market a second time.", "hint": null, "warn": "Only if you also robbed it in Mission 2.", "grants": []},
+  {"id": "dh2-wild", "name": "Wild and Free", "safe": "A prisoner: help", "fam": "action", "tier": "side", "game": "doto", "m": 4, "how": "Release the witch held at the Conservatory.", "hint": "Someone is locked up here. Help them.", "warn": "Betraying her is the other outcome. Save first to see both.", "grants": []},
+  {"id": "dh2-wicked", "name": "Something Wicked", "safe": "A prisoner: betray", "fam": "action", "tier": "side", "game": "doto", "m": 4, "how": "Betray the witch held at the Conservatory.", "hint": "Someone is locked up here. Do not help them.", "warn": "Freeing her is the other outcome. Save first to see both.", "grants": []},
+  {"id": "dh2-sororicide", "name": "Sororicide", "safe": "An optional kill among the Sisters", "fam": "action", "tier": "side", "game": "doto", "m": 4, "how": "Eliminate Sister Lena Rosewyn.", "hint": "Remove the most senior Sister.", "warn": null, "grants": []},
+  {"id": "dh2-fratricide", "name": "Fratricide", "safe": "An optional kill among the Brothers", "fam": "action", "tier": "side", "game": "doto", "m": 4, "how": "Eliminate Brother Álvaro Cardoza.", "hint": "Remove the most senior Brother.", "warn": "The Álvaro and the Abbey contract needs him alive, so do these on separate attempts.", "grants": []},
+  {"id": "dh2-haggle", "name": "No Time to Haggle", "safe": null, "fam": "heist", "tier": "hunt", "game": "doto", "m": 4, "how": "Rob the black market near the Conservatory.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-void-ghost", "name": "Ghost in the Void", "safe": "Unseen to the very end", "fam": "action", "tier": "side", "game": "doto", "m": 5, "how": "Reach the Ritual Hold without being noticed.", "hint": "Reach the final area without being noticed.", "warn": null, "grants": []},
+  {"id": "dh2-lift", "name": "Basic Engineering", "safe": null, "fam": "action", "tier": "side", "game": "doto", "m": 5, "how": "Get the quarry lift working.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-set-trapdoor", "name": "Mind the Gap", "safe": "The other mark: in public", "fam": "setpiece", "tier": "side", "game": "doto", "m": 2, "how": "Drop Ivan Jacobi through the trapdoor while he rehearses on stage.", "hint": "The other mark is standing somewhere very unwise.", "warn": null, "grants": []},
+  {"id": "dh2-set-gallery", "name": "The Golden Audiograph", "safe": null, "fam": "setpiece", "tier": "side", "game": "doto", "m": 2, "how": "Steal the golden audiograph from the opera singer's gallery with the electrified floor still live.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-set-voice", "name": "A Borrowed Voice", "safe": null, "fam": "setpiece", "tier": "side", "game": "doto", "m": 2, "how": "Open the singing safe using Semblance on its owner, and do the singing yourself.", "hint": null, "warn": "Needs him alive.", "grants": []},
+  {"id": "dh2-set-auction", "name": "Sold to the Lady in the Mask", "safe": null, "fam": "setpiece", "tier": "side", "game": "doto", "m": 3, "how": "Win the auction at Colibron Plaza.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-set-vault", "name": "The Direct Withdrawal", "safe": "The least subtle way into a vault", "fam": "setpiece", "tier": "side", "game": "doto", "m": 3, "how": "Send the whole vault crashing down through the bank’s floors.", "hint": "There is a way to bring the vault to you.", "warn": null, "grants": []},
+  {"id": "dh2-set-safes", "name": "Every Lockbox in the Vault", "safe": null, "fam": "setpiece", "tier": "side", "game": "doto", "m": 3, "how": "Open every lockbox inside the main vault.", "hint": null, "warn": null, "grants": []},
+  {"id": "dh2-set-perfect", "name": "A Bank Asleep", "safe": null, "fam": "setpiece", "tier": "side", "game": "doto", "m": 3, "how": "Empty the vault without touching a security system, with everyone left unharmed and asleep.", "hint": null, "warn": null, "grants": []}
+];
+const GRADES = [{"id": "dh2-difficulty", "name": "Highest difficulty finished", "game": "base", "levels": ["Easy", "Normal", "Hard", "Very Hard"], "how": "Set the hardest preset you have completed the base game on. A higher one counts for those below.", "tier": "side", "fam": "difficulty"}, {"id": "dh2-doto-difficulty", "name": "Highest difficulty finished", "game": "doto", "levels": ["Easy", "Normal", "Hard", "Very Hard"], "how": "Set the hardest preset you have completed the expansion on. A higher one counts for those below.", "tier": "side", "fam": "difficulty"}];
+const ACHIEVEMENTS = {
+  "dh2-ach-0001": {"id": "dh2-ach-0001", "title": "Coup Blimey", "desc": "Complete A Long Day in Dunwall", "points": 10, "toast": "Fifteen years of peace, undone before elevenses. At least you got out with your boots on.", "order": 1, "category": "The Campaign", "tier": "story", "secret": true, "safe": "Complete Mission 1", "req": {"type": "all", "ids": ["dh2-m1"]}},
+  "dh2-ach-0002": {"id": "dh2-ach-0002", "title": "Wish You Were Here", "desc": "Complete Edge of the World", "points": 10, "toast": "Sun, sea and state-sanctioned oppression. The brochure left a few things out.", "order": 2, "category": "The Campaign", "tier": "story", "secret": true, "safe": "Complete Mission 2", "req": {"type": "all", "ids": ["dh2-m2"]}},
+  "dh2-ach-0003": {"id": "dh2-ach-0003", "title": "Bedside Manner", "desc": "Complete The Good Doctor", "points": 12, "toast": "One star. Waiting room full of guards, and nobody offered so much as a biscuit.", "order": 3, "category": "The Campaign", "tier": "story", "secret": true, "safe": "Complete Mission 3", "req": {"type": "all", "ids": ["dh2-m3"]}},
+  "dh2-ach-0004": {"id": "dh2-ach-0004", "title": "Moving House", "desc": "Complete The Clockwork Mansion", "points": 12, "toast": "The rooms rearranged themselves and you still found the way out. Try that in a Swedish furniture shop.", "order": 4, "category": "The Campaign", "tier": "story", "secret": true, "safe": "Complete Mission 4", "req": {"type": "all", "ids": ["dh2-m4"]}},
+  "dh2-ach-0005": {"id": "dh2-ach-0005", "title": "Curator’s Egg", "desc": "Complete The Royal Conservatory", "points": 12, "toast": "Lovely collection. Shame about the staff, the wasps and the general atmosphere of doom.", "order": 5, "category": "The Campaign", "tier": "story", "secret": true, "safe": "Complete Mission 5", "req": {"type": "all", "ids": ["dh2-m5"]}},
+  "dh2-ach-0006": {"id": "dh2-ach-0006", "title": "Dust to Dust", "desc": "Complete Dust District", "points": 12, "toast": "Sand in the boots, sand in the mask, sand in places a ruler doesn't mention at dinner.", "order": 6, "category": "The Campaign", "tier": "story", "secret": true, "safe": "Complete Mission 6", "req": {"type": "all", "ids": ["dh2-m6"]}},
+  "dh2-ach-0007": {"id": "dh2-ach-0007", "title": "Mind the Time", "desc": "Complete A Crack in the Slab", "points": 12, "toast": "Two centuries of clockmaking and nobody warned you about the hangover. Splendid work, whenever you did it.", "order": 7, "category": "The Campaign", "tier": "story", "secret": true, "safe": "Complete Mission 7", "req": {"type": "all", "ids": ["dh2-m7"]}},
+  "dh2-ach-0008": {"id": "dh2-ach-0008", "title": "Palace Intrigue", "desc": "Complete The Grand Palace", "points": 14, "toast": "You came, you saw, you judged the décor. All that marble and not one decent draught excluder.", "order": 8, "category": "The Campaign", "tier": "story", "secret": true, "safe": "Complete Mission 8", "req": {"type": "all", "ids": ["dh2-m8"]}},
+  "dh2-ach-0009": {"id": "dh2-ach-0009", "title": "Home Improvements", "desc": "Complete Death to the Empress", "points": 16, "toast": "The chair's yours again. It'll need a wipe down and possibly an exorcist.", "order": 9, "category": "The Campaign", "tier": "story", "secret": true, "safe": "Complete Mission 9", "req": {"type": "all", "ids": ["dh2-m9"]}},
+  "dh2-ach-0010": {"id": "dh2-ach-0010", "title": "Take Back What’s Yours", "desc": "Complete the Main Story of Dishonored 2", "points": 100, "toast": "Coup reversed, throne dusted, kettle on. You've earned a quiet reign and a very long bath.", "order": 10, "category": "The Campaign", "tier": "story", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-m1", "dh2-m2", "dh2-m3", "dh2-m4", "dh2-m5", "dh2-m6", "dh2-m7", "dh2-m8", "dh2-m9"]}},
+  "dh2-ach-0011": {"id": "dh2-ach-0011", "title": "Relieved of Duty", "desc": "Kill Mortimer Ramsey", "points": 4, "toast": "His resignation was accepted with immediate effect. You accepted it quite hard.", "order": 11, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Mission 1 target: lethal", "req": {"type": "all", "ids": ["dh2-fate-ramsey-blade"]}},
+  "dh2-ach-0012": {"id": "dh2-ach-0012", "title": "Safe and Sound", "desc": "Lock Mortimer Ramsey in the Safe Room", "points": 4, "toast": "All that gold and nowhere to spend it. You've basically invented the pension.", "order": 12, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Mission 1 target: non-lethal", "req": {"type": "all", "ids": ["dh2-fate-ramsey-mercy"]}},
+  "dh2-ach-0013": {"id": "dh2-ach-0013", "title": "House Call", "desc": "Kill the Crown Killer", "points": 4, "toast": "A sad business, done quickly. Nobody's putting this one on a greetings card.", "order": 13, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Mission 3 target: lethal", "req": {"type": "all", "ids": ["dh2-fate-hypatia-blade"]}},
+  "dh2-ach-0014": {"id": "dh2-ach-0014", "title": "Just What the Doctor Ordered", "desc": "Cure Dr Hypatia With the Counter-Serum", "points": 5, "toast": "You read the instructions, measured the doses and saved a life. Your chemistry teacher is weeping.", "order": 14, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Mission 3 target: non-lethal", "req": {"type": "all", "ids": ["dh2-fate-hypatia-mercy"]}},
+  "dh2-ach-0015": {"id": "dh2-ach-0015", "title": "Out of Order", "desc": "Kill Kirin Jindosh", "points": 4, "toast": "The world's cleverest man, and he never thought to look behind him.", "order": 15, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Mission 4 target: lethal", "req": {"type": "all", "ids": ["dh2-fate-jindosh-blade"]}},
+  "dh2-ach-0016": {"id": "dh2-ach-0016", "title": "Shock Therapy", "desc": "Subject Kirin Jindosh to His Own Machine", "points": 5, "toast": "He's alive, technically. He'll be terribly impressed by spoons from now on.", "order": 16, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Mission 4 target: non-lethal", "req": {"type": "all", "ids": ["dh2-fate-jindosh-mercy"]}},
+  "dh2-ach-0017": {"id": "dh2-ach-0017", "title": "Pruned", "desc": "Kill Breanna Ashworth", "points": 4, "toast": "The museum regrets to announce a vacancy. Applicants must be good with plants.", "order": 17, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Mission 5 target: lethal", "req": {"type": "all", "ids": ["dh2-fate-ashworth-blade"]}},
+  "dh2-ach-0018": {"id": "dh2-ach-0018", "title": "Signal Lost", "desc": "Sever Breanna Ashworth’s Connection to the Void", "points": 5, "toast": "No powers, no patron, no coven chat. She'll have to open her own jars like everybody else.", "order": 18, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Mission 5 target: non-lethal", "req": {"type": "all", "ids": ["dh2-fate-ashworth-mercy"]}},
+  "dh2-ach-0019": {"id": "dh2-ach-0019", "title": "Running with the Pack", "desc": "Side With the Howlers in the Dust District", "points": 4, "toast": "You've joined a gang. Your governess would like a quiet word.", "order": 19, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Back the gang (Mission 6)", "req": {"type": "all", "ids": ["dh2-dust-howlers"]}},
+  "dh2-ach-0020": {"id": "dh2-ach-0020", "title": "Strictly Speaking", "desc": "Side With the Overseers in the Dust District", "points": 4, "toast": "Seven Strictures and you've broken five of them today. They seemed too pleased to ask.", "order": 20, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Back the Overseers (Mission 6)", "req": {"type": "all", "ids": ["dh2-dust-abbey"]}},
+  "dh2-ach-0021": {"id": "dh2-ach-0021", "title": "A Plague on Both Your Houses", "desc": "Eliminate Both Faction Leaders in the Dust District", "points": 5, "toast": "They couldn't agree on anything, so you gave them something in common.", "order": 21, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Remove both leaders (Mission 6)", "req": {"type": "all", "ids": ["dh2-dust-both"]}},
+  "dh2-ach-0022": {"id": "dh2-ach-0022", "title": "Not My Circus", "desc": "Eliminate Neither Faction Leader in the Dust District", "points": 4, "toast": "Two armies at war outside and you slipped past to do a crossword. Magnificent.", "order": 22, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Leave both leaders alone (Mission 6)", "req": {"type": "all", "ids": ["dh2-dust-neither"]}},
+  "dh2-ach-0023": {"id": "dh2-ach-0023", "title": "Early Night", "desc": "Save Aramis Stilton From Seeing Beyond the World", "points": 5, "toast": "A clonk on the head has never been so kind. He'll thank you for it. He won't know why.", "order": 23, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Mission 7: rewrite one man’s luck", "req": {"type": "all", "ids": ["dh2-fate-stilton"]}},
+  "dh2-ach-0024": {"id": "dh2-ach-0024", "title": "Abdication", "desc": "Kill Duke Luca Abele", "points": 4, "toast": "The party's over. Somebody open a window and count the silver.", "order": 24, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Mission 8 target: lethal", "req": {"type": "all", "ids": ["dh2-fate-abele-blade"]}},
+  "dh2-ach-0025": {"id": "dh2-ach-0025", "title": "Spitting Image", "desc": "Replace Duke Luca Abele With His Body Double", "points": 6, "toast": "Same face, better manners, no complaints. If only it worked on more politicians.", "order": 25, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Mission 8 target: non-lethal", "req": {"type": "all", "ids": ["dh2-fate-abele-mercy"]}},
+  "dh2-ach-0026": {"id": "dh2-ach-0026", "title": "Final Portrait", "desc": "Kill Delilah Copperspoon", "points": 5, "toast": "She wanted to be remembered in oils. The cleaners can probably help with that.", "order": 26, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Mission 9 target: lethal", "req": {"type": "all", "ids": ["dh2-fate-delilah-blade"]}},
+  "dh2-ach-0027": {"id": "dh2-ach-0027", "title": "Well Hung", "desc": "Trap Delilah Copperspoon in Her Own Painting", "points": 7, "toast": "She has everything she ever wanted, and you have a very awkward bit of wall art.", "order": 27, "category": "Targets and Choices", "tier": "story", "secret": true, "safe": "Mission 9 target: non-lethal", "req": {"type": "all", "ids": ["dh2-fate-delilah-mercy"]}},
+  "dh2-ach-0028": {"id": "dh2-ach-0028", "title": "Two Sides of the Coin", "desc": "Settle Every Assassination Target Both Ways", "points": 12, "toast": "Everyone's been killed and everyone's been spared. Philosophers will want a word.", "order": 28, "category": "Targets and Choices", "tier": "story", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-fate-ramsey-blade", "dh2-fate-ramsey-mercy", "dh2-fate-hypatia-blade", "dh2-fate-hypatia-mercy", "dh2-fate-jindosh-blade", "dh2-fate-jindosh-mercy", "dh2-fate-ashworth-blade", "dh2-fate-ashworth-mercy", "dh2-fate-abele-blade", "dh2-fate-abele-mercy", "dh2-fate-delilah-blade", "dh2-fate-delilah-mercy"]}},
+  "dh2-ach-0029": {"id": "dh2-ach-0029", "title": "Playing the Field", "desc": "See All Four Outcomes of Mission 6", "points": 8, "toast": "You've backed them, betrayed them, binned them and ignored them. Politics is easy.", "order": 29, "category": "Targets and Choices", "tier": "story", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-dust-howlers", "dh2-dust-abbey", "dh2-dust-both", "dh2-dust-neither"]}},
+  "dh2-ach-0030": {"id": "dh2-ach-0030", "title": "Like Father, Unlike Statue", "desc": "Free Corvo Attano and Rule As Emily Kaldwin", "points": 8, "toast": "He's back, he's stiff, and he'll be insufferable about your footwork. Hug him anyway.", "order": 30, "category": "Endings", "tier": "story", "secret": true, "safe": "Dunwall ending A: Decided at the End", "req": {"type": "all", "ids": ["dh2-end-emily-frees"]}},
+  "dh2-ach-0031": {"id": "dh2-ach-0031", "title": "Heart of Stone", "desc": "Take the Throne As Emily and Leave Corvo a Statue", "points": 8, "toast": "Cheaper than a Royal Protector and he never argues. Bloody hell, though.", "order": 31, "category": "Endings", "tier": "story", "secret": true, "safe": "Dunwall ending B: Decided at the End", "req": {"type": "all", "ids": ["dh2-end-emily-leaves"]}},
+  "dh2-ach-0032": {"id": "dh2-ach-0032", "title": "Take Your Daughter to Work", "desc": "Free Emily Kaldwin As Corvo Attano", "points": 8, "toast": "Twice now you've pulled her out of the fire. At this point she owes you a decent mug.", "order": 32, "category": "Endings", "tier": "story", "secret": true, "safe": "Dunwall ending C: Decided at the End", "req": {"type": "all", "ids": ["dh2-end-corvo-frees"]}},
+  "dh2-ach-0033": {"id": "dh2-ach-0033", "title": "Black Sheep of the Family", "desc": "Take the Throne As Corvo and Leave Emily a Statue", "points": 8, "toast": "Father of the Year has asked for its trophy back. And the ribbon.", "order": 33, "category": "Endings", "tier": "story", "secret": true, "safe": "Dunwall ending D: Decided at the End", "req": {"type": "all", "ids": ["dh2-end-corvo-leaves"]}},
+  "dh2-ach-0034": {"id": "dh2-ach-0034", "title": "Stunt Duke", "desc": "See the Body Double Rule Karnaca", "points": 8, "toast": "Years of playing the part and he's finally got the job. Best understudy in the Isles.", "order": 34, "category": "Endings", "tier": "story", "secret": true, "safe": "Karnaca ending A: Decided at the End", "req": {"type": "all", "ids": ["dh2-end-k-double"]}},
+  "dh2-ach-0035": {"id": "dh2-ach-0035", "title": "Any Other Business", "desc": "See the Full Council Govern Karnaca", "points": 8, "toast": "A gangster, a priest and a stand-in walk into a meeting. The minutes must be extraordinary.", "order": 35, "category": "Endings", "tier": "story", "secret": true, "safe": "Karnaca ending B: Decided at the End", "req": {"type": "all", "ids": ["dh2-end-k-council"]}},
+  "dh2-ach-0036": {"id": "dh2-ach-0036", "title": "Sunday Service", "desc": "See the Abbey Govern Karnaca", "points": 8, "toast": "Early nights and no wandering hands. Karnaca's nightlife will be missed by those who can remember it.", "order": 36, "category": "Endings", "tier": "story", "secret": true, "safe": "Karnaca ending C: Decided at the End", "req": {"type": "all", "ids": ["dh2-end-k-abbey"]}},
+  "dh2-ach-0037": {"id": "dh2-ach-0037", "title": "Organised Crime", "desc": "See the Howlers Govern Karnaca", "points": 8, "toast": "The old lot were crooks as well, but this one at least admits it on the tattoos.", "order": 37, "category": "Endings", "tier": "story", "secret": true, "safe": "Karnaca ending D: Decided at the End", "req": {"type": "all", "ids": ["dh2-end-k-howlers"]}},
+  "dh2-ach-0038": {"id": "dh2-ach-0038", "title": "Local Boy Done Good", "desc": "See Corvo Govern Karnaca", "points": 8, "toast": "From a poky flat in the dust to the big chair on the hill. His mum would've told the whole street.", "order": 38, "category": "Endings", "tier": "story", "secret": true, "safe": "Karnaca ending E: Decided at the End", "req": {"type": "all", "ids": ["dh2-end-k-corvo"]}},
+  "dh2-ach-0039": {"id": "dh2-ach-0039", "title": "Nobody’s Home", "desc": "See Karnaca Left With No Ruler", "points": 8, "toast": "You removed everyone who could run the place. Bold approach to local government.", "order": 39, "category": "Endings", "tier": "story", "secret": true, "safe": "Karnaca ending F: Decided at the End", "req": {"type": "all", "ids": ["dh2-end-k-ruin"]}},
+  "dh2-ach-0040": {"id": "dh2-ach-0040", "title": "God Is a Bullet Point", "desc": "Kill the Outsider", "points": 8, "toast": "Four thousand years of cryptic remarks, cut off mid-sentence. Somebody had to.", "order": 40, "category": "Endings", "tier": "story", "secret": true, "safe": "Expansion ending A: Decided at the End", "req": {"type": "all", "ids": ["dh2-end-o-kill"]}},
+  "dh2-ach-0041": {"id": "dh2-ach-0041", "title": "Back to the Day Job", "desc": "Return the Outsider to the Mortal World", "points": 8, "toast": "He'll need shoes, a surname and somebody to explain rent. Welcome back, lad.", "order": 41, "category": "Endings", "tier": "story", "secret": true, "safe": "Expansion ending B: Decided at the End", "req": {"type": "all", "ids": ["dh2-end-o-free"]}},
+  "dh2-ach-0042": {"id": "dh2-ach-0042", "title": "Musical Thrones", "desc": "See Every Dunwall Ending", "points": 8, "toast": "Two rulers, two statues, every combination. The upholstery on that throne has been through a lot.", "order": 42, "category": "Endings", "tier": "story", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-end-emily-frees", "dh2-end-emily-leaves", "dh2-end-corvo-frees", "dh2-end-corvo-leaves"]}},
+  "dh2-ach-0043": {"id": "dh2-ach-0043", "title": "Sixfold City", "desc": "See Every Karnaca Ending", "points": 12, "toast": "Six futures for one sunny little city. You've been its fairy godmother and its worst nightmare.", "order": 43, "category": "Endings", "tier": "story", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-end-k-double", "dh2-end-k-council", "dh2-end-k-abbey", "dh2-end-k-howlers", "dh2-end-k-corvo", "dh2-end-k-ruin"]}},
+  "dh2-ach-0044": {"id": "dh2-ach-0044", "title": "Her Imperial Majesty", "desc": "Complete the Game As Emily Kaldwin", "points": 12, "toast": "You skipped a lot of council meetings for this. Worth it.", "order": 44, "category": "Playthroughs", "tier": "story", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-run-emily"]}},
+  "dh2-ach-0045": {"id": "dh2-ach-0045", "title": "Old Dog, Old Tricks", "desc": "Complete the Game As Corvo Attano", "points": 12, "toast": "The knees click, the back's gone, and he still made the lot of them look like amateurs.", "order": 45, "category": "Playthroughs", "tier": "story", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-run-corvo"]}},
+  "dh2-ach-0046": {"id": "dh2-ach-0046", "title": "Manners Maketh the Empress", "desc": "Complete the Game in Low Chaos", "points": 10, "toast": "An entire coup reversed with sleeper holds and good breeding. Terribly civilised.", "order": 46, "category": "Playthroughs", "tier": "story", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-run-low"]}},
+  "dh2-ach-0047": {"id": "dh2-ach-0047", "title": "Scorched Etiquette", "desc": "Complete the Game in High Chaos", "points": 10, "toast": "The bloodflies send their warmest thanks. You've been a marvellous caterer.", "order": 47, "category": "Playthroughs", "tier": "story", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-run-high"]}},
+  "dh2-ach-0048": {"id": "dh2-ach-0048", "title": "No Thanks, I’m Driving", "desc": "Complete the Game Without Supernatural Powers", "points": 18, "toast": "A god offered you magic and you said you'd rather take the stairs. Absolute lunatic. Well done.", "order": 48, "category": "Playthroughs", "tier": "story", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-run-flesh"]}},
+  "dh2-ach-0049": {"id": "dh2-ach-0049", "title": "Stop the Presses", "desc": "Save the Editor of the Dunwall Courier", "points": 3, "toast": "The free press lives another day. He'll still spell your name wrong.", "order": 49, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-press"]}},
+  "dh2-ach-0050": {"id": "dh2-ach-0050", "title": "Dead Weight", "desc": "Snatch a Body for Mindy Blanchard", "points": 2, "toast": "You carried a corpse across town for a stranger. It's called networking.", "order": 50, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-grave"]}},
+  "dh2-ach-0051": {"id": "dh2-ach-0051", "title": "Combination Skin", "desc": "Win the Safe Contest in the Winslow Building", "points": 2, "toast": "The code was in the building the whole time. Security by hoping nobody looks.", "order": 51, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-unlock"]}},
+  "dh2-ach-0052": {"id": "dh2-ach-0052", "title": "Buzz Off", "desc": "Put Down the Nest Keeper", "points": 3, "toast": "Terrible flatmate, awful smell, thousands of guests. The deposit's gone.", "order": 52, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-nest"]}},
+  "dh2-ach-0053": {"id": "dh2-ach-0053", "title": "Off the Wall", "desc": "Save the Merchant From the Wall of Light", "points": 2, "toast": "One less pile of ash on the pavement. The street sweepers are thrilled.", "order": 53, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-push"]}},
+  "dh2-ach-0054": {"id": "dh2-ach-0054", "title": "Case Notes", "desc": "Track Down All Three Crown Killer Witnesses", "points": 3, "toast": "Three statements, zero paperwork. The City Watch should be taking notes, if they could write.", "order": 54, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-witnesses"]}},
+  "dh2-ach-0055": {"id": "dh2-ach-0055", "title": "Walkies", "desc": "Release the Starving Wolfhounds on the Grand Guard", "points": 2, "toast": "They only wanted a good home. Failing that, a good ankle.", "order": 55, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-hounds"]}},
+  "dh2-ach-0056": {"id": "dh2-ach-0056", "title": "Silent Running", "desc": "Reach Kirin Jindosh Without Revealing Your Presence", "points": 5, "toast": "A house built to watch your every step, and it never saw one. He'd be livid if he knew.", "order": 56, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-cogs"]}},
+  "dh2-ach-0057": {"id": "dh2-ach-0057", "title": "Excuse Me, Sir, Your Ride Is Here", "desc": "Free the Prisoner Without Alerting the Clockwork Soldier", "points": 3, "toast": "You walked a grumpy old man past a four-armed death machine. That's care in the community.", "order": 57, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-extraction"]}},
+  "dh2-ach-0058": {"id": "dh2-ach-0058", "title": "Gang Related", "desc": "Kill Paolo in Aventa", "points": 2, "toast": "He went down with surprising grace, considering. Funny sort of smile on him.", "order": 58, "category": "Special Actions", "tier": "side", "secret": true, "safe": "Mission 4: An optional kill in Mission 4", "req": {"type": "all", "ids": ["dh2-paolo-once"]}},
+  "dh2-ach-0059": {"id": "dh2-ach-0059", "title": "Haggler’s Delight", "desc": "Get the Best Price for the Roseburrow Prototype", "points": 3, "toast": "You drive a hard bargain for someone with an entire empire's treasury back home.", "order": 59, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-prototype"]}},
+  "dh2-ach-0060": {"id": "dh2-ach-0060", "title": "Talking to the Brickwork", "desc": "Talk to Delilah’s Statue After Eliminating Breanna Ashworth", "points": 2, "toast": "An argument with a statue, and you didn't clearly win it. We won't tell anyone.", "order": 60, "category": "Special Actions", "tier": "side", "secret": true, "safe": "Mission 5: A word after the job is done", "req": {"type": "all", "ids": ["dh2-parley"]}},
+  "dh2-ach-0061": {"id": "dh2-ach-0061", "title": "Riddle Me Richer", "desc": "Solve the Jindosh Lock Without Outside Help", "points": 6, "toast": "Five ladies, five drinks, one enormous headache. You could've cheated, and you didn't, you beautiful nerd.", "order": 61, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-lock"]}},
+  "dh2-ach-0062": {"id": "dh2-ach-0062", "title": "Signed, Sealed, Deceased", "desc": "Add Vice Overseer Byrne to the Book of the Fallen", "points": 2, "toast": "Killing him was one thing. Doing the admin afterwards is what makes you a monster.", "order": 62, "category": "Special Actions", "tier": "side", "secret": true, "safe": "Mission 6: Paperwork for the Abbey", "req": {"type": "all", "ids": ["dh2-book"]}},
+  "dh2-ach-0063": {"id": "dh2-ach-0063", "title": "Third Time’s the Charm", "desc": "Kill Paolo Three Times", "points": 4, "toast": "Some men can't take a hint. Some men can't take three.", "order": 63, "category": "Special Actions", "tier": "side", "secret": true, "safe": "Mission 6: A man who will not stay down", "req": {"type": "all", "ids": ["dh2-three-deaths"]}},
+  "dh2-ach-0064": {"id": "dh2-ach-0064", "title": "Under the Tablecloth", "desc": "Lift the Master Key From Under the Dining Table", "points": 3, "toast": "Head of state, hiding among the crumbs, fishing in a man's pocket. The portrait painters will pass on this one.", "order": 64, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-table"]}},
+  "dh2-ach-0065": {"id": "dh2-ach-0065", "title": "Shortcut Through Tuesday", "desc": "Reach the Study Without the Door Code", "points": 3, "toast": "Why learn four digits when you can simply bully time itself?", "order": 65, "category": "Special Actions", "tier": "side", "secret": true, "safe": "Mission 7: Reach the study the clever way", "req": {"type": "all", "ids": ["dh2-study"]}},
+  "dh2-ach-0066": {"id": "dh2-ach-0066", "title": "Cause and Effect", "desc": "Visit Aramis Stilton’s Office in the Altered Present", "points": 2, "toast": "A nicer carpet, a kinder decade, and all for one good thump. Lovely, that.", "order": 66, "category": "Special Actions", "tier": "side", "secret": true, "safe": "Mission 7: See what you changed", "req": {"type": "all", "ids": ["dh2-better"]}},
+  "dh2-ach-0067": {"id": "dh2-ach-0067", "title": "Is This Thing On?", "desc": "Address the People of Karnaca From the Duke’s Chambers", "points": 2, "toast": "Nothing says stealth like talking to a whole city at once.", "order": 67, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-speech"]}},
+  "dh2-ach-0068": {"id": "dh2-ach-0068", "title": "A Long Memory", "desc": "Kill Meagan Foster to Avenge Jessamine", "points": 2, "toast": "Fifteen years is a long time to carry a grudge. You'll be rowing yourself home, mind.", "order": 68, "category": "Special Actions", "tier": "side", "secret": true, "safe": "Mission 9: Settle an old score", "req": {"type": "all", "ids": ["dh2-jessamine"]}},
+  "dh2-ach-0069": {"id": "dh2-ach-0069", "title": "Broadcasting House", "desc": "Address the Survivors Over the Street Speakers", "points": 2, "toast": "A few stirring words for anyone still listening. Reviews were mixed among the witches.", "order": 69, "category": "Special Actions", "tier": "side", "secret": true, "safe": "Mission 9: Say a few words", "req": {"type": "all", "ids": ["dh2-coven"]}},
+  "dh2-ach-0070": {"id": "dh2-ach-0070", "title": "Clear the Room", "desc": "Complete Every Optional Job in Mission 1", "points": 4, "toast": "Dunwall’s back in the hands of the wrong people, but you left no safe unturned.", "order": 70, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-press", "dh2-galvani", "dh2-capsule"]}},
+  "dh2-ach-0071": {"id": "dh2-ach-0071", "title": "Beach Body Count", "desc": "Complete Every Optional Job in Mission 2", "points": 4, "toast": "Every odd job on the waterfront, done. You could open an agency.", "order": 71, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-grave", "dh2-unlock", "dh2-nest", "dh2-push", "dh2-hypatia-flat", "dh2-heist-2"]}},
+  "dh2-ach-0072": {"id": "dh2-ach-0072", "title": "Second Opinion", "desc": "Complete Every Optional Job in Mission 3", "points": 4, "toast": "You’ve poked into every corner of the place. The hygiene report will be scathing.", "order": 72, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-witnesses", "dh2-hounds", "dh2-wreck", "dh2-basement"]}},
+  "dh2-ach-0073": {"id": "dh2-ach-0073", "title": "Every Cog Accounted For", "desc": "Complete Every Optional Job in Mission 4", "points": 4, "toast": "No lever unpulled, no shopkeeper unrobbed. Thorough to the point of rudeness.", "order": 73, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-cogs", "dh2-extraction", "dh2-paolo-once", "dh2-repository", "dh2-aventa", "dh2-heist-4"]}},
+  "dh2-ach-0074": {"id": "dh2-ach-0074", "title": "Museum Late", "desc": "Complete Every Optional Job in Mission 5", "points": 4, "toast": "Saw everything, touched everything, left through the gift shop with the till.", "order": 74, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-prototype", "dh2-parley", "dh2-outpost", "dh2-heist-5"]}},
+  "dh2-ach-0075": {"id": "dh2-ach-0075", "title": "Another One Bites It", "desc": "Complete Every Optional Job in Mission 6", "points": 4, "toast": "The district had one good secret left, and now it hasn’t.", "order": 75, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-lock", "dh2-book", "dh2-three-deaths", "dh2-home", "dh2-heist-6"]}},
+  "dh2-ach-0076": {"id": "dh2-ach-0076", "title": "All in Good Time", "desc": "Complete Every Optional Job in Mission 7", "points": 4, "toast": "Past, present and pluperfect. Nothing in that house got by you.", "order": 76, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-table", "dh2-study", "dh2-better", "dh2-leaky", "dh2-balcony"]}},
+  "dh2-ach-0077": {"id": "dh2-ach-0077", "title": "Grand Tour", "desc": "Complete Every Optional Job in Mission 8", "points": 4, "toast": "You’ve seen more of the Palace than the staff have. And stolen more of it.", "order": 77, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-speech", "dh2-pantry", "dh2-storage", "dh2-gazelle", "dh2-heist-8"]}},
+  "dh2-ach-0078": {"id": "dh2-ach-0078", "title": "Tower Block", "desc": "Complete Every Optional Job in Mission 9", "points": 4, "toast": "Every last errand before the big one. Procrastination has never looked so heroic.", "order": 78, "category": "Special Actions", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-jessamine", "dh2-coven", "dh2-cabin", "dh2-tower", "dh2-heist-9"]}},
+  "dh2-ach-0079": {"id": "dh2-ach-0079", "title": "Who Goes There?", "desc": "Earn Your First Ghostly Rating", "points": 3, "toast": "Must've been the wind. It's always the wind.", "order": 79, "category": "Mission Ratings", "tier": "side", "secret": false, "safe": null, "req": {"type": "any", "ids": ["dh2-ghostly-1", "dh2-ghostly-2", "dh2-ghostly-3", "dh2-ghostly-4", "dh2-ghostly-5", "dh2-ghostly-6", "dh2-ghostly-7", "dh2-ghostly-8", "dh2-ghostly-9"]}},
+  "dh2-ach-0080": {"id": "dh2-ach-0080", "title": "Sleep It Off", "desc": "Earn Your First Merciful Rating", "points": 3, "toast": "They'll all wake up with a sore neck and a story nobody believes.", "order": 80, "category": "Mission Ratings", "tier": "side", "secret": false, "safe": null, "req": {"type": "any", "ids": ["dh2-merciful-1", "dh2-merciful-2", "dh2-merciful-3", "dh2-merciful-4", "dh2-merciful-5", "dh2-merciful-6", "dh2-merciful-7", "dh2-merciful-8", "dh2-merciful-9"]}},
+  "dh2-ach-0081": {"id": "dh2-ach-0081", "title": "Leave Without Saying Goodbye", "desc": "Earn Ghostly and Merciful on Mission 1", "points": 5, "toast": "Out of your own front door, unseen, with nobody dead. Your tutors taught you something after all.", "order": 81, "category": "Mission Ratings", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-ghostly-1", "dh2-merciful-1"]}},
+  "dh2-ach-0082": {"id": "dh2-ach-0082", "title": "Nothing to Declare", "desc": "Earn Ghostly and Merciful on Mission 2", "points": 5, "toast": "Through customs without a stamp, a scuffle or a scratch.", "order": 82, "category": "Mission Ratings", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-ghostly-2", "dh2-merciful-2"]}},
+  "dh2-ach-0083": {"id": "dh2-ach-0083", "title": "In and Out-Patient", "desc": "Earn Ghostly and Merciful on Mission 3", "points": 5, "toast": "No appointment, no chart, no casualties. Private healthcare at its finest.", "order": 83, "category": "Mission Ratings", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-ghostly-3", "dh2-merciful-3"]}},
+  "dh2-ach-0084": {"id": "dh2-ach-0084", "title": "Well Oiled", "desc": "Earn Ghostly and Merciful on Mission 4", "points": 5, "toast": "A mansion full of blades and not one of them got a look at you.", "order": 84, "category": "Mission Ratings", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-ghostly-4", "dh2-merciful-4"]}},
+  "dh2-ach-0085": {"id": "dh2-ach-0085", "title": "Quiet in the Gallery", "desc": "Earn Ghostly and Merciful on Mission 5", "points": 5, "toast": "You didn’t disturb the exhibits. The exhibits would very much have liked to be disturbed.", "order": 85, "category": "Mission Ratings", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-ghostly-5", "dh2-merciful-5"]}},
+  "dh2-ach-0086": {"id": "dh2-ach-0086", "title": "Dust Settles", "desc": "Earn Ghostly and Merciful on Mission 6", "points": 5, "toast": "Two gangs, one storm, no witnesses. You’d make a very good rumour.", "order": 86, "category": "Mission Ratings", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-ghostly-6", "dh2-merciful-6"]}},
+  "dh2-ach-0087": {"id": "dh2-ach-0087", "title": "Not Even Then", "desc": "Earn Ghostly and Merciful on Mission 7", "points": 5, "toast": "Unseen today, unseen three years ago. Now you’re just rubbing it in.", "order": 87, "category": "Mission Ratings", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-ghostly-7", "dh2-merciful-7"]}},
+  "dh2-ach-0088": {"id": "dh2-ach-0088", "title": "Uninvited, Unnoticed", "desc": "Earn Ghostly and Merciful on Mission 8", "points": 5, "toast": "Straight through the most guarded house in the city like a polite draught.", "order": 88, "category": "Mission Ratings", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-ghostly-8", "dh2-merciful-8"]}},
+  "dh2-ach-0089": {"id": "dh2-ach-0089", "title": "Ghost of the Tower", "desc": "Earn Ghostly and Merciful on Mission 9", "points": 5, "toast": "Came home, sorted it out, and nobody saw a thing. The perfect guest.", "order": 89, "category": "Mission Ratings", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-ghostly-9", "dh2-merciful-9"]}},
+  "dh2-ach-0090": {"id": "dh2-ach-0090", "title": "Figment of Your Imagination", "desc": "Earn Ghostly on All Nine Missions", "points": 12, "toast": "As far as the history books know, the government simply changed its mind.", "order": 90, "category": "Mission Ratings", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-ghostly-1", "dh2-ghostly-2", "dh2-ghostly-3", "dh2-ghostly-4", "dh2-ghostly-5", "dh2-ghostly-6", "dh2-ghostly-7", "dh2-ghostly-8", "dh2-ghostly-9"]}},
+  "dh2-ach-0091": {"id": "dh2-ach-0091", "title": "Butter Wouldn’t Melt", "desc": "Earn Merciful on All Nine Missions", "points": 12, "toast": "A whole coup undone and not one funeral. The undertakers would like to complain.", "order": 91, "category": "Mission Ratings", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-merciful-1", "dh2-merciful-2", "dh2-merciful-3", "dh2-merciful-4", "dh2-merciful-5", "dh2-merciful-6", "dh2-merciful-7", "dh2-merciful-8", "dh2-merciful-9"]}},
+  "dh2-ach-0092": {"id": "dh2-ach-0092", "title": "One Life, No Laundry", "desc": "Complete the Game in Iron Mode", "points": 17, "toast": "No saves, no second chances, no feeling left in your hands. Extraordinary stuff.", "order": 92, "category": "Difficulty and Modes", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-iron"]}},
+  "dh2-ach-0093": {"id": "dh2-ach-0093", "title": "Once More with Feeling", "desc": "Complete New Game Plus", "points": 12, "toast": "You knew what was coming and went back anyway. Either brave or badly in need of a hobby.", "order": 93, "category": "Difficulty and Modes", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-ngplus"]}},
+  "dh2-ach-0094": {"id": "dh2-ach-0094", "title": "Feet Up", "desc": "Complete the Game on Easy or Higher", "points": 2, "toast": "There’s no shame in it. You came for the scenery and the scenery was lovely.", "order": 94, "category": "Difficulty and Modes", "tier": "side", "secret": false, "safe": null, "req": {"type": "grade", "grade": "dh2-difficulty", "level": 1}},
+  "dh2-ach-0095": {"id": "dh2-ach-0095", "title": "Fair Fight", "desc": "Complete the Game on Normal or Higher", "points": 4, "toast": "As the makers intended, down to the swearing.", "order": 95, "category": "Difficulty and Modes", "tier": "side", "secret": false, "safe": null, "req": {"type": "grade", "grade": "dh2-difficulty", "level": 2}},
+  "dh2-ach-0096": {"id": "dh2-ach-0096", "title": "Hard Cheese", "desc": "Complete the Game on Hard or Higher", "points": 6, "toast": "The guards learned to look up. You learned to be somewhere else.", "order": 96, "category": "Difficulty and Modes", "tier": "side", "secret": false, "safe": null, "req": {"type": "grade", "grade": "dh2-difficulty", "level": 3}},
+  "dh2-ach-0097": {"id": "dh2-ach-0097", "title": "Glutton for Punishment", "desc": "Complete the Game on Very Hard", "points": 12, "toast": "They had eyes in the backs of their heads and you still went round them. Unreal.", "order": 97, "category": "Difficulty and Modes", "tier": "side", "secret": false, "safe": null, "req": {"type": "grade", "grade": "dh2-difficulty", "level": 4}},
+  "dh2-ach-0098": {"id": "dh2-ach-0098", "title": "Bath Time", "desc": "Complete One Last Fight", "points": 6, "toast": "One old boss, slightly foxed, retrieved from the worst spa in Karnaca.", "order": 98, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Complete Expansion Mission 1", "req": {"type": "all", "ids": ["dh2-d1"]}},
+  "dh2-ach-0099": {"id": "dh2-ach-0099", "title": "Fine Print", "desc": "Complete Follow the Ink", "points": 6, "toast": "Two keys, two ghastly men, one very productive evening.", "order": 99, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Complete Expansion Mission 2", "req": {"type": "all", "ids": ["dh2-d2"]}},
+  "dh2-ach-0100": {"id": "dh2-ach-0100", "title": "Early Withdrawal", "desc": "Complete The Bank Job", "points": 6, "toast": "The penalties for this sort of thing are normally severe. Not today, it seems.", "order": 100, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Complete Expansion Mission 3", "req": {"type": "all", "ids": ["dh2-d3"]}},
+  "dh2-ach-0101": {"id": "dh2-ach-0101", "title": "Borrowed from the Archive", "desc": "Complete The Stolen Archive", "points": 6, "toast": "It was already stolen, so that's practically a return.", "order": 101, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Complete Expansion Mission 4", "req": {"type": "all", "ids": ["dh2-d4"]}},
+  "dh2-ach-0102": {"id": "dh2-ach-0102", "title": "Staring into It", "desc": "Complete A Hole in the World", "points": 6, "toast": "The end of an age, and you were the one holding the knife. Go and have a sit down.", "order": 102, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Complete Expansion Mission 5", "req": {"type": "all", "ids": ["dh2-d5"]}},
+  "dh2-ach-0103": {"id": "dh2-ach-0103", "title": "Hand-Me-Downs", "desc": "Complete Original Game Plus", "points": 10, "toast": "Somebody else's tricks, and they fit you like a glove. A creepy, glowing glove.", "order": 103, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-ogplus"]}},
+  "dh2-ach-0104": {"id": "dh2-ach-0104", "title": "Lurk by Name", "desc": "Complete Every Expansion Mission Unseen in One Playthrough", "points": 14, "toast": "Five missions and not one witness. Your old boss might even crack a smile. Might.", "order": 104, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-shadow"]}},
+  "dh2-ach-0105": {"id": "dh2-ach-0105", "title": "Ring the Bell", "desc": "Eliminate Jeanette Lee", "points": 2, "toast": "Down she goes, and she's not beating the count.", "order": 105, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Expansion Mission 1: An optional kill at the Baths", "req": {"type": "all", "ids": ["dh2-ringleader"]}},
+  "dh2-ach-0106": {"id": "dh2-ach-0106", "title": "Swan Song", "desc": "Eliminate Shan Yun", "points": 2, "toast": "The final note was a bit sharp. The critics will say he'd peaked anyway.", "order": 106, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Expansion Mission 2: The first mark: lethal", "req": {"type": "all", "ids": ["dh2-music"]}},
+  "dh2-ach-0107": {"id": "dh2-ach-0107", "title": "Term Limits", "desc": "Eliminate Ivan Jacobi", "points": 2, "toast": "A swift end to a promising career in lying from a balcony.", "order": 107, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Expansion Mission 2: The other mark: lethal", "req": {"type": "all", "ids": ["dh2-political"]}},
+  "dh2-ach-0108": {"id": "dh2-ach-0108", "title": "Dirty Laundry", "desc": "Accuse Ivan Jacobi of Murder", "points": 3, "toast": "Ruined by evidence. How refreshingly old-fashioned.", "order": 108, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Expansion Mission 2: The other mark: ruined", "req": {"type": "all", "ids": ["dh2-slander"]}},
+  "dh2-ach-0109": {"id": "dh2-ach-0109", "title": "Stuff This", "desc": "Free the Prisoner From the Taxidermist’s Basement", "points": 2, "toast": "Another hour and he'd have been holding umbrellas in somebody's hallway.", "order": 109, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-taxidermy"]}},
+  "dh2-ach-0110": {"id": "dh2-ach-0110", "title": "Ink About It", "desc": "Get the Eyeless Tattoo at the Red Camellia", "points": 2, "toast": "Permanent commitment to a cult for one night's entry. We've all had a wristband like that.", "order": 110, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-tattoo"]}},
+  "dh2-ach-0111": {"id": "dh2-ach-0111", "title": "Nod Off, Then", "desc": "Sedate the Bank Staff With the Poppy Tincture", "points": 3, "toast": "An entire bank asleep on the job. You'd struggle to spot the difference in some branches.", "order": 111, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-slumber"]}},
+  "dh2-ach-0112": {"id": "dh2-ach-0112", "title": "Jailhouse Frock", "desc": "Release the Witch Held at the Royal Conservatory", "points": 2, "toast": "She says she'll remember this. With witches it's hard to know if that's a thank you.", "order": 112, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Expansion Mission 4: A prisoner: help", "req": {"type": "all", "ids": ["dh2-wild"]}},
+  "dh2-ach-0113": {"id": "dh2-ach-0113", "title": "Witch Way Did She Go", "desc": "Betray the Witch Held at the Royal Conservatory", "points": 2, "toast": "She trusted you, which was her first mistake and very nearly her last.", "order": 113, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Expansion Mission 4: A prisoner: betray", "req": {"type": "all", "ids": ["dh2-wicked"]}},
+  "dh2-ach-0114": {"id": "dh2-ach-0114", "title": "Didn’t See That Coming", "desc": "Eliminate Sister Lena Rosewyn", "points": 2, "toast": "All that prophecy and not one useful tip for this evening.", "order": 114, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Expansion Mission 4: An optional kill among the Sisters", "req": {"type": "all", "ids": ["dh2-sororicide"]}},
+  "dh2-ach-0115": {"id": "dh2-ach-0115", "title": "Oh Brother", "desc": "Eliminate Brother Álvaro Cardoza", "points": 2, "toast": "The Abbey will hold a service. It'll be long, and there won't be cake.", "order": 115, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Expansion Mission 4: An optional kill among the Brothers", "req": {"type": "all", "ids": ["dh2-fratricide"]}},
+  "dh2-ach-0116": {"id": "dh2-ach-0116", "title": "Don’t Wake the Neighbours", "desc": "Reach the Ritual Hold Without Being Noticed", "points": 5, "toast": "Stone-faced horrors on every corner and you tiptoed past the lot. Your heartbeat was the loudest thing in there.", "order": 116, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Expansion Mission 5: Unseen to the very end", "req": {"type": "all", "ids": ["dh2-void-ghost"]}},
+  "dh2-ach-0117": {"id": "dh2-ach-0117", "title": "Going Up", "desc": "Operate the Lift at Shindaerey Quarry", "points": 2, "toast": "Third floor: cultists, haberdashery, unspeakable dread.", "order": 117, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-lift"]}},
+  "dh2-ach-0118": {"id": "dh2-ach-0118", "title": "Drop in the Polls", "desc": "Drop Ivan Jacobi Through the Trapdoor", "points": 3, "toast": "A steep and sudden loss of support. Best speech he ever gave.", "order": 118, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Expansion Mission 2: The other mark: in public", "req": {"type": "all", "ids": ["dh2-set-trapdoor"]}},
+  "dh2-ach-0119": {"id": "dh2-ach-0119", "title": "Shocking Taste in Music", "desc": "Steal the Golden Audiograph With the Floor Still Live", "points": 3, "toast": "Gone gold, and not a singed eyebrow on you. That's showbusiness.", "order": 119, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-set-gallery"]}},
+  "dh2-ach-0120": {"id": "dh2-ach-0120", "title": "Karaoke Night", "desc": "Open Shan Yun’s Safe by Singing As Shan Yun", "points": 2, "toast": "Pitchy in the middle, but the safe gave it a standing ovation.", "order": 120, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-set-voice"]}},
+  "dh2-ach-0121": {"id": "dh2-ach-0121", "title": "Paddle Power", "desc": "Win the Auction at Colibron Plaza", "points": 3, "toast": "You outbid the idle rich in somebody else's face. No refunds, no returns, no regrets.", "order": 121, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-set-auction"]}},
+  "dh2-ach-0122": {"id": "dh2-ach-0122", "title": "Bank Drop", "desc": "Send the Vault Crashing Through the Floor", "points": 3, "toast": "Subtle as a brick, and a good deal heavier. Structural survey pending.", "order": 122, "category": "Death of the Outsider", "tier": "side", "secret": true, "safe": "Expansion Mission 3: The least subtle way into a vault", "req": {"type": "all", "ids": ["dh2-set-vault"]}},
+  "dh2-ach-0123": {"id": "dh2-ach-0123", "title": "Box Clever", "desc": "Open Every Lockbox Inside the Main Vault", "points": 3, "toast": "You could have taken what you came for and left. Couldn't help yourself, could you?", "order": 123, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-set-safes"]}},
+  "dh2-ach-0124": {"id": "dh2-ach-0124", "title": "Not a Penny Out of Place", "desc": "Empty the Vault With the Staff Asleep and Every System Untouched", "points": 6, "toast": "They'll wake up refreshed, unharmed and catastrophically poor. Artistry.", "order": 124, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-set-perfect"]}},
+  "dh2-ach-0125": {"id": "dh2-ach-0125", "title": "Dead Hand’s Rest", "desc": "Complete the Story of Death of the Outsider", "points": 20, "toast": "One last job, they said. They always say that, but this time they meant it.", "order": 125, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-d1", "dh2-d2", "dh2-d3", "dh2-d4", "dh2-d5"]}},
+  "dh2-ach-0126": {"id": "dh2-ach-0126", "title": "Towel Off", "desc": "Complete Every Special Action and Set Piece in Expansion Mission 1", "points": 3, "toast": "The Baths have been thoroughly rinsed. Leave a tip. Actually, don’t.", "order": 126, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-ringleader", "dh2-jackpot"]}},
+  "dh2-ach-0127": {"id": "dh2-ach-0127", "title": "Paint the Town Black", "desc": "Complete Every Special Action and Set Piece in Expansion Mission 2", "points": 3, "toast": "Ten side errands in one posh district. The residents’ association is in crisis talks.", "order": 127, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-music", "dh2-political", "dh2-slander", "dh2-taxidermy", "dh2-tattoo", "dh2-skiff", "dh2-sweet-deal", "dh2-set-trapdoor", "dh2-set-gallery", "dh2-set-voice"]}},
+  "dh2-ach-0128": {"id": "dh2-ach-0128", "title": "Interest Accrued", "desc": "Complete Every Special Action and Set Piece in Expansion Mission 3", "points": 3, "toast": "Every trick a bank can fall for, and it fell for all of them.", "order": 128, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-slumber", "dh2-unlucky", "dh2-its-a-steal", "dh2-repeat", "dh2-set-auction", "dh2-set-vault", "dh2-set-safes", "dh2-set-perfect"]}},
+  "dh2-ach-0129": {"id": "dh2-ach-0129", "title": "Restricted Section", "desc": "Complete Every Special Action and Set Piece in Expansion Mission 4", "points": 3, "toast": "Witches, sisters, brothers and a shopkeeper. You didn’t leave a dry eye in the building.", "order": 129, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-wild", "dh2-wicked", "dh2-sororicide", "dh2-fratricide", "dh2-haggle"]}},
+  "dh2-ach-0130": {"id": "dh2-ach-0130", "title": "Off the Map", "desc": "Complete Every Special Action and Set Piece in Expansion Mission 5", "points": 2, "toast": "Nothing left to find down there except the obvious. Off you pop.", "order": 130, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-void-ghost", "dh2-lift"]}},
+  "dh2-ach-0131": {"id": "dh2-ach-0131", "title": "Light Work", "desc": "Complete Death of the Outsider on Easy or Higher", "points": 1, "toast": "A gentle little stroll to the end of everything.", "order": 131, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "grade", "grade": "dh2-doto-difficulty", "level": 1}},
+  "dh2-ach-0132": {"id": "dh2-ach-0132", "title": "Working Rate", "desc": "Complete Death of the Outsider on Normal or Higher", "points": 2, "toast": "Fair day’s pay for a fair day’s heresy.", "order": 132, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "grade", "grade": "dh2-doto-difficulty", "level": 2}},
+  "dh2-ach-0133": {"id": "dh2-ach-0133", "title": "Danger Money", "desc": "Complete Death of the Outsider on Hard or Higher", "points": 3, "toast": "You should really have charged more for this one.", "order": 133, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "grade", "grade": "dh2-doto-difficulty", "level": 3}},
+  "dh2-ach-0134": {"id": "dh2-ach-0134", "title": "Worth Every Coin", "desc": "Complete Death of the Outsider on Very Hard", "points": 6, "toast": "Hardest job in the trade and you did it with one good eye. Drinks are on the client.", "order": 134, "category": "Death of the Outsider", "tier": "side", "secret": false, "safe": null, "req": {"type": "grade", "grade": "dh2-doto-difficulty", "level": 4}},
+  "dh2-ach-0135": {"id": "dh2-ach-0135", "title": "Every Dog Has Its Day", "desc": "Complete the Contract Burn the White Hound", "points": 3, "toast": "Poor old Milky. A grim favour, kindly meant. Go and pat something.", "order": 135, "category": "Contracts", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-con-hound"]}},
+  "dh2-ach-0136": {"id": "dh2-ach-0136", "title": "Last Orders", "desc": "Complete the Contract Industrial Espionage", "points": 3, "toast": "You've smashed the stock and nicked the recipe. Nobody's ever done more for public health.", "order": 136, "category": "Contracts", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-con-spirits"]}},
+  "dh2-ach-0137": {"id": "dh2-ach-0137", "title": "Shaken, Then Stirred", "desc": "Complete the Contract Kidnap the Bartender", "points": 3, "toast": "He'll have a day among the sunflowers to think about his measures.", "order": 137, "category": "Contracts", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-con-bartender"]}},
+  "dh2-ach-0138": {"id": "dh2-ach-0138", "title": "Silent Treatment", "desc": "Complete the Contract Death to the Mime", "points": 3, "toast": "Not a word of complaint all the way down. Consummate professional.", "order": 138, "category": "Contracts", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-con-mime"]}},
+  "dh2-ach-0139": {"id": "dh2-ach-0139", "title": "Human Resources", "desc": "Complete the Contract Workplace Harassment", "points": 3, "toast": "The grievance procedure has concluded. Both parties declined to appeal.", "order": 139, "category": "Contracts", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-con-workplace"]}},
+  "dh2-ach-0140": {"id": "dh2-ach-0140", "title": "Say Aah", "desc": "Complete the Contract The Missing Brother", "points": 3, "toast": "You've rescued a dentist. Some will call it heroic, others will cancel their check-up.", "order": 140, "category": "Contracts", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-con-brother"]}},
+  "dh2-ach-0141": {"id": "dh2-ach-0141", "title": "Loose Change", "desc": "Complete the Contract Rags to Riches to Rags", "points": 3, "toast": "Never tell a pub your life story and your lockbox number in the same breath.", "order": 141, "category": "Contracts", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-con-rags"]}},
+  "dh2-ach-0142": {"id": "dh2-ach-0142", "title": "Quiet, Please", "desc": "Complete the Contract Quiet As a Mouse", "points": 4, "toast": "In, copied, out. The only evidence is slightly warm carbon paper.", "order": 142, "category": "Contracts", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-con-mouse"]}},
+  "dh2-ach-0143": {"id": "dh2-ach-0143", "title": "I Know What I Like", "desc": "Complete the Contract The Art Connoisseur", "points": 3, "toast": "A genuine Duke's original. It's worth more now he's stopped making them.", "order": 143, "category": "Contracts", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-con-art"]}},
+  "dh2-ach-0144": {"id": "dh2-ach-0144", "title": "Light-Fingered Louise", "desc": "Complete the Contract Pickpocket’s Delight", "points": 3, "toast": "He'll check his belt, then his pockets, then his career.", "order": 144, "category": "Contracts", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-con-pickpocket"]}},
+  "dh2-ach-0145": {"id": "dh2-ach-0145", "title": "Please Take a Seat", "desc": "Complete the Contract Álvaro and the Abbey", "points": 4, "toast": "Fifty-odd zealots and one very uncomfortable chair. That's not a contract, that's a shift.", "order": 145, "category": "Contracts", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-con-alvaro"]}},
+  "dh2-ach-0146": {"id": "dh2-ach-0146", "title": "Overdue Book", "desc": "Complete the Contract Pilfer the Prophecies", "points": 3, "toast": "Surely one of those pages said 'somebody is going to pinch this'.", "order": 146, "category": "Contracts", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-con-prophecies"]}},
+  "dh2-ach-0147": {"id": "dh2-ach-0147", "title": "Trip Advisor", "desc": "Complete the Contract A Risky Wager", "points": 3, "toast": "Wires at the ankle, wires at the neck, and you came out with the silverware. One star, would burgle again.", "order": 147, "category": "Contracts", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-con-wager"]}},
+  "dh2-ach-0148": {"id": "dh2-ach-0148", "title": "Paid in Full", "desc": "Complete Every Contract", "points": 10, "toast": "Thirteen jobs, thirteen satisfied customers, and nobody you could safely ask for a reference.", "order": 148, "category": "Contracts", "tier": "side", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-con-hound", "dh2-con-spirits", "dh2-con-bartender", "dh2-con-mime", "dh2-con-workplace", "dh2-con-brother", "dh2-con-rags", "dh2-con-mouse", "dh2-con-art", "dh2-con-pickpocket", "dh2-con-alvaro", "dh2-con-prophecies", "dh2-con-wager"]}},
+  "dh2-ach-0149": {"id": "dh2-ach-0149", "title": "Fly on the Wallet", "desc": "Rob the Black Market in Edge of the World", "points": 3, "toast": "You waded through bloodflies for a key. He could've left it under the mat like a normal criminal.", "order": 149, "category": "Heists", "tier": "hunt", "secret": true, "safe": "Rob the Black Market in Mission 2", "req": {"type": "all", "ids": ["dh2-heist-2"]}},
+  "dh2-ach-0150": {"id": "dh2-ach-0150", "title": "Knock Knock", "desc": "Rob the Black Market in The Clockwork Mansion", "points": 3, "toast": "There was a door. You had explosives. These things happen.", "order": 150, "category": "Heists", "tier": "hunt", "secret": true, "safe": "Rob the Black Market in Mission 4", "req": {"type": "all", "ids": ["dh2-heist-4"]}},
+  "dh2-ach-0151": {"id": "dh2-ach-0151", "title": "Closing Down Sale", "desc": "Rob the Black Market in The Royal Conservatory", "points": 3, "toast": "Everything must go, and most of it went in your coat.", "order": 151, "category": "Heists", "tier": "hunt", "secret": true, "safe": "Rob the Black Market in Mission 5", "req": {"type": "all", "ids": ["dh2-heist-5"]}},
+  "dh2-ach-0152": {"id": "dh2-ach-0152", "title": "Something Borrowed", "desc": "Rob the Black Market in Dust District", "points": 3, "toast": "He used his wedding date for the code. You'd call it sweet if you weren't holding his takings.", "order": 152, "category": "Heists", "tier": "hunt", "secret": true, "safe": "Rob the Black Market in Mission 6", "req": {"type": "all", "ids": ["dh2-heist-6"]}},
+  "dh2-ach-0153": {"id": "dh2-ach-0153", "title": "Open Says Me", "desc": "Rob the Black Market in The Grand Palace", "points": 3, "toast": "You asked nicely, he opened up, and now he's learning about trust.", "order": 153, "category": "Heists", "tier": "hunt", "secret": true, "safe": "Rob the Black Market in Mission 8", "req": {"type": "all", "ids": ["dh2-heist-8"]}},
+  "dh2-ach-0154": {"id": "dh2-ach-0154", "title": "Bargain Basement", "desc": "Rob the Black Market in Death to the Empress", "points": 3, "toast": "The world's ending and you still found time to go shopping. Rather admirable.", "order": 154, "category": "Heists", "tier": "hunt", "secret": true, "safe": "Rob the Black Market in Mission 9", "req": {"type": "all", "ids": ["dh2-heist-9"]}},
+  "dh2-ach-0155": {"id": "dh2-ach-0155", "title": "Five-Finger Discount", "desc": "Rob the Black Market in Follow the Ink", "points": 3, "toast": "You did business with him first, which makes it either ruder or more polite.", "order": 155, "category": "Heists", "tier": "hunt", "secret": true, "safe": "Rob the Black Market in Expansion Mission 2", "req": {"type": "all", "ids": ["dh2-sweet-deal"]}},
+  "dh2-ach-0156": {"id": "dh2-ach-0156", "title": "New Management, Old Problem", "desc": "Rob the Upper Cyria Black Market for the First Time", "points": 3, "toast": "You waited a whole mission before robbing them. The restraint!", "order": 156, "category": "Heists", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-its-a-steal"]}},
+  "dh2-ach-0157": {"id": "dh2-ach-0157", "title": "Loyalty Card", "desc": "Rob the Upper Cyria Black Market Twice", "points": 3, "toast": "One more stamp and you get a free coffee.", "order": 157, "category": "Heists", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-repeat"]}},
+  "dh2-ach-0158": {"id": "dh2-ach-0158", "title": "Everything Must Go", "desc": "Rob the Black Market in The Stolen Archive", "points": 3, "toast": "You've single-handedly ended retail crime in Karnaca by being all of it.", "order": 158, "category": "Heists", "tier": "hunt", "secret": true, "safe": "Rob the Black Market in Expansion Mission 4", "req": {"type": "all", "ids": ["dh2-haggle"]}},
+  "dh2-ach-0159": {"id": "dh2-ach-0159", "title": "Market Crash", "desc": "Rob Every Black Market", "points": 10, "toast": "Ten shops, ten back doors, one ruined underground economy. They'll be teaching this in schools.", "order": 159, "category": "Heists", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-heist-2", "dh2-heist-4", "dh2-heist-5", "dh2-heist-6", "dh2-heist-8", "dh2-heist-9", "dh2-sweet-deal", "dh2-its-a-steal", "dh2-repeat", "dh2-haggle"]}},
+  "dh2-ach-0160": {"id": "dh2-ach-0160", "title": "The Doctor Will See You Robbed", "desc": "Empty Dr Galvani’s Safe", "points": 2, "toast": "Fifteen years on and he still hasn't bought a better lock. Bless him.", "order": 160, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-galvani"]}},
+  "dh2-ach-0161": {"id": "dh2-ach-0161", "title": "Mothballs", "desc": "Find the Room Boarded Up Since the Rat Plague", "points": 2, "toast": "Untouched since the bad old days. Smells like it, too.", "order": 161, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-capsule"]}},
+  "dh2-ach-0162": {"id": "dh2-ach-0162", "title": "Doctor’s Out", "desc": "Explore Dr Hypatia’s Apartment", "points": 2, "toast": "You can tell a lot about a person from their flat. Mostly that they should lock it.", "order": 162, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-hypatia-flat"]}},
+  "dh2-ach-0163": {"id": "dh2-ach-0163", "title": "That Sinking Feeling", "desc": "Swim Out to the Sunken Wreck", "points": 2, "toast": "Wet socks for the rest of the mission. Commitment to exploration noted.", "order": 163, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-wreck"]}},
+  "dh2-ach-0164": {"id": "dh2-ach-0164", "title": "Out of Service", "desc": "Find the Abandoned Basement", "points": 2, "toast": "You broke a lift to find a cellar. The building manager is composing a letter.", "order": 164, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-basement"]}},
+  "dh2-ach-0165": {"id": "dh2-ach-0165", "title": "Room for One More", "desc": "Find Jindosh’s Hidden Repository", "points": 2, "toast": "A secret room in a house made of secret rooms. Showing off, really.", "order": 165, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-repository"]}},
+  "dh2-ach-0166": {"id": "dh2-ach-0166", "title": "Fare Dodger", "desc": "Rob the Ticket Booth at Aventa Station", "points": 2, "toast": "Trains are never on time, so nobody's going to feel sorry for them.", "order": 166, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-aventa"]}},
+  "dh2-ach-0167": {"id": "dh2-ach-0167", "title": "Nosy Neighbours", "desc": "Find Vice Overseer Byrne’s Outpost", "points": 2, "toast": "They were watching her. Now you've watched them. Somebody ought to draw the curtains.", "order": 167, "category": "Hidden Places", "tier": "hunt", "secret": true, "safe": "Mission 5: A hidden outpost over the Conservatory", "req": {"type": "all", "ids": ["dh2-outpost"]}},
+  "dh2-ach-0168": {"id": "dh2-ach-0168", "title": "You Can Go Home Again", "desc": "Find Corvo’s Childhood Home", "points": 2, "toast": "Smaller than he remembers, no doubt. They always are.", "order": 168, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-home"]}},
+  "dh2-ach-0169": {"id": "dh2-ach-0169", "title": "Pulling the Plug", "desc": "Get Inside the Flooded Basement", "points": 2, "toast": "Plumbing across two different years. Try getting a quote for that.", "order": 169, "category": "Hidden Places", "tier": "hunt", "secret": true, "safe": "Mission 7: Drain the basement", "req": {"type": "all", "ids": ["dh2-leaky"]}},
+  "dh2-ach-0170": {"id": "dh2-ach-0170", "title": "Dry Rot", "desc": "Collapse the Balcony", "points": 2, "toast": "It was coming down eventually. You just picked the eventually.", "order": 170, "category": "Hidden Places", "tier": "hunt", "secret": true, "safe": "Mission 7: Bring down a balcony", "req": {"type": "all", "ids": ["dh2-balcony"]}},
+  "dh2-ach-0171": {"id": "dh2-ach-0171", "title": "Midnight Snack", "desc": "Enter the Vault Through the Pantry", "points": 2, "toast": "Past the pickles, left at the ham, straight into the Duke's fortune.", "order": 171, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-pantry"]}},
+  "dh2-ach-0172": {"id": "dh2-ach-0172", "title": "Holding Your Breath", "desc": "Swim Into the Sunken Storage", "points": 2, "toast": "Good lungs, better nerve, ruined coat.", "order": 172, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-storage"]}},
+  "dh2-ach-0173": {"id": "dh2-ach-0173", "title": "Ornamental, My Dear", "desc": "Take the Broken Gazelle From the Vault", "points": 2, "toast": "A vault full of treasure and you've gone for the chipped knick-knack. There's a story there.", "order": 173, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-gazelle"]}},
+  "dh2-ach-0174": {"id": "dh2-ach-0174", "title": "Snooping Below Decks", "desc": "Search Meagan Foster’s Cabin", "points": 2, "toast": "She's sailed you halfway round the world and you've gone through her drawers. Lovely.", "order": 174, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-cabin"]}},
+  "dh2-ach-0175": {"id": "dh2-ach-0175", "title": "Room Service", "desc": "Reach the Royal Protector’s Chambers", "points": 2, "toast": "The place has been trashed, but somebody kept the important things.", "order": 175, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-tower"]}},
+  "dh2-ach-0176": {"id": "dh2-ach-0176", "title": "The House Always Loses", "desc": "Rob the Bookmaker’s Safe", "points": 2, "toast": "First bookie in history to be on the wrong end of a sure thing.", "order": 176, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-jackpot"]}},
+  "dh2-ach-0177": {"id": "dh2-ach-0177", "title": "Any Port in a Storm", "desc": "Find Your Skiff in the Canal", "points": 2, "toast": "Still afloat, still ugly, still yours. Practically family.", "order": 177, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-skiff"]}},
+  "dh2-ach-0178": {"id": "dh2-ach-0178", "title": "Galvani Can’t Catch a Break", "desc": "Rob Dr Galvani’s Safe in Karnaca", "points": 2, "toast": "New city, new safe, same old visitors. He should try hiding it under the bed.", "order": 178, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-unlucky"]}},
+  "dh2-ach-0179": {"id": "dh2-ach-0179", "title": "Nook and Cranny", "desc": "Find Every Hidden Place", "points": 8, "toast": "If it was hidden, sunk, bricked up or bolted shut, you've had your nose in it.", "order": 179, "category": "Hidden Places", "tier": "hunt", "secret": false, "safe": null, "req": {"type": "all", "ids": ["dh2-galvani", "dh2-capsule", "dh2-hypatia-flat", "dh2-wreck", "dh2-basement", "dh2-repository", "dh2-aventa", "dh2-outpost", "dh2-home", "dh2-leaky", "dh2-balcony", "dh2-pantry", "dh2-storage", "dh2-gazelle", "dh2-cabin", "dh2-tower", "dh2-jackpot", "dh2-skiff", "dh2-unlucky"]}}
+};
+const SOURCES = [["S1", "Dishonored Wiki, one page per mission (nine base, five expansion)", "https://dishonored.fandom.com/wiki/A_Long_Day_in_Dunwall"], ["S2", "Dishonored Wiki: Contracts", "https://dishonored.fandom.com/wiki/Contracts"], ["S3", "Steam guide: All Special Actions", "https://steamcommunity.com/sharedfiles/filedetails/?id=806097527"], ["S4", "Dishonored Wiki: Dishonored 2 Achievements", "https://dishonored.fandom.com/wiki/Dishonored_2_Achievements"], ["S5", "Dishonored Wiki: Chaos", "https://dishonored.fandom.com/wiki/Chaos"], ["S6", "Gamer Journalist: All Endings in Dishonored 2", "https://gamerjournalist.com/all-endings-in-dishonored-2/"], ["S7", "gamepressure: Dishonored 2 endings", "https://www.gamepressure.com/dishonored2/game-endings/z794fd"], ["S8", "gamepressure: Special actions, Mission 6", "https://www.gamepressure.com/dishonored2/special-actions-mission-6/z4946a"], ["S9", "Bethesda: Custom Difficulty and Mission Select", "https://bethesda.net/en-US/news/dishonored-2-update-custom-difficulty-and-mission-select"], ["S10", "GameSpot: New Game Plus update", "https://www.gamespot.com/articles/dishonored-2-free-update-adds-new-game-plus-mode-t/1100-6446378/"], ["S11", "PowerPyx: Death of the Outsider Trophy Guide", "https://www.powerpyx.com/dishonored-death-of-the-outsider-trophy-guide-roadmap/"], ["S12", "PowerPyx: Death of the Outsider hub", "https://www.powerpyx.com/dishonored-death-of-the-outsider-wiki-strategy-guide/"], ["S13", "TrueAchievements: Mercenary Work", "https://www.trueachievements.com/a240121/mercenary-work-achievement"], ["S14", "Dishonored Wiki: Death of the Outsider", "https://dishonored.fandom.com/wiki/Dishonored:_Death_of_the_Outsider"], ["S15", "Dishonored Wiki: Armando", "https://dishonored.fandom.com/wiki/Armando"], ["S16", "Dishonored Wiki: Liam Byrne", "https://dishonored.fandom.com/wiki/Liam_Byrne"], ["S17", "Trophies Hunter: Clean Hands (search extract only)", "https://trophieshunter.com/games/dishonored-2-steam/achievements/clean-hands"], ["S18", "Steam discussion: Duke Corvo", "https://steamcommunity.com/app/403640/discussions/0/1842367319522027290"], ["S19", "Dishonored Wiki: Dishonored 2", "https://dishonored.fandom.com/wiki/Dishonored_2"]];
+const AL = Object.values(ACHIEVEMENTS), IT = Object.fromEntries(ITEMS.map(i => [i.id, i])), GR = Object.fromEntries(GRADES.map(g => [g.id, g]));
+const FEEDS = {}; // logged ID -> achievements it feeds
+for (const a of [...AL].sort((x, y) => (x.req.ids?.length || 0) - (y.req.ids?.length || 0))) for (const k of a.req.type === "grade" ? [a.req.grade] : a.req.ids) (FEEDS[k] ||= []).push(a);
+const CATS = [...new Set(AL.map(a => a.category))];
+const VIEWS = [["missions", "Missions"], ["runs", "Runs & Endings"], ["doto", "Death of the Outsider"], ["ach", "Achievements"]];
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+
+/* ---------- state ---------- */
+const blank = () => ({v: 1, game: GAME, ticks: {}, grades: {}, earned: {}, granted: {}, revealed: {}, last: null, notify: window.MediaDashboardGuide?.popups!==false});
+let S = blank();
+const store = {get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage blocked: carry on in memory */ } }};
+function clean(o) { // accept same-game data, default what is missing, drop what is unknown
+  const s = blank(); let skipped = 0;
+  const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+  for (const [k, v] of Object.entries(obj(o.ticks))) if (IT[k]) { if (v) s.ticks[k] = 1; } else skipped++;
+  for (const [k, v] of Object.entries(obj(o.grades))) if (GR[k] && Number.isInteger(v) && v >= 0 && v <= GR[k].levels.length) { if (v) s.grades[k] = v; } else skipped++;
+  for (const [k, v] of Object.entries(obj(o.earned))) if (ACHIEVEMENTS[k]) s.earned[k] = typeof v === "string" && !isNaN(Date.parse(v)) ? v : null; else skipped++;
+  for (const f of ["granted", "revealed"]) for (const [k, v] of Object.entries(obj(o[f]))) if (IT[k] && v) s[f][k] = 1;
+  const l = obj(o.last); if (VIEWS.some(v => v[0] === l.view) && l.view !== "ach") s.last = {view: l.view, m: +l.m || 1, id: String(l.id || "")};
+  if (typeof o.notify === "boolean") s.notify = o.notify;
+  return {s, skipped};
+}
+const save = () => store.set(KEY, JSON.stringify(S));
+
+/* ---------- scoring ---------- */
+const has = id => !!S.ticks[id], grade = g => S.grades[g] || 0;
+function prog(a) {
+  const r = a.req;
+  if (r.type === "grade") return {n: grade(r.grade) >= r.level ? 1 : 0, of: 1};
+  const n = r.ids.filter(has).length;
+  return r.type === "any" ? {n: Math.min(1, n), of: 1} : {n, of: r.ids.length};
+}
+const met = a => { const p = prog(a); return p.n >= p.of; };
+const isGot = a => a.id in S.earned;
+function recompute(stamp) { // stamp=false: silent load/import, never invent a date
+  const fresh = [];
+  for (const a of AL) {
+    if (met(a)) { if (!isGot(a)) { S.earned[a.id] = stamp ? new Date().toISOString() : null; fresh.push(a); } }
+    else delete S.earned[a.id];
+  }
+  return fresh;
+}
+const score = () => AL.reduce((t, a) => t + (isGot(a) ? a.points : 0), 0);
+function publish() {
+  const got = AL.filter(isGot);
+  const payload = {
+    earned: score(), total: 1000,
+    objectives: {completed: Object.keys(S.ticks).length + Object.values(S.grades).reduce((x, y) => x + y, 0), total: ITEMS.length + GRADES.reduce((x, g) => x + g.levels.length, 0)},
+    achievements: got.map(a => ({id: a.id, title: `${a.title} - ${a.desc}`, points: a.points, ...(S.earned[a.id] ? {earnedAt: S.earned[a.id]} : {})}))
+  };
+  store.set("gamerscore", JSON.stringify(payload));
+  try { window.MediaDashboardGamerscore?.publish(payload); } catch { /* dashboard not listening */ }
+}
+
+/* ---------- spoiler handling ---------- */
+const shown = i => !i.safe || has(i.id) || !!S.revealed[i.id];
+const label = i => shown(i) ? i.name : i.safe;
+const mission = (game, m) => IT[`dh2-${game === "base" ? "m" : "d"}${m}`];
+const where = i => (i.game === "doto" ? "Expansion" : "") + (i.m ? `${i.game === "doto" ? ", mission " : "Mission "}${i.m}` : i.game === "doto" ? "" : "Playthrough");
+function open(a) { // may this achievement show its real wording?
+  if (!a.secret || isGot(a)) return true;
+  const i = IT[a.req.ids[0]];
+  return i.safe ? shown(i) : shown(mission(i.game, i.m));
+}
+const aTitle = a => open(a) ? a.title : "Secret achievement", aDesc = a => open(a) ? a.desc : a.safe;
+
+/* ---------- ui state + history ---------- */
+let ui = {view: "missions", m: 1, d: 1, filter: "all", sort: "list", y: 0}, prompt = null, openDetails = new Set();
+const hist = {
+  push() { try { history.pushState({...ui}, ""); } catch { /* embedded: Back does nothing */ } },
+  keep() { ui.y = scrollY; try { history.replaceState({...ui}, ""); } catch { /* embedded */ } }
+};
+addEventListener("popstate", e => { if (e.state && e.state.view) { closeModal(true); ui = {...e.state}; render(); scrollTo(0, ui.y || 0); } });
+const dock = () => { const h = $("#main").getBoundingClientRect().top + scrollY - 65 - $(".nav").offsetHeight; if (scrollY > h) scrollTo(0, h); };
+function go(view, patch = {}) {
+  hist.keep(); if (view !== ui.view || (patch.m && patch.m !== ui.m) || (patch.d && patch.d !== ui.d)) prompt = null;
+  ui = {...ui, view, ...patch}; render(); dock(); ui.y = scrollY; hist.push();
+}
+function goTo(id) { // jump to one item, grade or achievement
+  if (ACHIEVEMENTS[id]) { go("ach", {filter: "all", sort: "list"}); openDetails.add(id); render(); }
+  else { const p = place(id); go(p.view, p.patch); }
+  const el = document.getElementById("r-" + id); if (!el) return;
+  el.scrollIntoView({block: "center"}); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  (el.querySelector("input:checked, input, summary") || el).focus({preventScroll: true});
+  hist.keep();
+}
+function place(id) {
+  const i = IT[id] || GR[id];
+  if (i.game === "doto") return {view: "doto", patch: i.m ? {d: i.m} : {}};
+  if (i.fam === "ending" || !i.m) return {view: "runs", patch: {}};
+  return {view: "missions", patch: {m: i.m}};
+}
+
+/* ---------- logging ---------- */
+function setTick(id, on) {
+  if (on) S.ticks[id] = 1; else delete S.ticks[id];
+  const also = [];
+  if (on && !S.granted[id] && IT[id].grants.length) { S.granted[id] = 1; for (const g of IT[id].grants) if (!has(g)) { S.ticks[g] = 1; also.push(g); } }
+  return also;
+}
+function commit(ids, on, src) {
+  const also = ids.flatMap(id => setTick(id, on)), i = IT[ids[ids.length - 1]];
+  if (on) { S.last = {view: ui.view === "ach" ? place(i.id).view : ui.view, m: i.m || (i.game === "doto" ? ui.d : 1), id: i.id}; }
+  prompt = on && (i.fam === "story" || i.fam === "dlc") ? i.id : null;
+  after(recompute(true));
+  if (also.length) snack("Also logged, since it follows: " + also.map(g => IT[g].name).join(", ") + ".");
+}
+function setGrade(g, n) {
+  if (n) S.grades[g] = n; else delete S.grades[g];
+  const p = place(g); S.last = {view: p.view, m: p.view === "doto" ? ui.d : 1, id: g};
+  after(recompute(true));
+}
+function after(fresh) { save(); publish(); render(); if (S.notify) fresh.forEach(toast); }
+
+/* ---------- pieces ---------- */
+function chips(id) {
+  return `<div class="chips">` + (FEEDS[id] || []).filter(a => a.req.type !== "grade").map(a => {
+    const p = prog(a), got = isGot(a), near = !got && p.of > 1 && p.of - p.n === 1 && !has(id);
+    const t = p.of > 1 && !got ? `${p.n} of ${p.of}` : "";
+    return `<button type="button" class="chip${got ? " got" : near ? " next" : ""}" data-k="c-${id}-${a.id}" data-jump="${a.id}"><b>${esc(open(a) ? a.title : "Secret")}</b> ${a.points}G${t ? " · " + t : ""}${near ? ", next tick unlocks it" : ""}</button>`;
+  }).join("") + `</div>`;
+}
+const TAG = {heist: "Heist"};
+function row(i, cls = "") {
+  const s = shown(i), txt = s ? i.how : i.hint || i.how, tag = TAG[i.fam] || (i.fam === "action" && i.tier === "hunt" ? "Hidden place" : "");
+  const rev = i.safe && !has(i.id) ? `<button type="button" class="btn" data-k="v-${i.id}" data-reveal="${i.id}" aria-label="${s ? "Hide" : "Reveal"}: ${esc(i.safe)}">${s ? "Hide" : "Reveal"}</button>` : "<span></span>";
+  return `<div class="row ${cls}${has(i.id) ? " on" : ""}" id="r-${i.id}"><input type="checkbox" id="t-${i.id}" data-k="t-${i.id}" data-tick="${i.id}"${has(i.id) ? " checked" : ""}>
+    <label for="t-${i.id}"><b>${esc(label(i))}${tag ? `<span class="tag" style="display:inline">${tag}</span>` : ""}</b><span>${esc(txt)}</span></label>${rev}
+    ${i.warn && !has(i.id) ? `<p class="warn">${esc(i.warn)}</p>` : ""}${chips(i.id)}</div>`;
+}
+const pick = f => ITEMS.filter(f);
+const n = l => l.filter(i => has(i.id)).length;
+function listCard(title, sub, l, key, all) {
+  if (!l.length) return "";
+  const left = l.filter(i => !has(i.id));
+  return `<section class="card" data-card="${key}"><div class="card-head"><h2>${esc(title)}</h2><span class="count">${n(l)} of ${l.length}</span>${all && left.length > 1 ? (confirmKey === key
+    ? `<button type="button" class="btn main" data-k="y-${key}" data-all="${left.map(i => i.id).join(" ")}">Log all ${left.length}</button><button type="button" class="btn" data-k="n-${key}" data-ask="">Cancel</button>`
+    : `<button type="button" class="btn" data-k="a-${key}" data-ask="${key}">Mark all</button>`) : ""}${sub ? `<p>${esc(sub)}</p>` : ""}</div>${l.map(i => row(i)).join("")}</section>`;
+}
+let confirmKey = "";
+function splitCard(title, sub, l, extra = "") {
+  return `<section class="card"><div class="card-head"><h2>${esc(title)}</h2><span class="count">${n(l)} of ${l.length}</span>${extra}${sub ? `<p>${esc(sub)}</p>` : ""}</div><div class="split${l.length > 2 ? " four" : ""}">${l.map(i => row(i)).join("")}</div></section>`;
+}
+function picker(g) {
+  const v = grade(g.id), nx = AL.find(a => a.req.grade === g.id && a.req.level === v + 1);
+  return `<fieldset class="grade" id="r-${g.id}"><legend>${esc(g.name)}</legend><p>${esc(g.how)}</p><div class="levels">${["Not yet", ...g.levels].map((l, k) =>
+    `<label class="${k && k < v ? "met" : ""}"><input type="radio" name="${g.id}" value="${k}" data-k="g-${g.id}-${k}" data-grade="${g.id}"${k === v ? " checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div>
+    <div class="chips">${AL.filter(a => a.req.grade === g.id).map(a => `<button type="button" class="chip${isGot(a) ? " got" : ""}" data-k="c-${a.id}" data-jump="${a.id}"><b>${esc(a.title)}</b> ${a.points}G</button>`).join("")}</div></fieldset>`;
+}
+function rail(game, cur) {
+  const N = game === "base" ? 9 : 5;
+  return `<div class="rail ${game === "base" ? "nine" : ""}" style="grid-template-columns:repeat(${N},minmax(0,1fr))" role="group" aria-label="Choose a mission">${Array.from({length: N}, (_, k) => {
+    const m = k + 1, l = pick(i => i.game === game && i.m === m && (game === "doto" || i.fam !== "ending")), c = n(l), M = mission(game, m);
+    return `<button type="button" class="stop${has(M.id) ? " done" : ""}" data-k="s-${game}-${m}" data-stop="${m}" aria-current="${m === cur}" aria-label="Mission ${m}${shown(M) ? ", " + esc(M.name) : ""}: ${c} of ${l.length} logged${has(M.id) ? ", completed" : ""}"><span class="num">${m}</span><small>${c}/${l.length}</small><i style="width:${100 * c / l.length}%"></i></button>`;
+  }).join("")}</div>`;
+}
+function promptBar(M) {
+  if (prompt !== M.id) return "";
+  const last = M.m === (M.game === "base" ? 9 : 5), open_ = pick(i => i.game === M.game && i.m === M.m && !has(i.id) && ["action", "heist", "setpiece", "contract"].includes(i.fam)).length;
+  const t = last ? "That's the credits. Log how it ended while it's fresh." : `Mission ${M.m} logged. ${open_ ? `${open_} optional ${open_ === 1 ? "job is" : "jobs are"} still open below, and the results screen has your ratings.` : "Every optional job here is already in the book."}`;
+  return `<div class="prompt" role="status"><span>${t}</span>${last ? `<button type="button" class="btn main" data-k="pn" data-ends="${M.game}">Log the ending</button>` : `<button type="button" class="btn main" data-k="pn" data-stop="${M.m + 1}">Next mission</button>`}<button type="button" class="btn" data-k="px" data-dismiss>Dismiss</button></div>`;
+}
+function title(M) {
+  const s = shown(M);
+  return `<div class="sheet-title"><h1>${s ? `${M.m}. ${esc(M.name)}` : `Mission ${M.m}`}</h1>${has(M.id) ? "" : `<button type="button" class="btn" data-k="v-${M.id}" data-reveal="${M.id}">${s ? "Hide name" : "Reveal name"}</button>`}</div>`;
+}
+const done = M => `<section class="card">${row({...M, how: M.how, safe: null, name: "Mission complete"}, "solo")}</section>`;
+
+/* ---------- views ---------- */
+const FATE = {1: "The target", 3: "The target", 4: "The target", 5: "The target", 6: "The district's two sides", 7: "One act of mercy", 8: "The target", 9: "The target"};
+const V = {
+  missions() {
+    const m = ui.m, M = mission("base", m), at = f => pick(i => i.game === "base" && i.m === m && f(i));
+    const f = at(i => i.fam === "fate"), opt = at(i => i.fam === "action" || i.fam === "heist"), rt = at(i => i.fam === "rating");
+    const fate = !f.length ? "" : f.length > 1 ? splitCard(FATE[m], "One outcome per playthrough. Replay the mission from Mission Select to log the others.", f) : listCard(FATE[m], "", f, "f" + m);
+    return rail("base", m) + title(M) + promptBar(M) + done(M) + fate + `<div class="cols">${listCard("Special actions", "Optional jobs the results screen gives you credit for.", opt, "o" + m, true)}
+      ${listCard("Results screen", "Stats from the end of the mission.", rt, "r" + m)}</div>`;
+  },
+  runs() {
+    const by = f => pick(i => i.game === "base" && f(i)), run = k => IT["dh2-run-" + k];
+    const dun = by(i => i.fam === "ending" && !i.id.includes("end-k-")), kar = by(i => i.id.includes("end-k-"));
+    const rv = (l, k) => l.some(i => !shown(i)) ? `<button type="button" class="btn" data-k="ra-${k}" data-revealall="${l.map(i => i.id).join(" ")}">Reveal all</button>` : "";
+    return splitCard("Who took the job", "Log each one when the credits roll.", [run("corvo"), run("emily")]) + splitCard("How much mess you left", "The game's own verdict at the end of a full playthrough.", [run("low"), run("high")])
+      + splitCard("Who holds Dunwall", "Save before the final scene and you can see two of these per character.", dun, rv(dun, "d"))
+      + `<section class="card"><div class="card-head"><h2>Who holds Karnaca</h2><span class="count">${n(kar)} of ${kar.length}</span>${rv(kar, "k")}<p>Watch the epilogue, then reveal and log the one you saw. Your choices in Missions 6 and 8 decide it, so replay from there.</p></div><div class="split four">${kar.map(i => row(i)).join("")}</div></section>`
+      + `<section class="card"><div class="card-head"><h2>The hard way</h2></div>${picker(GR["dh2-difficulty"])}${[run("flesh"), IT["dh2-iron"], IT["dh2-ngplus"]].map(i => row(i)).join("")}</section>`;
+  },
+  doto() {
+    const d = ui.d, M = mission("doto", d), at = f => pick(i => i.game === "doto" && i.m === d && f(i));
+    const con = at(i => i.fam === "contract"), sa = at(i => i.fam === "action" || i.fam === "heist"), set = at(i => i.fam === "setpiece"), en = at(i => i.fam === "ending");
+    const other = listCard("Special actions", "Optional jobs the results screen gives you credit for.", sa, "da" + d, true), sets = listCard("Set pieces", "Bigger stunts the mission is built to allow.", set, "ds" + d);
+    return rail("doto", d) + title(M) + promptBar(M) + done(M) + listCard("Contract board", d === 1 ? "Pinned up on Billie's desk before you leave the ship." : "Picked up from the black market.", con, "dc" + d, true)
+      + (en.length ? splitCard("How it ends", "Save before the final scene to see both.", en) : "") + other + sets
+      + `<section class="card" id="whole"><div class="card-head"><h2>The whole expansion</h2><p>Log these when you finish a full playthrough.</p></div>${picker(GR["dh2-doto-difficulty"])}${[IT["dh2-shadow"], IT["dh2-ogplus"]].map(i => row(i)).join("")}</section>`;
+  },
+  ach() {
+    const g = score(), c = AL.filter(isGot).length;
+    let l = AL.filter(a => ui.filter === "all" || (ui.filter === "earned") === isGot(a));
+    if (ui.sort === "points") l = [...l].sort((a, b) => b.points - a.points || a.order - b.order);
+    if (ui.sort === "recent") l = [...l].sort((a, b) => (isGot(b) - isGot(a)) || String(S.earned[b.id] || "").localeCompare(String(S.earned[a.id] || "")) || a.order - b.order);
+    const groups = ui.sort === "list" ? CATS.map(k => [k, l.filter(a => a.category === k)]).filter(x => x[1].length) : [[ui.sort === "points" ? "Most points first" : "Most recent first", l]];
+    return `<section class="card total"><div class="big">${g} <small>of 1000G</small></div><div class="bar" role="progressbar" aria-label="Gamerscore" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="${g}"><i style="width:${g / 10}%"></i></div><span class="count">${c} of ${AL.length} achievements earned</span></section>
+      <div class="tools">${[["all", "All"], ["earned", "Earned"], ["unearned", "Unearned"]].map(([k, t]) => `<button type="button" class="pill" data-k="fl-${k}" data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join("")}
+      <label>Sort by <select data-k="sort" id="sort">${[["list", "List order"], ["points", "Points"], ["recent", "Recently earned"]].map(([k, t]) => `<option value="${k}"${ui.sort === k ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>`
+      + (groups.length && l.length ? groups.map(([k, x]) => `<section class="card"><div class="card-head"><h2>${esc(k)}</h2><span class="count">${x.filter(isGot).length} of ${x.length}</span></div>${x.map(achRow).join("")}</section>`).join("")
+        : `<section class="card"><p class="empty">${ui.filter === "earned" ? "Nothing earned yet. Your first mission tick will fix that." : "Nothing left to earn. All 1000G is yours."}</p></section>`);
+  }
+};
+function achRow(a) {
+  const got = isGot(a), p = prog(a), when = S.earned[a.id];
+  return `<div class="ach${got ? " got" : ""}" id="r-${a.id}"><div class="pts">${a.points}G</div><div><h3>${esc(aTitle(a))}</h3><p>${esc(aDesc(a))}</p>${got ? `<p class="toastline">${esc(a.toast)}</p>` : ""}</div>
+    <div class="when">${got ? (when ? new Date(when).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}) : "Date not recorded") : p.of > 1 ? `${p.n} of ${p.of}<div class="bar"><i style="width:${100 * p.n / p.of}%"></i></div>` : ""}</div>
+    <details data-det="${a.id}"${openDetails.has(a.id) ? " open" : ""}><summary data-k="d-${a.id}">What counts</summary><div class="feeds">${feeders(a)}</div></details></div>`;
+}
+function feeders(a) {
+  if (a.req.type === "grade") { const g = GR[a.req.grade]; return `<button type="button" class="chip${met(a) ? " got" : ""}" data-k="fd-${a.id}" data-jump="${g.id}"><b>${esc(g.name)}</b> ${esc(g.levels[a.req.level - 1])}</button>`; }
+  return a.req.ids.map(id => { const i = IT[id], nm = i.fam === "rating" ? `${i.name}, mission ${i.m}` : label(i); return `<button type="button" class="chip${has(id) ? " got" : ""}" data-k="fd-${a.id}-${id}" data-jump="${id}">${esc(nm)}</button>`; }).join("");
+}
+
+/* ---------- render ---------- */
+const main = document.createElement("main"), nav = document.createElement("nav"); main.id = "main"; nav.className = "nav"; nav.setAttribute("aria-label", "Sections");
+$(".hero").after(nav, main);
+nav.innerHTML = `<div class="nav-row"><div class="tabs" role="tablist">${VIEWS.map(([k, t]) => `<button type="button" class="pill" role="tab" id="tab-${k}" aria-controls="main" data-view="${k}">${t}</button>`).join("")}</div><div class="score" aria-live="off"></div></div>`;
+main.setAttribute("role", "tabpanel");
+function render() {
+  const k = document.activeElement?.dataset?.k, inMain = main.contains(document.activeElement);
+  main.innerHTML = V[ui.view]();
+  main.setAttribute("aria-labelledby", "tab-" + ui.view);
+  $$(".tabs .pill").forEach(b => { const on = b.dataset.view === ui.view; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+  const t = $("#tab-" + ui.view), T = $(".tabs"); if (t.offsetLeft < T.scrollLeft || t.offsetLeft + t.offsetWidth > T.scrollLeft + T.clientWidth) T.scrollLeft = t.offsetLeft - T.offsetLeft - 8;
+  $(".score").innerHTML = `<b>${score()}</b><span class="of"> of 1000</span>G`;
+  const M = ui.view === "missions" ? mission("base", ui.m) : ui.view === "doto" ? mission("doto", ui.d) : null;
+  $(".crumb").innerHTML = `Dishonored 2 / <b>${ui.view === "missions" ? `Mission ${M.m}` : esc(VIEWS.find(v => v[0] === ui.view)[1])}</b>`;
+  if (inMain && k) (main.querySelector(`[data-k="${CSS.escape(k)}"]`) || main.querySelector("[data-tick]"))?.focus({preventScroll: true});
+}
+
+/* ---------- events ---------- */
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.tick) { const y = scrollY; commit([t.dataset.tick], t.checked); if (scrollY !== y) scrollTo(0, y); }
+  else if (t.dataset.grade) setGrade(t.dataset.grade, +t.value);
+  else if (t.id === "sort") { ui.sort = t.value; render(); hist.keep(); }
+  else if (t.id === "notify") { S.notify = t.checked; save(); if (!S.notify) clearToasts(); }
+  else if (t.id === "file" && t.files[0]) { const f = t.files[0]; f.text().then(importText, () => say("That file could not be read.", true)); t.value = ""; }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.view) return go(d.view);
+  if (d.stop) return go(ui.view, ui.view === "doto" ? {d: +d.stop} : {m: +d.stop});
+  if (d.jump) { closeModal(true); return goTo(d.jump); }
+  if (d.reveal) { if (S.revealed[d.reveal]) delete S.revealed[d.reveal]; else S.revealed[d.reveal] = 1; save(); return render(); }
+  if (d.revealall) { d.revealall.split(" ").forEach(i => S.revealed[i] = 1); save(); return render(); }
+  if ("ask" in d) { confirmKey = d.ask; render(); return main.querySelector(d.ask ? `[data-k="y-${d.ask}"]` : `[data-k="a-${d.k.slice(2)}"]`)?.focus({preventScroll: true}); }
+  if (d.all) { confirmKey = ""; return commit(d.all.split(" "), true); }
+  if (d.filter) { ui.filter = d.filter; render(); return hist.keep(); }
+  if (d.ends) { prompt = null; if (d.ends === "base") go("runs"); const id = d.ends === "base" ? "dh2-end-emily-frees" : "dh2-end-o-kill"; render(); const el = document.getElementById("r-" + id).closest(".card"); el.scrollIntoView({block: "center"}); $("input", el).focus({preventScroll: true}); return; }
+  if ("dismiss" in d) { prompt = null; return render(); }
+});
+main.addEventListener("toggle", e => { const id = e.target.dataset?.det; if (id) e.target.open ? openDetails.add(id) : openDetails.delete(id); }, true);
+$(".tabs").addEventListener("keydown", e => {
+  const s = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (!s) return; e.preventDefault();
+  const i = VIEWS.findIndex(v => v[0] === ui.view), v = VIEWS[(i + s + VIEWS.length) % VIEWS.length][0]; go(v); $("#tab-" + v).focus({preventScroll: true});
+});
+
+/* ---------- modals ---------- */
+let modal = null, opener = null, openY = 0;
+function openModal(name, html, focus) {
+  closeModal(true); opener = document.activeElement; openY = scrollY;
+  modal = document.createElement("div"); modal.className = "veil";
+  modal.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><header><h2 id="mt">${name}</h2><button type="button" class="btn" data-close>Close</button></header><div class="body">${html}</div></div>`;
+  document.body.append(modal); document.body.classList.add("lock"); (focus && $(focus, modal) || $("[data-close]", modal)).focus();
+  modal.addEventListener("mousedown", e => { if (e.target === modal) closeModal(); });
+  $("[data-close]", modal).addEventListener("click", () => closeModal());
+}
+function closeModal(quiet) {
+  if (artDlg.open) { artDlg.close(); return; }
+  if (!modal) return; modal.remove(); modal = null; document.body.classList.remove("lock");
+  if (!quiet) { scrollTo(0, openY); (opener && opener.isConnected ? opener : btnMenu).focus({preventScroll: true}); }
+}
+document.addEventListener("keydown", e => {
+  if (!modal || artDlg.open) return;
+  if (e.key === "Escape") { e.preventDefault(); return closeModal(); }
+  if (e.key === "Tab") {
+    const f = $$('button, input, select, a[href], summary', modal).filter(x => x.offsetParent && !x.disabled), a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  }
+});
+const [btnMenu, btnSearch] = $$(".topbar .sq"), btnResume = $(".resume");
+
+/* search */
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’'.]/g, "");
+function searchIndex() {
+  return [...ITEMS.map(i => ({id: i.id, t: i.fam === "rating" ? `${i.name}, mission ${i.m}` : (i.fam === "story" || i.fam === "dlc") && shown(i) ? `Mission ${i.m}: ${i.name}` : label(i), s: where(i), x: shown(i) ? i.how : i.hint || i.how})),
+    ...GRADES.map(g => ({id: g.id, t: g.name, s: g.game === "doto" ? "Expansion" : "Playthrough", x: g.levels.join(" ")})),
+    ...AL.map(a => ({id: a.id, t: aTitle(a), s: `${a.points}G achievement`, x: aDesc(a), a: 1}))].map(r => ({...r, h: norm(`${r.t} ${r.x} ${r.s}`), th: norm(r.t)}));
+}
+btnSearch.addEventListener("click", () => {
+  openModal("Search", `<label class="sr" for="q">Search everything you can log and every achievement</label><input type="search" id="q" placeholder="Mission, job, contract or achievement" autocomplete="off"><ul class="res" id="qr"></ul>`, "#q");
+  const ix = searchIndex(), q = $("#q"), draw = () => {
+    const w = norm(q.value).split(/\s+/).filter(Boolean);
+    const l = w.length ? ix.filter(r => w.every(x => r.h.includes(x))).sort((a, b) => (w.every(x => b.th.includes(x)) - w.every(x => a.th.includes(x)))) : [];
+    $("#qr").innerHTML = w.length ? l.slice(0, 40).map(r => `<li><button type="button" class="hit" data-jump="${r.id}"><b>${esc(r.t)}${r.t === "Secret achievement" ? `<br><small>${esc(r.x)}</small>` : ""}</b><small>${esc(r.s)}</small></button></li>`).join("") || `<li class="empty">No match. Hidden story names only appear once you log or reveal them.</li>` : "";
+  };
+  q.addEventListener("input", draw);
+  modal.addEventListener("keydown", e => {
+    const h = $$(".hit", modal), i = h.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); (h[i + 1] || h[0])?.focus(); } else if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? h[i - 1] : q).focus(); } else if (e.key === "Enter" && document.activeElement === q) { e.preventDefault(); h[0]?.click(); }
+  });
+});
+
+/* settings */
+const say = (t, bad) => { const m = $("#msg"); if (m) { m.textContent = t; m.className = "msg" + (bad ? " bad" : ""); } };
+function fixes() {
+  const w = norm($("#fq").value), l = [...ITEMS.filter(i => has(i.id)).map(i => ({id: i.id, t: i.fam === "rating" ? `${i.name}, mission ${i.m}` : i.name, s: where(i)})), ...GRADES.filter(g => grade(g.id)).map(g => ({id: g.id, t: `${g.name}: ${g.levels[grade(g.id) - 1]}`, s: g.game === "doto" ? "Expansion" : "Playthrough", g: 1}))].filter(r => norm(r.t + r.s).includes(w));
+  $("#fr").innerHTML = l.map(r => `<li class="fix"><b>${esc(r.t)}</b><small>${esc(r.s)}</small><button type="button" class="btn" data-undo="${r.id}" aria-label="Undo ${esc(r.t)}">Undo</button></li>`).join("") || `<li class="empty">${Object.keys(S.ticks).length ? "No logged entry matches." : "Nothing logged yet."}</li>`;
+}
+btnMenu.addEventListener("click", () => {
+  openModal("Settings & corrections", `
+    <section><h3>Corrections</h3><p>Undo anything logged by mistake. Awards that depended on it are taken back.</p><label class="sr" for="fq">Find a logged entry</label><input type="search" id="fq" placeholder="Find a logged entry" autocomplete="off"><ul class="res" id="fr" style="max-height:230px;overflow:auto"></ul></section>
+    <section><h3>Notifications</h3><label class="switch"><input type="checkbox" id="notify"${S.notify ? " checked" : ""}> Show a pop-up when an achievement unlocks</label></section>
+    <section><h3>Backup</h3><p>Export before you replace this file in your dashboard, since that can clear saved progress.</p><div class="acts"><button type="button" class="btn" id="exp">Export progress</button><button type="button" class="btn" id="imp">Import progress</button><button type="button" class="btn" id="rst">Reset everything</button></div><input type="file" id="file" accept=".json,application/json" hidden><div class="msg" id="msg" role="status"></div></section>
+    <section><h3>Hero art</h3><p>Your own wallpaper and logo at the top of the page.</p><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button></section>
+    <section class="src"><h3>About</h3><p>Dishonored 2 on PC with every free update, plus the Death of the Outsider expansion. ${ITEMS.length + 8} things to log, ${AL.length} achievements, 1000G. This is custom Gamerscore, not an official Xbox score. Researched 23 December 2026.</p><p>Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. Needs DLC: Death of the Outsider. Custom achievements, ticked off by hand. No controller support of its own.</p><ul>${SOURCES.map(s => `<li><a href="${esc(s[2])}" target="_blank" rel="noopener">${esc(s[1])}</a></li>`).join("")}</ul></section>`);
+  fixes(); $("#fq").addEventListener("input", fixes);
+  $("#fr").addEventListener("click", e => { const id = e.target.closest("[data-undo]")?.dataset.undo; if (!id) return; if (GR[id]) delete S.grades[id]; else delete S.ticks[id]; prompt = null; after(recompute(true)); fixes(); $("#fq").focus(); });
+  $("#exp").addEventListener("click", () => {
+    const u = URL.createObjectURL(new Blob([JSON.stringify({...S, exportedAt: new Date().toISOString()}, null, 1)], {type: "application/json"})), a = document.createElement("a");
+    a.href = u; a.download = `dh2-progress-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); say("Progress exported.");
+  });
+  $("#imp").addEventListener("click", () => $("#file").click());
+  $("#rst").addEventListener("click", e => {
+    const b = e.currentTarget; if (!b.classList.contains("main")) { b.classList.add("main"); b.textContent = "Yes, erase all progress"; return say("This clears every tick and award. Export first if you might want them back.", true); }
+    S = {...blank(), notify: S.notify}; clearToasts(); prompt = null; ui = {...ui, m: 1, d: 1}; save(); publish(); render(); b.classList.remove("main"); b.textContent = "Reset everything"; fixes(); say("Progress reset.");
+  });
+});
+function importText(txt) {
+  let o; try { o = JSON.parse(txt); } catch { return say("That isn't valid JSON, so nothing was changed.", true); }
+  if (!o || typeof o !== "object" || o.game !== GAME || !o.ticks || typeof o.ticks !== "object") return say("That isn't a Dishonored 2 backup, so nothing was changed.", true);
+  const {s, skipped} = clean(o); S = s; recompute(false); prompt = null; save(); publish(); render(); $("#notify") && ($("#notify").checked = S.notify); if ($("#fr")) fixes();
+  say(`Progress imported.${skipped ? ` Skipped ${skipped} unknown ${skipped === 1 ? "entry" : "entries"}.` : ""}`);
+}
+btnResume.addEventListener("click", () => {
+  const l = S.last; if (!l || !(IT[l.id] || GR[l.id])) return goTo("dh2-m1");
+  go(l.view, l.view === "doto" ? {d: l.m} : l.view === "missions" ? {m: l.m} : {});
+  const el = document.getElementById("r-" + l.id); if (!el) return;
+  el.scrollIntoView({block: "center"}); $("input:checked, input", el)?.focus({preventScroll: true}); hist.keep();
+});
+
+/* ---------- toasts ---------- */
+const box = document.createElement("div"), sn = document.createElement("div"); box.id = "toasts"; box.setAttribute("aria-live", "polite"); sn.id = "snack"; sn.setAttribute("role", "status"); document.body.append(box, sn);
+const queue = []; let live = 0;
+const room = () => innerWidth <= 760 || innerHeight < 620 ? 2 : 4;
+function toast(a) { queue.push(a); pump(); }
+function pump() {
+  while (live < room() && queue.length) {
+    const a = queue.shift(), t = document.createElement("div"); live++; t.className = "toast"; t.dataset.id = a.id;
+    t.innerHTML = `<div class="g">${a.points}G</div><div><b>${esc(a.title)}</b><small>${esc(a.desc)}</small><em>${esc(a.toast)}</em></div><button type="button" tabindex="-1" aria-label="Dismiss">×</button>`;
+    let over = false; const end = () => { if (over) return; over = true; clearTimeout(tm); t.remove(); live--; pump(); }, tm = setTimeout(end, 15000);
+    t.end = end; $("button", t).addEventListener("click", e => { e.stopPropagation(); end(); }); box.append(t);
+  }
+}
+function clearToasts() { queue.length = 0; $$(".toast").forEach(t => t.end()); }
+let snT; function snack(t) { sn.textContent = t; clearTimeout(snT); snT = setTimeout(() => sn.textContent = "", 7000); }
+
+/* ---------- start ---------- */
+const raw = store.get(KEY); if (raw) { try { const o = JSON.parse(raw); if (o && o.game === GAME) S = clean(o).s; } catch { /* unreadable save: start clean */ } }
+recompute(false);
+if (S.last) ui = {...ui, m: S.last.view === "missions" ? Math.min(9, S.last.m) : 1, d: S.last.view === "doto" ? Math.min(5, S.last.m) : 1};
+try { history.scrollRestoration = "manual"; } catch { /* embedded */ }
+render(); hist.keep(); publish(); save();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en" data-code="sgwc" data-game="Sniper Ghost Warrior Contracts" data-file="sgwc-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sniper Ghost Warrior Contracts</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="No">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;display:flex;white-space:nowrap;overflow:hidden;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb span{flex:0 1000 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .crumb b{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:700}
+  .crumb i{flex:none;font-style:normal;white-space:pre}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto}
+  .hero-logo svg{width:440px}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* ---- Tracker (Stage 4) ---- */
+  [hidden]{display:none!important}
+  h1,h2,h3,.big{font-family:var(--display);line-height:1.2;margin:0}
+  h1{font-size:28px;font-weight:700;letter-spacing:-.01em}
+  h2{font-size:18px;font-weight:650}
+  h3{font-size:15px;font-weight:650}
+  p{margin:0}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .num{font-variant-numeric:tabular-nums}
+  button{color:inherit}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:34px;cursor:pointer;font-weight:600;font-size:13px}
+  .btn:hover,.pill:hover,.sq:hover{border-color:#dccbb9}
+  .btn.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+  .linky{border:0;background:none;padding:4px 2px;color:var(--accent);font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+
+  .nav{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1040px;margin:0 auto;padding:10px 20px;display:flex;gap:8px;align-items:center}
+  .pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:3px}
+  .pills::-webkit-scrollbar{display:none}
+  .pill{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;min-height:36px;cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
+  .pill[aria-current=page]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .pill.g b{font-weight:700}
+
+  main{max-width:1040px;margin:0 auto;padding:18px 20px 220px;outline:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px 20px}
+  .stack{display:grid;gap:16px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;align-items:start}
+  .cardtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .cardtop+p,.cardtop+.note{margin-top:4px}
+
+  /* region heading and map rows */
+  .region-head{position:relative;overflow:hidden;padding:24px 24px 20px}
+  .region-head .land{position:absolute;right:0;bottom:0;width:320px;height:96px}
+  .land{fill:#f0e4d8;display:block}
+  .region-head>*:not(.land){position:relative}
+  .region-head .meta{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  .region-head .meta b{font-family:var(--display)}
+  .place{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:4px 20px;align-items:center;width:100%;text-align:left;cursor:pointer;padding:0 20px 0 0;overflow:hidden;font:inherit}
+  .place:hover{border-color:#dccbb9}
+  .place .land{width:150px;height:96px;background:#fbf5ef;border-right:1px solid var(--line);fill:#e9d9c9}
+  .place .body{padding:14px 0;display:block}
+  .place strong{font-family:var(--display);font-size:18px;display:block;line-height:1.25}
+  .place .mil{margin-top:8px}
+  .place .side{text-align:right;font-size:13px;color:var(--muted)}
+  .place .side b{display:block;font-family:var(--display);font-size:20px;color:var(--ink)}
+
+  /* mil scale: one mark per loggable thing */
+  .mil{display:flex;align-items:flex-end;gap:5px;height:16px;border-bottom:1px solid #dccbb9;max-width:360px}
+  .region-head .mil{width:min(300px,70vw)}
+  .training{padding:4px 20px}
+  .mil i{flex:1;height:7px;border-left:2px solid #cdbba9}
+  .mil i.on{height:15px;border-color:var(--accent)}
+  .mil i.gap{margin-left:8px}
+
+  /* rows */
+  .rows{margin-top:10px}
+  .row{padding:12px 0;border-top:1px solid var(--line);scroll-margin-top:140px}
+  .row:first-child{border-top:0}
+  .rowline{display:flex;align-items:flex-start;gap:10px}
+  .tick{display:flex;gap:12px;align-items:flex-start;flex:1;min-width:0;cursor:pointer;padding:2px 0}
+  .tick input{flex:none;appearance:none;width:22px;height:22px;margin:0;border:1.5px solid #cdbba9;border-radius:7px;background:#fff;cursor:pointer;display:grid;place-items:center}
+  .tick input:checked{background:var(--accent);border-color:var(--accent)}
+  .tick input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:translateY(-1px) rotate(45deg)}
+  .nm{font-weight:600;overflow-wrap:anywhere}
+  .nm.hid{color:var(--muted)}
+  .sub{margin:2px 0 0 34px;font-size:13px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 34px}
+  .chip{border:1px solid var(--line);background:var(--page);border-radius:999px;font-size:12px;line-height:1.3;padding:4px 10px;min-height:26px;cursor:pointer;text-align:left;color:#4c575b}
+  .chip:hover{border-color:#cdbba9}
+  .chip b{font-weight:700;color:var(--ink)}
+  .chip.next{border-color:var(--accent);background:#fff;color:var(--accent)}
+  .chip.next b{color:var(--accent)}
+  .chip.got{color:var(--accent);background:#fbeef0;border-color:#f0d6dc}
+  .chip.got b{color:var(--accent)}
+  .flash{animation:flash 1.8s ease-out}
+  @keyframes flash{0%,40%{background:#fbeef0;box-shadow:0 0 0 8px #fbeef0}100%{background:transparent;box-shadow:0 0 0 8px transparent}}
+  .also{margin:12px 0 2px 34px;border:1px solid #f0d6dc;background:#fdf6f6;border-radius:14px;padding:12px 14px}
+  .also .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .also .btn{border-radius:12px;text-align:left}
+  .confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+
+  fieldset{border:0;margin:0;padding:0;min-width:0}
+  .grades{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+  .grades label{position:relative;cursor:pointer}
+  .grades input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .grades span{display:block;border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:600;font-size:14px;background:var(--card)}
+  .grades input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+  .grades input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+  .grade .chips{margin-left:0}
+
+  /* achievements */
+  .bar{height:10px;border-radius:99px;background:#efe5da;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .score{display:flex;gap:6px 28px;flex-wrap:wrap;align-items:baseline;margin-bottom:12px}
+  .score .big{font-size:34px;font-weight:700}
+  .tools{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .seg{display:flex;gap:6px}
+  .seg .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  select,input[type=search],textarea{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;color:var(--ink);min-height:38px}
+  .ach{display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px 14px;padding:14px 0;border-top:1px solid var(--line);scroll-margin-top:140px}
+  .ach:first-of-type{border-top:0}
+  .badge{align-self:start;border:1px solid var(--line);background:var(--page);border-radius:12px;padding:8px 0;text-align:center;font-weight:700;font-size:14px;color:var(--muted)}
+  .ach.got .badge{background:var(--accent);border-color:var(--accent);color:#fff}
+  .ach .foot{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-size:13px;color:var(--muted);margin-top:4px}
+  .ach .foot .bar{width:110px;height:6px}
+  .ach .line{margin-top:6px;font-size:14px}
+  .feeds{list-style:none;margin:8px 0 0;padding:0;columns:2;column-gap:20px}
+  .feeds li{break-inside:avoid}
+  .feeds .linky{text-align:left;font-weight:500;text-decoration:none}
+  .feeds .linky:hover{text-decoration:underline}
+
+  /* modal */
+  .dim{position:fixed;inset:0;z-index:50;background:rgba(31,26,22,.46);display:grid;place-items:center;padding:20px}
+  .modal{background:var(--page);border:1px solid var(--line);border-radius:22px;width:min(660px,100%);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;box-shadow:0 18px 60px rgba(40,25,10,.3)}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .modal-body{overflow:auto;padding:16px 20px 22px;display:grid;gap:14px}
+  .modal input[type=search]{width:100%}
+  .results{list-style:none;margin:0;padding:0}
+  .results button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 6px;cursor:pointer}
+  .results button:hover{background:var(--card)}
+  .results li:first-child button{border-top:0}
+  .switch{display:flex;gap:12px;align-items:center;cursor:pointer;font-weight:600}
+  .switch input{width:20px;height:20px;accent-color:var(--accent)}
+  .corr{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+  .corr:first-child{border-top:0}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  textarea{width:100%;min-height:74px;font-size:12px;resize:vertical}
+  .srcs{margin:6px 0 0;padding-left:18px;font-size:13px}
+  .srcs a{color:var(--accent)}
+
+  /* toasts */
+  .toasts{position:fixed;right:20px;bottom:20px;z-index:60;display:grid;gap:10px;width:min(360px,calc(100vw - 24px));pointer-events:none}
+  .toast{pointer-events:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(60,40,20,.18);padding:11px 12px 12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;animation:rise .25s ease-out}
+  .toast h3{padding-top:2px}
+  .toast .pts{color:var(--accent);font-weight:700;margin-right:4px}
+  .toast .x{border:0;background:none;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:18px;line-height:1;color:var(--muted)}
+  .toast p{grid-column:1/-1;font-size:13px;color:var(--muted)}
+  .toast p.v{color:var(--ink);font-size:14px;margin-top:3px}
+  @keyframes rise{from{transform:translateY(12px);opacity:0}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+  @media (max-width:760px){
+    .cols{grid-template-columns:minmax(0,1fr)}
+    .card{padding:16px}
+    .card.training{padding:4px 16px}
+    .nav-in{padding:8px 20px}
+    .pill{padding:6px 11px;font-size:13px}
+    .place{position:relative;grid-template-columns:minmax(0,1fr);padding:14px 16px;gap:8px}
+    .place .land{position:absolute;right:0;top:0;width:104px;height:31px;background:none;border:0;opacity:.7}
+    .place .body{padding:0;position:relative}
+    .place .side{text-align:left}
+    .place .side b{font-size:15px}
+    .region-head{padding:18px 16px}
+    .region-head .land{width:220px;height:66px;opacity:.55}
+    .mil{gap:3px}
+    .also,.chips{margin-left:0}
+    .feeds{columns:1}
+    .toasts{right:12px;bottom:12px}
+    .dim{padding:12px}
+  }
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb"><span>Sniper Ghost Warrior Contracts</span><i> / </i><b>Contract Map</b></div>
+    <button class="sq" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Sniper Ghost Warrior Contracts">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">Sniper Ghost Warrior Contracts</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<nav class="nav" aria-label="Sections"><div class="nav-in"><div class="pills"></div><div id="achpill"></div></div></nav>
+<main id="main" tabindex="-1"></main>
+<div class="toasts" role="status" aria-live="polite" aria-label="Achievements unlocked"></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+(() => {
+"use strict";
+const GAME = "Sniper Ghost Warrior Contracts", CODE = "sgwc", KEY = "sgwc-tracker-v1", TOTAL_G = 1000;
+const REGIONS = [
+  {"key": "altai", "name": "Altai Mountains", "short": "Altai", "blurb": "Frozen peaks and a guarded research site"},
+  {"key": "kolchak", "name": "Kolchak Harbor", "short": "Kolchak", "blurb": "Docks, containers and an icebound port"},
+  {"key": "beketov", "name": "Beketov Valley", "short": "Beketov", "blurb": "A remote valley with two people to visit"},
+  {"key": "arak", "name": "Arakcheyev Fortress", "short": "Arakcheyev", "blurb": "Minefields, caves and an old stronghold"},
+  {"key": "sib", "name": "Sibirskaya-7 Junction", "short": "Sibirskaya-7", "blurb": "Factories, tunnels and a rail yard"}
+];
+const LAND = {"altai": "M0 72L26 44L40 54L78 14L96 36L112 24L150 60L186 28L204 42L214 36L240 60V72z", "kolchak": "M0 54h46v18h-46zM8 38h30v14h-30zM54 46h34v26h-34zM96 58h60v14h-60zM104 42h20v14h-20zM128 42h20v14h-20zM178 10h7v62h-7zM214 10h7v62h-7zM160 10h76v6h-76zM192 18h3v22h-3zM186 40h15v10h-15zM162 64h78v8h-78z", "beketov": "M0 72V60Q60 46 120 58T240 52V72zM20 24l11 36h-22zM42 14l13 44h-26zM66 30l9 26h-18zM150 20l12 38h-24zM174 10l14 46h-28zM200 28l10 28h-20zM222 18l12 38h-24z", "arak": "M0 72L22 60H40V34H46V40H52V34H58V40H64V34H70V46H112V16H118V22H124V16H130V22H136V16H142V46H186V28H192V34H198V28H204V34H210V28H216V58L240 66V72z", "sib": "M0 62h240v4h-240zM4 69h236v3h-236zM12 36h40v24h-40zM18 12h7v26h-7zM32 20h7v18h-7zM66 44h34v16h-34zM104 44h34v16h-34zM142 38h40v22h-40zM196 26h8v34h-8zM190 22h40v6h-40z"};
+const MEMBERS = [
+  {"id": "sgwc-training-bajkit", "name": "Finish the Bajkit Proving Ground", "safe": "", "family": "training", "region": "any", "tip": "The training range that teaches the rifle, the mask and the gadgets."},
+  {"id": "sgwc-altai-prologue-01", "name": "Disable the Electric Fence", "safe": null, "family": "prologue", "region": "altai", "tip": "The opening objective, straight after you land."},
+  {"id": "sgwc-altai-prologue-02", "name": "Reach the First Exfiltration Point", "safe": null, "family": "prologue", "region": "altai", "tip": "Follow the mask to the exit. The full region opens up afterwards."},
+  {"id": "sgwc-altai-contract-01", "name": "Download Ivanovsky's Plans", "safe": "Contract 1 · Data theft", "family": "contract", "region": "altai", "tip": ""},
+  {"id": "sgwc-altai-contract-02", "name": "Find the Client's Spy", "safe": "Contract 2 · Track down a contact", "family": "contract", "region": "altai", "tip": ""},
+  {"id": "sgwc-altai-contract-03", "name": "Eliminate Dimitri Ivanovsky", "safe": "Contract 3 · Elimination", "family": "contract", "region": "altai", "tip": ""},
+  {"id": "sgwc-altai-contract-04", "name": "Destroy All Test Results", "safe": "Contract 4 · Destroy evidence", "family": "contract", "region": "altai", "tip": ""},
+  {"id": "sgwc-altai-contract-05", "name": "Steal Samples of the Virus", "safe": "Contract 5 · Theft", "family": "contract", "region": "altai", "tip": ""},
+  {"id": "sgwc-altai-exfil", "name": "Exfiltrate with Every Contract Done", "safe": null, "family": "exfil", "region": "altai", "tip": "This closes the region and opens the next one."},
+  {"id": "sgwc-altai-challenge-01", "name": "Interrogate 3 Officers", "safe": null, "family": "challenge", "region": "altai", "tip": "Any three officers in the region. They carry a white diamond marker."},
+  {"id": "sgwc-altai-challenge-02", "name": "Perform 20 Headshots", "safe": null, "family": "challenge", "region": "altai", "tip": ""},
+  {"id": "sgwc-altai-challenge-03", "name": "Gas 5 Enemies", "safe": null, "family": "challenge", "region": "altai", "tip": "Gas mines, gas grenades or the decoy-trap skill all count."},
+  {"id": "sgwc-altai-challenge-04", "name": "Eliminate Ivanovsky Without Raising the Alarm", "safe": "Take out one target without raising the alarm", "family": "challenge", "region": "altai", "tip": "Only the alarm in the target’s own area matters."},
+  {"id": "sgwc-altai-challenge-05", "name": "Kill Ivanovsky and His Assistants Within 10 Seconds", "safe": "Take out a target and his assistants within 10 seconds", "family": "challenge", "region": "altai", "tip": "Ten seconds from the first kill to the last."},
+  {"id": "sgwc-altai-challenge-06", "name": "Complete All Contracts Killing Only Ivanovsky", "safe": "Complete all contracts killing only one target", "family": "challenge", "region": "altai", "tip": "Whole-run challenge. Being spotted is allowed; other kills are not."},
+  {"id": "sgwc-altai-bounty-01", "name": "Captain Ivan Yashin", "safe": null, "family": "bounty", "region": "altai", "tip": ""},
+  {"id": "sgwc-altai-bounty-02", "name": "Sergeant Vaslav Mikhalkov", "safe": null, "family": "bounty", "region": "altai", "tip": ""},
+  {"id": "sgwc-kolchak-contract-01", "name": "Hack the Electronic Logbook", "safe": "Contract 1 · Hacking", "family": "contract", "region": "kolchak", "tip": ""},
+  {"id": "sgwc-kolchak-contract-02", "name": "Kill Leonid Nizhlev", "safe": "Contract 2 · Elimination", "family": "contract", "region": "kolchak", "tip": ""},
+  {"id": "sgwc-kolchak-contract-03", "name": "Plant C4 Under the Icebreaker", "safe": "Contract 3 · Sabotage", "family": "contract", "region": "kolchak", "tip": ""},
+  {"id": "sgwc-kolchak-contract-04", "name": "Eliminate Igor P. Sekhov", "safe": "Contract 4 · Elimination", "family": "contract", "region": "kolchak", "tip": ""},
+  {"id": "sgwc-kolchak-contract-05", "name": "Obtain the Smartphone", "safe": "Contract 5 · Theft", "family": "contract", "region": "kolchak", "tip": ""},
+  {"id": "sgwc-kolchak-exfil", "name": "Exfiltrate with Every Contract Done", "safe": null, "family": "exfil", "region": "kolchak", "tip": "This closes the region and opens the next one."},
+  {"id": "sgwc-kolchak-challenge-01", "name": "Perform 5 Chain Kills", "safe": null, "family": "challenge", "region": "kolchak", "tip": ""},
+  {"id": "sgwc-kolchak-challenge-02", "name": "Blow Up 10 Enemies", "safe": null, "family": "challenge", "region": "kolchak", "tip": "Explosives only."},
+  {"id": "sgwc-kolchak-challenge-03", "name": "Kill 3 Enemies Using Mines", "safe": null, "family": "challenge", "region": "kolchak", "tip": "Gas mines or anti-tank mines."},
+  {"id": "sgwc-kolchak-challenge-04", "name": "Kill Kurchatova and Sekhov Without Raising the Alarm", "safe": "Take out two named targets without raising the alarm", "family": "challenge", "region": "kolchak", "tip": "Only one of the two is a contract target. Do this before you close that contract out."},
+  {"id": "sgwc-kolchak-challenge-05", "name": "Kill Nizhlev Within the First 5 Minutes", "safe": "Take out one target within the first 5 minutes", "family": "challenge", "region": "kolchak", "tip": "Go for this one as soon as the region loads."},
+  {"id": "sgwc-kolchak-challenge-06", "name": "Complete All Contracts Without Raising the Alarm", "safe": null, "family": "challenge", "region": "kolchak", "tip": "Whole-run challenge. Decide before you start."},
+  {"id": "sgwc-kolchak-bounty-01", "name": "Lieutenant Mikhail Cherenkov", "safe": null, "family": "bounty", "region": "kolchak", "tip": ""},
+  {"id": "sgwc-kolchak-bounty-02", "name": "Officer Sergei Varshavski", "safe": null, "family": "bounty", "region": "kolchak", "tip": ""},
+  {"id": "sgwc-kolchak-signature-sekhov-exit", "name": "Exfiltrate Within 1 Minute of Killing Sekhov", "safe": "Exfiltrate within 1 minute of killing one of the targets", "family": "signature", "region": "kolchak", "tip": "Leave this target until last, close to an exit."},
+  {"id": "sgwc-beketov-contract-01", "name": "Free the Prisoner", "safe": "Contract 1 · Rescue", "family": "contract", "region": "beketov", "tip": ""},
+  {"id": "sgwc-beketov-contract-02", "name": "Eliminate Sasha Petroshenko", "safe": "Contract 2 · Elimination", "family": "contract", "region": "beketov", "tip": ""},
+  {"id": "sgwc-beketov-contract-03", "name": "Eliminate Agvan G. Dorzhiev", "safe": "Contract 3 · Elimination", "family": "contract", "region": "beketov", "tip": ""},
+  {"id": "sgwc-beketov-contract-04", "name": "Obtain the Hidden Camera Recordings", "safe": "Contract 4 · Recovery", "family": "contract", "region": "beketov", "tip": ""},
+  {"id": "sgwc-beketov-contract-05", "name": "Find Evidence of Dorzhiev's Illegal Activities", "safe": "Contract 5 · Evidence", "family": "contract", "region": "beketov", "tip": ""},
+  {"id": "sgwc-beketov-exfil", "name": "Exfiltrate with Every Contract Done", "safe": null, "family": "exfil", "region": "beketov", "tip": "This closes the region and opens the next one."},
+  {"id": "sgwc-beketov-challenge-01", "name": "Kill 5 Enemies Through Obstacles", "safe": null, "family": "challenge", "region": "beketov", "tip": "Armour-piercing rounds in a heavy sniper rifle do the job."},
+  {"id": "sgwc-beketov-challenge-02", "name": "Kill 5 Enemies from 200 m", "safe": null, "family": "challenge", "region": "beketov", "tip": ""},
+  {"id": "sgwc-beketov-challenge-03", "name": "Perform 10 Double Kills", "safe": null, "family": "challenge", "region": "beketov", "tip": ""},
+  {"id": "sgwc-beketov-challenge-04", "name": "Interrogate Dorzhiev", "safe": "Interrogate one of the targets", "family": "challenge", "region": "beketov", "tip": "Talk first, shoot later: the contract still wants him dead."},
+  {"id": "sgwc-beketov-challenge-05", "name": "Kill Both Targets from More Than 300 m", "safe": null, "family": "challenge", "region": "beketov", "tip": "Both in the same run."},
+  {"id": "sgwc-beketov-challenge-06", "name": "Complete All Contracts Using Only Stealth Kills", "safe": null, "family": "challenge", "region": "beketov", "tip": "Whole-run challenge. Melee takedowns only."},
+  {"id": "sgwc-beketov-bounty-01", "name": "Alexei Arensky", "safe": null, "family": "bounty", "region": "beketov", "tip": ""},
+  {"id": "sgwc-beketov-bounty-02", "name": "Officer Leonid Streltsov", "safe": null, "family": "bounty", "region": "beketov", "tip": ""},
+  {"id": "sgwc-beketov-signature-dorzhiev-mine", "name": "Kill Dorzhiev with an Anti-Tank Mine in His Vehicle", "safe": "Take out one target with an anti-tank mine", "family": "signature", "region": "beketov", "tip": "Catch him while he is in his vehicle."},
+  {"id": "sgwc-arak-contract-01", "name": "Obtain Evidence of Genetic Experimentation", "safe": "Contract 1 · Evidence", "family": "contract", "region": "arak", "tip": ""},
+  {"id": "sgwc-arak-contract-02", "name": "Eliminate Nikita Zaytsev", "safe": "Contract 2 · Elimination", "family": "contract", "region": "arak", "tip": ""},
+  {"id": "sgwc-arak-contract-03", "name": "Steal the Pendrive from Nikita Zaytsev", "safe": "Contract 3 · Theft", "family": "contract", "region": "arak", "tip": ""},
+  {"id": "sgwc-arak-contract-04", "name": "Find Proof of Program Casualties", "safe": "Contract 4 · Evidence", "family": "contract", "region": "arak", "tip": ""},
+  {"id": "sgwc-arak-contract-05", "name": "Eliminate Antanasia X. Alikhanova", "safe": "Contract 5 · Elimination", "family": "contract", "region": "arak", "tip": ""},
+  {"id": "sgwc-arak-contract-06", "name": "Destroy the Genetics Program Data", "safe": "Contract 6 · Destroy evidence", "family": "contract", "region": "arak", "tip": ""},
+  {"id": "sgwc-arak-exfil", "name": "Exfiltrate with Every Contract Done", "safe": null, "family": "exfil", "region": "arak", "tip": "This closes the region and opens the next one."},
+  {"id": "sgwc-arak-challenge-01", "name": "Perform 2 Sync Shots with the Sniper Turret", "safe": null, "family": "challenge", "region": "arak", "tip": "Bring the remote sniper turret."},
+  {"id": "sgwc-arak-challenge-02", "name": "Blind 10 Enemies", "safe": null, "family": "challenge", "region": "arak", "tip": "Flash grenades, on ten different enemies."},
+  {"id": "sgwc-arak-challenge-03", "name": "Kill 5 Enemies with One Explosion", "safe": null, "family": "challenge", "region": "arak", "tip": "C4 or a frag where a group gathers."},
+  {"id": "sgwc-arak-challenge-04", "name": "Find and Kill Only the Real Dr Alikhanova", "safe": "Take out one target with extra care", "family": "challenge", "region": "arak", "tip": "Watch before you shoot."},
+  {"id": "sgwc-arak-challenge-05", "name": "Kill Zaytsev and the Real Alikhanova Within 8 Minutes", "safe": "Take out two targets within 8 minutes of each other", "family": "challenge", "region": "arak", "tip": "Eight minutes between the two."},
+  {"id": "sgwc-arak-challenge-06", "name": "Complete All Contracts Without Loading Checkpoints", "safe": null, "family": "challenge", "region": "arak", "tip": "Whole-run challenge. Dying and reloading ends it."},
+  {"id": "sgwc-arak-bounty-01", "name": "Private Ilya Stoletov", "safe": null, "family": "bounty", "region": "arak", "tip": ""},
+  {"id": "sgwc-arak-bounty-02", "name": "Boris Tabakov", "safe": null, "family": "bounty", "region": "arak", "tip": ""},
+  {"id": "sgwc-sib-contract-01", "name": "Eliminate Xenik Alikhanov", "safe": "Contract 1 · Elimination", "family": "contract", "region": "sib", "tip": ""},
+  {"id": "sgwc-sib-contract-02", "name": "Obtain Intelligence About the Weapons System", "safe": "Contract 2 · Intelligence", "family": "contract", "region": "sib", "tip": ""},
+  {"id": "sgwc-sib-contract-03", "name": "Sabotage the Train Carrying the Missiles", "safe": "Contract 3 · Sabotage", "family": "contract", "region": "sib", "tip": ""},
+  {"id": "sgwc-sib-contract-04", "name": "Eliminate Nergui Kurchatov", "safe": "Contract 4 · Elimination", "family": "contract", "region": "sib", "tip": ""},
+  {"id": "sgwc-sib-exfil", "name": "Exfiltrate with Every Contract Done", "safe": null, "family": "exfil", "region": "sib", "tip": "The last exit in the game. The ending follows."},
+  {"id": "sgwc-sib-challenge-01", "name": "Disable 10 Electronic Devices", "safe": null, "family": "challenge", "region": "sib", "tip": "EMP grenades or EMP ammo. Cameras and turrets count."},
+  {"id": "sgwc-sib-challenge-02", "name": "Perform 5 Deaths from Above", "safe": null, "family": "challenge", "region": "sib", "tip": "Drop onto enemies, or take them from a ledge."},
+  {"id": "sgwc-sib-challenge-03", "name": "Kill 10 Heavy Enemies", "safe": null, "family": "challenge", "region": "sib", "tip": "There are only about ten in the region, so do not skip one."},
+  {"id": "sgwc-sib-challenge-04", "name": "Sabotage the Train Without Raising the Alarm", "safe": "Finish the sabotage without raising the alarm", "family": "challenge", "region": "sib", "tip": "No alerts at all, including from spotted bodies."},
+  {"id": "sgwc-sib-challenge-05", "name": "Eliminate Kurchatov from More Than 100 m", "safe": "Take out one target from more than 100 m", "family": "challenge", "region": "sib", "tip": ""},
+  {"id": "sgwc-sib-challenge-06", "name": "Complete All Contracts in Under 25 Minutes", "safe": null, "family": "challenge", "region": "sib", "tip": "Whole-run challenge. The clock keeps running in the pause menu and through checkpoint reloads."},
+  {"id": "sgwc-sib-bounty-01", "name": "Captain Andrei Dargomyzhsky", "safe": null, "family": "bounty", "region": "sib", "tip": ""},
+  {"id": "sgwc-sib-bounty-02", "name": "Konstantin Ursov", "safe": null, "family": "bounty", "region": "sib", "tip": ""},
+  {"id": "sgwc-any-signature-turret", "name": "Kill a Main Target with the Remote Sniper Turret", "safe": null, "family": "signature", "region": "any", "tip": "The turret is bought with cash and a challenge token."},
+  {"id": "sgwc-any-signature-above", "name": "Kill a Main Target with a Death from Above", "safe": null, "family": "signature", "region": "any", "tip": "Get above a main target, then drop on them or take them from the ledge."},
+  {"id": "sgwc-any-signature-chain", "name": "Kill a Main Target with a Chain Kill", "safe": null, "family": "signature", "region": "any", "tip": "Start the chain on a nearby guard."}
+];
+// Tied to the same target, or to the same whole run, in the catalogue.
+const TIES = {"sgwc-altai-contract-03": ["sgwc-altai-challenge-04", "sgwc-altai-challenge-05"], "sgwc-kolchak-contract-02": ["sgwc-kolchak-challenge-05"], "sgwc-kolchak-contract-04": ["sgwc-kolchak-challenge-04", "sgwc-kolchak-signature-sekhov-exit"], "sgwc-beketov-contract-02": ["sgwc-beketov-challenge-05"], "sgwc-beketov-contract-03": ["sgwc-beketov-challenge-04", "sgwc-beketov-challenge-05", "sgwc-beketov-signature-dorzhiev-mine"], "sgwc-arak-contract-02": ["sgwc-arak-challenge-05"], "sgwc-arak-contract-05": ["sgwc-arak-challenge-04", "sgwc-arak-challenge-05"], "sgwc-sib-contract-03": ["sgwc-sib-challenge-04"], "sgwc-sib-contract-04": ["sgwc-sib-challenge-05"], "sgwc-altai-exfil": ["sgwc-altai-challenge-06"], "sgwc-kolchak-exfil": ["sgwc-kolchak-challenge-06"], "sgwc-beketov-exfil": ["sgwc-beketov-challenge-06"], "sgwc-arak-exfil": ["sgwc-arak-challenge-06"], "sgwc-sib-exfil": ["sgwc-sib-challenge-06"]};
+const ACHIEVEMENTS = [
+  {"id": "sgwc-ach-0001", "title": "No Volts Given", "desc": "Disable the Electric Fence in the Altai Mountains", "points": 5, "toast": "Power's out. Somewhere a Siberian sparky is putting his coat back on and swearing.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-altai-prologue-01"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0002", "title": "French Exit", "desc": "Reach the First Exfiltration Point in the Altai Mountains", "points": 5, "toast": "Left without saying goodbye. Rude at parties, essential in Siberia.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-altai-prologue-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0003", "title": "Plan B for Borrowed", "desc": "Download Ivanovsky's Plans", "points": 9, "toast": "Military-grade laptop, and you just helped yourself. IT will be sending round a very stern email.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-altai-contract-01"], "grades": [], "secret": ["Secret Contract", "Complete Contract 1 in the Altai Mountains"]},
+  {"id": "sgwc-ach-0004", "title": "Spy Another Day", "desc": "Find the Client's Spy", "points": 8, "toast": "Came in from the cold? Not quite. Still, somebody had to go and look.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-altai-contract-02"], "grades": [], "secret": ["Secret Contract", "Complete Contract 2 in the Altai Mountains"]},
+  {"id": "sgwc-ach-0005", "title": "Hazmat Finish", "desc": "Eliminate Dimitri Ivanovsky", "points": 12, "toast": "The suit stopped every germ known to science. Shame about the bullet.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-altai-contract-03"], "grades": [], "secret": ["Secret Contract", "Complete Contract 3 in the Altai Mountains"]},
+  {"id": "sgwc-ach-0006", "title": "Dog Ate My Lab Work", "desc": "Destroy All of the Test Results", "points": 9, "toast": "Years of dreadful research, gone in seconds. Peer review has never been so brisk.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-altai-contract-04"], "grades": [], "secret": ["Secret Contract", "Complete Contract 4 in the Altai Mountains"]},
+  {"id": "sgwc-ach-0007", "title": "Going Viral", "desc": "Steal Samples of the Virus", "points": 9, "toast": "You've pocketed a deadly virus for money. Maybe don't keep it next to your sandwiches.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-altai-contract-05"], "grades": [], "secret": ["Secret Contract", "Complete Contract 5 in the Altai Mountains"]},
+  {"id": "sgwc-ach-0008", "title": "Captain's Log-In", "desc": "Hack the Electronic Logbook", "points": 9, "toast": "Every dodgy shipment, neatly itemised. Crime does love a spreadsheet.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-kolchak-contract-01"], "grades": [], "secret": ["Secret Contract", "Complete Contract 1 in Kolchak Harbor"]},
+  {"id": "sgwc-ach-0009", "title": "Contain Yourself", "desc": "Kill Leonid Nizhlev", "points": 11, "toast": "He was overseeing the containers. Now someone else can count the bloody things.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-kolchak-contract-02"], "grades": [], "secret": ["Secret Contract", "Complete Contract 2 in Kolchak Harbor"]},
+  {"id": "sgwc-ach-0010", "title": "Awkward Icebreaker", "desc": "Plant C4 Under the Icebreaker", "points": 11, "toast": "Most people open with the weather. You went with plastic explosive.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-kolchak-contract-03"], "grades": [], "secret": ["Secret Contract", "Complete Contract 3 in Kolchak Harbor"]},
+  {"id": "sgwc-ach-0011", "title": "Oil's Well That Ends Well", "desc": "Eliminate Igor P. Sekhov", "points": 13, "toast": "The oil baron's been struck. Not the sort of strike his shareholders were after.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-kolchak-contract-04"], "grades": [], "secret": ["Secret Contract", "Complete Contract 4 in Kolchak Harbor"]},
+  {"id": "sgwc-ach-0012", "title": "Phone a Fiend", "desc": "Obtain the Smartphone", "points": 9, "toast": "Nicked his phone. Do the decent thing and ignore the photos.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-kolchak-contract-05"], "grades": [], "secret": ["Secret Contract", "Complete Contract 5 in Kolchak Harbor"]},
+  {"id": "sgwc-ach-0013", "title": "Get Out of Gulag Free", "desc": "Free the Prisoner", "points": 10, "toast": "One prisoner sprung. No forwarding address, no thank-you card. Typical.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-beketov-contract-01"], "grades": [], "secret": ["Secret Contract", "Complete Contract 1 in Beketov Valley"]},
+  {"id": "sgwc-ach-0014", "title": "Ashes to Sashas", "desc": "Eliminate Sasha Petroshenko", "points": 12, "toast": "Another name off the list. The valley's lovely and quiet once the echo stops.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-beketov-contract-02"], "grades": [], "secret": ["Secret Contract", "Complete Contract 2 in Beketov Valley"]},
+  {"id": "sgwc-ach-0015", "title": "Agvan with the Wind", "desc": "Eliminate Agvan G. Dorzhiev", "points": 13, "toast": "Frankly, he had it coming. Somebody cancel his standing order for vodka.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-beketov-contract-03"], "grades": [], "secret": ["Secret Contract", "Complete Contract 3 in Beketov Valley"]},
+  {"id": "sgwc-ach-0016", "title": "You've Been Framed", "desc": "Obtain the Hidden Camera Recordings", "points": 10, "toast": "Two hundred and fifty quid says it isn't footage of a cat falling off a wardrobe.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-beketov-contract-04"], "grades": [], "secret": ["Secret Contract", "Complete Contract 4 in Beketov Valley"]},
+  {"id": "sgwc-ach-0017", "title": "Exhibit A Through Z", "desc": "Find Evidence of Dorzhiev's Illegal Activities", "points": 10, "toast": "He kept records of his own crimes. Honestly, you do half the work and they do the rest.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-beketov-contract-05"], "grades": [], "secret": ["Secret Contract", "Complete Contract 5 in Beketov Valley"]},
+  {"id": "sgwc-ach-0018", "title": "Skeletons in the Gene Pool", "desc": "Obtain Evidence of Genetic Experimentation", "points": 10, "toast": "Cracking science, appalling morals. The ethics board must have been off sick.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-arak-contract-01"], "grades": [], "secret": ["Secret Contract", "Complete Contract 1 in Arakcheyev Fortress"]},
+  {"id": "sgwc-ach-0019", "title": "Zayt's All, Folks", "desc": "Eliminate Nikita Zaytsev", "points": 13, "toast": "Top floor, corner office, lovely view. Shame about what was looking back.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-arak-contract-02"], "grades": [], "secret": ["Secret Contract", "Complete Contract 2 in Arakcheyev Fortress"]},
+  {"id": "sgwc-ach-0020", "title": "Dead Man's Drive", "desc": "Steal the Pendrive from Nikita Zaytsev", "points": 9, "toast": "You frisked a corpse for a USB stick. And you'll still plug it in the wrong way round.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-arak-contract-03"], "grades": [], "secret": ["Secret Contract", "Complete Contract 3 in Arakcheyev Fortress"]},
+  {"id": "sgwc-ach-0021", "title": "Body of Evidence", "desc": "Find Proof of Program Casualties", "points": 10, "toast": "Grim reading, that. Someone's about to lose a very comfortable pension.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-arak-contract-04"], "grades": [], "secret": ["Secret Contract", "Complete Contract 4 in Arakcheyev Fortress"]},
+  {"id": "sgwc-ach-0022", "title": "The Doctor Is Out", "desc": "Eliminate Antanasia X. Alikhanova", "points": 14, "toast": "The doctor will not see you now. Or anyone, come to think of it.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-arak-contract-05"], "grades": [], "secret": ["Secret Contract", "Complete Contract 5 in Arakcheyev Fortress"]},
+  {"id": "sgwc-ach-0023", "title": "Control, Alt, Obliterate", "desc": "Destroy the Genetics Program Data", "points": 11, "toast": "No backups, no cloud, no comeback. Always read the IT policy.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-arak-contract-06"], "grades": [], "secret": ["Secret Contract", "Complete Contract 6 in Arakcheyev Fortress"]},
+  {"id": "sgwc-ach-0024", "title": "The Xenik Route", "desc": "Eliminate Xenik Alikhanov", "points": 13, "toast": "He took the Xenik route. It was a lot shorter than he expected.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-sib-contract-01"], "grades": [], "secret": ["Secret Contract", "Complete Contract 1 in Sibirskaya-7 Junction"]},
+  {"id": "sgwc-ach-0025", "title": "Weapons of Mass Instruction", "desc": "Obtain Intelligence About the Weapons System", "points": 11, "toast": "You've got the manual. That already puts you ahead of most people who own one.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-sib-contract-02"], "grades": [], "secret": ["Secret Contract", "Complete Contract 2 in Sibirskaya-7 Junction"]},
+  {"id": "sgwc-ach-0026", "title": "Leaves on the Line", "desc": "Sabotage the Train Carrying the Missiles", "points": 14, "toast": "We apologise for the cancellation of this service. This is due to a bloody great hole in it.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-sib-contract-03"], "grades": [], "secret": ["Secret Contract", "Complete Contract 3 in Sibirskaya-7 Junction"]},
+  {"id": "sgwc-ach-0027", "title": "Curtains for Kurchatov", "desc": "Eliminate Nergui Kurchatov", "points": 16, "toast": "Bulletproof glass, armoured guard, big chair. All that money and he still forgot to duck.", "cat": "Contracts", "tier": "story", "needs": ["sgwc-sib-contract-04"], "grades": [], "secret": ["Secret Contract", "Complete Contract 4 in Sibirskaya-7 Junction"]},
+  {"id": "sgwc-ach-0028", "title": "Peak Performance", "desc": "Complete Every Contract and Exfiltrate the Altai Mountains", "points": 18, "toast": "Five jobs, one mountain range, zero thank-yous. Put the kettle on, you've gone blue.", "cat": "Regions and Finale", "tier": "story", "needs": ["sgwc-altai-contract-01", "sgwc-altai-contract-02", "sgwc-altai-contract-03", "sgwc-altai-contract-04", "sgwc-altai-contract-05", "sgwc-altai-exfil"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0029", "title": "Shipshape", "desc": "Complete Every Contract and Exfiltrate Kolchak Harbor", "points": 20, "toast": "The harbour's all yours. Cold, grey, smells of diesel. Like Grimsby with more snipers.", "cat": "Regions and Finale", "tier": "story", "needs": ["sgwc-kolchak-contract-01", "sgwc-kolchak-contract-02", "sgwc-kolchak-contract-03", "sgwc-kolchak-contract-04", "sgwc-kolchak-contract-05", "sgwc-kolchak-exfil"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0030", "title": "Valley Forged", "desc": "Complete Every Contract and Exfiltrate Beketov Valley", "points": 21, "toast": "Beketov's cleared out. The local wildlife would like a word about the noise.", "cat": "Regions and Finale", "tier": "story", "needs": ["sgwc-beketov-contract-01", "sgwc-beketov-contract-02", "sgwc-beketov-contract-03", "sgwc-beketov-contract-04", "sgwc-beketov-contract-05", "sgwc-beketov-exfil"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0031", "title": "Fort Knackered", "desc": "Complete Every Contract and Exfiltrate Arakcheyev Fortress", "points": 24, "toast": "A whole fortress, undone by one bloke with a rifle and good knees. Embarrassing, really.", "cat": "Regions and Finale", "tier": "story", "needs": ["sgwc-arak-contract-01", "sgwc-arak-contract-02", "sgwc-arak-contract-03", "sgwc-arak-contract-04", "sgwc-arak-contract-05", "sgwc-arak-contract-06", "sgwc-arak-exfil"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0032", "title": "End of the Line", "desc": "Complete Every Contract and Exfiltrate Sibirskaya-7 Junction", "points": 25, "toast": "All four jobs done and out you stroll. Mind the gap.", "cat": "Regions and Finale", "tier": "story", "needs": ["sgwc-sib-contract-01", "sgwc-sib-contract-02", "sgwc-sib-contract-03", "sgwc-sib-contract-04", "sgwc-sib-exfil"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0033", "title": "Siberian Rhapsody", "desc": "Complete Every Main Contract in All Five Regions and Roll the Credits", "points": 100, "toast": "That's the lot. Siberia's most wanted are now its least alive, and you've still got frost in your pants. Take a bow, you cold-blooded sod.", "cat": "Regions and Finale", "tier": "story", "needs": ["sgwc-altai-prologue-01", "sgwc-altai-prologue-02", "sgwc-altai-contract-01", "sgwc-altai-contract-02", "sgwc-altai-contract-03", "sgwc-altai-contract-04", "sgwc-altai-contract-05", "sgwc-altai-exfil", "sgwc-kolchak-contract-01", "sgwc-kolchak-contract-02", "sgwc-kolchak-contract-03", "sgwc-kolchak-contract-04", "sgwc-kolchak-contract-05", "sgwc-kolchak-exfil", "sgwc-beketov-contract-01", "sgwc-beketov-contract-02", "sgwc-beketov-contract-03", "sgwc-beketov-contract-04", "sgwc-beketov-contract-05", "sgwc-beketov-exfil", "sgwc-arak-contract-01", "sgwc-arak-contract-02", "sgwc-arak-contract-03", "sgwc-arak-contract-04", "sgwc-arak-contract-05", "sgwc-arak-contract-06", "sgwc-arak-exfil", "sgwc-sib-contract-01", "sgwc-sib-contract-02", "sgwc-sib-contract-03", "sgwc-sib-contract-04", "sgwc-sib-exfil"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0034", "title": "Question Time", "desc": "Interrogate Three Officers in the Altai Mountains", "points": 3, "toast": "Three officers, all suddenly very chatty. Better answers than the telly version, too.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-altai-challenge-01"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0035", "title": "Heads Will Roll Call", "desc": "Perform 20 Headshots in the Altai Mountains", "points": 4, "toast": "Twenty hats now have ventilation. Helmets remain a suggestion.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-altai-challenge-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0036", "title": "Silent but Deadly", "desc": "Gas Five Enemies in the Altai Mountains", "points": 4, "toast": "Five blokes, one smell. Nobody's owning up to it.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-altai-challenge-03"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0037", "title": "Nothing to Report", "desc": "Eliminate Ivanovsky Without Raising the Alarm", "points": 6, "toast": "Not a siren, not a shout. The night shift's in for an awkward handover.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-altai-challenge-04"], "grades": [], "secret": ["Secret Challenge", "Complete Challenge 4 in the Altai Mountains"]},
+  {"id": "sgwc-ach-0038", "title": "Three for a Tenner", "desc": "Kill Ivanovsky and His Assistants Within Ten Seconds", "points": 7, "toast": "Ten seconds, whole department made redundant. HR would like to know your secret.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-altai-challenge-05"], "grades": [], "secret": ["Secret Challenge", "Complete Challenge 5 in the Altai Mountains"]},
+  {"id": "sgwc-ach-0039", "title": "Nothing Personnel", "desc": "Complete All Altai Contracts Killing Only Ivanovsky", "points": 8, "toast": "You tiptoed past an entire army for one man. That's either discipline or a grudge.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-altai-challenge-06"], "grades": [], "secret": ["Secret Challenge", "Complete Challenge 6 in the Altai Mountains"]},
+  {"id": "sgwc-ach-0040", "title": "The Weakest Link", "desc": "Perform Five Chain Kills in Kolchak Harbor", "points": 5, "toast": "Five chains, no loose ends. Five very short walks of shame.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-kolchak-challenge-01"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0041", "title": "Boom Town", "desc": "Blow Up Ten Enemies in Kolchak Harbor", "points": 4, "toast": "Ten enemies, redistributed across the docks. Somebody fetch a very big mop.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-kolchak-challenge-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0042", "title": "Mine, All Mine", "desc": "Kill Three Enemies Using Mines in Kolchak Harbor", "points": 4, "toast": "Three people should have looked down. There was probably a sign.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-kolchak-challenge-03"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0043", "title": "A Quiet Word with Management", "desc": "Kill Kurchatova and Sekhov Without Raising the Alarm", "points": 6, "toast": "Two big names, not one raised eyebrow. Proper hush-hush, that.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-kolchak-challenge-04"], "grades": [], "secret": ["Secret Challenge", "Complete Challenge 4 in Kolchak Harbor"]},
+  {"id": "sgwc-ach-0044", "title": "Early Doors", "desc": "Kill Nizhlev Within the First Five Minutes", "points": 7, "toast": "Five minutes in and he's already clocked off. So to speak.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-kolchak-challenge-05"], "grades": [], "secret": ["Secret Challenge", "Complete Challenge 5 in Kolchak Harbor"]},
+  {"id": "sgwc-ach-0045", "title": "Silent Running", "desc": "Complete All Kolchak Contracts Without Raising the Alarm", "points": 10, "toast": "The whole harbour, and nobody so much as dropped a spanner. Library voices all round.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-kolchak-challenge-06"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0046", "title": "Cover Charge", "desc": "Kill Five Enemies Through Obstacles in Beketov Valley", "points": 5, "toast": "They hid behind a wall. You took that as a suggestion.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-beketov-challenge-01"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0047", "title": "Social Distancing", "desc": "Kill Five Enemies from 200 Metres in Beketov Valley", "points": 4, "toast": "Two hundred metres apart at all times. Stay safe, stay bloody miles away.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-beketov-challenge-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0048", "title": "Buy One, Get One Dead", "desc": "Perform Ten Double Kills in Beketov Valley", "points": 5, "toast": "Ten lots of two. Better value than the meal deal.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-beketov-challenge-03"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0049", "title": "Mob Grilled", "desc": "Interrogate Dorzhiev", "points": 6, "toast": "He talked. They always do once the knife joins the meeting.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-beketov-challenge-04"], "grades": [], "secret": ["Secret Challenge", "Complete Challenge 4 in Beketov Valley"]},
+  {"id": "sgwc-ach-0050", "title": "Long-Distance Relationship", "desc": "Kill Both Beketov Targets from More Than 300 Metres", "points": 7, "toast": "Two breakups, three hundred metres each. It's not them, it's you.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-beketov-challenge-05"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0051", "title": "Up Close and Impersonal", "desc": "Complete All Beketov Contracts Using Only Stealth Kills", "points": 10, "toast": "You own a very expensive rifle and did the lot by hand. Contrary bugger.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-beketov-challenge-06"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0052", "title": "Duet Yourself", "desc": "Perform Two Sync Shots with the Sniper Turret in Arakcheyev Fortress", "points": 5, "toast": "You and a gun on a tripod, perfectly in time. Healthiest relationship you've had all year.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-arak-challenge-01"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0053", "title": "See You Never", "desc": "Blind Ten Enemies in Arakcheyev Fortress", "points": 4, "toast": "Ten pairs of eyes, out of office. Love is blind, and so is the bloke on the gate.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-arak-challenge-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0054", "title": "Group Discount", "desc": "Kill Five Enemies with One Explosion in Arakcheyev Fortress", "points": 6, "toast": "Five for the price of one bang. They will insist on standing together.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-arak-challenge-03"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0055", "title": "Second Opinion", "desc": "Find and Kill Only the Real Dr Alikhanova", "points": 6, "toast": "You checked before you shot. That's practically good manners.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-arak-challenge-04"], "grades": [], "secret": ["Secret Challenge", "Complete Challenge 4 in Arakcheyev Fortress"]},
+  {"id": "sgwc-ach-0056", "title": "Same-Day Appointment", "desc": "Kill Zaytsev and the Real Alikhanova Within Eight Minutes", "points": 7, "toast": "Two names, eight minutes. The NHS would kill for that sort of turnaround.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-arak-challenge-05"], "grades": [], "secret": ["Secret Challenge", "Complete Challenge 5 in Arakcheyev Fortress"]},
+  {"id": "sgwc-ach-0057", "title": "No Take-Backs", "desc": "Complete All Arakcheyev Contracts Without Loading Checkpoints", "points": 10, "toast": "One life, no do-overs, no fibbing. Your nerves can come down off the ceiling now.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-arak-challenge-06"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0058", "title": "Have You Tried Turning It Off", "desc": "Disable Ten Electronic Devices in Sibirskaya-7 Junction", "points": 4, "toast": "Ten gadgets, stone dead. Turning them on again is somebody else's department.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-sib-challenge-01"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0059", "title": "It's Raining Henchmen", "desc": "Perform Five Deaths from Above in Sibirskaya-7 Junction", "points": 5, "toast": "Five men stopped by falling you. Always check the ceiling, lads.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-sib-challenge-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0060", "title": "Heavy Metal Fatigue", "desc": "Kill Ten Heavy Enemies in Sibirskaya-7 Junction", "points": 6, "toast": "Ten walking wardrobes, toppled. Lift with the knees next time.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-sib-challenge-03"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0061", "title": "Quiet Carriage", "desc": "Sabotage the Train Without Raising the Alarm", "points": 7, "toast": "No phones, no shouting, one large explosive. Exemplary commuter behaviour.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-sib-challenge-04"], "grades": [], "secret": ["Secret Challenge", "Complete Challenge 4 in Sibirskaya-7 Junction"]},
+  {"id": "sgwc-ach-0062", "title": "Working Remotely", "desc": "Eliminate Kurchatov from More Than 100 Metres", "points": 6, "toast": "A hundred metres out and the job's done. No need to come into the office at all.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-sib-challenge-05"], "grades": [], "secret": ["Secret Challenge", "Complete Challenge 5 in Sibirskaya-7 Junction"]},
+  {"id": "sgwc-ach-0063", "title": "Siberian Express", "desc": "Complete All Sibirskaya-7 Contracts in Under 25 Minutes", "points": 9, "toast": "Four contracts in under twenty-five minutes, and not one replacement bus in sight.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-sib-challenge-06"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0064", "title": "Above and Beyond", "desc": "Complete All Six Challenges in the Altai Mountains", "points": 7, "toast": "Six out of six. You could have just shot the bloke and gone home, but no.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-altai-challenge-01", "sgwc-altai-challenge-02", "sgwc-altai-challenge-03", "sgwc-altai-challenge-04", "sgwc-altai-challenge-05", "sgwc-altai-challenge-06"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0065", "title": "Docked Full Marks", "desc": "Complete All Six Challenges in Kolchak Harbor", "points": 7, "toast": "Every harbour challenge done. The gulls are quietly impressed.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-kolchak-challenge-01", "sgwc-kolchak-challenge-02", "sgwc-kolchak-challenge-03", "sgwc-kolchak-challenge-04", "sgwc-kolchak-challenge-05", "sgwc-kolchak-challenge-06"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0066", "title": "Show-Off Valley", "desc": "Complete All Six Challenges in Beketov Valley", "points": 7, "toast": "Near, far, straight through a wall. You've made your point.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-beketov-challenge-01", "sgwc-beketov-challenge-02", "sgwc-beketov-challenge-03", "sgwc-beketov-challenge-04", "sgwc-beketov-challenge-05", "sgwc-beketov-challenge-06"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0067", "title": "Fortress Mentality", "desc": "Complete All Six Challenges in Arakcheyev Fortress", "points": 7, "toast": "Every party trick in the book, performed inside a fortress. Mental behaviour. Lovely stuff.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-arak-challenge-01", "sgwc-arak-challenge-02", "sgwc-arak-challenge-03", "sgwc-arak-challenge-04", "sgwc-arak-challenge-05", "sgwc-arak-challenge-06"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0068", "title": "Junction Function", "desc": "Complete All Six Challenges in Sibirskaya-7 Junction", "points": 7, "toast": "Six ways to ruin a railway. The trainspotters are livid.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-sib-challenge-01", "sgwc-sib-challenge-02", "sgwc-sib-challenge-03", "sgwc-sib-challenge-04", "sgwc-sib-challenge-05", "sgwc-sib-challenge-06"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0069", "title": "Thirty Love", "desc": "Complete Every Challenge in All Five Regions", "points": 22, "toast": "Thirty challenges. The game would have settled for twenty-four, you ridiculous overachiever.", "cat": "Challenges", "tier": "side", "needs": ["sgwc-altai-challenge-01", "sgwc-altai-challenge-02", "sgwc-altai-challenge-03", "sgwc-altai-challenge-04", "sgwc-altai-challenge-05", "sgwc-altai-challenge-06", "sgwc-kolchak-challenge-01", "sgwc-kolchak-challenge-02", "sgwc-kolchak-challenge-03", "sgwc-kolchak-challenge-04", "sgwc-kolchak-challenge-05", "sgwc-kolchak-challenge-06", "sgwc-beketov-challenge-01", "sgwc-beketov-challenge-02", "sgwc-beketov-challenge-03", "sgwc-beketov-challenge-04", "sgwc-beketov-challenge-05", "sgwc-beketov-challenge-06", "sgwc-arak-challenge-01", "sgwc-arak-challenge-02", "sgwc-arak-challenge-03", "sgwc-arak-challenge-04", "sgwc-arak-challenge-05", "sgwc-arak-challenge-06", "sgwc-sib-challenge-01", "sgwc-sib-challenge-02", "sgwc-sib-challenge-03", "sgwc-sib-challenge-04", "sgwc-sib-challenge-05", "sgwc-sib-challenge-06"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0070", "title": "Cold Comfort", "desc": "Complete the Altai Mountains on Sniper Difficulty or Higher", "points": 6, "toast": "Standard difficulty, sub-zero conditions. The stabilisers are off.", "cat": "Difficulty", "tier": "side", "needs": [], "grades": [["altai", 1]], "secret": null},
+  {"id": "sgwc-ach-0071", "title": "Sea Legs", "desc": "Complete Kolchak Harbor on Sniper Difficulty or Higher", "points": 6, "toast": "Proper difficulty, proper harbour. No armbands in sight.", "cat": "Difficulty", "tier": "side", "needs": [], "grades": [["kolchak", 1]], "secret": null},
+  {"id": "sgwc-ach-0072", "title": "Level-Headed", "desc": "Complete Beketov Valley on Sniper Difficulty or Higher", "points": 6, "toast": "Steady hands, clear eyes, runny nose. Beketov as intended.", "cat": "Difficulty", "tier": "side", "needs": [], "grades": [["beketov", 1]], "secret": null},
+  {"id": "sgwc-ach-0073", "title": "Storming Effort", "desc": "Complete Arakcheyev Fortress on Sniper Difficulty or Higher", "points": 6, "toast": "The fortress on a grown-up setting. Look at you, all professional.", "cat": "Difficulty", "tier": "side", "needs": [], "grades": [["arak", 1]], "secret": null},
+  {"id": "sgwc-ach-0074", "title": "On the Right Track", "desc": "Complete Sibirskaya-7 Junction on Sniper Difficulty or Higher", "points": 6, "toast": "Last stop, standard fare. Ticket thoroughly punched.", "cat": "Difficulty", "tier": "side", "needs": [], "grades": [["sib", 1]], "secret": null},
+  {"id": "sgwc-ach-0075", "title": "Ice in Your Veins", "desc": "Complete the Altai Mountains on Deadeye Difficulty", "points": 10, "toast": "Top difficulty, and you made the mountain blink first.", "cat": "Difficulty", "tier": "side", "needs": [], "grades": [["altai", 2]], "secret": null},
+  {"id": "sgwc-ach-0076", "title": "Off the Deep End", "desc": "Complete Kolchak Harbor on Deadeye Difficulty", "points": 10, "toast": "Deadeye harbour, done. You absolute barnacle.", "cat": "Difficulty", "tier": "side", "needs": [], "grades": [["kolchak", 2]], "secret": null},
+  {"id": "sgwc-ach-0077", "title": "Valley High", "desc": "Complete Beketov Valley on Deadeye Difficulty", "points": 11, "toast": "Hardest setting, whole valley. Somebody get this lunatic a blanket.", "cat": "Difficulty", "tier": "side", "needs": [], "grades": [["beketov", 2]], "secret": null},
+  {"id": "sgwc-ach-0078", "title": "Hold the Fort", "desc": "Complete Arakcheyev Fortress on Deadeye Difficulty", "points": 12, "toast": "Deadeye fortress, cracked. They'll be wanting a refund on those walls.", "cat": "Difficulty", "tier": "side", "needs": [], "grades": [["arak", 2]], "secret": null},
+  {"id": "sgwc-ach-0079", "title": "Off the Rails", "desc": "Complete Sibirskaya-7 Junction on Deadeye Difficulty", "points": 12, "toast": "Last region, hardest way. You did that on purpose, you mad sod.", "cat": "Difficulty", "tier": "side", "needs": [], "grades": [["sib", 2]], "secret": null},
+  {"id": "sgwc-ach-0080", "title": "Eye Spy with My Little Deadeye", "desc": "Complete All Five Regions on Deadeye Difficulty", "points": 30, "toast": "Every region, top difficulty. Opticians speak of you in whispers.", "cat": "Difficulty", "tier": "side", "needs": [], "grades": [["altai", 2], ["kolchak", 2], ["beketov", 2], ["arak", 2], ["sib", 2]], "secret": null},
+  {"id": "sgwc-ach-0081", "title": "Home on the Range", "desc": "Complete the Bajkit Proving Ground", "points": 3, "toast": "Targets that don't shoot back. Savour it.", "cat": "Training and Signature Kills", "tier": "side", "needs": ["sgwc-training-bajkit"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0082", "title": "Trip the Tripod Fantastic", "desc": "Kill a Main Target with the Remote Sniper Turret", "points": 6, "toast": "You made a robot do it. Still counts. Still creepy.", "cat": "Training and Signature Kills", "tier": "side", "needs": ["sgwc-any-signature-turret"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0083", "title": "Drop-In Appointment", "desc": "Kill a Main Target with a Death from Above", "points": 6, "toast": "Gravity did the heavy lifting. You did the landing.", "cat": "Training and Signature Kills", "tier": "side", "needs": ["sgwc-any-signature-above"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0084", "title": "Chain of Command", "desc": "Kill a Main Target with a Chain Kill", "points": 6, "toast": "One guard, then the gaffer, without breaking stride. Promotions all round.", "cat": "Training and Signature Kills", "tier": "side", "needs": ["sgwc-any-signature-chain"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0085", "title": "Shoot and Scoot", "desc": "Exfiltrate Within One Minute of Killing Igor Sekhov", "points": 6, "toast": "Sixty seconds from bang to gone. You didn't even stop for a biscuit.", "cat": "Training and Signature Kills", "tier": "side", "needs": ["sgwc-kolchak-signature-sekhov-exit"], "grades": [], "secret": ["Secret Signature Kill", "Pull Off the Signature Kill in Kolchak Harbor"]},
+  {"id": "sgwc-ach-0086", "title": "Parking Fine", "desc": "Kill Agvan G. Dorzhiev with an Anti-Tank Mine While He Is in His Vehicle", "points": 7, "toast": "That's what happens when you don't check under the car. A clamp would've been kinder.", "cat": "Training and Signature Kills", "tier": "side", "needs": ["sgwc-beketov-signature-dorzhiev-mine"], "grades": [], "secret": ["Secret Signature Kill", "Pull Off the Signature Kill in Beketov Valley"]},
+  {"id": "sgwc-ach-0087", "title": "Signed, Sealed, Dismembered", "desc": "Pull Off All Five Signature Kills", "points": 10, "toast": "Five kills with your name all over them. Metaphorically. Please wipe the prints.", "cat": "Training and Signature Kills", "tier": "side", "needs": ["sgwc-any-signature-turret", "sgwc-any-signature-above", "sgwc-any-signature-chain", "sgwc-kolchak-signature-sekhov-exit", "sgwc-beketov-signature-dorzhiev-mine"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0088", "title": "Yash Flow Problem", "desc": "Collect the Bounty on Captain Ivan Yashin", "points": 4, "toast": "Captain Yashin's account is closed. Yours just went up.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-altai-bounty-01"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0089", "title": "Vaslav the Mohicans", "desc": "Collect the Bounty on Sergeant Vaslav Mikhalkov", "points": 4, "toast": "The sergeant's been stood down. Permanently, and without a leaving card.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-altai-bounty-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0090", "title": "Cherenkov Radiation", "desc": "Collect the Bounty on Lieutenant Mikhail Cherenkov", "points": 5, "toast": "A faint blue glow, then nothing. It's a physics joke. The lieutenant didn't get it either.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-kolchak-bounty-01"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0091", "title": "Varsh Your Hands", "desc": "Collect the Bounty on Officer Sergei Varshavski", "points": 5, "toast": "Varshavski, scrubbed out. Twenty seconds with soap, please.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-kolchak-bounty-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0092", "title": "Arensky You Glad", "desc": "Collect the Bounty on Alexei Arensky", "points": 5, "toast": "Aren't you glad you stopped to check the bounty? He isn't.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-beketov-bounty-01"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0093", "title": "Leonid on Me", "desc": "Collect the Bounty on Officer Leonid Streltsov", "points": 5, "toast": "He leaned on the wrong people. You leaned on the trigger.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-beketov-bounty-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0094", "title": "Private Matters", "desc": "Collect the Bounty on Private Ilya Stoletov", "points": 6, "toast": "A private, privately dealt with. Discretion guaranteed.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-arak-bounty-01"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0095", "title": "Stubbed Out", "desc": "Collect the Bounty on Boris Tabakov", "points": 6, "toast": "Tabakov has been extinguished. Smoking area's outside, lads.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-arak-bounty-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0096", "title": "Easy for You to Say", "desc": "Collect the Bounty on Captain Andrei Dargomyzhsky", "points": 6, "toast": "Good luck getting that surname on a headstone, Captain.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-sib-bounty-01"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0097", "title": "Bear with Me", "desc": "Collect the Bounty on Konstantin Ursov", "points": 6, "toast": "Ursov's hibernating early this year. Very early.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-sib-bounty-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0098", "title": "Two Birds, Thin Air", "desc": "Collect Both Bounties in the Altai Mountains", "points": 7, "toast": "Both Altai bounties in the bag. The mountain's resale value is up.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-altai-bounty-01", "sgwc-altai-bounty-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0099", "title": "Pier Review", "desc": "Collect Both Bounties in Kolchak Harbor", "points": 7, "toast": "Two names, both struck off. Thorough work, would kill again.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-kolchak-bounty-01", "sgwc-kolchak-bounty-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0100", "title": "Double Cheque", "desc": "Collect Both Bounties in Beketov Valley", "points": 7, "toast": "Beketov pays twice. Don't tell the taxman.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-beketov-bounty-01", "sgwc-beketov-bounty-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0101", "title": "Pay Per View", "desc": "Collect Both Bounties in Arakcheyev Fortress", "points": 7, "toast": "Both fortress bounties settled. Lovely sightlines, too.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-arak-bounty-01", "sgwc-arak-bounty-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0102", "title": "Return Ticket", "desc": "Collect Both Bounties in Sibirskaya-7 Junction", "points": 7, "toast": "You came back for the second one. That's dedication, or a mortgage.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-sib-bounty-01", "sgwc-sib-bounty-02"], "grades": [], "secret": null},
+  {"id": "sgwc-ach-0103", "title": "Bountiful Harvest", "desc": "Collect Every Bounty in All Five Regions", "points": 23, "toast": "Ten names, ten payouts. The list is blank and your wallet won't shut.", "cat": "Bounties", "tier": "hunt", "needs": ["sgwc-altai-bounty-01", "sgwc-altai-bounty-02", "sgwc-kolchak-bounty-01", "sgwc-kolchak-bounty-02", "sgwc-beketov-bounty-01", "sgwc-beketov-bounty-02", "sgwc-arak-bounty-01", "sgwc-arak-bounty-02", "sgwc-sib-bounty-01", "sgwc-sib-bounty-02"], "grades": [], "secret": null}
+];
+const RESEARCHED = "23 December 2026";
+const SOURCES = [["PowerPyx: trophy guide and roadmap", "https://www.powerpyx.com/sniper-ghost-warrior-contracts-trophy-guide-roadmap/"], ["Sniper Ghost Warrior Wiki: Contracts", "https://sniperghostwarrior.fandom.com/wiki/Sniper_Ghost_Warrior:_Contracts"], ["Gamepressure: game guide", "https://www.gamepressure.com/sniper-ghost-warrior-contracts"], ["SteamDB: DLC list", "https://steamdb.info/app/973580/dlc"], ["Prima Games: Sibirskaya-7 Junction guide", "https://primagames.com/gaming/sniper-ghost-warrior-contracts-sibirskaya-7-junction-mission-and-challenges-guide"], ["PSNProfiles: bounty list by region", "https://psnprofiles.com/trophy/10008-sniper-ghost-warrior-contracts/26-assassin"], ["GOG: store page and playtime", "https://www.gog.com/en/game/sniper_ghost_warrior_contracts"], ["ITC.ua: review", "https://itc.ua/articles/sniper-ghost-warrior-contracts-sibirskaya-narodnaya-respublika/"]];
+
+
+// ---------- lookups
+const byId = Object.fromEntries(MEMBERS.map(m => [m.id, m]));
+const achById = Object.fromEntries(ACHIEVEMENTS.map(a => [a.id, a]));
+const region = Object.fromEntries(REGIONS.map(r => [r.key, r]));
+const feeds = {};                                   // loggable id → achievements it feeds
+for (const a of ACHIEVEMENTS) {
+  for (const n of a.needs) (feeds[n] ||= []).push(a);
+  for (const [r] of a.grades) { const l = (feeds["sgwc-" + r + "-difficulty"] ||= []); if (!l.includes(a)) l.push(a); }
+}
+const gradeId = r => "sgwc-" + r + "-difficulty";
+const GRADES = ["Not yet", "Sniper", "Deadeye"];
+const UNITS = MEMBERS.length + REGIONS.length * 2;
+const VIEWS = [["map", "Contract Map", "Map"], ...REGIONS.map(r => [r.key, r.name, r.short]), ["ach", "Achievements", "Achievements"]];
+const viewName = Object.fromEntries(VIEWS.map(v => [v[0], v[1]]));
+const viewOf = id => byId[id] ? (byId[id].region === "any" ? "map" : byId[id].region) : id.replace(/^sgwc-|-difficulty$/g, "");
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const validDate = s => typeof s === "string" && /^\d{4}-\d\d-\d\dT/.test(s) && !isNaN(Date.parse(s));
+
+// ---------- state
+const fresh = () => ({v: 1, game: CODE, ticks: {}, grades: {}, earned: {}, revealed: {}, resume: null, notify: window.MediaDashboardGuide?.popups!==false});
+let memory = null;                                   // used when storage is blocked
+function read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return memory; } }
+function write() { memory = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+function clean(raw) {                                // accepts partial and older saves; reports what it skipped
+  const s = fresh(); let skipped = 0;
+  const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+  for (const [id, t] of Object.entries(obj(raw.ticks))) if (byId[id]) { if (t) s.ticks[id] = validDate(t) ? t : new Date().toISOString(); } else skipped++;
+  for (const [r, g] of Object.entries(obj(raw.grades))) if (region[r]) { const n = Math.max(0, Math.min(2, Math.trunc(Number(g)) || 0)); if (n) s.grades[r] = n; } else skipped++;
+  for (const [id, t] of Object.entries(obj(raw.earned))) if (achById[id]) { if (validDate(t)) s.earned[id] = t; } else skipped++;
+  for (const id of Object.keys(obj(raw.revealed))) if (byId[id]) s.revealed[id] = true;
+  const res = obj(raw.resume); if (res.id && (byId[res.id] || region[viewOf(String(res.id))])) s.resume = {id: String(res.id)};
+  const no = raw.notify ?? obj(raw.settings).toasts; if (typeof no === "boolean") s.notify = no; // kept under settings before
+  return {s, skipped};
+}
+const stored = read();
+let S = stored && stored.game === CODE ? clean(stored).s : fresh();
+const ui = {view: "map", filter: "all", sort: "list", open: null, also: null, confirm: null, query: ""};
+
+// ---------- scoring
+const has = id => !!S.ticks[id];
+function progress(a) {
+  const done = a.needs.filter(has).length + a.grades.filter(([r, g]) => (S.grades[r] || 0) >= g).length;
+  return {done, total: a.needs.length + a.grades.length};
+}
+function recompute() {
+  const now = new Date().toISOString(), won = [];
+  for (const a of ACHIEVEMENTS) {
+    const p = progress(a), met = p.done === p.total;
+    if (met && !S.earned[a.id]) { S.earned[a.id] = now; won.push(a); }
+    if (!met && S.earned[a.id]) delete S.earned[a.id];
+  }
+  return won;
+}
+const earnedG = () => ACHIEVEMENTS.reduce((n, a) => n + (S.earned[a.id] ? a.points : 0), 0);
+const loggedUnits = () => Object.keys(S.ticks).length + REGIONS.reduce((n, r) => n + (S.grades[r.key] || 0), 0);
+function publish() {
+  const payload = {
+    earned: earnedG(), total: TOTAL_G,
+    objectives: {completed: loggedUnits(), total: UNITS},
+    achievements: ACHIEVEMENTS.filter(a => S.earned[a.id]).map(a => ({id: a.id, title: a.title + " - " + a.desc, points: a.points, earnedAt: S.earned[a.id]}))
+  };
+  try { localStorage.setItem("gamerscore", JSON.stringify(payload)); } catch {}
+  try { window.MediaDashboardGamerscore?.publish(payload); } catch {}
+}
+function commit(silent) {
+  const won = recompute(); write(); publish(); render();
+  if (!silent && S.notify) won.forEach(toast);
+}
+function setTick(id, on) {
+  if (on) { S.ticks[id] = new Date().toISOString(); S.resume = {id}; } else delete S.ticks[id];
+}
+
+// ---------- names (spoiler-safe until logged or revealed)
+const memberHidden = m => !!m.safe && !has(m.id) && !S.revealed[m.id];
+const label = m => memberHidden(m) ? m.safe : m.name;
+const achHidden = a => !!a.secret && !S.earned[a.id] && !a.needs.every(n => S.revealed[n]);
+const achTitle = a => achHidden(a) ? a.secret[0] : a.title;
+const achDesc = a => achHidden(a) ? a.secret[1] : a.desc;
+const where = m => m.region === "any" ? "Any region" : region[m.region].name;
+
+// ---------- pieces
+function chips(id, level) {
+  return (feeds[id] || []).filter(a => !level || a.grades.length).map(a => {
+    const p = progress(a), got = !!S.earned[a.id], single = p.total === 1;
+    const next = !got && !single && p.total - p.done === 1 && !has(id) && !level;
+    const txt = got ? `<b>${esc(achTitle(a))}</b> earned` : single ? `<b>${a.points}G</b> ${esc(achTitle(a))}`
+      : next ? `<b>Next tick unlocks ${esc(achTitle(a))}</b> ${a.points}G` : `${esc(achTitle(a))} <b class="num">${p.done}/${p.total}</b>`;
+    return `<button type="button" class="chip${got ? " got" : next ? " next" : ""}" data-ach="${a.id}" data-k="c-${id}-${a.id}">${txt}</button>`;
+  }).join("");
+}
+function row(id, note) {
+  const m = byId[id], hid = memberHidden(m);
+  return `<div class="row" id="r-${id}" data-row="${id}">
+    <div class="rowline"><label class="tick"><input type="checkbox" data-tick="${id}" data-k="t-${id}"${has(id) ? " checked" : ""}><span class="nm${hid ? " hid" : ""}">${esc(label(m))}</span></label>
+    ${hid ? `<button type="button" class="linky" data-reveal="${id}" data-k="v-${id}" aria-label="Reveal the real name of: ${esc(m.safe)}">Reveal</button>` : ""}</div>
+    ${m.tip || note ? `<p class="sub">${esc(note || m.tip)}</p>` : ""}
+    <div class="chips">${chips(id)}</div>${ui.also === id ? also(id) : ""}</div>`;
+}
+function also(id) {
+  const left = (TIES[id] || []).filter(x => !has(x)); if (!left.length) return "";
+  return `<div class="also" role="group" aria-label="Related challenges"><strong>${byId[id].family === "exfil" ? "Did the whole run also count for this?" : "Did you also manage this on the same target?"}</strong>
+    <div class="btns">${left.map(x => `<button type="button" class="btn" data-log="${x}" data-k="l-${x}">Log: ${esc(label(byId[x]))}</button>`).join("")}
+    <button type="button" class="linky" data-dismiss data-k="dismiss">No, close this</button></div></div>`;
+}
+const units = r => MEMBERS.filter(m => m.region === r);
+const fam = (r, ...f) => units(r).filter(m => f.includes(m.family));
+const count = l => l.filter(m => has(m.id)).length;
+function mil(r) {
+  const groups = [fam(r, "prologue", "contract", "exfil"), fam(r, "challenge"), fam(r, "bounty"), fam(r, "signature")];
+  const marks = groups.flatMap((g, i) => g.map((m, j) => `<i class="${has(m.id) ? "on" : ""}${i && !j ? " gap" : ""}"></i>`));
+  marks.push(...[1, 2].map(n => `<i class="${(S.grades[r] || 0) >= n ? "on" : ""}${n === 1 ? " gap" : ""}"></i>`));
+  return `<span class="mil" aria-hidden="true">${marks.join("")}</span>`;
+}
+const tally = r => { const all = units(r); return {done: count(all) + (S.grades[r] || 0), total: all.length + 2}; };
+const land = r => `<svg class="land" viewBox="0 0 240 72" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path d="${LAND[r]}"/></svg>`;
+
+// ---------- views
+function vMap() {
+  const near = ACHIEVEMENTS.filter(a => { const p = progress(a); return p.total > 1 && p.total - p.done === 1; });
+  return `<div class="stack"><div><h1>Contract Map</h1><p class="muted">Five regions, opened in order. Pick the one you are playing.</p></div>
+    <section class="card training" aria-label="Training"><div class="rows" style="margin:0">${row("sgwc-training-bajkit")}</div></section>
+    ${REGIONS.map(r => { const t = tally(r.key), c = fam(r.key, "contract"), h = fam(r.key, "challenge"), b = fam(r.key, "bounty");
+      return `<button type="button" class="card place" data-go="${r.key}" data-k="go-${r.key}">${land(r.key)}<span class="body"><strong>${r.name}</strong><span class="muted small">${r.blurb}</span>${mil(r.key)}</span>
+      <span class="side num"><b>${t.done} of ${t.total}</b>${count(c)}/${c.length} contracts · ${count(h)}/${h.length} challenges · ${count(b)}/${b.length} bounties</span></button>`; }).join("")}
+    ${near.length ? `<section class="card"><h2>One tick away</h2><div class="chips" style="margin-left:0">${near.map(a => `<button type="button" class="chip next" data-ach="${a.id}" data-k="n-${a.id}"><b>${esc(achTitle(a))}</b> ${a.points}G</button>`).join("")}</div></section>` : ""}
+    <section class="card"><h2>Signature kills, any region</h2><p class="muted small">Ways to finish a main target. Two more belong to one region each and sit on that region’s page.</p>
+      <div class="rows">${MEMBERS.filter(m => m.region === "any" && m.family === "signature").map(m => row(m.id)).join("")}</div></section></div>`;
+}
+function vRegion(k) {
+  const r = region[k], story = fam(k, "prologue", "contract", "exfil"), main = fam(k, "contract", "exfil"), ch = fam(k, "challenge"), bo = fam(k, "bounty"), si = fam(k, "signature");
+  const left = main.filter(m => !has(m.id)), hideable = units(k).filter(m => m.safe && !has(m.id)), hidden = hideable.filter(m => memberHidden(m));
+  const g = S.grades[k] || 0, i = REGIONS.indexOf(r), t = tally(k);
+  return `<div class="stack"><section class="card region-head">${land(k)}<h1>${r.name}</h1><p class="muted">${r.blurb}</p>
+      <div class="meta num"><span>${mil(k)}</span><span><b>${t.done} of ${t.total}</b> logged</span>
+      ${hideable.length ? `<button type="button" class="btn" data-names="${k}" data-k="names">${hidden.length ? "Reveal names in this region" : "Hide unlogged names"}</button>` : ""}</div></section>
+    <div class="cols"><div class="stack">
+      <section class="card"><div class="cardtop"><h2>Contracts</h2><span class="muted small num">${count(fam(k, "contract"))} of ${fam(k, "contract").length}</span></div>
+        <p class="muted small">Do them in any order you like, in one run or several.</p>
+        <div class="rows">${story.map(m => row(m.id)).join("")}</div>
+        ${left.length > 1 ? `<div class="confirm" style="margin-top:6px">${ui.confirm === "all-" + k ? `<span>Mark the ${left.length} items left here as done, exfil included?</span><button type="button" class="btn solid" data-allyes="${k}" data-k="allyes">Yes, mark them</button><button type="button" class="btn" data-no data-k="no">Cancel</button>`
+          : `<button type="button" class="btn" data-all="${k}" data-k="all">Mark the whole region run done</button>`}</div>` : ""}</section>
+      <section class="card grade row" style="padding:18px 20px" id="r-${gradeId(k)}"><fieldset><legend style="padding:0"><h2>Hardest full clear</h2></legend>
+        <p class="muted small">Every contract here plus the exfil, all on this setting. Deadeye counts as Sniper too. A Marksman clear is already covered by the region award.</p>
+        <div class="grades">${GRADES.map((n, v) => `<label><input type="radio" name="g-${k}" value="${v}" data-grade="${k}" data-k="g-${k}-${v}"${g === v ? " checked" : ""}><span>${n}</span></label>`).join("")}</div></fieldset>
+        <div class="chips">${chips(gradeId(k), 1)}</div></section>
+      <section class="card"><div class="cardtop"><h2>Bounties</h2><span class="muted small num">${count(bo)} of ${bo.length}</span></div>
+        <p class="muted small">Usually one target per run, showing up after your first contract. Loot the body to confirm. If you leave the area first, that bounty is gone until you replay the region.</p>
+        <div class="rows">${bo.map(m => row(m.id)).join("")}</div></section></div>
+    <div class="stack">
+      <section class="card"><div class="cardtop"><h2>Challenges</h2><span class="muted small num">${count(ch)} of ${ch.length}</span></div>
+        <p class="muted small">Progress saves between runs, so spread them out.</p><div class="rows">${ch.map(m => row(m.id)).join("")}</div></section>
+      ${si.length ? `<section class="card"><h2>Signature kill</h2><div class="rows">${si.map(m => row(m.id)).join("")}</div></section>` : ""}
+    </div></div>
+    <div class="cardtop">${i ? `<button type="button" class="btn" data-go="${REGIONS[i - 1].key}" data-k="prev">Back to ${REGIONS[i - 1].name}</button>` : "<span></span>"}${REGIONS[i + 1] ? `<button type="button" class="btn" data-go="${REGIONS[i + 1].key}" data-k="next">On to ${REGIONS[i + 1].name}</button>` : ""}</div></div>`;
+}
+const fmt = t => { try { return new Date(t).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}); } catch { return t.slice(0, 10); } };
+function achCard(a) {
+  const got = S.earned[a.id], p = progress(a), hid = achHidden(a), open = ui.open === a.id, single = p.total === 1;
+  const items = [...a.needs.map(n => [n, label(byId[n]), has(n)]), ...a.grades.map(([r, g]) => [gradeId(r), `${region[r].name} on ${GRADES[g]}`, (S.grades[r] || 0) >= g])];
+  return `<article class="ach${got ? " got" : ""}" id="a-${a.id}" tabindex="-1"><div class="badge num">${a.points}G</div><div>
+    <h3>${esc(achTitle(a))}</h3><p class="muted">${esc(achDesc(a))}</p>${got ? `<p class="line">${esc(a.toast)}</p>` : ""}
+    <div class="foot">${got ? `<span>Earned ${fmt(got)}</span>` : `<span class="bar" aria-hidden="true"><i style="width:${p.done / p.total * 100}%"></i></span><span class="num">${p.done} of ${p.total}</span>`}
+    ${single ? `<button type="button" class="linky" data-jump="${items[0][0]}" data-k="j-${a.id}" aria-label="Go to what earns ${esc(achTitle(a))}">Go to it</button>` : `<button type="button" class="linky" data-open="${a.id}" aria-expanded="${open}" data-k="o-${a.id}">${open ? "Hide what counts" : "Show what counts"}</button>`}
+    ${hid ? `<button type="button" class="linky" data-revealach="${a.id}" data-k="ra-${a.id}">Reveal</button>` : ""}</div>
+    ${open && !single ? `<ul class="feeds">${items.map(([id, n, d]) => `<li><button type="button" class="linky" data-jump="${id}" data-k="f-${a.id}-${id}">${d ? "✓ " : ""}${esc(n)}</button></li>`).join("")}</ul>` : ""}</div></article>`;
+}
+function vAch() {
+  const g = earnedG(), n = Object.keys(S.earned).length;
+  let list = ACHIEVEMENTS.filter(a => ui.filter === "all" || (ui.filter === "earned") === !!S.earned[a.id]);
+  if (ui.sort === "points") list = [...list].sort((a, b) => b.points - a.points);
+  if (ui.sort === "recent") list = [...list].sort((a, b) => (S.earned[b.id] || "").localeCompare(S.earned[a.id] || ""));
+  const cats = [...new Set(list.map(a => a.cat))];
+  const body = !list.length ? `<section class="card"><p>${ui.filter === "earned" ? "Nothing earned yet. Tick off your first objective and it will land here." : "Nothing left to earn. That is the full 1000G."}</p></section>`
+    : ui.sort !== "list" ? `<section class="card">${list.map(achCard).join("")}</section>`
+    : cats.map(c => { const l = list.filter(a => a.cat === c), all = ACHIEVEMENTS.filter(a => a.cat === c); return `<section class="card"><div class="cardtop"><h2>${c}</h2><span class="muted small num">${all.filter(a => S.earned[a.id]).length} of ${all.length}</span></div>${l.map(achCard).join("")}</section>`; }).join("");
+  return `<div class="stack"><section class="card"><h1 style="margin-bottom:10px">Achievements</h1><div class="score num"><span class="big">${g} / ${TOTAL_G}G</span><span class="muted">${n} of ${ACHIEVEMENTS.length} earned</span></div>
+    <div class="bar" role="progressbar" aria-label="Gamerscore" aria-valuemin="0" aria-valuemax="${TOTAL_G}" aria-valuenow="${g}"><i style="width:${g / TOTAL_G * 100}%"></i></div>
+    <div class="tools"><div class="seg" role="group" aria-label="Filter">${[["all", "All"], ["earned", "Earned"], ["unearned", "Unearned"]].map(([k, t]) => `<button type="button" class="btn" data-filter="${k}" data-k="fl-${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join("")}</div>
+    <label class="small">Sort by <select data-sort data-k="sort">${[["list", "List order"], ["points", "Points"], ["recent", "Recently earned"]].map(([k, t]) => `<option value="${k}"${ui.sort === k ? " selected" : ""}>${t}</option>`).join("")}</select></label></div></section>${body}</div>`;
+}
+const main = $("main"), nav = $(".nav");
+function render() {
+  const k = document.activeElement?.dataset?.k;
+  $(".crumb b").textContent = viewName[ui.view];
+  document.title = viewName[ui.view] + " · " + GAME;
+  $(".pills").innerHTML = VIEWS.slice(0, -1).map(v => `<button type="button" class="pill" data-go="${v[0]}" data-k="p-${v[0]}"${ui.view === v[0] ? ' aria-current="page"' : ""}>${v[2]}</button>`).join("");
+  $("#achpill").innerHTML = `<button type="button" class="pill g num" data-go="ach" data-k="p-ach"${ui.view === "ach" ? ' aria-current="page"' : ""} aria-label="Achievements, ${earnedG()} of ${TOTAL_G}G"><b>${earnedG()}G</b> Achievements</button>`;
+  main.innerHTML = ui.view === "map" ? vMap() : ui.view === "ach" ? vAch() : vRegion(ui.view);
+  if (k && !modalEl) $(`[data-k="${CSS.escape(k)}"]`)?.focus({preventScroll: true});
+}
+function pillIntoView() { const p = $(".pills"), c = $('[aria-current="page"]', p); if (c) p.scrollLeft = Math.max(0, c.offsetLeft - p.offsetLeft - 40); }
+
+// ---------- navigation (every history call may throw when embedded)
+const snap = () => ({view: ui.view, filter: ui.filter, sort: ui.sort, open: ui.open, y: scrollY, sgwc: 1});
+const hist = (fn, s) => { try { history[fn](s, ""); } catch {} };
+try { history.scrollRestoration = "manual"; } catch {}
+function go(view, target) {
+  hist("replaceState", snap());
+  const dock = Math.round(main.getBoundingClientRect().top + scrollY - 65 - nav.offsetHeight), docked = scrollY >= dock - 2 && scrollY > 0;
+  ui.view = view; ui.also = ui.confirm = null; render(); pillIntoView();
+  if (target) spot(target); else if (docked) scrollTo(0, dock);
+  hist("pushState", snap());
+}
+function spot(elId) {
+  const el = document.getElementById(elId); if (!el) return;
+  const r = el.getBoundingClientRect(), top = 65 + nav.offsetHeight;
+  scrollTo(0, Math.max(0, scrollY + r.top - top - Math.max(16, (innerHeight - top - r.height) / 3)));
+  (el.matches(".ach") ? el : $("input:checked", el) || $("input", el) || el).focus({preventScroll: true});
+  el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1900);
+}
+const jump = id => go(viewOf(id), "r-" + id);
+function showAch(id) { ui.filter = "all"; ui.sort = "list"; ui.open = id; go("ach", "a-" + id); }
+addEventListener("popstate", e => {
+  const s = e.state; if (!s || !s.sgwc) return;
+  if (modalEl) closeModal(true);
+  Object.assign(ui, {view: viewName[s.view] ? s.view : "map", filter: s.filter, sort: s.sort, open: s.open, also: null, confirm: null});
+  render(); pillIntoView(); scrollTo(0, s.y || 0);
+});
+const resume = () => jump(S.resume?.id || "sgwc-altai-prologue-01");
+
+// ---------- clicks and changes
+document.addEventListener("change", e => {
+  const d = e.target.dataset;
+  if (d.tick) { setTick(d.tick, e.target.checked); ui.also = e.target.checked && (TIES[d.tick] || []).some(x => !has(x)) ? d.tick : ui.also === d.tick ? null : ui.also; commit(); }
+  else if (d.grade) { const v = +e.target.value; if (v) { S.grades[d.grade] = v; S.resume = {id: gradeId(d.grade)}; } else delete S.grades[d.grade]; commit(); }
+  else if ("sort" in d) { ui.sort = e.target.value; render(); hist("replaceState", snap()); }
+  else if (d.set === "toasts") { S.notify = e.target.checked; write(); }
+  else if (d.set === "file" && e.target.files[0]) { const f = e.target.files[0]; f.text().then(importText, () => say("That file could not be read.")); e.target.value = ""; }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.go) go(d.go);
+  else if (d.ach) showAch(d.ach);
+  else if (d.jump) jump(d.jump);
+  else if (d.reveal) { S.revealed[d.reveal] = true; write(); render(); $(`[data-tick="${d.reveal}"]`)?.focus({preventScroll: true}); }
+  else if (d.revealach) { achById[d.revealach].needs.forEach(n => (S.revealed[n] = true)); write(); render(); }
+  else if (d.names) { const l = units(d.names).filter(m => m.safe && !has(m.id)), show = l.some(memberHidden); l.forEach(m => show ? (S.revealed[m.id] = true) : delete S.revealed[m.id]); write(); render(); }
+  else if (d.log) { const from = ui.also; setTick(d.log, true); if (!(TIES[from] || []).some(x => !has(x))) ui.also = null; commit(); }
+  else if ("dismiss" in d) { const id = ui.also; ui.also = null; render(); $(`[data-tick="${id}"]`)?.focus({preventScroll: true}); }
+  else if (d.all) { ui.confirm = "all-" + d.all; render(); $('[data-k="allyes"]')?.focus({preventScroll: true}); }
+  else if (d.allyes) { fam(d.allyes, "contract", "exfil").forEach(m => { if (!has(m.id)) setTick(m.id, true); }); ui.confirm = null; commit(); $(`[data-tick="sgwc-${d.allyes}-exfil"]`)?.focus({preventScroll: true}); }
+  else if ("no" in d) { ui.confirm = null; render(); $('[data-k="all"]')?.focus({preventScroll: true}); }
+  else if (d.filter) { ui.filter = d.filter; render(); hist("replaceState", snap()); }
+  else if (d.open) { ui.open = ui.open === d.open ? null : d.open; render(); }
+  else if (d.act) act(d.act, b);
+});
+
+// ---------- modals
+let modalEl = null, backTo = null, backY = 0;
+function openModal(title, html, first) {
+  if (modalEl) closeModal(true);
+  backTo = document.activeElement; backY = scrollY;
+  modalEl = document.createElement("div"); modalEl.className = "dim";
+  modalEl.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${title}"><div class="modal-head"><h2>${title}</h2><button type="button" class="btn" data-act="close">Close</button></div><div class="modal-body">${html}</div></div>`;
+  document.body.append(modalEl);
+  modalEl.addEventListener("mousedown", e => { if (e.target === modalEl) closeModal(); });
+  (first && $(first, modalEl) || $("button", modalEl)).focus();
+}
+function closeModal(quiet) {
+  if (artDlg.open) { artDlg.close(); return; }
+  if (!modalEl) return; modalEl.remove(); modalEl = null;
+  if (quiet) return;
+  scrollTo(0, backY); (backTo && backTo.isConnected ? backTo : backTo?.dataset?.k && $(`[data-k="${CSS.escape(backTo.dataset.k)}"]`) || btnMenu).focus({preventScroll: true});
+}
+document.addEventListener("keydown", e => {
+  if (!modalEl || artDlg.open) return;
+  if (e.key === "Escape") { e.preventDefault(); closeModal(); }
+  if (e.key === "Tab") {
+    const f = $$("button,input,select,textarea,a[href]", modalEl).filter(x => x.offsetParent !== null && !x.disabled), a = document.activeElement;
+    if (e.shiftKey && (a === f[0] || !modalEl.contains(a))) { e.preventDefault(); f.at(-1).focus(); }
+    else if (!e.shiftKey && (a === f.at(-1) || !modalEl.contains(a))) { e.preventDefault(); f[0].focus(); }
+  }
+});
+function openSearch() {
+  openModal("Search", `<input type="search" id="q" placeholder="Contract, challenge, bounty or achievement" aria-label="Search everything" autocomplete="off"><ul class="results" id="res"></ul>`, "#q");
+  const q = $("#q"); q.value = ui.query; q.select(); q.addEventListener("input", () => { ui.query = q.value; results(); }); results();
+}
+function results() {
+  const words = ui.query.toLowerCase().split(/\s+/).filter(Boolean), out = $("#res");
+  if (!words.length) { out.innerHTML = `<li class="muted small">Hidden names stay hidden here too, so search by region or type if a contract is still secret.</li>`; return; }
+  const hit = s => words.every(w => s.toLowerCase().includes(w)), kind = {contract: "Contract", challenge: "Challenge", bounty: "Bounty", exfil: "Exfil", prologue: "Opening", signature: "Signature kill", training: "Training"};
+  const l = [...MEMBERS.map(m => [`data-res="${m.id}"`, label(m), `${kind[m.family]}, ${where(m)}${has(m.id) ? ", logged" : ""}`]),
+    ...REGIONS.map(r => [`data-res="${gradeId(r.key)}"`, `Difficulty clear: ${r.name}`, "Sniper or Deadeye"]),
+    ...ACHIEVEMENTS.map(a => [`data-resach="${a.id}"`, achTitle(a), `Achievement, ${a.points}G. ${achDesc(a)}`])].filter(x => hit(x[1] + " " + x[2]));
+  out.innerHTML = l.length ? l.map(([at, n, s]) => `<li><button type="button" ${at}><strong>${esc(n)}</strong><br><span class="muted small">${esc(s)}</span></button></li>`).join("") : `<li class="muted">Nothing matches. Try a region name or “bounty”.</li>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-res],[data-resach]"); if (!b) return;
+  closeModal(true); scrollTo(0, backY); b.dataset.res ? jump(b.dataset.res) : showAch(b.dataset.resach);
+});
+let say = t => { const el = $("#msg"); if (el) el.textContent = t; };
+function corrections() {
+  const q = ($("#cq")?.value || "").toLowerCase(), box = $("#corr"); if (!box) return;
+  const l = [...MEMBERS.filter(m => has(m.id)).map(m => [m.id, m.name, where(m)]), ...REGIONS.filter(r => S.grades[r.key]).map(r => [gradeId(r.key), GRADES[S.grades[r.key]] + " clear", r.name])].filter(x => (x[1] + " " + x[2]).toLowerCase().includes(q));
+  box.innerHTML = l.length ? l.map(([id, n, w]) => `<div class="corr"><span><strong>${esc(n)}</strong><br><span class="muted small">${esc(w)}</span></span><button type="button" class="btn" data-act="undo" data-id="${id}" aria-label="Remove ${esc(n)}, ${esc(w)}">Remove</button></div>`).join("") : `<p class="muted small">${q ? "No logged item matches." : "Nothing logged yet."}</p>`;
+}
+function openSettings() {
+  openModal("Settings & corrections", `
+    <section class="card"><label class="switch"><input type="checkbox" data-set="toasts"${S.notify ? " checked" : ""}> Show a pop-up when an achievement unlocks</label></section>
+    <section class="card"><h3>Corrections</h3><p class="muted small">Remove anything logged by mistake. Its awards are taken back straight away.</p><input type="search" id="cq" placeholder="Find a logged item" aria-label="Find a logged item" style="margin:10px 0 4px"><div id="corr"></div></section>
+    <section class="card"><h3>Backup</h3><p class="muted small">Export saves a file and also puts the text below. To restore, choose a file, or paste the text and import it.</p>
+      <div class="btnrow" style="margin:10px 0"><button type="button" class="btn solid" data-act="export">Export</button><button type="button" class="btn" data-act="pick">Import a file</button><button type="button" class="btn" data-act="paste">Import pasted text</button><input type="file" accept=".json,application/json" data-set="file" hidden></div>
+      <textarea id="bk" aria-label="Backup text" spellcheck="false"></textarea><p id="msg" class="small" role="status"></p></section>
+    <section class="card"><h3>Reset</h3><div id="rs" style="margin-top:8px"><button type="button" class="btn" data-act="reset">Reset everything</button></div></section>
+    <section class="card"><h3>Hero art</h3><p class="small">Your own wallpaper and logo at the top of the page.</p><div style="margin-top:8px"><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button></div></section>
+    <section class="card"><h3>About</h3><p class="small">Built for the PC version of ${GAME}, base game plus every DLC. The DLC adds weapons, skins, wallpapers and a multiplayer mode but no playable single-player content, so nothing from it is logged here. Custom Gamerscore, not official. Researched ${RESEARCHED}.</p><p class="small">Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. No DLC needed. Custom achievements, ticked off by hand. No controller support of its own.</p>
+      <ul class="srcs">${SOURCES.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul></section>`);
+  $("#cq").addEventListener("input", corrections); corrections();
+}
+function act(a, b) {
+  if (a === "close") closeModal();
+  else if (a === "undo") { const id = b.dataset.id; if (byId[id]) setTick(id, false); else delete S.grades[viewOf(id)]; commit(); corrections(); $("#cq").focus(); }
+  else if (a === "export") {
+    const txt = JSON.stringify({...S, exportedAt: new Date().toISOString()}, null, 1); $("#bk").value = txt;
+    try { const u = URL.createObjectURL(new Blob([txt], {type: "application/json"})), l = document.createElement("a"); l.href = u; l.download = "sgwc-backup.json"; l.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); say("Exported. The same text is above if the download was blocked."); }
+    catch { say("The download was blocked here. Copy the text above instead."); }
+  }
+  else if (a === "pick") $('[data-set="file"]').click();
+  else if (a === "paste") importText($("#bk").value);
+  else if (a === "reset") { $("#rs").innerHTML = `<div class="confirm"><span>This clears every tick and all earned G.</span><button type="button" class="btn solid" data-act="resetyes">Yes, reset</button><button type="button" class="btn" data-act="resetno">Cancel</button></div>`; $('[data-act="resetno"]').focus(); }
+  else if (a === "resetno" || a === "resetyes") {
+    if (a === "resetyes") { const t = S.notify; S = fresh(); S.notify = t; Object.assign(ui, {also: null, confirm: null, open: null, query: ""}); clearToasts(); commit(true); corrections(); say("Everything has been reset."); }
+    $("#rs").innerHTML = `<button type="button" class="btn" data-act="reset">Reset everything</button>`; $('[data-act="reset"]').focus();
+  }
+}
+function importText(txt) {
+  let raw; try { raw = JSON.parse(txt); } catch { return say("That is not a valid backup. Nothing was changed."); }
+  if (!raw || raw.game !== CODE) return say("That backup is for a different game. Nothing was changed.");
+  const {s, skipped} = clean(raw); S = s; ui.also = ui.confirm = null; commit(true); corrections();
+  const t = $('[data-set="toasts"]'); if (t) t.checked = S.notify;
+  say(`Imported ${loggedUnits()} logged items, ${earnedG()}G.` + (skipped ? ` Skipped ${skipped} unknown ${skipped === 1 ? "entry" : "entries"}.` : ""));
+}
+
+// ---------- toasts: 15 seconds each, overflow queues
+const tray = $(".toasts"), queue = [];
+function toast(a) { queue.push(a); pump(); }
+function pump() {
+  while (queue.length && tray.children.length < (innerWidth <= 760 ? 2 : 4)) {
+    const a = queue.shift(), t = document.createElement("div"); t.className = "toast"; t.dataset.id = a.id;
+    t.innerHTML = `<h3><span class="pts num">${a.points}G</span> ${esc(a.title)}</h3><button type="button" class="x" aria-label="Dismiss">×</button><p>${esc(a.desc)}</p><p class="v">${esc(a.toast)}</p>`;
+    const end = () => { clearTimeout(timer); if (t.isConnected) { t.remove(); pump(); } }, timer = setTimeout(end, 15000);
+    $(".x", t).addEventListener("click", end); tray.append(t);
+  }
+}
+function clearToasts() { queue.length = 0; tray.innerHTML = ""; }
+
+// ---------- header
+const [btnMenu, btnSearch] = $$(".topbar .sq");
+btnMenu.addEventListener("click", openSettings);
+btnSearch.addEventListener("click", openSearch);
+$(".resume").addEventListener("click", resume);
+
+recompute(); write(); publish(); render(); hist("replaceState", snap());
+})();
+</script>
+</body>
+</html>

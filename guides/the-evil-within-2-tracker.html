@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en" data-code="tew2" data-game="The Evil Within 2" data-file="tew2-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Evil Within 2 · Tracker</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="No">
+
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+
+/* ---- Tracker (Stage 4). Header, hero and palette above are copied from tew2-hero.html ---- */
+:root{--soft:#f6ece3;--tint:#f8e9ec;--ok:#2f6b52;--warn:#8a5a12;--top:65px}
+h1,h2,h3,h4,p{margin:0}
+h2,h3,h4{font-family:var(--display);line-height:1.25}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button{color:inherit}
+.nav{position:sticky;top:var(--top);z-index:15;background:var(--page);padding:8px 0 10px}
+.nav-in{width:min(calc(100vw - 40px),1000px);margin:0 auto;display:flex;align-items:center;gap:8px}
+.pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:3px}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 15px;font-weight:600;font-size:14px;cursor:pointer}
+.pill:hover{border-color:#dccbbb}
+.pill[aria-current=page],.pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.score{flex:none;border:0;background:none;cursor:pointer;text-align:right;padding:2px 4px;border-radius:8px;font-variant-numeric:tabular-nums}
+.score b{font-family:var(--display);font-size:18px}
+.score small{color:var(--muted)}
+.score .bar{width:112px;margin-top:3px}
+.bar{height:6px;border-radius:6px;background:#eadfd3;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:6px}
+main{width:min(calc(100vw - 40px),1000px);margin:8px auto 0;padding-bottom:180px;min-height:70vh}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Slide rack: one mount per chapter */
+.rack{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.slide{position:relative;aspect-ratio:4/5;border:1px solid var(--line);background:var(--card);border-radius:7px;cursor:pointer;padding:5px 5px 0;display:flex;flex-direction:column;align-items:center;box-shadow:var(--shadow)}
+.slide .film{width:100%;flex:1;border-radius:3px;background:linear-gradient(160deg,#dfe1e0,#c3c7c7);position:relative;overflow:hidden}
+.slide .film i{position:absolute;left:0;right:0;bottom:0;background:var(--accent);opacity:.88}
+.slide .n{font-weight:700;font-size:13px;line-height:22px;font-variant-numeric:tabular-nums}
+.slide:hover{border-color:#cdb9a6}
+.slide[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.slide.done .film::after{content:"";position:absolute;left:50%;top:44%;width:34%;height:18%;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translate(-50%,-50%) rotate(-45deg)}
+
+.panel-head{display:flex;gap:18px;align-items:flex-start;padding:22px 24px 16px}
+.bignum{font-family:var(--display);font-weight:700;font-size:54px;line-height:.95;color:var(--accent);min-width:64px;font-variant-numeric:tabular-nums}
+.panel-head .t{flex:1;min-width:0}
+.panel-head h2{font-size:24px}
+.panel-head .t p{margin-top:3px}
+.stepper{display:flex;gap:6px}
+.stepper .sq{width:36px;height:36px}
+.stepper .sq:disabled{opacity:.35;cursor:default}
+.sec{padding:0 24px 8px}
+.sec>h3{font-size:16px;padding:14px 0 6px;border-top:1px solid var(--line)}
+.sec>h3 small{font:400 13px/1.4 var(--text);color:var(--muted);margin-left:6px}
+.foot{padding:12px 24px 20px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.btn:hover{border-color:#cdb9a6}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* Rows */
+.row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;border-top:1px solid #f4ece3;align-items:start;scroll-margin:140px}
+.sec>.row:first-of-type{border-top:0}
+.row.flash,.ach.flash{animation:flash 1.8s ease-out}
+@keyframes flash{0%,40%{background:var(--tint)}100%{background:transparent}}
+.row input[type=checkbox]{appearance:none;width:22px;height:22px;margin:1px 0 0;border:1.5px solid #bdaea0;border-radius:6px;background:#fff;cursor:pointer;display:grid;place-items:center}
+.row input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+.row input[type=checkbox]:checked::after{content:"";width:10px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
+.row label{font-weight:600;cursor:pointer}
+.row .hint{color:var(--muted);font-size:14px}
+.row .miss{font-size:13px;color:var(--warn);margin-top:2px}
+.row .miss::before{content:"!";display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--warn);color:#fff;font-size:10px;font-weight:700;margin-right:6px;vertical-align:1px}
+.row .side{display:flex;gap:6px;align-items:center}
+.gain{font-size:13px;font-weight:700;color:var(--accent);background:var(--tint);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.link{border:0;background:none;padding:2px 4px;color:var(--accent);font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;border-radius:5px}
+.feeds{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--page);border-radius:999px;padding:2px 10px;font-size:12.5px;cursor:pointer;text-align:left}
+.chip:hover{border-color:#cdb9a6}
+.chip.got{color:var(--ok);border-color:#cfe0d6;background:#f2f8f4}
+.chip.next{border-color:var(--accent);color:var(--accent)}
+
+fieldset.grade{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.grade label{position:relative;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer;background:var(--card)}
+.grade input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.grade label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
+.grade label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+
+.notice{padding:14px 18px;margin-bottom:14px;border-color:#e6c9d0;background:#fdf6f5;display:grid;gap:10px}
+.notice .foot{padding:0}
+
+/* Side cases */
+.cols{columns:2;column-gap:16px}
+.cols>.card{break-inside:avoid;margin:0 0 16px;padding:18px 20px 10px;display:inline-block;width:100%}
+.case-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.case-head h3{font-size:18px}
+.wave{display:block;width:100%;height:26px;margin:6px 0 2px;color:var(--accent)}
+.wave .bg{color:#e2d5c8}
+.trail .row{position:relative}
+.trail .row:not(:last-of-type)::before{content:"";position:absolute;left:10.5px;top:38px;bottom:-9px;border-left:2px dotted #dccbbb}
+.lead{padding:4px 2px 16px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end}
+.lead h2{font-size:24px}
+.lead p{max-width:62ch}
+
+/* Boss wall */
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.wall{align-items:start}
+.wall .card{padding:2px 16px 6px}
+.wall .row{border-top:0;grid-template-columns:24px minmax(0,1fr)}
+.wall .row .side{grid-column:2;margin-left:-4px}
+.nb{white-space:nowrap}
+.wall .card.on{border-color:#dcb4bf;background:#fdf6f5}
+.sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.set{padding:14px 18px;text-align:left;cursor:pointer;width:100%}
+.set .bar{margin-top:8px}
+
+/* Achievements */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.tools select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;color:var(--ink)}
+.total{padding:18px 22px;margin-bottom:14px}
+.total .big{font:700 34px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.total .bar{height:10px;margin-top:10px}
+.total .r{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.cat{font-size:18px;margin:20px 2px 8px;display:flex;justify-content:space-between}
+.cat small{font:400 13px/1.7 var(--text);color:var(--muted)}
+.ach{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:2px 14px;padding:12px 18px;border-top:1px solid #f4ece3;scroll-margin:140px}
+.ach:first-child{border-top:0}
+.badge{align-self:start;border-radius:10px;background:var(--soft);text-align:center;font-weight:700;padding:6px 0;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ach.earned .badge{background:var(--accent);color:#fff}
+.ach .q{color:var(--muted);font-size:14px;font-style:italic;margin-top:3px}
+.ach .when{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
+.ach .feeds{grid-column:2/-1}
+
+/* Modal */
+.dim{position:fixed;inset:0;z-index:60;background:rgba(40,28,20,.45);display:grid;place-items:center;padding:20px}
+.modal{width:min(640px,100%);max-height:min(82vh,760px);display:flex;flex-direction:column;overflow:hidden}
+.modal header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal header h2{font-size:19px}
+.modal .body{overflow:auto;padding:16px 20px 22px}
+.modal .body h3{font-size:16px;margin:20px 0 6px}
+.modal .body h3:first-child{margin-top:0}
+.field{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;color:var(--ink)}
+#res{padding-top:14px}
+.hit{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid #f4ece3;background:none;padding:9px 4px;cursor:pointer}
+.hit:hover{background:var(--page)}
+.hit small{color:var(--muted);white-space:nowrap}
+.sw{display:flex;gap:10px;align-items:center;font-weight:600}
+.sw input{width:20px;height:20px;accent-color:var(--accent)}
+.msg{margin-top:10px;font-size:14px;min-height:1.5em}
+.srcs{padding-left:18px;margin:6px 0 0;font-size:14px}
+.srcs a{color:var(--accent)}
+
+/* Toasts */
+#toasts{position:fixed;right:18px;bottom:18px;z-index:50;width:min(370px,calc(100vw - 36px));display:grid;gap:10px;pointer-events:none}
+.toast{pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;padding:13px 14px;border-left:4px solid var(--accent);box-shadow:0 10px 30px rgba(60,40,20,.18);animation:up .28s ease-out}
+.toast .badge{background:var(--accent);color:#fff;padding:6px 9px}
+.toast p{font-size:14px}
+.toast .d{color:var(--muted);font-size:13px}
+.toast .x{border:0;background:none;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:18px;line-height:1;color:var(--muted)}
+@keyframes up{from{transform:translateY(14px);opacity:0}}
+
+@media (max-width:900px){.cols{columns:1}.wall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .rack{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+  .slide{padding:4px 4px 0;border-radius:6px}
+  .score .bar{width:74px}.score b{font-size:16px}.score small{display:none}
+  .pill{padding:7px 12px}
+  .panel-head{padding:18px 16px 12px;gap:12px;flex-wrap:wrap}
+  .bignum{font-size:42px;min-width:46px}.panel-head h2{font-size:20px}
+  .sec{padding:0 16px 6px}.foot{padding:10px 16px 16px}
+  .row{gap:4px 10px}.row .side{grid-column:2;grid-row:2;justify-self:start}
+  .wall,.sets{grid-template-columns:minmax(0,1fr)}
+  .ach{padding:12px 14px;grid-template-columns:48px minmax(0,1fr)}.ach .when{grid-column:2;text-align:left}.ach .feeds{grid-column:2}
+  #toasts{right:12px;bottom:12px;width:calc(100vw - 24px)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" id="btn-menu" data-k="hmenu" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">The Evil Within 2 / <b>Chapters</b></div>
+    <button class="sq" type="button" id="btn-search" data-k="hsearch" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" id="btn-resume" data-k="hresume" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="The Evil Within 2">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">The Evil Within 2</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<div class="nav"><div class="nav-in"><nav class="pills" id="pills" aria-label="Sections"></nav><button class="score" id="score" type="button" data-k="score"></button></div></div>
+<main></main>
+<div id="toasts" role="status" aria-live="polite"></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+const SOURCES=[["TrueAchievements walkthrough, page 3", "https://www.trueachievements.com/game/The-Evil-Within-2/walkthrough/3"], ["PowerPyx trophy guide and roadmap", "https://www.powerpyx.com/the-evil-within-2-trophy-guide-roadmap/"], ["Gameranx side mission guide", "https://gameranx.com/features/id/123451/article/evil-within-2-how-to-find-complete-every-side-mission-optional-quests-guide/"], ["Prima Games eGuide, Resonances", "https://primagames.com/eguides/the-evil-within-2-eguide/story-walkthrough/resonances"], ["The Evil Within Wiki, Achievements (TEW2)", "https://theevilwithin.fandom.com/wiki/Achievements_(TEW2)"], ["The Evil Within Wiki, Anima", "https://theevilwithin.fandom.com/wiki/Anima"], ["dtgre, Shooting Range rewards", "https://www.dtgre.com/2017/10/the-evil-within-2-shooting-range.html"], ["Gamepressure walkthrough index", "https://www.gamepressure.com/evil-within-2/walkthrough/zba42d"], ["GameRevolution, how many chapters", "https://www.gamerevolution.com/guides/351371-evil-within-2-many-chapters-long-beat"], ["Steam guide, All Bosses", "https://steamcommunity.com/sharedfiles/filedetails/?id=1866816672"], ["GamingBolt mega guide", "https://gamingbolt.com/the-evil-within-2-mega-guide-unlimited-ammo-green-gel-cheat-codes-collectibles-weapon-locations-and-more"], ["TV Tropes, Characters", "https://tvtropes.org/pmwiki/pmwiki.php/Characters/TheEvilWithin2"], ["XboxAchievements guide", "https://www.xboxachievements.com/game/the-evil-within-2-jp/guide/"], ["Neoseeker walkthrough, chapters 4 and 11", "https://www.neoseeker.com/the-evil-within-2/walkthrough/Chapter_11"], ["Microsoft Store, The Last Chance Pack", "https://www.xbox.com/en-US/games/store/the-last-chance-pack/br9fmq00szvx"], ["GameSpot, first-person update", "https://www.gamespot.com/articles/the-evil-within-2-update-adds-first-person-mode-on/1100-6456771/"], ["Cheat Code Central", "https://www.cheatcc.com/articles/the-evil-within-2-cheats-codes-cheat-codes-walkthrough-guide-faq-unlockables-for-xbox-one-xboxone/"], ["Gamepressure guide contents", "https://www.gamepressure.com/evil-within-2/secrets-and-collectibles/zca5ae"]];
+const MEMBERS=[
+{"id": "tew2-ch-01", "name": "Into the Flame", "safe": "Finish Chapter 1", "fam": "story", "rule": "story", "ch": 1, "place": "Prologue", "hint": "Tick when the next chapter title appears.", "done": "Chapter 2 begins", "secret": 1},
+{"id": "tew2-ch-02", "name": "Something Not Quite Right", "safe": "Finish Chapter 2", "fam": "story", "rule": "story", "ch": 2, "place": "The mansion", "hint": "Tick when the next chapter title appears.", "done": "Chapter 3 begins", "secret": 1, "grants": ["tew2-boss-guardian-pursuit"]},
+{"id": "tew2-ch-03", "name": "Resonances", "safe": "Finish Chapter 3", "fam": "story", "rule": "story", "ch": 3, "place": "Residential Area", "hint": "Tick when the next chapter title appears.", "done": "Chapter 4 begins", "secret": 1, "grants": ["tew2-beat-voice"]},
+{"id": "tew2-ch-04", "name": "Behind the Curtain", "safe": "Finish Chapter 4", "fam": "story", "rule": "story", "ch": 4, "place": "The Marrow", "hint": "Tick when the next chapter title appears.", "done": "Chapter 5 begins", "secret": 1, "grants": ["tew2-beat-gas"]},
+{"id": "tew2-ch-05", "name": "Lying in Wait", "safe": "Finish Chapter 5", "fam": "story", "rule": "story", "ch": 5, "place": "City Hall", "hint": "Tick when the next chapter title appears.", "done": "Chapter 6 begins", "secret": 1, "grants": ["tew2-boss-obscura"]},
+{"id": "tew2-ch-06", "name": "On the Hunt", "safe": "Finish Chapter 6", "fam": "story", "rule": "story", "ch": 6, "place": "The Marrow and Business District", "hint": "Tick when the next chapter title appears.", "done": "Chapter 7 begins", "secret": 1},
+{"id": "tew2-ch-07", "name": "Lust for Art", "safe": "Finish Chapter 7", "fam": "story", "rule": "story", "ch": 7, "place": "Business District", "hint": "Tick when the next chapter title appears.", "done": "Chapter 8 begins", "secret": 1, "grants": ["tew2-beat-hotel", "tew2-beat-taproom"]},
+{"id": "tew2-ch-08", "name": "Premiere", "safe": "Finish Chapter 8", "fam": "story", "rule": "story", "ch": 8, "place": "The theatre", "hint": "Tick when the next chapter title appears.", "done": "Chapter 9 begins", "secret": 1, "grants": ["tew2-boss-stefano"]},
+{"id": "tew2-ch-09", "name": "Another Evil", "safe": "Finish Chapter 9", "fam": "story", "rule": "story", "ch": 9, "place": "Another place entirely", "hint": "Tick when the next chapter title appears.", "done": "Chapter 10 begins", "secret": 1, "grants": ["tew2-beat-wheels"]},
+{"id": "tew2-ch-10", "name": "Hidden from the Start", "safe": "Finish Chapter 10", "fam": "story", "rule": "story", "ch": 10, "place": "Underground Union", "hint": "Tick when the next chapter title appears.", "done": "Chapter 11 begins", "secret": 1, "grants": ["tew2-beat-barricade"]},
+{"id": "tew2-ch-11", "name": "Reconnecting", "safe": "Finish Chapter 11", "fam": "story", "rule": "story", "ch": 11, "place": "Restricted Labs", "hint": "Tick when the next chapter title appears.", "done": "Chapter 12 begins", "secret": 1, "grants": ["tew2-boss-oneal"]},
+{"id": "tew2-ch-12", "name": "Bottomless Pit", "safe": "Finish Chapter 12", "fam": "story", "rule": "story", "ch": 12, "place": "The way down", "hint": "Tick when the next chapter title appears.", "done": "Chapter 13 begins", "secret": 1, "grants": ["tew2-beat-house"]},
+{"id": "tew2-ch-13", "name": "Stronghold", "safe": "Finish Chapter 13", "fam": "story", "rule": "story", "ch": 13, "place": "Business District", "hint": "Tick when the next chapter title appears.", "done": "Chapter 14 begins", "secret": 1, "grants": ["tew2-beat-fire"]},
+{"id": "tew2-ch-14", "name": "Burning the Altar", "safe": "Finish Chapter 14", "fam": "story", "rule": "story", "ch": 14, "place": "The stronghold", "hint": "Tick when the next chapter title appears.", "done": "Chapter 15 begins", "secret": 1, "grants": ["tew2-boss-sadist", "tew2-boss-keepers", "tew2-boss-laura"]},
+{"id": "tew2-ch-15", "name": "The End of This World", "safe": "Finish Chapter 15", "fam": "story", "rule": "story", "ch": 15, "place": "Union, what is left", "hint": "Tick when the next chapter title appears.", "done": "Chapter 16 begins", "secret": 1, "grants": ["tew2-boss-effigy"]},
+{"id": "tew2-ch-16", "name": "In Limbo", "safe": "Finish Chapter 16", "fam": "story", "rule": "story", "ch": 16, "place": "Limbo", "hint": "Tick when the next chapter title appears.", "done": "Chapter 17 begins", "secret": 1, "grants": ["tew2-boss-matriarch"]},
+{"id": "tew2-ch-17", "name": "A Way Out", "safe": "Finish Chapter 17", "fam": "story", "rule": "story", "ch": 17, "place": "The way out", "hint": "Tick when the credits roll.", "done": "The credits roll", "secret": 1, "grants": ["tew2-beat-breakout"]},
+{"id": "tew2-beat-voice", "name": "Track the voice to Tredwell Trucking", "safe": "Follow the Communicator's main signal to its source", "fam": "story", "rule": "story", "ch": 3, "place": "Residential Area", "hint": "The orange signal on your Communicator.", "done": "You reach the source of the voice signal at the Tredwell Trucking warehouse", "secret": 1},
+{"id": "tew2-beat-gas", "name": "Cross the gas-filled Marrow", "safe": "Get across the dangerous stretch of the Marrow", "fam": "story", "rule": "story", "ch": 4, "place": "The Marrow", "hint": "You will know it when you cannot breathe.", "done": "You come out the far side of the gas mask section", "secret": 1},
+{"id": "tew2-beat-hotel", "name": "Destroy the artwork at the Sanctuary Hotel", "safe": "Clear the first obstruction in the district", "fam": "story", "rule": "story", "ch": 7, "place": "Business District", "hint": "One of two jobs you can do in either order.", "done": "The Sanctuary Hotel artwork is dealt with", "secret": 1},
+{"id": "tew2-beat-taproom", "name": "Destroy the artwork at the Devil's Taproom", "safe": "Clear the second obstruction in the district", "fam": "story", "rule": "story", "ch": 7, "place": "Business District", "hint": "One of two jobs you can do in either order.", "done": "You return from the Devil's Taproom painting with the artwork dealt with", "secret": 1},
+{"id": "tew2-beat-wheels", "name": "Solve the sigil wheels", "safe": "Open the big gate", "fam": "story", "rule": "story", "ch": 9, "place": "Another place entirely", "hint": "A puzzle with wheels and symbols.", "done": "The sigil puzzle opens the way to the gate", "secret": 1},
+{"id": "tew2-beat-barricade", "name": "Hold the barricade with Torres", "safe": "Survive the siege", "fam": "story", "rule": "story", "ch": 10, "place": "Underground Union", "hint": "A long defensive fight with company.", "done": "The attack on the barricade ends", "secret": 1},
+{"id": "tew2-beat-house", "name": "Reach Lily's room", "safe": "Reach the last room in the house", "fam": "story", "rule": "story", "ch": 12, "place": "The way down", "hint": "A quiet stretch. Look around before you commit.", "done": "You enter Lily's room in the old house", "secret": 1},
+{"id": "tew2-beat-fire", "name": "Walk through the fire with Hoffman", "safe": "Make the crossing", "fam": "story", "rule": "story", "ch": 13, "place": "Business District", "hint": "The big push at the end of the chapter.", "done": "You and Hoffman reach the other side of the flames", "secret": 1},
+{"id": "tew2-beat-breakout", "name": "Win Kidman's gunfight", "safe": "Win the firefight", "fam": "story", "rule": "story", "ch": 17, "place": "The way out", "hint": "A cover shooter, briefly.", "done": "Kidman clears the security team in the house", "secret": 1},
+{"id": "tew2-boss-guardian-pursuit", "name": "Escape the Guardian", "safe": "Chapter 2 pursuit", "fam": "boss", "rule": "side", "ch": 2, "place": "The mansion", "hint": "Run. That is the whole hint.", "done": "You break free of the Guardian in the mansion", "secret": 1},
+{"id": "tew2-boss-obscura", "name": "Hold off Obscura at City Hall", "safe": "Chapter 5 boss", "fam": "boss", "rule": "side", "ch": 5, "place": "City Hall", "hint": "Protect the machine until it finishes.", "done": "The emitter countdown completes", "secret": 1},
+{"id": "tew2-boss-guardian", "name": "Defeat the Guardian outside City Hall", "safe": "Chapter 5 optional kill", "fam": "boss", "rule": "side", "ch": 5, "place": "Outside City Hall", "hint": "The loud way past the entrance. Make a manual save first if you want both routes.", "done": "The Guardian dies outside City Hall", "secret": 1, "branch": "cityhall", "miss": "Choosing the quiet route skips this one. Save manually before the entrance, then reload to do both."},
+{"id": "tew2-boss-watcher", "name": "Shake off the Watcher", "safe": "Chapter 6 ambush", "fam": "boss", "rule": "side", "ch": 6, "place": "The Marrow", "hint": "Something grabs you in a storage room.", "done": "You break its grip in the storage room", "secret": 1},
+{"id": "tew2-boss-obscura-rematch", "name": "Destroy Obscura in the Business District", "safe": "Chapter 7 optional boss", "fam": "boss", "rule": "side", "ch": 7, "place": "Business District", "hint": "You can sneak past this one. Do not, if you want the tick.", "done": "You kill it instead of slipping by", "secret": 1, "miss": "Lost for this run once you go through the theatre front doors."},
+{"id": "tew2-boss-stefano", "name": "Defeat Stefano Valentini", "safe": "Chapter 8 boss", "fam": "boss", "rule": "side", "ch": 8, "place": "The theatre", "hint": "Bring ammo.", "done": "Stefano dies", "secret": 1},
+{"id": "tew2-boss-oneal", "name": "Defeat Harbinger O'Neal", "safe": "Chapter 11 boss", "fam": "boss", "rule": "side", "ch": 11, "place": "Restricted Labs", "hint": "A fight in a hot room.", "done": "O'Neal falls", "secret": 1},
+{"id": "tew2-boss-sadist", "name": "Survive the Sadist", "safe": "Chapter 14 boss, first", "fam": "boss", "rule": "side", "ch": 14, "place": "The stronghold", "hint": "The first of three.", "done": "The Sadist sequence ends", "secret": 1},
+{"id": "tew2-boss-keepers", "name": "Destroy the Keepers", "safe": "Chapter 14 boss, second", "fam": "boss", "rule": "side", "ch": 14, "place": "The stronghold", "hint": "The second of three.", "done": "Both Keepers are down for good", "secret": 1},
+{"id": "tew2-boss-laura", "name": "Defeat Laura", "safe": "Chapter 14 boss, third", "fam": "boss", "rule": "side", "ch": 14, "place": "The stronghold", "hint": "The third of three.", "done": "Laura is destroyed", "secret": 1},
+{"id": "tew2-boss-effigy", "name": "Defeat the Effigy", "safe": "Chapter 15 boss", "fam": "boss", "rule": "side", "ch": 15, "place": "Union, what is left", "hint": "It is large and it is in the road.", "done": "The giant beast blocking the street dies", "secret": 1},
+{"id": "tew2-boss-matriarch", "name": "Defeat the Matriarch", "safe": "Chapter 16 final boss", "fam": "boss", "rule": "side", "ch": 16, "place": "Limbo", "hint": "The last big one.", "done": "The final boss falls", "secret": 1},
+{"id": "tew2-rogue-dock", "name": "Rogue Signal: Krimson's Supermarket", "safe": "", "fam": "side", "rule": "side", "ch": 3, "place": "Residential Area", "hint": "The dumpster dock beside Krimson's Supermarket.", "done": "The first Mobius resonance is investigated", "miss": "Safest in Chapter 3. Finish it before you head for City Hall in Chapter 5."},
+{"id": "tew2-rogue-322", "name": "Rogue Signal: 322 Cedar Avenue", "safe": "", "fam": "side", "rule": "side", "ch": 3, "place": "Residential Area", "hint": "Follow the green waveform to the house.", "done": "322 Cedar Avenue is investigated", "miss": "Safest in Chapter 3. Finish it before you head for City Hall in Chapter 5."},
+{"id": "tew2-rogue-auto", "name": "Rogue Signal: Union Auto Repair", "safe": "", "fam": "side", "rule": "side", "ch": 3, "place": "Residential Area", "hint": "There is a fuse box puzzle, and company.", "done": "Union Auto Repair is investigated", "miss": "Safest in Chapter 3. Finish it before you head for City Hall in Chapter 5."},
+{"id": "tew2-rogue-visitor", "name": "Rogue Signal: Visitor Center", "safe": "", "fam": "side", "rule": "side", "ch": 3, "place": "Residential Area", "hint": "The last stop on the trail.", "done": "The Visitor Center is investigated", "miss": "Safest in Chapter 3. Finish it before you head for City Hall in Chapter 5."},
+{"id": "tew2-side-rogue-signal", "name": "Rogue Signal", "safe": "", "fam": "side", "rule": "side", "ch": 3, "place": "Residential Area", "hint": "Ask O'Neal about supplies in his safe house, follow the trail, then report back.", "done": "You report back to O'Neal and the mission closes", "miss": "Safest in Chapter 3. Finish it before you head for City Hall in Chapter 5.", "grants": ["tew2-rogue-dock", "tew2-rogue-322", "tew2-rogue-auto", "tew2-rogue-visitor"]},
+{"id": "tew2-side-armory", "name": "The Armory", "safe": "", "fam": "side", "rule": "side", "ch": 3, "place": "Residential Area", "hint": "Optional stop during Rogue Signal, at 322 Cedar Avenue. Fight something fast, then match the wave lock.", "done": "The wave lock opens and you get into the Armory", "miss": "Safest in Chapter 3. Finish it before you head for City Hall in Chapter 5."},
+{"id": "tew2-side-out-in-the-open", "name": "Out in the Open", "safe": "", "fam": "side", "rule": "side", "ch": 7, "place": "Business District", "hint": "Someone needs a hand in the parking lot by the southern safe house.", "done": "The parking lot is clear and the mission closes", "miss": "Lost for this run once you go through the theatre front doors."},
+{"id": "tew2-side-getting-back-online", "name": "Getting Back Online", "safe": "", "fam": "side", "rule": "side", "ch": 7, "place": "Business District", "hint": "Take the follow-up job, restart the server in the Marrow, then go back and talk.", "done": "You report back and collect the reward", "miss": "Lost for this run once you go through the theatre front doors. Go back and talk to Sykes, or it does not count.", "grants": ["tew2-side-out-in-the-open"]},
+{"id": "tew2-side-the-last-step", "name": "The Last Step", "safe": "", "fam": "side", "rule": "side", "ch": 13, "place": "Business District", "hint": "You get a call in Chapter 13, if you did both earlier jobs for the same person.", "done": "The person you helped leaves and the mission closes", "miss": "Needs both Chapter 7 jobs first. Finish it before the push that ends Chapter 13.", "grants": ["tew2-side-getting-back-online", "tew2-side-out-in-the-open"]},
+{"id": "tew2-anima-cedar", "name": "Unknown Origin: 336 Cedar Avenue", "safe": "", "fam": "anima", "rule": "side", "ch": 3, "place": "Residential Area", "hint": "A house south of the Pit Stop with a signal that sounds wrong.", "done": "You escape the ward and get back to the house", "miss": "Safest in Chapter 3. Finish it before you head for City Hall in Chapter 5."},
+{"id": "tew2-anima-diner", "name": "The Juke Diner", "safe": "", "fam": "anima", "rule": "side", "ch": 7, "place": "Business District", "hint": "Look into the diner, then the jukebox.", "done": "You solve the mirrored ward and get back to the diner", "miss": "Lost for this run once you go through the theatre front doors."},
+{"id": "tew2-anima-labs", "name": "The Restricted Labs", "safe": "", "fam": "anima", "rule": "side", "ch": 11, "place": "Restricted Labs", "hint": "Open the morgue shutter, then read what is on the desk in the room on the right.", "done": "The last encounter ends", "miss": "Chapter 11 only. The full payoff needs the two earlier encounters in the same run."},
+{"id": "tew2-feat-slip-past", "name": "Slip past the Guardian", "safe": "Chapter 5 quiet route", "fam": "challenge", "rule": "side", "ch": 5, "place": "Outside City Hall", "hint": "Get inside without fighting. Round the back.", "done": "You enter City Hall without killing it", "secret": 1, "branch": "cityhall", "miss": "Choosing the loud route skips this one. Save manually before the entrance, then reload to do both."},
+{"id": "tew2-feat-lamp", "name": "Drop a lamp on a crowd", "safe": "Let there be less light", "fam": "challenge", "rule": "side", "ch": 9, "place": "Another place entirely", "hint": "Shoot a hanging lamp with at least two enemies underneath.", "done": "One lamp kills two or more enemies", "miss": "Chapter 9 only."},
+{"id": "tew2-feat-tank", "name": "Blow O'Neal's fuel tank", "safe": "Chapter 11 boss, the clever way", "fam": "challenge", "rule": "side", "ch": 11, "place": "Restricted Labs", "hint": "Look at what the boss carries on his back.", "done": "The tank explodes during the fight", "secret": 1, "miss": "Only possible during the Chapter 11 boss fight."},
+{"id": "tew2-feat-barbecue", "name": "Defeat Laura with the flamethrower", "safe": "Chapter 14, third boss, your own kit", "fam": "challenge", "rule": "side", "ch": 14, "place": "The stronghold", "hint": "Bring the heavy weapon you rebuilt.", "done": "Laura dies to your flamethrower", "secret": 1, "miss": "Needs the rebuilt weapon from Chapters 11 and 13.", "grants": ["tew2-find-flamethrower", "tew2-boss-laura"]},
+{"id": "tew2-find-crossbow", "name": "Recover the Warden Crossbow", "safe": "", "fam": "find", "rule": "hunt", "ch": 3, "place": "Residential Area", "hint": "The optional lead from O'Neal's safe house. Head south-west for the wrecked APC and expect guards.", "done": "The Warden Crossbow is in your hands", "miss": "Safest in Chapter 3. Finish it before you head for City Hall in Chapter 5."},
+{"id": "tew2-find-sniper", "name": "Rebuild the Sniper Rifle", "safe": "", "fam": "find", "rule": "hunt", "ch": 3, "place": "Residential Area", "hint": "You find it broken. The part is in the supply shed in the north-west, and the shed is guarded.", "done": "The rifle is repaired and usable", "miss": "Safest in Chapter 3. Finish it before you head for City Hall in Chapter 5."},
+{"id": "tew2-find-flamethrower", "name": "Rebuild the Flamethrower", "safe": "Rebuild the broken heavy weapon", "fam": "find", "rule": "hunt", "ch": 13, "place": "Business District", "hint": "Pick up the broken weapon after the Chapter 11 boss, take two fuel tanks from the fire-throwers in Chapter 13, then use a workbench.", "done": "The flamethrower is repaired", "secret": 1, "miss": "Pick up the broken weapon straight after the Chapter 11 boss, or this is lost for the run."},
+{"id": "tew2-haunt-post-plus", "name": "The storage room south of Post Plus", "safe": "", "fam": "haunt", "rule": "hunt", "ch": 7, "place": "Business District", "hint": "Break in, take the shotgun, and find out why it was locked.", "done": "The cold passes and you deal with whatever rushes in", "miss": "Lost for this run once you go through the theatre front doors."},
+{"id": "tew2-haunt-random", "name": "Walk away from a random haunting", "safe": "", "fam": "haunt", "rule": "sample", "ch": 3, "place": "Residential Area", "hint": "After 336 Cedar Avenue, the streets can turn cold at any time. Get clear.", "done": "The blue mist lifts and you are still alive", "miss": "Only on the open streets, after 336 Cedar Avenue."},
+{"id": "tew2-range-gallery", "name": "Finish a round of Gallery Mode", "safe": "", "fam": "range", "rule": "sample", "ch": 4, "place": "Sebastian's Room", "hint": "Opens in Chapter 4, down the hall. Any difficulty.", "done": "The score screen appears"},
+{"id": "tew2-range-gallery-key", "name": "Win the Gallery Mode locker key", "safe": "", "fam": "range", "rule": "sample", "ch": 4, "place": "Sebastian's Room", "hint": "2,500 points on Very Hard. Classic uses its own prize table, so go by the prize shown.", "done": "You are given the locker key", "grants": ["tew2-range-gallery"]},
+{"id": "tew2-range-chain", "name": "Finish a round of Chain Attack", "safe": "", "fam": "range", "rule": "sample", "ch": 4, "place": "Sebastian's Room", "hint": "Shoot colours in groups. Leave the red crosses alone.", "done": "The score screen appears"},
+{"id": "tew2-range-chain-key", "name": "Win the Chain Attack locker key", "safe": "", "fam": "range", "rule": "sample", "ch": 4, "place": "Sebastian's Room", "hint": "70,000 points.", "done": "You are given the locker key", "grants": ["tew2-range-chain"]}
+];
+const ACHIEVEMENTS=[
+{"id": "tew2-ach-0001", "order": 1, "title": "Previously, On Fire", "desc": "Complete Into the Flame", "points": 8, "toast": "Ten minutes in and the house has already burned down. The insurance people are going to have questions.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-01"], "safe": ["Chapter 1", "Complete Chapter 1"]},
+{"id": "tew2-ach-0002", "order": 2, "title": "Not My Kind of Gallery", "desc": "Complete Something Not Quite Right", "points": 14, "toast": "You went in for a look round and left at a sprint. Most modern art has that effect.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-02"], "safe": ["Chapter 2", "Complete Chapter 2"]},
+{"id": "tew2-ach-0003", "order": 3, "title": "Lovely Quiet Neighbourhood", "desc": "Complete Resonances", "points": 28, "toast": "Good schools, leafy streets, residents who want to eat your face. Priced to sell.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-03"], "safe": ["Chapter 3", "Complete Chapter 3"]},
+{"id": "tew2-ach-0004", "order": 4, "title": "Mind the Gap", "desc": "Complete Behind the Curtain", "points": 18, "toast": "It is a train tunnel with none of the trains and all of the smell. Zone Six, basically.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-04"], "safe": ["Chapter 4", "Complete Chapter 4"]},
+{"id": "tew2-ach-0005", "order": 5, "title": "Bureaucracy Gone Mad", "desc": "Complete Lying in Wait", "points": 22, "toast": "Popped to the council for some answers and nearly died in the foyer. Standard, really.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-05"], "safe": ["Chapter 5", "Complete Chapter 5"]},
+{"id": "tew2-ach-0006", "order": 6, "title": "Downtown Abhorrent", "desc": "Complete On the Hunt", "points": 14, "toast": "New district, same problem: everybody in it is horrible. Have you considered the countryside?", "cat": "Story", "tier": 1, "pred": ["tew2-ch-06"], "safe": ["Chapter 6", "Complete Chapter 6"]},
+{"id": "tew2-ach-0007", "order": 7, "title": "Everyone Is a Critic", "desc": "Complete Lust for Art", "points": 32, "toast": "You looked at his life's work and set about it with a gun. One star, would not exhibit again.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-07"], "safe": ["Chapter 7", "Complete Chapter 7"]},
+{"id": "tew2-ach-0008", "order": 8, "title": "Exit, Pursued by Applause", "desc": "Complete Premiere", "points": 16, "toast": "What a performance. Shame about the seating, the walls and the leading man.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-08"], "safe": ["Chapter 8", "Complete Chapter 8"]},
+{"id": "tew2-ach-0009", "order": 9, "title": "Out of the Frying Pan", "desc": "Complete Another Evil", "points": 18, "toast": "One lunatic down, and the queue behind him has started tutting. No rest for the haggard.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-09"], "safe": ["Chapter 9", "Complete Chapter 9"]},
+{"id": "tew2-ach-0010", "order": 10, "title": "Basement Flat, Some Damp", "desc": "Complete Hidden from the Start", "points": 14, "toast": "Cosy little place. Needs work. Needs an exorcist, frankly, but it has good bones. Several, in fact.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-10"], "safe": ["Chapter 10", "Complete Chapter 10"]},
+{"id": "tew2-ach-0011", "order": 11, "title": "Can You Hear Me Now?", "desc": "Complete Reconnecting", "points": 24, "toast": "Turns out getting back in touch with people is hard work. Next time send a card.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-11"], "safe": ["Chapter 11", "Complete Chapter 11"]},
+{"id": "tew2-ach-0012", "order": 12, "title": "Rock Bottom Has a Cellar", "desc": "Complete Bottomless Pit", "points": 16, "toast": "You thought you had hit the floor, then the floor opened. Chin up, detective.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-12"], "safe": ["Chapter 12", "Complete Chapter 12"]},
+{"id": "tew2-ach-0013", "order": 13, "title": "Knock Knock", "desc": "Complete Stronghold", "points": 24, "toast": "Most people ring the bell. You walked up the drive through an actual inferno. Very keen.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-13"], "safe": ["Chapter 13", "Complete Chapter 13"]},
+{"id": "tew2-ach-0014", "order": 14, "title": "Holy Smoke", "desc": "Complete Burning the Altar", "points": 28, "toast": "That is one congregation that will not be passing the plate round again. Amen to that.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-14"], "safe": ["Chapter 14", "Complete Chapter 14"]},
+{"id": "tew2-ach-0015", "order": 15, "title": "Weather With You", "desc": "Complete The End of This World", "points": 14, "toast": "Bit nippy out. Wrap up warm, watch your footing, and ignore the end of everything.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-15"], "safe": ["Chapter 15", "Complete Chapter 15"]},
+{"id": "tew2-ach-0016", "order": 16, "title": "Family Therapy", "desc": "Complete In Limbo", "points": 22, "toast": "That was the worst mediation session on record, and nobody even paid for the parking.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-16"], "safe": ["Chapter 16", "Complete Chapter 16"]},
+{"id": "tew2-ach-0017", "order": 17, "title": "Long Distance Call", "desc": "Track the Voice to Tredwell Trucking", "points": 12, "toast": "Followed a strange signal to an abandoned warehouse. On your own. At night. Superb instincts, detective.", "cat": "Story", "tier": 1, "pred": ["tew2-beat-voice"], "safe": ["Chapter 3, Story Step", "Complete a Story Step in Chapter 3"]},
+{"id": "tew2-ach-0018", "order": 18, "title": "Something in the Air", "desc": "Cross the Gas in the Marrow", "points": 10, "toast": "You wore the mask, you held your nerve, you smelled nothing. Best commute you have had all week.", "cat": "Story", "tier": 1, "pred": ["tew2-beat-gas"], "safe": ["Chapter 4, Story Step", "Complete a Story Step in Chapter 4"]},
+{"id": "tew2-ach-0019", "order": 19, "title": "No Vacancies", "desc": "Destroy the Artwork at the Sanctuary Hotel", "points": 14, "toast": "Terrible décor, worse guests, and you have just wrecked the feature wall. Kiss the deposit goodbye.", "cat": "Story", "tier": 1, "pred": ["tew2-beat-hotel"], "safe": ["Chapter 7, Story Step", "Complete a Story Step in Chapter 7"]},
+{"id": "tew2-ach-0020", "order": 20, "title": "Drink It In", "desc": "Destroy the Artwork at the Devil's Taproom", "points": 14, "toast": "Went into the pub, had a full hallucination, came out swinging. Just a normal Friday, then.", "cat": "Story", "tier": 1, "pred": ["tew2-beat-taproom"], "safe": ["Chapter 7, Story Step", "Complete a Story Step in Chapter 7"]},
+{"id": "tew2-ach-0021", "order": 21, "title": "Wheel of Misfortune", "desc": "Solve the Sigil Wheels", "points": 10, "toast": "Round and round they went. No cash prize, no cuddly toy, but the gate is open.", "cat": "Story", "tier": 1, "pred": ["tew2-beat-wheels"], "safe": ["Chapter 9, Story Step", "Complete a Story Step in Chapter 9"]},
+{"id": "tew2-ach-0022", "order": 22, "title": "Neighbourhood Watch", "desc": "Hold the Barricade With Torres", "points": 12, "toast": "Two of you, one flimsy door and half the damned. The residents' association sends its thanks.", "cat": "Story", "tier": 1, "pred": ["tew2-beat-barricade"], "safe": ["Chapter 10, Story Step", "Complete a Story Step in Chapter 10"]},
+{"id": "tew2-ach-0023", "order": 23, "title": "Home Is Where the Hurt Is", "desc": "Reach Lily's Room", "points": 10, "toast": "That one was quiet, and somehow much worse. Take a minute. Have a biscuit.", "cat": "Story", "tier": 1, "pred": ["tew2-beat-house"], "safe": ["Chapter 12, Story Step", "Complete a Story Step in Chapter 12"]},
+{"id": "tew2-ach-0024", "order": 24, "title": "Hot Foot", "desc": "Walk Through the Fire With Hoffman", "points": 14, "toast": "They say never play with fire. They said nothing about strolling through it with a big box of science.", "cat": "Story", "tier": 1, "pred": ["tew2-beat-fire"], "safe": ["Chapter 13, Story Step", "Complete a Story Step in Chapter 13"]},
+{"id": "tew2-ach-0025", "order": 25, "title": "Notice Period", "desc": "Win Kidman's Gunfight", "points": 12, "toast": "Some people hand in a letter. She handed in about four hundred rounds. HR has been informed.", "cat": "Story", "tier": 1, "pred": ["tew2-beat-breakout"], "safe": ["Chapter 17, Story Step", "Complete a Story Step in Chapter 17"]},
+{"id": "tew2-ach-0026", "order": 26, "title": "Good Dad, Terrible Holiday", "desc": "Finish the Story and Roll the Credits", "points": 100, "toast": "You went to hell for her, took the scenic route, and came back with your coat still on. Bloody well done. Put the kettle on.", "cat": "Story", "tier": 1, "pred": ["tew2-ch-01", "tew2-ch-02", "tew2-ch-03", "tew2-ch-04", "tew2-ch-05", "tew2-ch-06", "tew2-ch-07", "tew2-ch-08", "tew2-ch-09", "tew2-ch-10", "tew2-ch-11", "tew2-ch-12", "tew2-ch-13", "tew2-ch-14", "tew2-ch-15", "tew2-ch-16", "tew2-ch-17"]},
+{"id": "tew2-ach-0027", "order": 27, "title": "Leg It", "desc": "Escape the Guardian", "points": 8, "toast": "Bravery is knowing when to run away screaming. By that measure you are the bravest man alive.", "cat": "Bosses", "tier": 2, "pred": ["tew2-boss-guardian-pursuit"], "safe": ["Chapter 2, Something Horrible", "Deal With Something Horrible in Chapter 2"]},
+{"id": "tew2-ach-0028", "order": 28, "title": "Say Cheese", "desc": "Hold Off Obscura at City Hall", "points": 10, "toast": "She only wanted one nice photo. You were blinking in all of them.", "cat": "Bosses", "tier": 2, "pred": ["tew2-boss-obscura"], "safe": ["Chapter 5, Something Horrible", "Deal With Something Horrible in Chapter 5"]},
+{"id": "tew2-ach-0029", "order": 29, "title": "Many Heads, One Bad Idea", "desc": "Defeat the Guardian Outside City Hall", "points": 10, "toast": "You could have walked round. You chose violence, and honestly, we respect it.", "cat": "Bosses", "tier": 2, "pred": ["tew2-boss-guardian"], "safe": ["Chapter 5, Something Horrible", "Deal With Something Horrible in Chapter 5"]},
+{"id": "tew2-ach-0030", "order": 30, "title": "Hands Off", "desc": "Shake Off the Watcher", "points": 6, "toast": "Personal space, mate. It is not a difficult concept, even for a horror.", "cat": "Bosses", "tier": 2, "pred": ["tew2-boss-watcher"], "safe": ["Chapter 6, Something Horrible", "Deal With Something Horrible in Chapter 6"]},
+{"id": "tew2-ach-0031", "order": 31, "title": "Negative Exposure", "desc": "Destroy Obscura in the Business District", "points": 12, "toast": "You could have tiptoed past. Instead you cancelled the whole photoshoot.", "cat": "Bosses", "tier": 2, "pred": ["tew2-boss-obscura-rematch"], "safe": ["Chapter 7, Something Horrible", "Deal With Something Horrible in Chapter 7"]},
+{"id": "tew2-ach-0032", "order": 32, "title": "Critically Panned", "desc": "Defeat Stefano Valentini", "points": 12, "toast": "A knife, a scarf and an ego you could see from space. At least he died doing what he loved: talking about himself.", "cat": "Bosses", "tier": 2, "pred": ["tew2-boss-stefano"], "safe": ["Chapter 8, Something Horrible", "Deal With Something Horrible in Chapter 8"]},
+{"id": "tew2-ach-0033", "order": 33, "title": "Return to Sender", "desc": "Defeat Harbinger O'Neal", "points": 12, "toast": "He gave you directions, a gas mask and several third-degree burns. Mixed feedback for the lad.", "cat": "Bosses", "tier": 2, "pred": ["tew2-boss-oneal"], "safe": ["Chapter 11, Something Horrible", "Deal With Something Horrible in Chapter 11"]},
+{"id": "tew2-ach-0034", "order": 34, "title": "We Have Met", "desc": "Survive the Sadist", "points": 6, "toast": "Same apron, same chainsaw, same poor attitude. Some people never work on themselves.", "cat": "Bosses", "tier": 2, "pred": ["tew2-boss-sadist"], "safe": ["Chapter 14, Something Horrible", "Deal With Something Horrible in Chapter 14"]},
+{"id": "tew2-ach-0035", "order": 35, "title": "Safe Pair of Heads", "desc": "Destroy the Keepers", "points": 10, "toast": "Two blokes with safes for heads and neither of them any brighter for it. Case closed.", "cat": "Bosses", "tier": 2, "pred": ["tew2-boss-keepers"], "safe": ["Chapter 14, Something Horrible", "Deal With Something Horrible in Chapter 14"]},
+{"id": "tew2-ach-0036", "order": 36, "title": "Hair Removal", "desc": "Defeat Laura", "points": 12, "toast": "All those arms and nobody ever taught her to knock. Sorted, with fire, as tradition demands.", "cat": "Bosses", "tier": 2, "pred": ["tew2-boss-laura"], "safe": ["Chapter 14, Something Horrible", "Deal With Something Horrible in Chapter 14"]},
+{"id": "tew2-ach-0037", "order": 37, "title": "Bad Dog", "desc": "Defeat the Effigy", "points": 10, "toast": "It would not sit, it would not stay, and it certainly was not going to the vet. Good shooting.", "cat": "Bosses", "tier": 2, "pred": ["tew2-boss-effigy"], "safe": ["Chapter 15, Something Horrible", "Deal With Something Horrible in Chapter 15"]},
+{"id": "tew2-ach-0038", "order": 38, "title": "Mother's Ruin", "desc": "Defeat the Matriarch", "points": 14, "toast": "That is the most awkward conversation you will ever have with an ex. Try the phone next time.", "cat": "Bosses", "tier": 2, "pred": ["tew2-boss-matriarch"], "safe": ["Chapter 16, Something Horrible", "Deal With Something Horrible in Chapter 16"]},
+{"id": "tew2-ach-0039", "order": 39, "title": "Greatest Hits Tour", "desc": "Defeat the Sadist, the Keepers and Laura", "points": 10, "toast": "The old gang got back together and you gave them the reunion they deserved. No encore, please.", "cat": "Bosses", "tier": 2, "pred": ["tew2-boss-sadist", "tew2-boss-keepers", "tew2-boss-laura"], "safe": ["Chapter 14, the Set", "Defeat Every Boss in Chapter 14"]},
+{"id": "tew2-ach-0040", "order": 40, "title": "Sleep Is Cancelled", "desc": "Overcome Every Boss in Union", "points": 18, "toast": "Every last nightmare, put to bed. You, on the other hand, are never sleeping again.", "cat": "Bosses", "tier": 2, "pred": ["tew2-boss-guardian-pursuit", "tew2-boss-obscura", "tew2-boss-guardian", "tew2-boss-watcher", "tew2-boss-obscura-rematch", "tew2-boss-stefano", "tew2-boss-oneal", "tew2-boss-sadist", "tew2-boss-keepers", "tew2-boss-laura", "tew2-boss-effigy", "tew2-boss-matriarch"]},
+{"id": "tew2-ach-0041", "order": 41, "title": "Bin Day", "desc": "Investigate the Signal at Krimson's Supermarket", "points": 2, "toast": "First clue of the big investigation and it is behind the bins. Glamorous work, this.", "cat": "Side Missions", "tier": 2, "pred": ["tew2-rogue-dock"]},
+{"id": "tew2-ach-0042", "order": 42, "title": "Open House", "desc": "Investigate 322 Cedar Avenue", "points": 3, "toast": "Three bedrooms, original features, one careless previous owner.", "cat": "Side Missions", "tier": 2, "pred": ["tew2-rogue-322"]},
+{"id": "tew2-ach-0043", "order": 43, "title": "Full Service History", "desc": "Investigate Union Auto Repair", "points": 3, "toast": "They found several things wrong with it, sucked their teeth, and then tried to kill you. Proper garage.", "cat": "Side Missions", "tier": 2, "pred": ["tew2-rogue-auto"]},
+{"id": "tew2-ach-0044", "order": 44, "title": "Wish You Were Here", "desc": "Investigate the Visitor Center", "points": 3, "toast": "No leaflets, no gift shop, no toilets. Shocking state of affairs for a tourist board.", "cat": "Side Missions", "tier": 2, "pred": ["tew2-rogue-visitor"]},
+{"id": "tew2-ach-0045", "order": 45, "title": "Signal Received", "desc": "Complete Rogue Signal", "points": 7, "toast": "You did all the walking and he did all the sitting down. Every office has an O'Neal.", "cat": "Side Missions", "tier": 2, "pred": ["tew2-side-rogue-signal"]},
+{"id": "tew2-ach-0046", "order": 46, "title": "Making Waves", "desc": "Break Into the Armory", "points": 4, "toast": "GCSE physics finally pays off. Sir would be proud, if a little alarmed by the guns.", "cat": "Side Missions", "tier": 2, "pred": ["tew2-side-armory"]},
+{"id": "tew2-ach-0047", "order": 47, "title": "Parking Violation", "desc": "Complete Out in the Open", "points": 5, "toast": "Saved a stranger in a car park. Did not even validate your ticket, the ungrateful sod.", "cat": "Side Missions", "tier": 2, "pred": ["tew2-side-out-in-the-open"]},
+{"id": "tew2-ach-0048", "order": 48, "title": "Have You Tried Turning It Off and On Again?", "desc": "Complete Getting Back Online", "points": 6, "toast": "You crossed a monster-filled tunnel to reboot a server. IT support has always been like this.", "cat": "Side Missions", "tier": 2, "pred": ["tew2-side-getting-back-online"]},
+{"id": "tew2-ach-0049", "order": 49, "title": "One Small Step for Sykes", "desc": "Complete The Last Step", "points": 8, "toast": "He got the escape plan and you got a shotgun. Fair swap, all things considered.", "cat": "Side Missions", "tier": 2, "pred": ["tew2-side-the-last-step"]},
+{"id": "tew2-ach-0050", "order": 50, "title": "Union Rep", "desc": "Complete Every Side Mission in Union", "points": 10, "toast": "Nobody made you do any of that. You are either very kind or very bad at prioritising.", "cat": "Side Missions", "tier": 2, "pred": ["tew2-side-rogue-signal", "tew2-side-out-in-the-open", "tew2-side-getting-back-online", "tew2-side-the-last-step"]},
+{"id": "tew2-ach-0051", "order": 51, "title": "Hum Along", "desc": "Survive Unknown Origin at 336 Cedar Avenue", "points": 6, "toast": "Lovely singing voice. Dreadful everything else.", "cat": "The Singing Ghost", "tier": 2, "pred": ["tew2-anima-cedar"]},
+{"id": "tew2-ach-0052", "order": 52, "title": "Bad Service", "desc": "Survive the Juke Diner", "points": 7, "toast": "No food, no drinks, and the jukebox put you in hospital. Do not tip.", "cat": "The Singing Ghost", "tier": 2, "pred": ["tew2-anima-diner"]},
+{"id": "tew2-ach-0053", "order": 53, "title": "Lab Results", "desc": "Survive the Restricted Labs", "points": 8, "toast": "Good news: you are out of the lab. Bad news: you did have to look yourself in the eye.", "cat": "The Singing Ghost", "tier": 2, "pred": ["tew2-anima-labs"]},
+{"id": "tew2-ach-0054", "order": 54, "title": "Face the Music", "desc": "Finish All Three Encounters With the Singing Ghost", "points": 8, "toast": "Three verses and a very aggressive chorus. You can finally get that tune out of your head.", "cat": "The Singing Ghost", "tier": 2, "pred": ["tew2-anima-cedar", "tew2-anima-diner", "tew2-anima-labs"]},
+{"id": "tew2-ach-0055", "order": 55, "title": "Not Today, Thank You", "desc": "Slip Past the Guardian at City Hall", "points": 4, "toast": "In through the back like a teenager after curfew. No heroics, no blood, no shame.", "cat": "Chapter Challenges", "tier": 2, "pred": ["tew2-feat-slip-past"], "safe": ["Chapter 5, a Challenge", "Complete a Challenge in Chapter 5"]},
+{"id": "tew2-ach-0056", "order": 56, "title": "Light Fatalities", "desc": "Kill Two or More Enemies With One Hanging Lamp", "points": 4, "toast": "Two for the price of one, and it really opens up the room.", "cat": "Chapter Challenges", "tier": 2, "pred": ["tew2-feat-lamp"]},
+{"id": "tew2-ach-0057", "order": 57, "title": "Tanked", "desc": "Blow Up O'Neal's Fuel Tank Mid-Fight", "points": 5, "toast": "If you strap a bomb to your back, sooner or later somebody is going to notice.", "cat": "Chapter Challenges", "tier": 2, "pred": ["tew2-feat-tank"], "safe": ["Chapter 11, a Challenge", "Complete a Challenge in Chapter 11"]},
+{"id": "tew2-ach-0058", "order": 58, "title": "Bring Your Own Barbecue", "desc": "Defeat Laura With the Flamethrower", "points": 7, "toast": "You lugged that thing across half of Union for one joke. It was worth it.", "cat": "Chapter Challenges", "tier": 2, "pred": ["tew2-feat-barbecue"], "safe": ["Chapter 14, a Challenge", "Complete a Challenge in Chapter 14"]},
+{"id": "tew2-ach-0059", "order": 59, "title": "Bolt From the Blue", "desc": "Recover the Warden Crossbow", "points": 7, "toast": "Shoots electricity, smoke and explosives. Finally, a tool with more settings than the microwave.", "cat": "Tracked Finds", "tier": 3, "pred": ["tew2-find-crossbow"]},
+{"id": "tew2-ach-0060", "order": 60, "title": "Some Assembly Required", "desc": "Rebuild the Sniper Rifle", "points": 8, "toast": "No instructions, no Allen key, and only one part missing. Take that, flat-pack.", "cat": "Tracked Finds", "tier": 3, "pred": ["tew2-find-sniper"]},
+{"id": "tew2-ach-0061", "order": 61, "title": "Pre-Loved, Slightly Singed", "desc": "Rebuild the Flamethrower", "points": 10, "toast": "One careful owner, now deceased. Fuel not included, obviously. It never bloody is.", "cat": "Tracked Finds", "tier": 3, "pred": ["tew2-find-flamethrower"], "safe": ["Heavy Lifting", "Rebuild the Broken Heavy Weapon"]},
+{"id": "tew2-ach-0062", "order": 62, "title": "The Repair Shop", "desc": "Recover the Crossbow, the Rifle and the Flamethrower", "points": 10, "toast": "Grandad's clock it is not, but there was not a dry eye in the house. Mostly the smoke.", "cat": "Tracked Finds", "tier": 3, "pred": ["tew2-find-crossbow", "tew2-find-sniper", "tew2-find-flamethrower"], "safe": ["The Full Set", "Recover Every Tracked Weapon"]},
+{"id": "tew2-ach-0063", "order": 63, "title": "Smash and Regret", "desc": "Survive the Storage Room South of Post Plus", "points": 8, "toast": "There is always a reason the good stuff is locked up. Still, nice shotgun.", "cat": "The Singing Ghost", "tier": 3, "pred": ["tew2-haunt-post-plus"]},
+{"id": "tew2-ach-0064", "order": 64, "title": "Cold Caller", "desc": "Escape a Random Haunting", "points": 4, "toast": "You spotted her, turned round, and suddenly remembered you had somewhere to be. Perfect technique.", "cat": "The Singing Ghost", "tier": 3, "pred": ["tew2-haunt-random"]},
+{"id": "tew2-ach-0065", "order": 65, "title": "All the Fun of the Unfair", "desc": "Finish a Round of Gallery Mode", "points": 4, "toast": "Step right up. The goldfish are dead and so is everything else.", "cat": "Shooting Range", "tier": 3, "pred": ["tew2-range-gallery"]},
+{"id": "tew2-ach-0066", "order": 66, "title": "Dead Eye, Dead Everything", "desc": "Win the Gallery Mode Locker Key", "points": 11, "toast": "Every cardboard horror flattened, and you did not even wing the nurse. Classy.", "cat": "Shooting Range", "tier": 3, "pred": ["tew2-range-gallery-key"]},
+{"id": "tew2-ach-0067", "order": 67, "title": "Tactical Colouring In", "desc": "Finish a Round of Chain Attack", "points": 4, "toast": "Same colours together, then shoot them. It is nursery with live ammunition.", "cat": "Shooting Range", "tier": 3, "pred": ["tew2-range-chain"]},
+{"id": "tew2-ach-0068", "order": 68, "title": "Chain Reaction", "desc": "Win the Chain Attack Locker Key", "points": 10, "toast": "Seventy thousand points, and the only prize anyone hands you is a key. Somebody on that stall is skimming.", "cat": "Shooting Range", "tier": 3, "pred": ["tew2-range-chain-key"]},
+{"id": "tew2-ach-0069", "order": 69, "title": "Nurse's Favourite", "desc": "Win Both Shooting Range Locker Keys", "points": 4, "toast": "Tatiana almost smiled. Frame the moment. It will not happen again.", "cat": "Shooting Range", "tier": 3, "pred": ["tew2-range-gallery-key", "tew2-range-chain-key"]},
+{"id": "tew2-ach-0070", "order": 70, "title": "Stabilisers On", "desc": "Finish the Game on Casual or Higher", "points": 10, "toast": "Nothing casual about it. You still got chased by a woman made of cameras.", "cat": "Difficulty", "tier": 2, "pred": {"rating": "tew2-difficulty", "min": 1}},
+{"id": "tew2-ach-0071", "order": 71, "title": "Still Standing", "desc": "Finish the Game on Survival or Higher", "points": 25, "toast": "The clue was in the name, and you managed it. Just about. We saw some of those health bars.", "cat": "Difficulty", "tier": 2, "pred": {"rating": "tew2-difficulty", "min": 2}},
+{"id": "tew2-ach-0072", "order": 72, "title": "Rude Awakening", "desc": "Finish the Game on Nightmare or Higher", "points": 45, "toast": "Six bullets, no syringes and a bad feeling. You absolute glutton.", "cat": "Difficulty", "tier": 2, "pred": {"rating": "tew2-difficulty", "min": 3}},
+{"id": "tew2-ach-0073", "order": 73, "title": "Old School Tie", "desc": "Finish the Game on Classic", "points": 70, "toast": "No upgrades, seven saves and no common sense whatsoever. Take a bow, then take a long lie-down.", "cat": "Difficulty", "tier": 2, "pred": {"rating": "tew2-difficulty", "min": 4}}
+];
+"use strict";
+/* ---- state ---- */
+const KEY="tew2-tracker-v1", GAME="tew2", DIFF="tew2-difficulty";
+const GRADES=["Casual","Survival","Nightmare","Classic"];
+const byId=Object.fromEntries(MEMBERS.map(m=>[m.id,m])), achById=Object.fromEntries(ACHIEVEMENTS.map(a=>[a.id,a]));
+const needs=a=>Array.isArray(a.pred)?a.pred:[a.pred.rating];
+const feeds={}; for(const a of ACHIEVEMENTS) for(const id of needs(a)) (feeds[id]=feeds[id]||[]).push(a);
+const blank=()=>({v:1,game:GAME,ticks:{},rating:{[DIFF]:0},awards:{},reveals:{},resume:null,notify:window.MediaDashboardGuide?.popups!==false});
+let mem=null;
+function store(k,v){try{localStorage.setItem(k,v)}catch(e){mem=mem||{};mem[k]=v}}
+function clean(raw){ // defaults missing fields, drops unknown IDs
+  const s=blank(); let skipped=0; const obj=o=>o&&typeof o==="object"&&!Array.isArray(o)?o:{};
+  const iso=v=>typeof v==="string"&&!isNaN(Date.parse(v))?v:null;
+  for(const [k,v] of Object.entries(obj(raw.ticks))){if(byId[k]){if(v)s.ticks[k]=iso(v)||"undated"}else skipped++}
+  const g=Number(obj(raw.rating)[DIFF]); s.rating[DIFF]=Number.isInteger(g)&&g>=0&&g<=4?g:0;
+  for(const [k,v] of Object.entries(obj(raw.awards))){if(achById[k])s.awards[k]=iso(v);else skipped++}
+  for(const k of Object.keys(obj(raw.reveals)))if(byId[k]||achById[k])s.reveals[k]=1;
+  if(raw.resume&&VIEWS.some(v=>v[0]===raw.resume.view))s.resume={view:raw.resume.view,ch:Math.min(17,Math.max(1,raw.resume.ch|0||1)),id:byId[raw.resume.id]||raw.resume.id===DIFF?raw.resume.id:null};
+  if(typeof raw.notify==="boolean")s.notify=raw.notify;
+  return {s,skipped};
+}
+const VIEWS=[["chapters","Chapters"],["cases","Side Cases"],["bosses","Nightmares"],["room","Sebastian's Room"],["achievements","Achievements"]];
+let S=blank();
+try{const r=localStorage.getItem(KEY); if(r)S=clean(JSON.parse(r)).s}catch(e){}
+let V={view:"chapters",ch:1,filter:"all",sort:"list"}, openFeeds=new Set(), notice=null, justId=null, lastQuery="";
+
+/* ---- scoring ---- */
+const has=id=>!!S.ticks[id];
+const met=(a,t,r)=>Array.isArray(a.pred)?a.pred.every(i=>t[i]):(r[a.pred.rating]||0)>=a.pred.min;
+const prog=a=>Array.isArray(a.pred)?[a.pred.filter(has).length,a.pred.length]:[met(a,S.ticks,S.rating)?1:0,1];
+const isEarned=a=>a.id in S.awards;
+const earnedG=()=>ACHIEVEMENTS.reduce((n,a)=>n+(isEarned(a)?a.points:0),0);
+function grantsOf(id,out=new Set()){for(const g of byId[id].grants||[])if(!out.has(g)){out.add(g);grantsOf(g,out)}return out}
+function gain(id){const t={...S.ticks,[id]:1};for(const g of grantsOf(id))t[g]=1;return ACHIEVEMENTS.filter(a=>!isEarned(a)&&met(a,t,S.rating)).reduce((n,a)=>n+a.points,0)}
+function recompute(silent){
+  const now=new Date().toISOString(), fresh=[];
+  for(const a of ACHIEVEMENTS){const ok=met(a,S.ticks,S.rating);
+    if(ok&&!isEarned(a)){S.awards[a.id]=now;fresh.push(a)} else if(!ok&&isEarned(a))delete S.awards[a.id]}
+  dropToasts();
+  store(KEY,JSON.stringify(S)); publish();
+  if(!silent&&S.notify)fresh.forEach(toast);
+  return fresh;
+}
+function publish(){
+  const payload={earned:earnedG(),total:1000,
+    objectives:{completed:Object.keys(S.ticks).length+S.rating[DIFF],total:MEMBERS.length+4},
+    achievements:ACHIEVEMENTS.filter(isEarned).map(a=>{const o={id:a.id,title:a.title+" - "+a.desc,points:a.points};if(S.awards[a.id])o.earnedAt=S.awards[a.id];return o})};
+  try{localStorage.setItem("gamerscore",JSON.stringify(payload))}catch(e){}
+  try{window.MediaDashboardGamerscore?.publish(payload)}catch(e){}
+}
+function tick(id,on){
+  const now=new Date().toISOString();
+  if(on){S.ticks[id]=now;for(const g of grantsOf(id))if(!has(g))S.ticks[g]=now}else delete S.ticks[id];
+  S.resume={view:V.view==="achievements"?homeView(id):V.view,ch:byId[id].ch,id};
+  const m=byId[id]; notice=on&&m.fam==="story"&&/-ch-/.test(id)&&V.view==="chapters"?m.ch:(notice===m.ch&&!on?null:notice);
+  recompute(); render();
+}
+function setGrade(n){S.rating[DIFF]=n;S.resume={view:V.view,ch:V.view==="chapters"?17:V.ch,id:DIFF};recompute();render()}
+
+/* ---- names and spoilers ---- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const known=m=>!m.secret||has(m.id)||S.reveals[m.id];
+const label=m=>known(m)?m.name:m.safe;
+const chName=n=>{const m=MEMBERS.find(x=>x.fam==="story"&&x.ch===n&&/-ch-/.test(x.id));return known(m)?m.name:null};
+const aKnown=a=>!a.safe||isEarned(a)||S.reveals[a.id];
+const aTitle=a=>aKnown(a)?a.title:a.safe[0], aDesc=a=>aKnown(a)?a.desc:a.safe[1];
+const homeView=id=>{const f=byId[id]?.fam;return id===DIFF||f==="range"?"room":f==="boss"?"bosses":f==="story"?"chapters":"cases"};
+const day=s=>s?new Date(s).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"Date not recorded";
+
+/* ---- pieces ---- */
+const bar=(a,b)=>`<div class="bar" role="img" aria-label="${a} of ${b}"><i style="width:${b?a/b*100:0}%"></i></div>`;
+function chips(list){return `<div class="feeds">${list.map(a=>{const [x,y]=prog(a),e=isEarned(a);
+  return `<button class="chip ${e?"got":y-x===1&&Array.isArray(a.pred)?"next":""}" data-goach="${a.id}" data-k="c${a.id}">${esc(aTitle(a))} · ${a.points}G · ${e?"earned":!Array.isArray(a.pred)?"not yet":y===1?"on this tick":`${x} of ${y}`}</button>`}).join("")}</div>`}
+function row(m,o={}){
+  const on=has(m.id),g=on?0:gain(m.id),open=openFeeds.has(m.id),fid="f-"+m.id;
+  return `<div class="row" id="r-${m.id}"><input type="checkbox" id="i-${m.id}" data-tick="${m.id}" data-k="t${m.id}" ${on?"checked":""}>
+  <div><label for="i-${m.id}">${esc(label(m))}</label>${o.ch&&!/^Chapter/.test(label(m))?`<span class="muted nb"> · Ch ${m.ch}</span>`:""}
+  <div class="hint">${esc(on||(m.secret&&S.reveals[m.id])?m.done+".":m.hint)}</div>${m.miss&&!on?`<div class="miss">${esc(m.miss)}</div>`:""}
+  ${open?`<div id="${fid}">${chips(feeds[m.id])}</div>`:""}</div>
+  <div class="side">${m.secret&&!known(m)?`<button class="link" data-reveal="${m.id}" data-k="v${m.id}">Reveal<span class="sr"> ${esc(m.safe)}</span></button>`:""}
+  ${g?`<span class="gain">+${g}G</span>`:""}<button class="link" aria-expanded="${open}" data-feeds="${m.id}" data-k="e${m.id}">Feeds ${feeds[m.id].length}<span class="sr"> achievements: ${esc(label(m))}</span></button></div></div>`}
+const secn=(t,list,o={})=>list.length?`<section class="sec ${o.cls||""}"><h3>${t}${o.sub?` <small>${o.sub}</small>`:""}</h3>${list.map(m=>row(m,o)).join("")}</section>`:"";
+function grade(){const v=S.rating[DIFF];return `<fieldset class="grade" id="r-${DIFF}"><legend class="sr">Highest difficulty finished</legend>${["Not yet",...GRADES].map((g,i)=>`<label><input type="radio" name="diff" value="${i}" data-grade="${i}" data-k="g${i}" ${v===i?"checked":""}>${g}</label>`).join("")}</fieldset>`}
+const count=l=>[l.filter(m=>has(m.id)).length,l.length];
+
+/* ---- views ---- */
+const R={};
+R.chapters=()=>{
+  const n=V.ch,all=MEMBERS.filter(m=>m.ch===n&&m.fam!=="range"),[x,y]=count(all);
+  const chap=all.find(m=>/-ch-/.test(m.id)),story=[...all.filter(m=>m.rule==="story"&&m!==chap),chap];
+  const br=all.filter(m=>m.branch),boss=all.filter(m=>m.fam==="boss"&&!m.branch),opt=all.filter(m=>m.rule!=="story"&&m.fam!=="boss"&&!m.branch);
+  const rack=Array.from({length:17},(_,i)=>{const c=i+1,l=MEMBERS.filter(m=>m.ch===c&&m.fam!=="range"),[a,b]=count(l),d=a===b;
+    return `<button class="slide ${d?"done":""}" data-ch="${c}" data-k="s${c}" aria-current="${c===n}" aria-label="Chapter ${c}, ${a} of ${b} logged"><span class="film"><i style="height:${a/b*100}%"></i></span><span class="n">${c}</span></button>`}).join("");
+  let note="";
+  if(notice===n){const left=all.filter(m=>!has(m.id)&&!m.branch).length,early=Array.from({length:n-1},(_,i)=>MEMBERS.find(m=>m.id===`tew2-ch-${String(i+1).padStart(2,"0")}`)).filter(m=>!has(m.id)).length;
+    const bn=br.length&&!br.some(m=>has(m.id));
+    if(left||early||bn||n===17)note=`<div class="card notice" role="status"><div><b>Chapter ${n} logged.</b> ${n===17?"Which difficulty was that run?":left||bn?"Anything below you did as well? "+[left?`${left} still unticked`:"",bn?"pick your City Hall route":""].filter(Boolean).join(", ")+".":""}${early?` ${early} earlier chapter${early>1?"s are":" is"} not logged.`:""}</div>
+      ${n===17?grade():""}<div class="foot">${early?`<button class="btn pri" data-early="${n}" data-k="early">Log chapters 1 to ${n-1} too</button>`:""}${n<17?`<button class="btn" data-ch="${n+1}" data-k="nx">Go to Chapter ${n+1}</button>`:""}<button class="btn" data-dismiss data-k="dis">Dismiss</button></div></div>`}
+  const optLeft=[...story,...boss,...opt].filter(m=>!has(m.id)).length;
+  return `<nav class="rack" aria-label="Chapters">${rack}</nav>${note}<article class="card">
+  <div class="panel-head"><div class="bignum" aria-hidden="true">${n}</div><div class="t"><h2>${esc(chName(n)||"Chapter "+n)}</h2><p class="muted num">${x} of ${y} logged${known(chap)?" · "+esc(chap.place):""}</p></div>
+  <div class="stepper"><button class="sq" aria-label="Previous chapter" data-ch="${n-1}" data-k="pv" ${n===1?"disabled":""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m14 6-6 6 6 6"/></svg></button><button class="sq" aria-label="Next chapter" data-ch="${n+1}" data-k="nt" ${n===17?"disabled":""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m10 6 6 6-6 6"/></svg></button></div></div>
+  ${secn("Main story",story,{sub:story.length+boss.length>1?"Finishing the chapter also ticks the steps you cannot avoid":""})}
+  ${secn("Bosses",boss)}
+  ${secn("Outside City Hall",br,{sub:"One route per visit, both count"})}
+  ${secn("While you are here",opt,{sub:"Optional"})}
+  ${optLeft>1?`<div class="foot"><button class="btn" data-all="ch:${n}" data-k="all">Log all ${optLeft} left in this chapter</button></div>`:""}</article>`};
+function wave(seed,done){let d="M0 13",p="M0 13";for(let x=4;x<=300;x+=4){const a=11*Math.abs(Math.sin(x*.021*seed))*Math.sin(x*(.35+seed*.07));d+=`L${x} ${(13+a).toFixed(1)}`}
+  return `<svg class="wave" viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path class="bg" d="${d}" stroke="#dfd0c1"/><path d="${d}" style="clip-path:inset(0 ${100-done*100}% 0 0)"/></svg>`}
+const CASES=[["Rogue Signal","The first trail out of the safe house.",m=>m.id.includes("rogue"),"trail"],
+ ["The Sykes jobs","Two in Chapter 7, one in Chapter 13. Each needs the one before.",m=>/out-in|back-online|last-step/.test(m.id),"trail"],
+ ["The singing ghost","Three proper encounters, one locked room and one stroke of bad luck.",m=>m.fam==="anima"||m.fam==="haunt"],
+ ["Weapons worth finding","Each has a lead, a search and a payoff.",m=>m.fam==="find"],
+ ["Breaking in","A side stop on the first trail.",m=>m.id.includes("armory")],
+ ["Chapter challenges","One-off moments the game keeps score of.",m=>m.fam==="challenge"]];
+R.cases=()=>{const every=MEMBERS.filter(m=>CASES.some(c=>c[2](m))),[a,b]=count(every);
+  return `<div class="lead"><div><h2>Side Cases</h2><p class="muted">Everything off the main road, grouped by who sent you. The signal fills in as you go.</p></div><p class="num"><b>${a}</b> of ${b} logged</p></div><div class="cols">${CASES.map((c,i)=>{const l=MEMBERS.filter(c[2]),[x,y]=count(l);
+  return `<article class="card ${c[3]||""}"><div class="case-head"><h3>${c[0]}</h3><span class="muted num">${x} of ${y}</span></div>${wave(i+1,x/y)}<p class="muted">${c[1]}</p>${l.map(m=>row(m,{ch:1})).join("")}${i===0&&y-x>1?`<div class="foot" style="padding:8px 0 10px"><button class="btn" data-all="rogue" data-k="allr">Log all ${y-x} left on this trail</button></div>`:""}</article>`}).join("")}</div>`};
+const setCard=a=>{const [x,y]=prog(a);return `<button class="card set" data-goach="${a.id}" data-k="z${a.id}"><b>${esc(aTitle(a))}</b> <span class="muted">· ${a.points}G</span><div class="muted num">${esc(aDesc(a))} · ${isEarned(a)?"earned":`${x} of ${y}`}</div>${bar(x,y)}</button>`};
+R.bosses=()=>{const l=MEMBERS.filter(m=>m.fam==="boss"),sets=ACHIEVEMENTS.filter(a=>a.cat==="Bosses"&&needs(a).length>1),[x,y]=count(l);
+  return `<div class="lead"><div><h2>Nightmares</h2><p class="muted">The bosses and big set-piece monsters, in the order they turn up. Names stay hidden until you have met them.</p></div><p class="num"><b>${x}</b> of ${y} logged</p></div><div class="sets">${sets.map(setCard).join("")}</div><div class="wall">${l.map(m=>`<article class="card ${has(m.id)?"on":""}">${row(m,{ch:1})}</article>`).join("")}</div>`};
+R.room=()=>{const l=MEMBERS.filter(m=>m.fam==="range"),set=ACHIEVEMENTS.find(a=>a.cat==="Shooting Range"&&needs(a).length>1);
+  return `<div class="lead"><div><h2>Sebastian's Room</h2><p class="muted">The things you come back here for: the range down the hall, and how hard you made it on yourself.</p></div></div>
+  <article class="card" style="margin-bottom:16px;padding-top:4px"><section class="sec"><h3 style="border:0">Highest difficulty finished</h3><p class="muted" style="padding-bottom:10px">Pick the hardest one you have finished. It counts for everything below it. Classic opens after your first clear, starts from nothing and gives you seven saves.</p>${grade()}${chips(feeds[DIFF])}<div style="height:12px"></div></section></article>
+  <article class="card" style="padding-top:4px"><section class="sec"><h3 style="border:0">Shooting Range <small>A taste of it, not a grind</small></h3>${l.map(m=>row(m)).join("")}</section></article>
+  <div class="sets" style="margin-top:14px">${setCard(set)}</div>`};
+R.achievements=()=>{
+  const g=earnedG(),n=ACHIEVEMENTS.filter(isEarned).length;
+  let l=ACHIEVEMENTS.filter(a=>V.filter==="all"||(V.filter==="earned")===isEarned(a));
+  if(V.sort==="points")l=[...l].sort((a,b)=>b.points-a.points||a.order-b.order);
+  if(V.sort==="recent")l=[...l].sort((a,b)=>(S.awards[b.id]||(isEarned(b)?"0":"")).localeCompare(S.awards[a.id]||(isEarned(a)?"0":""))||a.order-b.order);
+  const item=a=>{const [x,y]=prog(a),e=isEarned(a),open=openFeeds.has(a.id);
+    return `<div class="ach ${e?"earned":""}" id="r-${a.id}"><div class="badge">${a.points}G</div><div><b>${esc(aTitle(a))}</b><div>${esc(aDesc(a))}</div>${e?`<div class="q">${esc(a.toast)}</div>`:""}</div>
+    <div class="when num">${e?day(S.awards[a.id]):y>1?`${x} of ${y}${bar(x,y)}`:"Not yet"}<div>${aKnown(a)?"":`<button class="link" data-areveal="${a.id}" data-k="w${a.id}">Reveal<span class="sr"> ${esc(a.safe[0])}</span></button>`}<button class="link" aria-expanded="${open}" data-feeds="${a.id}" data-k="e${a.id}">Needs ${y}<span class="sr"> for ${esc(aTitle(a))}</span></button></div></div>
+    ${open?`<div class="feeds">${needs(a).map(id=>id===DIFF?`<button class="chip" data-goto="${DIFF}" data-k="n${a.id}">Difficulty: ${GRADES[a.pred.min-1]} or higher</button>`:`<button class="chip ${has(id)?"got":""}" data-goto="${id}" data-k="n${a.id}${id}">${esc(label(byId[id]))}${has(id)?" · done":""}</button>`).join("")}</div>`:""}</div>`};
+  let body="";
+  if(V.sort==="list")for(const c of [...new Set(ACHIEVEMENTS.map(a=>a.cat))]){const s=l.filter(a=>a.cat===c),all=ACHIEVEMENTS.filter(a=>a.cat===c);if(s.length)body+=`<h3 class="cat">${c}<small class="num">${all.filter(isEarned).length} of ${all.length} · ${all.reduce((n,a)=>n+a.points,0)}G</small></h3><div class="card">${s.map(item).join("")}</div>`}
+  else body=`<div class="card" style="margin-top:14px">${l.map(item).join("")}</div>`;
+  if(!l.length)body=`<div class="card total">${V.filter==="earned"?"Nothing earned yet. Tick off a chapter and it starts here.":"Nothing left to earn. That is the lot."}</div>`;
+  return `<div class="card total"><div class="r"><div class="big">${g}<span class="muted" style="font-size:20px"> / 1000G</span></div><div class="num">${n} of ${ACHIEVEMENTS.length} earned</div></div>${bar(g,1000)}</div>
+  <div class="tools">${[["all","All"],["earned","Earned"],["unearned","Unearned"]].map(f=>`<button class="pill" aria-pressed="${V.filter===f[0]}" data-filter="${f[0]}" data-k="fl${f[0]}">${f[1]}</button>`).join("")}<span style="flex:1"></span><label>Sort <select id="sort" data-k="sort">${[["list","List order"],["points","Points"],["recent","Recently earned"]].map(o=>`<option value="${o[0]}" ${V.sort===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></label></div>${body}`};
+
+/* ---- render and navigation ---- */
+const $=s=>document.querySelector(s), main=$("main"), nav=$("#pills");
+const crumb=()=>V.view==="chapters"?`Chapter ${V.ch}`:VIEWS.find(v=>v[0]===V.view)[1];
+function render(){
+  const k=document.activeElement?.dataset?.k, inside=main.contains(document.activeElement), y=scrollY;
+  main.innerHTML=R[V.view](); $(".crumb b").textContent=crumb();
+  nav.innerHTML=VIEWS.map(v=>`<button class="pill" data-view="${v[0]}" data-k="p${v[0]}" ${V.view===v[0]?'aria-current="page"':""}>${v[1]}</button>`).join("");
+  const cp=nav.querySelector("[aria-current]"); if(cp.offsetLeft-nav.offsetLeft<nav.scrollLeft||cp.offsetLeft-nav.offsetLeft+cp.offsetWidth>nav.scrollLeft+nav.clientWidth)nav.scrollLeft=cp.offsetLeft-nav.offsetLeft-40;
+  const g=earnedG(); $("#score").innerHTML=`<b>${g}G</b> <small>/ 1000</small>${bar(g,1000)}`; $("#score").setAttribute("aria-label",`${g} of 1000 Gamerscore. Open achievements`);
+  if(k){const el=(inside?main:document).querySelector(`[data-k="${CSS.escape(k)}"]`);if(el&&!el.disabled)el.focus({preventScroll:true})}
+  if(inside||scrollY!==y)scrollTo(0,y);
+}
+const snap=x=>({...V,scroll:scrollY,...x});
+function hist(fn,st){try{history[fn](st,"")}catch(e){}}
+const dock=()=>{const top=main.getBoundingClientRect().top+scrollY-$(".nav").offsetHeight-$(".topbar").offsetHeight-8;if(scrollY>top)scrollTo(0,top)};
+function go(patch,opt={}){
+  hist("replaceState",snap(opt.keep||{}));
+  Object.assign(V,patch); render(); if(!opt.id)dock(); hist("pushState",snap());
+  if(opt.id){const el=document.getElementById("r-"+opt.id);if(el){el.scrollIntoView({block:"center"});const f=el.querySelector("input:checked,input,button");f&&f.focus({preventScroll:true});el.classList.add("flash")}hist("replaceState",snap())}
+}
+const jump=(id,keep)=>go(id===DIFF?{view:"room"}:{view:homeView(id),ch:byId[id].ch},{id,keep});
+const jumpAch=(id,keep)=>go({view:"achievements",filter:"all",sort:"list"},{id,keep});
+addEventListener("popstate",e=>{const s=e.state;if(!s||!s.view)return;closeModal(true);V={view:s.view,ch:s.ch,filter:s.filter,sort:s.sort};notice=null;render();scrollTo(0,s.scroll||0);if(s.q!=null)openSearch(s.q)});
+let st;addEventListener("scroll",()=>{clearTimeout(st);st=setTimeout(()=>{if(!modal)hist("replaceState",snap())},180)},{passive:true});
+function resume(){const r=S.resume;if(!r)return go({view:"chapters",ch:1},{id:"tew2-ch-01"});go({view:r.view,ch:r.ch},{id:r.id})}
+
+/* ---- toasts: 15 seconds each, stacked, overflow queued ---- */
+const queue=[],tbox=$("#toasts");
+function toast(a){queue.push(a);pump()}
+// a corrected award takes its pop-up with it
+function dropToasts(){for(let i=queue.length;i--;)if(!isEarned(queue[i]))queue.splice(i,1);[...tbox.children].forEach(d=>{if(!(d.dataset.a in S.awards))d.remove()});pump()}
+function pump(){const max=innerWidth<=760?1:innerHeight<950?2:3;while(queue.length&&tbox.children.length<max){const a=queue.shift(),d=document.createElement("div");d.className="card toast";d.dataset.a=a.id;
+  d.innerHTML=`<div class="badge">${a.points}G</div><div><b>${esc(a.title)}</b><p class="d">${esc(a.desc)}</p><p>${esc(a.toast)}</p></div><button class="x" aria-label="Dismiss ${esc(a.title)}">×</button>`;
+  const end=()=>{if(d.isConnected){d.remove();pump()}};d.querySelector(".x").onclick=end;setTimeout(end,15000);tbox.append(d)}}
+
+/* ---- modal ---- */
+let modal=null,back=null,backY=0;
+function openModal(title,html,first){
+  if(!modal){back=document.activeElement;backY=scrollY}else modal.remove();
+  modal=document.createElement("div");modal.className="dim";
+  modal.innerHTML=`<div class="card modal" role="dialog" aria-modal="true" aria-label="${title}"><header><h2>${title}</h2><button class="btn" data-close>Close</button></header><div class="body">${html}</div></div>`;
+  document.body.append(modal);document.body.style.overflow="hidden";
+  modal.addEventListener("mousedown",e=>{if(e.target===modal)closeModal()});
+  modal.addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeModal()});
+  (modal.querySelector(first)||modal.querySelector("[data-close]")).focus();
+}
+function closeModal(quiet){if(artDlg.open){artDlg.close();return}if(!modal)return;modal.remove();modal=null;document.body.style.overflow="";if(quiet)return;
+  scrollTo(0,backY);const k=back?.dataset?.k,el=back?.isConnected?back:k&&document.querySelector(`[data-k="${CSS.escape(k)}"]`);el&&el.focus({preventScroll:true})}
+addEventListener("keydown",e=>{
+  if(!modal||artDlg.open)return; if(e.key==="Escape"){e.preventDefault();return closeModal()}
+  if(e.key==="Tab"){const f=[...modal.querySelectorAll("button,input,a[href],select")].filter(x=>!x.disabled&&x.offsetParent);const a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+const words=q=>q.toLowerCase().split(/\s+/).filter(Boolean), hit=(t,w)=>w.every(x=>/^\d+$/.test(x)?new RegExp("\\b"+x+"\\b").test(t):t.toLowerCase().includes(x));
+function results(q){const w=words(q);if(!w.length)return `<p class="muted" style="padding-top:12px">Search anything you can log, and every achievement. Hidden names stay hidden.</p>`;
+  const ms=MEMBERS.filter(m=>hit(`${label(m)} chapter ${m.ch} ${known(m)?m.place:""} ${m.hint}`,w)).slice(0,30),as=ACHIEVEMENTS.filter(a=>hit(`${aTitle(a)} ${aDesc(a)} ${a.cat}`,w)).slice(0,30);
+  const df=hit("difficulty "+GRADES.join(" "),w);
+  if(!ms.length&&!as.length&&!df)return `<p class="muted" style="padding-top:12px">Nothing matches that. Try a chapter number or a place.</p>`;
+  return (ms.length||df?`<h3>To log</h3>`:"")+(df?`<button class="hit" data-res="${DIFF}"><span>Highest difficulty finished</span><small>Sebastian's Room</small></button>`:"")+ms.map(m=>`<button class="hit" data-res="${m.id}"><span>${esc(label(m))}</span><small>Ch ${m.ch}${has(m.id)?" · done":""}</small></button>`).join("")+
+    (as.length?`<h3>Achievements</h3>`+as.map(a=>`<button class="hit" data-res="${a.id}"><span>${esc(aTitle(a))}</span><small>${a.points}G${isEarned(a)?" · earned":""}</small></button>`).join(""):"")}
+function openSearch(q=lastQuery){openModal("Search",`<label class="sr" for="q">Search</label><input class="field" id="q" type="search" placeholder="Chapter 7, crossbow, range…" autocomplete="off"><div id="res"></div>`,"#q");
+  const i=$("#q"),r=$("#res"),up=()=>{lastQuery=i.value;r.innerHTML=results(i.value)};i.value=q;up();i.select();i.oninput=up;
+  r.onclick=e=>{const b=e.target.closest("[data-res]");if(!b)return;const id=b.dataset.res,y=backY;closeModal(true);scrollTo(0,y);(achById[id]?jumpAch:jump)(id,{q:lastQuery})}}
+function corrections(q){const w=words(q),l=MEMBERS.filter(m=>has(m.id)&&hit(`${label(m)} chapter ${m.ch}`,w));
+  return l.length?l.map(m=>`<div class="hit" style="cursor:default"><span>${esc(label(m))} <small>· Ch ${m.ch}</small></span><button class="link" data-undo="${m.id}">Remove<span class="sr"> ${esc(label(m))}</span></button></div>`).join(""):`<p class="muted">${Object.keys(S.ticks).length?"No logged item matches that.":"Nothing logged yet, so nothing to correct."}</p>`}
+function openSettings(){openModal("Settings and corrections",`
+  <h3>Pop-ups</h3><label class="sw"><input type="checkbox" id="ntf" ${S.notify?"checked":""}> Show a pop-up when an achievement unlocks</label>
+  <h3>Correct a tick</h3><label class="sr" for="cq">Find a logged item</label><input class="field" id="cq" type="search" placeholder="Find a logged item" autocomplete="off"><div id="cres" style="max-height:230px;overflow:auto;margin-top:6px">${corrections("")}</div>
+  <h3>Backup</h3><div class="tools"><button class="btn" id="exp">Export progress</button><button class="btn" id="imp">Import progress</button><button class="btn" id="rst">Reset everything</button><input type="file" id="file" accept=".json,application/json" hidden aria-label="Backup file"></div><div class="msg" id="msg" role="status"></div>
+  <h3>Hero art</h3><p>Your own wallpaper and logo at the top of the page.</p><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button>
+  <h3>About</h3><p>The Evil Within 2, base game plus The Last Chance Pack, researched 23 December 2026. That pack is the only DLC. It holds items and no missions, so there is nothing in it to log. ${MEMBERS.length} things to tick, one difficulty pick, ${ACHIEVEMENTS.length} achievements, 1000G. These are custom achievements, not Xbox ones.</p><p>Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. No DLC needed. Custom achievements, ticked off by hand. No controller support of its own.</p>
+  <ul class="srcs">${SOURCES.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join("")}</ul>`,"#ntf");
+  const msg=t=>{$("#msg").innerHTML=t};
+  $("#ntf").onchange=e=>{S.notify=e.target.checked;store(KEY,JSON.stringify(S))};
+  const cr=()=>{$("#cres").innerHTML=corrections($("#cq").value)}; $("#cq").oninput=cr;
+  $("#cres").onclick=e=>{const b=e.target.closest("[data-undo]");if(b){delete S.ticks[b.dataset.undo];recompute();render();cr();$("#cq").focus()}};
+  $("#exp").onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({game:GAME,app:"tew2-tracker",version:1,exportedAt:new Date().toISOString(),state:S},null,1)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=`tew2-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);msg("Backup saved to your downloads.")};
+  $("#imp").onclick=()=>$("#file").click();
+  $("#file").onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=importText(await f.text());e.target.value="";msg(esc(r));$("#ntf").checked=S.notify;cr()};
+  $("#rst").onclick=()=>{msg(`This clears every tick and achievement here. Export first if you might want them back. <button class="btn pri" id="yes">Yes, reset</button> <button class="btn" id="no">Keep it</button>`);$("#no").focus();
+    $("#no").onclick=()=>{msg("Nothing changed.");$("#rst").focus()};$("#yes").onclick=()=>{S=blank();notice=null;openFeeds.clear();recompute(true);render();cr();$("#ntf").checked=true;msg("Reset. Clean slate.");$("#rst").focus()}}}
+function importText(txt){let d;try{d=JSON.parse(txt)}catch(e){return "That file is not valid JSON, so nothing was changed."}
+  const raw=d&&typeof d==="object"?(d.state||d):null;
+  if(!raw||(d.game||raw.game)!==GAME)return "That backup is not for The Evil Within 2, so nothing was changed.";
+  const {s,skipped}=clean(raw);S=s;notice=null;recompute(true);render();
+  return `Imported ${Object.keys(S.ticks).length} ticks and ${Object.keys(S.awards).length} achievements.${skipped?` Skipped ${skipped} unknown item${skipped>1?"s":""}.`:""}`}
+function confirmAll(key){const l=(key==="rogue"?MEMBERS.filter(m=>m.id.includes("rogue")):MEMBERS.filter(m=>m.ch===+key.slice(3)&&m.fam!=="range"&&!m.branch)).filter(m=>!has(m.id));
+  openModal("Log all of these?",`<p>This ticks ${l.length} items in one go:</p><ul class="srcs">${l.map(m=>`<li>${esc(label(m))}</li>`).join("")}</ul><div class="tools" style="margin-top:14px"><button class="btn pri" id="okall">Log all ${l.length}</button><button class="btn" data-close>Cancel</button></div>`,"#okall");
+  $("#okall").onclick=()=>{const now=new Date().toISOString();l.forEach(m=>S.ticks[m.id]=now);const z=l[l.length-1];S.resume={view:V.view,ch:z.ch,id:z.id};closeModal();recompute();render()}}
+
+/* ---- events ---- */
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.closest(".dim"))return;const d=b.dataset;
+  if(d.view){if(d.view!==V.view)go({view:d.view})}
+  else if(d.ch){notice=null;V.view==="chapters"&&+d.ch===V.ch?render():go({view:"chapters",ch:+d.ch})}
+  else if(d.reveal){S.reveals[d.reveal]=1;store(KEY,JSON.stringify(S));render();document.getElementById("i-"+d.reveal)?.focus({preventScroll:true})}
+  else if(d.areveal){S.reveals[d.areveal]=1;store(KEY,JSON.stringify(S));render()}
+  else if(d.feeds){openFeeds.has(d.feeds)?openFeeds.delete(d.feeds):openFeeds.add(d.feeds);render()}
+  else if(d.goach)jumpAch(d.goach)
+  else if(d.goto)jump(d.goto)
+  else if(d.filter){V.filter=d.filter;render();hist("replaceState",snap())}
+  else if(d.all)confirmAll(d.all)
+  else if(d.early){for(let i=1;i<+d.early;i++){const id=`tew2-ch-${String(i).padStart(2,"0")}`;if(!has(id)){const now=new Date().toISOString();S.ticks[id]=now;for(const g of grantsOf(id))if(!has(g))S.ticks[g]=now}}recompute();render()}
+  else if("dismiss" in d){notice=null;render()}});
+document.addEventListener("change",e=>{const d=e.target.dataset;if(d.tick)tick(d.tick,e.target.checked);else if(d.grade!==undefined)setGrade(+d.grade);else if(e.target.id==="sort"){V.sort=e.target.value;render();hist("replaceState",snap())}});
+$("#btn-menu").onclick=openSettings;$("#btn-search").onclick=()=>openSearch();$("#btn-resume").onclick=resume;$("#score").onclick=()=>V.view!=="achievements"&&go({view:"achievements"});
+if(S.resume){V.ch=S.resume.ch}
+render();recompute(true);hist("replaceState",snap());
+</script>
+</body>
+</html>

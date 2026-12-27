@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-code="swat3" data-game="SWAT 3: Tactical Game of the Year Edition" data-file="swat3-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWAT 3 tracker</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="No">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* ---- SWAT 3 tracker (everything below the hero) ---- */
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  body.locked{overflow:hidden}
+  main,.board,.tabs{max-width:1040px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{font-family:var(--display);line-height:1.25;margin:0;color:var(--ink)}
+  .board-in{display:flex;align-items:center;gap:20px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);cursor:pointer;color:inherit}
+  .board-in:hover{border-color:#dcc9b8}
+  .g{font:700 26px/1.1 var(--display);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .g small{font-size:14px;font-weight:600;color:var(--muted)}
+  .board-mid{flex:1;min-width:0}
+  .bar{display:block;height:8px;border-radius:99px;background:#f0e4d8;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .board-line{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin-top:6px}
+  .tabs{margin-top:16px}
+  .tablist{display:flex;gap:6px;flex-wrap:wrap}
+  .pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 15px;cursor:pointer;font-size:14px;min-height:38px}
+  .pill:hover{border-color:#dcc9b8}
+  .pill[aria-selected=true],.pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .pill .n{opacity:.75;font-variant-numeric:tabular-nums;margin-left:5px;font-weight:400}
+  main{padding-top:24px;padding-bottom:140px;min-height:70vh}
+  .view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .view-head h1{font-size:24px}
+  .view-head p{margin:4px 0 0;color:var(--muted);max-width:62ch}
+  .controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .controls .pill{padding:5px 13px;font-size:13px;min-height:34px}
+  select,.text{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 10px;min-height:34px}
+  .sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-bottom:20px;overflow:hidden}
+  .sheet-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .sheet-head h2{font-size:17px;flex:1;min-width:0}
+  .count{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer;font-size:13px;min-height:34px}
+  .btn:hover{border-color:#cdb7a4}
+  .btn.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.link{border:0;background:none;padding:0;min-height:0;color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+  .rows{list-style:none;margin:0;padding:0}
+  .row{display:grid;grid-template-columns:44px auto minmax(0,1fr);gap:4px 14px;padding:14px 18px;border-top:1px solid #f4ebe2;align-items:center;scroll-margin:90px}
+  .rows>.row:first-child{border-top:0}
+  .row.flash,.ach.flash{animation:flash 1.8s ease-out}
+  @keyframes flash{0%,40%{background:#fbe6ea}100%{background:transparent}}
+  .num{font:700 22px/1 var(--display);color:#c2ada0;font-variant-numeric:tabular-nums;text-align:center}
+  .row.done .num{color:var(--accent)}
+  .name{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+  .meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:3px}
+  .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;color:var(--ink);background:#f1ece6}
+  .t-warrant{background:#f8e9c8}.t-hostage{background:#dfe6f3}.t-vip{background:#dfeee4}.t-rapid{background:#f7dcd5}
+  .grade{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--page)}
+  .grade button{border:0;border-left:1px solid var(--line);background:none;padding:7px 12px;min-height:38px;cursor:pointer;font-size:13px;color:#565e61}
+  .grade button:first-child{border-left:0}
+  .grade button:hover{background:#f5ebe1}
+  .grade button.lit{background:#f3dde2;color:#7d2039}
+  .grade button[aria-checked=true]{background:var(--accent);color:#fff;font-weight:600}
+  .grade button[data-v="0"][aria-checked=true]{background:#efe5da;color:var(--ink)}
+  .grade button:focus-visible{outline-offset:-3px}
+  .grade button[aria-checked=true]:focus-visible{outline-color:#fff}
+  .grade button[data-v="0"]:focus-visible{outline-color:var(--accent)}
+  .feeds{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{border:1px solid var(--line);background:transparent;border-radius:99px;padding:3px 10px;font-size:12px;cursor:pointer;color:#565e61;text-align:left}
+  .chip:hover{border-color:#cdb7a4;color:var(--ink)}
+  .chip b{font-weight:600;color:var(--ink)}
+  .chip.next{border-color:#dba6b3;background:#fbeef1;color:#7d2039}
+  .chip.next b{color:#7d2039}
+  .chip.got{background:#f1ece6;border-color:#f1ece6}
+  .warn{grid-column:2/-1;font-size:13px;background:#fbf1da;border-radius:10px;padding:8px 12px;margin-top:6px}
+  .ask{grid-column:2/-1;background:var(--page);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+  .ask span{flex-basis:100%}
+  .row.tick{grid-template-columns:44px minmax(0,1fr)}
+  .row.tick input{width:22px;height:22px;accent-color:var(--accent);justify-self:center;cursor:pointer;margin:0}
+  .row.tick label{cursor:pointer}
+  .crit{font-size:14px;color:var(--muted);margin-top:2px;max-width:72ch}
+  .ach{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:2px 14px;padding:14px 18px;border-top:1px solid #f4ebe2;align-items:start;scroll-margin:90px}
+  .rows>.ach:first-child{border-top:0}
+  .pts{justify-self:start;min-width:54px;text-align:center;border-radius:10px;padding:5px 8px;font-weight:700;font-size:14px;background:#f1ece6;color:#565e61;font-variant-numeric:tabular-nums}
+  .ach.earned .pts{background:var(--accent);color:#fff}
+  .ach .when{font-size:13px;color:var(--muted);white-space:nowrap;text-align:right}
+  .ach .prog{width:120px}.ach .prog .bar{height:6px;margin-top:5px}
+  .toastline{margin-top:5px;font-size:14px;color:#565e61}
+  .linklist{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .empty{padding:28px 18px;color:var(--muted);text-align:center}
+  /* modals */
+  .veil{position:fixed;inset:0;z-index:60;background:rgba(31,20,14,.5);display:grid;place-items:center;padding:20px}
+  .modal{background:var(--card);border-radius:20px;width:min(640px,100%);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(40,20,10,.3)}
+  .modal-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .modal-head h2{flex:1;font-size:19px}
+  .modal-body{overflow:auto;padding:18px 20px 22px}
+  .modal-body section+section{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+  .modal-body h3{font-size:15px;margin-bottom:6px}
+  .modal-body p{margin:0 0 10px;color:#4b5457;font-size:14px}
+  .modal .text{width:100%}
+  textarea.text{min-height:76px;font:12px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
+  .hits{list-style:none;margin:10px 0 0;padding:0}
+  .hits button{display:flex;width:100%;gap:12px;justify-content:space-between;align-items:baseline;border:0;border-top:1px solid #f4ebe2;background:none;padding:10px 6px;cursor:pointer;text-align:left}
+  .hits button:hover{background:var(--page)}
+  .hits small{color:var(--muted);white-space:nowrap}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .switch{display:flex;gap:10px;align-items:center;cursor:pointer}
+  .switch input{width:20px;height:20px;accent-color:var(--accent)}
+  .msg{font-size:14px;margin:8px 0 0;min-height:1.4em}
+  .modal-body a{color:var(--accent)}
+  .modal-body li{font-size:14px;margin-bottom:4px}
+  /* toasts */
+  #toasts{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;flex-direction:column;gap:10px;width:min(370px,calc(100vw - 40px));pointer-events:none}
+  .toast{pointer-events:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 34px rgba(60,30,15,.24);padding:13px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;animation:up .25s ease-out}
+  @keyframes up{from{transform:translateY(14px);opacity:0}}
+  .toast .pts{background:var(--accent);color:#fff;grid-row:1/3;align-self:start}
+  .toast b{font-size:15px}.toast .d{font-size:13px;color:var(--muted)}.toast .v{grid-column:1/-1;font-size:14px;margin-top:6px}
+  .toast button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:20px;line-height:1;width:28px;height:28px;border-radius:8px}
+  @media (max-width:760px){
+    .board-in{flex-wrap:wrap;gap:8px 16px}.board-mid{flex-basis:100%}
+    .tablist{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:3px 20px;scrollbar-width:none}
+    .tablist .pill{flex:none}
+    .row{grid-template-columns:32px minmax(0,1fr);padding:14px;gap:4px 10px}
+    .row>.grade{grid-column:1/-1;grid-row:2;display:flex;margin-top:8px}
+    .toast{padding:10px 12px}.toast b{font-size:14px}.toast .v{font-size:13px;margin-top:3px}.grade button{flex:1;min-height:42px;padding:6px 4px}
+    .feeds,.warn,.ask{grid-column:1/-1}
+    .row.tick{grid-template-columns:32px minmax(0,1fr)}
+    .num{font-size:18px}
+    .ach{grid-template-columns:56px minmax(0,1fr);padding:14px;gap:2px 10px}
+    .ach .when{grid-column:2;text-align:left;margin-top:4px}.linklist{grid-column:1/-1}
+    .sheet-head{flex-wrap:wrap;padding:12px 14px}.sheet-head h2{flex-basis:100%}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">SWAT 3 / <b>Career</b></div>
+    <button class="sq" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="SWAT 3">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">SWAT 3: Tactical Game of the Year Edition</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<div class="board"><button type="button" class="board-in" aria-label="Open achievements" data-k="board"></button></div>
+<nav class="tabs" aria-label="Sections"><div class="tablist" role="tablist"></div></nav>
+<main id="panel" role="tabpanel"></main>
+<div id="toasts" role="status" aria-live="polite"></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+"use strict";
+/* DATA */
+const TYPES = {"warrant": "Warrants and barricades", "hostage": "Hostage rescue", "vip": "VIP detail", "rapid": "Rapid deployment"};
+const CATEGORIES = ["The Original Career", "Career Sets", "Endings", "The Ten-Man Career", "Elite Edition Scenarios", "Game of the Year Scenarios", "Difficulty", "Medals and Leadership", "The Shooting House"];
+const ABOUT = {"edition": "SWAT 3: Tactical Game of the Year Edition for PC, with the 16-mission Original Career, the five Elite Edition scenarios, the six Tactical GOTY scenarios and the ten-man career. Researched 23 December 2026.", "note": "If a bonus scenario is missing from your install, the Sierra Help Pages host the official mission files.", "sources": [["Walkthrough King: SWAT 3", "https://www.walkthroughking.com/text/swat3.aspx"], ["PyroFalkon guide, Elite Edition version (Cyberly)", "https://www.cyberly.org/game-cheats/pc-walkthroughs/swat-3-elite-edition.html"], ["Police Quest Wiki: SWAT 3: Close Quarters Battle", "https://policequest.fandom.com/wiki/SWAT_3:_Close_Quarters_Battle"], ["SWAT 3 Tactical GOTY user manual (ManualMachine)", "https://manualmachine.com/gamespc/swat3tacticalgameoftheyearedition/1118306-user-manual/"], ["TV Tropes: SWAT 3", "https://tvtropes.org/pmwiki/pmwiki.php/VideoGame/SWAT3"], ["Police Quest Wiki: Tactical GOTY 10 Man Career", "https://policequest.fandom.com/wiki/SWAT3_Tactical_GOTY_10_Man_Career"], ["Police Quest Wiki: SWAT3 Extra Missions", "https://policequest.fandom.com/wiki/SWAT3_Extra_Missions"], ["Sierra Tactical GOTY press release, 10 October 2001 (GameVisions)", "https://www.gamevisions.com/fulltext/pressreleases/10102001sierra.shtml"], ["The Sierra Help Pages: Tactical GOTY extras", "https://sierrahelp.com/Misc/SWAT3Addons.html"], ["WinRetro: SWAT 3", "https://www.winretro.com/details.php?select=games&choice=SWAT+3:+Close+Quarters+Battle"], ["Wikipedia: SWAT 3", "https://en.wikipedia.org/wiki/SWAT_3:_Close_Quarters_Battle"], ["pdhq64 Elite Edition guide (GameFAQs)", "https://gamefaqs.gamespot.com/pc/370194-swat-3-elite-edition/faqs/15947"], ["GamesFirst! review of Elite Edition", "https://www.gamesfirst.com/articles/2000/swat-3-elite-force/"], ["freeola walkthrough", "https://walkthrough.freeola.com/game/997/pc/swat-3-close-quarter-battle.html"]]};
+const MEMBERS = [
+  {"id": "swat3-career-01-freeway-sniper", "name": "Pasadena Freeway Sniper", "view": "career", "group": "career", "n": 1, "graded": true, "kindLabel": "Barricaded suspect", "place": "Northeast", "type": "warrant", "safe": "Original Call-Up 01"},
+  {"id": "swat3-career-02-getts-warrant", "name": "Victor Getts Warrant", "view": "career", "group": "career", "n": 2, "graded": true, "kindLabel": "High-risk arrest", "place": "Hollywood", "type": "warrant", "safe": "Original Call-Up 02"},
+  {"id": "swat3-career-03-river-tigris", "name": "River Tigris Imports", "view": "career", "group": "career", "n": 3, "graded": true, "kindLabel": "Hostage rescue", "place": "Newton", "type": "hostage", "safe": "Original Call-Up 03"},
+  {"id": "swat3-career-04-foreman-home", "name": "Foreman Home Invasion", "view": "career", "group": "career", "n": 4, "graded": true, "kindLabel": "Hostage rescue", "place": "West LA", "type": "hostage", "safe": "Original Call-Up 04"},
+  {"id": "swat3-career-05-holy-trinity", "name": "Saint Dimitri's Holy Trinity Church", "view": "career", "group": "career", "n": 5, "graded": true, "kindLabel": "Hostage rescue", "place": "West LA", "type": "hostage", "safe": "Original Call-Up 05"},
+  {"id": "swat3-career-06-hyperion", "name": "Hyperion Treatment Plant", "view": "career", "group": "career", "n": 6, "graded": true, "kindLabel": "Rapid deployment", "place": "Pacific", "type": "rapid", "safe": "Original Call-Up 06"},
+  {"id": "swat3-career-07-security-bank", "name": "California Security Bank", "view": "career", "group": "career", "n": 7, "graded": true, "kindLabel": "Hostage rescue", "place": "West LA", "type": "hostage", "safe": "Original Call-Up 07"},
+  {"id": "swat3-career-08-dbn-television", "name": "DBN Television Center", "view": "career", "group": "career", "n": 8, "graded": true, "kindLabel": "Hostage rescue", "place": "Wilshire", "type": "hostage", "safe": "Original Call-Up 08"},
+  {"id": "swat3-career-09-phoenix-lounge", "name": "Phoenix Lounge", "view": "career", "group": "career", "n": 9, "graded": true, "kindLabel": "High-risk arrest", "place": "Hollywood", "type": "warrant", "safe": "Original Call-Up 09"},
+  {"id": "swat3-career-10-hotel-carlyle", "name": "Hotel Carlyle", "view": "career", "group": "career", "n": 10, "graded": true, "kindLabel": "Hostage rescue", "place": "Wilshire", "type": "hostage", "safe": "Original Call-Up 10"},
+  {"id": "swat3-career-11-convention-day", "name": "Los Angeles Convention Center, Day", "view": "career", "group": "career", "n": 11, "graded": true, "kindLabel": "VIP detail", "place": "Rampart", "type": "vip", "safe": "Original Call-Up 11"},
+  {"id": "swat3-career-12-lax-tower", "name": "LAX Control Tower", "view": "career", "group": "career", "n": 12, "graded": true, "kindLabel": "Hostage rescue", "place": "Pacific", "type": "hostage", "safe": "Original Call-Up 12"},
+  {"id": "swat3-career-13-ventura-hotel", "name": "Ventura Hotel", "view": "career", "group": "career", "n": 13, "graded": true, "kindLabel": "VIP detail", "place": "Hollywood", "type": "vip", "safe": "Original Call-Up 13"},
+  {"id": "swat3-career-14-city-hall", "name": "Los Angeles City Hall", "view": "career", "group": "career", "n": 14, "graded": true, "kindLabel": "Hostage rescue", "place": "Central", "type": "hostage", "safe": "Original Call-Up 14", "warn": "Save your career before you start this one. The other career ending is reached from the last three call-ups, so a save here gets you back."},
+  {"id": "swat3-career-15-storm-drains", "name": "Storm Drain System", "view": "career", "group": "career", "n": 15, "graded": true, "kindLabel": "Rapid deployment", "place": "West LA", "type": "rapid", "safe": "Original Call-Up 15"},
+  {"id": "swat3-career-16-convention-night", "name": "Los Angeles Convention Center, Night", "view": "career", "group": "career", "n": 16, "graded": true, "kindLabel": "VIP detail", "place": "Rampart", "type": "vip", "safe": "Original Call-Up 16"},
+  {"id": "swat3-ten-01-dbn-network", "name": "DBN Television Network", "view": "ten", "group": "ten", "n": 1, "graded": true, "kindLabel": "Hostage rescue", "place": "TV network", "type": null, "safe": "Ten-Man Call-Up 01"},
+  {"id": "swat3-ten-02-fountain-drive", "name": "213 East Fountain Drive", "view": "ten", "group": "ten", "n": 2, "graded": true, "kindLabel": "High-risk warrant", "place": "Residence", "type": null, "safe": "Ten-Man Call-Up 02"},
+  {"id": "swat3-ten-03-security-bank", "name": "California Security Bank", "view": "ten", "group": "ten", "n": 3, "graded": true, "kindLabel": "Robbery in progress", "place": "Bank", "type": null, "safe": "Ten-Man Call-Up 03"},
+  {"id": "swat3-ten-04-heathers-auto", "name": "Heather's Auto Shop", "view": "ten", "group": "ten", "n": 4, "graded": true, "kindLabel": "High-risk warrant", "place": "Auto shop", "type": null, "safe": "Ten-Man Call-Up 04"},
+  {"id": "swat3-ten-05-angeles-regency", "name": "Angeles Regency Hotel", "view": "ten", "group": "ten", "n": 5, "graded": true, "kindLabel": "Barricaded suspect", "place": "Hotel", "type": null, "safe": "Ten-Man Call-Up 05"},
+  {"id": "swat3-ten-06-cathedral", "name": "The Cathedral", "view": "ten", "group": "ten", "n": 6, "graded": true, "kindLabel": "Call-up", "place": "Cathedral", "type": null, "safe": "Ten-Man Call-Up 06"},
+  {"id": "swat3-ten-07-civil-unrest", "name": "East 9th and Cecilia Street", "view": "ten", "group": "ten", "n": 7, "graded": true, "kindLabel": "Rapid deployment", "place": "City streets", "type": null, "safe": "Ten-Man Call-Up 07"},
+  {"id": "swat3-ee-changs-theater", "name": "Chang's Chinese Theater", "view": "scenarios", "group": "ee", "n": 1, "graded": true, "kindLabel": "VIP detail", "place": "", "type": null, "safe": null},
+  {"id": "swat3-ee-la-subway", "name": "LA Subway", "view": "scenarios", "group": "ee", "n": 2, "graded": true, "kindLabel": "Hostage rescue", "place": "", "type": null, "safe": null},
+  {"id": "swat3-ee-hollywood-hills", "name": "Hollywood Hills", "view": "scenarios", "group": "ee", "n": 3, "graded": true, "kindLabel": "Warrant", "place": "", "type": null, "safe": null},
+  {"id": "swat3-ee-whitman-airport", "name": "Whitman Airport", "view": "scenarios", "group": "ee", "n": 4, "graded": true, "kindLabel": "Rapid deployment", "place": "", "type": null, "safe": null},
+  {"id": "swat3-ee-angels-hospital", "name": "City of Angels Hospital", "view": "scenarios", "group": "ee", "n": 5, "graded": true, "kindLabel": "Hostage rescue", "place": "", "type": null, "safe": null},
+  {"id": "swat3-goty-auto-shop", "name": "Auto Shop", "view": "scenarios", "group": "goty", "n": 1, "graded": true, "kindLabel": "Heather's Euro-Asian Imports", "place": "", "type": null, "safe": null},
+  {"id": "swat3-goty-parking-garage", "name": "Parking Garage", "view": "scenarios", "group": "goty", "n": 2, "graded": true, "kindLabel": "Steiner Center", "place": "", "type": null, "safe": null},
+  {"id": "swat3-goty-civil-unrest", "name": "Civil Unrest", "view": "scenarios", "group": "goty", "n": 3, "graded": true, "kindLabel": "Rapid deployment", "place": "", "type": null, "safe": null},
+  {"id": "swat3-goty-abandoned", "name": "Abandoned", "view": "scenarios", "group": "goty", "n": 4, "graded": true, "kindLabel": "Rapid deployment, 12th and Figueroa", "place": "", "type": null, "safe": null},
+  {"id": "swat3-goty-library", "name": "Library", "view": "scenarios", "group": "goty", "n": 5, "graded": true, "kindLabel": "Hostage rescue, Los Angeles University", "place": "", "type": null, "safe": null},
+  {"id": "swat3-goty-post-office", "name": "Post Office", "view": "scenarios", "group": "goty", "n": 6, "graded": true, "kindLabel": "American Eagle Express", "place": "", "type": null, "safe": null},
+  {"id": "swat3-ending-success", "name": "The Treaty Is Signed", "safe": "The career ends in success", "done": "Finish the last call-up of the Original Career successfully and watch the closing sequence.", "view": "career", "kind": "ending"},
+  {"id": "swat3-ending-failure", "name": "Los Angeles Is Lost", "safe": "The career ends in failure", "done": "Fail one of the last three call-ups of the Original Career and let it play out. Restore an earlier career save afterwards.", "view": "career", "kind": "ending"},
+  {"id": "swat3-medal-unit-citation", "name": "Police Commission Unit Citation", "done": "Nobody on your team wounded, no compliant suspect shot, every downed hostage and civilian evacuated. You are shot at 7 or more times and fire back less than you receive.", "view": "commendations", "kind": "medal"},
+  {"id": "swat3-medal-police-star", "name": "Police Star", "done": "No compliant suspect shot and everyone who is down evacuated. You are shot at 25 or more times and fire back less than you receive.", "view": "commendations", "kind": "medal"},
+  {"id": "swat3-medal-police-medal", "name": "Police Medal", "done": "The guides print the same criteria as the Police Star: no compliant suspect shot, everyone who is down evacuated, 25 or more shots at you, fewer in return.", "view": "commendations", "kind": "medal"},
+  {"id": "swat3-medal-valor", "name": "Medal of Valor", "done": "No civilian, hostage or compliant suspect hurt and everyone who is down evacuated. You are shot at 50 or more times and fire back less than you receive.", "view": "commendations", "kind": "medal"},
+  {"id": "swat3-leadership-career", "name": "Original Career at 70 or higher", "done": "Finish the Original Career with an overall leadership score of 70 or higher.", "view": "commendations", "kind": "leadership"},
+  {"id": "swat3-leadership-ten", "name": "Ten-Man Career at 70 or higher", "done": "Finish the Ten-Man Career with an overall leadership score of 70 or higher.", "view": "commendations", "kind": "leadership"},
+  {"id": "swat3-house-stealth", "name": "Stealth run", "done": "Clear the Shooting House once, starting in stealth.", "view": "scenarios", "kind": "house"},
+  {"id": "swat3-house-dynamic", "name": "Dynamic run", "done": "Clear the Shooting House once, starting in dynamic.", "view": "scenarios", "kind": "house"}
+];
+const ACHIEVEMENTS = [
+  {"id": "swat3-ach-0001", "title": "Road Rage", "desc": "Bring an End to the Pasadena Freeway Sniper Call-Up", "points": 8, "toast": "A rifle, a view and a grudge against commuters. Most of us just write to the council.", "category": "The Original Career", "tier": "story", "order": 1, "secret": true, "safeTitle": "Original Call-Up 01", "safeDesc": "Clear Call-Up 01 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-01-freeway-sniper"]}},
+  {"id": "swat3-ach-0002", "title": "Getts Shorty", "desc": "Serve the Warrant on Victor Getts", "points": 10, "toast": "Barricaded in his own house with home-made explosives. Somewhere, an insurance assessor is weeping.", "category": "The Original Career", "tier": "story", "order": 2, "secret": true, "safeTitle": "Original Call-Up 02", "safeDesc": "Clear Call-Up 02 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-02-getts-warrant"]}},
+  {"id": "swat3-ach-0003", "title": "Import Duty", "desc": "Recover the Ambassador From River Tigris Imports", "points": 12, "toast": "One ambassador, lightly used, returned to sender. Nobody asked for a receipt.", "category": "The Original Career", "tier": "story", "order": 3, "secret": true, "safeTitle": "Original Call-Up 03", "safeDesc": "Clear Call-Up 03 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-03-river-tigris"]}},
+  {"id": "swat3-ach-0004", "title": "Mansion Impossible", "desc": "Rescue the Foreman Family From Their Own Home", "points": 14, "toast": "That many rooms and not one decent place to hide. Buy a bungalow.", "category": "The Original Career", "tier": "story", "order": 4, "secret": true, "safeTitle": "Original Call-Up 04", "safeDesc": "Clear Call-Up 04 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-04-foreman-home"]}},
+  {"id": "swat3-ach-0005", "title": "Mass Evacuation", "desc": "Free the Hostages at Saint Dimitri's Holy Trinity Church", "points": 14, "toast": "In through the doors, out through the doors, and not one of you wiped your feet.", "category": "The Original Career", "tier": "story", "order": 5, "secret": true, "safeTitle": "Original Call-Up 05", "safeDesc": "Clear Call-Up 05 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-05-holy-trinity"]}},
+  {"id": "swat3-ach-0006", "title": "Water Way to Go", "desc": "Clear the Hyperion Treatment Plant", "points": 12, "toast": "You saved the day at a treatment plant. Nobody will be shaking your hand, but they do appreciate it.", "category": "The Original Career", "tier": "story", "order": 6, "secret": true, "safeTitle": "Original Call-Up 06", "safeDesc": "Clear Call-Up 06 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-06-hyperion"]}},
+  {"id": "swat3-ach-0007", "title": "Insufficient Funds", "desc": "End the Robbery at the California Security Bank", "points": 14, "toast": "They came to make a withdrawal. They left with a lift to the station and no change.", "category": "The Original Career", "tier": "story", "order": 7, "secret": true, "safeTitle": "Original Call-Up 07", "safeDesc": "Clear Call-Up 07 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-07-security-bank"]}},
+  {"id": "swat3-ach-0008", "title": "We Interrupt This Programme", "desc": "Free the Hostages at the DBN Television Center", "points": 14, "toast": "Live television, armed lunatics and a studio audience. Still better than most of what is on of a Saturday night.", "category": "The Original Career", "tier": "story", "order": 8, "secret": true, "safeTitle": "Original Call-Up 08", "safeDesc": "Clear Call-Up 08 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-08-dbn-television"]}},
+  {"id": "swat3-ach-0009", "title": "Last Orders", "desc": "Serve the Warrant at the Phoenix Lounge", "points": 14, "toast": "Time, gentlemen, please. Hands on heads, drinks on the bar, and nobody touch the decks.", "category": "The Original Career", "tier": "story", "order": 9, "secret": true, "safeTitle": "Original Call-Up 09", "safeDesc": "Clear Call-Up 09 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-09-phoenix-lounge"]}},
+  {"id": "swat3-ach-0010", "title": "Room Disservice", "desc": "Free the Hostages at the Hotel Carlyle", "points": 18, "toast": "You kicked in every door in the place and not one of them had asked for towels. One star.", "category": "The Original Career", "tier": "story", "order": 10, "secret": true, "safeTitle": "Original Call-Up 10", "safeDesc": "Clear Call-Up 10 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-10-hotel-carlyle"]}},
+  {"id": "swat3-ach-0011", "title": "Conventional Warfare", "desc": "Secure the Los Angeles Convention Center by Day", "points": 16, "toast": "Worst trade show ever. No free pens, and the other delegates were shooting at you.", "category": "The Original Career", "tier": "story", "order": 11, "secret": true, "safeTitle": "Original Call-Up 11", "safeDesc": "Clear Call-Up 11 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-11-convention-day"]}},
+  {"id": "swat3-ach-0012", "title": "Control Freaks", "desc": "Retake the LAX Control Tower", "points": 18, "toast": "Flights delayed, staff in handcuffs, nobody telling you anything. So, a normal day at the airport.", "category": "The Original Career", "tier": "story", "order": 12, "secret": true, "safeTitle": "Original Call-Up 12", "safeDesc": "Clear Call-Up 12 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-12-lax-tower"]}},
+  {"id": "swat3-ach-0013", "title": "Do Not Disturb", "desc": "Protect the Delegates at the Ventura Hotel", "points": 16, "toast": "A lovely lobby, now mostly full of people face down in handcuffs. Put the minibar on the sergeant's expenses.", "category": "The Original Career", "tier": "story", "order": 13, "secret": true, "safeTitle": "Original Call-Up 13", "safeDesc": "Clear Call-Up 13 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-13-ventura-hotel"]}},
+  {"id": "swat3-ach-0014", "title": "You Can't Fight City Hall", "desc": "Retake Los Angeles City Hall", "points": 24, "toast": "Turns out you can. You just need five blokes, a sack of flashbangs and no respect for the carpets.", "category": "The Original Career", "tier": "story", "order": 14, "secret": true, "safeTitle": "Original Call-Up 14", "safeDesc": "Clear Call-Up 14 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-14-city-hall"]}},
+  {"id": "swat3-ach-0015", "title": "Down the Drain", "desc": "Sweep the Los Angeles Storm Drains", "points": 26, "toast": "All that time in the dark, ankle deep in God knows what. Burn the boots.", "category": "The Original Career", "tier": "story", "order": 15, "secret": true, "safeTitle": "Original Call-Up 15", "safeDesc": "Clear Call-Up 15 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-15-storm-drains"]}},
+  {"id": "swat3-ach-0016", "title": "The Late Show", "desc": "Secure the Los Angeles Convention Center by Night", "points": 26, "toast": "Same building, worse lighting, considerably higher stakes. You absolute weapon.", "category": "The Original Career", "tier": "story", "order": 16, "secret": true, "safeTitle": "Original Call-Up 16", "safeDesc": "Clear Call-Up 16 of the Original Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-career-16-convention-night"]}},
+  {"id": "swat3-ach-0017", "title": "Warranted Behaviour", "desc": "Clear Every Warrant and Barricade Call-Up in the Original Career", "points": 20, "toast": "You knocked. They didn't answer. Amazing how often that happened.", "category": "Career Sets", "tier": "story", "order": 17, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-career-01-freeway-sniper", "swat3-career-02-getts-warrant", "swat3-career-09-phoenix-lounge"]}},
+  {"id": "swat3-ach-0018", "title": "No Time to Lose", "desc": "Clear Every Rapid Deployment in the Original Career", "points": 20, "toast": "No time for a plan, barely time for trousers. Textbook.", "category": "Career Sets", "tier": "story", "order": 18, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-career-06-hyperion", "swat3-career-15-storm-drains"]}},
+  {"id": "swat3-ach-0019", "title": "Very Important Pains", "desc": "Clear Every VIP Detail in the Original Career", "points": 24, "toast": "Dignitaries: all the survival instinct of a damp crisp. And you got them home anyway.", "category": "Career Sets", "tier": "story", "order": 19, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-career-11-convention-day", "swat3-career-13-ventura-hotel", "swat3-career-16-convention-night"]}},
+  {"id": "swat3-ach-0020", "title": "Captive Audience", "desc": "Clear Every Hostage Rescue in the Original Career", "points": 40, "toast": "Every hostage situation in the career, sorted. Not one thank-you card. Miserable lot.", "category": "Career Sets", "tier": "story", "order": 20, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-career-03-river-tigris", "swat3-career-04-foreman-home", "swat3-career-05-holy-trinity", "swat3-career-07-security-bank", "swat3-career-08-dbn-television", "swat3-career-10-hotel-carlyle", "swat3-career-12-lax-tower", "swat3-career-14-city-hall"]}},
+  {"id": "swat3-ach-0021", "title": "Peace Offering", "desc": "See the Treaty Signed", "points": 40, "toast": "World peace, and you only had to kick in half of Los Angeles to get it.", "category": "Endings", "tier": "story", "order": 21, "secret": true, "safeTitle": "Career Ending 1", "safeDesc": "See the Original Career End in Success", "req": {"mode": "all", "min": 1, "ids": ["swat3-ending-success"]}},
+  {"id": "swat3-ach-0022", "title": "Well, That Escalated", "desc": "Let the Original Career End in Disaster", "points": 30, "toast": "That's one way to sort out the traffic. We'll say you did it on purpose, shall we?", "category": "Endings", "tier": "story", "order": 22, "secret": true, "safeTitle": "Career Ending 2", "safeDesc": "See the Original Career End in Failure", "req": {"mode": "all", "min": 1, "ids": ["swat3-ending-failure"]}},
+  {"id": "swat3-ach-0023", "title": "Kit Off, Kettle On", "desc": "See the Original Career Through to a Successful Finish", "points": 100, "toast": "Every call answered, every door in a worse state than you found it. Sit down. You've bloody earned it.", "category": "Endings", "tier": "story", "order": 23, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-career-01-freeway-sniper", "swat3-career-02-getts-warrant", "swat3-career-03-river-tigris", "swat3-career-04-foreman-home", "swat3-career-05-holy-trinity", "swat3-career-06-hyperion", "swat3-career-07-security-bank", "swat3-career-08-dbn-television", "swat3-career-09-phoenix-lounge", "swat3-career-10-hotel-carlyle", "swat3-career-11-convention-day", "swat3-career-12-lax-tower", "swat3-career-13-ventura-hotel", "swat3-career-14-city-hall", "swat3-career-15-storm-drains", "swat3-ending-success"]}},
+  {"id": "swat3-ach-0024", "title": "Chat Show Chaos", "desc": "Free the Hostages at the DBN Television Network", "points": 7, "toast": "A television studio with twice the usual number of coppers. At this point you should have your own parking space.", "category": "The Ten-Man Career", "tier": "side", "order": 24, "secret": true, "safeTitle": "Ten-Man Call-Up 01", "safeDesc": "Clear Call-Up 01 of the Ten-Man Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-ten-01-dbn-network"]}},
+  {"id": "swat3-ach-0025", "title": "House Call", "desc": "Serve the Warrant at 213 East Fountain Drive", "points": 8, "toast": "Ten of you through one front door. The neighbours are livid.", "category": "The Ten-Man Career", "tier": "side", "order": 25, "secret": true, "safeTitle": "Ten-Man Call-Up 02", "safeDesc": "Clear Call-Up 02 of the Ten-Man Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-ten-02-fountain-drive"]}},
+  {"id": "swat3-ach-0026", "title": "Sunday Trading", "desc": "Stop the Robbery at the California Security Bank", "points": 7, "toast": "Robbing a bank on a Sunday. Even criminals can't get an appointment during the week.", "category": "The Ten-Man Career", "tier": "side", "order": 26, "secret": true, "safeTitle": "Ten-Man Call-Up 03", "safeDesc": "Clear Call-Up 03 of the Ten-Man Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-ten-03-security-bank"]}},
+  {"id": "swat3-ach-0027", "title": "Body Shop", "desc": "Serve the Warrant at Heather's Auto Shop", "points": 8, "toast": "They said they'd have it ready by Tuesday. You couldn't wait.", "category": "The Ten-Man Career", "tier": "side", "order": 27, "secret": true, "safeTitle": "Ten-Man Call-Up 04", "safeDesc": "Clear Call-Up 04 of the Ten-Man Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-ten-04-heathers-auto"]}},
+  {"id": "swat3-ach-0028", "title": "Suite Talk", "desc": "End the Stand-Off at the Angeles Regency Hotel", "points": 8, "toast": "He asked for a late checkout. He did not get a late checkout.", "category": "The Ten-Man Career", "tier": "side", "order": 28, "secret": true, "safeTitle": "Ten-Man Call-Up 05", "safeDesc": "Clear Call-Up 05 of the Ten-Man Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-ten-05-angeles-regency"]}},
+  {"id": "swat3-ach-0029", "title": "Pew Pew", "desc": "Retake the Cathedral", "points": 9, "toast": "Fire and brimstone, but mostly fire. The collection plate won't cover it.", "category": "The Ten-Man Career", "tier": "side", "order": 29, "secret": true, "safeTitle": "Ten-Man Call-Up 06", "safeDesc": "Clear Call-Up 06 of the Ten-Man Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-ten-06-cathedral"]}},
+  {"id": "swat3-ach-0030", "title": "The Unrest Is History", "desc": "Restore Order on East 9th and Cecilia Street", "points": 10, "toast": "Ten officers against a neighbourhood having a very bad day. And now it's quiet. You're welcome.", "category": "The Ten-Man Career", "tier": "side", "order": 30, "secret": true, "safeTitle": "Ten-Man Call-Up 07", "safeDesc": "Clear Call-Up 07 of the Ten-Man Career", "req": {"mode": "all", "min": 1, "ids": ["swat3-ten-07-civil-unrest"]}},
+  {"id": "swat3-ach-0031", "title": "Ten Out of Ten", "desc": "Clear Every Call-Up in the Ten-Man Career", "points": 25, "toast": "Ten officers, seven jobs, one van that is never going to smell right again.", "category": "The Ten-Man Career", "tier": "side", "order": 31, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-ten-01-dbn-network", "swat3-ten-02-fountain-drive", "swat3-ten-03-security-bank", "swat3-ten-04-heathers-auto", "swat3-ten-05-angeles-regency", "swat3-ten-06-cathedral", "swat3-ten-07-civil-unrest"]}},
+  {"id": "swat3-ach-0032", "title": "Chang Reaction", "desc": "Clear Chang's Chinese Theater", "points": 7, "toast": "The red carpet was meant for someone famous. You just tracked mud across it.", "category": "Elite Edition Scenarios", "tier": "side", "order": 32, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-ee-changs-theater"]}},
+  {"id": "swat3-ach-0033", "title": "Mind the Gap", "desc": "Clear the LA Subway", "points": 8, "toast": "This service was delayed owing to idiots with guns on the line. We apologise for any inconvenience.", "category": "Elite Edition Scenarios", "tier": "side", "order": 33, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-ee-la-subway"]}},
+  {"id": "swat3-ach-0034", "title": "Hills and Thrills", "desc": "Clear the Hollywood Hills", "points": 7, "toast": "Lovely views, terrible neighbours. Put that in the listing.", "category": "Elite Edition Scenarios", "tier": "side", "order": 34, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-ee-hollywood-hills"]}},
+  {"id": "swat3-ach-0035", "title": "Terminal Velocity", "desc": "Clear Whitman Airport", "points": 8, "toast": "Nothing to declare, except several hundred spent casings.", "category": "Elite Edition Scenarios", "tier": "side", "order": 35, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-ee-whitman-airport"]}},
+  {"id": "swat3-ach-0036", "title": "Critical Condition", "desc": "Clear City of Angels Hospital", "points": 8, "toast": "At least nobody had far to go for a plaster.", "category": "Elite Edition Scenarios", "tier": "side", "order": 36, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-ee-angels-hospital"]}},
+  {"id": "swat3-ach-0037", "title": "Elite Company", "desc": "Clear All Five Elite Edition Scenarios", "points": 16, "toast": "That's the expansion flattened. From back when an expansion came in a box and you could lose the box.", "category": "Elite Edition Scenarios", "tier": "side", "order": 37, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-ee-changs-theater", "swat3-ee-la-subway", "swat3-ee-hollywood-hills", "swat3-ee-whitman-airport", "swat3-ee-angels-hospital"]}},
+  {"id": "swat3-ach-0038", "title": "Grease Monkeys", "desc": "Clear the Auto Shop", "points": 7, "toast": "Full service: oil, filters, and everyone face down on the forecourt.", "category": "Game of the Year Scenarios", "tier": "side", "order": 38, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-goty-auto-shop"]}},
+  {"id": "swat3-ach-0039", "title": "Pay and Dismay", "desc": "Clear the Parking Garage", "points": 8, "toast": "A shoot-out in a car park and you still got out without a ticket. Now that is heroism.", "category": "Game of the Year Scenarios", "tier": "side", "order": 39, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-goty-parking-garage"]}},
+  {"id": "swat3-ach-0040", "title": "Riot Act", "desc": "Clear Civil Unrest", "points": 8, "toast": "You read them the Riot Act. They heckled. You read it louder.", "category": "Game of the Year Scenarios", "tier": "side", "order": 40, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-goty-civil-unrest"]}},
+  {"id": "swat3-ach-0041", "title": "Squatters' Rights", "desc": "Clear Abandoned", "points": 8, "toast": "Abandoned, they said. Bit busy for abandoned, wasn't it?", "category": "Game of the Year Scenarios", "tier": "side", "order": 41, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-goty-abandoned"]}},
+  {"id": "swat3-ach-0042", "title": "Quiet in the Library", "desc": "Clear the Library", "points": 8, "toast": "Shhh. No, the flashbangs as well. Shhh.", "category": "Game of the Year Scenarios", "tier": "side", "order": 42, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-goty-library"]}},
+  {"id": "swat3-ach-0043", "title": "Going Postal", "desc": "Clear the Post Office", "points": 7, "toast": "Signed for, sealed, and delivered in handcuffs. Still quicker than second class.", "category": "Game of the Year Scenarios", "tier": "side", "order": 43, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-goty-post-office"]}},
+  {"id": "swat3-ach-0044", "title": "Game of the Year", "desc": "Clear All Six Tactical Game of the Year Scenarios", "points": 18, "toast": "Six more jobs because the box said so. The box was right.", "category": "Game of the Year Scenarios", "tier": "side", "order": 44, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-goty-auto-shop", "swat3-goty-parking-garage", "swat3-goty-civil-unrest", "swat3-goty-abandoned", "swat3-goty-library", "swat3-goty-post-office"]}},
+  {"id": "swat3-ach-0045", "title": "Hard Knocks", "desc": "Clear Any Call-Up or Scenario on Hard", "points": 4, "toast": "They shoot first, they shoot straight and they don't care about your feelings. Welcome up.", "category": "Difficulty", "tier": "side", "order": 45, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "any", "min": 3, "ids": ["swat3-career-01-freeway-sniper", "swat3-career-02-getts-warrant", "swat3-career-03-river-tigris", "swat3-career-04-foreman-home", "swat3-career-05-holy-trinity", "swat3-career-06-hyperion", "swat3-career-07-security-bank", "swat3-career-08-dbn-television", "swat3-career-09-phoenix-lounge", "swat3-career-10-hotel-carlyle", "swat3-career-11-convention-day", "swat3-career-12-lax-tower", "swat3-career-13-ventura-hotel", "swat3-career-14-city-hall", "swat3-career-15-storm-drains", "swat3-career-16-convention-night", "swat3-ten-01-dbn-network", "swat3-ten-02-fountain-drive", "swat3-ten-03-security-bank", "swat3-ten-04-heathers-auto", "swat3-ten-05-angeles-regency", "swat3-ten-06-cathedral", "swat3-ten-07-civil-unrest", "swat3-ee-changs-theater", "swat3-ee-la-subway", "swat3-ee-hollywood-hills", "swat3-ee-whitman-airport", "swat3-ee-angels-hospital", "swat3-goty-auto-shop", "swat3-goty-parking-garage", "swat3-goty-civil-unrest", "swat3-goty-abandoned", "swat3-goty-library", "swat3-goty-post-office"]}},
+  {"id": "swat3-ach-0046", "title": "Medium Rare", "desc": "Clear the Entire Original Career on Medium", "points": 20, "toast": "Nicely done. A bit pink in the middle, but nobody's sending it back.", "category": "Difficulty", "tier": "side", "order": 46, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 2, "ids": ["swat3-career-01-freeway-sniper", "swat3-career-02-getts-warrant", "swat3-career-03-river-tigris", "swat3-career-04-foreman-home", "swat3-career-05-holy-trinity", "swat3-career-06-hyperion", "swat3-career-07-security-bank", "swat3-career-08-dbn-television", "swat3-career-09-phoenix-lounge", "swat3-career-10-hotel-carlyle", "swat3-career-11-convention-day", "swat3-career-12-lax-tower", "swat3-career-13-ventura-hotel", "swat3-career-14-city-hall", "swat3-career-15-storm-drains", "swat3-career-16-convention-night"]}},
+  {"id": "swat3-ach-0047", "title": "Warrant Officer", "desc": "Clear Every Warrant and Barricade Call-Up in the Original Career on Hard", "points": 12, "toast": "Same doors, angrier people behind them. You've got a gift.", "category": "Difficulty", "tier": "side", "order": 47, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 3, "ids": ["swat3-career-01-freeway-sniper", "swat3-career-02-getts-warrant", "swat3-career-09-phoenix-lounge"]}},
+  {"id": "swat3-ach-0048", "title": "Deployment Benefits", "desc": "Clear Every Rapid Deployment in the Original Career on Hard", "points": 12, "toast": "No warning, no mercy, no dry socks.", "category": "Difficulty", "tier": "side", "order": 48, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 3, "ids": ["swat3-career-06-hyperion", "swat3-career-15-storm-drains"]}},
+  {"id": "swat3-ach-0049", "title": "Bodyguard of Honour", "desc": "Clear Every VIP Detail in the Original Career on Hard", "points": 14, "toast": "Whitney would be proud. Well, Kevin would.", "category": "Difficulty", "tier": "side", "order": 49, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 3, "ids": ["swat3-career-11-convention-day", "swat3-career-13-ventura-hotel", "swat3-career-16-convention-night"]}},
+  {"id": "swat3-ach-0050", "title": "Negotiations Have Failed", "desc": "Clear Every Hostage Rescue in the Original Career on Hard", "points": 24, "toast": "They were given every chance to be reasonable. Then they were given you.", "category": "Difficulty", "tier": "side", "order": 50, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 3, "ids": ["swat3-career-03-river-tigris", "swat3-career-04-foreman-home", "swat3-career-05-holy-trinity", "swat3-career-07-security-bank", "swat3-career-08-dbn-television", "swat3-career-10-hotel-carlyle", "swat3-career-12-lax-tower", "swat3-career-14-city-hall"]}},
+  {"id": "swat3-ach-0051", "title": "Hard as Nails", "desc": "Clear the Entire Original Career on Hard", "points": 30, "toast": "The whole career on Hard. You're either very good or you've nothing on this month. Either way, hats off.", "category": "Difficulty", "tier": "side", "order": 51, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 3, "ids": ["swat3-career-01-freeway-sniper", "swat3-career-02-getts-warrant", "swat3-career-03-river-tigris", "swat3-career-04-foreman-home", "swat3-career-05-holy-trinity", "swat3-career-06-hyperion", "swat3-career-07-security-bank", "swat3-career-08-dbn-television", "swat3-career-09-phoenix-lounge", "swat3-career-10-hotel-carlyle", "swat3-career-11-convention-day", "swat3-career-12-lax-tower", "swat3-career-13-ventura-hotel", "swat3-career-14-city-hall", "swat3-career-15-storm-drains", "swat3-career-16-convention-night"]}},
+  {"id": "swat3-ach-0052", "title": "Middle Management", "desc": "Clear the Entire Ten-Man Career on Medium", "points": 8, "toast": "Nine subordinates and moderate resistance. You've basically been an area manager.", "category": "Difficulty", "tier": "side", "order": 52, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 2, "ids": ["swat3-ten-01-dbn-network", "swat3-ten-02-fountain-drive", "swat3-ten-03-security-bank", "swat3-ten-04-heathers-auto", "swat3-ten-05-angeles-regency", "swat3-ten-06-cathedral", "swat3-ten-07-civil-unrest"]}},
+  {"id": "swat3-ach-0053", "title": "Hard Ten", "desc": "Clear the Entire Ten-Man Career on Hard", "points": 14, "toast": "Ten in, ten out, on the setting where people actually aim. Get a round in.", "category": "Difficulty", "tier": "side", "order": 53, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 3, "ids": ["swat3-ten-01-dbn-network", "swat3-ten-02-fountain-drive", "swat3-ten-03-security-bank", "swat3-ten-04-heathers-auto", "swat3-ten-05-angeles-regency", "swat3-ten-06-cathedral", "swat3-ten-07-civil-unrest"]}},
+  {"id": "swat3-ach-0054", "title": "Happy Medium", "desc": "Clear All Eleven Bonus Scenarios on Medium", "points": 9, "toast": "Eleven odd jobs, none of them easy, none of them unbearable. Very British, that.", "category": "Difficulty", "tier": "side", "order": 54, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 2, "ids": ["swat3-ee-changs-theater", "swat3-ee-la-subway", "swat3-ee-hollywood-hills", "swat3-ee-whitman-airport", "swat3-ee-angels-hospital", "swat3-goty-auto-shop", "swat3-goty-parking-garage", "swat3-goty-civil-unrest", "swat3-goty-abandoned", "swat3-goty-library", "swat3-goty-post-office"]}},
+  {"id": "swat3-ach-0055", "title": "Elite, Actually", "desc": "Clear All Five Elite Edition Scenarios on Hard", "points": 10, "toast": "The box said Elite. You took it personally.", "category": "Difficulty", "tier": "side", "order": 55, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 3, "ids": ["swat3-ee-changs-theater", "swat3-ee-la-subway", "swat3-ee-hollywood-hills", "swat3-ee-whitman-airport", "swat3-ee-angels-hospital"]}},
+  {"id": "swat3-ach-0056", "title": "Tactical Showing Off", "desc": "Clear All Six Tactical Game of the Year Scenarios on Hard", "points": 11, "toast": "Nobody asked for this on Hard. Nobody asked, and look at you.", "category": "Difficulty", "tier": "side", "order": 56, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 3, "ids": ["swat3-goty-auto-shop", "swat3-goty-parking-garage", "swat3-goty-civil-unrest", "swat3-goty-abandoned", "swat3-goty-library", "swat3-goty-post-office"]}},
+  {"id": "swat3-ach-0057", "title": "In Good Company", "desc": "Be Awarded the Police Commission Unit Citation", "points": 10, "toast": "Nobody on your side got a scratch. Group photo, stiff smiles, warm orange squash.", "category": "Medals and Leadership", "tier": "side", "order": 57, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-medal-unit-citation"]}},
+  {"id": "swat3-ach-0058", "title": "Star Turn", "desc": "Be Awarded the Police Star", "points": 12, "toast": "Shot at repeatedly and didn't take it personally. That's growth, that is.", "category": "Medals and Leadership", "tier": "side", "order": 58, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-medal-police-star"]}},
+  {"id": "swat3-ach-0059", "title": "Brass Neck", "desc": "Be Awarded the Police Medal", "points": 14, "toast": "A proper medal. Pin it on, wander into the kitchen and wait to be noticed.", "category": "Medals and Leadership", "tier": "side", "order": 59, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-medal-police-medal"]}},
+  {"id": "swat3-ach-0060", "title": "Valor Added", "desc": "Be Awarded the Medal of Valor", "points": 22, "toast": "Fifty bullets came your way and you stayed polite about it. Frankly unhinged. Well done.", "category": "Medals and Leadership", "tier": "side", "order": 60, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-medal-valor"]}},
+  {"id": "swat3-ach-0061", "title": "Follow the Leader", "desc": "Finish the Original Career With a Leadership Score of 70 or Higher", "points": 22, "toast": "Seventy per cent. That's a first, that is. Your mum would have it framed.", "category": "Medals and Leadership", "tier": "side", "order": 61, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-leadership-career"]}},
+  {"id": "swat3-ach-0062", "title": "Ten Green Bottles", "desc": "Finish the Ten-Man Career With a Leadership Score of 70 or Higher", "points": 14, "toast": "Nine people under you and hardly one of them fell off the wall.", "category": "Medals and Leadership", "tier": "side", "order": 62, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-leadership-ten"]}},
+  {"id": "swat3-ach-0063", "title": "Softly, Softly", "desc": "Run the Shooting House in Stealth", "points": 4, "toast": "Tiptoeing round a training building with a machine gun. Peaceful, isn't it?", "category": "The Shooting House", "tier": "sample", "order": 63, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-house-stealth"]}},
+  {"id": "swat3-ach-0064", "title": "Bangers and Smash", "desc": "Run the Shooting House in Dynamic", "points": 4, "toast": "The door was open, you know. It's a training house. It's always open.", "category": "The Shooting House", "tier": "sample", "order": 64, "secret": false, "safeTitle": null, "safeDesc": null, "req": {"mode": "all", "min": 1, "ids": ["swat3-house-dynamic"]}}
+];
+
+(() => {
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "swat3-tracker-v1", GAME = "swat3", GAME_NAME = "SWAT 3";
+const GRADES = ["Open", "Easy", "Medium", "Hard"];
+const VIEWS = [["career", "Career"], ["ten", "Ten-Man Career"], ["scenarios", "Scenarios"], ["commendations", "Commendations"], ["achievements", "Achievements"]];
+const M = new Map(MEMBERS.map(m => [m.id, m])), A = new Map(ACHIEVEMENTS.map(a => [a.id, a]));
+const FEEDS = new Map(MEMBERS.map(m => [m.id, ACHIEVEMENTS.filter(a => a.req.ids.includes(m.id))]));
+const TOTAL_UNITS = MEMBERS.reduce((n, m) => n + (m.graded ? 3 : 1), 0);
+
+/* ---------- state ---------- */
+const fresh = () => ({game: GAME, version: 1, levels: {}, ticks: {}, earned: {}, revealed: {}, resume: null, notify: window.MediaDashboardGuide?.popups!==false, medalAsk: true, groupBy: "order"});
+const isObj = o => o && typeof o === "object" && !Array.isArray(o);
+const validDate = s => typeof s === "string" && /^\d{4}-\d\d-\d\dT.*(Z|[+-]\d\d:?\d\d)$/.test(s) && !isNaN(Date.parse(s));
+function normalise(raw) {
+  const s = fresh(); let skipped = 0;
+  if (isObj(raw.levels)) for (const [k, v] of Object.entries(raw.levels)) {
+    if (!M.has(k) || !M.get(k).graded) { skipped++; continue; }
+    const n = Math.max(0, Math.min(3, Math.round(Number(v)) || 0)); if (n) s.levels[k] = n;
+  }
+  if (isObj(raw.ticks)) for (const [k, v] of Object.entries(raw.ticks)) {
+    if (!M.has(k) || M.get(k).graded) { skipped++; continue; } if (v === true) s.ticks[k] = true;
+  }
+  if (isObj(raw.earned)) for (const [k, v] of Object.entries(raw.earned)) { if (!A.has(k)) { skipped++; continue; } if (validDate(v)) s.earned[k] = v; }
+  if (isObj(raw.revealed)) for (const k of Object.keys(raw.revealed)) if (M.has(k) && raw.revealed[k] === true) s.revealed[k] = true;
+  if (isObj(raw.resume) && M.has(raw.resume.id)) s.resume = {view: M.get(raw.resume.id).view, id: raw.resume.id, groupBy: raw.resume.groupBy === "type" ? "type" : "order"};
+  if (typeof raw.notify === "boolean") s.notify = raw.notify;
+  if (raw.medalAsk === false) s.medalAsk = false;
+  if (raw.groupBy === "type") s.groupBy = "type";
+  return {state: s, skipped};
+}
+let S = fresh();
+try { const t = localStorage.getItem(KEY); if (t) { const o = JSON.parse(t); if (isObj(o) && o.game === GAME) S = normalise(o).state; } } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- scoring ---------- */
+const level = id => M.get(id).graded ? (S.levels[id] || 0) : (S.ticks[id] ? 1 : 0);
+function evalA(a) {
+  const met = a.req.ids.filter(id => level(id) >= a.req.min).length;
+  return a.req.mode === "any" ? {have: Math.min(1, met), need: 1} : {have: met, need: a.req.ids.length};
+}
+const isDone = a => { const e = evalA(a); return e.have >= e.need; };
+function rescore() {
+  const now = new Date().toISOString(), fresh = [];
+  for (const a of ACHIEVEMENTS) {
+    if (isDone(a)) { if (!S.earned[a.id]) { S.earned[a.id] = now; fresh.push(a); } }
+    else delete S.earned[a.id];
+  }
+  return fresh;
+}
+const earnedList = () => ACHIEVEMENTS.filter(a => S.earned[a.id]);
+const points = () => earnedList().reduce((n, a) => n + a.points, 0);
+const units = () => MEMBERS.reduce((n, m) => n + level(m.id), 0);
+function publish() {
+  const payload = {earned: points(), total: 1000, objectives: {completed: units(), total: TOTAL_UNITS},
+    achievements: earnedList().map(a => ({id: a.id, title: a.title + " - " + a.desc, points: a.points, earnedAt: S.earned[a.id]}))};
+  try { localStorage.setItem("gamerscore", JSON.stringify(payload)); } catch (e) {}
+  try { window.MediaDashboardGamerscore?.publish(payload); } catch (e) {}
+}
+function commit(silent) {
+  const won = rescore(); persist(); publish(); render();
+  if (!silent && S.notify && won.length) { queue.push(...won); setTimeout(pump); }
+  return won;
+}
+
+/* ---------- spoiler-safe names ---------- */
+const shown = m => !m.safe || level(m.id) > 0 || !!S.revealed[m.id];
+const nameOf = m => shown(m) ? m.name : m.safe;
+const achShown = a => !a.secret || !!S.earned[a.id] || a.req.ids.length === 1 && shown(M.get(a.req.ids[0])) && !M.get(a.req.ids[0]).id.includes("-ending-");
+const achTitle = a => achShown(a) ? a.title : a.safeTitle;
+const achDesc = a => achShown(a) ? a.desc : a.safeDesc;
+
+/* ---------- toasts ---------- */
+const queue = []; let live = 0;
+const maxToasts = () => innerWidth <= 760 ? 2 : 3;
+function pump() {
+  while (queue.length && live < maxToasts()) {
+    const a = queue.shift(), el = document.createElement("div"); live++;
+    el.className = "toast"; el.dataset.ach = a.id;
+    el.innerHTML = `<span class="pts">${a.points}G</span><b>${esc(a.title)}</b><button type="button" aria-label="Dismiss ${esc(a.title)}">×</button><span class="d">${esc(a.desc)}</span><span class="v">${esc(a.toast)}</span>`;
+    let gone = false; const end = () => { if (gone) return; gone = true; clearTimeout(t); el.remove(); live--; pump(); };
+    const t = setTimeout(end, 15000);
+    $("button", el).onclick = end; $("#toasts").append(el);
+  }
+  keepClear();
+}
+// a pop-up never sits on the control that was just used: nudge the page only if it would
+function keepClear() {
+  const f = document.activeElement; if (modal || !f || !f.closest("main") || !live) return;
+  const c = f.closest(".grade") || f, r = c.getBoundingClientRect(), t = $("#toasts").getBoundingClientRect();
+  if (r.right > t.left && r.left < t.right && r.bottom > t.top - 12 && r.top < t.bottom) scrollBy(0, Math.max(0, Math.min(r.bottom - t.top + 12, r.top - 80)));
+}
+function clearToasts() { queue.length = 0; $$(".toast button").forEach(b => { queue.length = 0; b.click(); }); }
+
+/* ---------- navigation ---------- */
+const ui = {view: "career", filter: "all", sort: "list", open: null, ask: null, more: {}};
+const snap = () => ({swat3: 1, view: ui.view, filter: ui.filter, sort: ui.sort, open: ui.open, groupBy: S.groupBy, y: scrollY});
+const hist = (fn, st) => { try { history[fn](st, ""); } catch (e) {} };
+try { history.scrollRestoration = "manual"; } catch (e) {}
+function navigate(view, opts = {}) {
+  if (!opts.pop) hist("replaceState", snap());
+  const y = scrollY, dock = $("main").offsetTop - $(".topbar").offsetHeight - 60;
+  ui.view = view; ui.ask = null; if (opts.reset) { ui.filter = "all"; ui.sort = "list"; }
+  if (opts.open) ui.open = opts.open;
+  render();
+  if (!opts.pop) hist("pushState", snap());
+  if (opts.y != null) scrollTo(0, opts.y); else if (!opts.target && y > dock) scrollTo(0, dock);
+}
+addEventListener("popstate", e => {
+  const st = e.state; if (!isObj(st) || !st.swat3) return;
+  if (modal) closeModal(true);
+  Object.assign(ui, {filter: st.filter, sort: st.sort, open: st.open}); if (st.groupBy) S.groupBy = st.groupBy;
+  navigate(st.view, {pop: true, y: st.y});
+});
+function flash(el, focusSel) {
+  if (!el) return;
+  const r = el.getBoundingClientRect(); scrollTo(0, Math.max(0, scrollY + r.top - innerHeight / 3));
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  const f = $(focusSel, el); if (f) f.focus({preventScroll: true});
+}
+function goMember(id, groupBy) { if (groupBy) S.groupBy = groupBy; navigate(M.get(id).view, {target: 1}); flash($(`[data-row="${id}"]`), '[tabindex="0"], input'); }
+function goAch(id) { navigate("achievements", {target: 1, reset: 1, open: id}); flash($(`[data-ach-row="${id}"]`), "button"); }
+
+/* ---------- pieces ---------- */
+function feeds(m) {
+  const lv = level(m.id), got = FEEDS.get(m.id).filter(a => S.earned[a.id]);
+  const open = FEEDS.get(m.id).filter(a => !S.earned[a.id]).map(a => {
+    const e = evalA(a), helps = lv < a.req.min; return {a, e, left: e.need - e.have, helps};
+  }).filter(x => x.helps).concat(FEEDS.get(m.id).filter(a => !S.earned[a.id] && lv >= a.req.min).map(a => ({a, e: evalA(a), left: 99, helps: false})));
+  open.sort((x, y) => (x.left - y.left) || (x.a.req.min - y.a.req.min) || (x.a.order - y.a.order));
+  const all = ui.more[m.id], list = all ? open : open.slice(0, 3);
+  const chip = x => {
+    const at = m.graded && x.a.req.min > 1 ? " at " + GRADES[x.a.req.min] : "", next = x.helps && x.left === 1;
+    return `<button type="button" class="chip${next ? " next" : ""}" data-go-ach="${x.a.id}" data-k="chip:${m.id}:${x.a.id}"><b>${esc(achTitle(x.a))}</b> ${next ? "unlocks next" + at : x.e.have + " of " + x.e.need + at}</button>`;
+  };
+  let h = list.map(chip).join("");
+  if (all) h += got.map(a => `<button type="button" class="chip got" data-go-ach="${a.id}" data-k="chip:${m.id}:${a.id}"><b>${esc(a.title)}</b> earned</button>`).join("");
+  const hidden = (all ? 0 : open.length - list.length + got.length);
+  if (hidden > 0 || all && open.length + got.length > 3) h += `<button type="button" class="chip" aria-expanded="${!!all}" data-more="${m.id}" data-k="more:${m.id}">${all ? "Show fewer" : hidden + " more" + (got.length ? ` (${got.length} earned)` : "")}</button>`;
+  return `<div class="feeds" aria-label="Achievements this feeds">${h}</div>`;
+}
+function gradedRow(m) {
+  const lv = level(m.id), vis = shown(m);
+  const medals = MEMBERS.filter(x => x.kind === "medal" && !level(x.id));
+  let extra = "";
+  if (m.warn && !level("swat3-ending-failure")) extra += `<div class="warn">${esc(m.warn)}</div>`;
+  if (ui.ask === m.id) extra += `<div class="ask" role="group" aria-label="Debrief check"><span>Debrief check: did anything get pinned on you after that one?</span>${medals.map(x => `<button type="button" class="btn" data-medal="${x.id}" data-k="medal:${x.id}">${esc(x.name)}</button>`).join("")}<button type="button" class="btn" data-ask="no" data-k="ask:no">Not this time</button><button type="button" class="btn link" data-ask="never" data-k="ask:never">Stop asking</button></div>`;
+  return `<li class="row${lv ? " done" : ""}" data-row="${m.id}"><span class="num" aria-hidden="true">${String(m.n).padStart(2, "0")}</span>
+    <div class="grade" role="radiogroup" aria-label="Highest difficulty cleared: ${esc(nameOf(m))}">${GRADES.map((g, i) => `<button type="button" role="radio" aria-checked="${i === lv}" tabindex="${i === lv ? 0 : -1}" class="${i && i < lv ? "lit" : ""}" data-v="${i}" data-grade="${m.id}" data-k="g:${m.id}:${i}">${i ? g : `<span aria-hidden="true">Open</span><span class="sr">Not cleared</span>`}</button>`).join("")}</div>
+    <div><div class="name">${esc(nameOf(m))}</div><div class="meta"><span class="tag${m.type ? " t-" + m.type : ""}">${esc(m.kindLabel)}</span>${m.place ? `<span>${esc(m.place)}</span>` : ""}${vis ? "" : `<button type="button" class="btn link" data-reveal="${m.id}" data-k="rev:${m.id}">Reveal name<span class="sr"> of ${esc(m.safe)}</span></button>`}</div></div>
+    ${feeds(m)}${extra}</li>`;
+}
+function tickRow(m) {
+  const on = level(m.id) > 0;
+  return `<li class="row tick${on ? " done" : ""}" data-row="${m.id}"><input type="checkbox" id="c-${m.id}" data-tick="${m.id}" data-k="t:${m.id}" ${on ? "checked" : ""}>
+    <div><label class="name" for="c-${m.id}">${esc(nameOf(m))}</label><div class="crit">${esc(m.done)}</div></div>${feeds(m)}</li>`;
+}
+function sheet(title, list, o = {}) {
+  const graded = list[0].graded, done = list.filter(m => level(m.id)).length;
+  return `<section class="sheet" aria-label="${esc(title)}"><div class="sheet-head"><h2>${esc(title)}</h2><span class="count">${done} of ${list.length} ${o.word || "cleared"}</span>${graded ? `<button type="button" class="btn" data-all="${list.map(m => m.id).join(" ")}" data-title="${esc(title)}" data-k="all:${esc(title)}">Mark all</button>` : ""}</div><ul class="rows">${list.map(graded ? gradedRow : tickRow).join("")}</ul></section>`;
+}
+const by = (k, v) => MEMBERS.filter(m => m[k] === v);
+const head = (t, p, c = "") => `<div class="view-head"><div><h1>${t}</h1><p>${p}</p></div>${c}</div>`;
+const RENDER = {
+  career() {
+    const c = by("group", "career");
+    const ctl = `<div class="controls" role="group" aria-label="Arrange call-ups">${[["order", "Call order"], ["type", "Call-up type"]].map(([k, n]) => `<button type="button" class="pill" aria-pressed="${S.groupBy === k}" data-groupby="${k}" data-k="gb:${k}">${n}</button>`).join("")}</div>`;
+    const body = S.groupBy === "type" ? Object.entries(TYPES).map(([k, n]) => sheet(n, c.filter(m => m.type === k))).join("") : sheet("Original five-man career", c);
+    return head("Career", "Sixteen call-ups. Set each one to the highest difficulty you have cleared it on. Clears from Career or Mission mode both count.", ctl) + body + sheet("How the career ended", by("kind", "ending"), {word: "seen"});
+  },
+  ten: () => head("Ten-Man Career", "Seven call-ups with two entry teams. Playable solo: the computer runs the second element.") + sheet("Tactical GOTY ten-man career", by("group", "ten")),
+  scenarios: () => head("Scenarios", "The eleven bonus missions, played one at a time from Mission mode, and a quick go at the training building.") + sheet("Elite Edition", by("group", "ee")) + sheet("Tactical Game of the Year", by("group", "goty")) + sheet("The Shooting House", by("kind", "house"), {word: "run"}),
+  commendations: () => head("Commendations", "What the department thinks of you. Medals appear on the debrief screen; your leadership score is on the career screen.") + sheet("Medals", by("kind", "medal"), {word: "awarded"}) + sheet("Leadership score", by("kind", "leadership"), {word: "reached"}),
+  achievements() {
+    let list = ACHIEVEMENTS.filter(a => ui.filter === "all" || (ui.filter === "earned") === !!S.earned[a.id]);
+    if (ui.sort === "points") list = [...list].sort((a, b) => b.points - a.points || a.order - b.order);
+    if (ui.sort === "recent") list = [...list].sort((a, b) => (S.earned[b.id] || "").localeCompare(S.earned[a.id] || "") || a.order - b.order);
+    const n = earnedList().length;
+    const ctl = `<div class="controls"><div class="controls" role="group" aria-label="Filter achievements">${[["all", "All", 64], ["earned", "Earned", n], ["unearned", "Unearned", ACHIEVEMENTS.length - n]].map(([k, t, c]) => `<button type="button" class="pill" aria-pressed="${ui.filter === k}" data-filter="${k}" data-k="f:${k}">${t}<span class="n">${k === "all" ? ACHIEVEMENTS.length : c}</span></button>`).join("")}</div><label class="sr" for="sort">Sort</label><select id="sort" data-k="sort"><option value="list">List order</option><option value="points">Most points</option><option value="recent">Recently earned</option></select></div>`;
+    const row = a => {
+      const e = evalA(a), t = S.earned[a.id], open = ui.open === a.id;
+      return `<li class="ach${t ? " earned" : ""}" data-ach-row="${a.id}"><span class="pts">${a.points}G</span><div><div class="name">${esc(achTitle(a))}</div><div class="crit">${esc(achDesc(a))}</div>${t ? `<div class="toastline">${esc(a.toast)}</div>` : ""}<button type="button" class="btn link" aria-expanded="${open}" data-open="${a.id}" data-k="open:${a.id}">${open ? "Hide" : "What feeds this"}<span class="sr">: ${esc(achTitle(a))}</span></button></div>
+      <div class="when">${t ? "Earned " + new Date(t).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}) : e.need === 1 ? "Not yet" : `<div class="prog">${e.have} of ${e.need}<span class="bar"><i style="width:${100 * e.have / e.need}%"></i></span></div>`}</div>
+      ${open ? `<div class="linklist">${a.req.ids.map(id => { const m = M.get(id), ok = level(id) >= a.req.min; return `<button type="button" class="chip${ok ? " got" : ""}" data-go-member="${id}" data-k="lm:${id}"><b>${esc(nameOf(m))}</b> ${ok ? "done" : m.graded && a.req.min > 1 ? "needs " + GRADES[a.req.min] : "to do"}</button>`; }).join("")}</div>` : ""}</li>`;
+    };
+    let body;
+    if (!list.length) body = `<div class="sheet"><p class="empty">${ui.filter === "earned" ? "Nothing yet. Clear a call-up and it will turn up here." : "All 1000G earned. Nothing left to do but show off."}</p></div>`;
+    else if (ui.sort === "list") body = CATEGORIES.map(c => [c, list.filter(a => a.category === c)]).filter(x => x[1].length).map(([c, l]) => { const all = ACHIEVEMENTS.filter(a => a.category === c); return `<section class="sheet" aria-label="${esc(c)}"><div class="sheet-head"><h2>${esc(c)}</h2><span class="count">${all.filter(a => S.earned[a.id]).reduce((s, a) => s + a.points, 0)} of ${all.reduce((s, a) => s + a.points, 0)}G</span></div><ul class="rows">${l.map(row).join("")}</ul></section>`; }).join("");
+    else body = `<div class="sheet"><ul class="rows">${list.map(row).join("")}</ul></div>`;
+    return head("Achievements", `${points()} of 1000G, ${n} of ${ACHIEVEMENTS.length} earned.`, ctl) + body;
+  }
+};
+const tabCount = v => { const l = MEMBERS.filter(m => m.view === v); return v === "achievements" ? `${earnedList().length}/${ACHIEVEMENTS.length}` : `${l.filter(m => level(m.id)).length}/${l.length}`; };
+function render() {
+  const act = document.activeElement, k = !modal && act && act.dataset ? act.dataset.k : null, y = scrollY;
+  const g = points(), n = earnedList().length;
+  $(".crumb").innerHTML = `${GAME_NAME} / <b>${VIEWS.find(v => v[0] === ui.view)[1]}</b>`;
+  document.title = `${VIEWS.find(v => v[0] === ui.view)[1]} · SWAT 3 tracker`;
+  $(".board-in").innerHTML = `<span class="g">${g}<small> / 1000G</small></span><span class="board-mid"><span class="bar"><i style="width:${g / 10}%"></i></span><span class="board-line"><span>${n} of ${ACHIEVEMENTS.length} achievements</span><span>${units()} of ${TOTAL_UNITS} steps logged</span></span></span>`;
+  $(".tablist").innerHTML = VIEWS.map(([v, t]) => `<button type="button" role="tab" class="pill" id="tab-${v}" aria-controls="panel" aria-selected="${v === ui.view}" tabindex="${v === ui.view ? 0 : -1}" data-view="${v}" data-k="tab:${v}">${t}<span class="n">${tabCount(v)}</span></button>`).join("");
+  $("main").setAttribute("aria-labelledby", "tab-" + ui.view);
+  $("main").innerHTML = RENDER[ui.view]();
+  const sort = $("#sort"); if (sort) sort.value = ui.sort;
+  scrollTo(0, y);
+  if (k) { let el = $(`[data-k="${CSS.escape(k)}"]`); if (el && el.tabIndex < 0) el = el.parentElement.querySelector('[tabindex="0"]') || el; if (el) el.focus({preventScroll: true}); }
+}
+
+/* ---------- logging ---------- */
+function setLevel(id, v) {
+  const m = M.get(id), was = level(id); if (was === v) return;
+  if (m.graded) { if (v) S.levels[id] = v; else delete S.levels[id]; } else if (v) S.ticks[id] = true; else delete S.ticks[id];
+  if (v) S.resume = {view: m.view, id, groupBy: S.groupBy};
+  if (m.graded) ui.ask = v && S.medalAsk && (m.group === "career" || m.group === "ten") && MEMBERS.some(x => x.kind === "medal" && !level(x.id)) ? id : ui.ask === id ? null : ui.ask;
+  commit();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.view) navigate(d.view);
+  else if (d.grade) { setLevel(d.grade, +d.v); const f = $(`[data-k="g:${d.grade}:${d.v}"]`); if (f) f.focus({preventScroll: true}); }
+  else if (d.goAch) goAch(d.goAch);
+  else if (d.goMember) goMember(d.goMember);
+  else if (d.more) { ui.more[d.more] = !ui.more[d.more]; render(); }
+  else if (d.reveal) { S.revealed[d.reveal] = true; persist(); render(); const f = $(`[data-row="${d.reveal}"] [tabindex="0"]`); if (f) f.focus({preventScroll: true}); }
+  else if (d.groupby) { S.groupBy = d.groupby; persist(); render(); }
+  else if (d.filter) { ui.filter = d.filter; render(); }
+  else if (d.open) { ui.open = ui.open === d.open ? null : d.open; render(); }
+  else if (d.medal) { const row = ui.ask, keep = S.resume; S.ticks[d.medal] = true; S.resume = keep; if (!MEMBERS.some(x => x.kind === "medal" && !level(x.id))) ui.ask = null; commit(); const f = $(`[data-row="${row}"] [tabindex="0"]`); if (f) f.focus({preventScroll: true}); }
+  else if (d.ask) { const row = ui.ask; ui.ask = null; if (d.ask === "never") S.medalAsk = false; persist(); render(); const f = $(`[data-row="${row}"] [tabindex="0"]`); if (f) f.focus({preventScroll: true}); }
+  else if (d.all) markAll(d.title, d.all.split(" "));
+});
+document.addEventListener("change", e => {
+  if (e.target.dataset.tick) setLevel(e.target.dataset.tick, e.target.checked ? 1 : 0);
+  if (e.target.id === "sort") { ui.sort = e.target.value; render(); }
+});
+document.addEventListener("keydown", e => {
+  if (artDlg.open) return;
+  const t = e.target, step = {ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1}[e.key];
+  if (step && t.matches && t.matches("[role=radio],[role=tab]")) {
+    // arrows move along the choices; Enter or Space picks one, so a stray arrow never changes a log
+    const l = $$("button", t.parentElement), n = l[(l.indexOf(t) + step + l.length) % l.length]; e.preventDefault(); n.focus();
+  }
+  if (modal && e.key === "Escape") { e.preventDefault(); closeModal(); }
+  if (modal && e.key === "Tab") {
+    const f = $$('button,input,textarea,select,a[href],summary', modal).filter(x => !x.disabled && x.offsetParent !== null);
+    if (!f.length) return; const a = document.activeElement;
+    if (e.shiftKey && (a === f[0] || !modal.contains(a))) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && (a === f[f.length - 1] || !modal.contains(a))) { e.preventDefault(); f[0].focus(); }
+  }
+});
+
+/* ---------- modals ---------- */
+let modal = null, back = null;
+function openModal(title, html, focusSel) {
+  if (modal) closeModal(true);
+  back = {el: document.activeElement, k: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null, y: scrollY};
+  const v = document.createElement("div"); v.className = "veil";
+  v.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal-head"><h2 id="mt">${esc(title)}</h2><button type="button" class="btn" data-close>Close</button></div><div class="modal-body">${html}</div></div>`;
+  document.body.append(v); document.body.classList.add("locked"); modal = v;
+  v.addEventListener("mousedown", e => { if (e.target === v) closeModal(); });
+  $("[data-close]", v).onclick = () => closeModal();
+  ($(focusSel || "[data-close]", v)).focus();
+  return v;
+}
+function closeModal(quiet) {
+  if (artDlg.open) { artDlg.close(); return; }
+  if (!modal) return; modal.remove(); modal = null; document.body.classList.remove("locked");
+  if (quiet) return; scrollTo(0, back.y);
+  const el = back.k ? $(`[data-k="${CSS.escape(back.k)}"]`) : back.el; if (el && el.isConnected) el.focus({preventScroll: true});
+}
+function markAll(title, list) {
+  const v = openModal("Mark all: " + title, `<p>Sets all ${list.length} to at least the difficulty you pick. Anything already higher stays as it is.</p><div class="btns" role="group" aria-label="Difficulty">${[1, 2, 3].map(i => `<button type="button" class="btn" data-lv="${i}">Cleared on ${GRADES[i]}</button>`).join("")}</div><p class="msg" role="status"></p><div class="btns"></div>`);
+  $$("[data-lv]", v).forEach(b => b.onclick = () => {
+    const lv = +b.dataset.lv, n = list.filter(id => level(id) < lv).length, box = $$(".btns", v)[1];
+    $(".msg", v).textContent = n ? `This changes ${n} ${n === 1 ? "entry" : "entries"}.` : "Nothing to change. They are all there already.";
+    box.innerHTML = n ? `<button type="button" class="btn main">Mark ${n} cleared on ${GRADES[lv]}</button>` : "";
+    const go = $("button", box); if (go) { go.onclick = () => { list.forEach(id => { if (level(id) < lv) S.levels[id] = lv; }); const last = list[list.length - 1]; S.resume = {view: M.get(last).view, id: last, groupBy: S.groupBy}; closeModal(); commit(); }; go.focus(); }
+  });
+}
+function openSearch() {
+  const v = openModal("Search", `<label class="sr" for="q">Search call-ups and achievements</label><input id="q" class="text" type="search" autocomplete="off" placeholder="Call-up, medal or achievement"><p class="msg" role="status"></p><ul class="hits"></ul>`, "#q");
+  const q = $("#q", v), run = () => {
+    const w = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), hit = s => w.every(x => s.toLowerCase().includes(x));
+    const r = !w.length ? [] : [...MEMBERS.filter(m => hit([nameOf(m), m.kindLabel || "", m.place || "", VIEWS.find(x => x[0] === m.view)[1]].join(" "))).map(m => ({id: m.id, t: nameOf(m), s: VIEWS.find(x => x[0] === m.view)[1], m: 1})),
+      ...ACHIEVEMENTS.filter(a => hit(achTitle(a) + " " + achDesc(a))).map(a => ({id: a.id, t: achTitle(a) + ": " + achDesc(a), s: a.points + "G"}))];
+    $(".msg", v).textContent = !w.length ? "" : r.length ? `${r.length} found` : "Nothing by that name. Hidden call-ups only match their safe label until you clear or reveal them.";
+    $(".hits", v).innerHTML = r.map(x => `<li><button type="button" data-hit="${x.id}"${x.m ? " data-m" : ""}><span>${esc(x.t)}</span><small>${esc(x.s)}</small></button></li>`).join("");
+    $$("[data-hit]", v).forEach(b => b.onclick = () => { const id = b.dataset.hit, m = "m" in b.dataset; const y = back.y; closeModal(true); scrollTo(0, y); m ? goMember(id) : goAch(id); });
+  };
+  q.oninput = run; q.onkeydown = e => { if (e.key === "Enter") { const f = $("[data-hit]", v); if (f) f.click(); } };
+}
+function openSettings() {
+  const v = openModal("Settings & corrections", `
+  <section><h3>Unlock notifications</h3><label class="switch"><input type="checkbox" id="notify" ${S.notify ? "checked" : ""}> Show a pop-up when an achievement unlocks</label>
+  <label class="switch" style="margin-top:8px"><input type="checkbox" id="medalAsk" ${S.medalAsk ? "checked" : ""}> Ask about medals after a career call-up</label></section>
+  <section><h3>Corrections</h3><p>Everything you have logged. Removing an entry also withdraws any achievement that depended on it.</p><label class="sr" for="cq">Filter logged entries</label><input id="cq" class="text" type="search" placeholder="Filter logged entries" autocomplete="off"><ul class="hits" id="clist"></ul></section>
+  <section><h3>Backup</h3><p>Save your progress to a file, or load one back in. Loading replaces what is here.</p><div class="btns"><button type="button" class="btn main" id="exp">Export progress</button><button type="button" class="btn" id="impf">Import from file</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+  <details><summary>Copy or paste a backup as text</summary><label class="sr" for="json">Backup text</label><textarea id="json" class="text" spellcheck="false"></textarea><div class="btns"><button type="button" class="btn" id="impt">Import this text</button></div></details><p class="msg" id="bmsg" role="status"></p></section>
+  <section><h3>Reset</h3><div class="btns" id="rbox"><button type="button" class="btn" id="reset">Reset all progress</button></div></section>
+  <section><h3>Hero art</h3><p>Your own wallpaper and logo at the top of the page.</p><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button></section>
+  <section><h3>About</h3><p>${esc(ABOUT.edition)}</p><p>${esc(ABOUT.note)}</p><p>Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. No DLC needed. Custom achievements, ticked off by hand. No controller support of its own.</p><ul>${ABOUT.sources.map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join("")}</ul></section>`);
+  const say = t => { $("#bmsg", v).textContent = t; };
+  $("#notify", v).onchange = e => { S.notify = e.target.checked; if (!S.notify) clearToasts(); persist(); };
+  $("#medalAsk", v).onchange = e => { S.medalAsk = e.target.checked; persist(); };
+  const list = () => {
+    const w = $("#cq", v).value.trim().toLowerCase(), l = MEMBERS.filter(m => level(m.id) && nameOf(m).toLowerCase().includes(w));
+    $("#clist", v).innerHTML = l.length ? l.map(m => `<li><button type="button" data-fix="${m.id}" aria-label="Remove ${esc(m.name)}"><span>${esc(m.name)}</span><small>${m.graded ? GRADES[level(m.id)] + " · " : ""}Remove</small></button></li>`).join("") : `<li class="empty">${w ? "No logged entry matches." : "Nothing logged yet."}</li>`;
+    $$("[data-fix]", v).forEach(b => b.onclick = () => { setLevel(b.dataset.fix, 0); ui.ask = null; list(); $("#cq", v).focus(); });
+  };
+  list(); $("#cq", v).oninput = list;
+  const dump = () => JSON.stringify({...S, exportedAt: new Date().toISOString()}, null, 1);
+  $("details", v).ontoggle = e => { if (e.target.open && !$("#json", v).value) $("#json", v).value = dump(); };
+  $("#exp", v).onclick = () => {
+    const t = dump(); $("#json", v).value = t;
+    try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], {type: "application/json"})); a.download = "swat3-progress.json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); say("Exported to swat3-progress.json."); }
+    catch (e) { say("The download was blocked. Copy the text below instead."); $("details", v).open = true; }
+  };
+  const load = t => {
+    let o; try { o = JSON.parse(t); } catch (e) { return say("That is not valid JSON. Nothing was changed."); }
+    if (!isObj(o) || o.game !== GAME) return say("That backup is not from the SWAT 3 tracker. Nothing was changed.");
+    const r = normalise(o); S = r.state; ui.ask = null; clearToasts(); commit(true); $("#notify", v).checked = S.notify; $("#medalAsk", v).checked = S.medalAsk; list();
+    say(`Imported: ${points()}G, ${earnedList().length} achievements.` + (r.skipped ? ` ${r.skipped} unknown ${r.skipped === 1 ? "entry was" : "entries were"} skipped.` : ""));
+  };
+  $("#impf", v).onclick = () => $("#file", v).click();
+  $("#file", v).onchange = async e => { const f = e.target.files[0]; if (f) load(await f.text()); e.target.value = ""; };
+  $("#impt", v).onclick = () => load($("#json", v).value);
+  $("#reset", v).onclick = () => {
+    $("#rbox", v).innerHTML = `<span>This clears every entry and achievement. Export first if you might want them back.</span><button type="button" class="btn main" id="ry">Yes, reset everything</button><button type="button" class="btn" id="rn">Keep my progress</button>`;
+    $("#rn", v).focus(); $("#rn", v).onclick = () => { closeModal(); openSettings(); };
+    $("#ry", v).onclick = () => { S = fresh(); ui.ask = null; clearToasts(); commit(true); closeModal(); navigate("career"); };
+  };
+}
+const [btnMenu, btnSearch] = $$(".topbar .sq"), btnResume = $(".topbar .resume");
+btnMenu.onclick = openSettings; btnSearch.onclick = openSearch;
+btnResume.onclick = () => { const r = S.resume; goMember(r ? r.id : "swat3-career-01-freeway-sniper", r ? r.groupBy : "order"); };
+$(".board-in").onclick = () => navigate("achievements");
+
+rescore(); persist(); render(); publish(); hist("replaceState", snap());
+})();
+
+</script>
+</body>
+</html>

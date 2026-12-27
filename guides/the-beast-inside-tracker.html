@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en" data-code="tbi" data-game="The Beast Inside" data-file="tbi-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Beast Inside · Achievement Tracker</title>
+<meta name="guide-platform" content="PC (Steam)">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="Yes">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+
+  /* ---- Below the hero: designed for The Beast Inside (two lives, two centuries, side by side) ---- */
+  :root{--adam:#3f606d;--nic:#865425;--soft:#f6ece2;--ok:#a3304f;--navh:61px}
+  h1,h2,h3{font-family:var(--display);margin:0;line-height:1.25}
+  .hid{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  button{color:inherit}
+  .nav{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid var(--line)}
+  .nav-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px}
+  .tabs{display:flex;gap:6px}
+  .tab{border:1px solid transparent;background:none;border-radius:999px;padding:7px 15px;min-height:40px;font-weight:600;color:var(--muted);cursor:pointer}
+  .tab:hover{background:var(--soft)}
+  .tab[aria-selected=true]{background:var(--accent);color:#fff}
+  .score{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+  .score small{color:var(--muted);font-weight:400;font-size:13px}
+  main{max-width:1040px;margin:0 auto;padding:20px 20px 120px;min-height:calc(100vh - 126px)}
+  main:focus{outline:none}
+  .lead{margin:0 0 14px;color:var(--muted);max-width:68ch}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px 18px 16px;display:flex;flex-direction:column;min-width:0}
+
+  /* the run: thirteen chapters at a glance */
+  .run{margin-bottom:22px}
+  .run-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+  .run-top h2{font-size:17px}.run-top p{margin:0;color:var(--muted);font-size:13px}
+  .strip{display:grid;grid-template-columns:repeat(13,1fr);gap:6px}
+  .pip{border:1px solid var(--line);background:var(--page);border-radius:10px;padding:6px 0 5px;min-height:46px;cursor:pointer;text-align:center;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
+  .pip small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+  .pip.g1{background:var(--soft)}.pip.g2{background:#f0d9d9;border-color:#e4c0c4}
+  .pip.g3{background:var(--accent);border-color:var(--accent);color:#fff}.pip.g3 small{color:#fff}
+
+  .eras,.pairs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .era{display:flex;align-items:baseline;gap:10px;padding:0 4px 10px;border-bottom:3px solid var(--adam);margin-bottom:16px}
+  .era.nic{border-color:var(--nic)}
+  .era h2{font-size:22px;color:var(--adam)}.era.nic h2{color:var(--nic)}
+  .era p{margin:0;color:var(--muted);font-size:13px}
+  .pairs .last{grid-column:1/-1}
+  .card-head{display:flex;align-items:center;gap:12px;margin-bottom:8px;border-radius:10px}
+  .num{font:700 30px/1 var(--display);color:var(--adam);min-width:34px;font-variant-numeric:tabular-nums}
+  .nic .num{color:var(--nic)}.last .num{color:var(--accent)}
+  .card-head h3{font-size:16px;flex:1;min-width:0;overflow-wrap:anywhere}
+  .card-head h3 small{display:block;font:400 13px/1.4 var(--text);color:var(--muted)}
+  .rows{list-style:none;margin:0 0 14px;padding:0}
+  .row{display:flex;gap:12px;align-items:flex-start;padding:10px 8px;margin:0 -8px;border-top:1px solid var(--line);border-radius:0}
+  .row:first-child{border-top-color:transparent}
+  .row input[type=checkbox]{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);cursor:pointer}
+  .row .body{flex:1;min-width:0}
+  .row label{display:block;cursor:pointer;font-weight:500;overflow-wrap:anywhere}
+  .row.done label{color:var(--ink)}
+  .kind{color:var(--muted);font-weight:400;font-size:13px}
+  .warn{margin:4px 0 0;font-size:13px;color:#7c4a12;background:#fbeed9;border-radius:8px;padding:5px 9px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{border:1px solid var(--line);background:var(--page);border-radius:999px;padding:3px 10px;font-size:12.5px;line-height:1.45;cursor:pointer;color:var(--muted);text-align:left}
+  .chip.ready{border-color:var(--accent);color:var(--accent);font-weight:600}
+  .chip.got{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .chip:hover,.btn:hover,.pip:hover,.sq:hover{filter:brightness(.97)}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:600;font-size:13.5px;cursor:pointer;min-height:34px}
+  .btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn:disabled{opacity:.45;cursor:default}
+  .reveal{flex:none;font-weight:500;font-size:12.5px;padding:3px 10px;min-height:28px;color:var(--muted);background:var(--page)}
+  .feeds{list-style:none;margin:8px 0 0;padding:8px 10px;background:var(--page);border-radius:10px;font-size:13px}
+  .feeds li{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+  .feeds span:last-child{color:var(--muted);white-space:nowrap}
+  .opt{margin:0 0 14px;padding:10px 12px 2px;border:1px dashed #dccbb9;border-radius:14px}
+  .opt h4{margin:0;font:600 14px/1.4 var(--display)}
+  .opt-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .opt .rows{margin-bottom:4px}
+  .count{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+  .count output{font-weight:700;font-variant-numeric:tabular-nums;min-width:58px;text-align:center}
+  fieldset.grade{border:0;margin:0;padding:12px;background:var(--soft);border-radius:14px;min-width:0}
+  fieldset.grade legend{float:left;width:100%;padding:0;font-weight:600;font-size:14px;margin-bottom:8px}
+  .opts{clear:both;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .opts label{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 4px;font-size:13px;cursor:pointer;min-height:38px;text-align:center}
+  .opts input{margin:0;accent-color:var(--accent);flex:none}
+  .opts label:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+  .note{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#f7e6e4;font-size:13.5px}
+  .note p{margin:0 0 8px}.note .btns{display:flex;flex-wrap:wrap;gap:6px}
+
+  /* endings */
+  .roads{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .advice{margin-bottom:16px;background:var(--soft);box-shadow:none}
+  .advice p{margin:4px 0 0}
+
+  /* achievements */
+  .total{margin-bottom:16px}
+  .total .big{font:700 34px/1.1 var(--display);font-variant-numeric:tabular-nums}
+  .total .big small{font-size:18px;color:var(--muted);font-weight:500}
+  .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 0}.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .between{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:38px;font-weight:600;font-size:14px;cursor:pointer}
+  .pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .filters .gap{flex:1}
+  .group{margin:22px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .group h2{font-size:18px}.group span{color:var(--muted);font-size:13px;white-space:nowrap}
+  .achs{padding:4px 18px}
+  .ach{display:flex;gap:14px;padding:13px 8px;margin:0 -8px;border-top:1px solid var(--line)}
+  .ach:first-child{border-top:0}
+  .badge{flex:none;width:56px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--muted);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+  .ach.got .badge{background:var(--accent);color:#fff}
+  .ach .body{flex:1;min-width:0}
+  .ach h3{font-size:15.5px}.ach p{margin:1px 0 0}
+  .ach .meta{color:var(--muted);font-size:13px}
+  .ach .quip{font-style:italic;color:#5a4a42;margin-top:4px}
+  .ach .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .needs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .empty{padding:26px;text-align:center;color:var(--muted)}
+
+  /* dialogs */
+  .dim{position:fixed;inset:0;z-index:50;background:rgba(31,20,14,.55);display:grid;place-items:center;padding:16px}
+  .modal{background:var(--page);border-radius:20px;width:min(640px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(30,15,5,.35);overflow:hidden}
+  .modal>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .modal>header h2{font-size:19px}
+  .modal .in{overflow:auto;padding:16px 20px 20px;overscroll-behavior:contain}
+  .modal section{padding:14px 0;border-top:1px solid var(--line)}.modal section:first-child{border-top:0;padding-top:0}
+  .modal h3{font-size:15.5px;margin-bottom:6px}.modal p{margin:0 0 8px}
+  .setrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .setrow input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+  .field{width:100%;border:1px solid #dccbb9;background:var(--card);border-radius:12px;padding:10px 14px;color:var(--ink)}
+  textarea.field{min-height:74px;resize:vertical;font-size:13px;margin:8px 0}
+  .results{list-style:none;margin:10px 0 0;padding:0}
+  .results li{border-top:1px solid var(--line)}.results li:first-child{border-top:0}
+  .results button.hit{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;background:none;padding:10px 8px;cursor:pointer;border-radius:10px}
+  .results button.hit:hover{background:var(--soft)}
+  .results small{color:var(--muted);flex:none}
+  .results .fix{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
+  .msg{font-size:13.5px;margin-top:8px;font-weight:600;min-height:1.5em}
+  .modal a{color:var(--accent)}
+
+  /* unlock toasts */
+  .toasts{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 32px));pointer-events:none}
+  .toast{background:#1f1719;color:#fff;border-radius:16px;padding:13px 14px 14px;display:flex;gap:12px;box-shadow:0 10px 30px rgba(30,10,10,.35);animation:in .25s ease-out}
+  .toast .pts{flex:none;align-self:flex-start;background:var(--accent);border-radius:10px;padding:7px 9px;font-weight:700;font-variant-numeric:tabular-nums}
+  .toast b{display:block;font-family:var(--display)}.toast .d{font-size:13px;color:#e4d6d2}.toast .q{font-size:13.5px;margin-top:5px}
+  .toast .x{pointer-events:auto;flex:none;align-self:flex-start;border:0;background:none;color:#e4d6d2;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:18px;line-height:1}
+  .toasts.peek .toast{opacity:.16;transition:opacity .12s}
+  @keyframes in{from{transform:translateY(10px);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.toast{animation:none}}
+
+  /* controller layout */
+  .padbar{display:none}
+  body.pad .padbar{display:flex;position:fixed;left:18px;bottom:18px;z-index:55;max-width:calc(100vw - 420px);flex-wrap:wrap;align-items:center;gap:6px 14px;background:#1f1719;color:#f3e8e2;border-radius:16px;padding:10px 16px;font-size:14px;box-shadow:0 10px 30px rgba(30,10,10,.3)}
+  .padbar b{display:inline-block;min-width:24px;text-align:center;background:#43353a;border-radius:7px;padding:1px 6px;margin-right:3px;font-size:13px}
+  .padbar .tip{font-weight:700;color:#ffc7d3}.padbar .tip:empty{display:none}
+  body.pad :focus-visible,body.pad :focus{outline:4px solid var(--accent);outline-offset:3px}
+  body.pad main:focus,body.pad .modal:focus{outline:none}
+  body.pad .toast .x:focus{outline-color:#fff}
+  body.pad .row:focus-within,body.pad .ach:focus-within,body.pad .card-head:focus-within,body.pad .results li:focus-within{background:#f7e2e4;box-shadow:inset 5px 0 0 var(--accent)}
+  body.pad fieldset.grade:focus-within{background:#f3d9dc}
+  body.pad .card:focus-within{border-color:var(--accent)}
+  body.pad .row{min-height:52px;padding-top:12px;padding-bottom:12px}
+  body.pad .row input[type=checkbox],body.pad .setrow input[type=checkbox]{width:28px;height:28px;margin-top:0}
+  body.pad .opts input{width:24px;height:24px}
+  body.pad .opts label{min-height:50px;font-size:14px}
+  body.pad .chip{font-size:14px;padding:7px 14px;min-height:38px}
+  body.pad .tab,body.pad .pill{min-height:46px;padding:9px 20px;font-size:16px}
+  body.pad .btn,body.pad .reveal{min-height:44px;padding:8px 16px;font-size:14.5px}
+  body.pad .pip{min-height:56px}
+  body.pad .card-head{padding:6px 8px 6px 14px;margin:0 -8px 8px -8px}
+  body.pad .results button.hit{min-height:50px}
+  body.pad main{padding-bottom:180px}
+
+  @media (max-width:760px){
+    .eras{display:none}.pairs,.roads{grid-template-columns:minmax(0,1fr)}
+    .strip{grid-template-columns:repeat(7,1fr)}
+    .nav-row{padding:8px 20px;gap:6px}.tab{padding:6px 11px;font-size:14px}.tabs{gap:2px}
+    .score small{display:none}.score{font-size:13.5px}
+    .opts{grid-template-columns:1fr 1fr}
+    .toasts{right:16px;bottom:16px}
+    body.pad .tab{padding:8px 10px;font-size:14px;min-height:44px}
+    body.pad .padbar{left:0;right:0;bottom:0;max-width:none;border-radius:14px 14px 0 0;justify-content:space-around;gap:4px 8px;padding:9px 12px;font-size:13px}
+    .padbar .big{display:none}
+    body.pad .toasts{bottom:82px}
+  }
+  @media (min-width:761px){.who{display:none!important}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" id="menu" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">The Beast Inside / <b id="view">Chapters</b></div>
+    <button class="sq" type="button" id="search" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" id="resume" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="The Beast Inside">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">The Beast Inside</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<nav class="nav" aria-label="Sections"><div class="wrap nav-row"><div class="tabs" role="tablist" aria-label="Sections"></div><div class="score" id="score"></div></div></nav>
+<main id="main" role="tabpanel" tabindex="-1"></main>
+<div class="toasts" id="toasts" role="log" aria-live="polite" aria-label="Achievement unlocks"></div>
+<div class="padbar" id="padbar" aria-hidden="true"><span class="tip" id="padtip"></span><span><b>LB</b><b>RB</b>Sections</span><span><b>✚</b>Move</span><span><b>A</b>Tick<span class="big"> or choose</span></span><span class="big"><b>X</b>Reveal</span><span><b>Y</b>Search</span><span class="big"><b>LT</b><b>RT</b>Cards</span><span class="big"><b>☰</b>Settings</span><span><b>B</b>Back</span></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+(() => {
+"use strict";
+const KEY = "tbi-tracker-v1", GAME = "tbi", GAME_NAME = "The Beast Inside";
+const CHAPTERS = [
+  {"id": "tbi-ch01", "n": 1, "name": "Home Sweet Home", "who": "Adam"},
+  {"id": "tbi-ch02", "n": 2, "name": "Uninvited Guest", "who": "Nicolas"},
+  {"id": "tbi-ch03", "n": 3, "name": "A Bloody Welcome", "who": "Adam"},
+  {"id": "tbi-ch04", "n": 4, "name": "The Hand of Justice", "who": "Nicolas"},
+  {"id": "tbi-ch05", "n": 5, "name": "They Are Watching!", "who": "Adam"},
+  {"id": "tbi-ch06", "n": 6, "name": "Who Was Walter Gilman?", "who": "Nicolas"},
+  {"id": "tbi-ch07", "n": 7, "name": "Hideout", "who": "Adam"},
+  {"id": "tbi-ch08", "n": 8, "name": "In the Mouth of Darkness", "who": "Nicolas"},
+  {"id": "tbi-ch09", "n": 9, "name": "Family Reunion", "who": "Adam"},
+  {"id": "tbi-ch10", "n": 10, "name": "Unsinkable Secret", "who": "Nicolas"},
+  {"id": "tbi-ch11", "n": 11, "name": "Kidnapping", "who": "Adam"},
+  {"id": "tbi-ch12", "n": 12, "name": "Whispers in the Dark", "who": "Nicolas"},
+  {"id": "tbi-ch13", "n": 13, "name": "The Face of the Beast", "who": "Both"}
+];
+const BEATS = [
+  {"id": "tbi-ch01-attic", "ch": 1, "safe": "A way up", "name": "Open the attic"},
+  {"id": "tbi-ch01-box", "ch": 1, "safe": "A box with a word lock", "name": "Crack the cipher box in the attic"},
+  {"id": "tbi-ch02-barn", "ch": 2, "safe": "A bolted door outside", "name": "Cut the bolt on the barn"},
+  {"id": "tbi-ch02-basement", "ch": 2, "safe": "Something below", "name": "Follow the trail through the basement"},
+  {"id": "tbi-ch03-fuse", "ch": 3, "safe": "The lights go out", "name": "Recover the fuse and restore the power"},
+  {"id": "tbi-ch03-localizer", "ch": 3, "safe": "A gadget and its first scan", "name": "Reconstruct the first scene with the Localizer"},
+  {"id": "tbi-ch04-crawl", "ch": 4, "safe": "Locks, then very little room", "name": "Pick the lock and crawl through the walls"},
+  {"id": "tbi-ch04-gear", "ch": 4, "safe": "A mechanical door", "name": "Fit the gear and crank the mechanical door open"},
+  {"id": "tbi-ch04-norton", "ch": 4, "safe": "A boss fight", "name": "Defeat John Norton"},
+  {"id": "tbi-ch05-traces", "ch": 5, "safe": "Scans out in the woods", "name": "Clear the anomalies and rebuild the intruder's trail"},
+  {"id": "tbi-ch05-chase", "ch": 5, "safe": "A chase", "name": "Chase the spy from the treehouse into the mine"},
+  {"id": "tbi-ch05-safe", "ch": 5, "safe": "A safe", "name": "Work out the code and open the safe"},
+  {"id": "tbi-ch06-room207", "ch": 6, "safe": "A chained hotel room", "name": "Saw your way into Room 207"},
+  {"id": "tbi-ch06-padlock", "ch": 6, "safe": "Another word lock", "name": "Crack the word lock on the door marked Do Not Open"},
+  {"id": "tbi-ch06-brute", "ch": 6, "safe": "Run for it", "name": "Escape the brute and get out of the inn"},
+  {"id": "tbi-ch07-scans", "ch": 7, "safe": "More scans", "name": "Reconstruct the scenes by the tower and the church"},
+  {"id": "tbi-ch07-power", "ch": 7, "safe": "Follow the cables", "name": "Shut down the electric barriers"},
+  {"id": "tbi-ch07-cellar", "ch": 7, "safe": "A coded door", "name": "Crack the code on the basement door"},
+  {"id": "tbi-ch08-tunnels", "ch": 8, "safe": "A maze", "name": "Find the right way through the numbered tunnels"},
+  {"id": "tbi-ch08-cart", "ch": 8, "safe": "Something heavy on rails", "name": "Send the mine cart through the wall"},
+  {"id": "tbi-ch08-gilman", "ch": 8, "safe": "Another boss fight", "name": "Defeat Walter Gilman"},
+  {"id": "tbi-ch09-well", "ch": 9, "safe": "A deep hole", "name": "Climb out of the well"},
+  {"id": "tbi-ch09-statue", "ch": 9, "safe": "Something hidden at home", "name": "Solve the statue puzzle in the office"},
+  {"id": "tbi-ch10-swamp", "ch": 10, "safe": "Water you want to be out of", "name": "Cross the swamp"},
+  {"id": "tbi-ch11-car", "ch": 11, "safe": "A terrible place to wake up", "name": "Escape the sinking car"},
+  {"id": "tbi-ch12-father", "ch": 12, "safe": "Run again", "name": "Escape your father in the inn"},
+  {"id": "tbi-ch13-pit", "ch": 13, "safe": "The way down", "name": "Break the boards with the pickaxe and drop into the pit"}
+];
+const ENIGMA = {"id": "tbi-enigma", "ch": 3, "safe": "The Enigma, on Standard or Beast", "name": "The Enigma, on Standard or Beast"};
+const GHOST = {"id": "tbi-ghost", "ch": 4, "safe": "Something in the fog, driven off", "name": "Norton's ghost, driven off in the woods", "max": 10};
+const CHESTS = [
+  {"id": "tbi-chest-1", "ch": 7, "n": 1, "name": "Before the bridge with the hanged tree"},
+  {"id": "tbi-chest-2", "ch": 7, "n": 2, "name": "In the cave behind the chained gate"},
+  {"id": "tbi-chest-3", "ch": 7, "n": 3, "name": "Up the hill, before the stone bridge"},
+  {"id": "tbi-chest-4", "ch": 7, "n": 4, "name": "At the sunken cottage"},
+  {"id": "tbi-chest-5", "ch": 7, "n": 5, "name": "Up in the graveyard"}
+];
+const ENDINGS = [
+  {"id": "tbi-end-closed-ward", "road": "deny", "name": "Closed Ward", "safe": "The machete, then the doctor", "how": "At the mirror take the machete, then choose the doctor"},
+  {"id": "tbi-end-spycraft", "road": "deny", "name": "Spycraft", "safe": "The machete, then the photograph", "how": "At the mirror take the machete, then choose the photograph"},
+  {"id": "tbi-end-sparrow", "road": "accept", "name": "Sparrow", "safe": "The hat, then her", "how": "At the mirror take the hat, then choose her"},
+  {"id": "tbi-end-madness", "road": "accept", "name": "The End of Madness", "safe": "The hat, then yourself", "how": "At the mirror take the hat, then choose yourself"}
+];
+const ACHIEVEMENTS = {
+  "tbi-ach-0001": {"id": "tbi-ach-0001", "title": "Loft Conversion", "desc": "Open the Attic", "points": 8, "toast": "New house, first job, and it's already a locked door and a funny smell. Estate agents call this character.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch01-attic"]}, "safe": {"title": "Secret · Chapter 1", "desc": "A way up"}},
+  "tbi-ach-0002": {"id": "tbi-ach-0002", "title": "Leap of Faith", "desc": "Crack the Cipher Box in the Attic", "points": 10, "toast": "Most people find old Christmas lights up there. You found homework. Nicely cracked.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch01-box"]}, "safe": {"title": "Secret · Chapter 1", "desc": "A box with a word lock"}},
+  "tbi-ach-0003": {"id": "tbi-ach-0003", "title": "Moving Day", "desc": "Finish Chapter 1, Home Sweet Home", "points": 10, "toast": "Boxes in, kettle nowhere to be found. Peace and quiet in the country, they said.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch01"]}, "safe": {"title": "Secret · Chapter 1", "desc": "Finish Chapter 1"}},
+  "tbi-ach-0004": {"id": "tbi-ach-0004", "title": "Short Fuse", "desc": "Recover the Fuse and Restore the Power", "points": 8, "toast": "That is not where fuses are normally kept. Wash your hands.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch03-fuse"]}, "safe": {"title": "Secret · Chapter 3", "desc": "The lights go out"}},
+  "tbi-ach-0005": {"id": "tbi-ach-0005", "title": "Ghost in the Machine", "desc": "Reconstruct the First Scene with the Localizer", "points": 11, "toast": "Cold War science: half physics, half séance, and all of it humming ominously. Lovely bit of kit.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch03-localizer"]}, "safe": {"title": "Secret · Chapter 3", "desc": "A gadget and its first scan"}},
+  "tbi-ach-0006": {"id": "tbi-ach-0006", "title": "Welcome Mat", "desc": "Finish Chapter 3, A Bloody Welcome", "points": 15, "toast": "As housewarmings go, a bottle of wine would have been plenty.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch03"]}, "safe": {"title": "Secret · Chapter 3", "desc": "Finish Chapter 3"}},
+  "tbi-ach-0007": {"id": "tbi-ach-0007", "title": "Static Interference", "desc": "Rebuild the Intruder's Trail with the Localizer", "points": 8, "toast": "Shooting at thin air and calling it science. The Agency would be proud, if it admitted you existed.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch05-traces"]}, "safe": {"title": "Secret · Chapter 5", "desc": "Scans out in the woods"}},
+  "tbi-ach-0008": {"id": "tbi-ach-0008", "title": "The Spy Who Kicked Me", "desc": "Chase the Spy from the Treehouse into the Mine", "points": 12, "toast": "Boot to the face, unplanned swim, no arrest. Textbook fieldwork.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch05-chase"]}, "safe": {"title": "Secret · Chapter 5", "desc": "A chase"}},
+  "tbi-ach-0009": {"id": "tbi-ach-0009", "title": "Safe Word", "desc": "Work Out the Code and Open the Safe", "points": 10, "toast": "Four digits stood between you and someone's secrets. People really must stop writing these down.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch05-safe"]}, "safe": {"title": "Secret · Chapter 5", "desc": "A safe"}},
+  "tbi-ach-0010": {"id": "tbi-ach-0010", "title": "Neighbourhood Watch", "desc": "Finish Chapter 5, They Are Watching!", "points": 15, "toast": "Turns out it isn't paranoia if they've climbed a tree to get a better look at you.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch05"]}, "safe": {"title": "Secret · Chapter 5", "desc": "Finish Chapter 5"}},
+  "tbi-ach-0011": {"id": "tbi-ach-0011", "title": "Signal to Noise", "desc": "Reconstruct the Scenes by the Tower and the Church", "points": 8, "toast": "Tower, church, trouble. You're getting worryingly good with that thing.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch07-scans"]}, "safe": {"title": "Secret · Chapter 7", "desc": "More scans"}},
+  "tbi-ach-0012": {"id": "tbi-ach-0012", "title": "Off the Grid", "desc": "Shut Down the Electric Barriers", "points": 10, "toast": "You chased a live cable through a forest and lived. The health and safety form runs to forty pages.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch07-power"]}, "safe": {"title": "Secret · Chapter 7", "desc": "Follow the cables"}},
+  "tbi-ach-0013": {"id": "tbi-ach-0013", "title": "Basement Intelligence", "desc": "Crack the Code on the Basement Door", "points": 10, "toast": "Letters, numbers, a locked cellar. Nothing cheerful has ever been kept behind that combination.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch07-cellar"]}, "safe": {"title": "Secret · Chapter 7", "desc": "A coded door"}},
+  "tbi-ach-0014": {"id": "tbi-ach-0014", "title": "Hide and Creep", "desc": "Finish Chapter 7, Hideout", "points": 17, "toast": "You went out for answers and found somebody's hobby. Unfortunately, the hobby was you.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch07"]}, "safe": {"title": "Secret · Chapter 7", "desc": "Finish Chapter 7"}},
+  "tbi-ach-0015": {"id": "tbi-ach-0015", "title": "All's Well That Ends Well", "desc": "Climb Out of the Well", "points": 12, "toast": "Well, sort of. You're up, and all of the important bits came with you.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch09-well"]}, "safe": {"title": "Secret · Chapter 9", "desc": "A deep hole"}},
+  "tbi-ach-0016": {"id": "tbi-ach-0016", "title": "Statue Quo", "desc": "Solve the Statue Puzzle and Open the Hidden Niche", "points": 9, "toast": "Every family home should have a secret compartment. Most just have damp.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch09-statue"]}, "safe": {"title": "Secret · Chapter 9", "desc": "Something hidden at home"}},
+  "tbi-ach-0017": {"id": "tbi-ach-0017", "title": "Relatively Speaking", "desc": "Finish Chapter 9, Family Reunion", "points": 14, "toast": "You can't choose your family. You can, it turns out, bag them as evidence.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch09"]}, "safe": {"title": "Secret · Chapter 9", "desc": "Finish Chapter 9"}},
+  "tbi-ach-0018": {"id": "tbi-ach-0018", "title": "Sinking Feeling", "desc": "Escape the Sinking Car", "points": 12, "toast": "That's the no-claims bonus gone, then.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch11-car"]}, "safe": {"title": "Secret · Chapter 11", "desc": "A terrible place to wake up"}},
+  "tbi-ach-0019": {"id": "tbi-ach-0019", "title": "Home Invasion", "desc": "Finish Chapter 11, Kidnapping", "points": 14, "toast": "You ran all the way home for this. Nobody would blame you for running all the way back.", "cat": "Adam's Chapters", "tier": 1, "pred": {"all": ["tbi-ch11"]}, "safe": {"title": "Secret · Chapter 11", "desc": "Finish Chapter 11"}},
+  "tbi-ach-0020": {"id": "tbi-ach-0020", "title": "Bolt from the Blue", "desc": "Cut the Bolt on the Barn", "points": 8, "toast": "Breaking into your own family's barn still counts as breaking in. Top marks for technique, though.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch02-barn"]}, "safe": {"title": "Secret · Chapter 2", "desc": "A bolted door outside"}},
+  "tbi-ach-0021": {"id": "tbi-ach-0021", "title": "Going Down in the World", "desc": "Follow the Trail Through the Basement", "points": 9, "toast": "There was blood on the floor, so naturally you followed it. In the dark. With matches.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch02-basement"]}, "safe": {"title": "Secret · Chapter 2", "desc": "Something below"}},
+  "tbi-ach-0022": {"id": "tbi-ach-0022", "title": "House Guest", "desc": "Finish Chapter 2, Uninvited Guest", "points": 12, "toast": "Somebody needs to have a word about the visitors. Preferably from outside, with a horse saddled.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch02"]}, "safe": {"title": "Secret · Chapter 2", "desc": "Finish Chapter 2"}},
+  "tbi-ach-0023": {"id": "tbi-ach-0023", "title": "Tight Squeeze", "desc": "Pick the Lock and Crawl Through the Walls", "points": 9, "toast": "There are rats with higher standards. Mind the nails.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch04-crawl"]}, "safe": {"title": "Secret · Chapter 4", "desc": "Locks, then very little room"}},
+  "tbi-ach-0024": {"id": "tbi-ach-0024", "title": "Gear and Loathing", "desc": "Crank Open the Mechanical Door", "points": 9, "toast": "Home security, 1864 style: no alarm, just missing parts and a strong sense of doom.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch04-gear"]}, "safe": {"title": "Secret · Chapter 4", "desc": "A mechanical door"}},
+  "tbi-ach-0025": {"id": "tbi-ach-0025", "title": "Order in the Court", "desc": "Defeat John Norton", "points": 20, "toast": "Court is adjourned. Appeals may be submitted in writing, to Hell.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch04-norton"]}, "safe": {"title": "Secret · Chapter 4", "desc": "A boss fight"}},
+  "tbi-ach-0026": {"id": "tbi-ach-0026", "title": "Rough Justice", "desc": "Finish Chapter 4, The Hand of Justice", "points": 17, "toast": "You walked into those woods with a revolver and came out with a nervous tic. Fair swap.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch04"]}, "safe": {"title": "Secret · Chapter 4", "desc": "Finish Chapter 4"}},
+  "tbi-ach-0027": {"id": "tbi-ach-0027", "title": "Do Not Disturb", "desc": "Saw Your Way into Room 207", "points": 9, "toast": "No answer at the door, so you fetched a saw. Housekeeping will be writing to head office.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch06-room207"]}, "safe": {"title": "Secret · Chapter 6", "desc": "A chained hotel room"}},
+  "tbi-ach-0028": {"id": "tbi-ach-0028", "title": "Anger Management", "desc": "Crack the Lock on the Door Marked Do Not Open", "points": 9, "toast": "The sign said do not open. You took it as an opening offer.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch06-padlock"]}, "safe": {"title": "Secret · Chapter 6", "desc": "Another word lock"}},
+  "tbi-ach-0029": {"id": "tbi-ach-0029", "title": "Early Checkout", "desc": "Escape the Brute and Get Out of the Inn", "points": 13, "toast": "No bill, no tip, no looking back. One star, would not be hunted here again.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch06-brute"]}, "safe": {"title": "Secret · Chapter 6", "desc": "Run for it"}},
+  "tbi-ach-0030": {"id": "tbi-ach-0030", "title": "Room Service", "desc": "Finish Chapter 6, Who Was Walter Gilman?", "points": 16, "toast": "An answer of sorts, and about nine fresh questions. Breakfast wasn't even included.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch06"]}, "safe": {"title": "Secret · Chapter 6", "desc": "Finish Chapter 6"}},
+  "tbi-ach-0031": {"id": "tbi-ach-0031", "title": "Roman Holiday", "desc": "Find the Right Way Through the Numbered Tunnels", "points": 12, "toast": "When in doubt, follow the numerals. When in more doubt, run.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch08-tunnels"]}, "safe": {"title": "Secret · Chapter 8", "desc": "A maze"}},
+  "tbi-ach-0032": {"id": "tbi-ach-0032", "title": "Off the Rails", "desc": "Send the Mine Cart Through the Wall", "points": 9, "toast": "Why look for a door when you've got a ton of iron and a downhill slope?", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch08-cart"]}, "safe": {"title": "Secret · Chapter 8", "desc": "Something heavy on rails"}},
+  "tbi-ach-0033": {"id": "tbi-ach-0033", "title": "Gilman Down", "desc": "Defeat Walter Gilman", "points": 20, "toast": "Outsmarted in his own mine. That has got to sting.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch08-gilman"]}, "safe": {"title": "Secret · Chapter 8", "desc": "Another boss fight"}},
+  "tbi-ach-0034": {"id": "tbi-ach-0034", "title": "Mind the Gob", "desc": "Finish Chapter 8, In the Mouth of Darkness", "points": 18, "toast": "In at the mouth, out the other side. Best not to dwell on the anatomy.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch08"]}, "safe": {"title": "Secret · Chapter 8", "desc": "Finish Chapter 8"}},
+  "tbi-ach-0035": {"id": "tbi-ach-0035", "title": "A Stone's Throw", "desc": "Cross the Swamp", "points": 14, "toast": "Chuck a rock, leg it, repeat. Generals have gone to war with worse plans.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch10-swamp"]}, "safe": {"title": "Secret · Chapter 10", "desc": "Water you want to be out of"}},
+  "tbi-ach-0036": {"id": "tbi-ach-0036", "title": "Sink or Swim", "desc": "Finish Chapter 10, Unsinkable Secret", "points": 16, "toast": "Some secrets float. This one bobbed up and tapped you on the shoulder.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch10"]}, "safe": {"title": "Secret · Chapter 10", "desc": "Finish Chapter 10"}},
+  "tbi-ach-0037": {"id": "tbi-ach-0037", "title": "Daddy Issues", "desc": "Escape Your Father in the Inn", "points": 14, "toast": "Some families argue over the thermostat. Yours could learn a lot from them.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch12-father"]}, "safe": {"title": "Secret · Chapter 12", "desc": "Run again"}},
+  "tbi-ach-0038": {"id": "tbi-ach-0038", "title": "Keep It Down", "desc": "Finish Chapter 12, Whispers in the Dark", "points": 17, "toast": "One chapter left. Nothing ominous about that at all, so stop staring at the wardrobe.", "cat": "Nicolas's Chapters", "tier": 1, "pred": {"all": ["tbi-ch12"]}, "safe": {"title": "Secret · Chapter 12", "desc": "Finish Chapter 12"}},
+  "tbi-ach-0039": {"id": "tbi-ach-0039", "title": "Picking at Old Wounds", "desc": "Break the Boards and Drop into the Pit", "points": 9, "toast": "When the only way out is further in, it pays to bring a pickaxe.", "cat": "The Last Chapter", "tier": 1, "pred": {"all": ["tbi-ch13-pit"]}, "safe": {"title": "Secret · Chapter 13", "desc": "The way down"}},
+  "tbi-ach-0040": {"id": "tbi-ach-0040", "title": "Face to Face", "desc": "Finish Chapter 13, The Face of the Beast", "points": 17, "toast": "You looked it right in the eye. It blinked first. Probably.", "cat": "The Last Chapter", "tier": 1, "pred": {"all": ["tbi-ch13"]}, "safe": {"title": "Secret · Chapter 13", "desc": "Finish Chapter 13"}},
+  "tbi-ach-0041": {"id": "tbi-ach-0041", "title": "The Beast Outside", "desc": "Finish the Game with Any Ending", "points": 100, "toast": "Two men, two centuries, one spectacularly cursed postcode, and you saw it through to the credits. Go and stand somewhere with the lights on.", "cat": "Endings", "tier": 1, "pred": {"all": ["tbi-ch01", "tbi-ch02", "tbi-ch03", "tbi-ch04", "tbi-ch05", "tbi-ch06", "tbi-ch07", "tbi-ch08", "tbi-ch09", "tbi-ch10", "tbi-ch11", "tbi-ch12", "tbi-ch13", "tbi-ch01-attic", "tbi-ch01-box", "tbi-ch02-barn", "tbi-ch02-basement", "tbi-ch03-fuse", "tbi-ch03-localizer", "tbi-ch04-crawl", "tbi-ch04-gear", "tbi-ch04-norton", "tbi-ch05-traces", "tbi-ch05-chase", "tbi-ch05-safe", "tbi-ch06-room207", "tbi-ch06-padlock", "tbi-ch06-brute", "tbi-ch07-scans", "tbi-ch07-power", "tbi-ch07-cellar", "tbi-ch08-tunnels", "tbi-ch08-cart", "tbi-ch08-gilman", "tbi-ch09-well", "tbi-ch09-statue", "tbi-ch10-swamp", "tbi-ch11-car", "tbi-ch12-father", "tbi-ch13-pit"], "any": ["tbi-end-closed-ward", "tbi-end-spycraft", "tbi-end-sparrow", "tbi-end-madness"]}},
+  "tbi-ach-0042": {"id": "tbi-ach-0042", "title": "Cutting Ties", "desc": "Take the Machete at the Mirror", "points": 16, "toast": "You saw what you could become and declined politely, with a blade.", "cat": "Endings", "tier": 1, "pred": {"any": ["tbi-end-closed-ward", "tbi-end-spycraft"]}, "safe": {"title": "Secret · First Choice", "desc": "Reach an ending on the first road"}},
+  "tbi-ach-0043": {"id": "tbi-ach-0043", "title": "If the Hat Fits", "desc": "Take the Hat at the Mirror", "points": 16, "toast": "It does suit you, which is exactly the problem.", "cat": "Endings", "tier": 1, "pred": {"any": ["tbi-end-sparrow", "tbi-end-madness"]}, "safe": {"title": "Secret · First Choice", "desc": "Reach an ending on the second road"}},
+  "tbi-ach-0044": {"id": "tbi-ach-0044", "title": "Doctor's Orders", "desc": "Reach the Ending Closed Ward", "points": 32, "toast": "A quiet room, a locked door and a professional opinion. Not every ending comes with fresh air.", "cat": "Endings", "tier": 1, "pred": {"any": ["tbi-end-closed-ward"]}, "safe": {"title": "Secret · Ending", "desc": "Reach ending 1 of 4"}},
+  "tbi-ach-0045": {"id": "tbi-ach-0045", "title": "Second Opinion", "desc": "Reach the Ending Spycraft", "points": 32, "toast": "You disagreed with the diagnosis and made your point rather firmly. The Agency will be in touch, or it won't, which is worse.", "cat": "Endings", "tier": 1, "pred": {"any": ["tbi-end-spycraft"]}, "safe": {"title": "Secret · Ending", "desc": "Reach ending 2 of 4"}},
+  "tbi-ach-0046": {"id": "tbi-ach-0046", "title": "For Better or Worse", "desc": "Reach the Ending Sparrow", "points": 32, "toast": "Worse, then. Somewhere under all that espionage there was a marriage, and you've just closed the file on both.", "cat": "Endings", "tier": 1, "pred": {"any": ["tbi-end-sparrow"]}, "safe": {"title": "Secret · Ending", "desc": "Reach ending 3 of 4"}},
+  "tbi-ach-0047": {"id": "tbi-ach-0047", "title": "The Last Page", "desc": "Reach the Ending The End of Madness", "points": 32, "toast": "The bleakest of the four, and no jokes from me on this one. Take a breather before you go back for the others.", "cat": "Endings", "tier": 1, "pred": {"any": ["tbi-end-madness"]}, "safe": {"title": "Secret · Ending", "desc": "Reach ending 4 of 4"}},
+  "tbi-ach-0048": {"id": "tbi-ach-0048", "title": "Teeth Out", "desc": "Finish Any Chapter on Beast", "points": 5, "toast": "You saw a setting called Beast and thought: yes, that one. Noted.", "cat": "Difficulty", "tier": 2, "pred": {"grade": 3, "anyChapter": ["tbi-ch01", "tbi-ch02", "tbi-ch03", "tbi-ch04", "tbi-ch05", "tbi-ch06", "tbi-ch07", "tbi-ch08", "tbi-ch09", "tbi-ch10", "tbi-ch11", "tbi-ch12", "tbi-ch13"]}},
+  "tbi-ach-0049": {"id": "tbi-ach-0049", "title": "Hanging Judge", "desc": "Finish Chapter 4 on Beast", "points": 15, "toast": "Faster axes, angrier judge, same stubborn idiot with a revolver. The verdict: bloody marvellous.", "cat": "Difficulty", "tier": 2, "pred": {"grade": 3, "chapters": ["tbi-ch04"]}, "safe": {"title": "Secret · Difficulty", "desc": "Finish Chapter 4 on Beast"}},
+  "tbi-ach-0050": {"id": "tbi-ach-0050", "title": "Bed and Breakneck", "desc": "Finish Chapter 6 on Beast", "points": 8, "toast": "They moved faster. You moved faster than that. Cardio at last.", "cat": "Difficulty", "tier": 2, "pred": {"grade": 3, "chapters": ["tbi-ch06"]}, "safe": {"title": "Secret · Difficulty", "desc": "Finish Chapter 6 on Beast"}},
+  "tbi-ach-0051": {"id": "tbi-ach-0051", "title": "Pitch Perfect", "desc": "Finish Chapter 8 on Beast", "points": 12, "toast": "Matches burning twice as quick and you still found the way out. Show-off.", "cat": "Difficulty", "tier": 2, "pred": {"grade": 3, "chapters": ["tbi-ch08"]}, "safe": {"title": "Secret · Difficulty", "desc": "Finish Chapter 8 on Beast"}},
+  "tbi-ach-0052": {"id": "tbi-ach-0052", "title": "The Deep End", "desc": "Finish Chapter 10 on Beast", "points": 7, "toast": "Quicker things in the water, same old rocks. You're a menace with a pebble.", "cat": "Difficulty", "tier": 2, "pred": {"grade": 3, "chapters": ["tbi-ch10"]}, "safe": {"title": "Secret · Difficulty", "desc": "Finish Chapter 10 on Beast"}},
+  "tbi-ach-0053": {"id": "tbi-ach-0053", "title": "Company Man", "desc": "Finish Every Adam Chapter on Beast", "points": 18, "toast": "Six chapters of hard sums with something breathing down your neck. The pension had better be good.", "cat": "Difficulty", "tier": 2, "pred": {"grade": 3, "chapters": ["tbi-ch01", "tbi-ch03", "tbi-ch05", "tbi-ch07", "tbi-ch09", "tbi-ch11"]}},
+  "tbi-ach-0054": {"id": "tbi-ach-0054", "title": "Old Nick", "desc": "Finish Every Nicolas Chapter on Beast", "points": 18, "toast": "Six trips into 1864 with the difficulty up and the lamp down. You absolute nutter.", "cat": "Difficulty", "tier": 2, "pred": {"grade": 3, "chapters": ["tbi-ch02", "tbi-ch04", "tbi-ch06", "tbi-ch08", "tbi-ch10", "tbi-ch12"]}},
+  "tbi-ach-0055": {"id": "tbi-ach-0055", "title": "Up to Standard", "desc": "Finish Every Chapter on Standard or Higher", "points": 20, "toast": "No shortcuts, no story mode, no complaints. Well. Some complaints.", "cat": "Difficulty", "tier": 2, "pred": {"grade": 2, "chapters": ["tbi-ch01", "tbi-ch02", "tbi-ch03", "tbi-ch04", "tbi-ch05", "tbi-ch06", "tbi-ch07", "tbi-ch08", "tbi-ch09", "tbi-ch10", "tbi-ch11", "tbi-ch12", "tbi-ch13"]}},
+  "tbi-ach-0056": {"id": "tbi-ach-0056", "title": "Beast Mode", "desc": "Finish Every Chapter on Beast", "points": 35, "toast": "Thirteen chapters with the claws out. At this point the beast should be worried about what's inside with it.", "cat": "Difficulty", "tier": 2, "pred": {"grade": 3, "chapters": ["tbi-ch01", "tbi-ch02", "tbi-ch03", "tbi-ch04", "tbi-ch05", "tbi-ch06", "tbi-ch07", "tbi-ch08", "tbi-ch09", "tbi-ch10", "tbi-ch11", "tbi-ch12", "tbi-ch13"]}},
+  "tbi-ach-0057": {"id": "tbi-ach-0057", "title": "Enigma Variations", "desc": "Solve the Enigma on Standard or Beast", "points": 12, "toast": "Bletchley would have had you in a cardigan by teatime. Bloody good work.", "cat": "Off the Path", "tier": 2, "pred": {"all": ["tbi-enigma"]}},
+  "tbi-ach-0058": {"id": "tbi-ach-0058", "title": "Overruled", "desc": "Drive Norton's Ghost Off in the Woods", "points": 5, "toast": "He'll be back. Judges love a second hearing.", "cat": "Off the Path", "tier": 3, "pred": {"count": "tbi-ghost", "n": 1}, "safe": {"title": "Secret · Chapter 4", "desc": "Drive off the thing in the fog"}},
+  "tbi-ach-0059": {"id": "tbi-ach-0059", "title": "Contempt of Court", "desc": "Drive Norton's Ghost Off Ten Times in the Woods", "points": 20, "toast": "Ten times he came out of the fog and ten times you said no. That's basically a restraining order.", "cat": "Off the Path", "tier": 3, "pred": {"count": "tbi-ghost", "n": 10}, "safe": {"title": "Secret · Chapter 4", "desc": "Drive off the thing in the fog ten times"}},
+  "tbi-ach-0060": {"id": "tbi-ach-0060", "title": "Agency Fees", "desc": "Open the Locked Chest by the Hanged Tree Bridge", "points": 9, "toast": "One down. Somebody went to a lot of trouble to hide stationery.", "cat": "Off the Path", "tier": 3, "pred": {"all": ["tbi-chest-1"]}},
+  "tbi-ach-0061": {"id": "tbi-ach-0061", "title": "Unchained Melody", "desc": "Open the Locked Chest in the Chained Cave", "points": 9, "toast": "Bolt cutters, cave, cipher, chest. There are easier ways to collect your post.", "cat": "Off the Path", "tier": 3, "pred": {"all": ["tbi-chest-2"]}},
+  "tbi-ach-0062": {"id": "tbi-ach-0062", "title": "Hidden Agenda", "desc": "Open the Locked Chest by the Stone Bridge", "points": 9, "toast": "Top of a hill, past a rockfall, written in code. So yes, fairly well hidden.", "cat": "Off the Path", "tier": 3, "pred": {"all": ["tbi-chest-3"]}},
+  "tbi-ach-0063": {"id": "tbi-ach-0063", "title": "Sunk Costs", "desc": "Open the Locked Chest at the Sunken Cottage", "points": 9, "toast": "The house is under water but the paperwork is bone dry. Priorities.", "cat": "Off the Path", "tier": 3, "pred": {"all": ["tbi-chest-4"]}},
+  "tbi-ach-0064": {"id": "tbi-ach-0064", "title": "Dead Letter Office", "desc": "Open the Locked Chest in the Graveyard", "points": 9, "toast": "Rooting round a graveyard for a box. Your mother must be so proud.", "cat": "Off the Path", "tier": 3, "pred": {"all": ["tbi-chest-5"]}},
+  "tbi-ach-0065": {"id": "tbi-ach-0065", "title": "Chest Infection", "desc": "Open Every Locked Chest in Chapter 7", "points": 30, "toast": "All five chests, every last cipher, and only light swearing. You could have just sent the man an email.", "cat": "Off the Path", "tier": 3, "pred": {"all": ["tbi-chest-1", "tbi-chest-2", "tbi-chest-3", "tbi-chest-4", "tbi-chest-5"]}}
+};
+const SOURCES = [["Steam store page", "https://store.steampowered.com/app/792300"], ["Neoseeker walkthrough (read as search extracts only)", "https://www.neoseeker.com/the-beast-inside/walkthrough"], ["ShowGamer walkthrough", "https://showgamer.com/en/the-beast-inside-walkthrough"], ["Steam guide by Ωhmin0ouse, updated 25 Apr 2025", "https://steamcommunity.com/sharedfiles/filedetails/?id=1900848785"], ["One Angry Gamer walkthrough", "https://oneangrygamer.net/2019/10/the-beast-inside-gameplay-walkthrough/"], ["SteamAH achievement list", "https://steamah.com/the-beast-inside-100-achievement-guide/"], ["Steam discussion on difficulty", "https://steamcommunity.com/app/792300/discussions/2/1608274347731315172/"], ["Steam discussion on changing difficulty", "https://steamcommunity.com/app/792300/discussions/0/2244427453121783150/"], ["TV Tropes", "https://tvtropes.org/pmwiki/pmwiki.php/VideoGame/TheBeastInside"], ["Chapter Cheats", "https://www.chaptercheats.com/cheats/playstation4/587154/the-beast-inside-cheat-codes"], ["Screen Rant boss guide", "https://screenrant.com/defeat-walter-gilman-guide-beast-inside/"], ["TrueAchievements (search extract only)", "https://www.trueachievements.com/a377723/citizen-of-blackstone-achievement"], ["SteamPeaks patch history", "https://steampeaks.com/app/792300/the-beast-inside/patches"], ["Rue Morgue review", "https://rue-morgue.com/?p=19107"]];
+
+// ---------- safe wrappers: storage and history may throw when the tracker is embedded
+let memory = null;
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return memory; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { memory = v; } }
+};
+const hist = {
+  depth: 0,
+  put(s) { try { history.replaceState(s, ""); } catch (e) {} },
+  push(s) { try { history.pushState(s, ""); return true; } catch (e) { return false; } }
+};
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+
+// ---------- model
+const ACH = Object.values(ACHIEVEMENTS);
+const GRADES = ["Not yet", "Adventure", "Standard", "Beast"];
+const VIEWS = [["chapters", "Chapters"], ["endings", "Endings"], ["achievements", "Achievements"]];
+const UNITS = {};
+CHAPTERS.forEach(c => UNITS[c.id] = {...c, type: "grade", ch: c.n});
+BEATS.forEach(b => UNITS[b.id] = {...b, type: "tick"});
+UNITS[ENIGMA.id] = {...ENIGMA, type: "tick"};
+UNITS[GHOST.id] = {...GHOST, type: "count"};
+CHESTS.forEach(c => UNITS[c.id] = {...c, type: "tick"});
+ENDINGS.forEach((e, i) => UNITS[e.id] = {...e, type: "tick", i: i + 1});
+const idsOf = p => [...(p.all || []), ...(p.any || []), ...(p.chapters || []), ...(p.anyChapter || []), ...(p.count ? [p.count] : [])];
+const FEEDS = {};
+ACH.forEach(a => idsOf(a.pred).forEach(u => (FEEDS[u] = FEEDS[u] || []).push(a)));
+const REQUIRED = c => BEATS.filter(b => b.ch === c);
+
+const fresh = () => ({v: 1, game: GAME, log: {}, revealed: {}, earned: {}, resume: null, notify: window.MediaDashboardGuide?.popups!==false});
+let S = fresh();
+const val = (u, log) => (log || S.log)[u] || 0;
+function met(p, log) {
+  if (p.grade) return p.chapters ? p.chapters.every(c => val(c, log) >= p.grade) : p.anyChapter.some(c => val(c, log) >= p.grade);
+  if (p.count) return val(p.count, log) >= p.n;
+  return (p.all || []).every(u => val(u, log) >= 1) && (!p.any || p.any.some(u => val(u, log) >= 1));
+}
+function progress(p) {
+  if (p.grade) { const L = p.chapters || p.anyChapter; return p.chapters ? [L.filter(c => val(c) >= p.grade).length, L.length] : [L.some(c => val(c) >= p.grade) ? 1 : 0, 1]; }
+  if (p.count) return [Math.min(val(p.count), p.n), p.n];
+  const a = p.all || [];
+  return [a.filter(u => val(u)).length + (p.any && p.any.some(u => val(u)) ? 1 : 0), a.length + (p.any ? 1 : 0)];
+}
+const complete = u => UNITS[u].type === "count" ? val(u) >= UNITS[u].max : val(u) >= 1;
+const isEarned = a => !!S.earned[a.id];
+const points = () => ACH.reduce((n, a) => n + (isEarned(a) ? a.points : 0), 0);
+
+// ---------- names: story details stay hidden until logged or revealed
+const known = u => val(u) > 0 || !!S.revealed[u];
+const finaleOpen = () => val("tbi-ch12") > 0 || ENDINGS.some(e => val(e.id));
+function label(u) {
+  const x = UNITS[u];
+  if (x.type === "grade") return `Chapter ${x.n}` + (known(u) ? `: ${x.name}` : "");
+  if (u.startsWith("tbi-chest")) return `Locked chest ${x.n}: ${x.name}`;
+  if (x.road) return known(u) ? x.name : finaleOpen() ? x.safe : `Ending ${x.i}`;
+  return known(u) ? x.name : x.safe;
+}
+const hidden = u => !known(u) && !u.startsWith("tbi-chest") && u !== ENIGMA.id;
+const aOpen = a => !a.safe || isEarned(a) || !!S.revealed[a.id];
+const aTitle = a => aOpen(a) ? a.title : a.safe.title;
+const aDesc = a => aOpen(a) ? a.desc : a.safe.desc;
+
+// ---------- save, score, publish
+function payload() {
+  const done = Object.keys(UNITS).filter(complete).length;
+  return {earned: points(), total: 1000, objectives: {completed: done, total: Object.keys(UNITS).length},
+    achievements: ACH.filter(isEarned).map(a => ({id: a.id, title: `${a.title} - ${a.desc}`, points: a.points, earnedAt: S.earned[a.id]}))};
+}
+function save() {
+  store.set(KEY, JSON.stringify(S));
+  const p = payload();
+  try { localStorage.setItem("gamerscore", JSON.stringify(p)); } catch (e) {}
+  try { window.MediaDashboardGamerscore?.publish(p); } catch (e) {}
+}
+function recompute(loud) {
+  const now = new Date().toISOString(), won = [];
+  for (const a of ACH) {
+    const m = met(a.pred);
+    if (m && !S.earned[a.id]) { S.earned[a.id] = now; won.push(a); }
+    else if (!m && S.earned[a.id]) { delete S.earned[a.id]; dropToast(a.id); }
+  }
+  if (loud && S.notify) won.forEach(toast);
+}
+
+// ---------- logging
+let note = null, openFeeds = null, openNeeds = null, confirmChests = false;
+function viewOf(u) { return UNITS[u].road ? "endings" : "chapters"; }
+function log(u, value) {
+  const before = val(u), x = UNITS[u];
+  if (value) S.log[u] = value; else delete S.log[u];
+  note = null;
+  S.resume = {view: viewOf(u), id: u};
+  if (x.type === "grade" && !before && value) {
+    const auto = REQUIRED(x.n).filter(b => !val(b.id));
+    auto.forEach(b => S.log[b.id] = 1);                 // guaranteed by finishing the chapter, granted once
+    const bits = [], go = [];
+    if (auto.length) bits.push(`Logged with it, because the chapter can't be finished without ${auto.length > 1 ? "them" : "it"}: ${auto.map(b => b.name).join("; ")}.`);
+    if (x.n === 3 && !val(ENIGMA.id) && value > 1) { bits.push("Did you solve the Enigma too?"); go.push(["Yes, log the Enigma", "log:" + ENIGMA.id]); }
+    if (x.n === 4 && val(GHOST.id) < 10) bits.push(`The count in the woods stands at ${val(GHOST.id)} of 10. Correct it above if you managed more.`);
+    if (x.n === 7) { const n = CHESTS.filter(c => val(c.id)).length; if (n < 5) bits.push(`Locked chests logged: ${n} of 5. Tick any others you opened.`); }
+    if (x.n === 13 && !ENDINGS.some(e => val(e.id))) { bits.push("Which ending did you reach?"); go.push(["Go to Endings", "view:endings"]); }
+    if (bits.length) note = {at: u, text: bits.join(" "), go};
+  }
+  if (x.road && value && !val("tbi-ch13")) note = {at: u, text: "Chapter 13 isn't logged yet. Add the difficulty you finished it on.", go: [["Go to Chapter 13", "goto:tbi-ch13"]]};
+  recompute(true); save(); render();
+}
+
+// ---------- pieces
+const feedState = a => { const [n, m] = progress(a.pred); return isEarned(a) ? "Earned" : a.pred.grade ? `${n} of ${m} on ${GRADES[a.pred.grade]}${a.pred.grade === 2 ? " or higher" : ""}` : `${n} of ${m}`; };
+function wouldEarn(u) {
+  const L = {...S.log}, x = UNITS[u];
+  L[u] = x.type === "grade" ? 3 : x.type === "count" ? Math.min(x.max, val(u) + 1) : 1;
+  if (x.type === "grade") REQUIRED(x.n).forEach(b => L[b.id] = L[b.id] || 1);
+  return new Set((FEEDS[u] || []).filter(a => !isEarned(a) && met(a.pred, L)).map(a => a.id));
+}
+function chips(u) {
+  const list = FEEDS[u] || [], ready = wouldEarn(u);
+  const rank = a => (a.points === 100 ? 9 : 0) + (ready.has(a.id) ? 0 : isEarned(a) ? 1 : 2);
+  const main = UNITS[u].type === "count" ? list.find(a => !isEarned(a)) || list[list.length - 1] : list.reduce((m, a) => idsOf(a.pred).length < idsOf(m.pred).length ? a : m);
+  const rest = list.filter(a => a !== main).sort((a, b) => rank(a) - rank(b));
+  const chip = a => { const t = isEarned(a) ? `✓ ${esc(a.title)} · ${a.points}G` : ready.has(a.id) ? `Next tick · ${a.points}G` : `${feedState(a)} · ${a.points}G`;
+    return `<button type="button" class="chip ${isEarned(a) ? "got" : ready.has(a.id) ? "ready" : ""}" data-k="chip:${u}:${a.id}" data-act="ach:${a.id}" aria-label="${esc(`${aTitle(a)}, ${a.points}G, ${feedState(a)}. Show achievement`)}">${t}</button>`; };
+  const extra = rest.filter(a => ready.has(a.id)).length;
+  let h = `<div class="chips">${chip(main)}`;
+  if (rest.length) h += `<button type="button" class="chip ${extra && !isEarned(main) ? "" : extra ? "ready" : ""}" data-k="feeds:${u}" data-act="feeds:${u}" aria-expanded="${openFeeds === u}">+${rest.length} more</button>`;
+  h += "</div>";
+  if (openFeeds === u) h += `<ul class="feeds">${rest.map(a => `<li><span>${esc(aTitle(a))} · ${a.points}G</span><span>${esc(feedState(a))}${ready.has(a.id) ? ", next tick" : ""}</span></li>`).join("")}</ul>`;
+  return h;
+}
+const revealBtn = u => hidden(u) ? `<button type="button" class="btn reveal" data-reveal data-k="rev:${u}" data-act="reveal:${u}" aria-label="Reveal the name of ${esc(label(u))}">Reveal</button>` : "";
+function row(u, extra) {
+  const on = val(u) > 0;
+  return `<li class="row ${on ? "done" : ""}" data-u="${u}"><input type="checkbox" id="c-${u}" data-k="c:${u}" data-tick="${u}" ${on ? "checked" : ""}>
+    <div class="body"><label for="c-${u}">${esc(label(u))}</label>${extra || ""}${chips(u)}</div>${revealBtn(u)}</li>`;
+}
+function noteBox(u) {
+  if (!note || note.at !== u) return "";
+  return `<div class="note" role="status"><p>${esc(note.text)}</p><div class="btns">${note.go.map(([t, a]) => `<button type="button" class="btn main" data-k="n:${a}" data-act="${a}">${esc(t)}</button>`).join("")}<button type="button" class="btn" data-k="n:close" data-act="note">Dismiss</button></div></div>`;
+}
+function grade(c) {
+  const g = val(c.id);
+  return `<fieldset class="grade" data-u="${c.id}"><legend>${g ? "Finished on" : "Finished it? Pick the lowest difficulty you used"}</legend><div class="opts">${GRADES.map((n, i) =>
+    `<label><input type="radio" name="g-${c.id}" value="${i}" data-k="g:${c.id}:${i}" data-grade="${c.id}" ${g === i ? "checked" : ""}>${n}</label>`).join("")}</div>${chips(c.id)}</fieldset>`;
+}
+function optional(n) {
+  if (n === 3) return `<div class="opt"><h4>Optional</h4><ul class="rows">${row(ENIGMA.id, val(ENIGMA.id) || val("tbi-ch03") ? "" : `<p class="warn">Can be missed. Set the difficulty to Standard or Beast before you sit down at the machine. There's no chapter select.</p>`)}</ul></div>`;
+  if (n === 4) {
+    const v = val(GHOST.id);
+    return `<div class="opt"><h4>Optional</h4><ul class="rows"><li class="row ${v >= 10 ? "done" : ""}" data-u="${GHOST.id}"><div class="body"><div id="gh-l">${esc(label(GHOST.id))}</div>
+      ${v < 10 && !val("tbi-ch04") ? `<p class="warn">Can be missed. Get to ten before you reach the end of the woods.</p>` : ""}
+      <div class="count" role="group" aria-labelledby="gh-l"><button type="button" class="btn" data-k="plus" data-act="plus" ${v >= 10 ? "disabled" : ""}>Add one</button><output>${v} of 10</output><button type="button" class="btn" data-k="minus" data-act="minus" ${v ? "" : "disabled"}>Take one off</button></div>${chips(GHOST.id)}</div>${revealBtn(GHOST.id)}</li></ul></div>`;
+  }
+  if (n === 7) {
+    const k = CHESTS.filter(c => val(c.id)).length;
+    const all = k === 5 ? "" : confirmChests ? `<span class="btns"><button type="button" class="btn main" data-k="chests" data-act="chestsYes">Yes, log all five</button> <button type="button" class="btn" data-k="chestsNo" data-act="chestsNo">Cancel</button></span>` : `<button type="button" class="btn" data-k="chests" data-act="chests">Log all five</button>`;
+    return `<div class="opt"><div class="opt-top"><h4>Optional: locked chests, ${k} of 5</h4>${all}</div>${k < 5 && !val("tbi-ch07") ? `<p class="warn">Can be missed. Open all five before you leave the chapter. Look for the cipher marks written near each chest, and use the map from the tent camp.</p>` : ""}<ul class="rows">${CHESTS.map(c => row(c.id)).join("")}</ul></div>`;
+  }
+  return "";
+}
+function chapterCard(c) {
+  const b = REQUIRED(c.n), cls = c.who === "Adam" ? "adam" : c.who === "Nicolas" ? "nic" : "last", d = b.filter(x => val(x.id)).length;
+  return `<article class="card ${cls}" id="${c.id}" aria-label="Chapter ${c.n}"><div class="card-head"><span class="num" aria-hidden="true">${c.n}</span>
+    <h3>${known(c.id) ? esc(c.name) : `Chapter ${c.n}`}<small>${c.who === "Both" ? "The last chapter" : `<span class="who">${c.who}, ${c.who === "Adam" ? 1979 : 1864}. </span>${d} of ${b.length} story ${b.length > 1 ? "moments" : "moment"} logged`}</small></h3>${revealBtn(c.id)}</div>
+    <ul class="rows">${b.map(x => row(x.id)).join("")}</ul>${optional(c.n)}${noteBox(c.id)}${grade(c)}</article>`;
+}
+const VIEW = {
+  chapters() {
+    const done = CHAPTERS.filter(c => val(c.id)).length;
+    return `<section class="card run" aria-label="Your run"><div class="run-top"><h2>Your run</h2><p>${done} of 13 chapters finished</p></div>
+      <div class="strip">${CHAPTERS.map(c => { const g = val(c.id); return `<button type="button" class="pip g${g}" data-k="pip:${c.n}" data-act="goto:${c.id}" aria-label="Chapter ${c.n}, ${GRADES[g].toLowerCase()}. Go to it">${c.n}<small>${["To do", "Adv", "Std", "Beast"][g]}</small></button>`; }).join("")}</div></section>
+      <div class="eras"><div class="era"><h2>Adam</h2><p>1979</p></div><div class="era nic"><h2>Nicolas</h2><p>1864</p></div></div>
+      <div class="pairs">${CHAPTERS.map(chapterCard).join("")}</div>`;
+  },
+  endings() {
+    const open = finaleOpen(), roads = [["deny", "Take the machete"], ["accept", "Take the hat"]];
+    return `<section class="card advice"><h3>Before the last choice</h3><p>The game overwrites your save at the end and has no chapter select. Copy your save when Chapter 13 starts, then reload it for the other endings. Players also report that quitting before the credits lets you choose again.</p></section>
+      ${open ? "" : `<p class="lead">Four endings, decided by two choices in the last chapter. What they are stays sealed until you log Chapter 12. Reveal one to see how to reach it.</p>`}
+      <div class="roads">${roads.map(([r, t], i) => { const E = ENDINGS.filter(e => e.road === r), n = E.filter(e => val(e.id)).length, show = open || E.some(e => known(e.id));
+        return `<article class="card ${i ? "nic" : "adam"}" id="road-${r}"><div class="card-head"><span class="num" aria-hidden="true">${i + 1}</span><h3>${show ? t : i ? "The second road" : "The first road"}<small>${n} of 2 endings reached</small></h3></div>
+        <ul class="rows">${E.map(e => row(e.id, known(e.id) ? `<div class="kind">${esc(e.how)}</div>` : "")).join("")}</ul>${E.map(e => noteBox(e.id)).join("")}</article>`; }).join("")}</div>`;
+  },
+  achievements() {
+    const n = ACH.filter(isEarned).length, p = points();
+    let L = ACH.filter(a => ui.filter === "all" || (ui.filter === "earned") === isEarned(a));
+    const pill = (k, t) => `<button type="button" class="pill" data-k="f:${k}" data-act="filter:${k}" aria-pressed="${ui.filter === k}">${t}</button>`;
+    const sort = (k, t) => `<button type="button" class="pill" data-k="s:${k}" data-act="sort:${k}" aria-pressed="${ui.sort === k}">${t}</button>`;
+    let body;
+    if (ui.sort === "list") body = [...new Set(ACH.map(a => a.cat))].map(c => { const M = L.filter(a => a.cat === c), A = ACH.filter(a => a.cat === c);
+      return M.length ? `<div class="group"><h2>${esc(c)}</h2><span>${A.filter(isEarned).length} of ${A.length}, ${A.reduce((s, a) => s + (isEarned(a) ? a.points : 0), 0)} of ${A.reduce((s, a) => s + a.points, 0)}G</span></div><div class="card achs">${M.map(achRow).join("")}</div>` : ""; }).join("");
+    else { L = [...L].sort(ui.sort === "points" ? (a, b) => b.points - a.points : (a, b) => (S.earned[b.id] || "").localeCompare(S.earned[a.id] || "")); body = L.length ? `<div class="card achs">${L.map(achRow).join("")}</div>` : ""; }
+    if (!L.length) body = `<div class="card empty">${ui.filter === "earned" ? "Nothing earned yet. Log your first story moment in Chapter 1." : "Nothing left. All 1000G is yours."}</div>`;
+    return `<section class="card total"><div class="between"><div class="big">${p} <small>of 1000G</small></div><div>${n} of ${ACH.length} achievements</div></div><div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="1000" aria-label="Gamerscore earned"><i style="width:${p / 10}%"></i></div></section>
+      <div class="filters" role="group" aria-label="Filter and sort">${pill("all", "All")}${pill("earned", "Earned")}${pill("unearned", "Unearned")}<span class="gap"></span>${sort("list", "List order")}${sort("points", "Points")}${sort("recent", "Recent")}</div>${body}`;
+  }
+};
+function achRow(a) {
+  const got = isEarned(a), u = idsOf(a.pred);
+  return `<article class="ach ${got ? "got" : ""}" id="${a.id}"><div class="badge">${a.points}G</div><div class="body"><h3>${esc(aTitle(a))}</h3><p>${esc(aDesc(a))}</p>
+    ${got ? `<p class="quip">${esc(a.toast)}</p>` : ""}<p class="meta">${got ? "Earned " + new Date(S.earned[a.id]).toLocaleString(undefined, {dateStyle: "medium", timeStyle: "short"}) : esc(feedState(a))}</p>
+    <div class="acts"><button type="button" class="btn reveal" data-k="need:${a.id}" data-act="needs:${a.id}" aria-expanded="${openNeeds === a.id}">What counts</button>${aOpen(a) ? "" : `<button type="button" class="btn reveal" data-reveal data-k="reva:${a.id}" data-act="reveal:${a.id}" aria-label="Reveal this secret achievement">Reveal</button>`}</div>
+    ${openNeeds === a.id ? `<div class="needs">${u.map(x => { const ok = a.pred.grade ? val(x) >= a.pred.grade : a.pred.count ? val(x) >= a.pred.n : val(x) > 0; return `<button type="button" class="chip ${ok ? "got" : ""}" data-k="to:${a.id}:${x}" data-act="goto:${x}">${ok ? "✓ " : ""}${esc(label(x))}</button>`; }).join("")}</div>` : ""}</div></article>`;
+}
+
+// ---------- rendering keeps focus and scroll where they were
+const main = $("main"), ui = {view: "chapters", filter: "all", sort: "list"};
+function render() {
+  const f = document.activeElement, k = f && f.dataset ? f.dataset.k : null, inMain = main.contains(f), y = scrollY;
+  const unit = inMain ? f.closest("[data-u], .ach, .note, .card") : null, uid = unit && (unit.dataset.u || unit.id);
+  main.innerHTML = VIEW[ui.view]();
+  main.setAttribute("aria-labelledby", "tab-" + ui.view);
+  $$(".tab").forEach(t => { const on = t.dataset.view === ui.view; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
+  $("#view").textContent = VIEWS.find(v => v[0] === ui.view)[1];
+  $("#score").innerHTML = `${points()}G <small>of 1000</small>`;
+  if (inMain) {
+    let n = k && $$("[data-k]", main).find(e => e.dataset.k === k && !e.disabled);
+    if (!n && uid) { const h = $(`[data-u="${uid}"]`, main) || document.getElementById(uid); n = h && $("input:not(:disabled):is([type=checkbox],:checked), button:not(:disabled)", h); }
+    if (n) n.focus({preventScroll: true});
+  }
+  if (scrollY !== y) window.scrollTo({top: y});
+}
+const dockAt = () => Math.max(0, Math.round(main.getBoundingClientRect().top + scrollY - $(".nav").getBoundingClientRect().height - $(".topbar").getBoundingClientRect().height));
+const snapshot = () => ({tbi: 1, depth: hist.depth, view: ui.view, filter: ui.filter, sort: ui.sort, y: scrollY, k: main.contains(document.activeElement) ? document.activeElement.dataset.k || null : null});
+function navigate(view, set) {
+  hist.put(snapshot());
+  const docked = scrollY > 0 && scrollY >= dockAt() - 2;
+  ui.view = view; Object.assign(ui, set || {}); note = null; openFeeds = null; confirmChests = false;
+  if (hist.push({...snapshot(), depth: hist.depth + 1})) hist.depth++;
+  render();
+  if (docked) window.scrollTo({top: dockAt()});
+}
+addEventListener("popstate", e => {
+  const s = e.state; if (!s || !s.tbi) return;
+  if (modalOpen) closeModal(true);
+  hist.depth = s.depth; Object.assign(ui, {view: s.view, filter: s.filter, sort: s.sort}); note = null;
+  render(); window.scrollTo({top: s.y});
+  const n = s.k && $$("[data-k]", main).find(x => x.dataset.k === s.k); if (n) n.focus({preventScroll: true});
+});
+function show(el, focusEl) {
+  if (!el) return;
+  window.scrollBy({top: el.getBoundingClientRect().top - $(".nav").getBoundingClientRect().bottom - 14});
+  if (focusEl) focusEl.focus({preventScroll: true});
+}
+function gotoUnit(u) {
+  if (ui.view !== viewOf(u)) navigate(viewOf(u)); else { hist.put(snapshot()); if (hist.push({...snapshot(), depth: hist.depth + 1})) hist.depth++; }
+  const el = $(`[data-u="${u}"]`, main), whole = UNITS[u].type === "grade" ? document.getElementById(u) : el;
+  show(whole, $("input:is([type=checkbox],:checked), button:not(:disabled)", el));
+}
+function gotoAch(id) {
+  navigate("achievements", {filter: "all", sort: "list"});
+  const el = document.getElementById(id); show(el, $("button", el));
+}
+function resume() {
+  const r = S.resume && UNITS[S.resume.id] ? S.resume.id : BEATS[0].id;
+  gotoUnit(r);
+}
+
+// ---------- unlock toasts: 15 seconds each, stacked, never focused
+const tray = $("#toasts"), queue = [], live = new Map();
+const room = () => innerWidth < 761 ? 1 : Math.max(1, Math.min(3, Math.floor((innerHeight - 300) / 150)));
+function toast(a) { queue.push(a); pump(); }
+function pump() {
+  while (queue.length && live.size < room()) {
+    const a = queue.shift(), el = document.createElement("div");
+    el.className = "toast"; el.dataset.ach = a.id;
+    el.innerHTML = `<span class="pts">${a.points}G</span><div style="flex:1;min-width:0"><b>${esc(a.title)}</b><div class="d">${esc(a.desc)}</div><div class="q">${esc(a.toast)}</div></div><button type="button" class="x" tabindex="-1" aria-label="Dismiss">×</button>`;
+    $(".x", el).onclick = () => endToast(a.id);
+    tray.append(el);
+    live.set(a.id, {el, t: setTimeout(() => endToast(a.id), 15000)});
+    peek(document.activeElement);
+  }
+}
+function endToast(id) { const x = live.get(id); if (!x) return; clearTimeout(x.t); x.el.remove(); live.delete(id); pump(); }
+function dropToast(id) { const i = queue.findIndex(a => a.id === id); if (i >= 0) queue.splice(i, 1); endToast(id); }
+
+// a pop-up turns see-through while the control you're pointing at or focused on is underneath it
+function peek(el) {
+  const c = el && el.closest && el.closest("button, input, label, a, textarea"), r = tray.getBoundingClientRect();
+  const b = c && !tray.contains(c) && live.size ? c.getBoundingClientRect() : null;
+  tray.classList.toggle("peek", !!b && b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom);
+}
+addEventListener("mousemove", e => peek(e.target)); addEventListener("focusin", e => peek(e.target));
+addEventListener("scroll", () => peek(document.activeElement), {passive: true});
+
+// ---------- dialogs
+let modalOpen = null, modalBack = null;
+function openModal(title, html, after) {
+  if (modalOpen) return;
+  modalBack = {el: document.activeElement, k: document.activeElement?.dataset?.k, y: scrollY};
+  const d = document.createElement("div"); d.className = "dim";
+  d.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="-1"><header><h2 id="mt">${title}</h2><button type="button" class="btn" id="mclose">Close</button></header><div class="in">${html}</div></div>`;
+  document.body.append(d); modalOpen = $(".modal", d);
+  d.addEventListener("mousedown", e => { if (e.target === d) closeModal(); });
+  $("#mclose").onclick = () => closeModal();
+  modalOpen.focus({preventScroll: true});
+  after(modalOpen);
+}
+function closeModal(silent) {
+  if (artDlg.open) { artDlg.close(); return; }
+  if (!modalOpen) return;
+  modalOpen.parentNode.remove(); modalOpen = null;
+  if (silent) return;
+  let el = modalBack.el;
+  if (!el || !el.isConnected) el = modalBack.k && $$("[data-k]").find(e => e.dataset.k === modalBack.k);
+  if (el && el !== document.body) el.focus({preventScroll: true});
+  if (scrollY !== modalBack.y) window.scrollTo({top: modalBack.y});
+}
+document.addEventListener("keydown", e => {
+  if (artDlg.open) return;
+  if (modalOpen) {
+    if (e.key === "Escape") { e.preventDefault(); closeModal(); return; }
+    if (e.key === "Tab") {
+      const f = $$("button, input, textarea, a[href]", modalOpen).filter(x => !x.disabled && x.offsetParent !== null);
+      const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === a || document.activeElement === modalOpen)) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+    return;
+  }
+  const t = e.target;
+  if (t.matches && t.matches(".tab") && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+    e.preventDefault(); const i = VIEWS.findIndex(v => v[0] === ui.view), n = VIEWS[(i + (e.key === "ArrowRight" ? 1 : 2)) % 3][0];
+    navigate(n); $("#tab-" + n).focus({preventScroll: true});
+  }
+  // arrows walk the grades without choosing one, so passing over Beast never logs it; Space or Enter chooses
+  if (t.type === "radio" && /^Arrow/.test(e.key)) {
+    e.preventDefault(); const r = $$("input", t.closest(".opts")), i = r.indexOf(t) + (/Right|Down/.test(e.key) ? 1 : -1);
+    if (r[i]) r[i].focus();
+  }
+  if (t.type === "radio" && e.key === "Enter") t.click();
+  if (e.key === "/" && !/^(INPUT|TEXTAREA)$/.test(t.tagName)) { e.preventDefault(); openSearch(); }
+});
+
+function openSearch() {
+  openModal("Search", `<label class="hid" for="q">Search chapters, story moments, endings and achievements</label><input class="field" id="q" type="search" autocomplete="off" placeholder="Chapter, chest, ending or achievement"><ul class="results" id="res"></ul>`, m => {
+    const q = $("#q", m), res = $("#res", m);
+    const all = [...Object.keys(UNITS).map(u => ({t: label(u), s: UNITS[u].road ? "Ending" : UNITS[u].type === "grade" ? (val(u) ? GRADES[val(u)] : "Chapter") : `Chapter ${UNITS[u].ch}`, done: complete(u), a: "goto:" + u})),
+      ...ACH.map(a => ({t: aTitle(a), d: aDesc(a), s: `${a.points}G`, done: isEarned(a), a: "ach:" + a.id}))];
+    const draw = () => {
+      const w = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const hit = all.filter(x => w.every(k => `${x.t} ${x.d || ""} ${x.s}`.toLowerCase().includes(k)));
+      res.innerHTML = hit.length ? hit.map(x => `<li><button type="button" class="hit" data-act="${x.a}"><span>${x.done ? "✓ " : ""}${esc(x.t)}${x.d ? `<br><small>${esc(x.d)}</small>` : ""}</span><small>${esc(x.s)}</small></button></li>`).join("") : `<li class="empty">Nothing matches. Hidden story names can only be found once you've logged or revealed them.</li>`;
+    };
+    q.oninput = draw; draw(); q.focus({preventScroll: true});
+    m.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b) return; closeModal(); act(b.dataset.act); });
+  });
+}
+
+function logged() {
+  return Object.keys(UNITS).filter(u => val(u)).map(u => ({u, t: label(u) + (UNITS[u].type === "grade" ? `, ${GRADES[val(u)]}` : UNITS[u].type === "count" ? `, ${val(u)} of 10` : "")}));
+}
+function openSettings() {
+  openModal("Settings &amp; corrections", `
+    <section><div class="setrow"><input type="checkbox" id="set-n" ${S.notify ? "checked" : ""}><label for="set-n">Show a pop-up when I unlock an achievement</label></div></section>
+    <section><h3>Corrections</h3><p>Remove anything logged by mistake. Awards that depended on it go too, until you earn them again.</p><label class="hid" for="cq">Search logged entries</label><input class="field" id="cq" type="search" autocomplete="off" placeholder="Search what you've logged"><ul class="results" id="cres"></ul></section>
+    <section><h3>Backup</h3><div class="setrow"><button type="button" class="btn main" id="exp">Export backup</button><button type="button" class="btn" id="imp">Import from file</button><input type="file" id="impf" accept=".json,application/json" hidden></div>
+      <textarea class="field" id="paste" aria-label="Paste a backup here" placeholder="Or paste a backup here"></textarea><div class="setrow"><button type="button" class="btn" id="pimp">Import pasted backup</button></div><div class="msg" id="msg" role="status"></div></section>
+    <section><h3>Spoilers</h3><p>Hide every name you revealed but haven't logged.</p><button type="button" class="btn" id="hide">Hide revealed names</button></section>
+    <section><h3>Reset</h3><div class="setrow" id="rs"><button type="button" class="btn" id="reset">Reset all progress</button></div></section>
+    <section><h3>Hero art</h3><p>Your own wallpaper and logo at the top of the page.</p><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button></section>
+    <section><h3>About</h3><p>The Beast Inside, PC (Steam), update 1.05. The Steam store lists no DLC, so this covers everything the game has: 13 chapters, 4 endings and 3 difficulty levels. Controller build. Custom achievements, not official ones.</p><p>Creator’s Vision guide, with the Creator’s Vision voice. PC (Steam). Offline only. No DLC needed. Custom achievements, ticked off by hand. Built for a controller too.</p><p>Sources: ${SOURCES.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(", ")}.</p></section>`, m => {
+    const msg = t => $("#msg", m).textContent = t, cq = $("#cq", m);
+    const draw = () => { const w = cq.value.toLowerCase(), L = logged().filter(x => x.t.toLowerCase().includes(w));
+      $("#cres", m).innerHTML = L.length ? L.map(x => `<li class="fix"><span>${esc(x.t)}</span><button type="button" class="btn" data-rm="${x.u}" aria-label="Remove ${esc(x.t)}">Remove</button></li>`).join("") : `<li class="fix"><span>${w ? "Nothing logged matches." : "Nothing logged yet."}</span></li>`; };
+    cq.oninput = draw; draw();
+    $("#set-n", m).onchange = e => { S.notify = e.target.checked; save(); };
+    $("#cres", m).onclick = e => { const b = e.target.closest("[data-rm]"); if (!b) return; const i = $$("[data-rm]", m).indexOf(b), keep = S.resume;
+      delete S.log[b.dataset.rm]; S.resume = keep; note = null; recompute(true); save(); render(); draw(); const L = $$("[data-rm]", m); (L[Math.min(i, L.length - 1)] || cq).focus(); };
+    $("#exp", m).onclick = () => { const text = JSON.stringify({game: GAME, name: GAME_NAME, version: 1, exportedAt: new Date().toISOString(), state: S}, null, 1);
+      $("#paste", m).value = text;
+      try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type: "application/json"})); a.download = `tbi-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } catch (e) {}
+      msg("Backup saved as a file. The same text is in the box above if you'd rather copy it."); };
+    $("#imp", m).onclick = () => $("#impf", m).click();
+    $("#impf", m).onchange = async e => { const f = e.target.files[0]; if (f) { msg(importText(await f.text())); draw(); $("#set-n", m).checked = S.notify; } e.target.value = ""; };
+    $("#pimp", m).onclick = () => { msg(importText($("#paste", m).value)); draw(); $("#set-n", m).checked = S.notify; };
+    $("#hide", m).onclick = () => { S.revealed = {}; save(); render(); $("#hide", m).textContent = "Names hidden"; };
+    const ask = () => { $("#rs", m).innerHTML = `<button type="button" class="btn" id="reset">Reset all progress</button>`; $("#reset", m).onclick = () => {
+      $("#rs", m).innerHTML = `<span>Clear every tick, date and achievement?</span><button type="button" class="btn" id="rno">Keep it</button><button type="button" class="btn main" id="ryes">Yes, reset</button>`;
+      $("#rno", m).focus(); $("#rno", m).onclick = () => { ask(); $("#reset", m).focus(); };
+      $("#ryes", m).onclick = () => { const n = S.notify; S = fresh(); S.notify = n; note = null; queue.length = 0; [...live.keys()].forEach(endToast); recompute(false); save(); render(); draw(); $("#rs", m).innerHTML = "<span>Everything is cleared.</span>"; $("#mclose").focus(); }; }; };
+    ask();
+  });
+}
+function clean(raw) {
+  const s = fresh(); let skip = 0;
+  const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+  for (const [u, v] of Object.entries(obj(raw.log))) {
+    if (!UNITS[u]) { skip++; continue; }
+    const max = UNITS[u].type === "grade" ? 3 : UNITS[u].type === "count" ? UNITS[u].max : 1, n = Math.max(0, Math.min(max, Math.floor(Number(v)) || 0));
+    if (n) s.log[u] = n;
+  }
+  for (const k of Object.keys(obj(raw.revealed))) if (UNITS[k] || ACHIEVEMENTS[k]) s.revealed[k] = 1; else skip++;
+  for (const [k, t] of Object.entries(obj(raw.earned))) if (!ACHIEVEMENTS[k]) skip++; else if (typeof t === "string" && !isNaN(Date.parse(t))) s.earned[k] = t;
+  if (raw.resume && UNITS[raw.resume.id]) s.resume = {view: viewOf(raw.resume.id), id: raw.resume.id};
+  if (typeof raw.notify === "boolean") s.notify = raw.notify;
+  return [s, skip];
+}
+function importText(text) {
+  let d; try { d = JSON.parse(text); } catch (e) { return "That isn't valid JSON, so nothing was changed."; }
+  const raw = d && d.state ? d.state : d;
+  if (!d || typeof d !== "object" || (d.game || (raw && raw.game)) !== GAME || !raw.log) return "That backup isn't from The Beast Inside tracker, so nothing was changed.";
+  const [s, skip] = clean(raw); S = s; note = null; queue.length = 0; [...live.keys()].forEach(endToast);
+  recompute(false); save(); render();
+  return `Backup imported: ${points()}G.` + (skip ? ` Skipped ${skip} unknown ${skip > 1 ? "entries" : "entry"}.` : "");
+}
+
+// ---------- actions
+function act(a) {
+  const i = a.indexOf(":"), n = i < 0 ? a : a.slice(0, i), v = a.slice(i + 1);
+  if (n === "view") navigate(v);
+  else if (n === "ach") gotoAch(v);
+  else if (n === "goto") gotoUnit(v);
+  else if (n === "log") log(v, 1);
+  else if (n === "feeds") { openFeeds = openFeeds === v ? null : v; render(); }
+  else if (n === "needs") { openNeeds = openNeeds === v ? null : v; render(); }
+  else if (n === "reveal") { S.revealed[v] = 1; save(); render(); }
+  else if (n === "note") { note = null; render(); }
+  else if (n === "filter") { ui.filter = v; render(); }
+  else if (n === "sort") { ui.sort = v; render(); }
+  else if (n === "plus") log(GHOST.id, Math.min(10, val(GHOST.id) + 1));
+  else if (n === "minus") log(GHOST.id, val(GHOST.id) - 1);
+  else if (n === "chests") { confirmChests = true; render(); }
+  else if (n === "chestsNo") { confirmChests = false; render(); $('[data-k="chests"]', main)?.focus({preventScroll: true}); }
+  else if (n === "chestsYes") { confirmChests = false; CHESTS.forEach(c => S.log[c.id] = 1); S.resume = {view: "chapters", id: CHESTS[4].id}; recompute(true); save(); render(); $('[data-k="c:tbi-chest-1"]', main)?.focus({preventScroll: true}); }
+}
+main.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) act(b.dataset.act); });
+main.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.tick) log(t.dataset.tick, t.checked ? 1 : 0);
+  else if (t.dataset.grade) log(t.dataset.grade, Number(t.value));
+});
+$(".tabs").innerHTML = VIEWS.map(([k, n]) => `<button type="button" class="tab" role="tab" id="tab-${k}" data-view="${k}" aria-controls="main">${n}</button>`).join("");
+$(".tabs").onclick = e => { const b = e.target.closest(".tab"); if (b && b.dataset.view !== ui.view) navigate(b.dataset.view); };
+$("#menu").onclick = openSettings; $("#search").onclick = openSearch; $("#resume").onclick = resume;
+
+// ---------- controller
+function createGuidePad(cfg) {
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const vis = el => el && el.offsetParent !== null && !el.disabled && !el.closest("[hidden]");
+  const scope = () => cfg.modal() || cfg.content();
+  const unitOf = el => el.closest(cfg.units) || el;
+  const box = el => el.getBoundingClientRect();
+  const overlapX = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const overlapY = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  // A graded picker is one stop: land on its checked option.
+  const target = el => el.type === "radio" ? (el.closest("fieldset")?.querySelector("input:checked") || el) : el;
+
+  function padMode(on) { document.body.classList.toggle("pad", on); }
+  let tipTimer = 0;
+  function tip(text) {
+    if (!cfg.hintTip) return;
+    cfg.hintTip.textContent = text; clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => (cfg.hintTip.textContent = ""), 1800);
+  }
+
+  // ---- scrolling: only when the focused row would be out of sight, only by as much as it takes
+  function keepInView(el) {
+    const r = box(unitOf(el));
+    const modal = cfg.modal();
+    if (modal) { el.scrollIntoView({block: "nearest"}); return; }
+    const h = cfg.header && cfg.header();
+    const top = (h ? box(h).bottom : 0) + 8;
+    const bar = cfg.hintBar;
+    const bottom = innerHeight - (bar && bar.offsetHeight ? innerHeight - box(bar).top + 4 : 0) - 8;
+    if (r.top < top) window.scrollBy(0, r.top - top);
+    else if (r.bottom > bottom) window.scrollBy(0, Math.min(r.bottom - bottom, r.top - top));
+  }
+  function go(el, stay) {
+    if (!el) return false;
+    padMode(true);
+    el.focus({preventScroll: true});
+    if (!stay) keepInView(el);
+    return true;
+  }
+  const current = () => { const a = document.activeElement; return a && a !== document.body && scope().contains(a) ? a : null; };
+
+  // ---- stops: one per unit (row, grade picker, card head, achievement, search result), in reading order
+  function units() {
+    const seen = new Map();
+    for (const el of $$('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])', scope()).filter(vis)) {
+      if (el.type === "radio" && !el.checked) continue;
+      const u = unitOf(el);
+      if (!seen.has(u)) seen.set(u, el);
+    }
+    return [...seen.entries()];
+  }
+
+  // Up/down follow the column you're in (cards side by side stay in their column) and never jump back up the page.
+  function vertical(d) {
+    const list = units(); if (!list.length) return false;
+    const a = current();
+    if (!a) {
+      const first = list.find(([u]) => box(u).top >= 0 && box(u).bottom <= innerHeight) || list[0];
+      return go(target(first[1]));
+    }
+    const cu = unitOf(a), cr = box(cu);
+    let best = null, bestGap = Infinity;
+    for (const [u, ctrl] of list) {
+      if (u === cu || u.contains(a)) continue;
+      const r = box(u);
+      if (overlapX(r, cr) < Math.min(r.width, cr.width) * 0.3) continue;   // another column
+      const gap = d > 0 ? r.top - cr.bottom : cr.top - r.bottom;
+      if (gap < -4) continue;                                             // not in the direction pressed
+      if (gap < bestGap) { bestGap = gap; best = ctrl; }
+    }
+    if (!best) { // end of the column: carry on in reading order, but never back up the page
+      const i = list.findIndex(([x]) => x === cu || x.contains(a));
+      for (let k = i + d; k >= 0 && k < list.length; k += d) {
+        const r = box(list[k][0]);
+        if (d > 0 ? r.top >= cr.top : r.top <= cr.top) { best = list[k][1]; break; }
+      }
+    }
+    return best ? go(target(best)) : false;
+  }
+  // Left/right move along a row (its award chips, Reveal, a picker's grades), then across to the card beside it.
+  function horizontal(d) {
+    const a = current(); if (!a) return vertical(1);
+    const u = unitOf(a);
+    const inUnit = $$("button, input, select, a[href]", u).filter(vis);
+    const n = inUnit[inUnit.indexOf(a) + d];
+    if (n) return go(n);
+    const cr = box(u); let best = null, bestD = Infinity;
+    for (const [v, ctrl] of units()) {
+      if (v === u) continue;
+      const r = box(v);
+      if (d > 0 ? r.left < cr.right - 4 : r.right > cr.left + 4) continue;
+      if (overlapY(r, cr) <= 0 && Math.abs(r.top - cr.top) > 200) continue;
+      const dist = Math.abs(r.top - cr.top) + Math.abs(d > 0 ? r.left - cr.right : cr.left - r.right) * 0.5;
+      if (dist < bestD) { bestD = dist; best = ctrl; }
+    }
+    return best ? go(target(best)) : false;
+  }
+  function card(d) {
+    const cards = $$(cfg.cards).filter(vis);
+    const a = current(); const i = a ? cards.findIndex(c => c.contains(a)) : -1;
+    const c = cards[Math.max(0, Math.min(cards.length - 1, i + d))]; if (!c) return false;
+    const f = $$("input[type=checkbox], input[type=radio]:checked", c).filter(vis)[0] || $$("button, a[href]", c).filter(vis)[0];
+    return f ? go(target(f)) : (keepInView(c), true);
+  }
+  // LB/RB never scroll: at the top nothing moves; scrolled past the hero, the header stays put and the
+  // section changes underneath it. Returns the new section's name (the overlay shows it).
+  function tab(d) {
+    if (cfg.modal()) return false;
+    const views = cfg.views(), i = views.findIndex(v => v.key === cfg.currentView());
+    const n = views[(i + d + views.length) % views.length];
+    const h = cfg.header && cfg.header(), main = cfg.content();
+    const headerBottom = h ? box(h).bottom : 0;
+    const dockAt = main ? Math.max(0, Math.round(box(main).top + scrollY - headerBottom)) : 0;
+    const docked = scrollY > 0 && scrollY >= dockAt - 2;
+    cfg.navigate(n.key);
+    if (docked) window.scrollTo({top: dockAt});
+    tip(n.name);
+    if (!current()) {
+      const first = units().find(([u]) => { const r = box(u); return r.top >= 0 && r.bottom <= innerHeight; });
+      if (first) go(target(first[1]), true);
+    }
+    padMode(true);
+    return n.name;
+  }
+  function press() {
+    const a = current(); if (!a) return vertical(1);
+    padMode(true);
+    if (a.matches("select")) { a.selectedIndex = (a.selectedIndex + 1) % a.options.length; a.dispatchEvent(new Event("change", {bubbles: true})); return true; }
+    a.click(); return true;
+  }
+  function back() {
+    if (cfg.modal()) { cfg.closeModal(); return true; }
+    if (cfg.back) return cfg.back();
+    return false;
+  }
+  function reveal() {
+    const a = current(); const r = a && unitOf(a).querySelector(cfg.reveal);
+    if (r) { r.click(); return true; }
+    return false;
+  }
+
+  // ---- the command set (the overlay calls these by name)
+  function cmd(name, arg) {
+    switch (name) {
+      case "tab": return tab(arg);                 // LB = -1, RB = +1
+      case "up": return vertical(-1);
+      case "down": return vertical(1);
+      case "left": return horizontal(-1);
+      case "right": return horizontal(1);
+      case "a": return press();
+      case "b": return back();                     // browser only; in the overlay B means "close"
+      case "close": if (cfg.modal()) { cfg.closeModal(); return true; } return false;  // false → the overlay closes itself
+      case "x": return reveal();
+      case "y": if (!cfg.modal()) { cfg.openSearch(); padMode(true); } return true;
+      case "menu": if (!cfg.modal()) { cfg.openSettings(); padMode(true); } else cfg.closeModal(); return true;
+      case "view": if (!cfg.modal()) cfg.resume(); return true;
+      case "card": return card(arg);               // LT = -1, RT = +1
+      case "scroll": window.scrollBy({top: arg}); return true;
+    }
+    return false;
+  }
+
+  // ---- browser Gamepad API (stands down when the Gamerscore Overlay app is driving)
+  const BTN = {0: "a", 1: "b", 2: "x", 3: "y", 4: "lb", 5: "rb", 6: "lt", 7: "rt", 8: "view", 9: "menu", 12: "up", 13: "down", 14: "left", 15: "right"};
+  const REPEAT = new Set(["up", "down", "left", "right"]);
+  let prev = {}, nextAt = {}, raf = 0;
+  function fire(nm) {
+    if (nm === "lb") return cmd("tab", -1);
+    if (nm === "rb") return cmd("tab", 1);
+    if (nm === "lt") return cmd("card", -1);
+    if (nm === "rt") return cmd("card", 1);
+    return cmd(nm);
+  }
+  function poll() {
+    raf = 0;
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    if (!pads.length) { prev = {}; return; }
+    raf = requestAnimationFrame(poll);
+    if (window.__GSO_PAD__ || !document.hasFocus()) { prev = {}; return; }
+    const g = pads[0], now = performance.now(), cur = {}, ax = g.axes || [];
+    for (const [i, nm] of Object.entries(BTN)) cur[nm] = !!(g.buttons[i] && g.buttons[i].pressed);
+    if ((ax[1] || 0) < -0.6) cur.up = true;
+    if ((ax[1] || 0) > 0.6) cur.down = true;
+    if ((ax[0] || 0) < -0.6) cur.left = true;
+    if ((ax[0] || 0) > 0.6) cur.right = true;
+    for (const [nm, down] of Object.entries(cur)) {
+      if (down && !prev[nm]) { nextAt[nm] = now + 380; fire(nm); }                       // press
+      else if (down && REPEAT.has(nm) && now >= nextAt[nm]) { nextAt[nm] = now + 110; fire(nm); } // hold to repeat
+    }
+    const ry = ax[3] || 0;
+    if (Math.abs(ry) > 0.25) window.scrollBy({top: ry * 18});                            // right stick scrolls
+    prev = cur;
+  }
+  addEventListener("gamepadconnected", () => { padMode(true); if (!raf) raf = requestAnimationFrame(poll); });
+  addEventListener("click", e => { if (e.detail) setTimeout(() => padMode(false)); }, true);                             // the mouse switches back
+  if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) raf = requestAnimationFrame(poll);
+
+  return {cmd, tip};
+}
+
+const Pad = createGuidePad({
+  views: () => VIEWS.map(([key, name]) => ({key, name})),
+  currentView: () => ui.view,
+  navigate, openSearch, openSettings, resume,
+  modal: () => modalOpen,
+  closeModal: () => closeModal(),
+  back: () => { if (hist.depth > 0) { try { history.back(); return true; } catch (e) {} } return false; },
+  content: () => main,
+  header: () => $(".nav"),
+  units: ".strip, .card-head, .opt-top, .row, fieldset.grade, .note, .filters, .ach, .results li, .setrow",
+  cards: "main .card:not(.advice):not(.total), main .ach",
+  reveal: "[data-reveal]",
+  hintBar: $("#padbar"),
+  hintTip: $("#padtip")
+});
+window.GuidePad = {cmd: (name, arg) => Pad.cmd(name, arg), version: 1};
+
+// ---------- start
+try { const t = store.get(KEY); if (t) S = clean(JSON.parse(t))[0]; } catch (e) { S = fresh(); }
+recompute(false); save();
+try { if (history.state && history.state.tbi) { const s = history.state; hist.depth = s.depth || 0; Object.assign(ui, {view: VIEW[s.view] ? s.view : "chapters", filter: s.filter || "all", sort: s.sort || "list"}); } } catch (e) {}
+render(); hist.put(snapshot());
+})();
+</script>
+</body>
+</html>

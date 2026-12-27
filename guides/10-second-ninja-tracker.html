@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en" data-code="tensn" data-game="10 Second Ninja" data-file="tensn-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 Second Ninja tracker</title>
+<meta name="guide-platform" content="PC (Steam)">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="Yes">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* ---- tracker (below the hero) ---- */
+  [hidden]{display:none!important}
+  h1,h2,h3{font-family:var(--display);margin:0;line-height:1.25}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .topbar{min-height:65px}
+  .nav{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid var(--line)}
+  .tabs{max-width:1040px;margin:0 auto;padding:10px 20px;display:flex;gap:6px}
+  .tabscroll{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px;padding:4px}
+  .tabscroll::-webkit-scrollbar{display:none}
+  .tab{flex:1 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;cursor:pointer;
+       display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:600;white-space:nowrap}
+  .tab small{font-weight:500;color:var(--muted);font-size:12px}
+  .tab i{width:9px;height:9px;border-radius:3px;background:var(--w)}
+  .tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tab[aria-selected=true] small{color:#f6dfe5}.tab[aria-selected=true] i{background:#fff}
+  .tab.last{flex:none;margin-left:4px}
+  main{max-width:1040px;margin:0 auto;padding:18px 20px 150px;min-height:calc(100vh - 125px)}
+  .forest{--w:#3f7a3c}.canyon{--w:#b4531f}.ice{--w:#3a7394}.deathcube{--w:#4a4f63}.bonus{--w:#8a6717}.hardmode{--w:#a3304f}.stunts{--w:#74527f}.ach-tab{--w:#a3304f}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:600;font-size:14px}
+  .btn:hover,.chip:hover,.tab:hover{border-color:#d9c6b6}
+  .btn.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .bar{height:8px;border-radius:9px;background:#f0e6db;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+  .muted{color:var(--muted)}
+
+  .world{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;padding:20px 22px;margin-bottom:16px}
+  .world h1{font-size:28px;display:flex;align-items:center;gap:11px}
+  .world h1 i{width:20px;height:20px;border-radius:6px;background:var(--w)}
+  .tally{font:700 34px/1 var(--display);margin:14px 0 8px;font-variant-numeric:tabular-nums}
+  .tally .st{color:#c98a12}.tally small{font-size:17px;color:var(--muted);font-weight:600}
+  .gate{margin:12px 0 14px;font-size:14px}
+  .gate b{font-variant-numeric:tabular-nums}
+  .setrow{display:grid;grid-template-columns:1fr auto;gap:3px 12px;width:100%;text-align:left;border:1px solid transparent;border-radius:12px;background:none;color:var(--ink);padding:9px 12px;cursor:pointer}
+  .setrow:hover{background:#fbf5ef}
+  .setrow .bar{grid-column:1/-1;margin-top:3px}
+  .setrow span:nth-child(2){font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;align-self:center}
+  .setrow.near span:nth-child(2){color:var(--accent);font-weight:700}
+  .setrow strong{font-weight:600}.setrow em{font-style:normal;color:var(--muted);font-size:13.5px;display:block}
+
+  .stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+  .stage{overflow:hidden;position:relative}
+  .band{background:var(--w);color:#fff;padding:10px 14px 11px;display:flex;gap:11px;align-items:center;min-height:68px}
+  .band b{font:800 30px/1 var(--display);opacity:.92;font-variant-numeric:tabular-nums;min-width:20px}
+  .band h3{font-size:16px;overflow-wrap:anywhere}
+  .band small{display:block;font-size:12px;font-weight:600;opacity:.88}
+  .stage.boss .band{background:linear-gradient(100deg,var(--w),#1f2a2e)}
+  .stage .in{padding:12px}
+  .grade{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:34px 1fr 1.35fr 1.75fr;border-radius:11px;background:#f6ede4;overflow:hidden}
+  .seg{position:relative;display:grid;place-items:center;height:42px;cursor:pointer;color:#a58f7c;font-size:15px;letter-spacing:.5px}
+  .seg+.seg{border-left:1px solid var(--card)}
+  .seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .seg.on{background:#f4d58d;color:#7a4f00}.seg.on.top{background:#efc25a}
+  .seg.zero.on{background:#e9ddd0;color:var(--ink)}
+  .seg:hover{filter:brightness(.97)}
+  .seg:has(input:focus-visible){box-shadow:inset 0 0 0 2.5px var(--accent);border-radius:9px;z-index:1}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+  .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 8px;font-size:12px;color:var(--ink);cursor:pointer;font-weight:600;text-align:left}
+  .chip.got{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip.near{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .chip.flat{background:#f6ede4;border-color:#f6ede4}
+  .feeds{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;display:grid;gap:2px}
+  .feed{border:0;background:none;text-align:left;color:var(--ink);cursor:pointer;padding:5px 6px;border-radius:8px;font-size:13px;line-height:1.35}
+  .feed:hover{background:#fbf5ef}.feed span{display:block;color:var(--muted);font-size:12.5px}.feed.near span{color:var(--accent);font-weight:700}
+
+  .panel{padding:20px 22px;margin-bottom:16px}
+  .panel h1{font-size:28px}.panel h2{font-size:19px}
+  .panel p{max-width:68ch;margin:6px 0 0}
+  .run{display:grid;grid-template-columns:64px repeat(5,1fr);gap:7px;border:0;padding:0;margin:18px 0 0;min-width:0}
+  .leg{position:relative;border-radius:12px;background:#f6ede4;padding:12px 13px;cursor:pointer;min-height:84px;display:flex;flex-direction:column;justify-content:space-between}
+  .leg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+  .leg b{font:700 22px/1 var(--display);font-variant-numeric:tabular-nums}.leg span{font-size:13.5px}
+  .leg.on{background:var(--w,#e9ddd0);color:#fff}.leg.none.on{background:#e9ddd0;color:var(--ink)}
+  .leg:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+  .endrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .endrow>div{flex:1;min-width:200px}
+  .stunt{display:grid;grid-template-columns:28px 1fr auto;gap:14px;align-items:center;padding:13px 22px;border-top:1px solid var(--line)}
+  .stunt:first-child{border-top:0}
+  .stunt input{width:22px;height:22px;accent-color:var(--accent);margin:0;cursor:pointer}
+  .stunt label{cursor:pointer}.stunt label b{display:block;font-weight:600}.stunt label span{color:var(--muted);font-size:14px}
+  .stunt .chips{margin:0;justify-content:flex-end}
+
+  .score{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .score .g{font:700 40px/1 var(--display);font-variant-numeric:tabular-nums}.score .g small{font-size:18px;color:var(--muted)}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .tools select,.field{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;color:var(--ink);font-size:14px;font-weight:600}
+  .cat{margin-bottom:16px;overflow:hidden}
+  .cat>header{display:flex;justify-content:space-between;align-items:baseline;padding:14px 20px;border-bottom:1px solid var(--line)}
+  .cat>header h2{font-size:18px;display:flex;align-items:center;gap:9px}.cat>header h2 i{width:12px;height:12px;border-radius:4px;background:var(--w)}
+  .ach{border-top:1px solid var(--line)}.ach:first-of-type{border-top:0}
+  .ach>button{display:grid;grid-template-columns:58px 1fr auto;gap:14px;align-items:center;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:11px 20px;cursor:pointer}
+  .ach>button:hover{background:#fdf8f2}
+  .pts{border-radius:10px;background:#f3e9df;color:#6a5a4c;font-weight:700;text-align:center;padding:6px 0;font-size:14px;font-variant-numeric:tabular-nums}
+  .ach.got .pts{background:var(--accent);color:#fff}
+  .ach strong{font-weight:600;display:block}.ach .d{color:var(--muted);font-size:14px}.ach .t{display:block;font-size:14px;margin-top:2px}
+  .ach .s{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ach .s.near{color:var(--accent);font-weight:700}
+  .ach .feedlist{padding:2px 20px 14px 92px;display:flex;flex-wrap:wrap;gap:6px}
+  .empty{padding:34px 20px;text-align:center;color:var(--muted)}
+
+  .veil{position:fixed;inset:0;z-index:50;background:rgba(31,20,14,.48);display:grid;place-items:center;padding:16px}
+  .modal{background:var(--card);border-radius:20px;width:min(660px,100%);max-height:min(86vh,780px);display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(30,15,5,.35)}
+  .modal>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 14px 14px 22px;border-bottom:1px solid var(--line)}
+  .modal>header h2{font-size:19px}
+  .modal .body{overflow:auto;padding:16px 22px 22px;overscroll-behavior:contain}
+  .modal section{padding:14px 0;border-top:1px solid var(--line)}.modal section:first-child{border-top:0;padding-top:0}
+  .modal h3{font-size:16px;margin-bottom:6px}.modal p{margin:4px 0 10px;font-size:14px}
+  .field{width:100%;border-radius:12px;font-weight:400;font-size:16px;padding:10px 14px}
+  .result{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;background:none;text-align:left;color:var(--ink);padding:9px 10px;border-radius:10px;cursor:pointer}
+  .result:hover{background:#fbf5ef}.result span{color:var(--muted);font-size:13px;white-space:nowrap}
+  .fix{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}.fix .grade{width:210px;flex:none}
+  .swit{display:flex;gap:12px;align-items:center;cursor:pointer}.swit input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+  .note2{font-size:14px;color:var(--accent);min-height:20px;margin:8px 0 0!important}
+  .modal a{color:var(--accent)}
+
+  .toasts{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;gap:10px;width:min(350px,calc(100vw - 36px));pointer-events:none}
+  .toast{pointer-events:none;transition:opacity .15s;background:#1f2a2e;color:#fff;border-radius:16px;padding:12px 40px 13px 14px;display:grid;grid-template-columns:48px 1fr;gap:12px;box-shadow:0 10px 34px rgba(30,15,5,.32);position:relative;animation:up .25s ease-out}
+  .toast .pts{background:var(--accent);color:#fff;align-self:start;padding:9px 0}
+  .toast strong{display:block}.toast .d{font-size:13px;color:#c8d0d2;display:block}.toast .v{font-size:14px;display:block;margin-top:4px;line-height:1.4}
+  .toast button{position:absolute;right:6px;top:6px;width:30px;height:30px;border:0;border-radius:9px;background:none;color:#c8d0d2;cursor:pointer;font-size:17px}
+  .toast.dim{opacity:.16}
+  @media (pointer:coarse){.toast{pointer-events:auto}}
+  @media (pointer:fine){.toast button{display:none}.toast{padding-right:16px}}
+  @keyframes up{from{transform:translateY(12px);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.toast{animation:none}}
+
+  /* controller layout */
+  .padbar{display:none;position:fixed;left:18px;bottom:18px;z-index:40;background:#1f2a2e;color:#fff;border-radius:14px;padding:9px 14px;font-size:13px;gap:5px 14px;align-items:center;flex-wrap:wrap;max-width:min(620px,calc(100vw - 400px));box-shadow:0 8px 26px rgba(30,15,5,.28)}
+  body.pad .padbar{display:flex}
+  .padbar kbd{font:700 12px/1 var(--text);background:#44525a;border-radius:6px;padding:3px 6px;margin-right:5px}
+  .padbar #padtip{font-weight:700;color:#f4d58d}.padbar #padtip:empty{display:none}
+  body.pad :focus{outline:4px solid var(--accent);outline-offset:2px}
+  body.pad .seg:has(input:focus),body.pad .leg:has(input:focus){box-shadow:inset 0 0 0 4px var(--accent);border-radius:10px;z-index:1}
+  body.pad .stage:focus-within,body.pad .world:focus-within,body.pad .panel:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(163,48,79,.35),var(--shadow)}
+  body.pad .stunt:focus-within,body.pad .ach:focus-within{background:#fbeef1}
+  body.pad .stage :focus,body.pad .cat :focus,body.pad .ach>button:focus{outline-offset:-3px}
+  body.pad .chip:focus{outline-offset:1px}
+  body.pad .tab{padding:11px 9px;font-size:14.5px}
+  body.pad .chip,body.pad .btn{padding:8px 14px;font-size:14.5px;min-height:38px}
+  body.pad .seg{height:52px;font-size:17px}
+  body.pad .stunt{min-height:64px}body.pad .stunt input{width:30px;height:30px}body.pad .stunt{grid-template-columns:34px 1fr auto}
+  body.pad .ach>button,body.pad .result,body.pad .setrow,body.pad .feed{min-height:52px}
+  body.pad .swit input{width:26px;height:26px}
+
+  @media (max-width:980px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:760px){
+    .world{grid-template-columns:minmax(0,1fr);padding:18px;gap:12px}.setrow{padding:9px 0}
+    .run{grid-template-columns:1fr 1fr}.leg{min-height:70px}
+    .panel{padding:18px}
+    .stunt{grid-template-columns:28px 1fr;padding:13px 18px}.stunt .chips{grid-column:2;justify-content:flex-start}body.pad .stunt{grid-template-columns:34px 1fr}
+    .ach>button{grid-template-columns:50px 1fr;padding:11px 16px;gap:12px}.ach .s{grid-column:2;text-align:left}.ach .feedlist{padding:2px 16px 14px 78px}
+    .padbar{left:0;right:0;bottom:0;max-width:none;border-radius:0;justify-content:center;padding:9px 8px;gap:4px 11px}.padbar .wide{display:none}
+    body.pad .toasts{bottom:58px}
+    .fix{flex-wrap:wrap}
+  }
+  @media (max-width:480px){.stages{grid-template-columns:minmax(0,1fr)}.tab{padding:7px 11px}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">10 Second Ninja / <b id="crumbView">Forest</b></div>
+    <button class="sq" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="10 Second Ninja">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">10 Second Ninja</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<nav class="nav" aria-label="Sections"><div class="tabs" id="tabs" role="tablist"></div></nav>
+<main id="main" role="tabpanel"></main>
+<div class="veil" id="veil" hidden></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="padbar" id="padbar" aria-hidden="true"><span><kbd>LB</kbd><kbd>RB</kbd>Sections</span><span><kbd>✚</kbd>Move</span><span><kbd>A</kbd>Tick / choose</span><span class="wide"><kbd>X</kbd>Reveal</span><span><kbd>Y</kbd>Search</span><span class="wide"><kbd>LT</kbd><kbd>RT</kbd>Cards</span><span class="wide"><kbd>☰</kbd>Settings</span><span><kbd>B</kbd>Back</span><span id="padtip"></span></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+"use strict";
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+/* ---------- game data ---------- */
+const STAGES = [
+  {"id": "tensn-forest-01", "world": "forest", "n": 1, "name": "It Begins…", "boss": false, "safe": "It Begins…"},
+  {"id": "tensn-forest-02", "world": "forest", "n": 2, "name": "It Begins 2: The Beginnening", "boss": false, "safe": "It Begins 2: The Beginnening"},
+  {"id": "tensn-forest-03", "world": "forest", "n": 3, "name": "Got Wood", "boss": false, "safe": "Got Wood"},
+  {"id": "tensn-forest-04", "world": "forest", "n": 4, "name": "Run Forest Run", "boss": false, "safe": "Run Forest Run"},
+  {"id": "tensn-forest-05", "world": "forest", "n": 5, "name": "Barking Mad", "boss": false, "safe": "Barking Mad"},
+  {"id": "tensn-forest-06", "world": "forest", "n": 6, "name": "Leaf Me Alone", "boss": false, "safe": "Leaf Me Alone"},
+  {"id": "tensn-forest-07", "world": "forest", "n": 7, "name": "Branching Out", "boss": false, "safe": "Branching Out"},
+  {"id": "tensn-forest-08", "world": "forest", "n": 8, "name": "OMFG Hitler", "boss": true, "safe": "Forest Boss"},
+  {"id": "tensn-canyon-01", "world": "canyon", "n": 1, "name": "Rock On", "boss": false, "safe": "Rock On"},
+  {"id": "tensn-canyon-02", "world": "canyon", "n": 2, "name": "(Canyon Pun)", "boss": false, "safe": "(Canyon Pun)"},
+  {"id": "tensn-canyon-03", "world": "canyon", "n": 3, "name": "Red Run", "boss": false, "safe": "Red Run"},
+  {"id": "tensn-canyon-04", "world": "canyon", "n": 4, "name": "Rocky", "boss": false, "safe": "Rocky"},
+  {"id": "tensn-canyon-05", "world": "canyon", "n": 5, "name": "Rocks!!!", "boss": false, "safe": "Rocks!!!"},
+  {"id": "tensn-canyon-06", "world": "canyon", "n": 6, "name": "A Rock", "boss": false, "safe": "A Rock"},
+  {"id": "tensn-canyon-07", "world": "canyon", "n": 7, "name": "A Hard Place", "boss": false, "safe": "A Hard Place"},
+  {"id": "tensn-canyon-08", "world": "canyon", "n": 8, "name": "I’m Out of Rock Names", "boss": true, "safe": "Canyon Boss"},
+  {"id": "tensn-ice-01", "world": "ice", "n": 1, "name": "Ice Ice Baby", "boss": false, "safe": "Ice Ice Baby"},
+  {"id": "tensn-ice-02", "world": "ice", "n": 2, "name": "Cool Cool Cool", "boss": false, "safe": "Cool Cool Cool"},
+  {"id": "tensn-ice-03", "world": "ice", "n": 3, "name": "Rubber Ice Trays", "boss": false, "safe": "Rubber Ice Trays"},
+  {"id": "tensn-ice-04", "world": "ice", "n": 4, "name": "They Are Awesome", "boss": false, "safe": "They Are Awesome"},
+  {"id": "tensn-ice-05", "world": "ice", "n": 5, "name": "Froze Zone", "boss": false, "safe": "Froze Zone"},
+  {"id": "tensn-ice-06", "world": "ice", "n": 6, "name": "Chill Out", "boss": false, "safe": "Chill Out"},
+  {"id": "tensn-ice-07", "world": "ice", "n": 7, "name": "Winter Is Coming", "boss": false, "safe": "Winter Is Coming"},
+  {"id": "tensn-ice-08", "world": "ice", "n": 8, "name": "Like a Boss", "boss": true, "safe": "Ice Boss"},
+  {"id": "tensn-deathcube-01", "world": "deathcube", "n": 1, "name": "Lets Play", "boss": false, "safe": "Lets Play"},
+  {"id": "tensn-deathcube-02", "world": "deathcube", "n": 2, "name": "With Some", "boss": false, "safe": "With Some"},
+  {"id": "tensn-deathcube-03", "world": "deathcube", "n": 3, "name": "Emoticons", "boss": false, "safe": "Emoticons"},
+  {"id": "tensn-deathcube-04", "world": "deathcube", "n": 4, "name": "-_-", "boss": false, "safe": "-_-"},
+  {"id": "tensn-deathcube-05", "world": "deathcube", "n": 5, "name": "o_o", "boss": false, "safe": "o_o"},
+  {"id": "tensn-deathcube-06", "world": "deathcube", "n": 6, "name": "O_O", "boss": false, "safe": "O_O"},
+  {"id": "tensn-deathcube-07", "world": "deathcube", "n": 7, "name": "Final Countdown", "boss": false, "safe": "Final Countdown"},
+  {"id": "tensn-deathcube-08", "world": "deathcube", "n": 8, "name": "It Ends…", "boss": true, "safe": "Deathcube Boss"},
+  {"id": "tensn-bonus-01", "world": "bonus", "n": 1, "name": "5 Second Ninja", "boss": false, "safe": "5 Second Ninja"},
+  {"id": "tensn-bonus-02", "world": "bonus", "n": 2, "name": "RE: Vengeance", "boss": false, "safe": "RE: Vengeance"},
+  {"id": "tensn-bonus-03", "world": "bonus", "n": 3, "name": "01111001 01101111…", "boss": false, "safe": "01111001 01101111…"},
+  {"id": "tensn-bonus-04", "world": "bonus", "n": 4, "name": "<_<", "boss": false, "safe": "<_<"},
+  {"id": "tensn-bonus-05", "world": "bonus", "n": 5, "name": ">_>", "boss": false, "safe": ">_>"},
+  {"id": "tensn-bonus-06", "world": "bonus", "n": 6, "name": "^_^", "boss": false, "safe": "^_^"},
+  {"id": "tensn-bonus-07", "world": "bonus", "n": 7, "name": "Bonus 7", "boss": false, "safe": "Bonus 7"},
+  {"id": "tensn-bonus-08", "world": "bonus", "n": 8, "name": "I Am Sorry", "boss": false, "safe": "I Am Sorry"}
+];
+const WORLDS = [["forest","Forest",12],["canyon","Canyon",30],["ice","Ice",48],["deathcube","Deathcube",66],["bonus","Bonus",0]];
+const LEGS = [["8/40","Forest done","forest"],["16/40","Canyon done","canyon"],["24/40","Ice done","ice"],["32/40","Deathcube done","deathcube"],["40/40","Full run","bonus"]];
+const HARD = "tensn-hardmode";
+const STUNTS = [
+  {"id": "tensn-stunt-two-birds", "name": "Two Birds With One Stone", "how": "Kill two robots with one shuriken.", "hidden": false, "safe": "Two Birds With One Stone"},
+  {"id": "tensn-stunt-block-party", "name": "Block Party", "how": "Drop a falling block on a robot’s head.", "hidden": false, "safe": "Block Party"},
+  {"id": "tensn-stunt-ice-to-see-you", "name": "ICE to see you! ...ICE! Ahahaha", "how": "Drop an icicle on a robot’s head.", "hidden": false, "safe": "ICE to see you! ...ICE! Ahahaha"},
+  {"id": "tensn-stunt-still-alive", "name": "Still Alive", "how": "Spend five seconds or more off the ground.", "hidden": false, "safe": "Still Alive"},
+  {"id": "tensn-stunt-is-it-a-game", "name": "Is It A Game, Though?", "how": "Let a whole level run out without killing anyone.", "hidden": false, "safe": "Is It A Game, Though?"},
+  {"id": "tensn-stunt-bwaagh", "name": "BWAAAAAAAAGH!", "how": "Go into the light.", "hidden": false, "safe": "BWAAAAAAAAGH!"},
+  {"id": "tensn-stunt-out-of-ammo", "name": "Out of Ammo", "how": "Try throwing a shuriken in a boss fight.", "hidden": true, "safe": "Hidden stunt"}
+];
+/* Endings are granted by the tick that shows them, never logged by hand. */
+const ENDINGS = [
+  {"id": "tensn-ending-story", "name": "Story ending", "src": "tensn-deathcube-08", "grade": 1},
+  {"id": "tensn-ending-hardmode", "name": "A word from the creator", "src": "tensn-hardmode", "grade": 5}
+];
+/* Every achievement, written out in full. `toast` is the victory line. */
+const ACHIEVEMENTS = [
+  {"id": "tensn-ach-0001", "title": "Ten Seconds to Midnight", "desc": "Clear It Begins…", "points": 6, "cat": "Forest", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-01"], "grade": 1}, "toast": "And so it does. Several robots have already stopped."},
+  {"id": "tensn-ach-0002", "title": "Blink and You'll Win It", "desc": "Earn Three Stars on It Begins…", "points": 4, "cat": "Forest", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-01"], "grade": 3}, "toast": "Under in a flash. The robots are still working out which way you came in."},
+  {"id": "tensn-ach-0003", "title": "Sequelitis", "desc": "Clear It Begins 2: The Beginnening", "points": 6, "cat": "Forest", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-02"], "grade": 1}, "toast": "One level in and we're already doing sequels. Hollywood would be proud."},
+  {"id": "tensn-ach-0004", "title": "The Threequel", "desc": "Earn Three Stars on It Begins 2: The Beginnening", "points": 4, "cat": "Forest", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-02"], "grade": 3}, "toast": "Three stars for part two. The critics are calling it 'quite short'."},
+  {"id": "tensn-ach-0005", "title": "Timber Merchant", "desc": "Clear Got Wood", "points": 6, "cat": "Forest", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-03"], "grade": 1}, "toast": "You have indeed. It's full of dead robots, so mind the splinters."},
+  {"id": "tensn-ach-0006", "title": "Knock on Wood", "desc": "Earn Three Stars on Got Wood", "points": 4, "cat": "Forest", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-03"], "grade": 3}, "toast": "No luck involved, obviously. Touch it anyway."},
+  {"id": "tensn-ach-0007", "title": "Life Is Like a Box of Shuriken", "desc": "Clear Run Forest Run", "points": 6, "cat": "Forest", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-04"], "grade": 1}, "toast": "You never know who you're gonna hit. Well, you do. It's the robots."},
+  {"id": "tensn-ach-0008", "title": "Forrest Stump", "desc": "Earn Three Stars on Run Forest Run", "points": 4, "cat": "Forest", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-04"], "grade": 3}, "toast": "Stopped for nothing, including the scenery."},
+  {"id": "tensn-ach-0009", "title": "Barking Up the Right Tree", "desc": "Clear Barking Mad", "points": 6, "cat": "Forest", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-05"], "grade": 1}, "toast": "Completely round the twist, and quick about it too."},
+  {"id": "tensn-ach-0010", "title": "Best in Show", "desc": "Earn Three Stars on Barking Mad", "points": 4, "cat": "Forest", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-05"], "grade": 3}, "toast": "Rosette, belly rub and a biscuit. Good ninja."},
+  {"id": "tensn-ach-0011", "title": "Leaf It Out", "desc": "Clear Leaf Me Alone", "points": 6, "cat": "Forest", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-06"], "grade": 1}, "toast": "They wanted some peace and quiet. You gave them the permanent sort."},
+  {"id": "tensn-ach-0012", "title": "Turn Over a New Leaf", "desc": "Earn Three Stars on Leaf Me Alone", "points": 4, "cat": "Forest", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-06"], "grade": 3}, "toast": "Same level, hundredth go, entirely different person."},
+  {"id": "tensn-ach-0013", "title": "Root and Branch", "desc": "Clear Branching Out", "points": 6, "cat": "Forest", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-07"], "grade": 1}, "toast": "A fine career move: from stabbing robots to stabbing robots slightly higher up."},
+  {"id": "tensn-ach-0014", "title": "Top Branch", "desc": "Earn Three Stars on Branching Out", "points": 4, "cat": "Forest", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-07"], "grade": 3}, "toast": "You've reached the twiggy bit at the top. Don't look down."},
+  {"id": "tensn-ach-0015", "title": "Tree's Company", "desc": "Clear OMFG Hitler", "points": 16, "cat": "Forest", "tier": "story", "secret": true, "safeTitle": "Forest Boss", "safeDesc": "Beat the Forest Boss", "need": {"ids": ["tensn-forest-08"], "grade": 1}, "toast": "A giant floating robot head, seen off in under ten seconds. History was never this efficient."},
+  {"id": "tensn-ach-0016", "title": "Stumped", "desc": "Earn Three Stars on OMFG Hitler", "points": 4, "cat": "Forest", "tier": "side", "secret": true, "safeTitle": "Forest Boss: Three Stars", "safeDesc": "Earn Three Stars Against the Forest Boss", "need": {"ids": ["tensn-forest-08"], "grade": 3}, "toast": "He had a whole speech planned. Shame."},
+  {"id": "tensn-ach-0017", "title": "Clear-Felled", "desc": "Clear Every Stage in the Forest", "points": 25, "cat": "Forest", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-01", "tensn-forest-02", "tensn-forest-03", "tensn-forest-04", "tensn-forest-05", "tensn-forest-06", "tensn-forest-07", "tensn-forest-08"], "grade": 1}, "toast": "The woodland creatures can have their clearing back. It's slightly on fire."},
+  {"id": "tensn-ach-0018", "title": "Second Growth", "desc": "Earn at Least Two Stars on Every Forest Stage", "points": 6, "cat": "Forest", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-01", "tensn-forest-02", "tensn-forest-03", "tensn-forest-04", "tensn-forest-05", "tensn-forest-06", "tensn-forest-07", "tensn-forest-08"], "grade": 2}, "toast": "Respectable. That's how it starts, mind."},
+  {"id": "tensn-ach-0019", "title": "Evergreen", "desc": "Earn Three Stars on Every Forest Stage", "points": 10, "cat": "Forest", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-01", "tensn-forest-02", "tensn-forest-03", "tensn-forest-04", "tensn-forest-05", "tensn-forest-06", "tensn-forest-07", "tensn-forest-08"], "grade": 3}, "toast": "Not a star left in these woods. Even the squirrels are applauding, and they hate everyone."},
+  {"id": "tensn-ach-0020", "title": "Opening Act", "desc": "Clear Rock On", "points": 7, "cat": "Canyon", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-01"], "grade": 1}, "toast": "Horns up, robots down. Loud, brief, and nobody asked for an encore."},
+  {"id": "tensn-ach-0021", "title": "Rock Star", "desc": "Earn Three Stars on Rock On", "points": 5, "cat": "Canyon", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-01"], "grade": 3}, "toast": "Three of them, in fact. Trash the hotel room later."},
+  {"id": "tensn-ach-0022", "title": "(Achievement Pun)", "desc": "Clear (Canyon Pun)", "points": 7, "cat": "Canyon", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-02"], "grade": 1}, "toast": "(Witty remark about rocks.) (Mild groan.)"},
+  {"id": "tensn-ach-0023", "title": "(Better Achievement Pun)", "desc": "Earn Three Stars on (Canyon Pun)", "points": 5, "cat": "Canyon", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-02"], "grade": 3}, "toast": "(Standing ovation.) (One person coughs.)"},
+  {"id": "tensn-ach-0024", "title": "Scarlet Fever", "desc": "Clear Red Run", "points": 7, "cat": "Canyon", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-03"], "grade": 1}, "toast": "If it's red, it's dead. If it's a robot, also dead."},
+  {"id": "tensn-ach-0025", "title": "Red Shift", "desc": "Earn Three Stars on Red Run", "points": 5, "cat": "Canyon", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-03"], "grade": 3}, "toast": "Moving so fast you've gone and changed colour. That's just physics, mate."},
+  {"id": "tensn-ach-0026", "title": "Training Montage", "desc": "Clear Rocky", "points": 7, "cat": "Canyon", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-04"], "grade": 1}, "toast": "Cue the trumpets and the running up steps. Actually, don't bother, it's over."},
+  {"id": "tensn-ach-0027", "title": "Split Decision", "desc": "Earn Three Stars on Rocky", "points": 5, "cat": "Canyon", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-04"], "grade": 3}, "toast": "The judges were unanimous, but that wasn't a pun."},
+  {"id": "tensn-ach-0028", "title": "Exclamation Mine!!!", "desc": "Clear Rocks!!!", "points": 7, "cat": "Canyon", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-05"], "grade": 1}, "toast": "Someone was very excited about this level!!! Now they're not!!!"},
+  {"id": "tensn-ach-0029", "title": "Gravel Rouser!!!", "desc": "Earn Three Stars on Rocks!!!", "points": 5, "cat": "Canyon", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-05"], "grade": 3}, "toast": "Steady on!!! There are people trying to sleep!!!"},
+  {"id": "tensn-ach-0030", "title": "Sedimental Value", "desc": "Clear A Rock", "points": 7, "cat": "Canyon", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-06"], "grade": 1}, "toast": "It was a rock. It was definitely a rock. Lovely stuff."},
+  {"id": "tensn-ach-0031", "title": "Igneous Is Bliss", "desc": "Earn Three Stars on A Rock", "points": 5, "cat": "Canyon", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-06"], "grade": 3}, "toast": "Absolutely rock-solid. You may now look smug at a pebble."},
+  {"id": "tensn-ach-0032", "title": "Caught in Between", "desc": "Clear A Hard Place", "points": 7, "cat": "Canyon", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-07"], "grade": 1}, "toast": "You were warned there'd be one of these straight after the rock."},
+  {"id": "tensn-ach-0033", "title": "Hard Graft", "desc": "Earn Three Stars on A Hard Place", "points": 5, "cat": "Canyon", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-07"], "grade": 3}, "toast": "It was hard. It was a place. You were quicker than both."},
+  {"id": "tensn-ach-0034", "title": "Bottom of the Barrel", "desc": "Clear I’m Out of Rock Names", "points": 18, "cat": "Canyon", "tier": "story", "secret": true, "safeTitle": "Canyon Boss", "safeDesc": "Beat the Canyon Boss", "need": {"ids": ["tensn-canyon-08"], "grade": 1}, "toast": "So that's what's left when the puns run out: him again, with a bloody great laser. Typical."},
+  {"id": "tensn-ach-0035", "title": "Gravel Pit", "desc": "Earn Three Stars on I’m Out of Rock Names", "points": 5, "cat": "Canyon", "tier": "side", "secret": true, "safeTitle": "Canyon Boss: Three Stars", "safeDesc": "Earn Three Stars Against the Canyon Boss", "need": {"ids": ["tensn-canyon-08"], "grade": 3}, "toast": "Full marks against a flying head with a laser. Pop that on the CV."},
+  {"id": "tensn-ach-0036", "title": "Gorge Yourself", "desc": "Clear Every Stage in the Canyon", "points": 25, "cat": "Canyon", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-01", "tensn-canyon-02", "tensn-canyon-03", "tensn-canyon-04", "tensn-canyon-05", "tensn-canyon-06", "tensn-canyon-07", "tensn-canyon-08"], "grade": 1}, "toast": "An entire canyon, emptied. The tourist board is furious."},
+  {"id": "tensn-ach-0037", "title": "Rocky Road", "desc": "Earn at Least Two Stars on Every Canyon Stage", "points": 6, "cat": "Canyon", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-01", "tensn-canyon-02", "tensn-canyon-03", "tensn-canyon-04", "tensn-canyon-05", "tensn-canyon-06", "tensn-canyon-07", "tensn-canyon-08"], "grade": 2}, "toast": "Some of it's smooth, some of it's lumpy, all of it's at least two stars."},
+  {"id": "tensn-ach-0038", "title": "Bedrock", "desc": "Earn Three Stars on Every Canyon Stage", "points": 11, "cat": "Canyon", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-canyon-01", "tensn-canyon-02", "tensn-canyon-03", "tensn-canyon-04", "tensn-canyon-05", "tensn-canyon-06", "tensn-canyon-07", "tensn-canyon-08"], "grade": 3}, "toast": "You've hit the bottom and there's nothing left to improve. Put the shovel down."},
+  {"id": "tensn-ach-0039", "title": "Cold Open", "desc": "Clear Ice Ice Baby", "points": 7, "cat": "Ice", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-01"], "grade": 1}, "toast": "Chilly start, warm finish. The robots only got the first half."},
+  {"id": "tensn-ach-0040", "title": "Sub-Zero Hesitation", "desc": "Earn Three Stars on Ice Ice Baby", "points": 5, "cat": "Ice", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-01"], "grade": 3}, "toast": "No dithering. Hypothermia's for people with spare seconds."},
+  {"id": "tensn-ach-0041", "title": "Nodding Along", "desc": "Clear Cool Cool Cool", "points": 7, "cat": "Ice", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-02"], "grade": 1}, "toast": "Cool. Yeah. Cool. Dead robots. Cool."},
+  {"id": "tensn-ach-0042", "title": "Other Side of the Pillow", "desc": "Earn Three Stars on Cool Cool Cool", "points": 5, "cat": "Ice", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-02"], "grade": 3}, "toast": "That's how cool that was. Scientists have checked."},
+  {"id": "tensn-ach-0043", "title": "Twist and Pop", "desc": "Clear Rubber Ice Trays", "points": 7, "cat": "Ice", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-03"], "grade": 1}, "toast": "The correct way to get things out of a tray, and robots out of a cave."},
+  {"id": "tensn-ach-0044", "title": "On the Rocks", "desc": "Earn Three Stars on Rubber Ice Trays", "points": 5, "cat": "Ice", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-03"], "grade": 3}, "toast": "Served over robot, with a twist. Cheers."},
+  {"id": "tensn-ach-0045", "title": "Fan Club", "desc": "Clear They Are Awesome", "points": 7, "cat": "Ice", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-04"], "grade": 1}, "toast": "They were awesome. Past tense. You did that."},
+  {"id": "tensn-ach-0046", "title": "So Are You", "desc": "Earn Three Stars on They Are Awesome", "points": 5, "cat": "Ice", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-04"], "grade": 3}, "toast": "The sign was about you all along. Don't let it go to your head."},
+  {"id": "tensn-ach-0047", "title": "Frosty Reception", "desc": "Clear Froze Zone", "points": 7, "cat": "Ice", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-05"], "grade": 1}, "toast": "Nobody offered you a cuppa, so you killed everyone. Reasonable."},
+  {"id": "tensn-ach-0048", "title": "Absolute Zero", "desc": "Earn Three Stars on Froze Zone", "points": 5, "cat": "Ice", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-05"], "grade": 3}, "toast": "Zero wasted movement. Zero survivors. Zero feeling in the toes."},
+  {"id": "tensn-ach-0049", "title": "Thermostat Wars", "desc": "Clear Chill Out", "points": 7, "cat": "Ice", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-06"], "grade": 1}, "toast": "Dad said no touching the heating. Nobody said anything about swords."},
+  {"id": "tensn-ach-0050", "title": "Ice in the Veins", "desc": "Earn Three Stars on Chill Out", "points": 5, "cat": "Ice", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-06"], "grade": 3}, "toast": "Medically alarming. Competitively superb."},
+  {"id": "tensn-ach-0051", "title": "Big Coat Weather", "desc": "Clear Winter Is Coming", "points": 7, "cat": "Ice", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-07"], "grade": 1}, "toast": "Winter came, had a look at you, and went home."},
+  {"id": "tensn-ach-0052", "title": "Snow Problem", "desc": "Earn Three Stars on Winter Is Coming", "points": 5, "cat": "Ice", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-07"], "grade": 3}, "toast": "Not even a flurry of panic. Well, maybe a bit, around attempt forty."},
+  {"id": "tensn-ach-0053", "title": "Cold Shoulder", "desc": "Clear Like a Boss", "points": 20, "cat": "Ice", "tier": "story", "secret": true, "safeTitle": "Ice Boss", "safeDesc": "Beat the Ice Boss", "need": {"ids": ["tensn-ice-08"], "grade": 1}, "toast": "No shoulders, as it happens. He's all head. Still, brutal."},
+  {"id": "tensn-ach-0054", "title": "Brain Freeze", "desc": "Earn Three Stars on Like a Boss", "points": 5, "cat": "Ice", "tier": "side", "secret": true, "safeTitle": "Ice Boss: Three Stars", "safeDesc": "Earn Three Stars Against the Ice Boss", "need": {"ids": ["tensn-ice-08"], "grade": 3}, "toast": "That's what happens when you're all head and no hat."},
+  {"id": "tensn-ach-0055", "title": "Ice Work If You Can Get It", "desc": "Clear Every Stage in the Ice World", "points": 25, "cat": "Ice", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-01", "tensn-ice-02", "tensn-ice-03", "tensn-ice-04", "tensn-ice-05", "tensn-ice-06", "tensn-ice-07", "tensn-ice-08"], "grade": 1}, "toast": "Everything's melted, broken or both. The penguins would like a word."},
+  {"id": "tensn-ach-0056", "title": "Breaking the Ice", "desc": "Earn at Least Two Stars on Every Ice Stage", "points": 6, "cat": "Ice", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-01", "tensn-ice-02", "tensn-ice-03", "tensn-ice-04", "tensn-ice-05", "tensn-ice-06", "tensn-ice-07", "tensn-ice-08"], "grade": 2}, "toast": "You and this world are properly acquainted now. It still hates you."},
+  {"id": "tensn-ach-0057", "title": "Cold-Blooded", "desc": "Earn Three Stars on Every Ice Stage", "points": 12, "cat": "Ice", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-ice-01", "tensn-ice-02", "tensn-ice-03", "tensn-ice-04", "tensn-ice-05", "tensn-ice-06", "tensn-ice-07", "tensn-ice-08"], "grade": 3}, "toast": "Every star on the ice, and not one shiver of remorse."},
+  {"id": "tensn-ach-0058", "title": "Don't Forget to Subscribe", "desc": "Clear Lets Play", "points": 8, "cat": "Deathcube", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-01"], "grade": 1}, "toast": "Smash that like button. Then the robots. The order's flexible."},
+  {"id": "tensn-ach-0059", "title": "Player One", "desc": "Earn Three Stars on Lets Play", "points": 5, "cat": "Deathcube", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-01"], "grade": 3}, "toast": "First room in the cube, top marks. Show-off."},
+  {"id": "tensn-ach-0060", "title": "Sentence Fragment", "desc": "Clear With Some", "points": 8, "cat": "Deathcube", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-02"], "grade": 1}, "toast": "With some what? No time to ask, they're all dead."},
+  {"id": "tensn-ach-0061", "title": "With Extra", "desc": "Earn Three Stars on With Some", "points": 5, "cat": "Deathcube", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-02"], "grade": 3}, "toast": "You finished its sentence for it, and with a flourish."},
+  {"id": "tensn-ach-0062", "title": "Colon, Close Bracket", "desc": "Clear Emoticons", "points": 8, "cat": "Deathcube", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-03"], "grade": 1}, "toast": "Old school. The young robots only understand the little yellow faces."},
+  {"id": "tensn-ach-0063", "title": "LOL", "desc": "Earn Three Stars on Emoticons", "points": 5, "cat": "Deathcube", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-03"], "grade": 3}, "toast": "Language is dead, and so is everyone in here."},
+  {"id": "tensn-ach-0064", "title": "Unimpressed", "desc": "Clear -_-", "points": 8, "cat": "Deathcube", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-04"], "grade": 1}, "toast": "You cleared it and it still looks at you like that."},
+  {"id": "tensn-ach-0065", "title": "Slow Blink", "desc": "Earn Three Stars on -_-", "points": 5, "cat": "Deathcube", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-04"], "grade": 3}, "toast": "That's respect, that is. Or it's nodded off."},
+  {"id": "tensn-ach-0066", "title": "Wide-Eyed Wonder", "desc": "Clear o_o", "points": 8, "cat": "Deathcube", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-05"], "grade": 1}, "toast": "The last thing they saw was blue, and in a hurry."},
+  {"id": "tensn-ach-0067", "title": "One Eyebrow Up", "desc": "Earn Three Stars on o_o", "points": 5, "cat": "Deathcube", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-05"], "grade": 3}, "toast": "Even the level didn't think you'd do that."},
+  {"id": "tensn-ach-0068", "title": "Wider-Eyed Wonder", "desc": "Clear O_O", "points": 8, "cat": "Deathcube", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-06"], "grade": 1}, "toast": "Same face, bigger problem. For them."},
+  {"id": "tensn-ach-0069", "title": "Pupils Dilated", "desc": "Earn Three Stars on O_O", "points": 5, "cat": "Deathcube", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-06"], "grade": 3}, "toast": "Get some sleep, mate."},
+  {"id": "tensn-ach-0070", "title": "Synth Solo", "desc": "Clear Final Countdown", "points": 8, "cat": "Deathcube", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-07"], "grade": 1}, "toast": "You're now humming it. You'll still be humming it on Thursday."},
+  {"id": "tensn-ach-0071", "title": "T-Minus Nothing", "desc": "Earn Three Stars on Final Countdown", "points": 5, "cat": "Deathcube", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-07"], "grade": 3}, "toast": "Didn't need the countdown. Barely needed the clock."},
+  {"id": "tensn-ach-0072", "title": "Curtain Call", "desc": "Clear It Ends…", "points": 22, "cat": "Deathcube", "tier": "story", "secret": true, "safeTitle": "Deathcube Boss", "safeDesc": "Beat the Deathcube Boss", "need": {"ids": ["tensn-deathcube-08"], "grade": 1}, "toast": "The big head has left the building. In two halves."},
+  {"id": "tensn-ach-0073", "title": "The End of the End", "desc": "Earn Three Stars on It Ends…", "points": 5, "cat": "Deathcube", "tier": "side", "secret": true, "safeTitle": "Deathcube Boss: Three Stars", "safeDesc": "Earn Three Stars Against the Deathcube Boss", "need": {"ids": ["tensn-deathcube-08"], "grade": 3}, "toast": "You beat him faster than most people find the light switch."},
+  {"id": "tensn-ach-0074", "title": "Cubism", "desc": "Clear Every Stage in the Deathcube", "points": 25, "cat": "Deathcube", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-01", "tensn-deathcube-02", "tensn-deathcube-03", "tensn-deathcube-04", "tensn-deathcube-05", "tensn-deathcube-06", "tensn-deathcube-07", "tensn-deathcube-08"], "grade": 1}, "toast": "Think outside the box? You've emptied it."},
+  {"id": "tensn-ach-0075", "title": "Square Deal", "desc": "Earn at Least Two Stars on Every Deathcube Stage", "points": 6, "cat": "Deathcube", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-01", "tensn-deathcube-02", "tensn-deathcube-03", "tensn-deathcube-04", "tensn-deathcube-05", "tensn-deathcube-06", "tensn-deathcube-07", "tensn-deathcube-08"], "grade": 2}, "toast": "Fair and square. Mostly square."},
+  {"id": "tensn-ach-0076", "title": "Cube Root", "desc": "Earn Three Stars on Every Deathcube Stage", "points": 13, "cat": "Deathcube", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-deathcube-01", "tensn-deathcube-02", "tensn-deathcube-03", "tensn-deathcube-04", "tensn-deathcube-05", "tensn-deathcube-06", "tensn-deathcube-07", "tensn-deathcube-08"], "grade": 3}, "toast": "Twenty-four stars out of one box. The maths checks out, we did it twice."},
+  {"id": "tensn-ach-0077", "title": "Cutbacks", "desc": "Clear 5 Second Ninja", "points": 4, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-01"], "grade": 1}, "toast": "The budget's been halved. The body count hasn't."},
+  {"id": "tensn-ach-0078", "title": "Half-Time Oranges", "desc": "Earn Three Stars on 5 Second Ninja", "points": 5, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-01"], "grade": 3}, "toast": "Five seconds was plenty, turns out. Have a segment."},
+  {"id": "tensn-ach-0079", "title": "Reply All", "desc": "Clear RE: Vengeance", "points": 4, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-02"], "grade": 1}, "toast": "You've copied in every robot in the building. Kind regards."},
+  {"id": "tensn-ach-0080", "title": "Unsubscribed", "desc": "Earn Three Stars on RE: Vengeance", "points": 5, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-02"], "grade": 3}, "toast": "They won't be writing back."},
+  {"id": "tensn-ach-0081", "title": "Ones and Zeroes", "desc": "Clear Bonus 3, the Binary One", "points": 4, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-03"], "grade": 1}, "toast": "The robots went from one to zero. That's binary, that is."},
+  {"id": "tensn-ach-0082", "title": "Does Compute", "desc": "Earn Three Stars on Bonus 3, the Binary One", "points": 5, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-03"], "grade": 3}, "toast": "Three stars. That's 11 in binary, which sounds even better."},
+  {"id": "tensn-ach-0083", "title": "Shifty Look", "desc": "Clear <_<", "points": 4, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-04"], "grade": 1}, "toast": "Check left. Nobody there. Not any more."},
+  {"id": "tensn-ach-0084", "title": "Left Hook", "desc": "Earn Three Stars on <_<", "points": 5, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-04"], "grade": 3}, "toast": "Didn't see it coming, despite looking straight at it."},
+  {"id": "tensn-ach-0085", "title": "The Other Shifty Look", "desc": "Clear >_>", "points": 4, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-05"], "grade": 1}, "toast": "Check right. Also nobody. You've been thorough."},
+  {"id": "tensn-ach-0086", "title": "Right of Way", "desc": "Earn Three Stars on >_>", "points": 5, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-05"], "grade": 3}, "toast": "Straight on through. Nobody argued."},
+  {"id": "tensn-ach-0087", "title": "Upwardly Mobile", "desc": "Clear ^_^", "points": 4, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-06"], "grade": 1}, "toast": "It's smiling because it's over. So are you, a bit."},
+  {"id": "tensn-ach-0088", "title": "Happy Little Climber", "desc": "Earn Three Stars on ^_^", "points": 5, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-06"], "grade": 3}, "toast": "All that clambering and still smiling. Worrying."},
+  {"id": "tensn-ach-0089", "title": "Round the Houses", "desc": "Clear Bonus Stage 7", "points": 4, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-07"], "grade": 1}, "toast": "Right, that's quite enough of that one. Nobody needs to see it again. You'll see it again."},
+  {"id": "tensn-ach-0090", "title": "Whistle-Stop Tour", "desc": "Earn Three Stars on Bonus Stage 7", "points": 5, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-07"], "grade": 3}, "toast": "Fastest visit anyone's ever paid the place. No gift shop."},
+  {"id": "tensn-ach-0091", "title": "Apology Accepted", "desc": "Clear I Am Sorry", "points": 4, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-08"], "grade": 1}, "toast": "The level said sorry. Big of it, after what it just did to you."},
+  {"id": "tensn-ach-0092", "title": "No Hard Feelings", "desc": "Earn Three Stars on I Am Sorry", "points": 5, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-08"], "grade": 3}, "toast": "Forgive, forget, and never, ever load it up again."},
+  {"id": "tensn-ach-0093", "title": "Extra Helpings", "desc": "Clear Every Stage in the Bonus World", "points": 12, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-01", "tensn-bonus-02", "tensn-bonus-03", "tensn-bonus-04", "tensn-bonus-05", "tensn-bonus-06", "tensn-bonus-07", "tensn-bonus-08"], "grade": 1}, "toast": "Seconds, thirds and a doggy bag of robot bits."},
+  {"id": "tensn-ach-0094", "title": "Bonus Round", "desc": "Earn at Least Two Stars on Every Bonus Stage", "points": 6, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-01", "tensn-bonus-02", "tensn-bonus-03", "tensn-bonus-04", "tensn-bonus-05", "tensn-bonus-06", "tensn-bonus-07", "tensn-bonus-08"], "grade": 2}, "toast": "Two stars minimum across the board. The host would like to offer you a carriage clock."},
+  {"id": "tensn-ach-0095", "title": "Employee of the Month", "desc": "Earn Three Stars on Every Bonus Stage", "points": 14, "cat": "Bonus", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-bonus-01", "tensn-bonus-02", "tensn-bonus-03", "tensn-bonus-04", "tensn-bonus-05", "tensn-bonus-06", "tensn-bonus-07", "tensn-bonus-08"], "grade": 3}, "toast": "Biggest bonus in the company. HR has some questions about the robots."},
+  {"id": "tensn-ach-0096", "title": "That's a Wrap", "desc": "Clear Every Stage in the Forest, Canyon, Ice and Deathcube", "points": 100, "cat": "The Finish", "tier": "story", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-01", "tensn-forest-02", "tensn-forest-03", "tensn-forest-04", "tensn-forest-05", "tensn-forest-06", "tensn-forest-07", "tensn-forest-08", "tensn-canyon-01", "tensn-canyon-02", "tensn-canyon-03", "tensn-canyon-04", "tensn-canyon-05", "tensn-canyon-06", "tensn-canyon-07", "tensn-canyon-08", "tensn-ice-01", "tensn-ice-02", "tensn-ice-03", "tensn-ice-04", "tensn-ice-05", "tensn-ice-06", "tensn-ice-07", "tensn-ice-08", "tensn-deathcube-01", "tensn-deathcube-02", "tensn-deathcube-03", "tensn-deathcube-04", "tensn-deathcube-05", "tensn-deathcube-06", "tensn-deathcube-07", "tensn-deathcube-08", "tensn-ending-story"], "grade": 1}, "toast": "The world's first ninja is still the world's only ninja. Earth's saved, the credits are rolling, and your thumbs are officially a listed ruin."},
+  {"id": "tensn-ach-0097", "title": "Astronomical", "desc": "Earn All 120 Stars", "points": 34, "cat": "The Finish", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-forest-01", "tensn-forest-02", "tensn-forest-03", "tensn-forest-04", "tensn-forest-05", "tensn-forest-06", "tensn-forest-07", "tensn-forest-08", "tensn-canyon-01", "tensn-canyon-02", "tensn-canyon-03", "tensn-canyon-04", "tensn-canyon-05", "tensn-canyon-06", "tensn-canyon-07", "tensn-canyon-08", "tensn-ice-01", "tensn-ice-02", "tensn-ice-03", "tensn-ice-04", "tensn-ice-05", "tensn-ice-06", "tensn-ice-07", "tensn-ice-08", "tensn-deathcube-01", "tensn-deathcube-02", "tensn-deathcube-03", "tensn-deathcube-04", "tensn-deathcube-05", "tensn-deathcube-06", "tensn-deathcube-07", "tensn-deathcube-08", "tensn-bonus-01", "tensn-bonus-02", "tensn-bonus-03", "tensn-bonus-04", "tensn-bonus-05", "tensn-bonus-06", "tensn-bonus-07", "tensn-bonus-08"], "grade": 3}, "toast": "A hundred and twenty of them. You could open an observatory. You should probably open a window."},
+  {"id": "tensn-ach-0098", "title": "Out of the Woods", "desc": "Clear the First 8 Levels in One Hard Mode Run", "points": 8, "cat": "Hard Mode", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-hardmode"], "grade": 1}, "toast": "Eight down, thirty-two to go. Don't look at the clock. You looked at the clock."},
+  {"id": "tensn-ach-0099", "title": "Canyon Can't Stop", "desc": "Clear the First 16 Levels in One Hard Mode Run", "points": 10, "cat": "Hard Mode", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-hardmode"], "grade": 2}, "toast": "Sixteen straight. Your left thumb has filed a complaint."},
+  {"id": "tensn-ach-0100", "title": "Skating Along", "desc": "Clear the First 24 Levels in One Hard Mode Run", "points": 12, "cat": "Hard Mode", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-hardmode"], "grade": 3}, "toast": "Through the ice on one breath. Try another breath soon."},
+  {"id": "tensn-ach-0101", "title": "Boxed Clever", "desc": "Clear the First 32 Levels in One Hard Mode Run", "points": 15, "cat": "Hard Mode", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-hardmode"], "grade": 4}, "toast": "Four worlds in one go. This is the bit where your palms betray you."},
+  {"id": "tensn-ach-0102", "title": "Four Minute Warning", "desc": "Complete Hard Mode", "points": 50, "cat": "Hard Mode", "tier": "side", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-hardmode"], "grade": 5}, "toast": "Forty levels, two hundred and forty seconds, zero dignity. Magnificent."},
+  {"id": "tensn-ach-0103", "title": "Dressing Gown Diplomacy", "desc": "See the Bonus Ending", "points": 30, "cat": "Hard Mode", "tier": "story", "secret": true, "safeTitle": "Bonus Ending", "safeDesc": "Reach the Game's Second Ending", "need": {"ids": ["tensn-ending-hardmode"], "grade": 1}, "toast": "A quiet word from the man responsible for all this. He's got a dressing gown and no regrets."},
+  {"id": "tensn-ach-0104", "title": "Kebab Shop", "desc": "Kill Two Robots with One Shuriken", "points": 5, "cat": "Stunts", "tier": "hunt", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-stunt-two-birds"], "grade": 1}, "toast": "Two on one skewer. Chilli sauce?"},
+  {"id": "tensn-ach-0105", "title": "Mind Your Head", "desc": "Drop a Falling Block on a Robot", "points": 5, "cat": "Stunts", "tier": "hunt", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-stunt-block-party"], "grade": 1}, "toast": "Health and Safety had put a sign up and everything."},
+  {"id": "tensn-ach-0106", "title": "Icicle Therapy", "desc": "Drop an Icicle on a Robot", "points": 5, "cat": "Stunts", "tier": "hunt", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-stunt-ice-to-see-you"], "grade": 1}, "toast": "Very targeted. Very permanent."},
+  {"id": "tensn-ach-0107", "title": "Frequent Flyer", "desc": "Stay off the Ground for Five Seconds", "points": 6, "cat": "Stunts", "tier": "hunt", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-stunt-still-alive"], "grade": 1}, "toast": "Please remain seated until the ninja has come to a complete stop."},
+  {"id": "tensn-ach-0108", "title": "Conscientious Objector", "desc": "Let a Whole Level Run Out Without Killing Anyone", "points": 4, "cat": "Stunts", "tier": "hunt", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-stunt-is-it-a-game"], "grade": 1}, "toast": "A lovely stroll, and everyone lived. Don't make a habit of it."},
+  {"id": "tensn-ach-0109", "title": "Moth to a Flame", "desc": "Go into the Light", "points": 4, "cat": "Stunts", "tier": "hunt", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-stunt-bwaagh"], "grade": 1}, "toast": "Everyone tells you not to. Everyone's usually got a point."},
+  {"id": "tensn-ach-0110", "title": "Worth a Shot", "desc": "Try Throwing a Shuriken in a Boss Fight", "points": 4, "cat": "Stunts", "tier": "hunt", "secret": true, "safeTitle": "Hidden Stunt", "safeDesc": "Discover the Hidden Stunt", "need": {"ids": ["tensn-stunt-out-of-ammo"], "grade": 1}, "toast": "Nice idea. Really was."},
+  {"id": "tensn-ach-0111", "title": "Stuntman's Day Rate", "desc": "Complete Every Stunt", "points": 10, "cat": "Stunts", "tier": "hunt", "secret": false, "safeTitle": "", "safeDesc": "", "need": {"ids": ["tensn-stunt-two-birds", "tensn-stunt-block-party", "tensn-stunt-ice-to-see-you", "tensn-stunt-still-alive", "tensn-stunt-is-it-a-game", "tensn-stunt-bwaagh", "tensn-stunt-out-of-ammo"], "grade": 1}, "toast": "Insurance won't touch you, but the showreel's incredible."}
+];
+const VIEWS = [["forest","Forest"],["canyon","Canyon"],["ice","Ice"],["deathcube","Deathcube"],["bonus","Bonus"],["hardmode","Hard Mode"],["stunts","Stunts"],["achievements","Achievements"]];
+const CATS = [["Forest","forest"],["Canyon","canyon"],["Ice","ice"],["Deathcube","deathcube"],["The Finish","hardmode"],["Bonus","bonus"],["Hard Mode","hardmode"],["Stunts","stunts"]];
+const KEY = "tensn-tracker-v1", APP = "tensn";
+
+/* ---------- lookups ---------- */
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ACH = ACHIEVEMENTS, achById = Object.fromEntries(ACH.map(a => [a.id, a]));
+const ITEMS = {};
+for (const s of STAGES) ITEMS[s.id] = {id: s.id, max: 3, view: s.world, name: s.name, safe: s.safe, hidden: s.boss, where: `${WORLDS.find(w => w[0] === s.world)[1]} ${s.n}`, stage: s};
+ITEMS[HARD] = {id: HARD, max: 5, view: "hardmode", name: "Hard Mode run", safe: "Hard Mode run", where: "Hard Mode"};
+for (const s of STUNTS) ITEMS[s.id] = {id: s.id, max: 1, view: "stunts", name: s.name, safe: s.safe, hidden: s.hidden, where: "Stunts", stunt: s};
+const ENDS = Object.fromEntries(ENDINGS.map(e => [e.id, e]));
+const TOTAL_UNITS = Object.values(ITEMS).reduce((n, i) => n + i.max, 0), TOTAL_G = 1000;
+const FEEDS = {}; // item id -> achievements it feeds
+for (const a of ACH) for (const i of a.need.ids) { const k = ENDS[i] ? ENDS[i].src : i; const l = FEEDS[k] = FEEDS[k] || []; if (!l.includes(a)) l.push(a); }
+
+/* ---------- state ---------- */
+const store = {get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }};
+const blank = () => ({app: APP, v: 1, marks: {}, reveal: {}, earnedAt: {}, last: null, notify: window.MediaDashboardGuide?.popups!==false, ui: {filter: "all", sort: "list"}});
+let S = clean(parse(store.get(KEY))).state;
+let view = "forest", open = {}, openAch = null;
+function parse(t) { try { return JSON.parse(t); } catch (e) { return null; } }
+function clean(raw) {
+  const s = blank(); let skipped = 0;
+  if (!raw || typeof raw !== "object") return {state: s, skipped};
+  for (const [k, v] of Object.entries(raw.marks || {})) { const i = ITEMS[k], n = Math.floor(Number(v)); if (!i) skipped++; else if (n > 0) s.marks[k] = Math.min(n, i.max); }
+  for (const k of Object.keys(raw.reveal || {})) if (ITEMS[k] || ENDS[k]) s.reveal[k] = 1; else skipped++;
+  for (const [k, v] of Object.entries(raw.earnedAt || {})) if (achById[k] && !isNaN(Date.parse(v))) s.earnedAt[k] = v; else skipped++;
+  if (raw.last && ITEMS[raw.last]) s.last = raw.last;
+  if (typeof raw.notify === "boolean") s.notify = raw.notify;
+  if (raw.ui && ["all", "earned", "unearned"].includes(raw.ui.filter)) s.ui.filter = raw.ui.filter;
+  if (raw.ui && ["list", "points", "recent"].includes(raw.ui.sort)) s.ui.sort = raw.ui.sort;
+  return {state: s, skipped};
+}
+const grade = id => ENDS[id] ? ((S.marks[ENDS[id].src] || 0) >= ENDS[id].grade ? 1 : 0) : (S.marks[id] || 0);
+const isEarned = a => a.need.ids.every(i => grade(i) >= a.need.grade);
+const got = a => !!S.earnedAt[a.id];
+const stars = w => STAGES.filter(s => !w || s.world === w).reduce((n, s) => n + grade(s.id), 0);
+const earnedG = () => ACH.reduce((n, a) => n + (got(a) ? a.points : 0), 0);
+const units = () => Object.values(S.marks).reduce((n, v) => n + v, 0);
+const shown = i => !i.hidden || grade(i.id) > 0 || S.reveal[i.id];
+const nameOf = i => shown(i) ? i.name : i.safe;
+const aTitle = a => a.secret && !got(a) ? a.safeTitle : a.title, aDesc = a => a.secret && !got(a) ? a.safeDesc : a.desc;
+function progress(a) {
+  const n = a.need.ids.filter(i => !ENDS[i]).length || 1, left = n - Math.max(0, a.need.ids.filter(i => !ENDS[i] && grade(i) >= a.need.grade).length);
+  if (a.need.ids[0] === HARD) return {pct: Math.min(1, grade(HARD) / a.need.grade), text: `${grade(HARD) * 8} of ${a.need.grade * 8}`, near: grade(HARD) === a.need.grade - 1, set: false};
+  if (n === 1) { const e = ENDS[a.need.ids[0]], g = e ? grade(e.src) : grade(a.need.ids[0]), m = e ? e.grade : a.need.grade; return {pct: Math.min(1, g / m), text: a.need.grade === 3 ? `${g} of 3 stars` : "Not yet", near: g === m - 1, set: false}; }
+  return {pct: (n - left) / n, text: left === 1 ? "1 to go" : `${n - left} of ${n}`, near: left === 1, set: true};
+}
+
+/* ---------- scoring, saving, publishing ---------- */
+function recompute(quiet) {
+  const now = new Date().toISOString(), fresh = [];
+  for (const a of ACH) {
+    const e = isEarned(a);
+    if (e && !S.earnedAt[a.id]) { S.earnedAt[a.id] = now; fresh.push(a); }
+    else if (!e && S.earnedAt[a.id]) { delete S.earnedAt[a.id]; dropToast(a.id); }
+  }
+  store.set(KEY, JSON.stringify(S)); publish();
+  if (!quiet && S.notify) fresh.forEach(pushToast);
+  return fresh;
+}
+function payload() {
+  return {earned: earnedG(), total: TOTAL_G, objectives: {completed: units(), total: TOTAL_UNITS},
+    achievements: ACH.filter(got).map(a => ({id: a.id, title: `${a.title} - ${a.desc}`, points: a.points, earnedAt: S.earnedAt[a.id]}))};
+}
+function publish() {
+  const p = payload();
+  store.set("gamerscore", JSON.stringify(p));
+  try { window.MediaDashboardGamerscore?.publish(p); } catch (e) {}
+}
+function setMark(id, g) {
+  const i = ITEMS[id]; g = Math.max(0, Math.min(i.max, g));
+  if (g) S.marks[id] = g; else delete S.marks[id];
+  if (g) S.last = id;
+  recompute(); render();
+}
+
+/* ---------- toasts ---------- */
+const toastBox = $("#toasts"), queue = [];
+const slots = () => innerWidth < 760 ? 2 : 3;
+function pushToast(a) { queue.push(a); pump(); }
+function dropToast(id) { const q = queue.findIndex(a => a.id === id); if (q >= 0) queue.splice(q, 1); const el = toastBox.querySelector(`[data-toast="${id}"]`); if (el) { clearTimeout(el._t); el.remove(); pump(); } }
+function pump() {
+  while (queue.length && toastBox.children.length < slots()) {
+    const a = queue.shift(), el = document.createElement("div");
+    el.className = "toast"; el.dataset.toast = a.id;
+    el.innerHTML = `<span class="pts">${a.points}G</span><div><strong>${esc(a.title)}</strong><span class="d">${esc(a.desc)}</span><span class="v">${esc(a.toast)}</span></div><button type="button" tabindex="-1" aria-label="Dismiss">×</button>`;
+    const end = () => { clearTimeout(el._t); el.remove(); pump(); };
+    el.querySelector("button").onclick = end; el._t = setTimeout(end, 15000);
+    toastBox.append(el);
+  }
+  dodge();
+}
+/* A pop-up never blocks the control in use: it fades and lets clicks through while the pointer or focus is under it. */
+let mx = -1, my = -1;
+function dodge() {
+  const f = document.activeElement, r = f && f !== document.body && f.closest("main,.modal") ? f.getBoundingClientRect() : null;
+  for (const t of toastBox.children) { const b = t.getBoundingClientRect(); t.classList.toggle("dim", (mx >= b.left && mx <= b.right && my >= b.top && my <= b.bottom) || !!(r && r.width && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top)); }
+}
+addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; if (toastBox.children.length) dodge(); }, {passive: true});
+addEventListener("focusin", () => dodge()); addEventListener("scroll", () => dodge(), {passive: true});
+
+/* ---------- views ---------- */
+const main = $("#main"), tabs = $("#tabs");
+function chip(a, label, k) {
+  const p = progress(a);
+  return `<button type="button" class="chip ${got(a) ? "got" : p.near && p.set ? "near" : ""}" data-go-ach="${a.id}" data-k="${k}" aria-label="${esc(aTitle(a))}, ${a.points}G, ${got(a) ? "earned" : p.text}">${label} ${a.points}G</button>`;
+}
+function picker(i, where) {
+  const g = grade(i.id), n = where + i.id;
+  const seg = (v, txt, lab) => `<label class="seg ${v ? (g >= v ? "on" + (g === 3 ? " top" : "") : "") : "zero" + (g ? "" : " on")}"><input type="radio" name="${n}" value="${v}" data-mark="${i.id}" data-k="${n}-${v}" aria-label="${lab}" ${g === v ? "checked" : ""}><span aria-hidden="true">${txt}</span></label>`;
+  return `<fieldset class="grade"><legend class="vh">Stars for ${esc(nameOf(i))}</legend>${seg(0, "–", "Not cleared")}${seg(1, "★", "Cleared, 1 star")}${seg(2, "★★", "2 stars")}${seg(3, "★★★", "3 stars")}</fieldset>`;
+}
+function feedBtn(a, k) {
+  const p = progress(a);
+  return `<button type="button" class="feed ${!got(a) && p.near ? "near" : ""}" data-go-ach="${a.id}" data-k="${k}"><b>${esc(aTitle(a))}</b> ${a.points}G<span>${got(a) ? "Earned" : esc(aDesc(a)) + ", " + p.text}</span></button>`;
+}
+function setRow(a) {
+  const p = progress(a);
+  return `<button type="button" class="setrow ${!got(a) && p.near ? "near" : ""}" data-go-ach="${a.id}" data-k="set-${a.id}"><span><strong>${esc(a.title)}</strong><em>${esc(a.desc)}</em></span><span>${got(a) ? "Earned" : p.text}, ${a.points}G</span><span class="bar"><i style="width:${p.pct * 100}%"></i></span></button>`;
+}
+function worldView(w) {
+  const [key, name, gate] = WORLDS.find(x => x[0] === w), list = STAGES.filter(s => s.world === w), have = stars(w), tot = stars();
+  const sets = ACH.filter(a => a.cat === name && a.need.ids.length > 1), cleared = list.filter(s => grade(s.id)).length;
+  const main4 = stars() - stars("bonus");
+  const gt = gate ? (grade(list[7].id) ? `Boss beaten.` : main4 >= gate ? `<b>${main4} ★</b> in the bank. The boss door should be open at ${gate}.` : `The boss opens at <b>${gate} ★</b> in total. You have ${main4}, so <b>${gate - main4} more</b>.`) : `Opens after the credits. No boss in this one.`;
+  return `<section class="card world ${key}"><div><h1><i></i>${name}</h1>
+    <div class="tally"><span class="st">★</span> ${have}<small> / 24</small></div><div class="bar"><i style="width:${have / 24 * 100}%"></i></div>
+    <p class="gate">${gt}</p>
+    ${cleared < 8 ? `<button type="button" class="btn" data-all="${key}" data-k="all-${key}">Mark all cleared</button>` : `<span class="muted">All 8 stages cleared</span>`}
+    </div><div>${sets.map(setRow).join("")}</div></section>
+  <div class="stages ${key}">${list.map(s => {
+    const i = ITEMS[s.id], f = FEEDS[s.id], one = f.filter(a => a.need.ids.length === 1), more = f.filter(a => a.need.ids.length > 1), near = more.some(a => !got(a) && a.need.ids.filter(x => !ENDS[x]).every(x => x === s.id || grade(x) >= a.need.grade));
+    const clr = one.find(a => a.need.grade === 1), thr = one.find(a => a.need.grade === 3);
+    return `<article class="card stage ${s.boss ? "boss" : ""}" id="${s.id}"><div class="band"><b aria-hidden="true">${s.n}</b><h3>${esc(nameOf(i))}${s.boss ? `<small>${shown(i) ? "Boss" : "Name hidden"}</small>` : ""}</h3></div>
+      <div class="in">${picker(i, "p-")}
+      <div class="chips">${chip(clr, "Clear", "c1-" + s.id)}${chip(thr, "★★★", "c3-" + s.id)}<button type="button" class="chip flat ${near ? "near" : ""}" data-more="${s.id}" data-k="more-${s.id}" aria-expanded="${!!open[s.id]}">${near ? "Set to finish" : `${more.length} sets`}</button>${shown(i) ? "" : `<button type="button" class="chip flat" data-reveal="${s.id}" data-k="rev-${s.id}">Reveal</button>`}</div>
+      ${open[s.id] ? `<div class="feeds">${more.map(a => feedBtn(a, `f-${s.id}-${a.id}`)).join("")}</div>` : ""}</div></article>`;
+  }).join("")}</div>`;
+}
+function hardView() {
+  const g = grade(HARD), legs = ACH.filter(a => a.need.ids[0] === HARD), end = ENDINGS.find(e => e.src === HARD), ea = ACH.find(a => a.need.ids[0] === end.id), vis = g >= 5 || S.reveal[end.id];
+  return `<section class="card panel hardmode" id="${HARD}"><h1>Hard Mode</h1><p class="muted">All 40 levels back to back on one 240-second clock. Pick the furthest you have got in a single run. The game shows the count top right.</p>
+    <fieldset class="run"><legend class="vh">Best Hard Mode run</legend>
+    <label class="leg none ${g ? "" : "on"}"><input type="radio" name="hm" value="0" data-mark="${HARD}" data-k="hm-0" aria-label="No run yet" ${g ? "" : "checked"}><b>–</b><span>None</span></label>
+    ${LEGS.map(([n, t, w], k) => `<label class="leg ${w} ${g > k ? "on" : ""}"><input type="radio" name="hm" value="${k + 1}" data-mark="${HARD}" data-k="hm-${k + 1}" aria-label="${n}, ${t}" ${g === k + 1 ? "checked" : ""}><b>${n}</b><span>${t}</span></label>`).join("")}</fieldset></section>
+  <section class="card panel"><h2>What it feeds</h2><div>${legs.map(setRow).join("")}</div></section>
+  <section class="card panel endrow"><div><h2>${vis ? esc(end.name) : "Bonus ending"}</h2><p class="muted">${g >= 5 ? "Seen. Logged with your full run." : "A second ending. It logs itself when you mark 40/40."}</p></div>
+    <div class="chips" style="flex:none;min-width:0">${chip(ea, got(ea) ? "Earned" : "Ending", "end")}${vis ? "" : `<button type="button" class="chip flat" data-reveal="${end.id}" data-k="rev-end">Reveal</button>`}</div></section>`;
+}
+function stuntView() {
+  const all = ACH.find(a => a.cat === "Stunts" && a.need.ids.length > 1);
+  return `<section class="card panel stunts"><h1>Stunts</h1><p class="muted">Seven tricks Steam pops an achievement for. Tick one when it does. They work in any level that has the right bits.</p><div style="margin:12px -12px 0">${setRow(all)}</div></section>
+  <section class="card">${STUNTS.map(s => { const i = ITEMS[s.id], v = shown(i), a = FEEDS[s.id].find(x => x.need.ids.length === 1);
+    return `<div class="stunt" id="${s.id}"><input type="checkbox" id="cb-${s.id}" data-tick="${s.id}" data-k="t-${s.id}" ${grade(s.id) ? "checked" : ""}><label for="cb-${s.id}"><b>${esc(nameOf(i))}</b><span>${v ? esc(s.how) : "Steam keeps this one secret."}</span></label><div class="chips">${chip(a, got(a) ? "Earned" : "Worth", "sc-" + s.id)}${v ? "" : `<button type="button" class="chip flat" data-reveal="${s.id}" data-k="rev-${s.id}">Reveal</button>`}</div></div>`; }).join("")}</section>`;
+}
+const dt = iso => new Date(iso).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+function achRow(a) {
+  const g = got(a), p = progress(a), o = openAch === a.id, its = a.need.ids.map(i => ITEMS[ENDS[i] ? ENDS[i].src : i]).filter((x, i, l) => l.indexOf(x) === i);
+  return `<div class="ach ${g ? "got" : ""}" id="${a.id}"><button type="button" data-ach="${a.id}" data-k="a-${a.id}" aria-expanded="${o}"><span class="pts">${a.points}G</span><span><strong>${esc(aTitle(a))}</strong><span class="d">${esc(aDesc(a))}</span>${g ? `<span class="t">${esc(a.toast)}</span>` : ""}</span><span class="s ${!g && p.near ? "near" : ""}">${g ? dt(S.earnedAt[a.id]) : p.text}</span></button>
+    ${o ? `<div class="feedlist">${its.map(i => `<button type="button" class="chip ${grade(i.id) >= (ENDS[a.need.ids[0]] ? 5 : a.need.grade) ? "got" : ""}" data-go-item="${i.id}" data-k="gi-${a.id}-${i.id}">${esc(nameOf(i))}</button>`).join("")}</div>` : ""}</div>`;
+}
+function achView() {
+  const G = earnedG(), n = ACH.filter(got).length, f = S.ui.filter, so = S.ui.sort;
+  const pass = a => f === "all" || (f === "earned") === got(a);
+  let body;
+  if (so === "list") body = CATS.map(([c, w]) => { const all = ACH.filter(a => a.cat === c), l = all.filter(pass); return l.length ? `<section class="card cat ${w}"><header><h2><i></i>${c}</h2><span class="muted">${all.filter(got).length} of ${all.length}</span></header>${l.map(achRow).join("")}</section>` : ""; }).join("");
+  else { const l = ACH.filter(pass), idx = a => ACH.indexOf(a); l.sort(so === "points" ? (a, b) => b.points - a.points || idx(a) - idx(b) : (a, b) => (S.earnedAt[b.id] || "").localeCompare(S.earnedAt[a.id] || "") || idx(a) - idx(b)); body = l.length ? `<section class="card cat">${l.map(achRow).join("")}</section>` : ""; }
+  const b = (v, t) => `<button type="button" class="btn" data-filter="${v}" data-k="fl-${v}" aria-pressed="${f === v}">${t}</button>`;
+  return `<section class="card panel"><h1 class="vh">Achievements</h1><div class="score"><div class="g">${G}<small> / ${TOTAL_G} G</small></div><span class="muted">${n} of ${ACH.length} earned</span></div><div class="bar" style="margin-top:14px"><i style="width:${G / TOTAL_G * 100}%"></i></div>
+    <div class="tools">${b("all", "All")}${b("earned", "Earned")}${b("unearned", "Unearned")}<select id="sort" data-k="sort" aria-label="Sort achievements"><option value="list">List order</option><option value="points">Most points</option><option value="recent">Recently earned</option></select></div></section>
+    ${body || `<section class="card empty">${f === "earned" ? "Nothing earned yet. Clear a stage and it lands here." : "Nothing left. You have the lot."}</section>`}`;
+}
+function renderTabs() {
+  const sub = k => { const w = WORLDS.find(x => x[0] === k); if (w) return `${stars(k)}★`; if (k === "hardmode") return `${grade(HARD) * 8}/40`; if (k === "stunts") return `${STUNTS.filter(s => grade(s.id)).length}/7`; return `${earnedG()}G`; };
+  const x0 = $(".tabscroll", tabs)?.scrollLeft || 0;
+  const pill = ([k, n]) => `<button type="button" role="tab" class="tab ${k === "achievements" ? "ach-tab last" : k}" data-view="${k}" data-k="tab-${k}" aria-selected="${k === view}" aria-controls="main" tabindex="${k === view ? 0 : -1}">${k === "achievements" ? "" : "<i></i>"}${n} <small>${sub(k)}</small></button>`;
+  tabs.innerHTML = `<div class="tabscroll" role="presentation">${VIEWS.slice(0, -1).map(pill).join("")}</div>${pill(VIEWS[VIEWS.length - 1])}`;
+  const sc = $(".tabscroll", tabs), on = $("[aria-selected=true]", sc); sc.scrollLeft = x0;
+  if (on) { const l = on.offsetLeft - sc.offsetLeft, r = l + on.offsetWidth; if (l < sc.scrollLeft + 8) sc.scrollLeft = l - 24; else if (r > sc.scrollLeft + sc.clientWidth - 8) sc.scrollLeft = r - sc.clientWidth + 24; }
+}
+const focusKey = () => document.activeElement?.dataset?.k || null;
+function focusBy(k) { const el = k && document.querySelector(`[data-k="${CSS.escape(k)}"]`); if (el) el.focus({preventScroll: true}); return !!el; }
+function render(keep) {
+  const k = keep === undefined ? focusKey() : keep, inMain = k && (main.contains(document.activeElement) || tabs.contains(document.activeElement) || keep !== undefined), y = scrollY;
+  $("#crumbView").textContent = VIEWS.find(v => v[0] === view)[1];
+  main.innerHTML = view === "achievements" ? achView() : view === "hardmode" ? hardView() : view === "stunts" ? stuntView() : worldView(view);
+  main.setAttribute("aria-label", VIEWS.find(v => v[0] === view)[1]);
+  const so = $("#sort"); if (so) so.value = S.ui.sort;
+  renderTabs();
+  if (inMain) focusBy(k);
+  if (scrollY !== y) scrollTo(0, y);
+}
+
+/* ---------- navigation: works with or without history ---------- */
+let depth = 0;
+const hist = {push(s) { try { history.pushState(s, ""); return true; } catch (e) { return false; } }, swap(s) { try { history.replaceState(s, ""); } catch (e) {} }};
+const snap = () => ({tensn: 1, view, y: scrollY, k: focusKey(), openAch, depth, ui: {...S.ui}});
+const dockAt = () => { const h = $(".hero"), t = $(".topbar"); return Math.max(0, Math.round(h.getBoundingClientRect().bottom + scrollY + 18 - t.offsetHeight)); };
+function navigate(to, opt = {}) {
+  if (to === view && !opt.force) return;
+  hist.swap(snap());
+  const docked = scrollY > 0 && scrollY >= dockAt() - 2, fromTab = tabs.contains(document.activeElement);
+  view = to; if (hist.push({tensn: 1, view, depth: depth + 1, y: docked ? dockAt() : scrollY, openAch, ui: {...S.ui}})) depth++;
+  render(fromTab ? "tab-" + to : null);
+  if (docked) scrollTo(0, dockAt());
+}
+addEventListener("popstate", e => {
+  const s = e.state; if (!s || !s.tensn) return;
+  if (modal) closeModal(true);
+  view = s.view; depth = s.depth || 0; openAch = s.openAch || null; if (s.ui) S.ui = {...s.ui};
+  render(null); scrollTo(0, s.y || 0); focusBy(s.k);
+});
+function goTo(v, elId, k) {
+  if (view !== v) navigate(v); else { hist.swap(snap()); if (hist.push({...snap(), depth: depth + 1})) depth++; render(null); }
+  const el = document.getElementById(elId); if (!el) return;
+  const top = $(".nav").offsetHeight + $(".topbar").offsetHeight + 14, r = el.getBoundingClientRect();
+  if (r.top < top || r.bottom > innerHeight - 90) scrollTo(0, Math.max(0, r.top + scrollY - Math.max(top, (innerHeight - r.height) / 3)));
+  focusBy(k) || $("input:checked,input,button", el)?.focus({preventScroll: true});
+}
+function goItem(id) { const i = ITEMS[id]; goTo(i.view, id, i.max === 3 ? `p-${id}-${grade(id)}` : id === HARD ? `hm-${grade(id)}` : `t-${id}`); }
+function goAch(id) { openAch = id; if (S.ui.filter !== "all" && (S.ui.filter === "earned") !== got(achById[id])) S.ui.filter = "all"; goTo("achievements", id, "a-" + id); }
+const resume = () => goItem(S.last || STAGES[0].id);
+
+/* ---------- modals ---------- */
+let modal = null, modalFrom = null;
+const veil = $("#veil");
+function openModal(title, body, onBuild) {
+  if (!modal) modalFrom = {k: focusKey(), el: document.activeElement, y: scrollY};
+  veil.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><header><h2 id="mt">${title}</h2><button type="button" class="btn" data-close data-k="m-close">Close</button></header><div class="body">${body}</div></div>`;
+  veil.hidden = false; modal = $(".modal", veil); document.documentElement.style.overflow = "hidden";
+  onBuild && onBuild(modal);
+  ($("[data-first]", modal) || $("[data-close]", modal)).focus({preventScroll: true});
+}
+function closeModal(noFocus) {
+  if (artDlg.open) { artDlg.close(); return; }
+  if (!modal) return; veil.hidden = true; veil.innerHTML = ""; modal = null; document.documentElement.style.overflow = "";
+  const f = modalFrom; modalFrom = null; if (noFocus === true || !f) return;
+  scrollTo(0, f.y); if (!focusBy(f.k) && f.el?.isConnected && f.el !== document.body) f.el.focus({preventScroll: true});
+}
+veil.addEventListener("mousedown", e => { if (e.target === veil) closeModal(); });
+function searchAll(q) {
+  q = q.trim().toLowerCase(); if (!q) return [];
+  const hit = s => s.toLowerCase().includes(q), out = [];
+  for (const i of Object.values(ITEMS)) if (hit(nameOf(i)) || hit(i.where)) out.push({k: "item", id: i.id, t: nameOf(i), w: i.where + (grade(i.id) ? (i.max === 3 ? ", " + "★".repeat(grade(i.id)) : ", logged") : "")});
+  for (const a of ACH) if (hit(aTitle(a)) || hit(aDesc(a))) out.push({k: "ach", id: a.id, t: aTitle(a), w: `Achievement, ${a.points}G`});
+  return out;
+}
+function openSearch() {
+  openModal("Search", `<input class="field" type="search" data-first data-k="q" placeholder="Stage, stunt or achievement" aria-label="Search stages, stunts and achievements" autocomplete="off"><div id="res" class="results" style="margin-top:10px"></div>`, m => {
+    const q = $("input", m), r = $("#res", m);
+    const draw = () => { const l = searchAll(q.value); r.innerHTML = l.length ? l.map(x => `<button type="button" class="result" data-res="${x.k}:${x.id}"><b style="font-weight:600">${esc(x.t)}</b><span>${esc(x.w)}</span></button>`).join("") : q.value.trim() ? `<p class="muted">Nothing matches that. Hidden names only show once revealed.</p>` : Object.values(ITEMS).slice(0, 8).map(i => `<button type="button" class="result" data-res="item:${i.id}"><b style="font-weight:600">${esc(nameOf(i))}</b><span>${esc(i.where)}</span></button>`).join(""); };
+    q.oninput = draw; q.onkeydown = e => { if (e.key === "Enter") $(".result", r)?.click(); }; draw();
+  });
+}
+function openSettings(note) {
+  openModal("Settings & corrections", `
+    <section><h3>Unlock pop-ups</h3><label class="swit"><input type="checkbox" data-first id="setNotify" data-k="setNotify" ${S.notify ? "checked" : ""}><span>Show a pop-up for 15 seconds when an award lands</span></label></section>
+    <section><h3>Corrections</h3><p class="muted">Everything you have logged. Lower or clear a mark and its awards go with it.</p><input class="field" id="fixq" data-k="fixq" type="search" placeholder="Filter your log" aria-label="Filter logged items"><div id="fixes" style="margin-top:8px"></div></section>
+    <section><h3>Backup</h3><p class="muted">Export before you replace this file or clear the browser.</p><div class="tools" style="margin:0"><button type="button" class="btn" id="exp">Export save</button><button type="button" class="btn" id="imp">Import save</button><button type="button" class="btn" id="reset">Reset everything</button></div><input type="file" id="file" accept=".json,application/json" hidden><p class="note2" id="note" role="status">${note ? esc(note) : ""}</p></section>
+    <section><h3>Hero art</h3><p class="muted">Your own wallpaper and logo at the top of the page.</p><button type="button" class="btn" data-k="art" data-art-open data-art-label>${artLabel()}</button></section>
+    <section><h3>About</h3><p>10 Second Ninja (Four Circle Interactive, Mastertronic, 2014). PC, Steam edition. It has no DLC. 40 stages, Hard Mode and 7 stunts, for 1000G. This is custom Gamerscore, not an official score.</p><p>Creator’s Vision guide, with the Creator’s Vision voice. PC (Steam). Offline only. No DLC needed. Custom achievements, ticked off by hand. Built for a controller too.</p><p class="muted">Boss star targets come from one player guide and are not confirmed by a second source. Bonus 7 is a placeholder: its name could not be found. Bonus 4 to 6 are named, but their order is inferred.</p>
+    <p>Sources: <a href="https://store.steampowered.com/app/271670/10_Second_Ninja/" target="_blank" rel="noopener">Steam</a>, <a href="https://steamdb.info/app/271670/" target="_blank" rel="noopener">SteamDB</a>, <a href="https://www.cyberscore.me.uk/game/1449" target="_blank" rel="noopener">Cyberscore</a>, <a href="https://www.mobygames.com/game/79842/10-second-ninja/" target="_blank" rel="noopener">MobyGames</a>, <a href="https://www.youtube.com/watch?v=toi67i0H9tc" target="_blank" rel="noopener">DS Playthroughs</a></p></section>`, m => {
+    const fx = $("#fixes", m), q = $("#fixq", m);
+    const draw = () => {
+      const s = q.value.trim().toLowerCase(), l = Object.values(ITEMS).filter(i => grade(i.id) && (!s || nameOf(i).toLowerCase().includes(s) || i.where.toLowerCase().includes(s)));
+      fx.innerHTML = l.length ? l.map(i => `<div class="fix"><span><b style="font-weight:600">${esc(nameOf(i))}</b><br><span class="muted" style="font-size:13px">${i.where}</span></span>${i.max === 3 ? picker(i, "x-") : `<button type="button" class="btn" data-clear="${i.id}" data-k="x-${i.id}">${i.id === HARD ? `Clear ${grade(HARD) * 8}/40` : "Untick"}</button>`}</div>`).join("") : `<p class="muted">${s ? "Nothing logged matches that." : "Nothing logged yet."}</p>`;
+    };
+    m._draw = draw; q.oninput = draw; draw();
+    $("#setNotify", m).onchange = e => { S.notify = e.target.checked; if (!S.notify) { queue.length = 0; } store.set(KEY, JSON.stringify(S)); };
+    $("#exp", m).onclick = () => { const b = new Blob([JSON.stringify({...S, exportedAt: new Date().toISOString()}, null, 1)], {type: "application/json"}), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `tensn-save-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); $("#note", m).textContent = "Save exported."; };
+    $("#imp", m).onclick = () => $("#file", m).click();
+    $("#file", m).onchange = async e => { const f = e.target.files[0]; if (f) $("#note", m).textContent = importSave(await f.text()); e.target.value = ""; draw(); };
+    $("#reset", m).onclick = () => ask("Reset everything?", "This clears every star, stunt and award on this page. Export first if you might want them back.", "Reset everything", () => { const n = S.notify; S = blank(); S.notify = n; open = {}; openAch = null; queue.length = 0; toastBox.innerHTML = ""; recompute(true); render(null); openSettings("Everything is reset."); }, () => openSettings());
+  });
+}
+function importSave(text) {
+  const raw = parse(text);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return "That file is not valid JSON, so nothing changed.";
+  if (raw.app !== APP) return "That save is from a different game, so nothing changed.";
+  const {state, skipped} = clean(raw); S = state; recompute(true); render(null);
+  return `Save imported: ${earnedG()}G.${skipped ? ` Skipped ${skipped} unknown ${skipped === 1 ? "entry" : "entries"}.` : ""}`;
+}
+function ask(title, text, yes, onYes, onNo) {
+  openModal(title, `<p>${text}</p><div class="tools"><button type="button" class="btn solid" id="yes">${yes}</button><button type="button" class="btn" data-first id="no">Cancel</button></div>`, m => {
+    $("#yes", m).onclick = onYes; $("#no", m).onclick = () => onNo ? onNo() : closeModal();
+  });
+}
+
+/* ---------- events ---------- */
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.mark) { setMark(t.dataset.mark, +t.value); if (modal?._draw) { const k = `x-${t.dataset.mark}-${grade(t.dataset.mark)}`; modal._draw(); focusBy(k) || $("#fixq", modal).focus({preventScroll: true}); } }
+  else if (t.dataset.tick) setMark(t.dataset.tick, t.checked ? 1 : 0);
+  else if (t.id === "sort") { S.ui.sort = t.value; store.set(KEY, JSON.stringify(S)); render(); }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.close !== undefined) closeModal();
+  else if (d.view) navigate(d.view);
+  else if (d.goAch) goAch(d.goAch);
+  else if (d.goItem) goItem(d.goItem);
+  else if (d.ach) { openAch = openAch === d.ach ? null : d.ach; render(); }
+  else if (d.more) { open[d.more] = !open[d.more]; render(); }
+  else if (d.reveal) { S.reveal[d.reveal] = 1; store.set(KEY, JSON.stringify(S)); const u = b.closest(".stage,.stunt,.endrow"), k = focusKey(); render(); if (k && k.startsWith("rev-")) { const n = document.getElementById(d.reveal); (n && $("input:checked,input", n) || document.querySelector('[data-k="end"]'))?.focus({preventScroll: true}); } }
+  else if (d.filter) { S.ui.filter = d.filter; store.set(KEY, JSON.stringify(S)); render(); }
+  else if (d.clear) { setMark(d.clear, 0); modal?._draw?.(); if (modal) $("#fixq", modal).focus({preventScroll: true}); }
+  else if (d.res) { const [k, id] = d.res.split(":"); closeModal(true); k === "item" ? goItem(id) : goAch(id); }
+  else if (d.all) { const n = WORLDS.find(w => w[0] === d.all)[1], l = STAGES.filter(s => s.world === d.all && !grade(s.id)); ask(`Mark all of ${n} cleared?`, `This logs one star on ${l.length === 1 ? "the 1 stage" : `the ${l.length} stages`} you have not marked yet, boss included. Stars you already have stay put.`, "Mark cleared", () => { closeModal(); l.forEach(s => S.marks[s.id] = 1); S.last = l[l.length - 1].id; recompute(); render(null); }); }
+});
+document.addEventListener("keydown", e => {
+  if (artDlg.open) return;
+  if (modal) {
+    if (e.key === "Escape") { e.preventDefault(); closeModal(); }
+    if (e.key === "Tab") { const f = $$('button,input:not([hidden]),select,a[href]', modal).filter(x => x.offsetParent !== null && !(x.type === "radio" && !x.checked)); const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+    return;
+  }
+  if (tabs.contains(e.target) && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) { e.preventDefault(); const i = VIEWS.findIndex(v => v[0] === view), n = e.key === "Home" ? 0 : e.key === "End" ? VIEWS.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + VIEWS.length) % VIEWS.length; navigate(VIEWS[n][0]); }
+  if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); openSearch(); }
+});
+const [btnMenu, btnSearch] = $$(".topbar .sq"), btnResume = $(".topbar .resume");
+btnMenu.onclick = () => openSettings(); btnSearch.onclick = openSearch; btnResume.onclick = resume;
+
+/* ---------- controller layer (from controller-reference.js) ---------- */
+function createGuidePad(cfg) {
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const vis = el => el && el.offsetParent !== null && !el.disabled && !el.closest("[hidden]");
+  const scope = () => cfg.modal() || cfg.content();
+  const unitOf = el => el.closest(cfg.units) || el;
+  const box = el => el.getBoundingClientRect();
+  const overlapX = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const overlapY = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  // A graded picker is one stop: land on its checked option.
+  const target = el => el.type === "radio" ? (el.closest("fieldset")?.querySelector("input:checked") || el) : el;
+
+  function padMode(on) { document.body.classList.toggle("pad", on); }
+  let tipTimer = 0;
+  function tip(text) {
+    if (!cfg.hintTip) return;
+    cfg.hintTip.textContent = text; clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => (cfg.hintTip.textContent = ""), 1800);
+  }
+
+  // ---- scrolling: only when the focused row would be out of sight, only by as much as it takes
+  function keepInView(el) {
+    const r = box(unitOf(el));
+    const modal = cfg.modal();
+    if (modal) { el.scrollIntoView({block: "nearest"}); return; }
+    const h = cfg.header && cfg.header();
+    const top = (h ? box(h).bottom : 0) + 8;
+    const bar = cfg.hintBar;
+    const bottom = innerHeight - (bar && getComputedStyle(bar).display !== "none" ? bar.offsetHeight + 20 : 0) - 8;
+    if (r.top < top) window.scrollBy(0, r.top - top);
+    else if (r.bottom > bottom) window.scrollBy(0, Math.min(r.bottom - bottom, r.top - top));
+  }
+  function go(el, stay) {
+    if (!el) return false;
+    padMode(true);
+    el.focus({preventScroll: true});
+    if (!stay) keepInView(el);
+    return true;
+  }
+  const current = () => { const a = document.activeElement; return a && a !== document.body && scope().contains(a) ? a : null; };
+
+  // ---- stops: one per unit (row, grade picker, card head, achievement, search result), in reading order
+  function units() {
+    const seen = new Map();
+    for (const el of $$('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])', scope()).filter(vis)) {
+      if (el.type === "radio" && !el.checked) continue;
+      const u = unitOf(el);
+      if (!seen.has(u)) seen.set(u, el);
+    }
+    return [...seen.entries()];
+  }
+
+  // Up/down follow the column you're in (cards side by side stay in their column) and never jump back up the page.
+  function vertical(d) {
+    const list = units(); if (!list.length) return false;
+    const a = current();
+    if (!a) {
+      const first = list.find(([u]) => box(u).top >= 0 && box(u).bottom <= innerHeight) || list[0];
+      return go(target(first[1]));
+    }
+    const cu = unitOf(a), cr = box(cu);
+    let best = null, bestGap = Infinity;
+    for (const [u, ctrl] of list) {
+      if (u === cu || u.contains(a)) continue;
+      const r = box(u);
+      if (overlapX(r, cr) < Math.min(r.width, cr.width) * 0.3) continue;   // another column
+      const gap = d > 0 ? r.top - cr.bottom : cr.top - r.bottom;
+      if (gap < -4) continue;                                             // not in the direction pressed
+      if (gap < bestGap) { bestGap = gap; best = ctrl; }
+    }
+    if (!best) { // end of the column: carry on in reading order, but never back up the page
+      const i = list.findIndex(([x]) => x === cu || x.contains(a));
+      for (let k = i + d; k >= 0 && k < list.length; k += d) {
+        const r = box(list[k][0]);
+        if (d > 0 ? r.top >= cr.top : r.top <= cr.top) { best = list[k][1]; break; }
+      }
+    }
+    return best ? go(target(best)) : false;
+  }
+  // Left/right move along a row (its award chips, Reveal, a picker's grades), then across to the card beside it.
+  function horizontal(d) {
+    const a = current(); if (!a) return vertical(1);
+    const u = unitOf(a);
+    const inUnit = $$("button, input, select, a[href]", u).filter(vis);
+    const n = inUnit[inUnit.indexOf(a) + d];
+    if (n) return go(n);
+    const cr = box(u); let best = null, bestD = Infinity;
+    for (const [v, ctrl] of units()) {
+      if (v === u) continue;
+      const r = box(v);
+      if (d > 0 ? r.left < cr.right - 4 : r.right > cr.left + 4) continue;
+      if (overlapY(r, cr) <= 0 && Math.abs(r.top - cr.top) > 200) continue;
+      const dist = Math.abs(r.top - cr.top) + Math.abs(d > 0 ? r.left - cr.right : cr.left - r.right) * 0.5;
+      if (dist < bestD) { bestD = dist; best = ctrl; }
+    }
+    return best ? go(target(best)) : false;
+  }
+  function card(d) {
+    const cards = $$(cfg.cards).filter(vis);
+    const a = current(); const i = a ? cards.findIndex(c => c.contains(a)) : -1;
+    const c = cards[Math.max(0, Math.min(cards.length - 1, i + d))]; if (!c) return false;
+    const f = $$("input[type=checkbox], input[type=radio]:checked, button, a[href]", c).filter(vis)[0];
+    return f ? go(target(f)) : (keepInView(c), true);
+  }
+  // LB/RB never scroll: at the top nothing moves; scrolled past the hero, the header stays put and the
+  // section changes underneath it. Returns the new section's name (the overlay shows it).
+  function tab(d) {
+    if (cfg.modal()) return false;
+    const views = cfg.views(), i = views.findIndex(v => v.key === cfg.currentView());
+    const n = views[(i + d + views.length) % views.length];
+    const h = cfg.header && cfg.header(), main = cfg.content();
+    const headerBottom = h ? box(h).bottom : 0;
+    const dockAt = main ? Math.max(0, Math.round(box(main).top + scrollY - headerBottom)) : 0;
+    const docked = scrollY > 0 && scrollY >= dockAt - 2;
+    cfg.navigate(n.key);
+    if (docked) window.scrollTo({top: dockAt});
+    tip(n.name);
+    if (!current()) {
+      const first = units().find(([u]) => { const r = box(u); return r.top >= 0 && r.bottom <= innerHeight; });
+      if (first) go(target(first[1]), true);
+    }
+    padMode(true);
+    return n.name;
+  }
+  function press() {
+    const a = current(); if (!a) return vertical(1);
+    padMode(true);
+    if (a.matches("select")) { a.selectedIndex = (a.selectedIndex + 1) % a.options.length; a.dispatchEvent(new Event("change", {bubbles: true})); return true; }
+    a.click(); return true;
+  }
+  function back() {
+    if (cfg.modal()) { cfg.closeModal(); return true; }
+    return cfg.back();
+  }
+  function reveal() {
+    const a = current(); const r = a && unitOf(a).querySelector(cfg.reveal);
+    if (r) { r.click(); return true; }
+    return false;
+  }
+
+  // ---- the command set (the overlay calls these by name)
+  function cmd(name, arg) {
+    switch (name) {
+      case "tab": return tab(arg);                 // LB = -1, RB = +1
+      case "up": return vertical(-1);
+      case "down": return vertical(1);
+      case "left": return horizontal(-1);
+      case "right": return horizontal(1);
+      case "a": return press();
+      case "b": return back();                     // browser only; in the overlay B means "close"
+      case "close": if (cfg.modal()) { cfg.closeModal(); return true; } return false;  // false → the overlay closes itself
+      case "x": return reveal();
+      case "y": if (!cfg.modal()) { cfg.openSearch(); padMode(true); } return true;
+      case "menu": if (!cfg.modal()) { cfg.openSettings(); padMode(true); } else cfg.closeModal(); return true;
+      case "view": if (!cfg.modal()) cfg.resume(); return true;
+      case "card": return card(arg);               // LT = -1, RT = +1
+      case "scroll": window.scrollBy({top: arg}); return true;
+    }
+    return false;
+  }
+
+  // ---- browser Gamepad API (stands down when the Gamerscore Overlay app is driving)
+  const BTN = {0: "a", 1: "b", 2: "x", 3: "y", 4: "lb", 5: "rb", 6: "lt", 7: "rt", 8: "view", 9: "menu", 12: "up", 13: "down", 14: "left", 15: "right"};
+  const REPEAT = new Set(["up", "down", "left", "right"]);
+  let prev = {}, nextAt = {}, raf = 0;
+  function fire(nm) {
+    if (nm === "lb") return cmd("tab", -1);
+    if (nm === "rb") return cmd("tab", 1);
+    if (nm === "lt") return cmd("card", -1);
+    if (nm === "rt") return cmd("card", 1);
+    return cmd(nm);
+  }
+  function poll() {
+    raf = 0;
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    if (!pads.length) { prev = {}; return; }
+    raf = requestAnimationFrame(poll);
+    if (window.__GSO_PAD__ || !document.hasFocus()) { prev = {}; return; }
+    const g = pads[0], now = performance.now(), cur = {}, ax = g.axes || [];
+    for (const [i, nm] of Object.entries(BTN)) cur[nm] = !!(g.buttons[i] && g.buttons[i].pressed);
+    if ((ax[1] || 0) < -0.6) cur.up = true;
+    if ((ax[1] || 0) > 0.6) cur.down = true;
+    if ((ax[0] || 0) < -0.6) cur.left = true;
+    if ((ax[0] || 0) > 0.6) cur.right = true;
+    for (const [nm, down] of Object.entries(cur)) {
+      if (down && !prev[nm]) { nextAt[nm] = now + 380; fire(nm); }                       // press
+      else if (down && REPEAT.has(nm) && now >= nextAt[nm]) { nextAt[nm] = now + 110; fire(nm); } // hold to repeat
+    }
+    const ry = ax[3] || 0;
+    if (Math.abs(ry) > 0.25) window.scrollBy({top: ry * 18});                            // right stick scrolls
+    prev = cur;
+  }
+  addEventListener("gamepadconnected", () => { padMode(true); if (!raf) raf = requestAnimationFrame(poll); });
+  addEventListener("mousedown", () => padMode(false), true);                             // the mouse switches back
+  if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) raf = requestAnimationFrame(poll);
+
+  return {cmd, tip};
+}
+
+
+/* ---------- start ---------- */
+try { history.scrollRestoration = "manual"; } catch (e) {}
+if (S.last) view = ITEMS[S.last].view;
+render(null); recompute(true);
+hist.swap({tensn: 1, view, depth: 0, y: 0});
+const Pad = createGuidePad({
+  views: () => VIEWS.map(([key, name]) => ({key, name})), currentView: () => view, navigate: k => navigate(k),
+  openSearch: () => btnSearch.click(), openSettings: () => btnMenu.click(), resume: () => btnResume.click(),
+  modal: () => modal, closeModal: () => closeModal(), back: () => { if (depth > 0) { history.back(); return true; } return false; },
+  content: () => main, header: () => $(".nav"),
+  units: ".stage, .stunt, .ach, .setrow, .run, .endrow, .result, .tools, .fix, .swit", cards: "main .card",
+  reveal: "[data-reveal]", hintBar: $("#padbar"), hintTip: $("#padtip")
+});
+window.GuidePad = {cmd: (name, arg) => Pad.cmd(name, arg), version: 1};
+
+</script>
+</body>
+</html>

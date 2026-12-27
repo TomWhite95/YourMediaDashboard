@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en" data-code="hcon" data-game="Hitman: Contracts" data-file="hcon-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hitman: Contracts — Achievement Tracker</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="No">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* ---- Tracker (below the hero) ---- */
+  h1,h2,h3,.big{font-family:var(--display)}
+  h2,h3{margin:0;line-height:1.25}
+  button{color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  body.modal-open{overflow:hidden}
+  .nav{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid var(--line)}
+  .nav-row{display:flex;align-items:center;gap:8px;padding-top:9px;padding-bottom:9px}
+  .pill{height:36px;padding:0 15px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;white-space:nowrap}
+  .pill[aria-current=page],.pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .score{margin-left:auto;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .score small{font-weight:500;color:var(--muted);font-size:12.5px}
+  main{max-width:1040px;margin:0 auto;padding:20px 20px 90px;min-height:70vh}
+  body.has-toast main{padding-bottom:360px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  .btn{min-height:38px;padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+  .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn:hover,.pill:hover,.tab:hover{border-color:#d9c6b3}
+  .bar{height:7px;border-radius:9px;background:#f1e8de;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+
+  /* Missions: a filing index of folder tabs joined to the open case file */
+  .files{display:grid;grid-template-columns:270px minmax(0,1fr);align-items:start}
+  .rail{display:flex;flex-direction:column;gap:5px;padding-top:14px}
+  .tab{position:relative;display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;width:100%;min-height:47px;
+       padding:6px 12px 6px 10px;border:1px solid var(--line);border-right:0;border-radius:12px 0 0 12px;background:#f7eee4}
+  .tab .n{font:700 17px/1 var(--display);text-align:center;color:var(--muted)}
+  .tab .t{font-weight:600;font-size:13.5px;line-height:1.25;min-width:0}
+  .tab .t span{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+  .tab[aria-current=true]{background:var(--card);z-index:2;margin-right:-1px;width:calc(100% + 1px)}
+  .tab[aria-current=true] .n{color:var(--accent)}
+  .pips{display:flex;gap:3px}
+  .pips i{width:8px;height:14px;border-radius:2px;border:1px solid #d9c9b9;background:transparent}
+  .pips i.on{background:#cfa9b3;border-color:#cfa9b3}
+  .pips i.sa{background:var(--accent);border-color:var(--accent)}
+  .file{padding:26px 28px 24px;min-height:690px}
+  .file-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+  .file-head h2{font-size:27px;letter-spacing:-.01em}
+  .grades{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+  fieldset.grade{border:0;margin:0;padding:0;min-width:0}
+  fieldset.grade legend{padding:0;margin-bottom:6px;font-weight:600;font-size:14px}
+  .seg{display:grid;grid-template-columns:repeat(4,auto);border:1px solid var(--line);border-radius:11px;background:#f7eee4;padding:3px;gap:2px}
+  .seg label{position:relative;display:grid;place-items:center;min-height:36px;padding:0 6px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-align:center}
+  .seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+  .seg label.low{background:#ecd6d9}
+  .seg label.sel{background:var(--accent);color:#fff}
+  .seg label.none.sel{background:var(--card);color:var(--muted);box-shadow:var(--shadow)}
+  .seg label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .chip{font-size:12px;line-height:1.3;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--page);color:var(--muted)}
+  .chip.ready{border-color:var(--accent);color:var(--accent);font-weight:600;background:var(--card)}
+  .chip.done{background:#ecd6d9;border-color:#ecd6d9;color:#7a2039}
+  .sec{margin-top:24px}
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:7px}
+  .sec-h h3{font-size:17px}
+  .link{color:var(--accent);font-weight:600;font-size:13.5px;padding:4px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#dcb4bf}
+  .row{display:grid;grid-template-columns:24px 1fr;gap:12px;padding:11px 6px;border-bottom:1px solid #f5ede4;border-radius:8px}
+  .row:last-child{border-bottom:0}
+  .row input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);cursor:pointer}
+  .row label{font-weight:600;cursor:pointer;display:block}
+  .row.on label{color:var(--muted)}
+  .row .note{font-size:13px;color:var(--muted)}
+  .row .warn{font-size:13px;color:#7a2039}
+  .flash{animation:fl 1.8s ease-out}
+  @keyframes fl{0%,45%{background:#f6e1e5}100%{background:transparent}}
+  .banner{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:#f6e9e6;border-radius:12px;padding:10px 14px;margin-top:16px;font-size:14px}
+  .banner div{display:flex;gap:8px;flex-wrap:wrap}
+  .foot{display:flex;justify-content:space-between;gap:10px;margin-top:26px}
+
+  /* Ratings */
+  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .sum .card{padding:16px 18px}
+  .sum h2{font-size:18px;margin-bottom:10px}
+  .strip{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:6px 0 9px}
+  .strip i{height:20px;border-radius:3px;background:#f1e8de}
+  .strip i.on{background:#cfa9b3}.strip i.sa{background:var(--accent)}
+  .board{margin-top:16px;padding:6px 20px}
+  .brow{display:grid;grid-template-columns:200px 1fr 1fr;gap:18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .brow:last-child{border-bottom:0}
+  .brow .chips{display:none}
+  .brow legend{font-size:12px!important;color:var(--muted);margin-bottom:3px!important}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;padding:14px 20px}
+
+  /* Achievements */
+  .ahead{padding:20px 22px}
+  .ahead .big{font-size:30px;font-weight:700;line-height:1.1}
+  .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}
+  select,input[type=search],textarea{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:7px 11px;min-height:38px}
+  .acat{display:flex;justify-content:space-between;align-items:baseline;margin:24px 2px 9px}
+  .acat h2{font-size:19px}
+  .alist{overflow:hidden}
+  .ach{border-bottom:1px solid var(--line)} .ach:last-child{border-bottom:0}
+  .ach>button{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;width:100%;padding:12px 16px}
+  .ach>button:hover{background:#fdf7f0}
+  .ach>button:focus-visible{outline-offset:-3px}
+  .g{display:grid;place-items:center;height:32px;border-radius:9px;background:#f1e8de;color:var(--muted);font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums}
+  .ach.got .g{background:var(--accent);color:#fff}
+  .ach b{display:block;font-weight:650;line-height:1.35}
+  .ach .d{color:var(--muted);font-size:13.5px;line-height:1.4}
+  .ach .r{font-size:12.5px;color:var(--muted);text-align:right;min-width:74px}
+  .ach .r .bar{height:5px;margin-top:4px}
+  .feeds{padding:2px 16px 14px 84px}
+  .feeds .q{margin:0 0 8px;color:#7a2039;font-size:14px}
+  .feeds ul{list-style:none;margin:0;padding:0;columns:2;column-gap:20px}
+  .feeds li{break-inside:avoid}
+  .feeds button{font-size:13.5px;padding:4px 0;line-height:1.35}
+  .feeds button:hover{text-decoration:underline}
+  .feeds .ok{color:var(--accent);font-weight:700}
+
+  /* Modals + toasts */
+  .dim{position:fixed;inset:0;z-index:50;background:rgba(31,26,22,.5);display:grid;place-items:center;padding:16px}
+  .modal{width:min(620px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);border-radius:20px;padding:20px 22px 24px;box-shadow:0 20px 60px rgba(40,20,10,.3)}
+  .modal-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+  .modal-h h2{font-size:21px}
+  .modal section{border-top:1px solid var(--line);padding:14px 0 4px;margin-top:12px}
+  .modal section h3{font-size:15.5px;margin-bottom:8px}
+  .modal input[type=search]{width:100%;font-size:16px}
+  .res{margin-top:10px}
+  .res button{display:block;width:100%;padding:9px 10px;border-radius:10px}
+  .res button:hover,.res button:focus-visible{background:#f7eee4}
+  .res small{display:block;color:var(--muted)}
+  .sw{display:flex;gap:10px;align-items:center;padding:5px 0;cursor:pointer}
+  .sw input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+  .fix{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #f5ede4}
+  .modal textarea{width:100%;min-height:70px;font-size:13px}
+  .msg{font-size:14px;color:#7a2039;min-height:1.5em;margin:6px 0 0}
+  .modal a{color:var(--accent)}
+  #toasts{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;flex-direction:column;gap:9px;width:min(350px,calc(100vw - 36px));pointer-events:none}
+  .toast{pointer-events:none;display:grid;grid-template-columns:48px 1fr 28px;gap:12px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:12px 10px 13px 12px;box-shadow:0 8px 30px rgba(60,30,20,.2)}
+  .toast .g{background:var(--accent);color:#fff}
+  .toast b{display:block;line-height:1.3}.toast .d{font-size:12.5px;color:var(--muted);line-height:1.35}
+  .toast .q{font-size:13.5px;line-height:1.4;margin-top:5px}
+  .toast button{pointer-events:auto;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:18px;color:var(--muted)}
+  @media (max-width:760px){
+    .nav-row{gap:6px}.pill{padding:0 11px;font-size:13px}.nav .score small{display:none}.nav .score{font-size:13.5px}
+    .files{display:block}
+    .rail{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:0 0 12px}
+    .tab,.tab[aria-current=true]{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:7px 2px;border-right:1px solid var(--line);border-radius:10px;width:auto;margin:0;min-height:50px}
+    .tab .t{display:none}.pips i{height:8px;width:7px}
+    .tab[aria-current=true]{border-color:var(--accent)}
+    .file{padding:18px 16px;min-height:0}.file-head h2{font-size:23px}
+    .grades,.sum{grid-template-columns:1fr}
+    .brow{grid-template-columns:1fr;gap:9px}.board{padding:4px 16px}
+    .seg label{font-size:12.5px;padding:0 3px}
+    .ach>button{grid-template-columns:44px 1fr;gap:12px;padding:12px}
+    .ach .r{grid-column:2;text-align:left}.feeds{padding:0 12px 12px 68px}.feeds ul{columns:1}
+    #toasts{right:12px;bottom:12px;width:calc(100vw - 24px)}
+  }
+  @media (prefers-reduced-motion:reduce){.flash{animation:none;background:#f6e1e5}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">Hitman: Contracts / <b>Missions</b></div>
+    <button class="sq" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Hitman: Contracts">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">Hitman: Contracts</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<div class="nav"><nav class="wrap nav-row" aria-label="Sections"></nav></div>
+<main></main>
+<div id="toasts" role="status" aria-live="polite"></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+(() => {
+"use strict";
+const GAME = "hcon", KEY = "hcon-tracker-v1", TOTAL = 1000;
+const MISSIONS = [
+  {"id": "m01", "n": 1, "name": "Asylum Aftermath", "place": "Satu Mare, Romania", "region": "Romania"},
+  {"id": "m02", "n": 2, "name": "The Meat King's Party", "place": "Bucharest, Romania", "region": "Romania"},
+  {"id": "m03", "n": 3, "name": "The Bjarkhov Bomb", "place": "Kamchatka, Russia", "region": "Kamchatka"},
+  {"id": "m04", "n": 4, "name": "Beldingford Manor", "place": "Beldingford Estate, England", "region": "England"},
+  {"id": "m05", "n": 5, "name": "Rendezvous in Rotterdam", "place": "Rotterdam, Netherlands", "region": "Rotterdam"},
+  {"id": "m06", "n": 6, "name": "Deadly Cargo", "place": "Rotterdam, Netherlands", "region": "Rotterdam"},
+  {"id": "m07", "n": 7, "name": "Traditions of the Trade", "place": "Budapest, Hungary", "region": "Budapest"},
+  {"id": "m08", "n": 8, "name": "Slaying a Dragon", "place": "Hong Kong", "region": "Hong Kong"},
+  {"id": "m09", "n": 9, "name": "The Wang Fou Incident", "place": "Hong Kong", "region": "Hong Kong"},
+  {"id": "m10", "n": 10, "name": "The Seafood Massacre", "place": "Hong Kong", "region": "Hong Kong"},
+  {"id": "m11", "n": 11, "name": "The Lee Hong Assassination", "place": "Hong Kong", "region": "Hong Kong"},
+  {"id": "m12", "n": 12, "name": "Hunter and Hunted", "place": "Paris, France", "region": "Paris"}
+];
+const ITEMS = [
+  {"id": "hcon-kill-m02-chicken", "m": "m02", "kind": "kill", "n": 1, "name": "Serve Sturrock His Chicken and Finish Him in His Room", "done": "You carried the roast chicken in and killed Sturrock in his room on that visit."},
+  {"id": "hcon-kill-m02-cleaver", "m": "m02", "kind": "kill", "n": 2, "name": "Kill Sturrock With a Cleaver in the Butcher's Uniform", "done": "Sturrock died to a cleaver while you wore the butcher's uniform."},
+  {"id": "hcon-kill-m02-skylight", "m": "m02", "kind": "kill", "n": 3, "name": "Shoot Sturrock Through the Roof Window", "done": "Sturrock was shot from the roof, through the window."},
+  {"id": "hcon-kill-m02-opium", "m": "m02", "kind": "kill", "n": 4, "name": "Give Puscus an Opium Pipe, Then Kill Him", "done": "Puscus took the pipe from you and never sobered up."},
+  {"id": "hcon-kill-m02-cubicle", "m": "m02", "kind": "kill", "n": 5, "name": "Ambush Puscus From a Toilet Cubicle", "done": "You waited in a cubicle and killed Puscus at the sinks."},
+  {"id": "hcon-kill-m02-boltgun", "m": "m02", "kind": "kill", "n": 6, "name": "Sneak Up and Kill an Enemy With the Bolt Gun", "done": "An enemy died to the bolt gun without seeing you."},
+  {"id": "hcon-kill-m02-meathook", "m": "m02", "kind": "kill", "n": 7, "name": "Hang a Body on the Motorised Meat Rail", "done": "A body is hanging from a hook on the moving rail."},
+  {"id": "hcon-kill-m03-stew", "m": "m03", "kind": "kill", "n": 1, "name": "Spike Fuchs's Stew With Laxative and Catch Him in the Toilets", "done": "Fuchs ate the spiked stew and died on the toilet break."},
+  {"id": "hcon-kill-m03-tower", "m": "m03", "kind": "kill", "n": 2, "name": "Shoot Bjarkhov From the Tower", "done": "Bjarkhov was shot from the tower."},
+  {"id": "hcon-kill-m03-train", "m": "m03", "kind": "kill", "n": 3, "name": "Ride the Train to Reach Bjarkhov, Then Kill Him", "done": "You followed the guard aboard the train and killed Bjarkhov."},
+  {"id": "hcon-kill-m04-pillow", "m": "m04", "kind": "kill", "n": 1, "name": "Smother Lord Winston With a Pillow", "done": "Lord Winston was smothered in bed."},
+  {"id": "hcon-kill-m04-milk", "m": "m04", "kind": "kill", "n": 2, "name": "Poison Lord Winston's Milk", "done": "Lord Winston drank the poisoned milk."},
+  {"id": "hcon-kill-m04-barn", "m": "m04", "kind": "kill", "n": 3, "name": "Shoot Lord Winston From the Barn", "done": "Lord Winston was shot from the barn."},
+  {"id": "hcon-kill-m04-cask", "m": "m04", "kind": "kill", "n": 4, "name": "Poison Alistair's Whisky Cask", "done": "Alistair drank from the poisoned cask."},
+  {"id": "hcon-kill-m04-petrol", "m": "m04", "kind": "kill", "n": 5, "name": "Drop a Petrol Can Down the Chimney on Alistair", "done": "The petrol can went down the chimney and took Alistair with it."},
+  {"id": "hcon-kill-m05-safe", "m": "m05", "kind": "kill", "n": 1, "name": "Strangle Van Leuven at His Safe", "done": "Van Leuven was strangled while he had his safe open."},
+  {"id": "hcon-kill-m05-ink", "m": "m05", "kind": "kill", "n": 2, "name": "Poison Van Leuven's Tattoo Ink", "done": "Van Leuven was killed by the poisoned ink."},
+  {"id": "hcon-kill-m05-window", "m": "m05", "kind": "kill", "n": 3, "name": "Shoot Van Leuven Through His Window", "done": "Van Leuven was shot through his window."},
+  {"id": "hcon-kill-m05-car", "m": "m05", "kind": "kill", "n": 4, "name": "Drop the Suspended Car on the Guard", "done": "The car came down on the guard when you cut the power."},
+  {"id": "hcon-kill-m06-cabin", "m": "m06", "kind": "kill", "n": 1, "name": "Strangle Deruzhka in His Office Aboard the Ship", "done": "Deruzhka was strangled in his office."},
+  {"id": "hcon-kill-m06-raid", "m": "m06", "kind": "kill", "n": 2, "name": "Kill Deruzhka on the Bridge During the SWAT Raid", "done": "Deruzhka died on the bridge while the raid was on."},
+  {"id": "hcon-kill-m06-roof", "m": "m06", "kind": "kill", "n": 3, "name": "Shoot Deruzhka From the Warehouse Roof", "done": "Deruzhka was shot from the southern warehouse roof."},
+  {"id": "hcon-kill-m07-pool", "m": "m07", "kind": "kill", "n": 1, "name": "Drown Fritz in the Pool", "done": "Fritz drowned in the pool."},
+  {"id": "hcon-kill-m07-sauna", "m": "m07", "kind": "kill", "n": 2, "name": "Turn Up the Heat on Fritz in the Sauna", "done": "The sauna heat finished Fritz off."},
+  {"id": "hcon-kill-m07-whisky", "m": "m07", "kind": "kill", "n": 3, "name": "Poison Fritz's Whisky at the Bar", "done": "Fritz drank the poisoned whisky."},
+  {"id": "hcon-kill-m07-shower", "m": "m07", "kind": "kill", "n": 4, "name": "Shoot Franz in the Shower", "done": "Franz was shot in the shower."},
+  {"id": "hcon-kill-m07-snipe", "m": "m07", "kind": "kill", "n": 5, "name": "Shoot Franz From Outside the Hotel", "done": "Franz was shot from outside the building."},
+  {"id": "hcon-kill-m08-tea", "m": "m08", "kind": "kill", "n": 1, "name": "Poison the Tea at the Meeting", "done": "The Red Dragon negotiator drank the poisoned tea."},
+  {"id": "hcon-kill-m08-arch", "m": "m08", "kind": "kill", "n": 2, "name": "Shoot the Negotiator Through the Archway", "done": "The Red Dragon negotiator was shot from the mound, through the archway."},
+  {"id": "hcon-kill-m08-car", "m": "m08", "kind": "kill", "n": 3, "name": "Blow Up the Negotiator's Car", "done": "The car bomb killed the Red Dragon negotiator."},
+  {"id": "hcon-kill-m09-limo", "m": "m09", "kind": "kill", "n": 1, "name": "Blow Up the Limousine as It Passes the Guards", "done": "The limo bomb went off beside the waiting Triad guards."},
+  {"id": "hcon-kill-m09-balcony", "m": "m09", "kind": "kill", "n": 2, "name": "Shoot the Last Two Triad Guards From the Balcony", "done": "Both remaining guards were shot from the restaurant balcony."},
+  {"id": "hcon-kill-m10-drinks", "m": "m10", "kind": "kill", "n": 1, "name": "Poison the Drinks Sent Up Through the Kitchen Hatch", "done": "The meeting drank the poisoned round."},
+  {"id": "hcon-kill-m10-scaffold", "m": "m10", "kind": "kill", "n": 2, "name": "Shoot a Target at the Meeting From the Scaffolding", "done": "A target at the meeting was shot from the scaffolding."},
+  {"id": "hcon-kill-m11-soup", "m": "m11", "kind": "kill", "n": 1, "name": "Spike the Soup, Then Strangle Hong While His Bodyguard Is Away", "done": "The laxative soup got rid of Zun and you strangled Hong."},
+  {"id": "hcon-kill-m11-balcony", "m": "m11", "kind": "kill", "n": 2, "name": "Ambush Hong on His Balcony", "done": "Hong was killed on his balcony."},
+  {"id": "hcon-kill-m11-garden", "m": "m11", "kind": "kill", "n": 3, "name": "Shoot Hong From the Garden", "done": "Hong was shot from the garden, through the railings."},
+  {"id": "hcon-kill-m12-wire", "m": "m12", "kind": "kill", "n": 1, "name": "Strangle Fournier While the SWAT Team Looks Away", "done": "Fournier was strangled with officers close by."},
+  {"id": "hcon-side-m01-patient", "m": "m01", "kind": "side", "n": 1, "name": "Give a Syringe to the Shaking Patient", "done": "The patient took the syringe from you."},
+  {"id": "hcon-side-m02-guest", "m": "m02", "kind": "side", "n": 1, "name": "Kill the Guest Who Took the Girl", "done": "The guest who had her is dead."},
+  {"id": "hcon-side-m06-bug", "m": "m06", "kind": "side", "n": 1, "name": "Plant the GPS Transmitter on the Car", "done": "The transmitter is on the car."},
+  {"id": "hcon-side-m06-disarm", "m": "m06", "kind": "side", "n": 2, "name": "Disarm the Bomb", "done": "The bomb aboard the ship is disarmed."},
+  {"id": "hcon-side-m11-woman", "m": "m11", "kind": "side", "n": 1, "name": "Free the Captive Woman", "done": "She got away from the brothel with your help."},
+  {"id": "hcon-side-m11-agent", "m": "m11", "kind": "side", "n": 2, "name": "Free the Captive Agent", "done": "The agent is free and told you what he knows."},
+  {"id": "hcon-exit-m01-ledge", "m": "m01", "kind": "exit", "n": 1, "name": "Escape by Jumping From the Balcony Ledge", "done": "You left over the ledge instead of by car."},
+  {"id": "hcon-exit-m02-roof", "m": "m02", "kind": "exit", "n": 1, "name": "Escape by Jumping From the Roof to the Trucks", "done": "You left over the roof and onto the trucks."},
+  {"id": "hcon-exit-m12-ambulance", "m": "m12", "kind": "exit", "n": 1, "name": "Escape in the Ambulance", "done": "You drove away in the ambulance."},
+  {"id": "hcon-find-keycard", "m": "m09", "kind": "find", "n": 1, "name": "Carry the Asylum Keycard Out of the Mission", "done": "You finished the mission with the keycard still in your inventory.", "warn": "Keep the card in your inventory until the mission ends, or it won't come with you. Replay the mission if you miss it."},
+  {"id": "hcon-find-minigun", "m": "m01", "kind": "find", "n": 1, "name": "Open the Locked Room With the Minigun", "done": "The keycard opened the room and you found the minigun.", "warn": "Needs the keycard from a later mission. Come back and replay this one afterwards.", "grants": "hcon-find-keycard"},
+  {"id": "hcon-find-gold", "m": "m01", "kind": "find", "n": 2, "name": "Open the Locked Room With the Gold Desert Eagles", "done": "The keycard opened the room and you found the gold pair.", "warn": "Needs the keycard from a later mission. Come back and replay this one afterwards.", "grants": "hcon-find-keycard"},
+  {"id": "hcon-train-range", "m": "m00", "kind": "train", "n": 1, "name": "Have a Session on the Shooting Range", "done": "You had a proper go on the Training Area's shooting range."},
+  {"id": "hcon-rate-massmurderer", "m": "rating", "kind": "rating", "n": 1, "name": "Finish Any Mission With the Mass Murderer Rating", "done": "The results screen said Mass Murderer."}
+];
+const ACHIEVEMENTS = [
+  {"id": "hcon-ach-0001", "title": "Discharged Against Advice", "desc": "Complete Asylum Aftermath", "points": 15, "toast": "Checked yourself out without so much as a signature. The paperwork alone will kill someone.", "cat": "Story", "need": ["m01.c1"], "rev": ["m01"]},
+  {"id": "hcon-ach-0002", "title": "Off the Menu", "desc": "Complete The Meat King's Party", "points": 20, "toast": "You'll never look at a mixed grill the same way again. Neither will the health inspector.", "cat": "Story", "need": ["m02.c1"], "rev": ["m02"]},
+  {"id": "hcon-ach-0003", "title": "Cold War Leftovers", "desc": "Complete The Bjarkhov Bomb", "points": 21, "toast": "Siberia, in a suit. Frozen to the bone, but impeccably dressed.", "cat": "Story", "need": ["m03.c1"], "rev": ["m03"]},
+  {"id": "hcon-ach-0004", "title": "Country House Rules", "desc": "Complete Beldingford Manor", "points": 21, "toast": "The landed gentry, now slightly more landed. Mind the gravel on your way out.", "cat": "Story", "need": ["m04.c1"], "rev": ["m04"]},
+  {"id": "hcon-ach-0005", "title": "Going Dutch", "desc": "Complete Rendezvous in Rotterdam", "points": 20, "toast": "Bikers, booze and a business meeting that overran. You settled the bill beautifully.", "cat": "Story", "need": ["m05.c1"], "rev": ["m05"]},
+  {"id": "hcon-ach-0006", "title": "Ship Happens", "desc": "Complete Deadly Cargo", "points": 20, "toast": "Out of the harbour and smelling faintly of diesel. The tie survived, which is what matters.", "cat": "Story", "need": ["m06.c1"], "rev": ["m06"]},
+  {"id": "hcon-ach-0007", "title": "Do Not Disturb", "desc": "Complete Traditions of the Trade", "points": 23, "toast": "Lovely hotel. Shame about the reviews you've just caused.", "cat": "Story", "need": ["m07.c1"], "rev": ["m07"]},
+  {"id": "hcon-ach-0008", "title": "Walk in the Park", "desc": "Complete Slaying a Dragon", "points": 17, "toast": "Fresh air, bit of greenery, light political sabotage. Does you the world of good.", "cat": "Story", "need": ["m08.c1"], "rev": ["m08"]},
+  {"id": "hcon-ach-0009", "title": "Table for None", "desc": "Complete The Wang Fou Incident", "points": 17, "toast": "The kitchen's still open but the mood's gone a bit flat. Can't think why.", "cat": "Story", "need": ["m09.c1"], "rev": ["m09"]},
+  {"id": "hcon-ach-0010", "title": "Catch of the Day", "desc": "Complete The Seafood Massacre", "points": 22, "toast": "Very fresh, very local, very dead. Nobody's asking for the dessert menu.", "cat": "Story", "need": ["m10.c1"], "rev": ["m10"]},
+  {"id": "hcon-ach-0011", "title": "Hong, Drawn and Quartered", "desc": "Complete The Lee Hong Assassination", "points": 25, "toast": "A whole empire, undone by a bald man with good manners. Take the rest of the day off.", "cat": "Story", "need": ["m11.c1"], "rev": ["m11"]},
+  {"id": "hcon-ach-0012", "title": "Taxi for Forty-Seven", "desc": "Complete Hunter and Hunted", "points": 24, "toast": "Out the door and into the night without a crease. Leave a nice tip.", "cat": "Story", "need": ["m12.c1"], "rev": ["m12"]},
+  {"id": "hcon-ach-0013", "title": "Bucharest and Relaxation", "desc": "Complete Every Mission in Romania", "points": 15, "toast": "Two stops, no souvenirs, several stains. The tourist board would like a word.", "cat": "Story", "need": ["m01.c1", "m02.c1"], "rev": ["m01", "m02"]},
+  {"id": "hcon-ach-0014", "title": "Double Dutch", "desc": "Complete Every Mission in Rotterdam", "points": 15, "toast": "Didn't see a single tulip. Saw plenty of other things you'd rather forget.", "cat": "Story", "need": ["m05.c1", "m06.c1"], "rev": ["m05", "m06"]},
+  {"id": "hcon-ach-0015", "title": "Triad and Tested", "desc": "Complete Every Mission in Hong Kong", "points": 35, "toast": "One very busy business trip. Shame you can't claim any of it on expenses.", "cat": "Story", "need": ["m08.c1", "m09.c1", "m10.c1", "m11.c1"], "rev": ["m08", "m09", "m10", "m11"]},
+  {"id": "hcon-ach-0016", "title": "Contract Terminated", "desc": "Finish the Story by Completing All Twelve Missions", "points": 100, "toast": "That's the lot, you magnificent bald menace. Hang the suit up, pour something expensive and check the door's locked.", "cat": "Story", "need": ["m01.c1", "m02.c1", "m03.c1", "m04.c1", "m05.c1", "m06.c1", "m07.c1", "m08.c1", "m09.c1", "m10.c1", "m11.c1", "m12.c1"], "rev": []},
+  {"id": "hcon-ach-0017", "title": "Carpathian Expertise", "desc": "Complete Every Mission in Romania on Expert or Higher", "points": 4, "toast": "Harder guards, same haircut. You're getting the hang of this.", "cat": "Difficulty", "need": ["m01.c2", "m02.c2"], "rev": ["m01", "m02"]},
+  {"id": "hcon-ach-0018", "title": "Dutch Courage", "desc": "Complete Every Mission in Rotterdam on Expert or Higher", "points": 4, "toast": "Didn't even need a drink first. Have one now, you've earned it.", "cat": "Difficulty", "need": ["m05.c2", "m06.c2"], "rev": ["m05", "m06"]},
+  {"id": "hcon-ach-0019", "title": "Harbour Master", "desc": "Complete Every Mission in Hong Kong on Expert or Higher", "points": 8, "toast": "Four for four with fewer second chances. The harbour's yours, more or less.", "cat": "Difficulty", "need": ["m08.c2", "m09.c2", "m10.c2", "m11.c2"], "rev": ["m08", "m09", "m10", "m11"]},
+  {"id": "hcon-ach-0020", "title": "Expert Witness", "desc": "Complete Every Mission on Expert or Higher", "points": 14, "toast": "Best kind of witness, too: the only one left. Very tidy.", "cat": "Difficulty", "need": ["m01.c2", "m02.c2", "m03.c2", "m04.c2", "m05.c2", "m06.c2", "m07.c2", "m08.c2", "m09.c2", "m10.c2", "m11.c2", "m12.c2"], "rev": []},
+  {"id": "hcon-ach-0021", "title": "Professional Opinion", "desc": "Complete Asylum Aftermath on Professional", "points": 4, "toast": "Second opinion delivered, no safety net supplied. The doctors concur.", "cat": "Difficulty", "need": ["m01.c3"], "rev": ["m01"]},
+  {"id": "hcon-ach-0022", "title": "Prime Cut", "desc": "Complete The Meat King's Party on Professional", "points": 5, "toast": "The good stuff, that. Not a scrap of gristle on it.", "cat": "Difficulty", "need": ["m02.c3"], "rev": ["m02"]},
+  {"id": "hcon-ach-0023", "title": "Sub-Zero Tolerance", "desc": "Complete The Bjarkhov Bomb on Professional", "points": 6, "toast": "Ice cold, start to finish. Somebody get this man a hot chocolate.", "cat": "Difficulty", "need": ["m03.c3"], "rev": ["m03"]},
+  {"id": "hcon-ach-0024", "title": "Upper-Class Honours", "desc": "Complete Beldingford Manor on Professional", "points": 5, "toast": "A first in Applied Trespass. The robes come with a matching garrotte.", "cat": "Difficulty", "need": ["m04.c3"], "rev": ["m04"]},
+  {"id": "hcon-ach-0025", "title": "Easy Rider, Hard Mode", "desc": "Complete Rendezvous in Rotterdam on Professional", "points": 5, "toast": "All that leather and not one of them could lay a glove on you.", "cat": "Difficulty", "need": ["m05.c3"], "rev": ["m05"]},
+  {"id": "hcon-ach-0026", "title": "Hard to Port", "desc": "Complete Deadly Cargo on Professional", "points": 5, "toast": "Steady hands and dry feet. The sea's got nothing on you.", "cat": "Difficulty", "need": ["m06.c3"], "rev": ["m06"]},
+  {"id": "hcon-ach-0027", "title": "Five-Star Service", "desc": "Complete Traditions of the Trade on Professional", "points": 6, "toast": "Turn-down service was a bit final, but otherwise faultless.", "cat": "Difficulty", "need": ["m07.c3"], "rev": ["m07"]},
+  {"id": "hcon-ach-0028", "title": "Dragon's Den", "desc": "Complete Slaying a Dragon on Professional", "points": 4, "toast": "Terrible pitch, dreadful numbers. And for that reason, he's out.", "cat": "Difficulty", "need": ["m08.c3"], "rev": ["m08"]},
+  {"id": "hcon-ach-0029", "title": "Chef's Special", "desc": "Complete The Wang Fou Incident on Professional", "points": 4, "toast": "Off the menu, done to perfection, and served at exactly the right moment.", "cat": "Difficulty", "need": ["m09.c3"], "rev": ["m09"]},
+  {"id": "hcon-ach-0030", "title": "Cod Complex", "desc": "Complete The Seafood Massacre on Professional", "points": 5, "toast": "Bit full of yourself after that one, and honestly? Fair enough.", "cat": "Difficulty", "need": ["m10.c3"], "rev": ["m10"]},
+  {"id": "hcon-ach-0031", "title": "Hard Boiled", "desc": "Complete The Lee Hong Assassination on Professional", "points": 6, "toast": "Didn't crack once. Bald, smooth and unbreakable: you're basically the egg.", "cat": "Difficulty", "need": ["m11.c3"], "rev": ["m11"]},
+  {"id": "hcon-ach-0032", "title": "French Exit", "desc": "Complete Hunter and Hunted on Professional", "points": 5, "toast": "Left without saying goodbye. Rude, but in this line of work, essential.", "cat": "Difficulty", "need": ["m12.c3"], "rev": ["m12"]},
+  {"id": "hcon-ach-0033", "title": "Consummate Professional", "desc": "Complete Every Mission on Professional", "points": 30, "toast": "Twelve for twelve at the top of the trade. Go on, put it on the business cards.", "cat": "Difficulty", "need": ["m01.c3", "m02.c3", "m03.c3", "m04.c3", "m05.c3", "m06.c3", "m07.c3", "m08.c3", "m09.c3", "m10.c3", "m11.c3", "m12.c3"], "rev": []},
+  {"id": "hcon-ach-0034", "title": "Quiet on the Ward", "desc": "Earn Silent Assassin on Asylum Aftermath", "points": 6, "toast": "In your slippers, more or less. Nurse didn't hear a thing.", "cat": "Silent Assassin & Ratings", "need": ["m01.s1"], "rev": ["m01"]},
+  {"id": "hcon-ach-0035", "title": "Silence of the Hams", "desc": "Earn Silent Assassin on The Meat King's Party", "points": 7, "toast": "All that meat and not one squeal. Unsettlingly good work.", "cat": "Silent Assassin & Ratings", "need": ["m02.s1"], "rev": ["m02"]},
+  {"id": "hcon-ach-0036", "title": "Run Silent, Run Deep", "desc": "Earn Silent Assassin on The Bjarkhov Bomb", "points": 8, "toast": "An entire naval base and nobody so much as coughed. Outrageous.", "cat": "Silent Assassin & Ratings", "need": ["m03.s1"], "rev": ["m03"]},
+  {"id": "hcon-ach-0037", "title": "Quiet Weekend in the Country", "desc": "Earn Silent Assassin on Beldingford Manor", "points": 7, "toast": "Birdsong, a gentle breeze, absolutely no screaming. Idyllic.", "cat": "Silent Assassin & Ratings", "need": ["m04.s1"], "rev": ["m04"]},
+  {"id": "hcon-ach-0038", "title": "Noise Complaint", "desc": "Earn Silent Assassin on Rendezvous in Rotterdam", "points": 7, "toast": "The neighbours have no notes. The band, on the other hand, was murder.", "cat": "Silent Assassin & Ratings", "need": ["m05.s1"], "rev": ["m05"]},
+  {"id": "hcon-ach-0039", "title": "Loose Lips", "desc": "Earn Silent Assassin on Deadly Cargo", "points": 7, "toast": "Sank precisely nothing, because yours were shut. Textbook.", "cat": "Silent Assassin & Ratings", "need": ["m06.s1"], "rev": ["m06"]},
+  {"id": "hcon-ach-0040", "title": "Quiet Floor, Please", "desc": "Earn Silent Assassin on Traditions of the Trade", "points": 8, "toast": "Even the lift music was louder than you. The concierge sends his regards.", "cat": "Silent Assassin & Ratings", "need": ["m07.s1"], "rev": ["m07"]},
+  {"id": "hcon-ach-0041", "title": "Crouching Hitman", "desc": "Earn Silent Assassin on Slaying a Dragon", "points": 5, "toast": "Hidden everything. Didn't ruffle so much as a duck.", "cat": "Silent Assassin & Ratings", "need": ["m08.s1"], "rev": ["m08"]},
+  {"id": "hcon-ach-0042", "title": "Compliments to Nobody", "desc": "Earn Silent Assassin on The Wang Fou Incident", "points": 6, "toast": "In, out, and not one name in the reservations book. Class.", "cat": "Silent Assassin & Ratings", "need": ["m09.s1"], "rev": ["m09"]},
+  {"id": "hcon-ach-0043", "title": "Clammed Up", "desc": "Earn Silent Assassin on The Seafood Massacre", "points": 8, "toast": "Nobody saw, nobody heard, nobody's talking. Shellfish, the lot of them.", "cat": "Silent Assassin & Ratings", "need": ["m10.s1"], "rev": ["m10"]},
+  {"id": "hcon-ach-0044", "title": "Not So Much as a Gong", "desc": "Earn Silent Assassin on The Lee Hong Assassination", "points": 8, "toast": "The quietest thing ever to happen to that house. Including the furniture.", "cat": "Silent Assassin & Ratings", "need": ["m11.s1"], "rev": ["m11"]},
+  {"id": "hcon-ach-0045", "title": "Mime Artist", "desc": "Earn Silent Assassin on Hunter and Hunted", "points": 7, "toast": "Trapped in an invisible box, and then suddenly not. Bravo.", "cat": "Silent Assassin & Ratings", "need": ["m12.s1"], "rev": ["m12"]},
+  {"id": "hcon-ach-0046", "title": "Silence Is Golden", "desc": "Earn Silent Assassin on Every Mission", "points": 20, "toast": "Twelve jobs and not a peep. Librarians speak of you in hushed tones, naturally.", "cat": "Silent Assassin & Ratings", "need": ["m01.s1", "m02.s1", "m03.s1", "m04.s1", "m05.s1", "m06.s1", "m07.s1", "m08.s1", "m09.s1", "m10.s1", "m11.s1", "m12.s1"], "rev": []},
+  {"id": "hcon-ach-0047", "title": "The Quiet Type", "desc": "Earn Silent Assassin on Every Mission on Expert or Higher", "points": 20, "toast": "Must be murder getting a conversation out of you at parties.", "cat": "Silent Assassin & Ratings", "need": ["m01.s2", "m02.s2", "m03.s2", "m04.s2", "m05.s2", "m06.s2", "m07.s2", "m08.s2", "m09.s2", "m10.s2", "m11.s2", "m12.s2"], "rev": []},
+  {"id": "hcon-ach-0048", "title": "Transylvanian Whisper", "desc": "Earn Silent Assassin on Every Romanian Mission on Professional", "points": 8, "toast": "Pale, silent, only seen at night. The locals have started hanging garlic.", "cat": "Silent Assassin & Ratings", "need": ["m01.s3", "m02.s3"], "rev": ["m01", "m02"]},
+  {"id": "hcon-ach-0049", "title": "Clogs Off at the Door", "desc": "Earn Silent Assassin on Every Rotterdam Mission on Professional", "points": 8, "toast": "Stocking feet the whole way. Considerate and terrifying in equal measure.", "cat": "Silent Assassin & Ratings", "need": ["m05.s3", "m06.s3"], "rev": ["m05", "m06"]},
+  {"id": "hcon-ach-0050", "title": "Let Sleeping Dragons Lie", "desc": "Earn Silent Assassin on Every Hong Kong Mission on Professional", "points": 15, "toast": "Tiptoed past the lot of them. That's not skill any more, that's showing off.", "cat": "Silent Assassin & Ratings", "need": ["m08.s3", "m09.s3", "m10.s3", "m11.s3"], "rev": ["m08", "m09", "m10", "m11"]},
+  {"id": "hcon-ach-0051", "title": "Ghost in the Barcode", "desc": "Earn Silent Assassin on Every Mission on Professional", "points": 40, "toast": "Flawless. Absurd. Slightly worrying, if we're honest. There's nobody left to impress, so go and frighten a mirror.", "cat": "Silent Assassin & Ratings", "need": ["m01.s3", "m02.s3", "m03.s3", "m04.s3", "m05.s3", "m06.s3", "m07.s3", "m08.s3", "m09.s3", "m10.s3", "m11.s3", "m12.s3"], "rev": []},
+  {"id": "hcon-ach-0052", "title": "Subtlety Was Unavailable", "desc": "Finish Any Mission With the Mass Murderer Rating", "points": 3, "toast": "Well, that's one way to make sure there are no witnesses. The suit's ruined, you know.", "cat": "Silent Assassin & Ratings", "need": ["hcon-rate-massmurderer"], "rev": []},
+  {"id": "hcon-ach-0053", "title": "Bedside Manner", "desc": "Give a Syringe to the Shaking Patient in Asylum Aftermath", "points": 3, "toast": "Five stars for patient care. Zero for the rest of the building, but still.", "cat": "Side Encounters", "need": ["hcon-side-m01-patient"], "rev": ["m01"]},
+  {"id": "hcon-ach-0054", "title": "Party Pooper", "desc": "Kill the Guest Who Took the Girl in The Meat King's Party", "points": 5, "toast": "Nobody was paying you for that one. Didn't half feel like good value, though.", "cat": "Side Encounters", "need": ["hcon-side-m02-guest"], "rev": ["m02"]},
+  {"id": "hcon-ach-0055", "title": "Bug Report", "desc": "Plant the GPS Transmitter on the Car in Deadly Cargo", "points": 4, "toast": "Issue logged, status: tracked. More than most IT departments manage.", "cat": "Side Encounters", "need": ["hcon-side-m06-bug"], "rev": ["m06"]},
+  {"id": "hcon-ach-0056", "title": "Red Wire, Blue Wire", "desc": "Disarm the Bomb in Deadly Cargo", "points": 6, "toast": "Rotterdam gets to keep being Rotterdam. You're welcome, everyone.", "cat": "Side Encounters", "need": ["hcon-side-m06-disarm"], "rev": ["m06"]},
+  {"id": "hcon-ach-0057", "title": "Knight in Black Tie", "desc": "Free the Captive Woman in The Lee Hong Assassination", "points": 5, "toast": "Careful, that was nearly a feeling. We won't tell the Agency.", "cat": "Side Encounters", "need": ["hcon-side-m11-woman"], "rev": ["m11"]},
+  {"id": "hcon-ach-0058", "title": "The Special Relationship", "desc": "Free the Captive Agent in The Lee Hong Assassination", "points": 5, "toast": "Him again. One of these days he'll manage a whole week without being tied to something.", "cat": "Side Encounters", "need": ["hcon-side-m11-agent"], "rev": ["m11"]},
+  {"id": "hcon-ach-0059", "title": "Soft Spot", "desc": "Finish Every Side Encounter", "points": 6, "toast": "Six good deeds, or near enough. Keep it up and they'll revoke your barcode.", "cat": "Side Encounters", "need": ["hcon-side-m01-patient", "hcon-side-m02-guest", "hcon-side-m06-bug", "hcon-side-m06-disarm", "hcon-side-m11-woman", "hcon-side-m11-agent"], "rev": []},
+  {"id": "hcon-ach-0060", "title": "Winner Winner", "desc": "Serve Sturrock His Chicken and Finish Him in His Room", "points": 5, "toast": "Dinner is served, and so was he. Not a word about the gravy.", "cat": "Set-Pieces", "need": ["hcon-kill-m02-chicken"], "rev": ["m02"]},
+  {"id": "hcon-ach-0061", "title": "Cutting Out the Middleman", "desc": "Kill Sturrock With a Cleaver in the Butcher's Uniform", "points": 4, "toast": "In fairness, you were dressed for it. Somebody hose that apron down.", "cat": "Set-Pieces", "need": ["hcon-kill-m02-cleaver"], "rev": ["m02"]},
+  {"id": "hcon-ach-0062", "title": "Skylight Robbery", "desc": "Shoot Sturrock Through the Roof Window", "points": 4, "toast": "Lovely natural light up here. Bit of a draught downstairs now, mind.", "cat": "Set-Pieces", "need": ["hcon-kill-m02-skylight"], "rev": ["m02"]},
+  {"id": "hcon-ach-0063", "title": "Pipe Down", "desc": "Give Puscus an Opium Pipe, Then Kill Him", "points": 4, "toast": "Most relaxed a lawyer has ever been. Still billed for the hour, probably.", "cat": "Set-Pieces", "need": ["hcon-kill-m02-opium"], "rev": ["m02"]},
+  {"id": "hcon-ach-0064", "title": "Engaged", "desc": "Ambush Puscus From a Toilet Cubicle", "points": 4, "toast": "Lurking in the loos in somebody else's clothes. Your mother would be so proud.", "cat": "Set-Pieces", "need": ["hcon-kill-m02-cubicle"], "rev": ["m02"]},
+  {"id": "hcon-ach-0065", "title": "Bolt From the Blue", "desc": "Sneak Up and Kill an Enemy With the Bolt Gun in The Meat King's Party", "points": 4, "toast": "Right tool, wrong livestock. He never saw it coming, which is the whole idea.", "cat": "Set-Pieces", "need": ["hcon-kill-m02-boltgun"], "rev": ["m02"]},
+  {"id": "hcon-ach-0066", "title": "Hang Time", "desc": "Hang a Body on the Motorised Meat Rail in The Meat King's Party", "points": 4, "toast": "Round and round he goes. Worst sushi conveyor in Europe.", "cat": "Set-Pieces", "need": ["hcon-kill-m02-meathook"], "rev": ["m02"]},
+  {"id": "hcon-ach-0067", "title": "The Full English", "desc": "Pull Off Every Set-Piece in The Meat King's Party", "points": 6, "toast": "Sausage, bacon, black pudding, and a fairly comprehensive crime scene.", "cat": "Set-Pieces", "need": ["hcon-kill-m02-chicken", "hcon-kill-m02-cleaver", "hcon-kill-m02-skylight", "hcon-kill-m02-opium", "hcon-kill-m02-cubicle", "hcon-kill-m02-boltgun", "hcon-kill-m02-meathook"], "rev": ["m02"]},
+  {"id": "hcon-ach-0068", "title": "Stew in It", "desc": "Spike Fuchs's Stew With Laxative and Catch Him in the Toilets", "points": 4, "toast": "There's no dignified way to go on a submarine base, but blimey.", "cat": "Set-Pieces", "need": ["hcon-kill-m03-stew"], "rev": ["m03"]},
+  {"id": "hcon-ach-0069", "title": "Tower Records", "desc": "Shoot Bjarkhov From the Tower", "points": 4, "toast": "One hit, straight in at number one. Nice view, shame about the weather.", "cat": "Set-Pieces", "need": ["hcon-kill-m03-tower"], "rev": ["m03"]},
+  {"id": "hcon-ach-0070", "title": "Mind the Gap", "desc": "Ride the Train to Reach Bjarkhov, Then Kill Him", "points": 4, "toast": "No ticket, no seat, no witnesses. Still better than Southern Rail.", "cat": "Set-Pieces", "need": ["hcon-kill-m03-train"], "rev": ["m03"]},
+  {"id": "hcon-ach-0071", "title": "From Russia With Gloves", "desc": "Pull Off Every Set-Piece in The Bjarkhov Bomb", "points": 3, "toast": "Every trick in the book, and not one fingerprint on the cover.", "cat": "Set-Pieces", "need": ["hcon-kill-m03-stew", "hcon-kill-m03-tower", "hcon-kill-m03-train"], "rev": ["m03"]},
+  {"id": "hcon-ach-0072", "title": "Pillow Talk", "desc": "Smother Lord Winston With a Pillow", "points": 4, "toast": "Duck down, by the look of it. Only the best for his lordship.", "cat": "Set-Pieces", "need": ["hcon-kill-m04-pillow"], "rev": ["m04"]},
+  {"id": "hcon-ach-0073", "title": "Semi-Skimmed, Fully Dead", "desc": "Poison Lord Winston's Milk", "points": 4, "toast": "A glass of milk before bed. They say it helps you sleep, and they're not wrong.", "cat": "Set-Pieces", "need": ["hcon-kill-m04-milk"], "rev": ["m04"]},
+  {"id": "hcon-ach-0074", "title": "Barn Stormer", "desc": "Shoot Lord Winston From the Barn", "points": 4, "toast": "Right through the window from the cheap seats. The horses were very impressed.", "cat": "Set-Pieces", "need": ["hcon-kill-m04-barn"], "rev": ["m04"]},
+  {"id": "hcon-ach-0075", "title": "Cask Strength", "desc": "Poison Alistair's Whisky Cask", "points": 4, "toast": "Notes of oak, peat and cyanide. Surprisingly short finish.", "cat": "Set-Pieces", "need": ["hcon-kill-m04-cask"], "rev": ["m04"]},
+  {"id": "hcon-ach-0076", "title": "Father Christmas Came Early", "desc": "Drop a Petrol Can Down the Chimney on Alistair", "points": 5, "toast": "Ho ho bloody hell. Straight on the naughty list, that one.", "cat": "Set-Pieces", "need": ["hcon-kill-m04-petrol"], "rev": ["m04"]},
+  {"id": "hcon-ach-0077", "title": "It Was the Butler, Honest", "desc": "Pull Off Every Set-Piece in Beldingford Manor", "points": 5, "toast": "Bedroom, study, chimney. You've basically finished a game of Cluedo.", "cat": "Set-Pieces", "need": ["hcon-kill-m04-pillow", "hcon-kill-m04-milk", "hcon-kill-m04-barn", "hcon-kill-m04-cask", "hcon-kill-m04-petrol"], "rev": ["m04"]},
+  {"id": "hcon-ach-0078", "title": "Safe Pair of Hands", "desc": "Strangle Van Leuven at His Safe", "points": 4, "toast": "He even opened it for you. You don't get service like that at the bank.", "cat": "Set-Pieces", "need": ["hcon-kill-m05-safe"], "rev": ["m05"]},
+  {"id": "hcon-ach-0079", "title": "Tattoo Regret", "desc": "Poison Van Leuven's Tattoo Ink", "points": 5, "toast": "Always check the hygiene certificate. That one's permanent.", "cat": "Set-Pieces", "need": ["hcon-kill-m05-ink"], "rev": ["m05"]},
+  {"id": "hcon-ach-0080", "title": "Window Shopping", "desc": "Shoot Van Leuven Through His Window", "points": 4, "toast": "Just browsing, thanks. Actually, go on, I'll take the one in the leather.", "cat": "Set-Pieces", "need": ["hcon-kill-m05-window"], "rev": ["m05"]},
+  {"id": "hcon-ach-0081", "title": "Mind Your Head", "desc": "Drop the Suspended Car on the Guard", "points": 4, "toast": "Failed its MOT, passed its audition. The yellow tape was there for a reason, lads.", "cat": "Set-Pieces", "need": ["hcon-kill-m05-car"], "rev": ["m05"]},
+  {"id": "hcon-ach-0082", "title": "Biker Grave", "desc": "Pull Off Every Set-Piece in Rendezvous in Rotterdam", "points": 4, "toast": "Every which way but legal. Somebody's going to need a much bigger sidecar.", "cat": "Set-Pieces", "need": ["hcon-kill-m05-safe", "hcon-kill-m05-ink", "hcon-kill-m05-window", "hcon-kill-m05-car"], "rev": ["m05"]},
+  {"id": "hcon-ach-0083", "title": "Captain's Quarters", "desc": "Strangle Deruzhka in His Office Aboard the Ship", "points": 3, "toast": "He asked not to be disturbed. You were barely a disturbance at all.", "cat": "Set-Pieces", "need": ["hcon-kill-m06-cabin"], "rev": ["m06"]},
+  {"id": "hcon-ach-0084", "title": "Abandon Shipmate", "desc": "Kill Deruzhka on the Bridge During the SWAT Raid", "points": 5, "toast": "Half the harbour police on deck and you still got in first. Cheeky.", "cat": "Set-Pieces", "need": ["hcon-kill-m06-raid"], "rev": ["m06"]},
+  {"id": "hcon-ach-0085", "title": "Shipping Forecast", "desc": "Shoot Deruzhka From the Warehouse Roof", "points": 4, "toast": "Dogger, Fisher, German Bight: lead, occasionally heavy. Visibility excellent.", "cat": "Set-Pieces", "need": ["hcon-kill-m06-roof"], "rev": ["m06"]},
+  {"id": "hcon-ach-0086", "title": "Deep Six", "desc": "Pull Off Every Set-Piece in Deadly Cargo", "points": 3, "toast": "By wire, by raid and by rooftop. The man was thoroughly shipped.", "cat": "Set-Pieces", "need": ["hcon-kill-m06-cabin", "hcon-kill-m06-raid", "hcon-kill-m06-roof"], "rev": ["m06"]},
+  {"id": "hcon-ach-0087", "title": "Dead in the Water", "desc": "Drown Fritz in the Pool", "points": 4, "toast": "No running, no bombing, no petting. They never thought to list this one.", "cat": "Set-Pieces", "need": ["hcon-kill-m07-pool"], "rev": ["m07"]},
+  {"id": "hcon-ach-0088", "title": "Some Like It Hot", "desc": "Turn Up the Heat on Fritz in the Sauna", "points": 5, "toast": "Medium, well done, and then some. At least his pores are lovely.", "cat": "Set-Pieces", "need": ["hcon-kill-m07-sauna"], "rev": ["m07"]},
+  {"id": "hcon-ach-0089", "title": "One for the Road", "desc": "Poison Fritz's Whisky at the Bar", "points": 4, "toast": "On the house, sir. So is the ambulance, for all the good it'll do.", "cat": "Set-Pieces", "need": ["hcon-kill-m07-whisky"], "rev": ["m07"]},
+  {"id": "hcon-ach-0090", "title": "Psycho Analysis", "desc": "Shoot Franz in the Shower", "points": 3, "toast": "Violins optional. Do put the bath mat back, somebody could slip.", "cat": "Set-Pieces", "need": ["hcon-kill-m07-shower"], "rev": ["m07"]},
+  {"id": "hcon-ach-0091", "title": "Room With a View", "desc": "Shoot Franz From Outside the Hotel", "points": 4, "toast": "Didn't even check in. Saved a fortune on the minibar.", "cat": "Set-Pieces", "need": ["hcon-kill-m07-snipe"], "rev": ["m07"]},
+  {"id": "hcon-ach-0092", "title": "Spa Day", "desc": "Pull Off Every Set-Piece in Traditions of the Trade", "points": 5, "toast": "Pool, sauna, shower, drinks at the bar. Go on, book the hot stones.", "cat": "Set-Pieces", "need": ["hcon-kill-m07-pool", "hcon-kill-m07-sauna", "hcon-kill-m07-whisky", "hcon-kill-m07-shower", "hcon-kill-m07-snipe"], "rev": ["m07"]},
+  {"id": "hcon-ach-0093", "title": "Not My Cup of Tea", "desc": "Poison the Tea at the Meeting in Slaying a Dragon", "points": 4, "toast": "Milk, two sugars, hint of rodent control. Proper brew, that.", "cat": "Set-Pieces", "need": ["hcon-kill-m08-tea"], "rev": ["m08"]},
+  {"id": "hcon-ach-0094", "title": "Arch Enemy", "desc": "Shoot the Negotiator Through the Archway", "points": 4, "toast": "Framed him beautifully. Architecture students will be talking about it for years.", "cat": "Set-Pieces", "need": ["hcon-kill-m08-arch"], "rev": ["m08"]},
+  {"id": "hcon-ach-0095", "title": "Parking Fine", "desc": "Blow Up the Negotiator's Car", "points": 4, "toast": "Should've paid and displayed. That's not coming out of the no-claims bonus.", "cat": "Set-Pieces", "need": ["hcon-kill-m08-car"], "rev": ["m08"]},
+  {"id": "hcon-ach-0096", "title": "Tricks of the Trade Delegation", "desc": "Pull Off Every Set-Piece in Slaying a Dragon", "points": 3, "toast": "Brewed him, framed him and parked him. Diplomacy is a broad church.", "cat": "Set-Pieces", "need": ["hcon-kill-m08-tea", "hcon-kill-m08-arch", "hcon-kill-m08-car"], "rev": ["m08"]},
+  {"id": "hcon-ach-0097", "title": "Stretch Goals", "desc": "Blow Up the Limousine as It Passes the Guards in The Wang Fou Incident", "points": 4, "toast": "Seats eight. Well, seated. Not one of them wearing a belt, either.", "cat": "Set-Pieces", "need": ["hcon-kill-m09-limo"], "rev": ["m09"]},
+  {"id": "hcon-ach-0098", "title": "Two for One", "desc": "Shoot the Last Two Triad Guards From the Balcony", "points": 5, "toast": "Best value on the menu. Shame they won't be back for the loyalty card.", "cat": "Set-Pieces", "need": ["hcon-kill-m09-balcony"], "rev": ["m09"]},
+  {"id": "hcon-ach-0099", "title": "Takeaway Order", "desc": "Pull Off Every Set-Piece in The Wang Fou Incident", "points": 3, "toast": "One hot, two cold, all delivered. Hold the prawn crackers.", "cat": "Set-Pieces", "need": ["hcon-kill-m09-limo", "hcon-kill-m09-balcony"], "rev": ["m09"]},
+  {"id": "hcon-ach-0100", "title": "This Round's on Me", "desc": "Poison the Drinks Sent Up Through the Kitchen Hatch", "points": 4, "toast": "First time anyone's seen you buy a drink. They were right to be suspicious.", "cat": "Set-Pieces", "need": ["hcon-kill-m10-drinks"], "rev": ["m10"]},
+  {"id": "hcon-ach-0101", "title": "Health and Safety", "desc": "Shoot a Target at the Meeting From the Scaffolding", "points": 4, "toast": "No hard hat, no harness, no hi-vis. Somebody's getting a very stern email.", "cat": "Set-Pieces", "need": ["hcon-kill-m10-scaffold"], "rev": ["m10"]},
+  {"id": "hcon-ach-0102", "title": "Fish Supper", "desc": "Pull Off Every Set-Piece in The Seafood Massacre", "points": 2, "toast": "Drinks downstairs, view from the scaffold. That's a proper night out.", "cat": "Set-Pieces", "need": ["hcon-kill-m10-drinks", "hcon-kill-m10-scaffold"], "rev": ["m10"]},
+  {"id": "hcon-ach-0103", "title": "Soup of the Day", "desc": "Spike the Soup, Then Strangle Hong While His Bodyguard Is Away", "points": 5, "toast": "Never has a bowl of soup done so much heavy lifting. Compliments to the chef.", "cat": "Set-Pieces", "need": ["hcon-kill-m11-soup"], "rev": ["m11"]},
+  {"id": "hcon-ach-0104", "title": "Balcony Scene", "desc": "Ambush Hong on His Balcony", "points": 4, "toast": "Wherefore art thou? Behind you, mate. Always behind you.", "cat": "Set-Pieces", "need": ["hcon-kill-m11-balcony"], "rev": ["m11"]},
+  {"id": "hcon-ach-0105", "title": "Garden Variety", "desc": "Shoot Hong From the Garden", "points": 4, "toast": "Threaded it past the railings and everything. Best thing to come out of that flowerbed.", "cat": "Set-Pieces", "need": ["hcon-kill-m11-garden"], "rev": ["m11"]},
+  {"id": "hcon-ach-0106", "title": "House Call", "desc": "Pull Off Every Set-Piece in The Lee Hong Assassination", "points": 3, "toast": "Dining room, balcony, garden. You've seen more of the place than the estate agent.", "cat": "Set-Pieces", "need": ["hcon-kill-m11-soup", "hcon-kill-m11-balcony", "hcon-kill-m11-garden"], "rev": ["m11"]},
+  {"id": "hcon-ach-0107", "title": "Nothing to See Here, Officer", "desc": "Strangle Fournier While the SWAT Team Looks Away", "points": 4, "toast": "An entire SWAT team, and not one of them thought to turn round. Magnifique.", "cat": "Set-Pieces", "need": ["hcon-kill-m12-wire"], "rev": ["m12"]},
+  {"id": "hcon-ach-0108", "title": "Renaissance Hitman", "desc": "Pull Off Every Set-Piece in the Game", "points": 18, "toast": "Painter, poet, plumber, poisoner. Is there anything you can't do, besides grow hair?", "cat": "Set-Pieces", "need": ["hcon-kill-m02-chicken", "hcon-kill-m02-cleaver", "hcon-kill-m02-skylight", "hcon-kill-m02-opium", "hcon-kill-m02-cubicle", "hcon-kill-m02-boltgun", "hcon-kill-m02-meathook", "hcon-kill-m03-stew", "hcon-kill-m03-tower", "hcon-kill-m03-train", "hcon-kill-m04-pillow", "hcon-kill-m04-milk", "hcon-kill-m04-barn", "hcon-kill-m04-cask", "hcon-kill-m04-petrol", "hcon-kill-m05-safe", "hcon-kill-m05-ink", "hcon-kill-m05-window", "hcon-kill-m05-car", "hcon-kill-m06-cabin", "hcon-kill-m06-raid", "hcon-kill-m06-roof", "hcon-kill-m07-pool", "hcon-kill-m07-sauna", "hcon-kill-m07-whisky", "hcon-kill-m07-shower", "hcon-kill-m07-snipe", "hcon-kill-m08-tea", "hcon-kill-m08-arch", "hcon-kill-m08-car", "hcon-kill-m09-limo", "hcon-kill-m09-balcony", "hcon-kill-m10-drinks", "hcon-kill-m10-scaffold", "hcon-kill-m11-soup", "hcon-kill-m11-balcony", "hcon-kill-m11-garden", "hcon-kill-m12-wire"], "rev": []},
+  {"id": "hcon-ach-0109", "title": "Fire Exit", "desc": "Escape Asylum Aftermath by Jumping From the Balcony Ledge", "points": 3, "toast": "Assembly point's in the car park. Do wait to be counted.", "cat": "Secrets, Exits & Training", "need": ["hcon-exit-m01-ledge"], "rev": ["m01"]},
+  {"id": "hcon-ach-0110", "title": "Meals on Wheels", "desc": "Escape The Meat King's Party by Jumping From the Roof to the Trucks", "points": 3, "toast": "Straight out with the deliveries. Please don't check the best-before.", "cat": "Secrets, Exits & Training", "need": ["hcon-exit-m02-roof"], "rev": ["m02"]},
+  {"id": "hcon-ach-0111", "title": "Emergency Services", "desc": "Escape Hunter and Hunted in the Ambulance", "points": 3, "toast": "Technically you were the emergency. Nice touch with the parking, though.", "cat": "Secrets, Exits & Training", "need": ["hcon-exit-m12-ambulance"], "rev": ["m12"]},
+  {"id": "hcon-ach-0112", "title": "Doctor's Note", "desc": "Carry the Asylum Keycard Out of The Wang Fou Incident", "points": 5, "toast": "Now what would that be doing all the way out here? Pocket it. Ask nothing.", "cat": "Secrets, Exits & Training", "need": ["hcon-find-keycard"], "rev": ["m09"]},
+  {"id": "hcon-ach-0113", "title": "Patient Confidentiality", "desc": "Open the Locked Room With the Minigun in Asylum Aftermath", "points": 5, "toast": "He seems nice. You'll note nobody's taken it off him, which is telling.", "cat": "Secrets, Exits & Training", "need": ["hcon-find-minigun"], "rev": ["m01"]},
+  {"id": "hcon-ach-0114", "title": "Gold Standard", "desc": "Open the Locked Room With the Gold Desert Eagles in Asylum Aftermath", "points": 5, "toast": "Subtle as a brick through a jeweller's. You love them, don't you?", "cat": "Secrets, Exits & Training", "need": ["hcon-find-gold"], "rev": ["m01"]},
+  {"id": "hcon-ach-0115", "title": "Home on the Range", "desc": "Have a Session on the Training Area Shooting Range", "points": 2, "toast": "The targets never stood a chance. Mostly because they're made of plywood.", "cat": "Secrets, Exits & Training", "need": ["hcon-train-range"], "rev": []}
+];
+const SOURCES = [
+  ["GameSpot walkthrough", "https://www.gamespot.com/articles/hitman-contracts-walkthrough/1100-6099351/"],
+  ["GameRevolution FAQ", "https://www.gamerevolution.com/guides/31949-hitman-contracts-faqwalkthrough-xbox-cheats"],
+  ["Giant Bomb wiki", "https://giantbomb.com/wiki/Games/Hitman_Contracts"],
+  ["RetroAchievements", "https://retroachievements.org/game/19092"],
+  ["Hitman Wiki", "https://hitman.fandom.com/wiki/Hitman:_Contracts"]
+];
+
+
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const MID = MISSIONS.map(m => m.id), M = Object.fromEntries(MISSIONS.map(m => [m.id, m])), I = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const ACH = Object.fromEntries(ACHIEVEMENTS.map(a => [a.id, a]));
+const LEVEL = ["Not yet", "Normal", "Expert", "Professional"], KIND = {kill: "Set-piece", side: "Side encounter", exit: "Way out", find: "Secret", train: "Training", rating: "Rating"};
+const ATOMS = [...MID.flatMap(m => ["c1", "c2", "c3", "s1", "s2", "s3"].map(x => m + "." + x)), ...ITEMS.map(i => i.id)];
+const FEEDS = {}; for (const a of ACHIEVEMENTS) for (const n of a.need) (FEEDS[n] = FEEDS[n] || []).push(a);
+
+/* ---------- state ---------- */
+const fresh = () => ({game: GAME, v: 1, ticks: {}, grades: Object.fromEntries(MID.map(m => [m, {c: 0, s: 0}])), awards: {}, revealed: {}, resume: null, notify: window.MediaDashboardGuide?.popups!==false, settings: {showAll: false}});
+const iso = t => typeof t === "string" && /^\d{4}-\d\d-\d\dT.*(Z|[+-]\d\d:\d\d)$/.test(t) && !isNaN(Date.parse(t));
+function clean(raw) {
+  const s = fresh(), bad = []; raw = raw && typeof raw === "object" ? raw : {};
+  const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+  for (const [k, v] of Object.entries(obj(raw.ticks))) I[k] ? (v && (s.ticks[k] = 1)) : bad.push(k);
+  for (const [k, v] of Object.entries(obj(raw.grades))) {
+    if (!M[k]) { bad.push(k); continue; }
+    const n = x => Math.max(0, Math.min(3, Math.floor(+x) || 0)), g = obj(v);
+    s.grades[k] = {s: n(g.s), c: Math.max(n(g.c), n(g.s))};
+  }
+  for (const [k, v] of Object.entries(obj(raw.awards))) ACH[k] ? (s.awards[k] = iso(v) ? v : null) : bad.push(k);
+  for (const k of Object.keys(obj(raw.revealed))) if (M[k]) s.revealed[k] = 1;
+  const r = obj(raw.resume); if (["missions", "ratings"].includes(r.view)) s.resume = {view: r.view, m: M[r.m] || r.m === "m00" ? r.m : "m01", key: String(r.key || "")};
+  const st = obj(raw.settings), no = raw.notify ?? st.toasts; s.settings = {showAll: !!st.showAll}; if (typeof no === "boolean") s.notify = no; // kept under settings before
+  return {s, bad};
+}
+let S, storageOK = true;
+try { S = clean(JSON.parse(localStorage.getItem(KEY) || "null")).s; } catch (e) { S = fresh(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; } catch (e) { storageOK = false; } };
+
+const has = (a, st = S) => { const x = /^(m\d\d)\.([cs])([123])$/.exec(a); return x ? st.grades[x[1]][x[2]] >= +x[3] : !!st.ticks[a]; };
+const prog = a => a.need.filter(n => has(n)).length;
+const got = a => a.id in S.awards;
+const earnedG = () => ACHIEVEMENTS.reduce((n, a) => n + (got(a) ? a.points : 0), 0);
+const shown = m => m === "m00" || !M[m] || S.settings.showAll || !!S.revealed[m] || S.grades[m].c > 0 || ITEMS.some(i => i.m === m && S.ticks[i.id]);
+const mName = m => m === "m00" ? "Training Area" : shown(m) ? M[m].name : "Mission " + M[m].n;
+const visible = a => got(a) || a.rev.every(shown);
+const aTitle = a => visible(a) ? a.title : "Secret Achievement";
+const aDesc = a => visible(a) ? a.desc : a.cat + " · " + a.rev.filter(m => !shown(m)).map(m => "Mission " + M[m].n).join(", ");
+const iName = i => !M[i.m] || shown(i.m) ? i.name : KIND[i.kind] + " " + i.n;
+const atomName = n => { const x = /^(m\d\d)\.([cs])([123])$/.exec(n);
+  return x ? mName(x[1]) + (x[2] === "s" ? " · Silent Assassin" : "") + (x[3] > 1 || x[2] === "s" ? " · " + LEVEL[x[3]] + (x[3] === "3" ? "" : "+") : "") : iName(I[n]) + (M[I[n].m] && !shown(I[n].m) ? " · Mission " + M[I[n].m].n : ""); };
+
+/* Recompute every award. Kept awards keep their time; new ones get `at` (null = date not known). */
+function recompute(at) {
+  const fresh = [];
+  for (const a of ACHIEVEMENTS) {
+    const ok = a.need.every(n => has(n));
+    if (ok && !got(a)) { S.awards[a.id] = at; fresh.push(a); }
+    else if (!ok && got(a)) delete S.awards[a.id];
+  }
+  return fresh;
+}
+function publish() {
+  const achievements = ACHIEVEMENTS.filter(got).map(a => {
+    const o = {id: a.id, title: a.title + " - " + a.desc, points: a.points}; if (S.awards[a.id]) o.earnedAt = S.awards[a.id]; return o; });
+  const payload = {earned: earnedG(), total: TOTAL, objectives: {completed: ATOMS.filter(n => has(n)).length, total: ATOMS.length}, achievements};
+  try { localStorage.setItem("gamerscore", JSON.stringify(payload)); } catch (e) {}
+  try { window.MediaDashboardGamerscore?.publish(payload); } catch (e) {}
+}
+function commit(silent) {
+  const n = recompute(silent ? null : new Date().toISOString());
+  save(); publish(); render(); if (modal && modal.redraw) modal.redraw();
+  if (!silent && S.notify) n.forEach(toast);
+}
+
+/* ---------- logging ---------- */
+let prompt_ = null, confirm_ = null, more = {};
+const mark = (view, m, key) => { S.resume = {view, m, key}; };
+function setTick(id, on, view) {
+  const i = I[id];
+  if (on) { S.ticks[id] = 1; if (i.grants) S.ticks[i.grants] = 1; } else delete S.ticks[id];
+  mark(view || (i.m === "rating" ? "ratings" : "missions"), M[i.m] || i.m === "m00" ? i.m : V.m, "t:" + id); commit();
+}
+function setGrade(m, k, v, view) {
+  const g = S.grades[m], was = g.c;
+  if (k === "c") { g.c = v; g.s = Math.min(g.s, v); } else { g.s = v; g.c = Math.max(g.c, v); }
+  if (!was && g.c && ITEMS.some(i => i.m === m && !S.ticks[i.id])) prompt_ = m; else if (!g.c) prompt_ = null;
+  mark(view || V.view, m, "g:" + m + k); commit();
+}
+
+/* ---------- views ---------- */
+const VIEWS = [["missions", "Missions"], ["ratings", "Ratings"], ["achievements", "Achievements"]];
+let V = {view: "missions", m: "m01", filter: "all", sort: "list", open: null, y: 0}, modal = null, lastQuery = "";
+const main = $("main"), navEl = $(".nav-row");
+
+function chipsFor(atoms, key) {
+  // Which awards this control feeds, nearest first; "ready" = the very next use of this control can unlock it.
+  const list = [...new Set(atoms.flatMap(n => FEEDS[n] || []))].map(a => {
+    const miss = a.need.filter(n => !has(n)); return {a, miss, ready: miss.length > 0 && miss.every(n => atoms.includes(n))}; });
+  list.sort((x, y) => !x.miss.length - !y.miss.length || y.ready - x.ready || x.miss.length - y.miss.length);
+  const open = more[key], cut = open || list.length <= 4 ? list : list.slice(0, 3);
+  return `<div class="chips">` + cut.map(({a, miss, ready}) => {
+    const lv = ready && /\.[cs][123]$/.test(miss[miss.length - 1]) ? " at " + LEVEL[miss[miss.length - 1].slice(-1)] : "";
+    const st = !miss.length ? "✓ " + a.points + "G" : ready ? "next tick" + lv + " · " + a.points + "G" : prog(a) + " of " + a.need.length + " · " + a.points + "G";
+    return `<button type="button" class="chip ${!miss.length ? "done" : ready ? "ready" : ""}" data-ach="${a.id}" data-f="ch:${key}:${a.id}">${esc(aTitle(a))} · ${st}</button>`; }).join("") +
+    (cut.length < list.length ? `<button type="button" class="chip" data-more="${key}" data-f="mo:${key}">+${list.length - cut.length} more</button>` : "") + `</div>`;
+}
+function grade(m, k, ns) {
+  const v = S.grades[m][k], key = "g:" + m + k, label = k === "c" ? "Completed on" : "Silent Assassin on";
+  return `<fieldset class="grade" data-item="${key}"><legend>${label}<span class="vh"> – ${esc(mName(m))}</span></legend><div class="seg">` +
+    LEVEL.map((l, n) => `<label class="${n === 0 ? "none " : ""}${v === n ? "sel" : n && n < v ? "low" : ""}"><input type="radio" name="${ns}${m}${k}" value="${n}" ${v === n ? "checked" : ""} data-grade="${m}|${k}" data-f="${key}:${n}">${l}</label>`).join("") +
+    `</div>${chipsFor([1, 2, 3].map(n => `${m}.${k}${n}`), key)}</fieldset>`;
+}
+function row(i) {
+  const on = !!S.ticks[i.id], d = "n-" + i.id;
+  return `<div class="row ${on ? "on" : ""}" data-item="t:${i.id}"><input type="checkbox" id="x-${i.id}" ${on ? "checked" : ""} data-tick="${i.id}" data-f="t:${i.id}" aria-describedby="${d}"><div>
+    <label for="x-${i.id}">${esc(iName(i))}</label><div class="note" id="${d}">${esc(i.done)}</div>${i.warn && !on ? `<div class="warn">${esc(i.warn)}</div>` : ""}${chipsFor([i.id], "t:" + i.id)}</div></div>`;
+}
+const banner = view => prompt_ && (view === "ratings" || prompt_ === V.m) ? `<div class="banner" role="status"><span>${esc(mName(prompt_))} is logged. Did you pull off anything else on that run?</span><div><button type="button" class="btn" data-act="prompt-go" data-f="pg">Show me the list</button><button type="button" class="btn" data-act="prompt-x" data-f="px">Dismiss</button></div></div>` : "";
+const asking = (key, text, yes) => confirm_ === key ? `<div class="banner"><span>${text}</span><div><button type="button" class="btn pri" data-act="${yes}" data-f="cy">Yes, mark them</button><button type="button" class="btn" data-act="confirm-x" data-f="cn">Cancel</button></div></div>` : "";
+
+function missionsView() {
+  const m = V.m, tr = m === "m00";
+  const rail = [["m00", 0], ...MID.map(x => [x, M[x].n])].map(([id, n]) => {
+    const g = S.grades[id], its = ITEMS.filter(i => i.m === id), d = its.filter(i => S.ticks[i.id]).length;
+    const sub = id === "m00" ? (d ? "Done" : "Optional") : shown(id) ? M[id].place : g.c ? "" : "Not revealed";
+    const pips = g ? [1, 2, 3].map(l => `<i class="${g.s >= l ? "sa" : g.c >= l ? "on" : ""}"></i>`).join("") : "";
+    const say = g ? `, ${g.c ? "completed on " + LEVEL[g.c] : "not completed"}${g.s ? ", Silent Assassin on " + LEVEL[g.s] : ""}, ${d} of ${its.length} extras` : "";
+    return `<button type="button" class="tab" data-m="${id}" data-f="m:${id}" ${id === m ? 'aria-current="true"' : ""}><span class="n" aria-hidden="true">${n || "T"}</span><span class="t">${esc(mName(id))}<span>${esc(sub)}</span></span><span class="pips" aria-hidden="true">${pips}</span><span class="vh">${n ? "Mission " + n : "Training"}${say}</span></button>`; }).join("");
+  let body;
+  if (tr) body = `<div class="file-head"><div><h2>Training Area</h2><div class="muted">Before the first contract</div></div></div><p class="muted" style="margin:0 0 6px">One light tick. Have a go and move on.</p>${ITEMS.filter(i => i.m === "m00").map(row).join("")}`;
+  else {
+    const its = ITEMS.filter(i => i.m === m), sh = shown(m), of = k => its.filter(i => i.kind === k);
+    const names = {kill: ["set-piece", "set-pieces"], side: ["side encounter", "side encounters"], exit: ["other way out", "other ways out"], find: ["secret", "secrets"]};
+    const sec = (k, h, note) => { const l = of(k); if (!l.length) return ""; const left = l.filter(i => !S.ticks[i.id]).length;
+      return `<section class="sec" data-sec="${k}"><div class="sec-h"><h3>${h} <span class="muted small">${l.length - left} of ${l.length}</span></h3>${l.length > 1 && left > 1 ? `<button type="button" class="link" data-act="all:${k}" data-f="al:${k}">Mark all</button>` : ""}</div>${note ? `<p class="muted small" style="margin:8px 0 0">${note}</p>` : ""}${asking("all:" + k, `Mark all ${l.length} as done?`, "allyes:" + k)}${l.map(row).join("")}</section>`; };
+    body = `<div class="file-head"><div><h2 tabindex="-1">${esc(mName(m))}</h2><div class="muted">${sh ? "Mission " + M[m].n + " · " + esc(M[m].place) : "Name hidden until you log or reveal it"}</div></div>${sh ? "" : `<button type="button" class="btn" data-act="reveal" data-f="rv">Reveal mission</button>`}</div>
+      <div class="grades">${grade(m, "c", "a")}${grade(m, "s", "a")}</div>${banner("missions")}` +
+      (sh ? sec("kill", "Set-pieces", of("kill").length > 1 ? "Different ways to do the job. Most need their own run, so replay the mission from the level list." : "") + sec("side", "Side encounters") + sec("exit", "Another way out") + sec("find", "Secrets")
+        : its.length ? `<div class="sec" data-sec="hidden"><div class="sec-h"><h3>In this file</h3></div><p style="margin:10px 0 0">${Object.keys(names).filter(k => of(k).length).map(k => of(k).length + " " + names[k][+(of(k).length > 1)]).join(", ")}.</p><p class="muted small" style="margin:4px 0 0">They name targets and places, so they open when you reveal the mission or log it.</p></div>` : "");
+    const k = MID.indexOf(m);
+    body += `<div class="foot">${k ? `<button type="button" class="btn" data-m="${MID[k - 1]}" data-f="pv">Mission ${k}</button>` : "<span></span>"}${k < 11 ? `<button type="button" class="btn" data-m="${MID[k + 1]}" data-f="nx">Mission ${k + 2}</button>` : "<span></span>"}</div>`;
+  }
+  return `<div class="files"><nav class="rail" aria-label="Missions">${rail}</nav><article class="card file" aria-label="${esc(mName(m))}">${body}</article></div>`;
+}
+function ratingsView() {
+  const sum = [1, 2, 3].map(l => { const c = MID.filter(m => S.grades[m].c >= l).length, s = MID.filter(m => S.grades[m].s >= l).length;
+    return `<div class="card"><h2>${LEVEL[l]}${l < 3 ? " or higher" : ""}</h2><div class="strip" aria-hidden="true">${MID.map(m => `<i class="${S.grades[m].s >= l ? "sa" : S.grades[m].c >= l ? "on" : ""}"></i>`).join("")}</div><div class="small"><b>${c}</b> of 12 completed, <b>${s}</b> of 12 Silent Assassin</div></div>`; }).join("");
+  return `<div class="sum">${sum}</div>
+    <div class="card tools"><span style="flex:1 1 240px">Finished a whole run? Mark all twelve missions as completed on</span>${[1, 2, 3].map(l => `<button type="button" class="btn" data-act="run:${l}" data-f="run${l}">${LEVEL[l]}</button>`).join("")}${[1, 2, 3].map(l => asking("run:" + l, `Mark every mission as completed on ${LEVEL[l]}? Higher grades stay as they are.`, "runyes:" + l)).join("")}</div>${banner("ratings")}
+    <div class="card board">${MID.map(m => `<div class="brow"><button type="button" data-m="${m}" data-f="bm:${m}"><b>${esc(mName(m))}</b><div class="muted small">${shown(m) ? "Mission " + M[m].n : "Name hidden"}</div></button>${grade(m, "c", "b")}${grade(m, "s", "b")}</div>`).join("")}</div>
+    <div class="card board">${ITEMS.filter(i => i.m === "rating").map(row).join("")}</div>`;
+}
+const when = t => t ? new Date(t).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}) : "Date not recorded";
+function achView() {
+  const e = earnedG(), n = ACHIEVEMENTS.filter(got).length;
+  let list = ACHIEVEMENTS.filter(a => V.filter === "all" || (V.filter === "earned") === got(a));
+  if (V.sort === "points") list = [...list].sort((a, b) => b.points - a.points);
+  if (V.sort === "recent") list = [...list].sort((a, b) => got(b) - got(a) || String(S.awards[b.id] || "").localeCompare(String(S.awards[a.id] || "")));
+  const one = a => { const g = got(a), p = prog(a), t = a.need.length, op = V.open === a.id;
+    return `<div class="ach ${g ? "got" : ""}" data-item="a:${a.id}"><button type="button" data-open="${a.id}" data-f="a:${a.id}" aria-expanded="${op}"><span class="g">${a.points}G</span><span><b>${esc(aTitle(a))}</b><span class="d">${esc(aDesc(a))}</span></span><span class="r">${g ? when(S.awards[a.id]) : t > 1 ? p + " of " + t + `<span class="bar" style="display:block"><i style="width:${p / t * 100}%"></i></span>` : "Not yet"}</span></button>` +
+      (op ? `<div class="feeds">${g ? `<p class="q">${esc(a.toast)}</p>` : ""}<ul>${a.need.map(x => `<li><button type="button" data-jump="${x}" data-f="j:${a.id}:${x}">${has(x) ? '<span class="ok">✓</span><span class="vh">Done: </span> ' : ""}${esc(atomName(x))}</button></li>`).join("")}</ul></div>` : "") + `</div>`; };
+  const cats = [...new Set(ACHIEVEMENTS.map(a => a.cat))];
+  const body = V.sort === "list" ? cats.map(c => { const l = list.filter(a => a.cat === c), all = ACHIEVEMENTS.filter(a => a.cat === c); if (!l.length) return "";
+      return `<div class="acat"><h2>${esc(c)}</h2><span class="muted small">${all.filter(got).length} of ${all.length} · ${all.reduce((s, a) => s + (got(a) ? a.points : 0), 0)} / ${all.reduce((s, a) => s + a.points, 0)}G</span></div><div class="card alist">${l.map(one).join("")}</div>`; }).join("")
+    : `<div class="card alist" style="margin-top:16px">${list.map(one).join("")}</div>`;
+  return `<div class="card ahead"><div class="big">${e} <span class="muted" style="font-size:18px;font-weight:500">/ ${TOTAL}G</span></div><div class="bar" style="margin:12px 0 8px" role="progressbar" aria-label="Gamerscore earned" aria-valuemin="0" aria-valuemax="${TOTAL}" aria-valuenow="${e}"><i style="width:${e / TOTAL * 100}%"></i></div><div class="muted">${n} of ${ACHIEVEMENTS.length} achievements</div></div>
+    <div class="ctl">${[["all", "All"], ["earned", "Earned"], ["unearned", "Unearned"]].map(([k, l]) => `<button type="button" class="pill" data-filter="${k}" data-f="fl:${k}" aria-pressed="${V.filter === k}">${l}</button>`).join("")}<label style="margin-left:auto" class="small">Sort <select data-sort data-f="sort">${[["list", "List order"], ["points", "Points"], ["recent", "Recently earned"]].map(([k, l]) => `<option value="${k}" ${V.sort === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+    ${list.length ? body : `<div class="card ahead" style="margin-top:14px">${V.filter === "earned" ? "Nothing earned yet. Your first mission tick will change that." : "Nothing left. That's the full 1000G."}</div>`}`;
+}
+function render() {
+  const f = document.activeElement?.closest?.("main,.nav") ? document.activeElement.dataset.f : null, y = scrollY;
+  navEl.innerHTML = VIEWS.map(([k, l]) => `<button type="button" class="pill" data-view="${k}" data-f="v:${k}" ${V.view === k ? 'aria-current="page"' : ""}>${l}</button>`).join("") + `<span class="score">${earnedG()}G <small>of ${TOTAL}</small></span>`;
+  main.innerHTML = V.view === "missions" ? missionsView() : V.view === "ratings" ? ratingsView() : achView();
+  $(".crumb").innerHTML = `Hitman: Contracts / <b>${V.view === "missions" ? esc(mName(V.m)) : VIEWS.find(x => x[0] === V.view)[1]}</b>`;
+  if (f) focusKey(f); if (scrollY !== y) scrollTo(0, y);
+}
+const byF = k => $$("[data-f]").find(e => e.dataset.f === k);
+function focusKey(k) { const e = byF(k); if (e) e.focus({preventScroll: true}); return e; }
+
+/* ---------- navigation (history is optional: the dashboard may block it) ---------- */
+const hist = (fn, st) => { try { history[fn](JSON.parse(JSON.stringify(st)), ""); } catch (e) {} };
+const dock = () => { const top = main.getBoundingClientRect().top + scrollY - $(".nav").getBoundingClientRect().height - 65; return Math.max(0, Math.round(top)); };
+function go(patch, opt = {}) {
+  hist("replaceState", {...V, y: scrollY, f: document.activeElement?.dataset?.f || null});
+  const y = scrollY; V = {...V, ...patch}; confirm_ = null; render();
+  if (opt.key) land(opt.key); else if (y > dock()) scrollTo(0, dock());
+  hist("pushState", {...V, y: scrollY});
+}
+function land(key) {
+  let el = $$("[data-item]").find(e => e.dataset.item === key);
+  if (!el) el = $('[data-sec="hidden"]') || $(".file");
+  if (!el) return;
+  const c = key.startsWith("g:") ? $("input:checked", el) : $("input,button", el) || byF("rv");
+  const r = el.getBoundingClientRect(), top = 65 + $(".nav").offsetHeight + 14;
+  scrollBy(0, r.height > innerHeight - top - 40 ? r.top - top : r.top - Math.max(top, (innerHeight - r.height) / 2.6));
+  if (c) c.focus({preventScroll: true});
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+addEventListener("popstate", e => { if (modal) closeModal(); const s = e.state; if (!s || !s.view) return;
+  V = {...V, ...s}; render(); scrollTo(0, s.y || 0); if (s.f) focusKey(s.f); });
+function jump(atom) {
+  const x = /^(m\d\d)\.([cs])/.exec(atom);
+  if (x) go({view: "missions", m: x[1]}, {key: "g:" + x[1] + x[2]});
+  else if (I[atom].m === "rating") go({view: "ratings"}, {key: "t:" + atom});
+  else go({view: "missions", m: I[atom].m}, {key: "t:" + atom});
+}
+function openAch(id) { go({view: "achievements", filter: "all", sort: "list", open: id}, {key: "a:" + id}); }
+function resume() { const r = S.resume || {view: "missions", m: "m01", key: "g:m01c"}; go({view: r.view, m: r.m}, {key: r.key}); }
+
+/* ---------- events ---------- */
+main.addEventListener("change", e => { const t = e.target, d = t.dataset;
+  if (d.tick) setTick(d.tick, t.checked); else if (d.grade) { const [m, k] = d.grade.split("|"); setGrade(m, k, +t.value); }
+  else if ("sort" in d) { V.sort = t.value; render(); hist("replaceState", {...V, y: scrollY}); } });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.closest(".dim,#toasts")) return; const d = b.dataset;
+  if (d.view) go({view: d.view}); else if (d.m) go({view: "missions", m: d.m});
+  else if (d.ach) openAch(d.ach); else if (d.jump) jump(d.jump);
+  else if (d.more) { more[d.more] = 1; render(); const f = $$(`[data-f^="ch:${d.more}:"]`)[3]; if (f) f.focus({preventScroll: true}); }
+  else if (d.filter) { V.filter = d.filter; render(); hist("replaceState", {...V, y: scrollY}); }
+  else if (d.open) { V.open = V.open === d.open ? null : d.open; render(); hist("replaceState", {...V, y: scrollY}); }
+  else if (d.act) act(d.act);
+});
+function act(a) {
+  const [k, x] = a.split(":");
+  if (k === "reveal") { S.revealed[V.m] = 1; save(); render(); $(".file h2")?.focus({preventScroll: true}); }
+  else if (k === "prompt-x") { prompt_ = null; render(); }
+  else if (k === "prompt-go") { const m = prompt_; prompt_ = null; const i = ITEMS.find(i => i.m === m && !S.ticks[i.id]); if (V.view === "missions") { render(); land("t:" + i.id); } else go({view: "missions", m}, {key: "t:" + i.id}); }
+  else if (k === "all" || k === "run") { confirm_ = a; render(); focusKey("cy"); }
+  else if (k === "confirm-x") { const c = confirm_; confirm_ = null; render(); focusKey(c.startsWith("run") ? "run" + c.slice(4) : "al:" + c.slice(4)); }
+  else if (k === "allyes") { confirm_ = null; const l = ITEMS.filter(i => i.m === V.m && i.kind === x); l.forEach(i => { S.ticks[i.id] = 1; if (i.grants) S.ticks[i.grants] = 1; }); mark("missions", V.m, "t:" + l[l.length - 1].id); commit(); focusKey("t:" + l[0].id); }
+  else if (k === "runyes") { confirm_ = null; for (const m of MID) S.grades[m].c = Math.max(S.grades[m].c, +x); mark("ratings", "m12", "g:m12c"); commit(); focusKey("run" + x); }
+}
+
+/* ---------- toasts ---------- */
+const queue = [], box = $("#toasts"), SHOW = 3, MS = 15000;
+function toast(a) { queue.push(a); pump(); }
+/* How many fit without sitting on the rating pickers; the rest wait their turn. */
+function room() {
+  if (innerWidth <= 760 || V.view === "ratings") return 1;
+  const g = $(".grades"), b = g ? g.getBoundingClientRect().bottom : 0;
+  return b > 140 && b < innerHeight ? Math.max(1, Math.min(SHOW, Math.floor((innerHeight - b - 18) / 135))) : SHOW;
+}
+function pump() {
+  while (queue.length && box.children.length < room()) {
+    const a = queue.shift(), el = document.createElement("div"); el.className = "toast"; el.dataset.toast = a.id;
+    el.innerHTML = `<span class="g">${a.points}G</span><div><b>${esc(a.title)}</b><div class="d">${esc(a.desc)}</div><div class="q">${esc(a.toast)}</div></div><button type="button" aria-label="Dismiss ${esc(a.title)}">×</button>`;
+    const off = () => { clearTimeout(t); if (el.parentNode) { el.remove(); document.body.classList.toggle("has-toast", !!box.children.length); pump(); } };
+    const t = setTimeout(off, MS); $("button", el).onclick = off; box.append(el);
+  }
+  document.body.classList.toggle("has-toast", !!box.children.length);
+}
+
+/* ---------- modals ---------- */
+function openModal(title, html, wire) {
+  if (modal) closeModal();
+  const back = document.activeElement, y = scrollY, dim = document.createElement("div"); dim.className = "dim";
+  dim.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal-h"><h2 id="mt">${title}</h2><button type="button" class="btn" data-close>Close</button></div><div data-body>${html}</div></div>`;
+  document.body.append(dim); document.body.classList.add("modal-open");
+  modal = {el: dim, back, backKey: back?.dataset?.f, y};
+  dim.addEventListener("mousedown", e => { if (e.target === dim) closeModal(); });
+  $("[data-close]", dim).onclick = () => closeModal();
+  dim.addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeModal(); }
+    if (e.key === "Tab") { const f = $$("button,input,select,textarea,a[href],summary", dim).filter(x => x.offsetParent && !x.disabled), i = f.indexOf(document.activeElement);
+      if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
+  });
+  wire(dim);
+}
+function closeModal(noFocus) {
+  if (artDlg.open) { artDlg.close(); return; }
+  if (!modal) return; const m = modal; modal = null; m.el.remove(); document.body.classList.remove("modal-open"); if (noFocus) return;
+  const b = document.contains(m.back) ? m.back : m.backKey && byF(m.backKey); if (b) b.focus({preventScroll: true}); scrollTo(0, m.y);
+}
+function searchIndex() {
+  const out = [];
+  for (const m of MISSIONS) out.push({t: mName(m.id), s: shown(m.id) ? `Mission ${m.n} · ${m.place}` : "Name hidden", go: () => go({view: "missions", m: m.id}, {key: "g:" + m.id + "c"})});
+  for (const i of ITEMS) out.push({t: iName(i), s: KIND[i.kind] + (M[i.m] ? " · " + (shown(i.m) ? M[i.m].name : "Mission " + M[i.m].n) : ""), go: () => jump(i.id)});
+  for (const a of ACHIEVEMENTS) out.push({t: aTitle(a), s: `Achievement · ${aDesc(a)} · ${a.points}G`, go: () => openAch(a.id)});
+  return out;
+}
+function openSearch() {
+  openModal("Search", `<label class="vh" for="q">Search missions, set-pieces and achievements</label><input type="search" id="q" placeholder="Missions, set-pieces, achievements" autocomplete="off"><div class="res" id="res"></div>`, d => {
+    const idx = searchIndex(), q = $("#q", d), res = $("#res", d); q.value = lastQuery;
+    const draw = () => { lastQuery = q.value; const w = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const hit = w.length ? idx.filter(x => w.every(y => (x.t + " " + x.s).toLowerCase().includes(y))) : idx.slice(0, 12);
+      res.innerHTML = hit.slice(0, 60).map(x => `<button type="button" data-i="${idx.indexOf(x)}">${esc(x.t)}<small>${esc(x.s)}</small></button>`).join("") || `<p class="muted">Nothing matches. Hidden missions only match by number, such as “Mission 4”.</p>`; };
+    draw(); q.addEventListener("input", draw); q.addEventListener("keydown", e => { if (e.key === "Enter") $("button", res)?.click(); });
+    d.addEventListener("keydown", e => { if (!/^Arrow(Up|Down)$/.test(e.key)) return; const b = [q, ...$$("button", res)], i = b.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); b[Math.max(0, Math.min(b.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))].focus(); });
+    res.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { const x = idx[+b.dataset.i]; closeModal(); x.go(); } });
+    q.focus(); q.select();
+  });
+}
+const exportText = () => JSON.stringify({...S, exportedAt: new Date().toISOString()}, null, 2);
+function importText(txt) {
+  let raw; try { raw = JSON.parse(txt); } catch (e) { return "That isn't valid JSON, so nothing was changed."; }
+  if (!raw || typeof raw !== "object" || raw.game !== GAME) return "That backup isn't from the Hitman: Contracts tracker, so nothing was changed.";
+  const {s, bad} = clean(raw); S = s; prompt_ = null; commit(true);
+  return `Backup restored: ${earnedG()}G.` + (bad.length ? ` Skipped ${bad.length} unknown ID${bad.length > 1 ? "s" : ""}: ${bad.slice(0, 5).join(", ")}${bad.length > 5 ? "…" : ""}` : "");
+}
+function openSettings() {
+  openModal("Settings & corrections", `
+    <label class="sw"><input type="checkbox" id="s-t" ${S.notify ? "checked" : ""}> Show achievement pop-ups</label>
+    <label class="sw"><input type="checkbox" id="s-a" ${S.settings.showAll ? "checked" : ""}> Show all mission names now (spoilers)</label>
+    ${storageOK ? "" : `<p class="msg">This browser is blocking saves, so export a backup before you close the page.</p>`}
+    <section><h3>Corrections</h3><label class="vh" for="fixq">Search what you've logged</label><input type="search" id="fixq" placeholder="Search what you've logged" autocomplete="off"><div id="fix" style="margin-top:6px"></div></section>
+    <section><h3>Backup</h3><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="b-ex">Export backup</button><button type="button" class="btn" id="b-im">Import backup</button><input type="file" id="b-file" accept=".json,application/json" hidden></div>
+      <details style="margin-top:10px"><summary class="small">Copy or paste a backup instead</summary><label class="vh" for="b-tx">Backup text</label><textarea id="b-tx" style="margin-top:8px" placeholder="Paste a backup here"></textarea><button type="button" class="btn" id="b-show">Show my backup</button> <button type="button" class="btn" id="b-paste">Import this text</button></details><p class="msg" id="b-msg" role="status"></p></section>
+    <section><h3>Reset</h3><div id="rs"></div></section>
+    <section><h3>Hero art</h3><p class="small" style="margin:0 0 8px">Your own wallpaper and logo at the top of the page.</p><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button></section>
+    <section><h3>About</h3><p class="small" style="margin:0 0 8px">Hitman: Contracts, PC (Steam, GOG or retail). The PC game has no DLC. Researched 23 December 2026. Storage key <code>${KEY}</code>. This is custom Gamerscore, not an official Xbox score.</p><p class="small" style="margin:0 0 8px">Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. No DLC needed. Custom achievements, ticked off by hand. No controller support of its own.</p><p class="small" style="margin:0">Sources: ${SOURCES.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(", ")}.</p></section>`, d => {
+    $("#s-t", d).onchange = e => { S.notify = e.target.checked; save(); };
+    $("#s-a", d).onchange = e => { S.settings.showAll = e.target.checked; save(); render(); fix(); };
+    const fq = $("#fixq", d), fx = $("#fix", d), msg = $("#b-msg", d);
+    const fix = () => {
+      const l = []; for (const m of MID) { const g = S.grades[m]; if (g.s) l.push([`${mName(m)} · Silent Assassin on ${LEVEL[g.s]}`, "s|" + m]); if (g.c) l.push([`${mName(m)} · completed on ${LEVEL[g.c]}`, "c|" + m]); }
+      for (const i of ITEMS) if (S.ticks[i.id]) l.push([iName(i), "t|" + i.id]);
+      const q = fq.value.toLowerCase(), h = l.filter(x => x[0].toLowerCase().includes(q));
+      fx.innerHTML = h.map(([t, k]) => `<div class="fix"><span>${esc(t)}</span><button type="button" class="btn" data-rm="${k}" aria-label="Remove ${esc(t)}">Remove</button></div>`).join("") || `<p class="muted small" style="margin:6px 0">${l.length ? "Nothing you've logged matches." : "Nothing logged yet."}</p>`; };
+    fix(); modal.redraw = fix; fq.oninput = fix;
+    fx.onclick = e => { const b = e.target.closest("[data-rm]"); if (!b) return; const [k, id] = b.dataset.rm.split("|"); const n = $$("button", fx).indexOf(b);
+      const keep = S.resume; if (k === "t") delete S.ticks[id]; else if (k === "s") S.grades[id].s = 0; else S.grades[id] = {c: 0, s: 0}; S.resume = keep; prompt_ = null; commit(); const l = $$("button", fx); (l[Math.min(n, l.length - 1)] || fq).focus(); };
+    $("#b-ex", d).onclick = () => { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([exportText()], {type: "application/json"})); a.download = "hcon-backup.json"; d.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); msg.textContent = "Backup saved as hcon-backup.json."; } catch (e) { msg.textContent = "The download was blocked. Use “Copy or paste a backup” below."; } };
+    const file = $("#b-file", d); $("#b-im", d).onclick = () => file.click();
+    file.onchange = async () => { if (file.files[0]) msg.textContent = importText(await file.files[0].text()); file.value = ""; sync(); };
+    const sync = () => { $("#s-t", d).checked = S.notify; $("#s-a", d).checked = S.settings.showAll; };
+    $("#b-show", d).onclick = () => { const t = $("#b-tx", d); t.value = exportText(); t.focus(); t.select(); };
+    $("#b-paste", d).onclick = () => { msg.textContent = importText($("#b-tx", d).value); sync(); };
+    const rs = $("#rs", d), ask = () => { rs.innerHTML = `<button type="button" class="btn">Reset everything</button>`; $("button", rs).onclick = () => { rs.innerHTML = `<p style="margin:0 0 8px">This clears every tick, rating and achievement here. Export a backup first if you might want them.</p><button type="button" class="btn pri" id="ry">Clear everything</button> <button type="button" class="btn" id="rn">Keep my progress</button>`; $("#rn", rs).focus();
+      $("#rn", rs).onclick = () => { ask(); $("button", rs).focus(); }; $("#ry", rs).onclick = () => { const no = S.notify; S = fresh(); S.notify = no; prompt_ = null; V = {...V, view: "missions", m: "m01", open: null}; queue.length = 0; box.innerHTML = ""; document.body.classList.remove("has-toast"); commit(true); ask(); sync(); $("button", rs).focus(); }; }; }; ask();
+    $("[data-close]", d).focus();
+  });
+}
+const [btnMenu, btnSearch] = $$(".topbar .sq");
+btnMenu.onclick = openSettings; btnSearch.onclick = openSearch; $(".topbar .resume").onclick = resume;
+
+/* ---------- start ---------- */
+try { history.scrollRestoration = "manual"; } catch (e) {}
+if (S.resume) V.m = S.resume.m; else V.m = "m01";
+recompute(null); save(); publish(); render(); hist("replaceState", {...V, y: 0});
+})();
+</script>
+</body>
+</html>

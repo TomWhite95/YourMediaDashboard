@@ -4,14 +4,34 @@ Guides to add to your dashboard. The easy way: open **Guides → Find a ready-ma
 
 | Game | Platform | Online or offline | Type and voice | Needs DLC | Achievements | Controller support |
 |---|---|---|---|---|---|---|
+| [10 Second Ninja](10-second-ninja-tracker.html) | PC (Steam) | Offline | Creator's Vision | No. The game has none. | Custom | Yes, built in |
+| [Act of War: Direct Action](act-of-war-direct-action-tracker.html) | PC (Steam or GOG) | Offline | Creator's Vision | Yes: the High Treason expansion, which the Gold Edition includes. | Custom | No |
+| [Anno 1800](anno-1800-tracker.html) | PC | Offline | Creator's Vision | Yes: The Anarchist and the season passes for Seasons 1 to 4. Cosmetic packs are not needed. | Custom | No |
+| [Arma: Cold War Assault Remastered](arma-cold-war-assault-remastered-tracker.html) | PC | Offline | Creator's Vision | No. Resistance comes with this edition. | Custom | No |
+| [Assassin's Creed: Director's Cut](assassins-creed-directors-cut-tracker.html) | PC | Offline | Creator's Vision | No. The game has none. | Custom | Yes, built in |
+| [Batman: Arkham Knight](batman-arkham-knight-tracker.html) | PC, Premium Edition | Offline | Creator's Vision | Yes: the season pass content and Season of Infamy, all in the Premium Edition. | Custom | Yes, built in |
 | [Battlefield 1](battlefield-1-tracker.html) | PC | Offline | Creator's Vision | No. The expansions only add online multiplayer, which this guide leaves out. | Custom | No |
+| [The Beast Inside](the-beast-inside-tracker.html) | PC (Steam) | Offline | Creator's Vision | No. The game has none. | Custom | Yes, built in |
 | [Bionic Commando](bionic-commando-tracker.html) | PC, the 2009 game | Offline | Creator's Vision | No. The game has none. | Custom | Yes, built in |
 | [Bloodstained: Ritual of the Night](bloodstained-ritual-of-the-night-tracker.html) | PC | Offline | Creator's Vision | Yes: IGA's Back Pack and Classic II: Dominique's Curse. | Custom | Yes, built in |
 | [Call of Duty: Black Ops II](call-of-duty-black-ops-2-tracker.html) | PC (Steam) | Offline | Creator's Vision | Yes: Nuketown Zombies, Revolution, Uprising, Vengeance and Apocalypse. | Custom | No |
 | [Descenders](descenders-tracker.html) | PC | Offline | Creator's Vision | No. Its only DLC is a soundtrack. | Custom | Yes, built in |
+| [Dishonored 2](dishonored-2-tracker.html) | PC | Offline | Creator's Vision | Yes: Death of the Outsider. | Custom | No |
+| [The Elder Scrolls III: Morrowind](the-elder-scrolls-3-morrowind-tracker.html) | PC | Offline | Creator's Vision | Yes: Tribunal and Bloodmoon. The free official plug-ins are logged too. | Custom | No |
+| [The Evil Within 2](the-evil-within-2-tracker.html) | PC | Offline | Creator's Vision | No. The only DLC adds items, not missions. | Custom | No |
+| [Fallout 2](fallout-2-tracker.html) | PC, the original game | Offline | Creator's Vision | No. The game has none. | Custom | No |
+| [Heroes of Might and Magic III: Complete](heroes-of-might-and-magic-3-complete-tracker.html) | PC | Offline | Creator's Vision | No. Armageddon's Blade and The Shadow of Death come with Complete. | Custom | No |
+| [Hitman: Contracts](hitman-contracts-tracker.html) | PC (Steam, GOG or disc) | Offline | Creator's Vision | No. The PC game has none. | Custom | No |
 | [Mass Effect Legendary Edition](mass-effect-legendary-edition-tracker.html) | PC | Offline | Creator's Vision | No. The story add-ons already come with the Legendary Edition. | Custom | Yes, built in |
+| [Medal of Honor: Allied Assault](medal-of-honor-allied-assault-tracker.html) | PC | Offline | Creator's Vision | Yes: the Spearhead and Breakthrough expansions. | Custom | No |
+| [Metro Exodus](metro-exodus-tracker.html) | PC | Offline | Creator's Vision | Yes: The Two Colonels and Sam's Story. | Custom | No |
+| [Project Gotham Racing 2](project-gotham-racing-2-tracker.html) | Xbox (original) | Offline | Creator's Vision | Yes: the Paris and Long Beach Booster Packs. | Custom | Yes, built in |
+| [Sniper Ghost Warrior Contracts](sniper-ghost-warrior-contracts-tracker.html) | PC | Offline | Creator's Vision | No. The DLC adds no single-player missions. | Custom | No |
 | [Star Wars Jedi: Fallen Order](star-wars-jedi-fallen-order-tracker.html) | PC | Offline | Creator's Vision | No. The game has no story DLC, and the paid extras are only cosmetic. | Custom | Yes, built in |
 | [Star Wars: Squadrons](star-wars-squadrons-tracker.html) | PC, version 4.0 or later | Offline | Creator's Vision | No. The game only had free updates. | Custom | Yes, built in |
+| [SWAT 3: Tactical Game of the Year Edition](swat-3-tactical-game-of-the-year-edition-tracker.html) | PC | Offline | Creator's Vision | No. Everything comes with this edition. | Custom | No |
+| [The Witcher 2: Assassins of Kings](the-witcher-2-assassins-of-kings-tracker.html) | PC, Enhanced Edition | Offline | Creator's Vision | No. The nine DLC packs are free with the Enhanced Edition. | Custom | Yes, built in |
+| [The Witcher: Enhanced Edition](the-witcher-enhanced-edition-tracker.html) | PC, version 1.5 | Offline | Creator's Vision | No. The extra adventures come with this edition. | Custom | No |
 | [Wreckfest](wreckfest-tracker.html) | PC, the 2018 game | Offline | Creator's Vision | Yes: Season Pass 1 and Season Pass 2. | Custom | Yes, built in |
 | [Yakuza 0](yakuza-0-tracker.html) | PC (Steam), the 2018 release | Offline | Creator's Vision | No. The DLC only adds items and outfits. | Custom | Yes, built in |
 

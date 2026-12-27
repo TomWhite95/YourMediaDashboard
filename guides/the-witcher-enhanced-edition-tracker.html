@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en" data-code="witch1" data-game="The Witcher: Enhanced Edition" data-file="witch1-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Witcher: Enhanced Edition — Tracker</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="No">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:none}
+  .hero-logo svg{width:440px}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* ---------- Tracker (Stage 4) ---------- */
+  [hidden]{display:none!important}
+  h1,h2,h3,.big{font-family:var(--display);line-height:1.2;margin:0}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .nav{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid var(--line)}
+  .nav-row{display:flex;align-items:center;gap:8px;padding:10px 20px;overflow-x:auto;scrollbar-width:none}
+  .nav-row::-webkit-scrollbar,.chaps::-webkit-scrollbar{display:none}
+  .pill{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 15px;font-weight:600;font-size:14px;cursor:pointer;line-height:1.35}
+  .pill:hover{border-color:#d9c9b8}
+  .pill[aria-current=page],.pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .total{margin-left:auto;flex:none;font-weight:700;font-variant-numeric:tabular-nums;padding-left:12px;white-space:nowrap}
+  .total small{color:var(--muted);font-weight:500}
+  main{max-width:1040px;margin:0 auto;padding:18px 20px 120px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px 20px;margin:0 0 16px;min-width:0}
+  .chaps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px;margin:0 -3px 14px}
+  .chaps .pill{display:grid;gap:1px;text-align:center;min-width:92px;border-radius:14px;padding:8px 12px}
+  .chaps .pill small{font-size:12px;font-weight:500;opacity:.8;font-variant-numeric:tabular-nums}
+  .chap{display:grid;grid-template-columns:auto 1fr;gap:4px 22px;align-items:center}
+  .chap .num{font:700 58px/1 var(--display);color:var(--accent);min-width:64px;text-align:center;grid-row:span 2}
+  .chap h1{font-size:25px}
+  .chap .where{color:var(--muted)}
+  .chap .foot{grid-column:1/-1;display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .bar{height:8px;border-radius:9px;background:#f1e8dd;overflow:hidden;flex:1;min-width:120px}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+  .note{grid-column:1/-1;margin:10px 0 0;padding:11px 14px;border-radius:12px;background:#f8efe4;font-size:14px}
+  .ghead{display:flex;align-items:baseline;gap:10px;margin:0 0 6px;flex-wrap:wrap}
+  .ghead h2{font-size:18px}
+  .ghead .c{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+  .ghead .lnk{margin-left:auto}
+  .lead{margin:0 0 8px;color:var(--muted);font-size:14px;max-width:68ch}
+  .lnk{border:0;background:none;color:var(--accent);font-weight:600;font-size:14px;cursor:pointer;padding:5px 4px;border-radius:6px;text-align:left}
+  .lnk:hover{text-decoration:underline}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .rows{border-top:1px solid var(--line)}
+  .row{border-bottom:1px solid var(--line);padding:9px 0;scroll-margin:150px 0 90px;position:relative}
+  .rows .row:last-child{border-bottom:0;padding-bottom:0}
+  .rows+.rows{margin-top:9px}
+  .top{display:flex;align-items:center;gap:10px}
+  .tick{display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer;padding:4px 0}
+  .tick input{flex:none;width:21px;height:21px;accent-color:var(--accent);margin:0;cursor:pointer}
+  .nm{font-weight:600;overflow-wrap:anywhere}
+  .nm small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+  .safe .nm{font-weight:500;color:#565e62}
+  .done .nm{color:var(--muted);font-weight:500}
+  .g{flex:none;font-size:13px;font-weight:700;border-radius:999px;padding:3px 9px;background:#f3ebe1;color:#5a5148;font-variant-numeric:tabular-nums}
+  .g.set{background:#f7e3e8;color:var(--accent)}
+  .done .g{background:none;color:var(--muted);font-weight:500}
+  .mb{flex:none;width:32px;height:32px;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--muted);display:grid;place-items:center}
+  .mb svg{width:16px;height:16px}.mb[aria-expanded=true] svg{transform:rotate(180deg)}
+  .warn{margin:2px 0 2px 33px;font-size:13.5px;color:#7d4a10;max-width:70ch}
+  .done .warn{display:none}
+  .more{margin:6px 0 6px 33px;font-size:14px}
+  .more p{margin:0 0 4px;max-width:70ch}.more b{font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{border:1px solid var(--line);background:#fbf5ef;border-radius:999px;font-size:13px;padding:4px 11px;cursor:pointer;color:var(--ink);text-align:left}
+  .chip b{font-variant-numeric:tabular-nums}.chip.next{border-color:var(--accent);color:var(--accent)}.chip.got{color:var(--muted)}
+  .flash{animation:fl 2.2s ease-out}
+  @keyframes fl{0%,40%{box-shadow:0 0 0 3px rgba(163,48,79,.45);border-radius:10px}100%{box-shadow:0 0 0 3px transparent}}
+  .board{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:6px}
+  .board .row{border:1px solid #eadfcb;border-radius:4px 12px 4px 12px;background:#fdf6e6;padding:10px 12px}
+  .board .row::before{content:"";position:absolute;left:50%;top:5px;width:7px;height:7px;border-radius:50%;background:#b98a52}
+  .board .row:last-child{border-bottom:1px solid #eadfcb;padding-bottom:10px}
+  .prompt{margin:8px 0 6px 33px;padding:11px 14px;border-radius:12px;background:#f7e9ec;font-size:14px}
+  .prompt .chips{margin-top:6px}
+  .prompt .chip{background:var(--card)}
+  details.other{border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+  details.other summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent);padding:4px 0}
+  .paths{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+  fieldset.grade{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+  fieldset.grade legend{padding:0;margin-bottom:8px;color:var(--muted);font-size:14px}
+  .gr{position:relative}.gr input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .gr span{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 18px;font-weight:600;background:var(--card)}
+  .gr small{display:block;font-weight:500;font-size:13px;opacity:.8}
+  .gr.on span{background:#f7e3e8;border-color:#e3b9c4;color:var(--accent)}.gr input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+  .gr input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+  /* achievements */
+  .sum{display:flex;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:12px}.sum .big{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}.sum .big small{font-size:18px;color:var(--muted);font-weight:500}
+  .sum .cnt{color:var(--muted)}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.tools label{margin-left:auto;font-size:14px;color:var(--muted)}
+  select,input[type=search],textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 11px;color:var(--ink)}
+  .ach{display:grid;grid-template-columns:62px 1fr auto 32px;gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center;scroll-margin:150px 0 90px}
+  .rows .ach:last-child{border-bottom:0;padding-bottom:0}
+  .pt{align-self:start;text-align:center;font-weight:700;border-radius:12px;padding:10px 0;background:#f3ebe1;color:#5a5148;font-variant-numeric:tabular-nums}
+  .ach.got .pt{background:var(--accent);color:#fff}
+  .ach h3{font-size:16px}.ach p{margin:0;color:#4d565a}
+  .ach .st{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ach .txt{min-width:0}.ach .line{margin-top:4px;color:var(--muted);font-size:14px;max-width:68ch}
+  .ach .mb{justify-self:end}.ach .more{grid-column:2/-1;margin:2px 0 0}
+  .mini{height:5px;border-radius:5px;background:#f1e8dd;overflow:hidden;width:88px;margin:5px 0 0 auto}.mini i{display:block;height:100%;background:var(--accent)}
+  .empty{color:var(--muted);padding:8px 0;margin:0}
+  /* modal */
+  .dim{position:fixed;inset:0;z-index:60;background:rgba(40,28,18,.45);display:grid;place-items:center;padding:16px}
+  .modal{background:var(--page);border-radius:20px;width:min(640px,100%);max-height:min(86vh,820px);overflow:auto;padding:0 22px 22px;box-shadow:0 20px 60px rgba(40,20,10,.3);overscroll-behavior:contain}
+  .mh{position:sticky;top:0;background:var(--page);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 12px;z-index:2;border-bottom:1px solid var(--line);margin-bottom:14px}.mh h2{font-size:20px}
+  .modal h3{font-size:16px;margin:0 0 6px}.modal .card{padding:15px 16px;margin-bottom:12px}
+  .modal input[type=search]{width:100%}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .res{list-style:none;margin:10px 0 0;padding:0}.res li{border-top:1px solid var(--line)}
+  .res button{width:100%;text-align:left;border:0;background:none;padding:10px 4px;cursor:pointer;color:var(--ink);display:flex;justify-content:space-between;gap:12px;border-radius:8px}
+  .res button:hover{background:#f6ece1}.res small{color:var(--muted);flex:none;max-width:45%;text-align:right}
+  .msg{margin:10px 0 0;font-size:14px;font-weight:600}
+  .srcs{margin:6px 0 0;padding-left:18px;font-size:14px}.srcs a{color:var(--accent)}
+  textarea{width:100%;font-size:12px;margin-top:10px;resize:vertical}
+  /* toasts */
+  #toasts{position:fixed;right:18px;bottom:18px;z-index:70;display:flex;flex-direction:column;gap:10px;width:min(370px,calc(100vw - 28px));pointer-events:none}
+  .toast{background:#1f2a2e;color:#fff;border-radius:16px;padding:13px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;box-shadow:0 10px 30px rgba(20,12,8,.32);animation:up .28s ease-out}
+  .toast .tp{grid-row:span 3;align-self:start;background:var(--accent);border-radius:10px;padding:8px 9px;font-weight:700;min-width:48px;text-align:center}
+  .toast b{font-family:var(--display);font-size:16px;line-height:1.3}.toast .td{grid-column:2;font-size:13px;color:#cfd6d8}.toast .tl{grid-column:2;font-size:14px;margin-top:4px}
+  .toast button{pointer-events:auto;grid-column:3;grid-row:1;border:0;background:none;color:#cfd6d8;width:28px;height:28px;cursor:pointer;border-radius:8px;font-size:18px;line-height:1}
+  @keyframes up{from{transform:translateY(14px);opacity:0}}
+  @media (max-width:760px){
+    .two,.board{grid-template-columns:1fr}.two{gap:0}
+    main{padding-bottom:160px}.card{padding:15px 14px}
+    .chap .num{font-size:42px;min-width:44px}.chap{gap:2px 14px}.chap h1{font-size:21px}
+    .ach{grid-template-columns:48px 1fr auto 28px;gap:2px 9px}.ach .mb{width:28px}.ach .st{white-space:normal;max-width:84px}.mini{width:60px}
+    .toast{padding:11px 12px}#toasts{right:14px;bottom:12px}
+    .tools label{margin-left:0}.warn,.more,.prompt{margin-left:0}.pill{padding:7px 13px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">The Witcher / <b>Main Story</b></div>
+    <button class="sq" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="The Witcher: Enhanced Edition">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">The Witcher: Enhanced Edition</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<nav class="nav" aria-label="Sections"><div class="wrap nav-row"></div></nav>
+<main></main>
+<div id="toasts" role="status" aria-live="polite"></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+const MEMBERS=[
+{"id": "witch1-story-defending-kaer-morhen", "name": "Defending Kaer Morhen", "fam": "story", "ch": "P", "rule": "story", "start": "The game opens on it.", "done": "The fortress attack is over and the journal closes the quest.", "safe": "Main quest 1, Prologue"},
+{"id": "witch1-story-a-potion-for-triss", "name": "A Potion for Triss", "fam": "story", "ch": "P", "rule": "story", "start": "During the aftermath at Kaer Morhen.", "done": "Triss has had her potion and the journal closes the quest.", "safe": "Main quest 2, Prologue"},
+{"id": "witch1-story-the-secret-garden", "name": "The Secret Garden", "fam": "story", "ch": "I", "rule": "story", "start": "Odo, south of the country inn.", "done": "The plants in Odo's garden are dead and he has been told.", "safe": "Main quest 1, Chapter I"},
+{"id": "witch1-story-strangers-in-the-night", "name": "Strangers in the Night", "fam": "story", "ch": "I", "rule": "story", "start": "Haren Brogg.", "done": "The night on the riverbank is settled one way or the other.", "warn": "Save first. If the Scoia'tael get the crates, The Rat is lost in Chapter II and Hot Potato has less time.", "safe": "Main quest 2, Chapter I", "safeWarn": "Save first. One choice here costs you a side quest in the next chapter."},
+{"id": "witch1-story-buried-memories", "name": "Buried Memories", "fam": "story", "ch": "I", "rule": "story", "start": "Follow the trail through the Outskirts.", "done": "The crypt is dealt with and the journal closes the quest.", "safe": "Main quest 3, Chapter I"},
+{"id": "witch1-story-of-monsters-and-men", "name": "Of Monsters and Men", "fam": "story", "ch": "I", "rule": "story", "start": "The Reverend.", "done": "The Beast is dead and the village has been dealt with.", "warn": "Save before you follow the final trail to the caves: the choice there is logged under Endings and branches. Finish the inn's side business first.", "safe": "Main quest 4, Chapter I", "safeWarn": "Save before its finale: there's a choice worth logging both ways."},
+{"id": "witch1-story-the-salamanders-tail", "name": "The Salamander's Tail", "fam": "story", "ch": "I", "rule": "story", "start": "Shani's pointer at the start of the chapter.", "done": "You go through the Miller's Gate into Vizima.", "warn": "This ends the chapter. Everything left in the Outskirts is lost once you leave.", "safe": "Main quest 5, Chapter I", "safeWarn": "Finishing this ends the chapter."},
+{"id": "witch1-story-prison-break", "name": "Prison Break", "fam": "story", "ch": "II", "rule": "story", "start": "In the city dungeon.", "done": "You are a free man with your pardon.", "safe": "Main quest 1, Chapter II"},
+{"id": "witch1-story-the-crown-witness", "name": "The Crown Witness", "fam": "story", "ch": "II", "rule": "story", "start": "Raymond.", "done": "The prisoner has talked and Raymond has your report.", "safe": "Main quest 2, Chapter II"},
+{"id": "witch1-story-clay-pits", "name": "Clay Pits", "fam": "story", "ch": "II", "rule": "story", "start": "Vaska, in the brickmakers' village.", "done": "The drowners at the pits are dead and Vaska knows.", "safe": "Main quest 3, Chapter II"},
+{"id": "witch1-story-the-sentry", "name": "The Sentry", "fam": "story", "ch": "II", "rule": "story", "start": "Vaska.", "done": "The Golem in the swamp is destroyed.", "safe": "Main quest 4, Chapter II"},
+{"id": "witch1-story-monoliths", "name": "Monoliths", "fam": "story", "ch": "II", "rule": "story", "start": "Place your first Sephirah.", "done": "All ten Sephirot are in their obelisks.", "safe": "Main quest 5, Chapter II"},
+{"id": "witch1-story-anatomy-of-a-crime", "name": "Anatomy of a Crime", "fam": "story", "ch": "II", "rule": "story", "start": "As the investigation deepens.", "done": "The autopsy is done and its findings are in the journal.", "warn": "Read up before the autopsy: what you know changes what you learn.", "safe": "Main quest 6, Chapter II", "safeWarn": "Read up before the key scene. What you know matters."},
+{"id": "witch1-story-vizima-confidential", "name": "Vizima Confidential", "fam": "story", "ch": "II", "rule": "story", "start": "Raymond.", "done": "The confrontation at the mage's tower is over.", "warn": "This ends the chapter. Finish the Temple Quarter, the suspects and the contracts first.", "safe": "Main quest 7, Chapter II", "safeWarn": "Finishing this ends the chapter."},
+{"id": "witch1-story-a-posh-reception", "name": "A Posh Reception", "fam": "story", "ch": "III", "rule": "story", "start": "Triss, at the start of the chapter.", "done": "The party is over and the last of the scheming is done.", "warn": "Echoes of Yesterday and Six Feet Under can close if you push this too far first.", "safe": "Main quest 1, Chapter III", "safeWarn": "Two side quests can close if you rush this one."},
+{"id": "witch1-story-the-source", "name": "The Source", "fam": "story", "ch": "III", "rule": "story", "start": "Triss.", "done": "The sensors are placed and the boy has somewhere to stay.", "safe": "Main quest 2, Chapter III"},
+{"id": "witch1-story-reaping-time", "name": "Reaping Time", "fam": "story", "ch": "III", "rule": "story", "start": "Vaska.", "done": "The brickmakers are free and Vaska has heard.", "safe": "Main quest 3, Chapter III"},
+{"id": "witch1-story-diplomacy-and-hunting", "name": "Diplomacy and Hunting", "fam": "story", "ch": "III", "rule": "story", "start": "After Reaping Time.", "done": "The ambush is done and Roland Bleinheim is dead.", "safe": "Main quest 4, Chapter III"},
+{"id": "witch1-story-following-the-thread", "name": "Following the Thread", "fam": "story", "ch": "III", "rule": "story", "start": "Jethro.", "done": "The hideout is found and cleared.", "safe": "Main quest 5, Chapter III"},
+{"id": "witch1-story-the-viziman-connection", "name": "The Viziman Connection", "fam": "story", "ch": "III", "rule": "story", "start": "Jethro.", "done": "Gellert Bleinheim is dead and Jethro has your report.", "safe": "Main quest 6, Chapter III"},
+{"id": "witch1-story-gold-rush", "name": "Gold Rush", "fam": "story", "ch": "III", "rule": "story", "start": "News of a robbery at the bank.", "done": "The hostage-taking is over.", "warn": "Save before you go in. The side you take is logged under Endings and branches and shapes the paths you can reach later. Hand in Velerad's bounties first: he won't take them during this quest.", "safe": "Main quest 7, Chapter III", "safeWarn": "Save before it starts: there's a choice worth logging both ways. Hand in Velerad's bounties first."},
+{"id": "witch1-story-lock-and-key", "name": "Lock and Key", "fam": "story", "ch": "III", "rule": "story", "start": "Leuvaarden, once several other quests are done.", "done": "The hunt for the beast is settled, one way or the other.", "safe": "Main quest 8, Chapter III"},
+{"id": "witch1-story-a-mysterious-tower", "name": "A Mysterious Tower", "fam": "story", "ch": "III", "rule": "story", "start": "Kalkstein, back in Chapter II.", "done": "Kalkstein has had the last word about the tower.", "warn": "Carries over from Chapter II. Go back to Kalkstein before the chapter ends.", "safe": "Main quest 9, Chapter III", "safeWarn": "Carries over from Chapter II. Don't leave this chapter without it."},
+{"id": "witch1-story-the-unforgiven", "name": "The Unforgiven", "fam": "story", "ch": "III", "rule": "story", "start": "Declan Leuvaarden, at the New Narakort.", "done": "The assault on the base is finished.", "warn": "This ends the chapter. Clear your contracts and side quests first.", "safe": "Main quest 10, Chapter III", "safeWarn": "Finishing this ends the chapter."},
+{"id": "witch1-story-alvin", "name": "Alvin", "fam": "story", "ch": "IV", "rule": "story", "start": "Dandelion, at Murky Waters.", "done": "The boy is safe with someone who'll look after him.", "safe": "Main quest 1, Chapter IV"},
+{"id": "witch1-story-the-heat-of-the-day", "name": "The Heat of the Day", "fam": "story", "ch": "IV", "rule": "story", "start": "Alina, in the fields.", "done": "The noon and night wraiths are at rest.", "safe": "Main quest 2, Chapter IV"},
+{"id": "witch1-story-ripples", "name": "Ripples", "fam": "story", "ch": "IV", "rule": "story", "start": "Julian, the vodyanoi priest or the Fisher King.", "done": "The dispute at the lake is settled.", "safe": "Main quest 3, Chapter IV"},
+{"id": "witch1-story-free-elves", "name": "Free Elves", "fam": "story", "ch": "IV", "rule": "story", "start": "White Rayla.", "done": "You have picked your path and the village fight is over.", "warn": "Save before this quest. It commits you to one of three paths, and this is the save you'll want for the other two. It also ends the chapter.", "safe": "Main quest 4, Chapter IV", "safeWarn": "Save before it starts. It commits you to one of three paths, and it ends the chapter."},
+{"id": "witch1-story-armor", "name": "Armor", "fam": "story", "ch": "V", "rule": "story", "start": "Berengar, in the lakeside crypt in Chapter IV.", "done": "The finished armour is yours.", "warn": "Carries over from Chapter IV. The last piece depends on your path.", "safe": "Main quest 1, Chapter V", "safeWarn": "Carries over from Chapter IV."},
+{"id": "witch1-story-her-highness-the-striga", "name": "Her Highness the Striga", "fam": "story", "ch": "V", "rule": "story", "start": "King Foltest.", "done": "The princess's trouble is over, one way or the other.", "warn": "Save before you confront her: both outcomes are logged under Endings and branches.", "safe": "Main quest 2, Chapter V", "safeWarn": "Save before its finale: there's a choice worth logging both ways."},
+{"id": "witch1-story-hope-burns-bright", "name": "Hope Burns Bright", "fam": "story", "ch": "V", "rule": "story", "start": "Zoltan at the dike, on the Scoia'tael path.", "done": "You break through Old Vizima to the swamp cemetery.", "warn": "Scoia'tael path only.", "safe": "Path quest 1, Chapter V", "safeWarn": "Only on one of the three paths.", "path": "scoiatael"},
+{"id": "witch1-story-the-flame-that-cleanses", "name": "The Flame that Cleanses", "fam": "story", "ch": "V", "rule": "story", "start": "Zoltan at the dike, on the Order path.", "done": "You break through Old Vizima to the swamp cemetery.", "warn": "Order path only.", "safe": "Path quest 2, Chapter V", "safeWarn": "Only on one of the three paths.", "path": "order"},
+{"id": "witch1-story-under-a-fiery-sky", "name": "Under a Fiery Sky", "fam": "story", "ch": "V", "rule": "story", "start": "Zoltan at the dike, on the neutral path.", "done": "You break through Old Vizima to the swamp cemetery.", "warn": "Neutral path only.", "safe": "Path quest 3, Chapter V", "safeWarn": "Only on one of the three paths.", "path": "neutral"},
+{"id": "witch1-story-sweet-revenge", "name": "Sweet Revenge", "fam": "story", "ch": "V", "rule": "story", "start": "Opens as you reach the dike.", "done": "Azar Javed has been dealt with at the old manor.", "warn": "This leads out of the chapter. Finish Old Vizima and the swamp cemetery first.", "safe": "Main quest 3, Chapter V", "safeWarn": "This leads out of the chapter."},
+{"id": "witch1-story-the-ashes-of-vizima", "name": "The Ashes of Vizima", "fam": "story", "ch": "E", "rule": "story", "start": "Begins with the Epilogue.", "done": "The Grand Master is beaten and the credits follow.", "safe": "Main quest 1, Epilogue"},
+{"id": "witch1-story-witchers-secrets", "name": "Witchers' Secrets", "fam": "story", "ch": "E", "rule": "story", "start": "Back in the Prologue.", "done": "The stolen secrets are accounted for at the very end.", "warn": "Runs the whole game and closes in the Epilogue.", "safe": "Main quest 2, Epilogue", "safeWarn": "Runs the whole game and closes at the very end."},
+{"id": "witch1-branch-cave-abigail", "name": "Of Monsters and Men: Stand with Abigail", "fam": "ending", "ch": "I", "rule": "ending", "start": "At the caves in Chapter I.", "done": "You defend her, and the villagers take it badly.", "warn": "Reload the save from before the caves to log the other one.", "safe": "Chapter I choice A", "safeWarn": "One of two outcomes. Reload an earlier save to log the other."},
+{"id": "witch1-branch-cave-village", "name": "Of Monsters and Men: Hand Abigail Over", "fam": "ending", "ch": "I", "rule": "ending", "start": "At the caves in Chapter I.", "done": "You leave her to the villagers.", "warn": "Reload the save from before the caves to log the other one.", "safe": "Chapter I choice B", "safeWarn": "One of two outcomes. Reload an earlier save to log the other."},
+{"id": "witch1-branch-gold-order", "name": "Gold Rush: Side with the Order", "fam": "ending", "ch": "III", "rule": "ending", "start": "At the bank in Chapter III.", "done": "You help the knights end the siege.", "warn": "Reload the save from before the bank to log the other one.", "safe": "Chapter III choice A", "safeWarn": "One of two outcomes. Reload an earlier save to log the other."},
+{"id": "witch1-branch-gold-scoiatael", "name": "Gold Rush: Side with the Scoia'tael", "fam": "ending", "ch": "III", "rule": "ending", "start": "At the bank in Chapter III.", "done": "You help the elves and dwarves get away.", "warn": "Reload the save from before the bank to log the other one.", "safe": "Chapter III choice B", "safeWarn": "One of two outcomes. Reload an earlier save to log the other."},
+{"id": "witch1-branch-striga-cured", "name": "Her Highness the Striga: Lift the Curse", "fam": "ending", "ch": "V", "rule": "ending", "start": "At the crypt in Chapter V.", "done": "She survives the night, and so do you.", "warn": "Reload the save from before the confrontation to log the other one.", "safe": "Chapter V choice A", "safeWarn": "One of two outcomes. Reload an earlier save to log the other."},
+{"id": "witch1-branch-striga-killed", "name": "Her Highness the Striga: Kill the Striga", "fam": "ending", "ch": "V", "rule": "ending", "start": "At the crypt in Chapter V.", "done": "The striga is dead.", "warn": "Reload the save from before the confrontation to log the other one.", "safe": "Chapter V choice B", "safeWarn": "One of two outcomes. Reload an earlier save to log the other."},
+{"id": "witch1-end-order", "name": "Finish on the Order Path", "fam": "ending", "ch": "E", "rule": "ending", "start": "Choose the Order at the end of Chapter IV.", "done": "The credits roll on this path.", "warn": "Needs the save from before Free Elves; keep one from before Gold Rush too.", "safe": "Path finish 1", "safeWarn": "One of the three path finishes. Reveal for details."},
+{"id": "witch1-end-scoiatael", "name": "Finish on the Scoia'tael Path", "fam": "ending", "ch": "E", "rule": "ending", "start": "Choose the Scoia'tael at the end of Chapter IV.", "done": "The credits roll on this path.", "warn": "Needs the save from before Free Elves; keep one from before Gold Rush too.", "safe": "Path finish 2", "safeWarn": "One of the three path finishes. Reveal for details."},
+{"id": "witch1-end-neutral", "name": "Finish on the Neutral Path", "fam": "ending", "ch": "E", "rule": "ending", "start": "Refuse both sides at the end of Chapter IV.", "done": "The credits roll on this path.", "warn": "Needs the save from before Free Elves.", "safe": "Path finish 3", "safeWarn": "One of the three path finishes. Reveal for details."},
+{"id": "witch1-end-pon-shelter", "name": "The Price of Neutrality: Shelter Deidre", "fam": "ending", "ch": "N", "rule": "ending", "start": "The final decision at Kaer Morhen.", "done": "The adventure ends with Deidre under the witchers' roof.", "warn": "Reload before the final decision to log the other one.", "safe": "Kaer Morhen outcome A", "safeWarn": "One of two outcomes. Reload an earlier save to log the other."},
+{"id": "witch1-end-pon-refuse", "name": "The Price of Neutrality: Turn Deidre Away", "fam": "ending", "ch": "N", "rule": "ending", "start": "The final decision at Kaer Morhen.", "done": "The adventure ends with Deidre sent out of the fortress.", "warn": "Reload before the final decision to log the other one.", "safe": "Kaer Morhen outcome B", "safeWarn": "One of two outcomes. Reload an earlier save to log the other."},
+{"id": "witch1-end-quiet-free", "name": "Wraiths of Quiet Hamlet: Free the Wraiths", "fam": "ending", "ch": "Q", "rule": "ending", "start": "The final choice in Quiet Hamlet.", "done": "The adventure ends with the wraiths set free.", "warn": "Reload before the final conversations to log the others.", "safe": "Quiet Hamlet ending A", "safeWarn": "One of three endings. Save before the final conversations and reload for the others."},
+{"id": "witch1-end-quiet-destroy", "name": "Wraiths of Quiet Hamlet: Destroy the Wraiths", "fam": "ending", "ch": "Q", "rule": "ending", "start": "The final choice in Quiet Hamlet.", "done": "The adventure ends with the wraiths destroyed.", "warn": "Reload before the final conversations to log the others.", "safe": "Quiet Hamlet ending B", "safeWarn": "One of three endings. Save before the final conversations and reload for the others."},
+{"id": "witch1-end-quiet-third", "name": "Wraiths of Quiet Hamlet: The Third Ending", "fam": "ending", "ch": "Q", "rule": "ending", "start": "The final stretch in Quiet Hamlet.", "done": "You reach an ending that is neither of the other two.", "warn": "Reload before the final conversations to log the others.", "safe": "Quiet Hamlet ending C", "safeWarn": "One of three endings. Save before the final conversations and reload for the others."},
+{"id": "witch1-side-dead-hand-of-the-past", "name": "Dead Hand of the Past", "fam": "side", "ch": "I", "rule": "side", "start": "Declan Leuvaarden, at the country inn.", "done": "The dead man is laid to rest in the crypt and Leuvaarden has been told.", "warn": "You need the Reverend's permission to use the crypt."},
+{"id": "witch1-side-racists", "name": "Racists", "fam": "side", "ch": "I", "rule": "side", "start": "Zoltan Chivay, in the fishing village.", "done": "The thugs are beaten and Zoltan thanks you.", "warn": "Step in: standing by only sours Zoltan."},
+{"id": "witch1-side-shes-no-early-bird", "name": "She's No Early Bird", "fam": "side", "ch": "I", "rule": "side", "start": "Vesna Hood, near the country inn at night.", "done": "Vesna is home in one piece.", "warn": "Defend her. Walk away and the quest is lost."},
+{"id": "witch1-side-a-ghost-story", "name": "A Ghost Story", "fam": "side", "ch": "II", "rule": "side", "start": "The thug by the house next to the Hairy Bear.", "done": "The abandoned house is cleared."},
+{"id": "witch1-side-a-gravediggers-gratitude", "name": "A Gravedigger's Gratitude", "fam": "side", "ch": "II", "rule": "side", "start": "The gravedigger, once the investigation is moving.", "done": "The gravedigger's trouble is settled and you've reported back.", "warn": "This clears every suspect you haven't settled yet. They still count, but you lose the experience for doing them one by one."},
+{"id": "witch1-side-a-long-way-from-home", "name": "A Long Way from Home", "fam": "side", "ch": "II", "rule": "side", "start": "Yaren Bolt, after Clay Pits and Flowers and Gold.", "done": "The lumberjacks' camp is safe.", "warn": "Do this in one go. Wander off to do anything else and the lumberjacks die, and the quest fails with them."},
+{"id": "witch1-side-a-most-uncommon-wine", "name": "A Most Uncommon Wine", "fam": "side", "ch": "II", "rule": "side", "start": "Conrad, at the Hairy Bear.", "done": "The bottles are out of the cellar and Conrad has his answer."},
+{"id": "witch1-side-a-pilgrimage", "name": "A Pilgrimage", "fam": "side", "ch": "II", "rule": "side", "start": "Gramps, in the swamp forest.", "done": "Gramps reaches the shrine alive."},
+{"id": "witch1-side-a-restless-ghost", "name": "A Restless Ghost", "fam": "side", "ch": "II", "rule": "side", "start": "Hildegard Zollstock, at the cemetery gates at noon.", "done": "The wraith is at rest and you've been paid.", "warn": "She's only there around midday."},
+{"id": "witch1-side-finders-keepers", "name": "Finders Keepers", "fam": "side", "ch": "II", "rule": "side", "start": "The con man by the sewer entrance, in the morning.", "done": "The ring is out of the crypt and handed over."},
+{"id": "witch1-side-flowers-and-gold", "name": "Flowers and Gold", "fam": "side", "ch": "II", "rule": "side", "start": "Yaren Bolt, in the swamp.", "done": "The blossoms are with the ferryman.", "warn": "Share the money with Yaren: it helps in A Long Way from Home."},
+{"id": "witch1-side-force-recon", "name": "Force Recon", "fam": "side", "ch": "II", "rule": "side", "start": "After Worth its Weight in Gold.", "done": "The stand-off at the golem's burial ground is over.", "warn": "Finish Worth its Weight in Gold before you even pick this up, and hand in the Drowned Dead contract: whoever loses here stops being available."},
+{"id": "witch1-side-hot-potato", "name": "Hot Potato", "fam": "side", "ch": "II", "rule": "side", "start": "Haren Brogg, back in Chapter I.", "done": "Coleman has been squared, one way or another.", "warn": "Carries over from Chapter I. If the Scoia'tael got the crates, finish this before you enter the detective's house."},
+{"id": "witch1-side-memory-of-a-blade", "name": "Memory of a Blade", "fam": "side", "ch": "II", "rule": "side", "start": "Thaler, about a silver sword.", "done": "Zoltan confirms the sword is genuine."},
+{"id": "witch1-side-old-friend-of-mine", "name": "Old Friend of Mine", "fam": "side", "ch": "II", "rule": "side", "start": "Shani, at her house.", "done": "The party's over and the morning after is dealt with.", "warn": "Bring booze, and choose your plus-one before you turn up."},
+{"id": "witch1-side-safe-haven", "name": "Safe Haven", "fam": "side", "ch": "II", "rule": "side", "start": "Leuvaarden, on the dike.", "done": "The drowners by the dock are dead and he's had your report.", "warn": "Night work. Report back in the morning."},
+{"id": "witch1-side-the-cannibal", "name": "The Cannibal", "fam": "side", "ch": "II", "rule": "side", "start": "Have a good look around a certain hut in the swamp.", "done": "You've decided what to do about him.", "safe": "A discovery in the swamp"},
+{"id": "witch1-side-the-rat", "name": "The Rat", "fam": "side", "ch": "II", "rule": "side", "start": "Coleman, at the Hairy Bear.", "done": "The innkeeper has your answer.", "warn": "Not available if the Scoia'tael got the crates in Chapter I."},
+{"id": "witch1-side-what-lies-beneath", "name": "What Lies Beneath", "fam": "side", "ch": "II", "rule": "side", "start": "Once the first suspects are in the clear.", "done": "You've sprung the trap, or it's sprung on you.", "warn": "Don't tell the man to his face that you know who he is. That fails it.", "safe": "A twist in the investigation", "safeWarn": "Save before it comes to a head. A blunt accusation fails it."},
+{"id": "witch1-side-working-girls", "name": "Working Girls", "fam": "side", "ch": "II", "rule": "side", "start": "Carmen, in the Temple Quarter.", "done": "The streets are clear and Carmen knows.", "warn": "The gangs come out at night."},
+{"id": "witch1-side-worth-its-weight-in-gold", "name": "Worth its Weight in Gold", "fam": "side", "ch": "II", "rule": "side", "start": "Yaevinn.", "done": "The letter has been delivered and he's heard back.", "warn": "Finish it before you pick up Force Recon, or it fails."},
+{"id": "witch1-side-suspect-kalkstein", "name": "Suspect: Kalkstein", "fam": "side", "ch": "II", "rule": "side", "start": "Ask around about the alchemist.", "done": "He's cleared or condemned in your journal.", "warn": "Investigate before Vizima Confidential ends."},
+{"id": "witch1-side-suspect-leuvaarden", "name": "Suspect: Leuvaarden", "fam": "side", "ch": "II", "rule": "side", "start": "Ask around about the merchant.", "done": "He's cleared or condemned in your journal.", "warn": "Investigate before Vizima Confidential ends."},
+{"id": "witch1-side-suspect-ramsmeat", "name": "Suspect: Ramsmeat", "fam": "side", "ch": "II", "rule": "side", "start": "Ask around about the gangster.", "done": "He's cleared or condemned in your journal.", "warn": "Investigate before Vizima Confidential ends."},
+{"id": "witch1-side-suspect-thaler", "name": "Suspect: Thaler", "fam": "side", "ch": "II", "rule": "side", "start": "Ask around about the fence.", "done": "He's cleared or condemned in your journal.", "warn": "Investigate before Vizima Confidential ends."},
+{"id": "witch1-side-suspect-vincent-meis", "name": "Suspect: Vincent Meis", "fam": "side", "ch": "II", "rule": "side", "start": "Ask around about the captain of the guard.", "done": "He's cleared or condemned in your journal.", "warn": "Investigate before Vizima Confidential ends."},
+{"id": "witch1-side-suspect-vivaldi", "name": "Suspect: Vivaldi", "fam": "side", "ch": "II", "rule": "side", "start": "Ask around about the banker.", "done": "He's cleared or condemned in your journal.", "warn": "Investigate before Vizima Confidential ends."},
+{"id": "witch1-side-all-the-kings-men", "name": "All the King's Men", "fam": "side", "ch": "III", "rule": "side", "start": "As martial law tightens on the city.", "done": "You've backed a horse in the spy game."},
+{"id": "witch1-side-a-lost-lamb", "name": "A Lost Lamb", "fam": "side", "ch": "III", "rule": "side", "start": "Vaska, back in Chapter II.", "done": "Vaska has news of the boy.", "warn": "Carries over from Chapter II. It moves again during Reaping Time."},
+{"id": "witch1-side-beauty-and-the-beast", "name": "Beauty and the Beast", "fam": "side", "ch": "III", "rule": "side", "start": "Carmen, in the swamp forest.", "done": "The cure question is answered.", "warn": "Finish it alongside Lock and Key."},
+{"id": "witch1-side-blue-eyes", "name": "Blue Eyes", "fam": "side", "ch": "III", "rule": "side", "start": "Patrick de Weyze, at the New Narakort.", "done": "His sister's situation is resolved."},
+{"id": "witch1-side-dandelions-lute", "name": "Dandelion's Lute", "fam": "side", "ch": "III", "rule": "side", "start": "Dandelion, at the New Narakort.", "done": "The lute is back in his hands."},
+{"id": "witch1-side-echoes-of-yesterday", "name": "Echoes of Yesterday", "fam": "side", "ch": "III", "rule": "side", "start": "Yaevinn.", "done": "The thing in the elven ruins is dead.", "warn": "Do it before A Posh Reception. It can close afterwards."},
+{"id": "witch1-side-medic-in-distress", "name": "Medic in Distress", "fam": "side", "ch": "III", "rule": "side", "start": "The nurse at the hospital, at noon.", "done": "Grandma's cellar is clear and the nurse has been told.", "warn": "The cellar needs a midnight visit. Report back the next day."},
+{"id": "witch1-side-six-feet-under", "name": "Six Feet Under", "fam": "side", "ch": "III", "rule": "side", "start": "Siegfried.", "done": "The cemetery business is concluded.", "warn": "Do it before A Posh Reception. It can close afterwards."},
+{"id": "witch1-side-the-ring", "name": "The Ring", "fam": "side", "ch": "III", "rule": "side", "start": "The desperate merchant on the dike, or find the family ring first.", "done": "The family ring is back with the merchant.", "warn": "The ring is on a body behind the shrine of Melitele in the swamp."},
+{"id": "witch1-side-wanted", "name": "Wanted", "fam": "side", "ch": "III", "rule": "side", "start": "The arrest warrant on the Outskirts notice board in Chapter I.", "done": "The journal marks the warrant settled.", "warn": "Carries over from Chapter I and closes with The Unforgiven. In Chapter II, save before you question the messenger: the wrong answer shuts him up for good."},
+{"id": "witch1-side-daily-bread", "name": "Daily Bread", "fam": "side", "ch": "IV", "rule": "side", "start": "Toruviel, by the village.", "done": "The bread is delivered."},
+{"id": "witch1-side-hunting-the-wild-hunt", "name": "Hunting the Wild Hunt", "fam": "side", "ch": "IV", "rule": "side", "start": "The hermit, in the fields.", "done": "The wraiths at the druids' circle are gone."},
+{"id": "witch1-side-old-habits-die-hard", "name": "Old Habits Die Hard", "fam": "side", "ch": "IV", "rule": "side", "start": "The naiad on the lakeside.", "done": "Her drowner problem is over."},
+{"id": "witch1-side-small-problems", "name": "Small Problems", "fam": "side", "ch": "IV", "rule": "side", "start": "The mason in Murky Waters.", "done": "The mason is satisfied."},
+{"id": "witch1-side-temptation", "name": "Temptation", "fam": "side", "ch": "IV", "rule": "side", "start": "The blacksmith's wife.", "done": "The dust is with whoever you chose to help."},
+{"id": "witch1-side-the-paths-of-destiny", "name": "The Paths of Destiny", "fam": "side", "ch": "IV", "rule": "side", "start": "Berengar, in the lakeside crypt.", "done": "Berengar has had his say and you've had yours.", "warn": "Tied to The Heat of the Day and Ripples, so sort those out as well."},
+{"id": "witch1-side-mud-and-velvet", "name": "Mud and Velvet", "fam": "side", "ch": "V", "rule": "side", "start": "Antoinette, in Old Vizima.", "done": "The money has gone where you decided it should."},
+{"id": "witch1-side-wont-hurt-a-bit", "name": "Won't Hurt a Bit", "fam": "side", "ch": "V", "rule": "side", "start": "Zahin Schmartz, the dentist, in Chapter III.", "done": "He has every last tooth he wanted.", "warn": "Runs from Chapter III to V. He wants teeth from monsters in several chapters, so keep spares. The last tooth comes from the final fistfight champion."},
+{"id": "witch1-side-berengars-secret", "name": "Berengar's Secret", "fam": "side", "ch": "V", "rule": "side", "start": "Vesemir, back in the Prologue.", "done": "The journal closes it late in Chapter V.", "warn": "Runs from the Prologue to Chapter V and closes during Sweet Revenge."},
+{"id": "witch1-side-a-gnomish-device", "name": "A Gnomish Device", "fam": "side", "ch": "V", "rule": "side", "start": "The smith in the Old Forge, on the Scoia'tael path.", "done": "The wayfarer's stone is found.", "warn": "Scoia'tael path only.", "safe": "A path errand for the armour, 1", "safeWarn": "Only on one of the three paths.", "path": "scoiatael"},
+{"id": "witch1-side-a-magic-formula", "name": "A Magic Formula", "fam": "side", "ch": "V", "rule": "side", "start": "The refugees' caves, on the neutral path.", "done": "The wayfarer's stone is found.", "warn": "Neutral path only.", "safe": "A path errand for the armour, 2", "safeWarn": "Only on one of the three paths.", "path": "neutral"},
+{"id": "witch1-side-saint-gregorys-litany", "name": "Saint Gregory's Litany", "fam": "side", "ch": "V", "rule": "side", "start": "The Order's armourer, on the Order path.", "done": "The wayfarer's stone is found.", "warn": "Order path only.", "safe": "A path errand for the armour, 3", "safeWarn": "Only on one of the three paths.", "path": "order"},
+{"id": "witch1-side-frozen-reflections", "name": "Frozen Reflections", "fam": "side", "ch": "E", "rule": "side", "start": "Out on the ice, in the Epilogue.", "done": "You've seen the encounter through. The journal may leave it open, so tick it anyway.", "safe": "One last encounter, Epilogue"},
+{"id": "witch1-contract-barghest", "name": "The Barghest Contract", "fam": "contract", "ch": "I", "rule": "side", "start": "The notice boards in this chapter.", "done": "One of Abigail, the Reverend or Kalkstein pays, once you've brought the parts."},
+{"id": "witch1-contract-drowner", "name": "The Drowner Contract", "fam": "contract", "ch": "I", "rule": "side", "start": "The notice boards in this chapter.", "done": "One of Abigail, the Reverend or Kalkstein pays, once you've brought the parts."},
+{"id": "witch1-contract-ghoul-1", "name": "The Ghoul Contract (1)", "fam": "contract", "ch": "I", "rule": "side", "start": "The notice boards in this chapter.", "done": "One of Abigail, the Reverend or Kalkstein pays, once you've brought the parts."},
+{"id": "witch1-contract-alghoul", "name": "The Alghoul Contract", "fam": "contract", "ch": "II", "rule": "side", "start": "The notice boards in this chapter.", "done": "Three portions of alghoul marrow, to Kalkstein."},
+{"id": "witch1-contract-dogcatcher", "name": "The Dogcatcher of Vizima", "fam": "contract", "ch": "II", "rule": "side", "start": "The notice boards in this chapter.", "done": "Six lots of dog tallow, to the gravedigger."},
+{"id": "witch1-contract-drowned-dead", "name": "The Drowned Dead Contract", "fam": "contract", "ch": "II", "rule": "side", "start": "The notice boards in this chapter.", "done": "Ten drowned dead tongues, to Siegfried.", "warn": "Hand it in before Force Recon, or Siegfried may not be around to pay."},
+{"id": "witch1-contract-echinops", "name": "The Echinops Contract", "fam": "contract", "ch": "II", "rule": "side", "start": "The notice boards in this chapter.", "done": "Three echinops rootstocks, to the gardener by the hospital."},
+{"id": "witch1-contract-wolf", "name": "The Wolf Contract", "fam": "contract", "ch": "II", "rule": "side", "start": "The notice boards in this chapter.", "done": "Ten wolf pelts, to Jean-Pierre at the docks."},
+{"id": "witch1-contract-archespore", "name": "The Archespore Contract", "fam": "contract", "ch": "III", "rule": "side", "start": "The notice boards in this chapter.", "done": "Three portions of archespore juice, to Jethro."},
+{"id": "witch1-contract-cockatrice", "name": "The Cockatrice Contract", "fam": "contract", "ch": "III", "rule": "side", "start": "The notice boards in this chapter.", "done": "Five cockatrice feathers, to the scribe in the town hall."},
+{"id": "witch1-contract-fleder", "name": "The Fleder Contract", "fam": "contract", "ch": "III", "rule": "side", "start": "The notice boards in this chapter.", "done": "Hand in to Velerad.", "warn": "Velerad won't take it during Gold Rush."},
+{"id": "witch1-contract-ghoul-2", "name": "The Ghoul Contract (2)", "fam": "contract", "ch": "III", "rule": "side", "start": "The notice boards in this chapter.", "done": "Hand in to Velerad.", "warn": "Velerad won't take it during Gold Rush."},
+{"id": "witch1-contract-graveir", "name": "The Graveir Contract", "fam": "contract", "ch": "III", "rule": "side", "start": "The notice boards in this chapter.", "done": "Hand in to Velerad.", "warn": "Velerad won't take it during Gold Rush."},
+{"id": "witch1-contract-kikimore", "name": "The Kikimore Contract", "fam": "contract", "ch": "III", "rule": "side", "start": "The notice boards in this chapter.", "done": "Hand in to Velerad.", "warn": "Velerad won't take it during Gold Rush."},
+{"id": "witch1-contract-wyvern", "name": "The Wyvern Contract", "fam": "contract", "ch": "III", "rule": "side", "start": "The notice boards in this chapter.", "done": "Three lots of wyvern meat, to the innkeeper at the New Narakort."},
+{"id": "witch1-contract-alp", "name": "The Alp Contract", "fam": "contract", "ch": "IV", "rule": "side", "start": "The notice boards in this chapter.", "done": "Five alp fangs, to Tobias Hoffman."},
+{"id": "witch1-contract-basilisk", "name": "The Basilisk Contract", "fam": "contract", "ch": "IV", "rule": "side", "start": "The notice boards in this chapter.", "done": "Three basilisk hides, to Julian."},
+{"id": "witch1-contract-devourer", "name": "The Devourer Contract", "fam": "contract", "ch": "IV", "rule": "side", "start": "The notice boards in this chapter.", "done": "Ten devourer teeth, to the village healer."},
+{"id": "witch1-contract-giant-centipede", "name": "The Giant Centipede Contract", "fam": "contract", "ch": "IV", "rule": "side", "start": "The notice boards in this chapter.", "done": "Four chitinous carapaces, to the elven craftsman."},
+{"id": "witch1-contract-royal-wyvern", "name": "The Royal Wyvern Contract", "fam": "contract", "ch": "IV", "rule": "side", "start": "The notice boards in this chapter.", "done": "Three wyvern eggs, to the innkeeper."},
+{"id": "witch1-contract-bloedzuiger", "name": "The Bloedzuiger Contract", "fam": "contract", "ch": "V", "rule": "side", "start": "The notice boards in this chapter.", "done": "Ten portions of bloedzuiger blood, to the eldest druid."},
+{"id": "witch1-contract-bruxa", "name": "The Bruxa Contract", "fam": "contract", "ch": "V", "rule": "side", "start": "The notice boards in this chapter.", "done": "Six portions of bruxa blood, to Captain Jean-Pierre."},
+{"id": "witch1-contract-cemetaur", "name": "The Cemetaur Contract", "fam": "contract", "ch": "V", "rule": "side", "start": "The notice boards in this chapter.", "done": "Five cemetaur jaws, to the desperate father."},
+{"id": "witch1-contract-garkain", "name": "The Garkain Contract", "fam": "contract", "ch": "V", "rule": "side", "start": "The notice boards in this chapter.", "done": "Two portions of garkain saliva, to Kalkstein."},
+{"id": "witch1-contract-wraith", "name": "The Wraith Contract", "fam": "contract", "ch": "V", "rule": "side", "start": "The notice boards in this chapter.", "done": "Four portions of death dust, to Kalkstein."},
+{"id": "witch1-trophy-nadir", "name": "The Monster of the Lake", "fam": "trophy", "ch": "I", "rule": "side", "start": "The Royal Huntsman, in the Outskirts.", "done": "Kill Nadir near the old mill at night and hand over the head.", "warn": "Night only.", "sub": "Nadir"},
+{"id": "witch1-trophy-ozzrel", "name": "King of the Crypt", "fam": "trophy", "ch": "I", "rule": "side", "start": "The Royal Huntsman, in the Outskirts.", "done": "Kill Ozzrel in the Outskirts crypt and hand over the head.", "warn": "The crypt opens up during Buried Memories.", "sub": "Ozzrel"},
+{"id": "witch1-trophy-cockatrice", "name": "The Beast of the Sewers", "fam": "trophy", "ch": "II", "rule": "side", "start": "Falls out of Prison Break.", "done": "Take the cockatrice's head to Vincent Meis.", "warn": "Pick up the head after the fight in the sewers.", "sub": "The Cockatrice"},
+{"id": "witch1-trophy-coccacidium", "name": "Bloodthirsty Vegetation", "fam": "trophy", "ch": "II", "rule": "side", "start": "Vincent Meis.", "done": "Kill Coccacidium in the swamp forest and hand over the head.", "warn": "It turns up in different spots around the swamp forest.", "sub": "Coccacidium"},
+{"id": "witch1-trophy-moa", "name": "The Predatory Wyvern", "fam": "trophy", "ch": "III", "rule": "side", "start": "The Royal Huntsman.", "done": "Kill Moa on Wyvern Island and hand over the head.", "sub": "Moa"},
+{"id": "witch1-trophy-voref", "name": "White Fang", "fam": "trophy", "ch": "III", "rule": "side", "start": "The Royal Huntsman.", "done": "Kill Voref at the golem's burial ground and hand over the head.", "sub": "Voref"},
+{"id": "witch1-trophy-teyu", "name": "The Vodyan Priest", "fam": "trophy", "ch": "IV", "rule": "side", "start": "Tobias Hoffman, in Murky Waters.", "done": "Kill Teyu near the pond in the fields and hand over the head.", "sub": "Teyu"},
+{"id": "witch1-trophy-ureus", "name": "The Ancient Cemetaur", "fam": "trophy", "ch": "IV", "rule": "side", "start": "Tobias Hoffman, in Murky Waters.", "done": "Kill Ureus in the crypt in the fields and hand over the head.", "sub": "Ureus"},
+{"id": "witch1-trophy-vesper", "name": "Bloodwing", "fam": "trophy", "ch": "V", "rule": "side", "start": "The Royal Huntsman.", "done": "Kill Vesper near the swamp cemetery chapel late at night and hand over the head.", "warn": "Late at night only.", "sub": "Vesper"},
+{"id": "witch1-trophy-lilly", "name": "The Vampiress of the Swamp", "fam": "trophy", "ch": "V", "rule": "side", "start": "The Royal Huntsman.", "done": "Kill Lilly near the swamp cemetery chapel late at night and hand over the head.", "warn": "Late at night only.", "sub": "Lilly"},
+{"id": "witch1-fist-fat-fred", "name": "Fat Fred", "fam": "fist", "ch": "I", "rule": "side", "start": "The country inn in the Outskirts. Stake: 25 orens.", "done": "He's down and you've picked your prize.", "warn": "Gone once you leave the Outskirts."},
+{"id": "witch1-fist-butter-bean", "name": "Butter Bean", "fam": "fist", "ch": "II", "rule": "side", "start": "The Hairy Bear in the Temple Quarter. Stake: 75 orens.", "done": "He's down and you've picked your prize.", "warn": "Beat him before you leave Chapter II."},
+{"id": "witch1-fist-andrew-gablodda", "name": "Andrew Gablodda", "fam": "fist", "ch": "III", "rule": "side", "start": "The New Narakort in the Trade Quarter. Stake: 200 orens.", "done": "He's down and you've picked your prize.", "warn": "Beat him before you leave Chapter III."},
+{"id": "witch1-fist-the-rock", "name": "The Rock", "fam": "fist", "ch": "IV", "rule": "side", "start": "The country inn at Murky Waters. Stake: 500 orens.", "done": "He's down and you've picked your prize.", "warn": "Beat him before you leave Chapter IV."},
+{"id": "witch1-fist-zdenek", "name": "Zdenek", "fam": "fist", "ch": "V", "rule": "side", "start": "The refugees' cave in Old Vizima.", "done": "He's down and you have his tooth.", "warn": "He's the last one. You need his tooth for Won't Hurt a Bit."},
+{"id": "witch1-se-a-mysterious-treasure", "name": "A Mysterious Treasure", "fam": "module", "ch": "S", "rule": "side", "start": "In the Temple Quarter, during Side Effects.", "done": "The journal marks the quest complete."},
+{"id": "witch1-se-down-the-hatch", "name": "Down the Hatch", "fam": "module", "ch": "S", "rule": "side", "start": "In the Temple Quarter, during Side Effects.", "done": "The journal marks the quest complete."},
+{"id": "witch1-se-exhibits", "name": "Exhibits", "fam": "module", "ch": "S", "rule": "side", "start": "In the Temple Quarter, during Side Effects.", "done": "The journal marks the quest complete."},
+{"id": "witch1-se-fists-of-gold", "name": "Fists of Gold", "fam": "module", "ch": "S", "rule": "side", "start": "In the Temple Quarter, during Side Effects.", "done": "The journal marks the quest complete."},
+{"id": "witch1-se-guard-dog", "name": "Guard Dog", "fam": "module", "ch": "S", "rule": "side", "start": "In the Temple Quarter, during Side Effects.", "done": "The journal marks the quest complete."},
+{"id": "witch1-se-open-sesame", "name": "Open Sesame!", "fam": "module", "ch": "S", "rule": "side", "start": "In the Temple Quarter, during Side Effects.", "done": "The journal marks the quest complete."},
+{"id": "witch1-se-superstitious", "name": "Superstitious", "fam": "module", "ch": "S", "rule": "side", "start": "In the Temple Quarter, during Side Effects.", "done": "The journal marks the quest complete."},
+{"id": "witch1-se-the-band-of-brethren", "name": "The Band of Brethren", "fam": "module", "ch": "S", "rule": "side", "start": "In the Temple Quarter, during Side Effects.", "done": "The journal marks the quest complete."},
+{"id": "witch1-se-the-dice-are-cast", "name": "The Dice Are Cast", "fam": "module", "ch": "S", "rule": "side", "start": "In the Temple Quarter, during Side Effects.", "done": "The journal marks the quest complete."},
+{"id": "witch1-se-a-debt", "name": "A Debt", "fam": "module", "ch": "S", "rule": "side", "start": "Dandelion, as the adventure opens.", "done": "The debt to Glover is settled, one way or another.", "warn": "Leave this until last. Settling the extra thousand orens closes the other quests."},
+{"id": "witch1-pon-hungry-like-a-wolf", "name": "Hungry Like a Wolf", "fam": "module", "ch": "N", "rule": "side", "start": "At Kaer Morhen, during The Price of Neutrality.", "done": "The journal marks the quest complete."},
+{"id": "witch1-pon-the-howling", "name": "The Howling", "fam": "module", "ch": "N", "rule": "side", "start": "At Kaer Morhen, during The Price of Neutrality.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-blight-of-the-bogs", "name": "Finish Blight of the Bogs", "fam": "module", "ch": "B", "rule": "side", "start": "Start it from the game's adventure menu. The game's menu may call it Damn Those Swamps! Save often: a reviewer found one quest very buggy.", "done": "You reach the end of the adventure."},
+{"id": "witch1-fan-deceits", "name": "Finish Deceits", "fam": "module", "ch": "D", "rule": "side", "start": "Start it from the game's adventure menu. A small village, a broken bridge and a lot of secrets.", "done": "You reach the end of the adventure."},
+{"id": "witch1-fan-the-wedding", "name": "Finish The Wedding", "fam": "module", "ch": "W", "rule": "side", "start": "Start it from the game's adventure menu. A short, jokey adventure that is nearly all talk.", "done": "You reach the end of the adventure."},
+{"id": "witch1-fan-merry-witchmas", "name": "Finish Merry Witchmas", "fam": "module", "ch": "M", "rule": "side", "start": "Start it from the game's adventure menu. Vizima under snow. You pick a side along the way, so keep a save from before.", "done": "You reach the end of the adventure."},
+{"id": "witch1-fan-deceits-poker-tournament", "name": "Poker tournament", "fam": "module", "ch": "D", "rule": "side", "start": "During Deceits.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-deceits-contract-for-echinopses", "name": "Contract for echinopses", "fam": "module", "ch": "D", "rule": "side", "start": "During Deceits.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-deceits-contract-for-megaechinops", "name": "Contract for megaechinops", "fam": "module", "ch": "D", "rule": "side", "start": "During Deceits.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-deceits-ghost-and-shadow", "name": "Ghost and Shadow", "fam": "module", "ch": "D", "rule": "side", "start": "During Deceits.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-deceits-on-trail", "name": "On trail", "fam": "module", "ch": "D", "rule": "side", "start": "During Deceits.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-deceits-fugitive", "name": "Fugitive", "fam": "module", "ch": "D", "rule": "side", "start": "During Deceits.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-deceits-fallen-bridge", "name": "Fallen bridge", "fam": "module", "ch": "D", "rule": "side", "start": "During Deceits.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-blight-the-map", "name": "The map", "fam": "module", "ch": "B", "rule": "side", "start": "During Blight of the Bogs.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-blight-the-experiments", "name": "The experiments", "fam": "module", "ch": "B", "rule": "side", "start": "During Blight of the Bogs.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-blight-kill-the-drowners", "name": "Kill the drowners", "fam": "module", "ch": "B", "rule": "side", "start": "During Blight of the Bogs.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-blight-lemon-balm", "name": "Lemon balm", "fam": "module", "ch": "B", "rule": "side", "start": "During Blight of the Bogs.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-blight-the-doll", "name": "The doll", "fam": "module", "ch": "B", "rule": "side", "start": "During Blight of the Bogs.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-blight-the-swamps", "name": "The swamps", "fam": "module", "ch": "B", "rule": "side", "start": "During Blight of the Bogs.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-quiet-inn-keepers-spiritual-abilities", "name": "Inn keeper's spiritual abilities", "fam": "module", "ch": "Q", "rule": "side", "start": "During Wraiths of Quiet Hamlet.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-quiet-brew-for-the-ill", "name": "Brew for the ill", "fam": "module", "ch": "Q", "rule": "side", "start": "During Wraiths of Quiet Hamlet.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-quiet-wolf-business", "name": "Wolf business", "fam": "module", "ch": "Q", "rule": "side", "start": "During Wraiths of Quiet Hamlet.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-quiet-damn-soup", "name": "Damn soup", "fam": "module", "ch": "Q", "rule": "side", "start": "During Wraiths of Quiet Hamlet.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-quiet-how-to-get-rid-of-wraiths", "name": "How to get rid of wraiths once and for all", "fam": "module", "ch": "Q", "rule": "side", "start": "During Wraiths of Quiet Hamlet.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-quiet-beer-for-the-fisherman", "name": "Beer for the fisherman", "fam": "module", "ch": "Q", "rule": "side", "start": "During Wraiths of Quiet Hamlet.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-quiet-its-just-an-ordinary-ring", "name": "It's just an ordinary ring", "fam": "module", "ch": "Q", "rule": "side", "start": "During Wraiths of Quiet Hamlet.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-quiet-the-lost-son", "name": "The lost son", "fam": "module", "ch": "Q", "rule": "side", "start": "During Wraiths of Quiet Hamlet.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-quiet-wraiths-of-quiet-hamlet", "name": "Wraiths of Quiet Hamlet", "fam": "module", "ch": "Q", "rule": "side", "start": "During Wraiths of Quiet Hamlet.", "done": "You reach one of the adventure's endings.", "warn": "Talk to everybody, more than once, if the trail goes cold."},
+{"id": "witch1-fan-merry-manuscript", "name": "Manuscript", "fam": "module", "ch": "M", "rule": "side", "start": "During Merry Witchmas.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-merry-cemetery-cleaning", "name": "Cemetery cleaning", "fam": "module", "ch": "M", "rule": "side", "start": "During Merry Witchmas.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-merry-entering-the-hospital", "name": "Entering the hospital", "fam": "module", "ch": "M", "rule": "side", "start": "During Merry Witchmas.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-merry-beautiful-mind", "name": "Beautiful mind", "fam": "module", "ch": "M", "rule": "side", "start": "During Merry Witchmas.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-merry-talisman", "name": "Talisman", "fam": "module", "ch": "M", "rule": "side", "start": "During Merry Witchmas.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-merry-dainty", "name": "Dainty", "fam": "module", "ch": "M", "rule": "side", "start": "During Merry Witchmas.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-merry-rumbler", "name": "Rumbler", "fam": "module", "ch": "M", "rule": "side", "start": "During Merry Witchmas.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-merry-escape-from-los-lebiodas", "name": "Escape from Los Lebiodas", "fam": "module", "ch": "M", "rule": "side", "start": "During Merry Witchmas.", "done": "The journal marks the quest complete."},
+{"id": "witch1-fan-merry-aep-gorgheespeath", "name": "Aep Gorgheespeath", "fam": "module", "ch": "M", "rule": "side", "start": "During Merry Witchmas.", "done": "The journal marks the quest complete."},
+{"id": "witch1-sample-dice-play", "name": "Dice poker: play a game", "fam": "sample", "ch": "A", "rule": "sample", "start": "Any dice player will do, at any stake.", "done": "You've played a game through.", "sub": "dice"},
+{"id": "witch1-sample-dice-win", "name": "Dice poker: win a game", "fam": "sample", "ch": "A", "rule": "sample", "start": "Any opponent.", "done": "You've won a game.", "sub": "dice"},
+{"id": "witch1-sample-dice-novice", "name": "Dice Poker: The Novice", "fam": "sample", "ch": "A", "rule": "sample", "start": "Beat three novice players. Mikul, Odo and Haren Brogg are all in Chapter I.", "done": "The journal closes Dice Poker: The Novice.", "sub": "dice"},
+{"id": "witch1-sample-drink-match", "name": "Drinking: have a drinking match", "fam": "sample", "ch": "A", "rule": "sample", "start": "Anyone who'll match you drink for drink.", "done": "You've finished a round with somebody.", "sub": "drink"},
+{"id": "witch1-sample-drink-win", "name": "Drinking: drink someone under the table", "fam": "sample", "ch": "A", "rule": "sample", "start": "Outlast an opponent.", "done": "They're done before you are.", "sub": "drink"}
+];
+const ACHIEVEMENTS=[
+{"id": "witch1-ach-0001", "title": "Uninvited Guests", "desc": "Complete Defending Kaer Morhen", "points": 4, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in the Prologue", "need": {"all": ["witch1-story-defending-kaer-morhen"]}, "toast": "Home five minutes and somebody's kicked the door in. Vesemir will be finding rubble until spring."},
+{"id": "witch1-ach-0002", "title": "Bedside Manner", "desc": "Complete A Potion for Triss", "points": 3, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in the Prologue", "need": {"all": ["witch1-story-a-potion-for-triss"]}, "toast": "No memory, no medical licence, and you still brewed something drinkable. Harley Street awaits."},
+{"id": "witch1-ach-0003", "title": "School's Out", "desc": "Complete Every Main Quest in the Prologue", "points": 5, "cat": "Main Story", "need": {"all": ["witch1-story-defending-kaer-morhen", "witch1-story-a-potion-for-triss"]}, "toast": "The old place is standing, mostly. Get your coat. There's a whole continent out there waiting to be rude to you."},
+{"id": "witch1-ach-0004", "title": "Gardeners' Question Crime", "desc": "Complete The Secret Garden", "points": 4, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter I", "need": {"all": ["witch1-story-the-secret-garden"]}, "toast": "Drink the man's booze, murder his borders. Monty Don never had to use silver."},
+{"id": "witch1-ach-0005", "title": "Night Shift", "desc": "Complete Strangers in the Night", "points": 4, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter I", "need": {"all": ["witch1-story-strangers-in-the-night"]}, "toast": "Standing by a river in the dark, minding some bloke's crates. This is what the mutations were for."},
+{"id": "witch1-ach-0006", "title": "Grave Concerns", "desc": "Complete Buried Memories", "points": 4, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter I", "need": {"all": ["witch1-story-buried-memories"]}, "toast": "In you went, out you came, and only one of those was guaranteed. Give your boots a wipe."},
+{"id": "witch1-ach-0007", "title": "Best in Show", "desc": "Complete Of Monsters and Men", "points": 7, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter I", "need": {"all": ["witch1-story-of-monsters-and-men"]}, "toast": "That was not a good boy. As for the villagers, you could meet nicer people in a sewer, and you're about to."},
+{"id": "witch1-ach-0008", "title": "Warm Welcome", "desc": "Complete The Salamander's Tail", "points": 6, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter I", "need": {"all": ["witch1-story-the-salamanders-tail"]}, "toast": "You reached the big city and got nicked on the doorstep. Still quicker than Heathrow."},
+{"id": "witch1-ach-0009", "title": "Village Idyll", "desc": "Complete Every Main Quest in Chapter I", "points": 12, "cat": "Main Story", "need": {"all": ["witch1-story-the-secret-garden", "witch1-story-strangers-in-the-night", "witch1-story-buried-memories", "witch1-story-of-monsters-and-men", "witch1-story-the-salamanders-tail"]}, "toast": "Lovely spot, the Outskirts. Fresh air, friendly locals, giant ghost dog. One star."},
+{"id": "witch1-ach-0010", "title": "Time Off for Bad Behaviour", "desc": "Complete Prison Break", "points": 5, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter II", "need": {"all": ["witch1-story-prison-break"]}, "toast": "Community service, but with teeth and a sewer. Try not to reoffend before lunch."},
+{"id": "witch1-ach-0011", "title": "Hostile Witness", "desc": "Complete The Crown Witness", "points": 4, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter II", "need": {"all": ["witch1-story-the-crown-witness"]}, "toast": "Amazing what a man remembers for the right bribe. The justice system works, after a fashion."},
+{"id": "witch1-ach-0012", "title": "Another Brick in the Bog", "desc": "Complete Clay Pits", "points": 4, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter II", "need": {"all": ["witch1-story-clay-pits"]}, "toast": "You've made the swamp safe for bricks. Somebody tell the planning office."},
+{"id": "witch1-ach-0013", "title": "Lightning Conductor", "desc": "Complete The Sentry", "points": 5, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter II", "need": {"all": ["witch1-story-the-sentry"]}, "toast": "You paid a man for weather, and it arrived on time. That's better than the Met Office."},
+{"id": "witch1-ach-0014", "title": "Ten Green Obelisks", "desc": "Complete Monoliths", "points": 6, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter II", "need": {"all": ["witch1-story-monoliths"]}, "toast": "Ten rocks, ten holes, one swamp, and roughly nine hundred drowners. A toddler's toy designed by a sadist."},
+{"id": "witch1-ach-0015", "title": "Quincy, W.D.", "desc": "Complete Anatomy of a Crime", "points": 5, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter II", "need": {"all": ["witch1-story-anatomy-of-a-crime"]}, "toast": "You looked a corpse in the eye, and elsewhere, and drew conclusions. Wash your hands. No, properly."},
+{"id": "witch1-ach-0016", "title": "Elementary, My Dear Dandelion", "desc": "Complete Vizima Confidential", "points": 8, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter II", "need": {"all": ["witch1-story-vizima-confidential"]}, "toast": "The detective work was patchy, the hat was missing, and you still got there. Case closed. Ish."},
+{"id": "witch1-ach-0017", "title": "The Thick of It", "desc": "Complete Every Main Quest in Chapter II", "points": 15, "cat": "Main Story", "need": {"all": ["witch1-story-prison-break", "witch1-story-the-crown-witness", "witch1-story-clay-pits", "witch1-story-the-sentry", "witch1-story-monoliths", "witch1-story-anatomy-of-a-crime", "witch1-story-vizima-confidential"]}, "toast": "Swamp, city, swamp, city, swamp. Your boots have filed a formal complaint."},
+{"id": "witch1-ach-0018", "title": "Black Tie, White Hair", "desc": "Complete A Posh Reception", "points": 5, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter III", "need": {"all": ["witch1-story-a-posh-reception"]}, "toast": "You mingled with the nobility and stabbed nobody at the buffet. Growth, that is."},
+{"id": "witch1-ach-0019", "title": "Childcare Voucher", "desc": "Complete The Source", "points": 5, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter III", "need": {"all": ["witch1-story-the-source"]}, "toast": "Congratulations, you've been handed a small magical child and no manual. The rest is parenting."},
+{"id": "witch1-ach-0020", "title": "Union Rep", "desc": "Complete Reaping Time", "points": 5, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter III", "need": {"all": ["witch1-story-reaping-time"]}, "toast": "Workers freed, management buried. Strongest industrial action Temeria's seen in years."},
+{"id": "witch1-ach-0021", "title": "Strongly Worded Sword", "desc": "Complete Diplomacy and Hunting", "points": 5, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter III", "need": {"all": ["witch1-story-diplomacy-and-hunting"]}, "toast": "You tried the diplomatic approach for very nearly a whole sentence. Then you did the other bit."},
+{"id": "witch1-ach-0022", "title": "Knock Knock", "desc": "Complete Following the Thread", "points": 5, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter III", "need": {"all": ["witch1-story-following-the-thread"]}, "toast": "They had a password and everything. Shame about the bloke who came in with it."},
+{"id": "witch1-ach-0023", "title": "Just Say No", "desc": "Complete The Viziman Connection", "points": 6, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter III", "need": {"all": ["witch1-story-the-viziman-connection"]}, "toast": "The Temple Quarter's supply chain has suffered a sudden staffing problem. Head office is unavailable for comment."},
+{"id": "witch1-ach-0024", "title": "Withdrawal Symptoms", "desc": "Complete Gold Rush", "points": 7, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter III", "need": {"all": ["witch1-story-gold-rush"]}, "toast": "All you wanted was a quiet word with a cashier. Next time, do it online."},
+{"id": "witch1-ach-0025", "title": "Howl About That", "desc": "Complete Lock and Key", "points": 6, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter III", "need": {"all": ["witch1-story-lock-and-key"]}, "toast": "There's a delicate conversation to be had with a man about his evenings. You had it, one way or another."},
+{"id": "witch1-ach-0026", "title": "Tower Block", "desc": "Complete A Mysterious Tower", "points": 5, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter III", "need": {"all": ["witch1-story-a-mysterious-tower"]}, "toast": "Every wizard needs a tall building nobody can get into. Consider the entry-phone repaired."},
+{"id": "witch1-ach-0027", "title": "God Save the Queen", "desc": "Complete The Unforgiven", "points": 8, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter III", "need": {"all": ["witch1-story-the-unforgiven"]}, "toast": "A portal, a cave and a very large mother defending her eggs. Somebody should have called ahead."},
+{"id": "witch1-ach-0028", "title": "Trade Descriptions Act", "desc": "Complete Every Main Quest in Chapter III", "points": 16, "cat": "Main Story", "need": {"all": ["witch1-story-a-posh-reception", "witch1-story-the-source", "witch1-story-reaping-time", "witch1-story-diplomacy-and-hunting", "witch1-story-following-the-thread", "witch1-story-the-viziman-connection", "witch1-story-gold-rush", "witch1-story-lock-and-key", "witch1-story-a-mysterious-tower", "witch1-story-the-unforgiven"]}, "toast": "Bankers, courtiers and a mutant cartel. You could barely tell them apart without a silver sword."},
+{"id": "witch1-ach-0029", "title": "Lost Property", "desc": "Complete Alvin", "points": 5, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter IV", "need": {"all": ["witch1-story-alvin"]}, "toast": "You mislaid the child and then found the child. That's a net zero, and most parents would take it."},
+{"id": "witch1-ach-0030", "title": "Mad Dogs and Witchers", "desc": "Complete The Heat of the Day", "points": 6, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter IV", "need": {"all": ["witch1-story-the-heat-of-the-day"]}, "toast": "Out in the midday sun again. Weddings are murder, love is worse, and nobody packed any factor fifty."},
+{"id": "witch1-ach-0031", "title": "Not Drowning, Haggling", "desc": "Complete Ripples", "points": 6, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter IV", "need": {"all": ["witch1-story-ripples"]}, "toast": "Two species, one lake, and you in the middle holding a sword and a grudge. ACAS would be proud."},
+{"id": "witch1-ach-0032", "title": "Sit on This Fence", "desc": "Complete Free Elves", "points": 7, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter IV", "need": {"all": ["witch1-story-free-elves"]}, "toast": "It turns out the fence was on fire the whole time. Off you hop, then."},
+{"id": "witch1-ach-0033", "title": "Escape to the Country", "desc": "Complete Every Main Quest in Chapter IV", "points": 14, "cat": "Main Story", "need": {"all": ["witch1-story-alvin", "witch1-story-the-heat-of-the-day", "witch1-story-ripples", "witch1-story-free-elves"]}, "toast": "Golden fields, a quiet lake, a small war. The estate agent left that last bit out."},
+{"id": "witch1-ach-0034", "title": "Hand-Me-Downs", "desc": "Complete Armor", "points": 7, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter V", "need": {"all": ["witch1-story-armor"]}, "toast": "Previously owned by a legend, lightly haunted, and it fits. Beats anything off the peg."},
+{"id": "witch1-ach-0035", "title": "Royal Pain", "desc": "Complete Her Highness the Striga", "points": 8, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter V", "need": {"all": ["witch1-story-her-highness-the-striga"]}, "toast": "Same job, same family, same crypt. You should really be offering them a loyalty card."},
+{"id": "witch1-ach-0036", "title": "Squirrel Nutters", "desc": "Complete Hope Burns Bright", "points": 7, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter V", "need": {"all": ["witch1-story-hope-burns-bright"]}, "toast": "A city on fire and you've joined the side with the best cheekbones. Bushy tails up."},
+{"id": "witch1-ach-0037", "title": "Knight Out", "desc": "Complete The Flame that Cleanses", "points": 7, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter V", "need": {"all": ["witch1-story-the-flame-that-cleanses"]}, "toast": "Shiny armour, moral certainty, and an awful lot of fire. What could possibly go wrong?"},
+{"id": "witch1-ach-0038", "title": "Neither Use nor Ornament", "desc": "Complete Under a Fiery Sky", "points": 7, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter V", "need": {"all": ["witch1-story-under-a-fiery-sky"]}, "toast": "You refused to pick a side, so both of them tried to kill you. Very fair. Very balanced."},
+{"id": "witch1-ach-0039", "title": "Served Cold", "desc": "Complete Sweet Revenge", "points": 8, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in Chapter V", "need": {"all": ["witch1-story-sweet-revenge"]}, "toast": "He nicked your stuff in the very first act. You have been carrying that grudge like a family heirloom."},
+{"id": "witch1-ach-0040", "title": "London's Burning, Vizima Edition", "desc": "Complete Every Main Quest on One Path Through Chapter V", "points": 16, "cat": "Main Story", "need": {"all": ["witch1-story-armor", "witch1-story-her-highness-the-striga", "witch1-story-sweet-revenge"], "any": ["witch1-story-hope-burns-bright", "witch1-story-the-flame-that-cleanses", "witch1-story-under-a-fiery-sky"]}, "toast": "The city's a barbecue and you're holding the tongs. Onwards, you magnificent singed idiot."},
+{"id": "witch1-ach-0041", "title": "Grand Master Flash", "desc": "Complete The Ashes of Vizima", "points": 8, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in the Epilogue", "need": {"all": ["witch1-story-the-ashes-of-vizima"]}, "toast": "One old man, one frozen wasteland, one enormous head on him. Consider him relieved of his post."},
+{"id": "witch1-ach-0042", "title": "Return to Sender", "desc": "Complete Witchers' Secrets", "points": 5, "cat": "Main Story", "secret": true, "safe": "Complete a Main Quest in the Epilogue", "need": {"all": ["witch1-story-witchers-secrets"]}, "toast": "You've finally recovered the stolen goods. It only took a civil war and most of a kingdom."},
+{"id": "witch1-ach-0043", "title": "Butcher, Baker, Trouble Maker", "desc": "Finish the Main Story and Roll the Credits", "points": 100, "cat": "Main Story", "need": {"all": ["witch1-story-defending-kaer-morhen", "witch1-story-a-potion-for-triss", "witch1-story-the-secret-garden", "witch1-story-strangers-in-the-night", "witch1-story-buried-memories", "witch1-story-of-monsters-and-men", "witch1-story-the-salamanders-tail", "witch1-story-prison-break", "witch1-story-the-crown-witness", "witch1-story-clay-pits", "witch1-story-the-sentry", "witch1-story-monoliths", "witch1-story-anatomy-of-a-crime", "witch1-story-vizima-confidential", "witch1-story-a-posh-reception", "witch1-story-the-source", "witch1-story-reaping-time", "witch1-story-diplomacy-and-hunting", "witch1-story-following-the-thread", "witch1-story-the-viziman-connection", "witch1-story-gold-rush", "witch1-story-lock-and-key", "witch1-story-the-unforgiven", "witch1-story-alvin", "witch1-story-the-heat-of-the-day", "witch1-story-ripples", "witch1-story-free-elves", "witch1-story-her-highness-the-striga", "witch1-story-sweet-revenge", "witch1-story-the-ashes-of-vizima", "witch1-story-witchers-secrets"], "any": ["witch1-story-hope-burns-bright", "witch1-story-the-flame-that-cleanses", "witch1-story-under-a-fiery-sky"]}, "toast": "That's it. That's the game. You lost your memory, found your sword and annoyed every institution in Temeria. Pour yourself a White Gull and sit down before you fall down, you glorious old mutant."},
+{"id": "witch1-ach-0044", "title": "Witch Side Are You On?", "desc": "Side with Abigail in the Caves", "points": 5, "cat": "Endings and Branches", "secret": true, "safe": "Make a Key Choice in Chapter I", "need": {"all": ["witch1-branch-cave-abigail"]}, "toast": "An entire village with pitchforks and not one clean conscience. You picked the witch. Good lad."},
+{"id": "witch1-ach-0045", "title": "Mob Rule", "desc": "Hand Abigail to the Villagers in the Caves", "points": 5, "cat": "Endings and Branches", "secret": true, "safe": "Make a Key Choice in Chapter I", "need": {"all": ["witch1-branch-cave-village"]}, "toast": "They had torches, they had a priest, and they had you holding their coats. Sleep well."},
+{"id": "witch1-ach-0046", "title": "Shining Armour Discount", "desc": "Side with the Order in Gold Rush", "points": 7, "cat": "Endings and Branches", "secret": true, "safe": "Make a Key Choice in Chapter III", "need": {"all": ["witch1-branch-gold-order"]}, "toast": "You backed the lads with the matching outfits. Say what you like, they queue beautifully."},
+{"id": "witch1-ach-0047", "title": "Robin Hoodlum", "desc": "Side with the Scoia'tael in Gold Rush", "points": 7, "cat": "Endings and Branches", "secret": true, "safe": "Make a Key Choice in Chapter III", "need": {"all": ["witch1-branch-gold-scoiatael"]}, "toast": "Robbing a bank for the cause. Whose cause is anybody's guess, but the exit was superb."},
+{"id": "witch1-ach-0048", "title": "Up All Night", "desc": "Lift the Princess's Curse a Second Time", "points": 10, "cat": "Endings and Branches", "secret": true, "safe": "Make a Key Choice in Chapter V", "need": {"all": ["witch1-branch-striga-cured"]}, "toast": "You kept a monster out of bed till cock-crow. Any parent of a two-year-old is unimpressed."},
+{"id": "witch1-ach-0049", "title": "Awkward Chat with Dad", "desc": "Kill the Striga in Old Vizima", "points": 8, "cat": "Endings and Branches", "secret": true, "safe": "Make a Key Choice in Chapter V", "need": {"all": ["witch1-branch-striga-killed"]}, "toast": "Right. You can be the one who tells the King. I'll be over here behind this pillar."},
+{"id": "witch1-ach-0050", "title": "Flaming Rose-Tinted Glasses", "desc": "Finish the Game on the Order Path", "points": 25, "cat": "Endings and Branches", "secret": true, "safe": "Finish the Game on One of the Three Paths", "need": {"all": ["witch1-end-order"]}, "toast": "You saw it through with the knights, plate, prayers and all. Do not look too hard at the small print."},
+{"id": "witch1-ach-0051", "title": "Tail End", "desc": "Finish the Game on the Scoia'tael Path", "points": 25, "cat": "Endings and Branches", "secret": true, "safe": "Finish the Game on One of the Three Paths", "need": {"all": ["witch1-end-scoiatael"]}, "toast": "Up the squirrels. You came for the injustice and stayed for the archery."},
+{"id": "witch1-ach-0052", "title": "Switzerland of Rivia", "desc": "Finish the Game on the Neutral Path", "points": 25, "cat": "Endings and Branches", "secret": true, "safe": "Finish the Game on One of the Three Paths", "need": {"all": ["witch1-end-neutral"]}, "toast": "Everyone hates you equally, which is as close to justice as this place gets."},
+{"id": "witch1-ach-0053", "title": "Price Match Guarantee", "desc": "Shelter Deidre in The Price of Neutrality", "points": 6, "cat": "Endings and Branches", "secret": true, "safe": "Reach One of the Two Outcomes in The Price of Neutrality", "need": {"all": ["witch1-end-pon-shelter"]}, "toast": "Neutral, my arse. You can put the sign back up tomorrow."},
+{"id": "witch1-ach-0054", "title": "Terms and Conditions Apply", "desc": "Turn Deidre Away in The Price of Neutrality", "points": 6, "cat": "Endings and Branches", "secret": true, "safe": "Reach One of the Two Outcomes in The Price of Neutrality", "need": {"all": ["witch1-end-pon-refuse"]}, "toast": "You kept the witchers' neutrality spotless. Shame about the draught by the door."},
+{"id": "witch1-ach-0055", "title": "Dead and Let Live", "desc": "Free the Wraiths in Wraiths of Quiet Hamlet", "points": 4, "cat": "Endings and Branches", "secret": true, "safe": "Reach One of the Three Endings in Wraiths of Quiet Hamlet", "need": {"all": ["witch1-end-quiet-free"]}, "toast": "You gave the dead a break. Nobody's ever done that before without a form."},
+{"id": "witch1-ach-0056", "title": "Wraith Against the Machine", "desc": "Destroy the Wraiths in Wraiths of Quiet Hamlet", "points": 4, "cat": "Endings and Branches", "secret": true, "safe": "Reach One of the Three Endings in Wraiths of Quiet Hamlet", "need": {"all": ["witch1-end-quiet-destroy"]}, "toast": "You took the direct approach. They were dead already, so technically it's admin."},
+{"id": "witch1-ach-0057", "title": "Third Time Harmed", "desc": "Reach the Third Ending in Wraiths of Quiet Hamlet", "points": 4, "cat": "Endings and Branches", "secret": true, "safe": "Reach One of the Three Endings in Wraiths of Quiet Hamlet", "need": {"all": ["witch1-end-quiet-third"]}, "toast": "Two endings weren't enough for you, were they? Completionist to the marrow."},
+{"id": "witch1-ach-0058", "title": "Stabilisers On", "desc": "Finish the Main Game on Easy or Higher", "points": 10, "cat": "Difficulty", "need": {"grade": ["witch1-difficulty", 1]}, "toast": "You finished it. Nobody's checking the slider except this tracker, which is judging you only a little."},
+{"id": "witch1-ach-0059", "title": "Middle of the Path", "desc": "Finish the Main Game on Medium or Higher", "points": 15, "cat": "Difficulty", "need": {"grade": ["witch1-difficulty", 2]}, "toast": "Not too soft, not too daft. The Goldilocks of professional monster murder."},
+{"id": "witch1-ach-0060", "title": "Hard as Coffin Nails", "desc": "Finish the Main Game on Hard", "points": 30, "cat": "Difficulty", "need": {"grade": ["witch1-difficulty", 3]}, "toast": "No hints, no mercy, and a potion habit that would worry a rock band. Bloody well done."},
+{"id": "witch1-ach-0061", "title": "Handy Man", "desc": "Complete Dead Hand of the Past", "points": 3, "cat": "Side Quests", "need": {"all": ["witch1-side-dead-hand-of-the-past"]}, "toast": "You did a merchant's odd job in a dark hole full of corpses. There's an app for that now."},
+{"id": "witch1-ach-0062", "title": "Pub Rules", "desc": "Complete Racists", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-racists"]}, "toast": "Some lads were being unpleasant to a dwarf, so you were unpleasant to them. First round's on Zoltan."},
+{"id": "witch1-ach-0063", "title": "Last Orders", "desc": "Complete She's No Early Bird", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-shes-no-early-bird"]}, "toast": "You walked the barmaid home, like a gentleman with two swords. Your mother would be proud, if you'd had one."},
+{"id": "witch1-ach-0064", "title": "Good Neighbour Policy", "desc": "Complete Every Side Quest in Chapter I", "points": 4, "cat": "Side Quests", "need": {"all": ["witch1-side-dead-hand-of-the-past", "witch1-side-racists", "witch1-side-shes-no-early-bird"]}, "toast": "You've helped everybody in the Outskirts who deserved it, and Mikul. Time to leave before they form a committee."},
+{"id": "witch1-ach-0065", "title": "Ghostbusted", "desc": "Complete A Ghost Story", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-a-ghost-story"]}, "toast": "The ghosts turned out to be blokes. It's nearly always blokes."},
+{"id": "witch1-ach-0066", "title": "Deep in Debt", "desc": "Complete A Gravedigger's Gratitude", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-a-gravediggers-gratitude"]}, "toast": "Six feet deep, in his case. At least he's got the tools for it."},
+{"id": "witch1-ach-0067", "title": "Log Jam", "desc": "Complete A Long Way from Home", "points": 4, "cat": "Side Quests", "need": {"all": ["witch1-side-a-long-way-from-home"]}, "toast": "You stood in a bog all night so that men in check shirts could keep their legs. They never even offered you a sandwich."},
+{"id": "witch1-ach-0068", "title": "Notes of Oak and Ghoul", "desc": "Complete A Most Uncommon Wine", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-a-most-uncommon-wine"]}, "toast": "A cheeky little red with hints of cellar and blunt trauma. Pairs well with cheese."},
+{"id": "witch1-ach-0069", "title": "Stand Aside for the Mobility Scooter", "desc": "Complete A Pilgrimage", "points": 3, "cat": "Side Quests", "need": {"all": ["witch1-side-a-pilgrimage"]}, "toast": "The slowest man in Temeria, through the worst bit of Temeria, in one piece. Give yourself a medal."},
+{"id": "witch1-ach-0070", "title": "Rest in Peace and Quiet", "desc": "Complete A Restless Ghost", "points": 3, "cat": "Side Quests", "need": {"all": ["witch1-side-a-restless-ghost"]}, "toast": "Told a dead bloke to pack it in, and he did. Try that with your neighbours."},
+{"id": "witch1-ach-0071", "title": "Lord of the Ring Road", "desc": "Complete Finders Keepers", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-finders-keepers"]}, "toast": "One ring to find them, one dodgy geezer to flog them on. Precious."},
+{"id": "witch1-ach-0072", "title": "Say It with Beggartick", "desc": "Complete Flowers and Gold", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-flowers-and-gold"]}, "toast": "A tough monster hunter, knee-deep in a marsh, picking flowers. Nobody saw. Everybody saw."},
+{"id": "witch1-ach-0073", "title": "Swamp Things", "desc": "Complete Force Recon", "points": 4, "cat": "Side Quests", "need": {"all": ["witch1-side-force-recon"]}, "toast": "Two armed gangs in a graveyard, and you turned up to make it awkward. Classic you."},
+{"id": "witch1-ach-0074", "title": "Pass the Parcel", "desc": "Complete Hot Potato", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-hot-potato"]}, "toast": "The music stopped and you were still holding it. The forfeit was Coleman."},
+{"id": "witch1-ach-0075", "title": "Antiques Roadshow", "desc": "Complete Memory of a Blade", "points": 3, "cat": "Side Quests", "need": {"all": ["witch1-side-memory-of-a-blade"]}, "toast": "It's genuine, it's silver, and it's been up a lot of monsters. You'd want to insure it for that."},
+{"id": "witch1-ach-0076", "title": "Party Like It's 1270", "desc": "Complete Old Friend of Mine", "points": 3, "cat": "Side Quests", "need": {"all": ["witch1-side-old-friend-of-mine"]}, "toast": "Good company, bad singing, and somebody was sick in a boot. That's how you know it went well."},
+{"id": "witch1-ach-0077", "title": "Health and Safe Haven", "desc": "Complete Safe Haven", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-safe-haven"]}, "toast": "The docks now meet minimum standards for not being eaten. File that in triplicate."},
+{"id": "witch1-ach-0078", "title": "Dinner for One", "desc": "Complete The Cannibal", "points": 2, "cat": "Side Quests", "secret": true, "safe": "Complete a Side Quest in Chapter II", "need": {"all": ["witch1-side-the-cannibal"]}, "toast": "You'll never look at a casserole the same way again. Stick to turnips for a bit."},
+{"id": "witch1-ach-0079", "title": "Dirty Rat", "desc": "Complete The Rat", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-the-rat"]}, "toast": "Never trust a man with that moustache and that many exits. You found him, and the rest is conscience."},
+{"id": "witch1-ach-0080", "title": "Trust Issues", "desc": "Complete What Lies Beneath", "points": 4, "cat": "Side Quests", "secret": true, "safe": "Complete a Side Quest in Chapter II", "need": {"all": ["witch1-side-what-lies-beneath"]}, "toast": "Turns out everybody's hiding something. In fairness, you did have the word 'suspect' in the journal a lot."},
+{"id": "witch1-ach-0081", "title": "Night Bus Etiquette", "desc": "Complete Working Girls", "points": 3, "cat": "Side Quests", "need": {"all": ["witch1-side-working-girls"]}, "toast": "Three gangs of creeps, one long night, zero refunds. Carmen's put you on the good list."},
+{"id": "witch1-ach-0082", "title": "Second-Class Male", "desc": "Complete Worth its Weight in Gold", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-worth-its-weight-in-gold"]}, "toast": "You delivered a letter for a wanted terrorist. Royal Mail would've left a card."},
+{"id": "witch1-ach-0083", "title": "Mad Scientist, Medium Rare", "desc": "Settle Suspect: Kalkstein", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-suspect-kalkstein"]}, "toast": "Smells of sulphur, talks in riddles, blows things up. Innocent people do that all the time."},
+{"id": "witch1-ach-0084", "title": "Follow the Money", "desc": "Settle Suspect: Leuvaarden", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-suspect-leuvaarden"]}, "toast": "A rich man with fingers in every pie. The pies checked out, more or less."},
+{"id": "witch1-ach-0085", "title": "Mutton Dressed as Ram", "desc": "Settle Suspect: Ramsmeat", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-suspect-ramsmeat"]}, "toast": "The man's called Ramsmeat, and he runs the slums. Subtlety was never on the menu."},
+{"id": "witch1-ach-0086", "title": "Monocle of Doubt", "desc": "Settle Suspect: Thaler", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-suspect-thaler"]}, "toast": "He sells hooky goods and swears like a docker. Honestly, the most trustworthy man in the city."},
+{"id": "witch1-ach-0087", "title": "Who Watches the Watch?", "desc": "Settle Suspect: Vincent Meis", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-suspect-vincent-meis"]}, "toast": "You investigated the police, to their faces, and walked out again. Brass neck, brass everything."},
+{"id": "witch1-ach-0088", "title": "Four Seasons, One Alibi", "desc": "Settle Suspect: Vivaldi", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-suspect-vivaldi"]}, "toast": "A banker, and he might not have done it. Put that one in a frame."},
+{"id": "witch1-ach-0089", "title": "The Usual Suspects", "desc": "Settle All Six Suspects in Chapter II", "points": 7, "cat": "Side Quests", "need": {"all": ["witch1-side-suspect-kalkstein", "witch1-side-suspect-leuvaarden", "witch1-side-suspect-ramsmeat", "witch1-side-suspect-thaler", "witch1-side-suspect-vincent-meis", "witch1-side-suspect-vivaldi"]}, "toast": "Six men, six alibis, one trench coat you've started to imagine you're wearing."},
+{"id": "witch1-ach-0090", "title": "Temple Run", "desc": "Complete Every Side Quest in Chapter II, Suspects Aside", "points": 10, "cat": "Side Quests", "need": {"all": ["witch1-side-a-ghost-story", "witch1-side-a-gravediggers-gratitude", "witch1-side-a-long-way-from-home", "witch1-side-a-most-uncommon-wine", "witch1-side-a-pilgrimage", "witch1-side-a-restless-ghost", "witch1-side-finders-keepers", "witch1-side-flowers-and-gold", "witch1-side-force-recon", "witch1-side-hot-potato", "witch1-side-memory-of-a-blade", "witch1-side-old-friend-of-mine", "witch1-side-safe-haven", "witch1-side-the-cannibal", "witch1-side-the-rat", "witch1-side-what-lies-beneath", "witch1-side-working-girls", "witch1-side-worth-its-weight-in-gold"]}, "toast": "Eighteen errands, and only half of them smelled. Your loyalty card is full; claim one free turnip."},
+{"id": "witch1-ach-0091", "title": "Tinker Tailor Soldier Thaler", "desc": "Complete All the King's Men", "points": 3, "cat": "Side Quests", "need": {"all": ["witch1-side-all-the-kings-men"]}, "toast": "Spies, forged papers and a great deal of effing. Le Carré left out the turnips."},
+{"id": "witch1-ach-0092", "title": "Baa Humbug", "desc": "Complete A Lost Lamb", "points": 3, "cat": "Side Quests", "need": {"all": ["witch1-side-a-lost-lamb"]}, "toast": "Weeks of asking in a swamp full of things that eat children. Mint sauce would be in poor taste."},
+{"id": "witch1-ach-0093", "title": "Tale as Old as Crime", "desc": "Complete Beauty and the Beast", "points": 4, "cat": "Side Quests", "need": {"all": ["witch1-side-beauty-and-the-beast"]}, "toast": "Potions, prayers, tears, and a man with a serious moulting problem. Disney cut most of this."},
+{"id": "witch1-ach-0094", "title": "Family Therapy", "desc": "Complete Blue Eyes", "points": 4, "cat": "Side Quests", "need": {"all": ["witch1-side-blue-eyes"]}, "toast": "A knight, his sister, and a house that never opens the curtains. Nobody came out looking great."},
+{"id": "witch1-ach-0095", "title": "Never Lend a Bard Anything", "desc": "Complete Dandelion's Lute", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-dandelions-lute"]}, "toast": "He left it at a lady's house, in a hurry, through a window. And now there'll be singing. You did this."},
+{"id": "witch1-ach-0096", "title": "Ruined Evening", "desc": "Complete Echoes of Yesterday", "points": 3, "cat": "Side Quests", "need": {"all": ["witch1-side-echoes-of-yesterday"]}, "toast": "Nice old ruin, period features, bloodsucker in residence. The surveyor missed that."},
+{"id": "witch1-ach-0097", "title": "Granny's Got a Cellar", "desc": "Complete Medic in Distress", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-medic-in-distress"]}, "toast": "Every nan's cellar has something horrible in it. It's normally chutney."},
+{"id": "witch1-ach-0098", "title": "Plot Twist", "desc": "Complete Six Feet Under", "points": 3, "cat": "Side Quests", "need": {"all": ["witch1-side-six-feet-under"]}, "toast": "Knights, elves and something that eats the dead, all in one graveyard. You could charge admission."},
+{"id": "witch1-ach-0099", "title": "With This Ring, I Thee Fleece", "desc": "Complete The Ring", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-the-ring"]}, "toast": "A desperate man, a shiny ring, a very sad story. You've met salesmen before, haven't you?"},
+{"id": "witch1-ach-0100", "title": "Class Dismissed", "desc": "Complete Wanted", "points": 3, "cat": "Side Quests", "need": {"all": ["witch1-side-wanted"]}, "toast": "He had spectacles, a crossbow and a quotation for everything. He's gone very quiet now."},
+{"id": "witch1-ach-0101", "title": "Trading Standards", "desc": "Complete Every Side Quest in Chapter III", "points": 8, "cat": "Side Quests", "need": {"all": ["witch1-side-all-the-kings-men", "witch1-side-a-lost-lamb", "witch1-side-beauty-and-the-beast", "witch1-side-blue-eyes", "witch1-side-dandelions-lute", "witch1-side-echoes-of-yesterday", "witch1-side-medic-in-distress", "witch1-side-six-feet-under", "witch1-side-the-ring", "witch1-side-wanted"]}, "toast": "The posh end of town turned out to have exactly the same problems, only with better upholstery."},
+{"id": "witch1-ach-0102", "title": "Breaking Bread", "desc": "Complete Daily Bread", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-daily-bread"]}, "toast": "Baps for the resistance. History will remember the swordsmen, but an army marches on its sarnies."},
+{"id": "witch1-ach-0103", "title": "Tally-Ho", "desc": "Complete Hunting the Wild Hunt", "points": 4, "cat": "Side Quests", "need": {"all": ["witch1-side-hunting-the-wild-hunt"]}, "toast": "The spectral cavalcade of doom, cancelled due to one bloke. The hounds have asked for a transfer."},
+{"id": "witch1-ach-0104", "title": "Pond Life", "desc": "Complete Old Habits Die Hard", "points": 3, "cat": "Side Quests", "need": {"all": ["witch1-side-old-habits-die-hard"]}, "toast": "Drowners again. If you had an oren for every drowner you'd have, well, exactly what you've got."},
+{"id": "witch1-ach-0105", "title": "No Job Too Small", "desc": "Complete Small Problems", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-small-problems"]}, "toast": "It's always 'just a quick one while you're here' with builders. Now you know how it feels."},
+{"id": "witch1-ach-0106", "title": "All That Glitters Is Dust", "desc": "Complete Temptation", "points": 2, "cat": "Side Quests", "need": {"all": ["witch1-side-temptation"]}, "toast": "You hoovered up dead monsters for that. Next time, suggest a candle."},
+{"id": "witch1-ach-0107", "title": "Two Witchers Walk into a Crypt", "desc": "Complete The Paths of Destiny", "points": 4, "cat": "Side Quests", "need": {"all": ["witch1-side-the-paths-of-destiny"]}, "toast": "It could have been a lovely reunion. It was mostly guilt and drawn swords, so quite like Christmas."},
+{"id": "witch1-ach-0108", "title": "Countryfile", "desc": "Complete Every Side Quest in Chapter IV", "points": 7, "cat": "Side Quests", "need": {"all": ["witch1-side-daily-bread", "witch1-side-hunting-the-wild-hunt", "witch1-side-old-habits-die-hard", "witch1-side-small-problems", "witch1-side-temptation", "witch1-side-the-paths-of-destiny"]}, "toast": "Bread, brides and builders. Rural life is relentless, and somehow you've joined in."},
+{"id": "witch1-ach-0109", "title": "Charity Begins at Gunpoint", "desc": "Complete Mud and Velvet", "points": 3, "cat": "Side Quests", "need": {"all": ["witch1-side-mud-and-velvet"]}, "toast": "Cash for the needy in the middle of a war zone. Comic Relief never had to deal with looters like that."},
+{"id": "witch1-ach-0110", "title": "The Tooth Fairy Has a Sword", "desc": "Complete Won't Hurt a Bit", "points": 4, "cat": "Side Quests", "need": {"all": ["witch1-side-wont-hurt-a-bit"]}, "toast": "He's got a lovely collection now, and he keeps smiling at your jaw. Floss, and leave."},
+{"id": "witch1-ach-0111", "title": "Where in the World Is Berengar?", "desc": "Complete Berengar's Secret", "points": 4, "cat": "Side Quests", "need": {"all": ["witch1-side-berengars-secret"]}, "toast": "You chased one grumpy colleague across an entire kingdom. HR would like that expenses form now."},
+{"id": "witch1-ach-0112", "title": "Gnome Improvement", "desc": "Complete A Gnomish Device", "points": 3, "cat": "Side Quests", "secret": true, "safe": "Complete a Side Quest in Chapter V", "need": {"all": ["witch1-side-a-gnomish-device"]}, "toast": "Small, fiddly, and built by a race who hate large thumbs. No instructions, no refunds."},
+{"id": "witch1-ach-0113", "title": "Formula One", "desc": "Complete A Magic Formula", "points": 3, "cat": "Side Quests", "secret": true, "safe": "Complete a Side Quest in Chapter V", "need": {"all": ["witch1-side-a-magic-formula"]}, "toast": "Chalk, runes and a bit of squinting. It's basically GCSE chemistry with more screaming."},
+{"id": "witch1-ach-0114", "title": "Say Your Prayers", "desc": "Complete Saint Gregory's Litany", "points": 3, "cat": "Side Quests", "secret": true, "safe": "Complete a Side Quest in Chapter V", "need": {"all": ["witch1-side-saint-gregorys-litany"]}, "toast": "You sat through an entire litany for a rock. Church of England rules: there should've been tea."},
+{"id": "witch1-ach-0115", "title": "The Emperor's New Clothes, Thrice", "desc": "Finish the Armour Errand on All Three Paths", "points": 5, "cat": "Side Quests", "need": {"all": ["witch1-side-a-gnomish-device", "witch1-side-a-magic-formula", "witch1-side-saint-gregorys-litany"]}, "toast": "Three timelines, three errands, one suit. Your tailor thinks you're being difficult."},
+{"id": "witch1-ach-0116", "title": "Fiddling While Vizima Burns", "desc": "Complete Every Side Quest in Chapter V, on Every Path", "points": 7, "cat": "Side Quests", "need": {"all": ["witch1-side-mud-and-velvet", "witch1-side-wont-hurt-a-bit", "witch1-side-berengars-secret", "witch1-side-a-gnomish-device", "witch1-side-a-magic-formula", "witch1-side-saint-gregorys-litany"]}, "toast": "The whole city's alight, and you're running errands for a dentist. Priorities immaculate."},
+{"id": "witch1-ach-0117", "title": "Ice to See You", "desc": "Complete Frozen Reflections", "points": 3, "cat": "Side Quests", "secret": true, "safe": "Complete a Side Quest in the Epilogue", "need": {"all": ["witch1-side-frozen-reflections"]}, "toast": "Nothing says closure like a chat with a dead king in a blizzard. Wear a vest."},
+{"id": "witch1-ach-0118", "title": "Yes Man of Rivia", "desc": "Complete Every Side Quest in the Main Game", "points": 14, "cat": "Side Quests", "need": {"all": ["witch1-side-dead-hand-of-the-past", "witch1-side-racists", "witch1-side-shes-no-early-bird", "witch1-side-a-ghost-story", "witch1-side-a-gravediggers-gratitude", "witch1-side-a-long-way-from-home", "witch1-side-a-most-uncommon-wine", "witch1-side-a-pilgrimage", "witch1-side-a-restless-ghost", "witch1-side-finders-keepers", "witch1-side-flowers-and-gold", "witch1-side-force-recon", "witch1-side-hot-potato", "witch1-side-memory-of-a-blade", "witch1-side-old-friend-of-mine", "witch1-side-safe-haven", "witch1-side-the-cannibal", "witch1-side-the-rat", "witch1-side-what-lies-beneath", "witch1-side-working-girls", "witch1-side-worth-its-weight-in-gold", "witch1-side-suspect-kalkstein", "witch1-side-suspect-leuvaarden", "witch1-side-suspect-ramsmeat", "witch1-side-suspect-thaler", "witch1-side-suspect-vincent-meis", "witch1-side-suspect-vivaldi", "witch1-side-all-the-kings-men", "witch1-side-a-lost-lamb", "witch1-side-beauty-and-the-beast", "witch1-side-blue-eyes", "witch1-side-dandelions-lute", "witch1-side-echoes-of-yesterday", "witch1-side-medic-in-distress", "witch1-side-six-feet-under", "witch1-side-the-ring", "witch1-side-wanted", "witch1-side-daily-bread", "witch1-side-hunting-the-wild-hunt", "witch1-side-old-habits-die-hard", "witch1-side-small-problems", "witch1-side-temptation", "witch1-side-the-paths-of-destiny", "witch1-side-mud-and-velvet", "witch1-side-wont-hurt-a-bit", "witch1-side-berengars-secret", "witch1-side-a-gnomish-device", "witch1-side-a-magic-formula", "witch1-side-saint-gregorys-litany", "witch1-side-frozen-reflections"]}, "toast": "Not one sob story turned down, not one cellar unswept. You do know you're allowed to say no?"},
+{"id": "witch1-ach-0119", "title": "Will Work for Orens", "desc": "Complete Your First Witcher Contract", "points": 2, "cat": "Contracts", "need": {"any": ["witch1-contract-barghest", "witch1-contract-drowner", "witch1-contract-ghoul-1", "witch1-contract-alghoul", "witch1-contract-dogcatcher", "witch1-contract-drowned-dead", "witch1-contract-echinops", "witch1-contract-wolf", "witch1-contract-archespore", "witch1-contract-cockatrice", "witch1-contract-fleder", "witch1-contract-ghoul-2", "witch1-contract-graveir", "witch1-contract-kikimore", "witch1-contract-wyvern", "witch1-contract-alp", "witch1-contract-basilisk", "witch1-contract-devourer", "witch1-contract-giant-centipede", "witch1-contract-royal-wyvern", "witch1-contract-bloedzuiger", "witch1-contract-bruxa", "witch1-contract-cemetaur", "witch1-contract-garkain", "witch1-contract-wraith"]}, "toast": "Somebody nailed up a problem and you brought back bits of it in a bag. That's the whole business model."},
+{"id": "witch1-ach-0120", "title": "Parish Council Pest Control", "desc": "Complete Every Contract in Chapter I", "points": 4, "cat": "Contracts", "need": {"all": ["witch1-contract-barghest", "witch1-contract-drowner", "witch1-contract-ghoul-1"]}, "toast": "Ghouls, drowners and spooky dogs, all cleared for the price of a decent lunch."},
+{"id": "witch1-ach-0121", "title": "Offal Good Prices", "desc": "Complete Every Contract in Chapter II", "points": 6, "cat": "Contracts", "need": {"all": ["witch1-contract-alghoul", "witch1-contract-dogcatcher", "witch1-contract-drowned-dead", "witch1-contract-echinops", "witch1-contract-wolf"]}, "toast": "Tongues, tallow and marrow. You're one sausage skin away from opening a butcher's."},
+{"id": "witch1-ach-0122", "title": "The Gig Economy", "desc": "Complete Every Contract in Chapter III", "points": 8, "cat": "Contracts", "need": {"all": ["witch1-contract-archespore", "witch1-contract-cockatrice", "witch1-contract-fleder", "witch1-contract-ghoul-2", "witch1-contract-graveir", "witch1-contract-kikimore", "witch1-contract-wyvern"]}, "toast": "Seven jobs, no sick pay, no pension, and the boss keeps vanishing into meetings. Welcome to the Trade Quarter."},
+{"id": "witch1-ach-0123", "title": "Farmers' Market", "desc": "Complete Every Contract in Chapter IV", "points": 7, "cat": "Contracts", "need": {"all": ["witch1-contract-alp", "witch1-contract-basilisk", "witch1-contract-devourer", "witch1-contract-giant-centipede", "witch1-contract-royal-wyvern"]}, "toast": "Free-range wyvern eggs and locally sourced teeth. Waitrose would charge you triple."},
+{"id": "witch1-ach-0124", "title": "Out for a Bite", "desc": "Complete Every Contract in Chapter V", "points": 7, "cat": "Contracts", "need": {"all": ["witch1-contract-bloedzuiger", "witch1-contract-bruxa", "witch1-contract-cemetaur", "witch1-contract-garkain", "witch1-contract-wraith"]}, "toast": "Vampires, leeches and things that chew graves. You've had worse dinner parties."},
+{"id": "witch1-ach-0125", "title": "Notice Bored", "desc": "Complete Every Witcher Contract", "points": 12, "cat": "Contracts", "need": {"all": ["witch1-contract-barghest", "witch1-contract-drowner", "witch1-contract-ghoul-1", "witch1-contract-alghoul", "witch1-contract-dogcatcher", "witch1-contract-drowned-dead", "witch1-contract-echinops", "witch1-contract-wolf", "witch1-contract-archespore", "witch1-contract-cockatrice", "witch1-contract-fleder", "witch1-contract-ghoul-2", "witch1-contract-graveir", "witch1-contract-kikimore", "witch1-contract-wyvern", "witch1-contract-alp", "witch1-contract-basilisk", "witch1-contract-devourer", "witch1-contract-giant-centipede", "witch1-contract-royal-wyvern", "witch1-contract-bloedzuiger", "witch1-contract-bruxa", "witch1-contract-cemetaur", "witch1-contract-garkain", "witch1-contract-wraith"]}, "toast": "Every notice board in Temeria is bare. The scribes have had to go back to selling second-hand carts."},
+{"id": "witch1-ach-0126", "title": "Lady of the Fake", "desc": "Claim Nadir's Head", "points": 3, "cat": "Trophies", "need": {"all": ["witch1-trophy-nadir"]}, "toast": "A damp woman in a pond, and she didn't hand out a single sword. You'd brought your own, luckily."},
+{"id": "witch1-ach-0127", "title": "Uneasy Lies the Head", "desc": "Claim Ozzrel's Head", "points": 3, "cat": "Trophies", "need": {"all": ["witch1-trophy-ozzrel"]}, "toast": "King of a small damp room full of bones. Still, a title's a title, and so's a trophy."},
+{"id": "witch1-ach-0128", "title": "Chicken Run", "desc": "Claim the Cockatrice's Head", "points": 3, "cat": "Trophies", "need": {"all": ["witch1-trophy-cockatrice"]}, "toast": "Half chicken, half lizard, all attitude. Somewhere in that sewer there's a very big nugget."},
+{"id": "witch1-ach-0129", "title": "Eat Your Greens", "desc": "Claim Coccacidium's Head", "points": 3, "cat": "Trophies", "need": {"all": ["witch1-trophy-coccacidium"]}, "toast": "You beheaded a plant. It counts, apparently. Vegans everywhere are conflicted."},
+{"id": "witch1-ach-0130", "title": "Moa Constrictor", "desc": "Claim Moa's Head", "points": 3, "cat": "Trophies", "need": {"all": ["witch1-trophy-moa"]}, "toast": "It had wings, venom and an island of its own. You had a sword and no respect for conservation."},
+{"id": "witch1-ach-0131", "title": "Big Bad Wuss", "desc": "Claim Voref's Head", "points": 3, "cat": "Trophies", "need": {"all": ["witch1-trophy-voref"]}, "toast": "All huff, some puff, no head. The three pigs send their regards."},
+{"id": "witch1-ach-0132", "title": "Something Fishy", "desc": "Claim Teyu's Head", "points": 4, "cat": "Trophies", "need": {"all": ["witch1-trophy-teyu"]}, "toast": "He was praying at the time, which is awkward. Best served with chips."},
+{"id": "witch1-ach-0133", "title": "Past His Best Before", "desc": "Claim Ureus's Head", "points": 4, "cat": "Trophies", "need": {"all": ["witch1-trophy-ureus"]}, "toast": "Ancient, foul and fond of the dead. You've met livelier things at the Post Office."},
+{"id": "witch1-ach-0134", "title": "Bat Out of Hell", "desc": "Claim Vesper's Head", "points": 5, "cat": "Trophies", "need": {"all": ["witch1-trophy-vesper"]}, "toast": "Big wings, bad attitude, and now a head in a bag. Meat Loaf sends his regards."},
+{"id": "witch1-ach-0135", "title": "Lilly the Punk", "desc": "Claim Lilly's Head", "points": 5, "cat": "Trophies", "need": {"all": ["witch1-trophy-lilly"]}, "toast": "Pretty name, terrible table manners. Nobody's going to be drinking to her health."},
+{"id": "witch1-ach-0136", "title": "Head and Shoulders Above", "desc": "Claim All Ten Trophies", "points": 11, "cat": "Trophies", "need": {"all": ["witch1-trophy-nadir", "witch1-trophy-ozzrel", "witch1-trophy-cockatrice", "witch1-trophy-coccacidium", "witch1-trophy-moa", "witch1-trophy-voref", "witch1-trophy-teyu", "witch1-trophy-ureus", "witch1-trophy-vesper", "witch1-trophy-lilly"]}, "toast": "Ten monsters, ten heads, and one horse that would very much like a word about the smell."},
+{"id": "witch1-ach-0137", "title": "Chip Shop Champion", "desc": "Beat Fat Fred", "points": 3, "cat": "Fistfights", "need": {"all": ["witch1-fist-fat-fred"]}, "toast": "He went down like a sack of King Edwards. The regulars are quietly taking their bets back."},
+{"id": "witch1-ach-0138", "title": "Beans on Toast", "desc": "Beat Butter Bean", "points": 3, "cat": "Fistfights", "need": {"all": ["witch1-fist-butter-bean"]}, "toast": "Big lad, soft centre. He'll be on liquids for a week, so business as usual at the Hairy Bear."},
+{"id": "witch1-ach-0139", "title": "Pole-Axed", "desc": "Beat Andrew Gablodda", "points": 4, "cat": "Fistfights", "need": {"all": ["witch1-fist-andrew-gablodda"]}, "toast": "A living legend of the ring, and you've just made him the other kind. Lovely footwork, though."},
+{"id": "witch1-ach-0140", "title": "Paper Beats Him", "desc": "Beat The Rock", "points": 4, "cat": "Fistfights", "need": {"all": ["witch1-fist-the-rock"]}, "toast": "Can you smell what the witcher is cooking? It's probably rancid. It's always rancid."},
+{"id": "witch1-ach-0141", "title": "Queensberry Rules, Suspended", "desc": "Beat Zdenek", "points": 5, "cat": "Fistfights", "need": {"all": ["witch1-fist-zdenek"]}, "toast": "World's best fistfighter, formerly. You even kept a tooth. That's not weird at all."},
+{"id": "witch1-ach-0142", "title": "First Rule of Fight Pub", "desc": "Beat All Five Fistfight Champions", "points": 5, "cat": "Fistfights", "need": {"all": ["witch1-fist-fat-fred", "witch1-fist-butter-bean", "witch1-fist-andrew-gablodda", "witch1-fist-the-rock", "witch1-fist-zdenek"]}, "toast": "Five champions, five pubs, one set of knuckles. You do talk about it. Constantly."},
+{"id": "witch1-ach-0143", "title": "X Marks the Pot", "desc": "Complete A Mysterious Treasure in Side Effects", "points": 2, "cat": "Adventures", "need": {"all": ["witch1-se-a-mysterious-treasure"]}, "toast": "Treasure's always mysterious until you find out it's yours and somebody else is cross about it."},
+{"id": "witch1-ach-0144", "title": "Bottoms Up", "desc": "Complete Down the Hatch in Side Effects", "points": 2, "cat": "Adventures", "need": {"all": ["witch1-se-down-the-hatch"]}, "toast": "Whatever that was, it's gone now, and so is your sense of taste. Cheers."},
+{"id": "witch1-ach-0145", "title": "Do Not Touch the Displays", "desc": "Complete Exhibits in Side Effects", "points": 2, "cat": "Adventures", "need": {"all": ["witch1-se-exhibits"]}, "toast": "You've contributed to the arts. The arts would like you to wipe your feet."},
+{"id": "witch1-ach-0146", "title": "Midas Punch", "desc": "Complete Fists of Gold in Side Effects", "points": 2, "cat": "Adventures", "need": {"all": ["witch1-se-fists-of-gold"]}, "toast": "Everything you touch turns to bruises. There's money in it, mind."},
+{"id": "witch1-ach-0147", "title": "Who's a Good Witcher?", "desc": "Complete Guard Dog in Side Effects", "points": 2, "cat": "Adventures", "need": {"all": ["witch1-se-guard-dog"]}, "toast": "Man's best friend, on an hourly rate. No belly rubs, that's extra."},
+{"id": "witch1-ach-0148", "title": "Forty Thieves and You", "desc": "Complete Open Sesame! in Side Effects", "points": 2, "cat": "Adventures", "need": {"all": ["witch1-se-open-sesame"]}, "toast": "There's always a magic word. When there isn't, there's always a boot."},
+{"id": "witch1-ach-0149", "title": "Touch Wood", "desc": "Complete Superstitious in Side Effects", "points": 2, "cat": "Adventures", "need": {"all": ["witch1-se-superstitious"]}, "toast": "Black cats, broken mirrors, and one white-haired mutant who's seen the real thing. Relax, everybody."},
+{"id": "witch1-ach-0150", "title": "Boy Band of Brothers", "desc": "Complete The Band of Brethren in Side Effects", "points": 2, "cat": "Adventures", "need": {"all": ["witch1-se-the-band-of-brethren"]}, "toast": "The reunion tour nobody asked for. You were the moody one."},
+{"id": "witch1-ach-0151", "title": "Loaded Question", "desc": "Complete The Dice Are Cast in Side Effects", "points": 2, "cat": "Adventures", "need": {"all": ["witch1-se-the-dice-are-cast"]}, "toast": "Alea iacta est, as nobody in Vizima has ever said while paying up."},
+{"id": "witch1-ach-0152", "title": "Buy Now, Pay Geralt", "desc": "Complete A Debt and Finish Side Effects", "points": 8, "cat": "Adventures", "need": {"all": ["witch1-se-a-debt"]}, "toast": "Interest rates in Vizima start at 'ouch' and go up from there. Dandelion's free. He'll be back in trouble by teatime."},
+{"id": "witch1-ach-0153", "title": "Read the Leaflet", "desc": "Complete All Nine Side Quests in Side Effects", "points": 6, "cat": "Adventures", "need": {"all": ["witch1-se-a-mysterious-treasure", "witch1-se-down-the-hatch", "witch1-se-exhibits", "witch1-se-fists-of-gold", "witch1-se-guard-dog", "witch1-se-open-sesame", "witch1-se-superstitious", "witch1-se-the-band-of-brethren", "witch1-se-the-dice-are-cast"]}, "toast": "Every symptom sampled, every odd job done. Consult your doctor, or failing that, a bard."},
+{"id": "witch1-ach-0154", "title": "Duran Druan", "desc": "Complete Hungry Like a Wolf in The Price of Neutrality", "points": 3, "cat": "Adventures", "need": {"all": ["witch1-pon-hungry-like-a-wolf"]}, "toast": "Big appetite, big teeth, and a Kaer Morhen draught up your trousers. Very eighties."},
+{"id": "witch1-ach-0155", "title": "Keep It Down, Some of Us Are Hibernating", "desc": "Complete The Howling in The Price of Neutrality", "points": 3, "cat": "Adventures", "need": {"all": ["witch1-pon-the-howling"]}, "toast": "Something out there was making a racket in the snow. It has been asked to stop, firmly."},
+{"id": "witch1-ach-0156", "title": "Bog Standard", "desc": "Finish Blight of the Bogs", "points": 3, "cat": "Adventures", "need": {"all": ["witch1-fan-blight-of-the-bogs"]}, "toast": "More swamp, by popular demand. Yours, apparently. Bring spare socks."},
+{"id": "witch1-ach-0157", "title": "Fibber Fatigue", "desc": "Finish Deceits", "points": 3, "cat": "Adventures", "need": {"all": ["witch1-fan-deceits"]}, "toast": "Everyone lied to you for an entire adventure. It's like being back in the Trade Quarter."},
+{"id": "witch1-ach-0158", "title": "Something Borrowed, Something Slain", "desc": "Finish The Wedding", "points": 3, "cat": "Adventures", "need": {"all": ["witch1-fan-the-wedding"]}, "toast": "You turned up, you got involved, you probably missed the buffet. Standard wedding."},
+{"id": "witch1-ach-0159", "title": "Yule Be Sorry", "desc": "Finish Merry Witchmas", "points": 3, "cat": "Adventures", "need": {"all": ["witch1-fan-merry-witchmas"]}, "toast": "Peace on earth, goodwill to most men, and a silver sword for everyone else. Pull a cracker."},
+{"id": "witch1-ach-0160", "title": "High Roller, Low Expectations", "desc": "Complete Poker Tournament in Deceits", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-deceits-poker-tournament"]}, "toast": "A whole tournament of dice. Somewhere, your sensible side is weeping into a ledger."},
+{"id": "witch1-ach-0161", "title": "Weed Killer", "desc": "Complete Contract for Echinopses in Deceits", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-deceits-contract-for-echinopses"]}, "toast": "Professional gardening, with more screaming. Alan Titchmarsh never needed silver."},
+{"id": "witch1-ach-0162", "title": "Triffid of a Time", "desc": "Complete Contract for Megaechinops in Deceits", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-deceits-contract-for-megaechinops"]}, "toast": "Same weed, bigger pot. Somebody's been at the good fertiliser."},
+{"id": "witch1-ach-0163", "title": "Things That Go Bump", "desc": "Complete Ghost and Shadow in Deceits", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-deceits-ghost-and-shadow"]}, "toast": "Spooks again. You don't get paid enough for this, but then you never do."},
+{"id": "witch1-ach-0164", "title": "Nose to the Ground", "desc": "Complete On Trail in Deceits", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-deceits-on-trail"]}, "toast": "You followed that like a proper bloodhound, minus the drool. Mostly."},
+{"id": "witch1-ach-0165", "title": "The Run-Around", "desc": "Complete Fugitive in Deceits", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-deceits-fugitive"]}, "toast": "Somebody ran, somebody chased, and there you were in the middle again. Good cardio, at least."},
+{"id": "witch1-ach-0166", "title": "A Bridge Too Knackered", "desc": "Complete Fallen Bridge in Deceits", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-deceits-fallen-bridge"]}, "toast": "That's the bridge business dealt with. Still faster than the council would've managed."},
+{"id": "witch1-ach-0167", "title": "Would I Lie to You?", "desc": "Complete Every Quest in Deceits", "points": 2, "cat": "Adventures", "need": {"all": ["witch1-fan-deceits-poker-tournament", "witch1-fan-deceits-contract-for-echinopses", "witch1-fan-deceits-contract-for-megaechinops", "witch1-fan-deceits-ghost-and-shadow", "witch1-fan-deceits-on-trail", "witch1-fan-deceits-fugitive", "witch1-fan-deceits-fallen-bridge"]}, "toast": "Seven jobs, and barely an honest word in any of them. You'd make a fine estate agent."},
+{"id": "witch1-ach-0168", "title": "You Are Here, Unfortunately", "desc": "Complete The Map in Blight of the Bogs", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-blight-the-map"]}, "toast": "A map of the swamp, at last. X marks the damp."},
+{"id": "witch1-ach-0169", "title": "Science, Innit", "desc": "Complete The Experiments in Blight of the Bogs", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-blight-the-experiments"]}, "toast": "Somebody's been experimenting and you've been clearing up. Goggles on next time."},
+{"id": "witch1-ach-0170", "title": "Drowned Out", "desc": "Complete Kill the Drowners in Blight of the Bogs", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-blight-kill-the-drowners"]}, "toast": "Subtle name for a quest, that. More drowners are on order."},
+{"id": "witch1-ach-0171", "title": "Balmy Weather", "desc": "Complete Lemon Balm in Blight of the Bogs", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-blight-lemon-balm"]}, "toast": "Herbal, soothing, and knee-deep in a bog. It's practically a spa day."},
+{"id": "witch1-ach-0172", "title": "Toy Story of Horror", "desc": "Complete The Doll in Blight of the Bogs", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-blight-the-doll"]}, "toast": "Never, ever trust a doll. That's not witcher training, it's just common sense."},
+{"id": "witch1-ach-0173", "title": "Welly Good Show", "desc": "Complete The Swamps in Blight of the Bogs", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-blight-the-swamps"]}, "toast": "You've been everywhere there is to be in there, and it's all wet. Burn the boots."},
+{"id": "witch1-ach-0174", "title": "Everything and the Swamp Thing", "desc": "Complete Every Quest in Blight of the Bogs", "points": 2, "cat": "Adventures", "need": {"all": ["witch1-fan-blight-the-map", "witch1-fan-blight-the-experiments", "witch1-fan-blight-kill-the-drowners", "witch1-fan-blight-lemon-balm", "witch1-fan-blight-the-doll", "witch1-fan-blight-the-swamps"]}, "toast": "Every job in the bog, done. You smell incredible, and not in a way anyone wants."},
+{"id": "witch1-ach-0175", "title": "Spirits Behind the Bar", "desc": "Complete Inn Keeper's Spiritual Abilities in Wraiths of Quiet Hamlet", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-quiet-inn-keepers-spiritual-abilities"]}, "toast": "A publican with a gift for spirits. You'd think that'd be the minimum for the job."},
+{"id": "witch1-ach-0176", "title": "Get Well Brew", "desc": "Complete Brew for the Ill in Wraiths of Quiet Hamlet", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-quiet-brew-for-the-ill"]}, "toast": "You made something for the sick and nobody sued. Put that on the label."},
+{"id": "witch1-ach-0177", "title": "Howling Trade", "desc": "Complete Wolf Business in Wraiths of Quiet Hamlet", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-quiet-wolf-business"]}, "toast": "The wolves have gone into administration. The sheep are delighted."},
+{"id": "witch1-ach-0178", "title": "Soup to Nuts", "desc": "Complete Damn Soup in Wraiths of Quiet Hamlet", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-quiet-damn-soup"]}, "toast": "All that, for soup. It had better be a bloody good soup."},
+{"id": "witch1-ach-0179", "title": "Wraith Management", "desc": "Complete How to Get Rid of Wraiths Once and for All in Wraiths of Quiet Hamlet", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-quiet-how-to-get-rid-of-wraiths"]}, "toast": "A snappy title for a self-help book. Yours is the only one with a body count."},
+{"id": "witch1-ach-0180", "title": "Drinks Like a Fisherman", "desc": "Complete Beer for the Fisherman in Wraiths of Quiet Hamlet", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-quiet-beer-for-the-fisherman"]}, "toast": "Give a man a fish and he eats for a day. Give him a beer and he's your best mate."},
+{"id": "witch1-ach-0181", "title": "My Precious Nothing", "desc": "Complete It's Just an Ordinary Ring in Wraiths of Quiet Hamlet", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-quiet-its-just-an-ordinary-ring"]}, "toast": "Just an ordinary ring. Right. And you're just an ordinary bloke with two swords."},
+{"id": "witch1-ach-0182", "title": "Prodigal Something", "desc": "Complete The Lost Son in Wraiths of Quiet Hamlet", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-quiet-the-lost-son"]}, "toast": "One lost son, accounted for. Families, eh? Best avoided until somebody pays you."},
+{"id": "witch1-ach-0183", "title": "To Be or Not to Be Haunted", "desc": "Complete the Main Quest of Wraiths of Quiet Hamlet", "points": 3, "cat": "Adventures", "need": {"all": ["witch1-fan-quiet-wraiths-of-quiet-hamlet"]}, "toast": "It was never going to be quiet, was it? They never call it Noisy Death Village."},
+{"id": "witch1-ach-0184", "title": "Village People Person", "desc": "Complete Every Quest in Wraiths of Quiet Hamlet", "points": 2, "cat": "Adventures", "need": {"all": ["witch1-fan-quiet-inn-keepers-spiritual-abilities", "witch1-fan-quiet-brew-for-the-ill", "witch1-fan-quiet-wolf-business", "witch1-fan-quiet-damn-soup", "witch1-fan-quiet-how-to-get-rid-of-wraiths", "witch1-fan-quiet-beer-for-the-fisherman", "witch1-fan-quiet-its-just-an-ordinary-ring", "witch1-fan-quiet-the-lost-son", "witch1-fan-quiet-wraiths-of-quiet-hamlet"]}, "toast": "Every favour in the village, done. They'll name a bench after you, and a pigeon will ruin it."},
+{"id": "witch1-ach-0185", "title": "Publish and Be Damned", "desc": "Complete Manuscript in Merry Witchmas", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-merry-manuscript"]}, "toast": "Somebody's precious pages, dealt with. Nobody mention the spelling."},
+{"id": "witch1-ach-0186", "title": "Spring Clean in December", "desc": "Complete Cemetery Cleaning in Merry Witchmas", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-merry-cemetery-cleaning"]}, "toast": "You've tidied a graveyard in the snow. The residents didn't lift a finger, which is honestly ideal."},
+{"id": "witch1-ach-0187", "title": "Visiting Hours", "desc": "Complete Entering the Hospital in Merry Witchmas", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-merry-entering-the-hospital"]}, "toast": "You got into the hospital without a broken leg or a nine-hour wait. A Christmas miracle."},
+{"id": "witch1-ach-0188", "title": "Mind the Gap", "desc": "Complete Beautiful Mind in Merry Witchmas", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-merry-beautiful-mind"]}, "toast": "A beautiful mind, and then there's yours, running on White Gull and spite."},
+{"id": "witch1-ach-0189", "title": "Lucky Charmless", "desc": "Complete Talisman in Merry Witchmas", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-merry-talisman"]}, "toast": "It's shiny, it's mystical, it's probably cursed. Another normal day at the office."},
+{"id": "witch1-ach-0190", "title": "Dainty Does It", "desc": "Complete Dainty in Merry Witchmas", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-merry-dainty"]}, "toast": "You, doing something dainty. Bulls in china shops everywhere send their admiration."},
+{"id": "witch1-ach-0191", "title": "Rumble in the Tundra", "desc": "Complete Rumbler in Merry Witchmas", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-merry-rumbler"]}, "toast": "Something rumbled, and for once it wasn't your stomach. Sorted."},
+{"id": "witch1-ach-0192", "title": "Escape Claus", "desc": "Complete Escape from Los Lebiodas in Merry Witchmas", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-merry-escape-from-los-lebiodas"]}, "toast": "Out you got. Somewhere, a man with an eyepatch is nodding in approval."},
+{"id": "witch1-ach-0193", "title": "Bless You", "desc": "Complete Aep Gorgheespeath in Merry Witchmas", "points": 1, "cat": "Adventures", "need": {"all": ["witch1-fan-merry-aep-gorgheespeath"]}, "toast": "Say that three times fast with a mince pie in your mouth. Then sit down, you've earned it."},
+{"id": "witch1-ach-0194", "title": "Nine Days of Christmas", "desc": "Complete Every Quest in Merry Witchmas", "points": 2, "cat": "Adventures", "need": {"all": ["witch1-fan-merry-manuscript", "witch1-fan-merry-cemetery-cleaning", "witch1-fan-merry-entering-the-hospital", "witch1-fan-merry-beautiful-mind", "witch1-fan-merry-talisman", "witch1-fan-merry-dainty", "witch1-fan-merry-rumbler", "witch1-fan-merry-escape-from-los-lebiodas", "witch1-fan-merry-aep-gorgheespeath"]}, "toast": "Nine jobs in the snow and not one partridge. You're off the naughty list, just."},
+{"id": "witch1-ach-0195", "title": "Fan Service", "desc": "Finish All Five Community Adventures", "points": 4, "cat": "Adventures", "need": {"all": ["witch1-fan-blight-of-the-bogs", "witch1-fan-deceits", "witch1-fan-the-wedding", "witch1-fan-merry-witchmas", "witch1-fan-quiet-wraiths-of-quiet-hamlet"]}, "toast": "Five stories made by people who loved this game enough to wrestle its editor. Raise a glass to them."},
+{"id": "witch1-ach-0196", "title": "Roll with It", "desc": "Play a Game of Dice Poker", "points": 1, "cat": "Tavern Games", "need": {"all": ["witch1-sample-dice-play"]}, "toast": "You put money on some cubes and hoped. That's not a hobby, that's a cry for help."},
+{"id": "witch1-ach-0197", "title": "Pair of Aces", "desc": "Win a Game of Dice Poker", "points": 2, "cat": "Tavern Games", "need": {"all": ["witch1-sample-dice-win"]}, "toast": "The dice love you today. They're saving up something horrible for later."},
+{"id": "witch1-ach-0198", "title": "Beginner's Pluck", "desc": "Complete Dice Poker: The Novice", "points": 4, "cat": "Tavern Games", "need": {"all": ["witch1-sample-dice-novice"]}, "toast": "Three amateurs relieved of their beer money. Quit now, while it's still charming."},
+{"id": "witch1-ach-0199", "title": "One for the Road", "desc": "Take On an Opponent in a Drinking Match", "points": 1, "cat": "Tavern Games", "need": {"all": ["witch1-sample-drink-match"]}, "toast": "Mutant liver, human regret. The room will stop moving in a minute."},
+{"id": "witch1-ach-0200", "title": "Under the Table Terms", "desc": "Win a Drinking Match", "points": 2, "cat": "Tavern Games", "need": {"all": ["witch1-sample-drink-win"]}, "toast": "He's asleep in the crisps and you're still upright, technically. A win's a win."}
+];
+const SOURCES=[["GamerWalkthroughs", "https://gamerwalkthroughs.com/the-witcher/"], ["Enhanced Edition FAQ hosted by Cyberly (quest section)", "https://www.cyberly.org/game-cheats/pc-walkthroughs/the-witcher-enhanced-edition.html"], ["GameBanshee (written for version 1.4)", "https://www.gamebanshee.com/thewitcher/walkthrough.php"], ["GameBanshee", "https://www.gamebanshee.com/thewitcher/walkthrough/trophymonsters.php"], ["GameBanshee", "https://gamebanshee.com/thewitcher/walkthrough/fistfight.php"], ["Gamer Guides", "https://gamerguides.com/the-witcher/guide/introduction/gameplay-information/boxing"], ["Witcher Wiki", "https://witcher.fandom.com/wiki/File:Zdenek_World%27s_Best_Fistfighter"], ["Witcher Wiki", "https://witcher.fandom.com/wiki/The_Witcher_secondary_quests"], ["Witcher Wiki", "https://witcher-games.fandom.com/wiki/The_Witcher_spoiler_checklist"], ["Witcher Wiki", "https://witcher-games.fandom.com/wiki/The_Witcher_storyline"], ["gamepressure", "https://www.gamepressure.com/thewitcher/main-quests-part-1/zcefa"], ["Witcher Wiki", "https://witcher.fandom.com/wiki/The_Price_of_Neutrality"], ["Witcher Wiki", "https://witcher-games.fandom.com/wiki/A_Debt"], ["Witcher Wiki", "https://witcher.fandom.com/wiki/Herbs_for_a_Deity"], ["Witcher Wiki", "https://witcher.fandom.com/wiki/Deceits"], ["Witcher Wiki", "https://witcher.fandom.com/wiki/Blight_of_the_Bogs"], ["Witcher Wiki", "https://witcher.fandom.com/wiki/Wraiths_of_Quiet_Hamlet"], ["Witcher Wiki", "https://witcher.fandom.com/wiki/Merry_Witchmas"], ["Witcher Wiki", "https://witcher-games.fandom.com/wiki/Adventure"], ["GameBoomers forum", "https://www.gameboomers.com/forum/ubbthreads.php/topics/732235/Witcher_1_adventure_Wraiths_of"], ["Waltorious Writes About Games", "https://waltoriouswritesaboutgames.com/tag/the-witcher-adventures/"], ["Carnival of Sin review", "https://beliar-cos.blogspot.com/2011/06/witcher-enhanced-edition-review.html"], ["Nightsolo", "https://www.nightsolo.net/games/witcher1/side.html"], ["CD Projekt Red forum FAQ", "https://forums.cdprojektred.com/index.php?threads/the-witcher-faq-done.8624/"], ["Steam forum", "https://steamcommunity.com/app/20900/discussions/0/350540973991597481/"], ["Steam forum", "https://steamcommunity.com/app/20900/discussions/0/458604254420797881"], ["Fiction Horizon", "https://fictionhorizon.com/heres-how-to-change-difficulty-in-the-witcher/"], ["Witcher Wiki", "https://witcher-games.fandom.com/wiki/Category:Premium_modules"], ["Giant Bomb", "https://giantbomb.com/wiki/Games/The_Witcher"], ["Kotaku", "https://kotaku.com/5310078/the-witcher-patch-removes-drm-adds-adventure"], ["GOG forum", "https://gog.com/forum/the_witcher/question_about_the_directors_cut_on_gogcom"], ["Steam store", "https://store.steampowered.com/app/20900/The_Witcher: Enhanced Edition Director's Cut/"]];
+"use strict";
+(function(){
+const CODE="witch1",KEY="witch1-tracker-v1",UNITS=MEMBERS.length+3,DIFF="witch1-difficulty",GN=["","Easy","Medium","Hard"];
+const byId=Object.fromEntries(MEMBERS.map(m=>[m.id,m])),achById=Object.fromEntries(ACHIEVEMENTS.map(a=>[a.id,a]));
+const CH=[
+ {k:"P",n:"Prologue",r:"P",w:"Kaer Morhen",note:"The fortress closes behind you when the Prologue ends."},
+ {k:"I",n:"Chapter I",r:"I",w:"The Outskirts of Vizima",note:"The Outskirts close for good once you enter the city. Clear the notice board, both trophies and the inn's champion first, and keep a save from before the finale."},
+ {k:"II",n:"Chapter II",r:"II",w:"The Temple Quarter, the sewers, the dike and the swamp",note:"Clear the notice board and beat the Hairy Bear's champion before the investigation ends. Keep several saves as you go: some players report the investigation stalling in this chapter."},
+ {k:"III",n:"Chapter III",r:"III",w:"The Trade Quarter and beyond",note:"Take Yaevinn's and Siegfried's side quests early. Hand in Velerad's bounties as you go, and keep a permanent save from before the big mid-chapter set piece."},
+ {k:"IV",n:"Chapter IV",r:"IV",w:"Murky Waters, the lakeside and the fields",note:"The last main quest commits you to one of three paths. Keep a permanent save from just before it: you'll want it for the other two."},
+ {k:"V",n:"Chapter V",r:"V",w:"Old Vizima and its surroundings",note:"What you see here depends on your path. Finish up in the city before you follow the trail out of it."},
+ {k:"E",n:"Epilogue",r:"E",w:"The end of the road",note:"No boards or bounties left. Talk to whoever you meet."},
+ {k:"A",n:"Any time",r:"∞",w:"Taverns everywhere",note:"A taste of each game is enough. Any opponent in any chapter counts."}];
+const ADV={S:"Side Effects",N:"The Price of Neutrality",D:"Deceits",B:"Blight of the Bogs",Q:"Wraiths of Quiet Hamlet",W:"The Wedding",M:"Merry Witchmas"};
+const PATHS={order:"The Order",scoiatael:"The Scoia'tael",neutral:"Neutral"};
+const VIEWS=[["journal","Journal"],["finishes","Endings and difficulty"],["adventures","Adventures"],["achievements","Achievements"]];
+const p=x=>CODE+"-"+x;
+const PROMPTS={
+ [p("story-buried-memories")]:["The crypt's king should be loose now.",["trophy-ozzrel"]],
+ [p("story-of-monsters-and-men")]:["How did it end in the caves?",["branch-cave-abigail","branch-cave-village"]],
+ [p("story-prison-break")]:["Handed the sewer beast's head to Vincent?",["trophy-cockatrice"]],
+ [p("side-a-gravediggers-gratitude")]:["That clears any suspects you hadn't settled yourself.",["kalkstein","leuvaarden","ramsmeat","thaler","vincent-meis","vivaldi"].map(x=>"side-suspect-"+x)],
+ [p("story-gold-rush")]:["Whose side did you take?",["branch-gold-order","branch-gold-scoiatael"]],
+ [p("story-the-unforgiven")]:["This one usually closes with it.",["side-wanted"]],
+ [p("story-her-highness-the-striga")]:["How did it end?",["branch-striga-cured","branch-striga-killed"]],
+ [p("story-sweet-revenge")]:["The trail you've followed since the Prologue closes here too.",["side-berengars-secret"]],
+ [p("fist-zdenek")]:["Taken his tooth to the dentist?",["side-wont-hurt-a-bit"]],
+ [p("story-the-ashes-of-vizima")]:["Credits rolled? Log the path you finished on.",["end-order","end-scoiatael","end-neutral"],"diff"]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+
+/* ---------- state ---------- */
+let storageOK=true;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){storageOK=false;return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){storageOK=false;return false}}};
+const fresh=()=>({v:1,ticks:{},grade:0,path:null,revealed:{},last:null,ach:{},notify:window.MediaDashboardGuide?.popups!==false});
+const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+function normalise(raw){
+  const s=fresh();let skipped=0;if(!isObj(raw))return{s,skipped};
+  const when=x=>typeof x==="string"&&!isNaN(Date.parse(x))?x:null;
+  if(isObj(raw.ticks))for(const[k,v]of Object.entries(raw.ticks)){if(!v)continue;if(byId[k])s.ticks[k]=when(v)||now();else skipped++}
+  if([1,2,3].includes(raw.grade))s.grade=raw.grade;
+  if(Object.prototype.hasOwnProperty.call(PATHS,raw.path))s.path=raw.path;
+  if(isObj(raw.revealed))for(const k of Object.keys(raw.revealed))if(byId[k]&&raw.revealed[k])s.revealed[k]=1;
+  if(typeof raw.last==="string"&&(byId[raw.last]||raw.last===DIFF))s.last=raw.last;
+  if(isObj(raw.ach))for(const[k,v]of Object.entries(raw.ach)){if(!achById[k])skipped++;else if(when(v))s.ach[k]=v}
+  if(typeof raw.notify==="boolean")s.notify=raw.notify;
+  return{s,skipped};
+}
+function now(){return new Date().toISOString()}
+let S;{let raw=null;const t=store.get(KEY);if(t){try{raw=JSON.parse(t)}catch(e){store.set(KEY+"-damaged",t)}}S=normalise(raw).s}
+const ui={view:"journal",ch:"P",filter:"all",sort:"list",open:{},prompt:null,askPath:false,query:"",other:{}};
+{const l=S.last&&byId[S.last];if(l&&CH.some(c=>c.k===l.ch)&&!l.id.includes("-end-"))ui.ch=l.ch}
+
+/* ---------- scoring ---------- */
+const has=id=>!!S.ticks[id];
+function met(a,t,g){const n=a.need;return(n.all||[]).every(i=>t[i])&&(!n.any||n.any.some(i=>t[i]))&&(!n.grade||g>=n.grade[1])}
+function prog(a){const n=a.need;if(n.grade)return[Math.min(S.grade,n.grade[1]),n.grade[1]];const all=n.all||[];return[all.filter(has).length+(n.any&&n.any.some(has)?1:0),all.length+(n.any?1:0)]}
+const FEEDS={};for(const a of ACHIEVEMENTS)for(const i of[...(a.need.all||[]),...(a.need.any||[])])(FEEDS[i]=FEEDS[i]||[]).push(a);
+const earnedG=()=>ACHIEVEMENTS.reduce((s,a)=>s+(S.ach[a.id]?a.points:0),0);
+function recompute(){const fresh=[],t=now();for(const a of ACHIEVEMENTS){const m=met(a,S.ticks,S.grade);if(m&&!S.ach[a.id]){S.ach[a.id]=t;fresh.push(a)}else if(!m&&S.ach[a.id])delete S.ach[a.id]}return fresh}
+function publish(){
+  const payload={earned:earnedG(),total:1000,objectives:{completed:Object.keys(S.ticks).length+S.grade,total:UNITS},
+    achievements:ACHIEVEMENTS.filter(a=>S.ach[a.id]).map(a=>({id:a.id,title:a.title+" - "+a.desc,points:a.points,earnedAt:S.ach[a.id]}))};
+  store.set("gamerscore",JSON.stringify(payload));
+  try{window.MediaDashboardGamerscore?.publish(payload)}catch(e){}
+}
+function commit(silent){const f=recompute();store.set(KEY,JSON.stringify(S));publish();if(!silent&&S.notify)f.forEach(toast);render();return f}
+
+/* ---------- names and spoilers ---------- */
+const shown=m=>!m.safe||has(m.id)||!!S.revealed[m.id];
+const label=m=>shown(m)?m.name:m.safe;
+const HIDE=MEMBERS.filter(m=>m.safe&&!m.name.includes(":")).sort((a,b)=>b.name.length-a.name.length).map(m=>[m,new RegExp("\\b"+m.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","g")]);
+function scrub(t){for(const[m,r]of HIDE)if(!shown(m))t=t.replace(r,m.safe);return t}
+function achMember(a){return a.need.all&&a.need.all.length===1&&!a.need.any?byId[a.need.all[0]]:null}
+const achShown=a=>!a.secret||S.ach[a.id]||(achMember(a)&&S.revealed[achMember(a).id]);
+const achTitle=a=>achShown(a)?a.title:"Secret achievement",achDesc=a=>achShown(a)?a.desc:a.safe;
+const fmt=t=>{try{return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}catch(e){return""}};
+
+/* ---------- rows ---------- */
+const chev='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>';
+function gain(id){const t={...S.ticks,[id]:1};let g=0,set=false;for(const a of FEEDS[id])if(!S.ach[a.id]&&met(a,t,S.grade)){g+=a.points;if((a.need.all||[]).length>1)set=true}return{g,set}}
+function chip(a,id){const[d,t]=prog(a),got=S.ach[a.id],next=!got&&id&&!has(id)&&met(a,{...S.ticks,[id]:1},S.grade);
+  return `<button type="button" class="chip${got?" got":next?" next":""}" data-goach="${a.id}">${esc(achTitle(a))} <b>${a.points}G</b> · ${got?"earned":next?"unlocks next":d+" of "+t}</button>`}
+function row(m){
+  const on=has(m.id),sh=shown(m),op=ui.open[m.id],{g,set}=on?{g:0}:gain(m.id);
+  const own=FEEDS[m.id].filter(achMember).reduce((s,a)=>s+a.points,0);
+  const sub=m.fam==="trophy"?m.sub:"",warn=sh?(m.warn?scrub(m.warn):""):(m.safeWarn||"");
+  let h=`<div class="row${on?" done":""}${sh?"":" safe"}" id="m-${m.id}"><div class="top"><label class="tick"><input type="checkbox" data-tick="${m.id}"${on?" checked":""}><span class="nm">${esc(label(m).replace(sh?/$^/:/, (Chapter [IV]+|Prologue|Epilogue)$/,""))}${sub?`<small>${esc(sub)}</small>`:""}</span></label>`;
+  if(!sh)h+=`<button type="button" class="lnk" data-reveal="${m.id}">Reveal<span class="vh"> ${esc(m.safe)}</span></button>`;
+  if(on)h+=own?`<span class="g">${own}G</span>`:"";
+  else if(g)h+=`<span class="g${set?" set":""}" title="${set?"Finishes a set":"Earned on this tick"}">+${g}G</span>`;
+  else{const a=FEEDS[m.id].find(x=>!S.ach[x.id]);if(a){const[d,t]=prog(a);h+=`<span class="g" title="${esc(achTitle(a))}">${d} of ${t}</span>`}}
+  h+=`<button type="button" class="mb" data-more="${m.id}" aria-expanded="${!!op}" aria-label="Details for ${esc(label(m))}">${chev}</button></div>`;
+  if(warn&&!m.id.includes("-suspect-"))h+=`<p class="warn">${esc(warn)}</p>`;
+  if(op){h+='<div class="more">';if(sh)h+=`<p><b>Starts:</b> ${esc(scrub(m.start))}</p><p><b>Done when:</b> ${esc(scrub(m.done))}</p>`;else h+="<p>Details stay hidden until you reveal or log it.</p>";
+    h+=`<div class="chips">${FEEDS[m.id].map(a=>chip(a,m.id)).join("")}</div></div>`}
+  if(ui.prompt===m.id&&on){const[q,ids,d]=PROMPTS[m.id],left=ids.map(p).filter(i=>!has(i));
+    if(left.length||(d&&!S.grade))h+=`<div class="prompt" role="group" aria-label="Quick follow-up">${esc(q)}<div class="chips">${left.map(i=>`<button type="button" class="chip" data-quick="${i}">Log: ${esc(byId[i].name)}</button>`).join("")}${d?'<button type="button" class="chip" data-view="finishes">Set difficulty</button>':""}<button type="button" class="lnk" data-dismiss>Not now</button></div></div>`}
+  return h+"</div>";
+}
+function group(title,ms,o){o=o||{};if(!ms.length&&!o.extra)return"";
+  const all=ms.concat(o.count||[]),d=all.filter(m=>has(m.id)).length,left=ms.filter(m=>!has(m.id)).length;
+  return `<section class="card"><div class="ghead"><h2>${title}</h2><span class="c">${d} of ${all.length}</span>${left>1&&!o.noall?`<button type="button" class="lnk" data-all="${ms.map(m=>m.id).join(" ")}" data-name="${title}">Mark all<span class="vh"> in ${title}</span></button>`:""}</div>${o.lead?`<p class="lead">${o.lead}</p>`:""}${o.pre||""}${ms.length?`<div class="${o.cls||"rows"}">${ms.map(row).join("")}</div>`:""}${o.extra||""}</section>`}
+const of=(ch,f)=>MEMBERS.filter(m=>m.ch===ch&&m.fam===f);
+const chapMembers=k=>MEMBERS.filter(m=>m.ch===k&&!m.id.includes("-end-"));
+
+/* ---------- views ---------- */
+function vJournal(){
+  const c=CH.find(x=>x.k===ui.ch),ms=chapMembers(c.k),d=ms.filter(m=>has(m.id)).length,hid=ms.filter(m=>!shown(m));
+  let h=`<div class="chaps" role="group" aria-label="Chapters">${CH.map(x=>{const q=chapMembers(x.k);return`<button type="button" class="pill" data-ch="${x.k}" aria-pressed="${x.k===ui.ch}">${x.n}<small>${q.filter(m=>has(m.id)).length} of ${q.length}</small></button>`}).join("")}</div>`;
+  h+=`<section class="card chap"><div class="num" aria-hidden="true">${c.r}</div><h1>${c.n}</h1><div class="where">${c.w}</div><div class="foot"><div class="bar" role="img" aria-label="${d} of ${ms.length} logged"><i style="width:${ms.length?d/ms.length*100:0}%"></i></div><span class="c">${d} of ${ms.length} logged</span>${hid.length?`<button type="button" class="lnk" data-revealch="${c.k}">Reveal ${hid.length} hidden name${hid.length>1?"s":""}</button>`:""}</div><p class="note">${c.note}</p></section>`;
+  if(c.k==="A")return h+`<div class="two">${group("Dice poker",of("A","sample").filter(m=>m.sub==="dice"),{noall:1,lead:"Have a go, win one, then see off the novices."})}${group("Drinking",of("A","sample").filter(m=>m.sub==="drink"),{noall:1,lead:"Find someone thirsty and outlast them."})}</div>`;
+  const isP=m=>m.path,story=of(c.k,"story"),side=of(c.k,"side"),sus=side.filter(m=>m.id.includes("-suspect-"));
+  h+=group("Main quests",story.filter(m=>!isP(m)));
+  if(c.k==="V")h+=pathCard(story.concat(side).filter(isP));
+  h+=group("Choices",of(c.k,"ending").filter(m=>!m.id.includes("-end-")),{noall:1,lead:"Both outcomes count. Log each one as you see it, on this run or from a reloaded save."});
+  if(sus.length)h+=group("The suspects",sus,{lead:"Six names to look into. No need to force them all: A Gravedigger's Gratitude clears whoever is left, and that still counts."});
+  h+=group("Side quests",side.filter(m=>!isP(m)&&!sus.includes(m)));
+  h+=group("Notice board contracts",of(c.k,"contract"),{cls:"board"});
+  const t=group("Trophies",of(c.k,"trophy")),f=group("Fistfight champion",of(c.k,"fist"),{noall:1});
+  h+=t&&f?`<div class="two">${t}${f}</div>`:t+f;
+  return h;
+}
+function pathCard(ms){
+  const ready=S.path||has(p("story-free-elves"))||ui.askPath,mine=ms.filter(m=>m.path===S.path),rest=ms.filter(m=>m.path!==S.path);
+  let pre="";
+  if(ready)pre=`<div class="paths" role="group" aria-label="Your path on this run">${Object.entries(PATHS).map(([k,n])=>`<button type="button" class="pill" data-path="${k}" aria-pressed="${S.path===k}">${n}</button>`).join("")}</div>`;
+  else pre='<p><button type="button" class="btn" data-askpath>I\'ve committed to a path</button></p>';
+  const op=ui.other.path?" open":"";
+  return group("Your path",mine,{pre,noall:1,count:rest,lead:S.path?"Switch this when you start a replay. Nothing already logged is lost.":"Chapter V changes with the side you picked. Record it once the game has made you choose.",
+    extra:`<details class="other" data-other${op}><summary>${S.path?"The other two paths, for replays":"Path quests, names hidden"}</summary><div class="rows">${rest.map(row).join("")}</div></details>`});
+}
+function vFinishes(){
+  const e=MEMBERS.filter(m=>m.ch==="E"&&m.id.includes("-end-")),c=S.path&&e.find(m=>m.path===S.path||m.id===p("end-"+S.path));
+  return `<section class="card"><div class="ghead"><h2>Difficulty</h2><span class="c">${S.grade?GN[S.grade]:"Not finished yet"}</span></div><p class="lead">Set the hardest difficulty you've finished the main game on. Each one covers the ones below it, so a single run on Hard takes all three.</p>
+  <fieldset class="grade" id="m-${DIFF}"><legend class="vh">Hardest difficulty finished</legend>${["Not yet",...GN.slice(1)].map((n,i)=>{const a=ACHIEVEMENTS.find(x=>x.need.grade&&x.need.grade[1]===i);return`<label class="gr${i&&i<S.grade?" on":""}"><input type="radio" name="grade" value="${i}"${S.grade===i?" checked":""}><span>${n}<small>${a?a.points+"G":"0G"}</small></span></label>`}).join("")}</fieldset>
+  <div class="chips">${ACHIEVEMENTS.filter(a=>a.need.grade).map(a=>chip(a)).join("")}</div></section>`
+  +group("Path finishes",e,{noall:1,lead:`Three ways to reach the credits. Log each one you see through; a second never replaces the first.${c?` This run: ${PATHS[S.path]}.`:""} The save from before the last main quest of Chapter IV gets you to the others.`});
+}
+function vAdventures(){
+  const n=MEMBERS.filter(m=>m.ch==="N");
+  return group("Side Effects",MEMBERS.filter(m=>m.ch==="S"),{lead:"Dandelion's in trouble in the Temple Quarter and it'll cost money to get him out. Save his debt for last: settling it ends everything else."})
+  +group("The Price of Neutrality",n.filter(m=>m.fam==="module"),{count:n.filter(m=>m.fam==="ending"),lead:"A winter at Kaer Morhen, two side jobs and one decision. Save before the decision and log both outcomes.",extra:`<div class="rows">${n.filter(m=>m.fam==="ending").map(row).join("")}</div>`})
+  +`<section class="card"><div class="ghead"><h2>Community adventures</h2></div><p class="lead" style="margin:0">Five fan-made adventures that came with patch 1.5. If your copy doesn't list them in the adventure menu, they need adding first. Save often.</p></section>`
+  +[["D","A broken bridge strands you in a village with plenty going on."],["B","Also called Damn Those Swamps! in the menu."],["Q","A village haunted every night, with three ways to finish."],["W","Short, silly and nearly all conversation."],["M","A winter in Vizima, and a side to pick."]].map(([k,l])=>{const a=MEMBERS.filter(m=>m.ch===k),e=a.filter(m=>m.fam==="ending");return group(ADV[k],a.filter(m=>m.fam!=="ending").sort((x,y)=>x.name.startsWith("Finish ")-y.name.startsWith("Finish ")),{noall:1,lead:l,count:e,extra:e.length?`<div class="rows">${e.map(row).join("")}</div>`:""})}).join("");
+}
+function achRow(a){
+  const got=S.ach[a.id],[d,t]=prog(a),op=ui.open[a.id],m=achMember(a);
+  const ids=[...(a.need.all||[]),...(a.need.any||[])];
+  let h=`<article class="ach${got?" got":""}" id="${a.id}"><div class="pt">${a.points}G</div><div class="txt"><h3>${esc(achTitle(a))}</h3><p>${esc(achDesc(a))}</p>${got?`<p class="line">${esc(a.toast)}</p>`:""}</div><div class="st">${got?"Earned "+fmt(got):t>1?`${d} of ${t}<div class="mini"><i style="width:${d/t*100}%"></i></div>`:"Not yet"}</div>`;
+  h+=`<button type="button" class="mb" data-more="${a.id}" aria-expanded="${!!op}" aria-label="What counts towards ${esc(achTitle(a))}">${chev}</button>`;
+  if(op)h+=`<div class="more"><div class="chips">${a.need.grade?`<button type="button" class="chip" data-gomem="${DIFF}">Difficulty picker</button>`:ids.map(i=>`<button type="button" class="chip${has(i)?" got":""}" data-gomem="${i}">${has(i)?"✓ ":""}${esc(label(byId[i]))}</button>`).join("")}${m&&!achShown(a)?`<button type="button" class="lnk" data-reveal="${m.id}">Reveal</button>`:""}</div></div>`;
+  return h+"</article>";
+}
+function vAchievements(){
+  const g=earnedG(),n=Object.keys(S.ach).length;let l=ACHIEVEMENTS.filter(a=>ui.filter==="all"||(ui.filter==="earned")===!!S.ach[a.id]);
+  let h=`<section class="card"><div class="sum"><div class="big">${g}<small> / 1000G</small></div><div class="cnt">${n} of ${ACHIEVEMENTS.length} earned</div></div><div class="bar" role="img" aria-label="${g} of 1000G"><i style="width:${g/10}%"></i></div>
+  <div class="tools">${[["all","All"],["earned","Earned"],["unearned","Not yet earned"]].map(([k,x])=>`<button type="button" class="pill" data-filter="${k}" aria-pressed="${ui.filter===k}">${x}</button>`).join("")}<label>Sort <select data-sort>${[["list","List order"],["points","Points"],["recent","Recently earned"]].map(([k,x])=>`<option value="${k}"${ui.sort===k?" selected":""}>${x}</option>`).join("")}</select></label></div></section>`;
+  if(!l.length)return h+`<section class="card"><p class="empty">${ui.filter==="earned"?"Nothing earned yet. Log your first quest in the Journal.":"All of them earned. Go and have a lie down."}</p></section>`;
+  if(ui.sort==="list")for(const c of[...new Set(l.map(a=>a.cat))]){const all=ACHIEVEMENTS.filter(a=>a.cat===c),e=all.filter(a=>S.ach[a.id]);h+=`<section class="card"><div class="ghead"><h2>${c}</h2><span class="c">${e.length} of ${all.length} · ${e.reduce((s,a)=>s+a.points,0)} of ${all.reduce((s,a)=>s+a.points,0)}G</span></div><div class="rows">${l.filter(a=>a.cat===c).map(achRow).join("")}</div></section>`}
+  else{l=l.slice().sort(ui.sort==="points"?(a,b)=>b.points-a.points:(a,b)=>(S.ach[b.id]||"").localeCompare(S.ach[a.id]||""));h+=`<section class="card"><div class="rows">${l.map(achRow).join("")}</div></section>`}
+  return h;
+}
+
+/* ---------- render ---------- */
+const nav=$(".nav-row"),main=$("main"),crumb=$(".crumb b");
+function focusKey(){const a=document.activeElement;if(!a||!main.contains(a)&&!nav.contains(a))return null;for(const k of["tick","more","ch","view","filter","path","quick","reveal","goach","gomem","all","revealch"])if(a.dataset&&a.dataset[k])return`[data-${k}="${CSS.escape(a.dataset[k])}"]`;if(a.name==="grade")return'input[name="grade"]:checked';if("sort"in a.dataset)return"[data-sort]";return null}
+function render(){
+  const fk=focusKey(),y=scrollY,cx=$(".chaps")?.scrollLeft||0;
+  const vn=VIEWS.find(v=>v[0]===ui.view)[1];
+  crumb.textContent=ui.view==="journal"?CH.find(c=>c.k===ui.ch).n:vn;
+  nav.innerHTML=VIEWS.map(([k,n])=>`<button type="button" class="pill" data-view="${k}"${ui.view===k?' aria-current="page"':""}>${n}</button>`).join("")+`<span class="total">${earnedG()} <small>/ 1000G</small></span>`;
+  main.innerHTML=({journal:vJournal,finishes:vFinishes,adventures:vAdventures,achievements:vAchievements})[ui.view]();
+  const cs=$(".chaps");if(cs)cs.scrollLeft=cx;
+  if(scrollY!==y)scrollTo(0,y);
+  if(fk&&!modal){const e=$(fk);if(e)e.focus({preventScroll:true})}
+}
+const snap=()=>({view:ui.view,ch:ui.ch,filter:ui.filter,sort:ui.sort,query:ui.query,open:{...ui.open},y:scrollY});
+function hist(f){try{history[f+"State"](snap(),"")}catch(e){}}
+function dockTop(){const h=$(".hero").getBoundingClientRect();return Math.round(h.bottom+scrollY+18-$(".topbar").offsetHeight)}
+function go(o,keep){hist("replace");Object.assign(ui,o);ui.prompt=null;const d=dockTop();render();if(!keep&&scrollY>d)scrollTo(0,d);centrePill();hist("push")}
+function centrePill(){const c=$(".chaps"),a=c&&$('[aria-pressed="true"]',c);if(a)c.scrollLeft=a.offsetLeft-c.offsetLeft-(c.clientWidth-a.offsetWidth)/2;const n=$("[aria-current]",nav);if(n)nav.scrollLeft=n.offsetLeft-nav.offsetLeft-16}
+addEventListener("popstate",e=>{if(modal)closeModal(true);const s=e.state;if(!s||!VIEWS.some(v=>v[0]===s.view))return;Object.assign(ui,{view:s.view,ch:s.ch,filter:s.filter,sort:s.sort,query:s.query||"",open:s.open||{},prompt:null});render();centrePill();scrollTo(0,s.y||0)});
+function where(id){if(id===DIFF)return{view:"finishes"};const m=byId[id];if("SNDBQWM".includes(m.ch))return{view:"adventures"};if(m.id.includes("-end-"))return{view:"finishes"};return{view:"journal",ch:m.ch}}
+function land(el,f){if(!el)return;el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2300);const t=f||$("input:checked,input,button",el);if(t)t.focus({preventScroll:true})}
+function goMember(id){const o=where(id),m=byId[id];if(m&&m.path&&m.path!==S.path)ui.other.path=true;go(o,true);land(document.getElementById("m-"+id))}
+function goAch(id){const a=achById[id],o={view:"achievements"};if(ui.filter!=="all"&&(ui.filter==="earned")!==!!S.ach[id])o.filter="all";go(o,true);const e=document.getElementById(id);land(e,$(".mb",e))}
+function resume(){goMember(S.last||MEMBERS[0].id)}
+
+/* ---------- logging ---------- */
+function setTick(id,on){if(on){if(!S.ticks[id])S.ticks[id]=now();const m=byId[id];if(m.path&&!m.id.includes("-end-")&&!S.path)S.path=m.path}else delete S.ticks[id];S.last=id;ui.prompt=on&&PROMPTS[id]?id:(ui.prompt===id?null:ui.prompt)}
+
+/* ---------- toasts ---------- */
+const box=$("#toasts"),queue=[];let live=0;
+function toast(a){queue.push(a);pump()}
+function pump(){const max=innerWidth<600?2:4;while(live<max&&queue.length){const a=queue.shift(),d=document.createElement("div");live++;d.className="toast";d.dataset.ach=a.id;
+  d.innerHTML=`<span class="tp">${a.points}G</span><b>${esc(a.title)}</b><button type="button" tabindex="-1" aria-label="Dismiss">×</button><span class="td">${esc(a.desc)}</span><span class="tl">${esc(a.toast)}</span>`;
+  let gone=false;const end=()=>{if(gone)return;gone=true;clearTimeout(t);d.remove();live--;pump()},t=setTimeout(end,15000);$("button",d).onclick=end;box.appendChild(d)}}
+function clearToasts(){queue.length=0;$$(".toast button",box).forEach(b=>b.click())}
+
+/* ---------- modals ---------- */
+let modal=null,back=null;
+function openModal(title,html,opener){
+  if(modal)closeModal(true);back={el:opener||document.activeElement,y:scrollY};
+  modal=document.createElement("div");modal.className="dim";
+  modal.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mh"><h2 id="mt">${title}</h2><button type="button" class="btn" data-close>Close</button></div>${html}</div>`;
+  document.body.appendChild(modal);modal.addEventListener("mousedown",e=>{if(e.target===modal)closeModal()});
+  document.documentElement.style.overflow="hidden";(($("input[type=search]",modal))||$("[data-close]",modal)).focus();return modal}
+function closeModal(quiet){if(artDlg.open){artDlg.close();return}if(!modal)return;modal.remove();modal=null;document.documentElement.style.overflow="";if(!quiet&&back){scrollTo(0,back.y);if(back.el&&back.el.isConnected)back.el.focus({preventScroll:true})}}
+addEventListener("keydown",e=>{if(!modal||artDlg.open)return;if(e.key==="Escape"){e.preventDefault();closeModal();return}
+  if(e.key==="Tab"){const f=$$("button,input,select,textarea,a[href],summary",modal).filter(x=>x.offsetParent&&!x.disabled&&x.type!=="file"),i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}}});
+function ask(title,text,yes,fn,opener){const m=openModal(title,`<p>${text}</p><div class="acts"><button type="button" class="btn pri" data-yes>${yes}</button><button type="button" class="btn" data-close>Cancel</button></div>`,opener);$("[data-yes]",m).onclick=()=>{closeModal();fn()}}
+const place=m=>ADV[m.ch]||(m.id.includes("-end-")?"Endings":CH.find(c=>c.k===m.ch).n);
+function openSearch(opener){
+  const m=openModal("Search",`<label class="vh" for="q">Search quests, contracts and achievements</label><input type="search" id="q" placeholder="Quest, monster, person or achievement" autocomplete="off"><p class="msg" id="qn" role="status"></p><ul class="res" id="qr"></ul>`,opener),q=$("#q",m);
+  const run=()=>{const v=q.value.trim().toLowerCase();ui.query=q.value;const out=[];
+    if(v){for(const x of MEMBERS){const t=(label(x)+" "+(x.fam==="trophy"?x.sub:"")+" "+place(x)+(shown(x)?" "+scrub(x.start):"")).toLowerCase();if(t.includes(v))out.push([`data-gomem="${x.id}"`,(has(x.id)?"✓ ":"")+label(x),place(x)])}
+      if("difficulty easy medium hard".includes(v))out.push([`data-gomem="${DIFF}"`,"Difficulty","Endings"]);
+      for(const a of ACHIEVEMENTS)if((achTitle(a)+" "+achDesc(a)).toLowerCase().includes(v))out.push([`data-goach="${a.id}"`,achTitle(a),`${achShown(a)?"Achievement":a.safe} · ${a.points}G`])}
+    $("#qn",m).textContent=v?(out.length?out.length+(out.length===1?" result":" results"):"Nothing matches. Hidden quests only show under their safe labels."):"";
+    $("#qr",m).innerHTML=out.map(([d,n,w])=>`<li><button type="button" ${d}><span>${esc(n)}</span><small>${esc(w)}</small></button></li>`).join("")};
+  q.value=ui.query;q.select();q.oninput=run;run();
+  m.addEventListener("click",e=>{const b=e.target.closest("[data-gomem],[data-goach]");if(b){closeModal(true);b.dataset.gomem?goMember(b.dataset.gomem):goAch(b.dataset.goach);e.stopPropagation()}})}
+function exportText(){return JSON.stringify({app:"witch1-tracker",version:1,exportedAt:now(),state:S},null,1)}
+function importText(t){let j;try{j=JSON.parse(t)}catch(e){return"That isn't valid JSON, so nothing was changed."}
+  if(!isObj(j)||j.app!=="witch1-tracker"||!isObj(j.state))return"That file isn't a backup from this tracker, so nothing was changed.";
+  const r=normalise(j.state);S=r.s;clearToasts();ui.prompt=null;commit(true);return"Backup restored: "+Object.keys(S.ticks).length+" logged, "+earnedG()+"G."+(r.skipped?` Skipped ${r.skipped} unknown ID${r.skipped>1?"s":""}.`:"")}
+function openSettings(opener,msg){
+  const m=openModal("Settings and corrections",`
+  ${storageOK?"":'<section class="card"><h3>Saving is blocked here</h3>This page can\'t keep its save in this window. Export a backup before you close it.</section>'}
+  <section class="card"><h3>Corrections</h3><label for="cq">Find something you've logged and take it off.</label><input type="search" id="cq" placeholder="Filter logged items" autocomplete="off"><ul class="res" id="cr"></ul></section>
+  <section class="card"><h3>Notifications</h3><label class="tick"><input type="checkbox" id="nt"${S.notify?" checked":""}><span>Show a pop-up when an achievement unlocks</span></label></section>
+  <section class="card"><h3>Backup</h3><div class="acts"><button type="button" class="btn" id="ex">Export</button><button type="button" class="btn" id="im">Import a file</button><button type="button" class="btn" id="ip">Paste a backup</button></div><input type="file" id="fi" accept=".json,application/json" hidden><div id="pb"></div><p class="msg" id="bm" role="status">${esc(msg||"")}</p></section>
+  <section class="card"><h3>Start again</h3>Clears every tick, choice and award in this tracker.<div class="acts"><button type="button" class="btn" id="rs">Reset</button></div></section>
+  <section class="card"><h3>Hero art</h3><p>Your own wallpaper and logo at the top of the page.</p><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button></section>
+  <section class="card"><h3>About</h3>The Witcher: Enhanced Edition Director's Cut, PC, version 1.5, with both premium adventures and the five community adventures from the patch. Researched on 24 December 2026. Custom achievements, not official ones.<p>Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. No DLC needed. Custom achievements, ticked off by hand. No controller support of its own.</p><ul class="srcs">${SOURCES.map(([n,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a></li>`).join("")}</ul></section>`,opener);
+  const cq=$("#cq",m),list=()=>{const v=cq.value.trim().toLowerCase(),l=Object.keys(S.ticks).map(i=>byId[i]).filter(x=>(x.name+" "+(x.sub||"")).toLowerCase().includes(v));
+    $("#cr",m).innerHTML=l.map(x=>`<li><button type="button" data-un="${x.id}"><span>${esc(x.name)}</span><small>Take off</small></button></li>`).join("")+(S.grade&&"difficulty".includes(v)?`<li><button type="button" data-un="${DIFF}"><span>Difficulty: ${GN[S.grade]}</span><small>Clear</small></button></li>`:"")||'<li><p class="empty">Nothing logged'+(v?" matches":" yet")+".</p></li>"};
+  cq.oninput=list;list();
+  $("#cr",m).onclick=e=>{const b=e.target.closest("[data-un]");if(!b)return;const pos=[...$$("[data-un]",m)].indexOf(b);if(b.dataset.un===DIFF)S.grade=0;else{delete S.ticks[b.dataset.un];if(ui.prompt===b.dataset.un)ui.prompt=null}commit();list();const n=$$("[data-un]",m);(n[Math.min(pos,n.length-1)]||cq).focus()};
+  $("#nt",m).onchange=e=>{S.notify=e.target.checked;if(!S.notify)clearToasts();store.set(KEY,JSON.stringify(S))};
+  const say=t=>{$("#bm",m).textContent=t;list()},paste=(v,go)=>{$("#pb",m).innerHTML=`<label class="vh" for="pt">Backup text</label><textarea id="pt" rows="5" spellcheck="false"></textarea>${go?'<div class="acts"><button type="button" class="btn pri" id="pg">Restore this backup</button></div>':""}`;$("#pt",m).value=v;if(go)$("#pg",m).onclick=()=>say(importText($("#pt",m).value));$("#pt",m).focus()};
+  $("#ex",m).onclick=()=>{const t=exportText();try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download="witch1-backup-"+now().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){}paste(t,false);say("Backup made. If no file arrived, copy the text above.")};
+  $("#im",m).onclick=()=>$("#fi",m).click();$("#ip",m).onclick=()=>paste("",true);
+  $("#fi",m).onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>say(importText(r.result));r.onerror=()=>say("That file couldn't be read.");r.readAsText(f);e.target.value=""};
+  $("#rs",m).onclick=()=>ask("Reset the tracker?","This clears everything you've logged. Export a backup first if you might want it back.","Reset everything",()=>{const n=S.notify;S=fresh();S.notify=n;ui.prompt=null;ui.open={};ui.ch="P";ui.askPath=false;clearToasts();commit(true)},opener);
+}
+
+/* ---------- events ---------- */
+const[menuBtn,searchBtn]=$$(".topbar .sq"),resumeBtn=$(".resume");
+menuBtn.onclick=()=>openSettings(menuBtn);searchBtn.onclick=()=>openSearch(searchBtn);resumeBtn.onclick=resume;
+document.addEventListener("click",e=>{const c=e.target.closest("[data-close]");if(c&&modal){closeModal();return}
+  if(modal&&modal.contains(e.target))return;const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.view)go({view:d.view});else if(d.ch)go({ch:d.ch});
+  else if(d.more){ui.open[d.more]=!ui.open[d.more];render()}
+  else if(d.reveal){S.revealed[d.reveal]=1;store.set(KEY,JSON.stringify(S));render();const n=document.getElementById("m-"+d.reveal);if(n)$("input",n).focus({preventScroll:true})}
+  else if(d.revealch){const k=d.revealch;ask("Reveal these names?",`This shows every hidden quest and choice name in ${CH.find(c=>c.k===k).n}.`,"Reveal them",()=>{chapMembers(k).forEach(m=>{if(m.safe)S.revealed[m.id]=1});store.set(KEY,JSON.stringify(S));render()},b)}
+  else if(d.goach)goAch(d.goach);else if(d.gomem)goMember(d.gomem);
+  else if(d.quick){const keep=ui.prompt;setTick(d.quick,true);ui.prompt=keep;commit()}
+  else if("dismiss"in d){ui.prompt=null;render()}
+  else if(d.path){S.path=d.path;const m=MEMBERS.find(x=>x.path===d.path&&x.fam==="story");if(m)MEMBERS.filter(x=>x.path===d.path).forEach(x=>S.revealed[x.id]=1);commit()}
+  else if("askpath"in d){ui.askPath=true;render();const f=$("[data-path]");if(f)f.focus({preventScroll:true})}
+  else if(d.filter){ui.filter=d.filter;render()}
+  else if(d.all){const ids=d.all.split(" ").filter(i=>!has(i));ask("Mark all "+ids.length+"?",`This logs everything left under ${esc(d.name)}.`,"Mark all",()=>{ids.forEach(i=>setTick(i,true));ui.prompt=null;commit()},b)}
+});
+document.addEventListener("change",e=>{const t=e.target;if(modal&&modal.contains(t))return;
+  if(t.dataset.tick){setTick(t.dataset.tick,t.checked);commit()}
+  else if(t.name==="grade"){S.grade=+t.value;S.last=DIFF;commit()}
+  else if("sort"in t.dataset){ui.sort=t.value;render()}});
+main.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("[data-other]"))ui.other.path=e.target.open},true);
+try{history.scrollRestoration="manual"}catch(e){}
+commit(true);centrePill();hist("replace");
+})();
+</script>
+</body>
+</html>

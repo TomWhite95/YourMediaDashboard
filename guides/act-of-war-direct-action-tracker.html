@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en" data-code="aow" data-game="Act of War: Direct Action" data-file="aow-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Act of War: Direct Action</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="Yes: the High Treason expansion">
+<meta name="guide-controller" content="No">
+<style>
+/* ===== Locked header, hero and colours: verbatim from aow-hero.html ===== */
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+
+/* ===== Tracker ===== */
+  :root{--soft:#f7ebe6;--tint:#f8e9ec;--accent-d:#86233e}
+  body{padding-bottom:170px;overflow-x:hidden}
+  body.locked{overflow:hidden}
+  main:focus{outline:0}
+  h1,h2,h3{font-family:var(--display);line-height:1.2;margin:0;text-wrap:balance}
+  h1{font-size:26px;letter-spacing:-.01em} h2{font-size:19px} h3{font-size:17px}
+  p{margin:0}
+  .num{font-variant-numeric:tabular-nums}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:36px;padding:5px 14px;cursor:pointer;font-size:14px;font-weight:600}
+  .btn:hover,.sq:hover{border-color:#d9c6b8}
+  .btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.main:hover,.resume:hover{background:var(--accent-d)}
+  .btn.text{border-color:transparent;background:none;color:var(--accent);padding:4px 8px}
+  .btn.text:hover{background:var(--tint)}
+  .btn.danger{color:var(--accent);border-color:#e5bcc6}
+  .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .25s}
+
+  /* section tabs + score, stuck under the header */
+  .tabs{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid transparent}
+  .tabs-row{display:flex;gap:6px;align-items:center;padding:8px 20px;overflow-x:auto;scrollbar-width:none}
+  .tabs-row::-webkit-scrollbar{display:none}
+  .tab{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:38px;padding:5px 16px;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink)}
+  .tab[aria-current=page]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tab .num{opacity:.8;font-weight:500;margin-left:4px}
+
+  .view{padding-top:16px;padding-bottom:24px}
+  .viewhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
+  .viewhead p{margin-top:4px;color:var(--muted);max-width:62ch}
+  .big{font-family:var(--display);font-size:26px;font-weight:700;white-space:nowrap;line-height:1.1;text-align:right}
+  .big small{font-size:14px;font-weight:500;color:var(--muted)}
+
+  /* theatre board */
+  .board{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin-bottom:22px}
+  .th{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 12px 12px;cursor:pointer;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:84px;color:var(--ink)}
+  .th b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+  .th .num{font-size:12px;color:var(--muted)}
+  .th[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+  .th[aria-pressed=true] b{color:var(--accent)}
+  .thhead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 12px}
+
+  /* mission dossier */
+  .mission{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+  .mhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 14px;padding:14px 18px 12px;border-bottom:1px solid var(--line)}
+  .mhead .when{color:var(--muted);font-size:13px;margin-left:8px;font-weight:400;font-family:var(--text)}
+  .done{color:var(--accent);font-weight:700;font-size:13px}
+  .mbody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  .col{padding:12px 18px 14px;min-width:0}
+  .col+.col{border-left:1px solid var(--line)}
+  .lab{font-size:13px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;align-items:center;min-height:32px;gap:8px}
+  .row{border-radius:10px;scroll-margin:140px 0 60px}
+  .row+.row{border-top:1px solid #f5ede5}
+  .rowline{display:flex;align-items:center;gap:8px;min-height:46px}
+  .row label{flex:1;min-width:0;display:flex;align-items:center;gap:11px;cursor:pointer;padding:6px 0}
+  .row input[type=checkbox]{flex:none;width:21px;height:21px;accent-color:var(--accent);margin:0;cursor:pointer}
+  .nm{min-width:0;line-height:1.32;overflow-wrap:break-word}
+  .nm em{font-style:normal;color:var(--muted);font-size:13px;display:block}
+  .row.on .nm b{font-weight:600}
+  .nm b{font-weight:600}
+  .chip{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--muted);white-space:nowrap}
+  .chip.next{background:var(--tint);color:var(--accent)}
+  .chip.got{background:var(--accent);color:#fff}
+  .more{flex:none;width:34px;height:34px;border:0;background:none;border-radius:9px;cursor:pointer;color:var(--muted);display:grid;place-items:center}
+  .more:hover{background:var(--soft)}
+  .more svg{width:15px;height:15px;transition:transform .15s}
+  .more[aria-expanded=true] svg{transform:rotate(180deg)}
+  .feeds{list-style:none;margin:0 0 10px;padding:4px 0 4px 32px}
+  .feeds li{display:flex;gap:9px;align-items:baseline;font-size:13px;padding:3px 0}
+  .feeds button{border:0;background:none;padding:0;text-align:left;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:#dcc9bb;text-underline-offset:3px}
+  .feeds .p{flex:none;min-width:38px;font-weight:700;color:var(--accent)}
+  .feeds .s{margin-left:auto;flex:none;color:var(--muted)}
+  .block{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+  .grade{border:0;margin:0;padding:0;min-width:0;scroll-margin:140px 0 60px;border-radius:12px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--page)}
+  .seg label{flex:1;position:relative;text-align:center;cursor:pointer;font-weight:600;font-size:14px;padding:9px 4px;border-left:1px solid var(--line)}
+  .seg label:first-child{border-left:0}
+  .seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .seg label:has(input:checked){background:var(--accent);color:#fff}
+  .seg label:first-child:has(input:checked){background:var(--soft);color:var(--ink)}
+  .seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-3px;box-shadow:inset 0 0 0 5px var(--card)}
+  .hint{font-size:13px;color:var(--muted);margin-top:7px}
+  .note{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;justify-content:space-between;background:var(--tint);padding:8px 18px;font-size:14px;border-top:1px solid #f0dbe0}
+  .flash{animation:fl 1.8s}
+  @keyframes fl{0%,40%{background:#f6dbe1}100%{background:transparent}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px 18px;margin-bottom:16px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+
+  /* achievements */
+  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 8px}
+  .tools .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tools label{margin-left:auto;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+  select,.inp{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:38px;padding:5px 11px;color:var(--ink)}
+  .cat{display:flex;justify-content:space-between;align-items:baseline;margin:24px 0 8px}
+  .alist{list-style:none;margin:0;padding:0 18px}
+  .ach{padding:11px 0;scroll-margin:140px 0 60px}
+  .ach+.ach{border-top:1px solid #f5ede5}
+  .achbtn{width:100%;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:13px;align-items:center;border:0;background:none;text-align:left;padding:0;cursor:pointer;color:var(--ink);border-radius:8px}
+  .pts{height:34px;border-radius:9px;display:grid;place-items:center;background:var(--soft);color:var(--muted);font-weight:700;font-size:14px}
+  .ach.got .pts{background:var(--accent);color:#fff}
+  .ach b{display:block;line-height:1.3} .ach .d{font-size:14px;color:var(--muted);display:block;line-height:1.4}
+  .prog{width:118px;font-size:12px;color:var(--muted);text-align:right}
+  .prog .bar{margin-top:5px}
+  .ach .feeds{padding-left:67px;margin:8px 0 0}
+  .quote{padding:8px 0 0 67px;font-size:14px;max-width:66ch}
+
+  /* modal */
+  .veil{position:fixed;inset:0;z-index:60;background:rgba(31,24,20,.5);display:grid;place-items:center;padding:16px}
+  .modal{background:var(--page);border-radius:20px;width:min(620px,100%);max-height:min(86dvh,760px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(30,15,5,.35)}
+  .modal header{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 12px 20px;border-bottom:1px solid var(--line)}
+  .modal .in{overflow:auto;padding:16px 20px 22px;overscroll-behavior:contain}
+  .modal section{padding:0 0 18px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+  .modal section:last-child{border:0;margin:0;padding:0}
+  .modal h3{margin-bottom:6px}
+  .modal .inp{width:100%}
+  .flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .sw{display:flex;gap:11px;align-items:center;min-height:40px;cursor:pointer}
+  .sw input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+  .res{list-style:none;margin:10px 0 0;padding:0}
+  .res li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
+  .res li>span{flex:1;padding:9px 0;min-width:0}
+  .hit{flex:1;min-width:0;border:0;background:none;text-align:left;padding:10px 6px;cursor:pointer;color:var(--ink);border-radius:8px}
+  .hit:hover{background:var(--card)}
+  .hit small{display:block;color:var(--muted);font-size:13px}
+  .status{font-size:14px;margin-top:10px;min-height:1.5em}
+  a{color:var(--accent)}
+
+  /* unlock toasts */
+  .toasts{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;flex-direction:column;gap:10px;width:min(370px,calc(100vw - 24px));pointer-events:none}
+  .toast{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:11px 14px 12px;box-shadow:0 8px 30px rgba(60,30,15,.22);display:grid;grid-template-columns:1fr auto;gap:1px 12px;animation:in .25s}
+  .toast b{line-height:1.3}.toast .g{font-weight:800;color:var(--accent)}
+  .toast .d{grid-column:1/-1;font-size:13px;color:var(--muted)}
+  .toast .v{grid-column:1/-1;font-size:14px;margin-top:5px;line-height:1.42}
+  .toast .x{grid-column:1/-1;justify-self:end;pointer-events:auto;border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;cursor:pointer;padding:4px 6px;margin:2px -6px -4px 0;border-radius:6px}
+  @keyframes in{from{transform:translateY(12px);opacity:0}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  [hidden]{display:none!important}
+
+  @media (max-width:760px){
+    .mbody,.two{grid-template-columns:minmax(0,1fr)}
+    .col+.col{border-left:0;border-top:1px solid var(--line)}
+    .two{gap:0}
+    .board{display:flex;overflow-x:auto;margin:0 -20px 18px;padding:2px 20px 6px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:20px}
+    .th{flex:0 0 134px;scroll-snap-align:start}
+    .col,.mhead,.note,.card{padding-left:14px;padding-right:14px}
+    .alist{padding:0 14px}
+    .achbtn{grid-template-columns:46px minmax(0,1fr)}
+    .prog{grid-column:2;width:100%;text-align:left}
+    .ach .feeds,.quote{padding-left:59px}
+    .tab{padding:5px 13px}
+    .tools label{margin-left:0;width:100%}
+    .tools select{flex:1}
+    .toasts{right:12px;bottom:12px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">Act of War / <b>Campaign</b></div>
+    <button class="sq" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Act of War: Direct Action">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">Act of War: Direct Action</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap tabs-row" id="tabs"></div></nav>
+<main id="main" class="wrap view" tabindex="-1"></main>
+<div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+<div id="layer"></div>
+
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+"use strict";
+/* Every achievement, written out in full. `toast` is the victory line shown on unlock. */
+const ACHIEVEMENTS = {
+ "aow-ach-0001": {"id": "aow-ach-0001", "title": "Libya Later", "desc": "Complete Chapter 1, “Prologue”", "points": 6, "toast": "Your man's in cuffs and you're home before the sand gets in your sandwiches. Barely a warm-up, frankly.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 1", "rule": {"all": ["aow-da-ch-01"]}},
+ "aow-ach-0002": {"id": "aow-ach-0002", "title": "Mall Rats", "desc": "Complete Chapter 2, “A Peaceful Demonstration”", "points": 6, "toast": "A gentle stroll down the Mall with automatic weapons. The tourists got their money's worth.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 2", "rule": {"all": ["aow-da-ch-02"]}},
+ "aow-ach-0003": {"id": "aow-ach-0003", "title": "God Save the Gates", "desc": "Complete Chapter 3, “A Shot in the Fog”", "points": 7, "toast": "The palace still stands and the corgis are unharmed. There's a knighthood in this for somebody. Probably not you.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 3", "rule": {"all": ["aow-da-ch-03"]}},
+ "aow-ach-0004": {"id": "aow-ach-0004", "title": "Congestion Charge", "desc": "Complete Chapter 4, “Traffic Jam”", "points": 7, "toast": "Across central London under heavy fire, and still quicker than the Circle line.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 4", "rule": {"all": ["aow-da-ch-04"]}},
+ "aow-ach-0005": {"id": "aow-ach-0005", "title": "Please Keep Off the Grass", "desc": "Complete Chapter 5, “Walk in the Park”", "points": 8, "toast": "The square is secure. The flowerbeds are not, and the council will be writing to you.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 5", "rule": {"all": ["aow-da-ch-05"]}},
+ "aow-ach-0006": {"id": "aow-ach-0006", "title": "Room Service", "desc": "Complete Chapter 6, “We're Going In!”", "points": 8, "toast": "Kicked in every door and didn't tip a soul. Bloody colonials.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 6", "rule": {"all": ["aow-da-ch-06"]}},
+ "aow-ach-0007": {"id": "aow-ach-0007", "title": "Tea and No Sympathy", "desc": "Complete Every Chapter in London", "points": 14, "toast": "The capital's calm again. Palace intact, embassy intact, your blood pressure less so.", "category": "Direct Action", "secret": null, "rule": {"all": ["aow-da-ch-02", "aow-da-ch-03", "aow-da-ch-04", "aow-da-ch-05", "aow-da-ch-06"]}},
+ "aow-ach-0008": {"id": "aow-ach-0008", "title": "The Hills Have Rifles", "desc": "Complete Chapter 7, “Our People Need Us Here”", "points": 7, "toast": "Every bush on that hill was armed. Lovely views, though.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 7", "rule": {"all": ["aow-da-ch-07"]}},
+ "aow-ach-0009": {"id": "aow-ach-0009", "title": "Golden Gatekeeper", "desc": "Complete Chapter 8, “Golden Gate Under Threat”", "points": 9, "toast": "Nobody gets past without your say-so. You'd make a terrific nightclub bouncer.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 8", "rule": {"all": ["aow-da-ch-08"]}},
+ "aow-ach-0010": {"id": "aow-ach-0010", "title": "Green Eggs and SAM", "desc": "Complete Chapter 9, “Opening S.F. Air Space”", "points": 9, "toast": "The launcher's scrap and the sky is open for business. Mind the smell of burnt ham.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 9", "rule": {"all": ["aow-da-ch-09"]}},
+ "aow-ach-0011": {"id": "aow-ach-0011", "title": "Office Politics", "desc": "Complete Chapter 10, “Financial Interests in Frisco”", "points": 9, "toast": "You put anti-tank missiles in the break room. Human Resources would like a word.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 10", "rule": {"all": ["aow-da-ch-10"]}},
+ "aow-ach-0012": {"id": "aow-ach-0012", "title": "DEFCON Artist", "desc": "Complete Chapter 11, “Healing and Progression”", "points": 10, "toast": "Readiness up, roadblocks down. You do love pressing an expensive button.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 11", "rule": {"all": ["aow-da-ch-11"]}},
+ "aow-ach-0013": {"id": "aow-ach-0013", "title": "Dock Block", "desc": "Complete Chapter 12, “Peers and Prototypes”", "points": 11, "toast": "Their harbour base is now an interesting reef. The sea lions approve.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 12", "rule": {"all": ["aow-da-ch-12"]}},
+ "aow-ach-0014": {"id": "aow-ach-0014", "title": "Bay Watch", "desc": "Complete Every Chapter in San Francisco", "points": 20, "toast": "The bay is clear and the bridge is mostly still a bridge. Nobody ran in slow motion, sadly.", "category": "Direct Action", "secret": null, "rule": {"all": ["aow-da-ch-07", "aow-da-ch-08", "aow-da-ch-09", "aow-da-ch-10", "aow-da-ch-11", "aow-da-ch-12"]}},
+ "aow-ach-0015": {"id": "aow-ach-0015", "title": "The Truman Show-Off", "desc": "Complete Chapter 13, “USS Truman to the Rescue”", "points": 7, "toast": "Cleared an entire beach without getting your boots wet. That's management material.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 13", "rule": {"all": ["aow-da-ch-13"]}},
+ "aow-ach-0016": {"id": "aow-ach-0016", "title": "Drone Alone", "desc": "Complete Chapter 14, “New Planes For New Strikes”", "points": 9, "toast": "Why walk over there when you can send something expensive? Quite right.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 14", "rule": {"all": ["aow-da-ch-14"]}},
+ "aow-ach-0017": {"id": "aow-ach-0017", "title": "Well, Well, Well", "desc": "Complete Chapter 15, “Sand Between the Toes Again”", "points": 9, "toast": "Struck oil in the desert. You'll be wanting a big hat and a feuding family.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 15", "rule": {"all": ["aow-da-ch-15"]}},
+ "aow-ach-0018": {"id": "aow-ach-0018", "title": "The Shifting Sands of Tyre", "desc": "Complete Chapter 16, “Tracks in the Sand”", "points": 11, "toast": "They left tracks, you left craters. Seems a fair exchange.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 16", "rule": {"all": ["aow-da-ch-16"]}},
+ "aow-ach-0019": {"id": "aow-ach-0019", "title": "Crude Entrance", "desc": "Complete Chapter 17, “At the Gates of Oil Hell”", "points": 10, "toast": "Knocked on the front gate with high explosives. Standards of etiquette have really slipped.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 17", "rule": {"all": ["aow-da-ch-17"]}},
+ "aow-ach-0020": {"id": "aow-ach-0020", "title": "Refined Taste", "desc": "Complete Chapter 18, “Countdown to Mayhem”", "points": 12, "toast": "They came, they saw, they got refined. Put the kettle on, but nowhere near the crude.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 18", "rule": {"all": ["aow-da-ch-18"]}},
+ "aow-ach-0021": {"id": "aow-ach-0021", "title": "Pharaoh Enough", "desc": "Complete Every Chapter in Egypt", "points": 22, "toast": "Refinery standing, beach tidy, sand absolutely everywhere. It'll be in your socks till Easter.", "category": "Direct Action", "secret": null, "rule": {"all": ["aow-da-ch-13", "aow-da-ch-14", "aow-da-ch-15", "aow-da-ch-16", "aow-da-ch-17", "aow-da-ch-18"]}},
+ "aow-ach-0022": {"id": "aow-ach-0022", "title": "Volga Language", "desc": "Complete Chapter 19, “Ever Been to Russia”", "points": 8, "toast": "First bridge of the trip and you've already lowered the tone.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 19", "rule": {"all": ["aow-da-ch-19"]}},
+ "aow-ach-0023": {"id": "aow-ach-0023", "title": "Tver and Away", "desc": "Complete Chapter 20, “Strong Enough to Strike”", "points": 10, "toast": "The highway's clear. The local traffic news has never sounded so cheerful.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 20", "rule": {"all": ["aow-da-ch-20"]}},
+ "aow-ach-0024": {"id": "aow-ach-0024", "title": "Reactor Overreaction", "desc": "Complete Chapter 21, “Under the Kalinin Sun”", "points": 9, "toast": "You brought attack helicopters to a nuclear power station. What could possibly go wrong?", "category": "Direct Action", "secret": "Complete Direct Action Chapter 21", "rule": {"all": ["aow-da-ch-21"]}},
+ "aow-ach-0025": {"id": "aow-ach-0025", "title": "Short Circuit", "desc": "Complete Chapter 22, “Blowing the Enemy's Fuses”", "points": 9, "toast": "Somebody's having a power cut, and for once it isn't you.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 22", "rule": {"all": ["aow-da-ch-22"]}},
+ "aow-ach-0026": {"id": "aow-ach-0026", "title": "Core Strength", "desc": "Complete Chapter 23, “A Very Sensitive Situation”", "points": 11, "toast": "Nobody glows and nothing melted. In this industry that's a good day.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 23", "rule": {"all": ["aow-da-ch-23"]}},
+ "aow-ach-0027": {"id": "aow-ach-0027", "title": "Trench Coat Optional", "desc": "Complete Chapter 24, “Operation Under Cover”", "points": 10, "toast": "Undercover, apparently. With tanks. Subtle as a brick through a greenhouse.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 24", "rule": {"all": ["aow-da-ch-24"]}},
+ "aow-ach-0028": {"id": "aow-ach-0028", "title": "Frenemy at the Gates", "desc": "Complete Chapter 25, “With Us or Against Us?”", "points": 11, "toast": "Friends, foes, who can tell under all those hats? Shoot first, send a card later.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 25", "rule": {"all": ["aow-da-ch-25"]}},
+ "aow-ach-0029": {"id": "aow-ach-0029", "title": "Red Hot Allies", "desc": "Complete Chapter 26, “Strange Bedfellows”", "points": 13, "toast": "Turns out shared explosions really do bring people together. Somebody pour the vodka.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 26", "rule": {"all": ["aow-da-ch-26"]}},
+ "aow-ach-0030": {"id": "aow-ach-0030", "title": "From Russia With Gloves", "desc": "Complete Every Chapter in Russia", "points": 28, "toast": "Cold, grey and full of angry men in tanks. Basically a caravan holiday in February.", "category": "Direct Action", "secret": null, "rule": {"all": ["aow-da-ch-19", "aow-da-ch-20", "aow-da-ch-21", "aow-da-ch-22", "aow-da-ch-23", "aow-da-ch-24", "aow-da-ch-25", "aow-da-ch-26"]}},
+ "aow-ach-0031": {"id": "aow-ach-0031", "title": "Mall Cop", "desc": "Complete Chapter 27, “The American Way of Fighting”", "points": 10, "toast": "A firefight the length of America's front garden. The guided tours will need rewriting.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 27", "rule": {"all": ["aow-da-ch-27"]}},
+ "aow-ach-0032": {"id": "aow-ach-0032", "title": "Capitol Gains", "desc": "Complete Chapter 28, “VIPs to Rescue”", "points": 11, "toast": "The senators are safe. Try not to hold that against yourself.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 28", "rule": {"all": ["aow-da-ch-28"]}},
+ "aow-ach-0033": {"id": "aow-ach-0033", "title": "Ready or Not", "desc": "Complete Chapter 29, “A Major Hide and Seek Game”", "points": 8, "toast": "Found him. Worst game of hide and seek in the history of the republic.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 29", "rule": {"all": ["aow-da-ch-29"]}},
+ "aow-ach-0034": {"id": "aow-ach-0034", "title": "Taxi for One", "desc": "Complete Chapter 30, “Escort and Extract”", "points": 9, "toast": "Door-to-door service through a war zone, and not so much as a tip.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 30", "rule": {"all": ["aow-da-ch-30"]}},
+ "aow-ach-0035": {"id": "aow-ach-0035", "title": "Get Off My Lawn", "desc": "Complete Chapter 31, “The Law of the Lawn”", "points": 11, "toast": "A ring of missile turrets and very strong views on trespassing. You've aged forty years.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 31", "rule": {"all": ["aow-da-ch-31"]}},
+ "aow-ach-0036": {"id": "aow-ach-0036", "title": "Bird Strike", "desc": "Complete Chapter 32, “Go For the Birds”", "points": 12, "toast": "Grounded the lot. Somewhere a twitcher is weeping into his binoculars.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 32", "rule": {"all": ["aow-da-ch-32"]}},
+ "aow-ach-0037": {"id": "aow-ach-0037", "title": "Strong Hold, Weak Finish", "desc": "Complete Chapter 33, “The Last Stronghold”", "points": 13, "toast": "They pointed space at you, so you emptied the missile cupboard. Nobody can accuse you of under-reacting.", "category": "Direct Action", "secret": "Complete Direct Action Chapter 33", "rule": {"all": ["aow-da-ch-33"]}},
+ "aow-ach-0038": {"id": "aow-ach-0038", "title": "Capital Punishment", "desc": "Complete Every Chapter in Washington, D.C.", "points": 26, "toast": "You've fought over every monument in town. The gift shop is closed until further notice.", "category": "Direct Action", "secret": null, "rule": {"all": ["aow-da-ch-27", "aow-da-ch-28", "aow-da-ch-29", "aow-da-ch-30", "aow-da-ch-31", "aow-da-ch-32", "aow-da-ch-33"]}},
+ "aow-ach-0039": {"id": "aow-ach-0039", "title": "Act Accomplished", "desc": "Complete the Direct Action Campaign", "points": 100, "toast": "All thirty-three chapters, one very tired sergeant major, and petrol still isn't cheap. Take a bow, Major. Then have a lie-down.", "category": "Direct Action", "secret": null, "rule": {"all": ["aow-da-ch-01", "aow-da-ch-02", "aow-da-ch-03", "aow-da-ch-04", "aow-da-ch-05", "aow-da-ch-06", "aow-da-ch-07", "aow-da-ch-08", "aow-da-ch-09", "aow-da-ch-10", "aow-da-ch-11", "aow-da-ch-12", "aow-da-ch-13", "aow-da-ch-14", "aow-da-ch-15", "aow-da-ch-16", "aow-da-ch-17", "aow-da-ch-18", "aow-da-ch-19", "aow-da-ch-20", "aow-da-ch-21", "aow-da-ch-22", "aow-da-ch-23", "aow-da-ch-24", "aow-da-ch-25", "aow-da-ch-26", "aow-da-ch-27", "aow-da-ch-28", "aow-da-ch-29", "aow-da-ch-30", "aow-da-ch-31", "aow-da-ch-32", "aow-da-ch-33"]}},
+ "aow-ach-0040": {"id": "aow-ach-0040", "title": "Alarm Clocked", "desc": "Complete High Treason Chapter 1, “A Rude Awakening”", "points": 2, "toast": "Half past midnight and you're having a gunfight on a roof. Some of us have work in the morning.", "category": "High Treason", "secret": "Complete High Treason Chapter 1", "rule": {"all": ["aow-ht-ch-01"]}},
+ "aow-ach-0041": {"id": "aow-ach-0041", "title": "Handle With Care", "desc": "Complete High Treason Chapter 2, “Precious Cargo”", "points": 3, "toast": "One passenger, slightly shop-soiled, delivered as requested. Sign here, please.", "category": "High Treason", "secret": "Complete High Treason Chapter 2", "rule": {"all": ["aow-ht-ch-02"]}},
+ "aow-ach-0042": {"id": "aow-ach-0042", "title": "Terminal Velocity", "desc": "Complete High Treason Chapter 3, “Fasten Your Seatbelts”", "points": 3, "toast": "Nobody has ever cleared JFK security that fast. Shoes on and everything.", "category": "High Treason", "secret": "Complete High Treason Chapter 3", "rule": {"all": ["aow-ht-ch-03"]}},
+ "aow-ach-0043": {"id": "aow-ach-0043", "title": "Flight Risk", "desc": "Complete High Treason Chapter 4, “Dead President”", "points": 3, "toast": "Dreadful news from Washington, lovely shooting on the tarmac. You'll still have to wait for your luggage.", "category": "High Treason", "secret": "Complete High Treason Chapter 4", "rule": {"all": ["aow-ht-ch-04"]}},
+ "aow-ach-0044": {"id": "aow-ach-0044", "title": "Going Up", "desc": "Complete High Treason Chapter 5, “Manhattan Transfer”", "points": 3, "toast": "Top floor: gunmen, helipads, poor life choices. Mind the doors.", "category": "High Treason", "secret": "Complete High Treason Chapter 5", "rule": {"all": ["aow-ht-ch-05"]}},
+ "aow-ach-0045": {"id": "aow-ach-0045", "title": "Goodness, Gracious", "desc": "Complete High Treason Chapter 6, “Great Balls of Fire”", "points": 3, "toast": "You left the party just as it got lively. Excellent instincts.", "category": "High Treason", "secret": "Complete High Treason Chapter 6", "rule": {"all": ["aow-ht-ch-06"]}},
+ "aow-ach-0046": {"id": "aow-ach-0046", "title": "The City That Never Sleeps In", "desc": "Complete Every High Treason Chapter in New York City", "points": 4, "toast": "One night, three call-outs, no kip whatsoever. The city approves.", "category": "High Treason", "secret": "Complete Every Chapter in High Treason Theatre 1", "rule": {"all": ["aow-ht-ch-01", "aow-ht-ch-02", "aow-ht-ch-03", "aow-ht-ch-04", "aow-ht-ch-05", "aow-ht-ch-06"]}},
+ "aow-ach-0047": {"id": "aow-ach-0047", "title": "The Real McCoy", "desc": "Complete High Treason Chapter 7, “Rotten to the Core”", "points": 4, "toast": "Nothing says a warm Wisconsin welcome like being shot at by your own side.", "category": "High Treason", "secret": "Complete High Treason Chapter 7", "rule": {"all": ["aow-ht-ch-07"]}},
+ "aow-ach-0048": {"id": "aow-ach-0048", "title": "Oz and Ends", "desc": "Complete High Treason Chapter 8, “Coming to the Rescue”", "points": 5, "toast": "Got your man back and legged it. The paperwork will never catch you.", "category": "High Treason", "secret": "Complete High Treason Chapter 8", "rule": {"all": ["aow-ht-ch-08"]}},
+ "aow-ach-0049": {"id": "aow-ach-0049", "title": "Finders Keepers", "desc": "Complete High Treason Chapter 9, “Way to Survive”", "points": 4, "toast": "Your motor pool is now mostly stolen. Very enterprising.", "category": "High Treason", "secret": "Complete High Treason Chapter 9", "rule": {"all": ["aow-ht-ch-09"]}},
+ "aow-ach-0050": {"id": "aow-ach-0050", "title": "Light Duties", "desc": "Complete High Treason Chapter 10, “Ray of Light”", "points": 4, "toast": "A little sunshine at last. Do try not to blow it up.", "category": "High Treason", "secret": "Complete High Treason Chapter 10", "rule": {"all": ["aow-ht-ch-10"]}},
+ "aow-ach-0051": {"id": "aow-ach-0051", "title": "Late Shift", "desc": "Complete High Treason Chapter 11, “The 83rd Hour”", "points": 5, "toast": "That's a hell of a long week and nobody's mentioned overtime. Ring the union.", "category": "High Treason", "secret": "Complete High Treason Chapter 11", "rule": {"all": ["aow-ht-ch-11"]}},
+ "aow-ach-0052": {"id": "aow-ach-0052", "title": "Crawl of Duty", "desc": "Complete High Treason Chapter 12, “Rhythm in Stealth”", "points": 4, "toast": "All that creeping about in the bushes. Your knees will never forgive you.", "category": "High Treason", "secret": "Complete High Treason Chapter 12", "rule": {"all": ["aow-ht-ch-12"]}},
+ "aow-ach-0053": {"id": "aow-ach-0053", "title": "Pay No Attention to That Man", "desc": "Complete High Treason Chapter 13, “Shadow of Oz”", "points": 5, "toast": "Off behind the curtain you go, Sergeant. Nobody saw a thing, largely because of the explosion.", "category": "High Treason", "secret": "Complete High Treason Chapter 13", "rule": {"all": ["aow-ht-ch-13"]}},
+ "aow-ach-0054": {"id": "aow-ach-0054", "title": "Dishonourable Discharge", "desc": "Complete Every High Treason Chapter in Fort McCoy", "points": 7, "toast": "You've left the base in far worse nick than you found it. So much for the reunion dinner.", "category": "High Treason", "secret": "Complete Every Chapter in High Treason Theatre 2", "rule": {"all": ["aow-ht-ch-07", "aow-ht-ch-08", "aow-ht-ch-09", "aow-ht-ch-10", "aow-ht-ch-11", "aow-ht-ch-12", "aow-ht-ch-13"]}},
+ "aow-ach-0055": {"id": "aow-ach-0055", "title": "Sun, Sea and Stingers", "desc": "Complete High Treason Chapter 14, “Sunset Harbor”", "points": 4, "toast": "All-inclusive, provided you count the ambushes.", "category": "High Treason", "secret": "Complete High Treason Chapter 14", "rule": {"all": ["aow-ht-ch-14"]}},
+ "aow-ach-0056": {"id": "aow-ach-0056", "title": "Read the Label", "desc": "Complete High Treason Chapter 15, “X-357”", "points": 4, "toast": "If it comes in a barrel with a number on it, don't lick it.", "category": "High Treason", "secret": "Complete High Treason Chapter 15", "rule": {"all": ["aow-ht-ch-15"]}},
+ "aow-ach-0057": {"id": "aow-ach-0057", "title": "Depth Perception", "desc": "Complete High Treason Chapter 16, “Typhoon Trident”", "points": 5, "toast": "Something large and unfriendly was lurking under that water. You did well not to dangle your feet in.", "category": "High Treason", "secret": "Complete High Treason Chapter 16", "rule": {"all": ["aow-ht-ch-16"]}},
+ "aow-ach-0058": {"id": "aow-ach-0058", "title": "Boat Race", "desc": "Complete High Treason Chapter 17, “The Hunt”", "points": 4, "toast": "Like the one on the Thames, but with fewer rowers and considerably more torpedoes.", "category": "High Treason", "secret": "Complete High Treason Chapter 17", "rule": {"all": ["aow-ht-ch-17"]}},
+ "aow-ach-0059": {"id": "aow-ach-0059", "title": "Any Port in a Storm", "desc": "Complete High Treason Chapter 18, “S.O.S. Tarawa”", "points": 5, "toast": "You picked up when the Navy called. They'll never admit they needed it.", "category": "High Treason", "secret": "Complete High Treason Chapter 18", "rule": {"all": ["aow-ht-ch-18"]}},
+ "aow-ach-0060": {"id": "aow-ach-0060", "title": "Mexican Stand-Offshore", "desc": "Complete Every High Treason Chapter in the Yucatan Peninsula and Florida Strait", "points": 6, "toast": "Arrived with tanks, left with a boat. That's a proper holiday swap.", "category": "High Treason", "secret": "Complete Every Chapter in High Treason Theatre 3", "rule": {"all": ["aow-ht-ch-14", "aow-ht-ch-15", "aow-ht-ch-16", "aow-ht-ch-17", "aow-ht-ch-18"]}},
+ "aow-ach-0061": {"id": "aow-ach-0061", "title": "Havana Good Time", "desc": "Complete High Treason Chapter 19, “Cuba Landing”", "points": 4, "toast": "Seized a beach before anybody could put a towel down on it. Proper holiday form.", "category": "High Treason", "secret": "Complete High Treason Chapter 19", "rule": {"all": ["aow-ht-ch-19"]}},
+ "aow-ach-0062": {"id": "aow-ach-0062", "title": "Air Miles", "desc": "Complete High Treason Chapter 20, “Airstrike”", "points": 4, "toast": "Frequent flyer status, achieved entirely at other people's expense.", "category": "High Treason", "secret": "Complete High Treason Chapter 20", "rule": {"all": ["aow-ht-ch-20"]}},
+ "aow-ach-0063": {"id": "aow-ach-0063", "title": "Wake-Up Call", "desc": "Complete High Treason Chapter 21, “Good Morning, Mr President”", "points": 5, "toast": "Some people just need a coffee first thing. You went with a fleet.", "category": "High Treason", "secret": "Complete High Treason Chapter 21", "rule": {"all": ["aow-ht-ch-21"]}},
+ "aow-ach-0064": {"id": "aow-ach-0064", "title": "A Bridge Too Few", "desc": "Complete High Treason Chapter 22, “Adios Pampa Mia”", "points": 4, "toast": "Charming countryside. Shame about the state of the bridges.", "category": "High Treason", "secret": "Complete High Treason Chapter 22", "rule": {"all": ["aow-ht-ch-22"]}},
+ "aow-ach-0065": {"id": "aow-ach-0065", "title": "Fuel's Gold", "desc": "Complete High Treason Chapter 23, “Diesel in the Jungle”", "points": 5, "toast": "Found the only petrol station for miles and nicked it.", "category": "High Treason", "secret": "Complete High Treason Chapter 23", "rule": {"all": ["aow-ht-ch-23"]}},
+ "aow-ach-0066": {"id": "aow-ach-0066", "title": "Make Mine a Double", "desc": "Complete High Treason Chapter 24, “Cuba Libre”", "points": 5, "toast": "Rum, cola and a suspicious amount of anti-aircraft fire. Bottoms up.", "category": "High Treason", "secret": "Complete High Treason Chapter 24", "rule": {"all": ["aow-ht-ch-24"]}},
+ "aow-ach-0067": {"id": "aow-ach-0067", "title": "Mind the Drop", "desc": "Complete High Treason Chapter 25, “Drop Zone”", "points": 4, "toast": "Out of an aircraft and straight into somebody's crosshairs. Textbook, if the textbook's rubbish.", "category": "High Treason", "secret": "Complete High Treason Chapter 25", "rule": {"all": ["aow-ht-ch-25"]}},
+ "aow-ach-0068": {"id": "aow-ach-0068", "title": "House Call", "desc": "Complete High Treason Chapter 26, “The Insurgent Senator”", "points": 5, "toast": "Lovely hacienda. They won't be leaving you a good review.", "category": "High Treason", "secret": "Complete High Treason Chapter 26", "rule": {"all": ["aow-ht-ch-26"]}},
+ "aow-ach-0069": {"id": "aow-ach-0069", "title": "Close, But No Cigar", "desc": "Complete Every High Treason Chapter in Cuba", "points": 8, "toast": "Toured the whole island and didn't bring back a single cigar. Rude.", "category": "High Treason", "secret": "Complete Every Chapter in High Treason Theatre 4", "rule": {"all": ["aow-ht-ch-19", "aow-ht-ch-20", "aow-ht-ch-21", "aow-ht-ch-22", "aow-ht-ch-23", "aow-ht-ch-24", "aow-ht-ch-25", "aow-ht-ch-26"]}},
+ "aow-ach-0070": {"id": "aow-ach-0070", "title": "Paradise Crossed", "desc": "Complete High Treason Chapter 27, “The Grand Bahamas”", "points": 5, "toast": "White sand, blue water, incoming missiles. The brochure left that last bit out.", "category": "High Treason", "secret": "Complete High Treason Chapter 27", "rule": {"all": ["aow-ht-ch-27"]}},
+ "aow-ach-0071": {"id": "aow-ach-0071", "title": "What Goes Up", "desc": "Complete High Treason Chapter 28, “The Laws of Gravity”", "points": 5, "toast": "Must come down. Ideally on somebody else.", "category": "High Treason", "secret": "Complete High Treason Chapter 28", "rule": {"all": ["aow-ht-ch-28"]}},
+ "aow-ach-0072": {"id": "aow-ach-0072", "title": "Resort to Violence", "desc": "Complete Every High Treason Chapter in the Bahamas", "points": 3, "toast": "Defended paradise and never once got in the pool.", "category": "High Treason", "secret": "Complete Every Chapter in High Treason Theatre 5", "rule": {"all": ["aow-ht-ch-27", "aow-ht-ch-28"]}},
+ "aow-ach-0073": {"id": "aow-ach-0073", "title": "T Minus Tea Break", "desc": "Complete High Treason Chapter 29, “The Shuttle of Fate”", "points": 4, "toast": "A very big clock was ticking and you kept your head. Biscuit?", "category": "High Treason", "secret": "Complete High Treason Chapter 29", "rule": {"all": ["aow-ht-ch-29"]}},
+ "aow-ach-0074": {"id": "aow-ach-0074", "title": "Spin Doctor", "desc": "Complete High Treason Chapter 30, “Spinner Launcher”", "points": 5, "toast": "Your tank does tricks now. Somebody at headquarters is insufferably pleased.", "category": "High Treason", "secret": "Complete High Treason Chapter 30", "rule": {"all": ["aow-ht-ch-30"]}},
+ "aow-ach-0075": {"id": "aow-ach-0075", "title": "Cape Crusader", "desc": "Complete High Treason Chapter 31, “Battle for the Cape”", "points": 6, "toast": "You don't even need the mask. The underpants are your own business.", "category": "High Treason", "secret": "Complete High Treason Chapter 31", "rule": {"all": ["aow-ht-ch-31"]}},
+ "aow-ach-0076": {"id": "aow-ach-0076", "title": "Houston, You Had a Problem", "desc": "Complete Every High Treason Chapter in Cape Canaveral", "points": 5, "toast": "The Cape's quiet again. Somebody ring Florida and apologise about the tarmac.", "category": "High Treason", "secret": "Complete Every Chapter in High Treason Theatre 6", "rule": {"all": ["aow-ht-ch-29", "aow-ht-ch-30", "aow-ht-ch-31"]}},
+ "aow-ach-0077": {"id": "aow-ach-0077", "title": "Close Encounters of the Burnt Kind", "desc": "Complete High Treason Chapter 32, “Alien Intrusion”", "points": 5, "toast": "No little green men. Just rather a lot of angry ones.", "category": "High Treason", "secret": "Complete High Treason Chapter 32", "rule": {"all": ["aow-ht-ch-32"]}},
+ "aow-ach-0078": {"id": "aow-ach-0078", "title": "Now You See It", "desc": "Complete High Treason Chapter 33, “Shadow Hawk”", "points": 6, "toast": "Invisible bomber, extremely visible crater.", "category": "High Treason", "secret": "Complete High Treason Chapter 33", "rule": {"all": ["aow-ht-ch-33"]}},
+ "aow-ach-0079": {"id": "aow-ach-0079", "title": "Trust Issues", "desc": "Complete High Treason Chapter 34, “Traitors in Our Midst”", "points": 7, "toast": "Right, who else is secretly working for the other side? Hands up. Slowly.", "category": "High Treason", "secret": "Complete High Treason Chapter 34", "rule": {"all": ["aow-ht-ch-34"]}},
+ "aow-ach-0080": {"id": "aow-ach-0080", "title": "Dune and Dusted", "desc": "Complete Every High Treason Chapter in the Taklamakan Desert", "points": 6, "toast": "Flattened a secret base in the middle of nowhere. The camels are still talking about it.", "category": "High Treason", "secret": "Complete Every Chapter in High Treason Theatre 7", "rule": {"all": ["aow-ht-ch-32", "aow-ht-ch-33", "aow-ht-ch-34"]}},
+ "aow-ach-0081": {"id": "aow-ach-0081", "title": "Guilty as Charged", "desc": "Complete the High Treason Campaign", "points": 22, "toast": "Chased across an entire hemisphere and you still saved everyone's bacon. Ungrateful lot. Go and find a sun lounger.", "category": "High Treason", "secret": null, "rule": {"all": ["aow-ht-ch-01", "aow-ht-ch-02", "aow-ht-ch-03", "aow-ht-ch-04", "aow-ht-ch-05", "aow-ht-ch-06", "aow-ht-ch-07", "aow-ht-ch-08", "aow-ht-ch-09", "aow-ht-ch-10", "aow-ht-ch-11", "aow-ht-ch-12", "aow-ht-ch-13", "aow-ht-ch-14", "aow-ht-ch-15", "aow-ht-ch-16", "aow-ht-ch-17", "aow-ht-ch-18", "aow-ht-ch-19", "aow-ht-ch-20", "aow-ht-ch-21", "aow-ht-ch-22", "aow-ht-ch-23", "aow-ht-ch-24", "aow-ht-ch-25", "aow-ht-ch-26", "aow-ht-ch-27", "aow-ht-ch-28", "aow-ht-ch-29", "aow-ht-ch-30", "aow-ht-ch-31", "aow-ht-ch-32", "aow-ht-ch-33", "aow-ht-ch-34"]}},
+ "aow-ach-0082": {"id": "aow-ach-0082", "title": "Get Out of Jail Free", "desc": "Free the Police Station Hostages in Mission 5", "points": 2, "toast": "Do not pass Go, do not collect two hundred quid, do head briskly for the hospital.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-05-hostages"]}},
+ "aow-ach-0083": {"id": "aow-ach-0083", "title": "Community Policing", "desc": "Complete Both Secondary Objectives in Mission 5", "points": 4, "toast": "Missing coppers found, hostages home for tea. The neighbourhood watch wants you on the committee.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-05-swat-units", "aow-da-side-05-hostages"]}},
+ "aow-ach-0084": {"id": "aow-ach-0084", "title": "Chain Reaction", "desc": "Destroy the Oil Tankers in Mission 6", "points": 2, "toast": "You only needed to hit one. The others joined in out of solidarity.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-06-oil-tankers"]}},
+ "aow-ach-0085": {"id": "aow-ach-0085", "title": "Beach Cleaner", "desc": "Complete Both Secondary Objectives in Mission 6", "points": 4, "toast": "No tankers, no power, no litter. That beach is practically award-winning.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-06-oil-tankers", "aow-da-side-06-generators"]}},
+ "aow-ach-0086": {"id": "aow-ach-0086", "title": "MiG Mistake", "desc": "Destroy the Enemy Air Control Tower in Mission 7", "points": 2, "toast": "Turns out it's quite hard to run an air force without one of those.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-07-air-tower"]}},
+ "aow-ach-0087": {"id": "aow-ach-0087", "title": "Clear Skies Policy", "desc": "Complete Both Secondary Objectives in Mission 7", "points": 4, "toast": "Nothing taking off and nothing shooting back. Lovely weather for it.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-07-air-tower", "aow-da-side-07-sa12"]}},
+ "aow-ach-0088": {"id": "aow-ach-0088", "title": "Pull the Plug", "desc": "Complete the Secondary Objective in Mission 8", "points": 2, "toast": "Turrets are much friendlier once you've switched them off at the mains.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-08-reactors"]}},
+ "aow-ach-0089": {"id": "aow-ach-0089", "title": "Lost and Found", "desc": "Locate All the Missing Pathfinders in Mission 9", "points": 2, "toast": "You had one job, lads. It's right there in the name.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-09-pathfinders"]}},
+ "aow-ach-0090": {"id": "aow-ach-0090", "title": "Off the Beaten Track", "desc": "Complete All Four Secondary Objectives in Mission 9", "points": 6, "toast": "You took the scenic route and shot most of the scenery.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-09-barracks", "aow-da-side-09-pathfinders", "aow-da-side-09-reactors", "aow-da-side-09-dirt-road"]}},
+ "aow-ach-0091": {"id": "aow-ach-0091", "title": "Health and Safety at Work", "desc": "Complete the Secondary Objective in Mission 10", "points": 2, "toast": "The engineers are out. Their risk assessment did not mention any of this.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-10-engineers"]}},
+ "aow-ach-0092": {"id": "aow-ach-0092", "title": "The Not-So-Great Escape", "desc": "Free the American POWs in Mission 11", "points": 2, "toast": "No tunnels, no motorbikes, just an enormous hole in the wall. Efficient.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-11-pows"]}},
+ "aow-ach-0093": {"id": "aow-ach-0093", "title": "Weapon of Mass Deletion", "desc": "Destroy the Tactical Weapon Launch Site in Mission 11", "points": 2, "toast": "That's one big red button nobody gets to press any more.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-11-tac-site"]}},
+ "aow-ach-0094": {"id": "aow-ach-0094", "title": "While You're There", "desc": "Complete All Five Secondary Objectives in Mission 11", "points": 8, "toast": "You popped in for one thing and came out having rearranged the entire base. Like a trip to IKEA with mortars.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-11-first-armored", "aow-da-side-11-chopper-pad", "aow-da-side-11-sa12", "aow-da-side-11-pows", "aow-da-side-11-tac-site"]}},
+ "aow-ach-0095": {"id": "aow-ach-0095", "title": "Loose Lips", "desc": "Destroy the Hidden Command Outpost in Mission 12", "points": 2, "toast": "The enemy's gone awfully quiet. Bliss.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-12-intel-post"]}},
+ "aow-ach-0096": {"id": "aow-ach-0096", "title": "SWAT's the Matter", "desc": "Complete Both Secondary Objectives in Mission 12", "points": 4, "toast": "Whole team assembled, enemy gossip silenced. Suspiciously organised of you.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-12-swat-teams", "aow-da-side-12-intel-post"]}},
+ "aow-ach-0097": {"id": "aow-ach-0097", "title": "Bank Holiday", "desc": "Capture All Three Bank Buildings in Mission 14", "points": 2, "toast": "Three banks in one morning and not a single queue. A British dream.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-14-west-bank", "aow-da-side-14-east-bank", "aow-da-side-14-north-bank"]}},
+ "aow-ach-0098": {"id": "aow-ach-0098", "title": "Extra Credit", "desc": "Complete All Six Secondary Objectives in Mission 14", "points": 8, "toast": "Did the homework, did the extra homework, blew up the generators. Teacher's pet.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-14-west-bank", "aow-da-side-14-east-bank", "aow-da-side-14-north-bank", "aow-da-side-14-repair-centre", "aow-da-side-14-east-generators", "aow-da-side-14-west-generators"]}},
+ "aow-ach-0099": {"id": "aow-ach-0099", "title": "Above and Beyond", "desc": "Complete Every Secondary Objective in Direct Action", "points": 15, "toast": "Everything you were asked to do, plus everything they only mentioned in passing. You absolute swot.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-da-side-05-swat-units", "aow-da-side-05-hostages", "aow-da-side-06-oil-tankers", "aow-da-side-06-generators", "aow-da-side-07-air-tower", "aow-da-side-07-sa12", "aow-da-side-08-reactors", "aow-da-side-09-barracks", "aow-da-side-09-pathfinders", "aow-da-side-09-reactors", "aow-da-side-09-dirt-road", "aow-da-side-10-engineers", "aow-da-side-11-first-armored", "aow-da-side-11-chopper-pad", "aow-da-side-11-sa12", "aow-da-side-11-pows", "aow-da-side-11-tac-site", "aow-da-side-12-swat-teams", "aow-da-side-12-intel-post", "aow-da-side-14-west-bank", "aow-da-side-14-east-bank", "aow-da-side-14-north-bank", "aow-da-side-14-repair-centre", "aow-da-side-14-east-generators", "aow-da-side-14-west-generators"]}},
+ "aow-ach-0100": {"id": "aow-ach-0100", "title": "Three's Company", "desc": "Complete All Three Secondary Objectives in High Treason Mission 2", "points": 4, "toast": "That's the whole SWAT set. Swap you two for a shiny?", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-ht-side-02-swat-1", "aow-ht-side-02-swat-2", "aow-ht-side-02-swat-3"]}},
+ "aow-ach-0101": {"id": "aow-ach-0101", "title": "Data Protection", "desc": "Complete the Secondary Objective in High Treason Mission 4", "points": 2, "toast": "Copied the lot and didn't fill in a single form. The regulator is seething.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-ht-side-04-computer-data"]}},
+ "aow-ach-0102": {"id": "aow-ach-0102", "title": "Scrapyard Challenge", "desc": "Complete All Four Secondary Objectives in High Treason Mission 5", "points": 5, "toast": "If it wasn't nailed down you took it, and if it was, you blew it up.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-ht-side-05-vehicles", "aow-ht-side-05-bunkers", "aow-ht-side-05-power", "aow-ht-side-05-air-threat"]}},
+ "aow-ach-0103": {"id": "aow-ach-0103", "title": "Belt, Braces and Body Armour", "desc": "Complete Every Listed Secondary Objective in High Treason", "points": 8, "toast": "Thorough, tidy and mildly terrifying. Your mum would be proud, once she'd sat down.", "category": "Secondary Objectives", "secret": null, "rule": {"all": ["aow-ht-side-02-swat-1", "aow-ht-side-02-swat-2", "aow-ht-side-02-swat-3", "aow-ht-side-04-computer-data", "aow-ht-side-05-vehicles", "aow-ht-side-05-bunkers", "aow-ht-side-05-power", "aow-ht-side-05-air-threat"]}},
+ "aow-ach-0104": {"id": "aow-ach-0104", "title": "Dry Heat", "desc": "Finish the Mission in Libya on Advanced or Higher", "points": 1, "toast": "A bit warmer than advertised. You coped.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-da-diff-01"], "min": 1}},
+ "aow-ach-0105": {"id": "aow-ach-0105", "title": "Sandpaper Handshake", "desc": "Finish the Mission in Libya on Expert", "points": 2, "toast": "Rough all the way through, and you still came out smiling.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-da-diff-01"], "min": 2}},
+ "aow-ach-0106": {"id": "aow-ach-0106", "title": "Mind the Gap in Your Armour", "desc": "Finish Every Mission in London on Advanced or Higher", "points": 2, "toast": "Tougher than the last train to Morden, and almost as well armed.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-da-diff-02", "aow-da-diff-03"], "min": 1}},
+ "aow-ach-0107": {"id": "aow-ach-0107", "title": "Stiff Upper Everything", "desc": "Finish Every Mission in London on Expert", "points": 3, "toast": "Not a flinch. You could queue for England.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-da-diff-02", "aow-da-diff-03"], "min": 2}},
+ "aow-ach-0108": {"id": "aow-ach-0108", "title": "Uphill Struggle", "desc": "Finish Every Mission in San Francisco on Advanced or Higher", "points": 3, "toast": "Those hills are murder on the calves. And on everybody else.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-da-diff-04", "aow-da-diff-05"], "min": 1}},
+ "aow-ach-0109": {"id": "aow-ach-0109", "title": "Fault Line", "desc": "Finish Every Mission in San Francisco on Expert", "points": 5, "toast": "The ground shook and this time it wasn't the geology.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-da-diff-04", "aow-da-diff-05"], "min": 2}},
+ "aow-ach-0110": {"id": "aow-ach-0110", "title": "Pyramid Scheme", "desc": "Finish Every Mission in Egypt on Advanced or Higher", "points": 3, "toast": "You worked hard and everyone beneath you suffered. Textbook.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-da-diff-06", "aow-da-diff-07", "aow-da-diff-08"], "min": 1}},
+ "aow-ach-0111": {"id": "aow-ach-0111", "title": "Valley of the Kinged", "desc": "Finish Every Mission in Egypt on Expert", "points": 6, "toast": "Crowned, sunburnt and absolutely insufferable about it.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-da-diff-06", "aow-da-diff-07", "aow-da-diff-08"], "min": 2}},
+ "aow-ach-0112": {"id": "aow-ach-0112", "title": "Snow Joke", "desc": "Finish Every Mission in Russia on Advanced or Higher", "points": 4, "toast": "It's June, but you get the idea. Well fought.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-da-diff-09", "aow-da-diff-10", "aow-da-diff-11"], "min": 1}},
+ "aow-ach-0113": {"id": "aow-ach-0113", "title": "Siberian Exile Survivor", "desc": "Finish Every Mission in Russia on Expert", "points": 7, "toast": "They threw the whole winter at you. In summer. Impressive all round.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-da-diff-09", "aow-da-diff-10", "aow-da-diff-11"], "min": 2}},
+ "aow-ach-0114": {"id": "aow-ach-0114", "title": "Strongly Worded Amendment", "desc": "Finish Every Mission in Washington, D.C. on Advanced or Higher", "points": 4, "toast": "You've exercised your right to bear absolutely everything.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-da-diff-12", "aow-da-diff-13", "aow-da-diff-14"], "min": 1}},
+ "aow-ach-0115": {"id": "aow-ach-0115", "title": "Executive Action", "desc": "Finish Every Mission in Washington, D.C. on Expert", "points": 7, "toast": "No committees, no compromise, no survivors. Somebody get you a desk.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-da-diff-12", "aow-da-diff-13", "aow-da-diff-14"], "min": 2}},
+ "aow-ach-0116": {"id": "aow-ach-0116", "title": "Officer Material", "desc": "Finish All Fourteen Direct Action Missions on Advanced or Higher", "points": 8, "toast": "Commissioned, saluted and already complaining about the mess food.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-da-diff-01", "aow-da-diff-02", "aow-da-diff-03", "aow-da-diff-04", "aow-da-diff-05", "aow-da-diff-06", "aow-da-diff-07", "aow-da-diff-08", "aow-da-diff-09", "aow-da-diff-10", "aow-da-diff-11", "aow-da-diff-12", "aow-da-diff-13", "aow-da-diff-14"], "min": 1}},
+ "aow-ach-0117": {"id": "aow-ach-0117", "title": "Special Forces, Special Headaches", "desc": "Finish All Fourteen Direct Action Missions on Expert", "points": 16, "toast": "The hardest setting they had, start to finish. Seek medical attention, then brag about it down the pub.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-da-diff-01", "aow-da-diff-02", "aow-da-diff-03", "aow-da-diff-04", "aow-da-diff-05", "aow-da-diff-06", "aow-da-diff-07", "aow-da-diff-08", "aow-da-diff-09", "aow-da-diff-10", "aow-da-diff-11", "aow-da-diff-12", "aow-da-diff-13", "aow-da-diff-14"], "min": 2}},
+ "aow-ach-0118": {"id": "aow-ach-0118", "title": "Rush Hour", "desc": "Finish Every High Treason Mission in New York City on Advanced or Higher", "points": 2, "toast": "Everyone in this city is in a hurry and most of them were shooting.", "category": "Difficulty", "secret": "Finish Every Mission in High Treason Theatre 1 on Advanced or Higher", "rule": {"grade": ["aow-ht-diff-01", "aow-ht-diff-02", "aow-ht-diff-03"], "min": 1}},
+ "aow-ach-0119": {"id": "aow-ach-0119", "title": "Tough Crowd", "desc": "Finish Every High Treason Mission in New York City on Expert", "points": 4, "toast": "If you can make it there, you can bloody well sit down for five minutes.", "category": "Difficulty", "secret": "Finish Every Mission in High Treason Theatre 1 on Expert", "rule": {"grade": ["aow-ht-diff-01", "aow-ht-diff-02", "aow-ht-diff-03"], "min": 2}},
+ "aow-ach-0120": {"id": "aow-ach-0120", "title": "Boot Camp", "desc": "Finish Every High Treason Mission in Fort McCoy on Advanced or Higher", "points": 3, "toast": "Yes, Sergeant. No, Sergeant. Duck, Sergeant.", "category": "Difficulty", "secret": "Finish Every Mission in High Treason Theatre 2 on Advanced or Higher", "rule": {"grade": ["aow-ht-diff-04", "aow-ht-diff-05", "aow-ht-diff-06"], "min": 1}},
+ "aow-ach-0121": {"id": "aow-ach-0121", "title": "Court Martial Arts", "desc": "Finish Every High Treason Mission in Fort McCoy on Expert", "points": 5, "toast": "Guilty of showing off in front of the whole regiment.", "category": "Difficulty", "secret": "Finish Every Mission in High Treason Theatre 2 on Expert", "rule": {"grade": ["aow-ht-diff-04", "aow-ht-diff-05", "aow-ht-diff-06"], "min": 2}},
+ "aow-ach-0122": {"id": "aow-ach-0122", "title": "Choppy Waters", "desc": "Finish Every High Treason Mission in the Yucatan Peninsula and Florida Strait on Advanced or Higher", "points": 3, "toast": "A touch of spray, a spot of light shelling. Hold on to your hat.", "category": "Difficulty", "secret": "Finish Every Mission in High Treason Theatre 3 on Advanced or Higher", "rule": {"grade": ["aow-ht-diff-07", "aow-ht-diff-08"], "min": 1}},
+ "aow-ach-0123": {"id": "aow-ach-0123", "title": "Man Overboard", "desc": "Finish Every High Treason Mission in the Yucatan Peninsula and Florida Strait on Expert", "points": 5, "toast": "Several men, actually. None of them yours. Mostly.", "category": "Difficulty", "secret": "Finish Every Mission in High Treason Theatre 3 on Expert", "rule": {"grade": ["aow-ht-diff-07", "aow-ht-diff-08"], "min": 2}},
+ "aow-ach-0124": {"id": "aow-ach-0124", "title": "Rum Do", "desc": "Finish Every High Treason Mission in Cuba on Advanced or Higher", "points": 3, "toast": "Messy, sweaty and oddly enjoyable. Like all the best holidays.", "category": "Difficulty", "secret": "Finish Every Mission in High Treason Theatre 4 on Advanced or Higher", "rule": {"grade": ["aow-ht-diff-09", "aow-ht-diff-10", "aow-ht-diff-11"], "min": 1}},
+ "aow-ach-0125": {"id": "aow-ach-0125", "title": "Hurricane Season", "desc": "Finish Every High Treason Mission in Cuba on Expert", "points": 6, "toast": "Batten down the hatches. Oh, it was you. Carry on.", "category": "Difficulty", "secret": "Finish Every Mission in High Treason Theatre 4 on Expert", "rule": {"grade": ["aow-ht-diff-09", "aow-ht-diff-10", "aow-ht-diff-11"], "min": 2}},
+ "aow-ach-0126": {"id": "aow-ach-0126", "title": "Factor Fifty", "desc": "Finish the High Treason Mission in the Bahamas on Advanced or Higher", "points": 2, "toast": "Well protected and only slightly singed.", "category": "Difficulty", "secret": "Finish the Mission in High Treason Theatre 5 on Advanced or Higher", "rule": {"grade": ["aow-ht-diff-12"], "min": 1}},
+ "aow-ach-0127": {"id": "aow-ach-0127", "title": "Shark-Infested Custard", "desc": "Finish the High Treason Mission in the Bahamas on Expert", "points": 3, "toast": "Thick, yellow and full of teeth. You swam it anyway.", "category": "Difficulty", "secret": "Finish the Mission in High Treason Theatre 5 on Expert", "rule": {"grade": ["aow-ht-diff-12"], "min": 2}},
+ "aow-ach-0128": {"id": "aow-ach-0128", "title": "Countdown Conundrum", "desc": "Finish the High Treason Mission in Cape Canaveral on Advanced or Higher", "points": 2, "toast": "Nine letters: V, I, C, T, O, R, I, E, S. Lovely stuff.", "category": "Difficulty", "secret": "Finish the Mission in High Treason Theatre 6 on Advanced or Higher", "rule": {"grade": ["aow-ht-diff-13"], "min": 1}},
+ "aow-ach-0129": {"id": "aow-ach-0129", "title": "Not Rocket Science", "desc": "Finish the High Treason Mission in Cape Canaveral on Expert", "points": 4, "toast": "Except it was, a bit, and you did it on the hard setting.", "category": "Difficulty", "secret": "Finish the Mission in High Treason Theatre 6 on Expert", "rule": {"grade": ["aow-ht-diff-13"], "min": 2}},
+ "aow-ach-0130": {"id": "aow-ach-0130", "title": "Thirsty Work", "desc": "Finish the High Treason Mission in the Taklamakan Desert on Advanced or Higher", "points": 3, "toast": "You've earned a pint of something cold and extremely wet.", "category": "Difficulty", "secret": "Finish the Mission in High Treason Theatre 7 on Advanced or Higher", "rule": {"grade": ["aow-ht-diff-14"], "min": 1}},
+ "aow-ach-0131": {"id": "aow-ach-0131", "title": "Point of No Return", "desc": "Finish the High Treason Mission in the Taklamakan Desert on Expert", "points": 6, "toast": "And yet here you are, back again, asking what's for tea.", "category": "Difficulty", "secret": "Finish the Mission in High Treason Theatre 7 on Expert", "rule": {"grade": ["aow-ht-diff-14"], "min": 2}},
+ "aow-ach-0132": {"id": "aow-ach-0132", "title": "Seasoned Traitor", "desc": "Finish All Fourteen High Treason Missions on Advanced or Higher", "points": 8, "toast": "Lightly salted, thoroughly battered. Goes well with chips.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-ht-diff-01", "aow-ht-diff-02", "aow-ht-diff-03", "aow-ht-diff-04", "aow-ht-diff-05", "aow-ht-diff-06", "aow-ht-diff-07", "aow-ht-diff-08", "aow-ht-diff-09", "aow-ht-diff-10", "aow-ht-diff-11", "aow-ht-diff-12", "aow-ht-diff-13", "aow-ht-diff-14"], "min": 1}},
+ "aow-ach-0133": {"id": "aow-ach-0133", "title": "Hanged, Drawn and Unbothered", "desc": "Finish All Fourteen High Treason Missions on Expert", "points": 12, "toast": "They threw the book at you and you read it aloud in a silly voice. Outstanding.", "category": "Difficulty", "secret": null, "rule": {"grade": ["aow-ht-diff-01", "aow-ht-diff-02", "aow-ht-diff-03", "aow-ht-diff-04", "aow-ht-diff-05", "aow-ht-diff-06", "aow-ht-diff-07", "aow-ht-diff-08", "aow-ht-diff-09", "aow-ht-diff-10", "aow-ht-diff-11", "aow-ht-diff-12", "aow-ht-diff-13", "aow-ht-diff-14"], "min": 2}},
+ "aow-ach-0134": {"id": "aow-ach-0134", "title": "Stars and Strikes", "desc": "Win an Engagement As the U.S. Army", "points": 2, "toast": "Loud, expensive and slightly late to the party. Extremely authentic.", "category": "Engagement", "secret": null, "rule": {"all": ["aow-da-eng-usa"]}},
+ "aow-ach-0135": {"id": "aow-ach-0135", "title": "Talon Show", "desc": "Win an Engagement As Task Force Talon", "points": 2, "toast": "Four yeses from the judges and one very large repair bill.", "category": "Engagement", "secret": null, "rule": {"all": ["aow-da-eng-tft"]}},
+ "aow-ach-0136": {"id": "aow-ach-0136", "title": "Oil's Well That Ends Well", "desc": "Win an Engagement As the Consortium", "points": 2, "toast": "You make a worryingly good villain. Do you own a cat?", "category": "Engagement", "secret": null, "rule": {"all": ["aow-da-eng-cst"]}},
+ "aow-ach-0137": {"id": "aow-ach-0137", "title": "Artificial Indignation", "desc": "Beat an AI Opponent on Its Hardest Setting", "points": 4, "toast": "The computer is not angry, it's just disappointed. No, hang on, it's angry.", "category": "Engagement", "secret": null, "rule": {"all": ["aow-da-eng-hard"]}},
+ "aow-ach-0138": {"id": "aow-ach-0138", "title": "Outnumbered, Not Outgunned", "desc": "Win an Engagement Alone Against Two or More AI Opponents", "points": 3, "toast": "They sent everybody. They should have sent more.", "category": "Engagement", "secret": null, "rule": {"all": ["aow-da-eng-multi"]}},
+ "aow-ach-0139": {"id": "aow-ach-0139", "title": "Equal Opportunities Warmonger", "desc": "Win an Engagement With All Three Factions", "points": 3, "toast": "No loyalties, no scruples, no favourites. You'd do well in consultancy.", "category": "Engagement", "secret": null, "rule": {"all": ["aow-da-eng-usa", "aow-da-eng-tft", "aow-da-eng-cst"]}},
+ "aow-ach-0140": {"id": "aow-ach-0140", "title": "Eviction Notice", "desc": "Win a High Treason Engagement by Destroy Enemy HQ", "points": 3, "toast": "One headquarters, vacated at short notice. They won't be getting the deposit back.", "category": "Engagement", "secret": null, "rule": {"all": ["aow-ht-eng-hq"]}},
+ "aow-ach-0141": {"id": "aow-ach-0141", "title": "Full House", "desc": "Win a High Treason Engagement by POW Run", "points": 3, "toast": "Fifty guests, one bathroom. Somebody's got to do breakfast.", "category": "Engagement", "secret": null, "rule": {"all": ["aow-ht-eng-pow"]}},
+ "aow-ach-0142": {"id": "aow-ach-0142", "title": "Ten Green Missiles", "desc": "Win a High Treason Engagement by WMD Run", "points": 4, "toast": "Standing in a row, all pointed at the neighbours. Village fetes have changed.", "category": "Engagement", "secret": null, "rule": {"all": ["aow-ht-eng-wmd"]}},
+ "aow-ach-0143": {"id": "aow-ach-0143", "title": "Hire Purchase", "desc": "Win a High Treason Engagement With a Hired Mercenary Team", "points": 2, "toast": "They work by the second and invoice by the crater. Worth every penny.", "category": "Engagement", "secret": null, "rule": {"all": ["aow-ht-eng-merc"]}},
+ "aow-ach-0144": {"id": "aow-ach-0144", "title": "Have You Tried Turning It Off?", "desc": "Beat a High Treason AI Opponent on Its Hardest Setting", "points": 4, "toast": "The new and improved computer opponent, comprehensively switched off at the wall.", "category": "Engagement", "secret": null, "rule": {"all": ["aow-ht-eng-hard"]}},
+ "aow-ach-0145": {"id": "aow-ach-0145", "title": "Hat-Trick of Dirty Tricks", "desc": "Win by All Three Special Victory Conditions", "points": 4, "toast": "Three ways to win and not one of them polite. Take the match ball home.", "category": "Engagement", "secret": null, "rule": {"all": ["aow-ht-eng-hq", "aow-ht-eng-pow", "aow-ht-eng-wmd"]}}
+};
+/* Everything that can be logged. */
+const DATA = {
+ "chapters": [
+  {"id": "aow-da-ch-01", "g": "da", "n": 1, "m": 1, "name": "Prologue"},
+  {"id": "aow-da-ch-02", "g": "da", "n": 2, "m": 2, "name": "A Peaceful Demonstration"},
+  {"id": "aow-da-ch-03", "g": "da", "n": 3, "m": 2, "name": "A Shot in the Fog"},
+  {"id": "aow-da-ch-04", "g": "da", "n": 4, "m": 3, "name": "Traffic Jam"},
+  {"id": "aow-da-ch-05", "g": "da", "n": 5, "m": 3, "name": "Walk in the Park"},
+  {"id": "aow-da-ch-06", "g": "da", "n": 6, "m": 3, "name": "We're Going In!"},
+  {"id": "aow-da-ch-07", "g": "da", "n": 7, "m": 4, "name": "Our People Need Us Here"},
+  {"id": "aow-da-ch-08", "g": "da", "n": 8, "m": 4, "name": "Golden Gate Under Threat"},
+  {"id": "aow-da-ch-09", "g": "da", "n": 9, "m": 4, "name": "Opening S.F. Air Space"},
+  {"id": "aow-da-ch-10", "g": "da", "n": 10, "m": 5, "name": "Financial Interests in Frisco"},
+  {"id": "aow-da-ch-11", "g": "da", "n": 11, "m": 5, "name": "Healing and Progression"},
+  {"id": "aow-da-ch-12", "g": "da", "n": 12, "m": 5, "name": "Peers and Prototypes"},
+  {"id": "aow-da-ch-13", "g": "da", "n": 13, "m": 6, "name": "USS Truman to the Rescue"},
+  {"id": "aow-da-ch-14", "g": "da", "n": 14, "m": 6, "name": "New Planes For New Strikes"},
+  {"id": "aow-da-ch-15", "g": "da", "n": 15, "m": 7, "name": "Sand Between the Toes Again"},
+  {"id": "aow-da-ch-16", "g": "da", "n": 16, "m": 7, "name": "Tracks in the Sand"},
+  {"id": "aow-da-ch-17", "g": "da", "n": 17, "m": 8, "name": "At the Gates of Oil Hell"},
+  {"id": "aow-da-ch-18", "g": "da", "n": 18, "m": 8, "name": "Countdown to Mayhem"},
+  {"id": "aow-da-ch-19", "g": "da", "n": 19, "m": 9, "name": "Ever Been to Russia"},
+  {"id": "aow-da-ch-20", "g": "da", "n": 20, "m": 9, "name": "Strong Enough to Strike"},
+  {"id": "aow-da-ch-21", "g": "da", "n": 21, "m": 10, "name": "Under the Kalinin Sun"},
+  {"id": "aow-da-ch-22", "g": "da", "n": 22, "m": 10, "name": "Blowing the Enemy's Fuses"},
+  {"id": "aow-da-ch-23", "g": "da", "n": 23, "m": 10, "name": "A Very Sensitive Situation"},
+  {"id": "aow-da-ch-24", "g": "da", "n": 24, "m": 11, "name": "Operation Under Cover"},
+  {"id": "aow-da-ch-25", "g": "da", "n": 25, "m": 11, "name": "With Us or Against Us?"},
+  {"id": "aow-da-ch-26", "g": "da", "n": 26, "m": 11, "name": "Strange Bedfellows"},
+  {"id": "aow-da-ch-27", "g": "da", "n": 27, "m": 12, "name": "The American Way of Fighting"},
+  {"id": "aow-da-ch-28", "g": "da", "n": 28, "m": 12, "name": "VIPs to Rescue"},
+  {"id": "aow-da-ch-29", "g": "da", "n": 29, "m": 13, "name": "A Major Hide and Seek Game"},
+  {"id": "aow-da-ch-30", "g": "da", "n": 30, "m": 13, "name": "Escort and Extract"},
+  {"id": "aow-da-ch-31", "g": "da", "n": 31, "m": 14, "name": "The Law of the Lawn"},
+  {"id": "aow-da-ch-32", "g": "da", "n": 32, "m": 14, "name": "Go For the Birds"},
+  {"id": "aow-da-ch-33", "g": "da", "n": 33, "m": 14, "name": "The Last Stronghold"},
+  {"id": "aow-ht-ch-01", "g": "ht", "n": 1, "m": 1, "name": "A Rude Awakening"},
+  {"id": "aow-ht-ch-02", "g": "ht", "n": 2, "m": 1, "name": "Precious Cargo"},
+  {"id": "aow-ht-ch-03", "g": "ht", "n": 3, "m": 2, "name": "Fasten Your Seatbelts"},
+  {"id": "aow-ht-ch-04", "g": "ht", "n": 4, "m": 2, "name": "Dead President"},
+  {"id": "aow-ht-ch-05", "g": "ht", "n": 5, "m": 3, "name": "Manhattan Transfer"},
+  {"id": "aow-ht-ch-06", "g": "ht", "n": 6, "m": 3, "name": "Great Balls of Fire"},
+  {"id": "aow-ht-ch-07", "g": "ht", "n": 7, "m": 4, "name": "Rotten to the Core"},
+  {"id": "aow-ht-ch-08", "g": "ht", "n": 8, "m": 4, "name": "Coming to the Rescue"},
+  {"id": "aow-ht-ch-09", "g": "ht", "n": 9, "m": 5, "name": "Way to Survive"},
+  {"id": "aow-ht-ch-10", "g": "ht", "n": 10, "m": 5, "name": "Ray of Light"},
+  {"id": "aow-ht-ch-11", "g": "ht", "n": 11, "m": 5, "name": "The 83rd Hour"},
+  {"id": "aow-ht-ch-12", "g": "ht", "n": 12, "m": 6, "name": "Rhythm in Stealth"},
+  {"id": "aow-ht-ch-13", "g": "ht", "n": 13, "m": 6, "name": "Shadow of Oz"},
+  {"id": "aow-ht-ch-14", "g": "ht", "n": 14, "m": 7, "name": "Sunset Harbor"},
+  {"id": "aow-ht-ch-15", "g": "ht", "n": 15, "m": 7, "name": "X-357"},
+  {"id": "aow-ht-ch-16", "g": "ht", "n": 16, "m": 7, "name": "Typhoon Trident"},
+  {"id": "aow-ht-ch-17", "g": "ht", "n": 17, "m": 8, "name": "The Hunt"},
+  {"id": "aow-ht-ch-18", "g": "ht", "n": 18, "m": 8, "name": "S.O.S. Tarawa"},
+  {"id": "aow-ht-ch-19", "g": "ht", "n": 19, "m": 9, "name": "Cuba Landing"},
+  {"id": "aow-ht-ch-20", "g": "ht", "n": 20, "m": 9, "name": "Airstrike"},
+  {"id": "aow-ht-ch-21", "g": "ht", "n": 21, "m": 9, "name": "Good Morning, Mr President"},
+  {"id": "aow-ht-ch-22", "g": "ht", "n": 22, "m": 10, "name": "Adios Pampa Mia"},
+  {"id": "aow-ht-ch-23", "g": "ht", "n": 23, "m": 10, "name": "Diesel in the Jungle"},
+  {"id": "aow-ht-ch-24", "g": "ht", "n": 24, "m": 10, "name": "Cuba Libre"},
+  {"id": "aow-ht-ch-25", "g": "ht", "n": 25, "m": 11, "name": "Drop Zone"},
+  {"id": "aow-ht-ch-26", "g": "ht", "n": 26, "m": 11, "name": "The Insurgent Senator"},
+  {"id": "aow-ht-ch-27", "g": "ht", "n": 27, "m": 12, "name": "The Grand Bahamas"},
+  {"id": "aow-ht-ch-28", "g": "ht", "n": 28, "m": 12, "name": "The Laws of Gravity"},
+  {"id": "aow-ht-ch-29", "g": "ht", "n": 29, "m": 13, "name": "The Shuttle of Fate"},
+  {"id": "aow-ht-ch-30", "g": "ht", "n": 30, "m": 13, "name": "Spinner Launcher"},
+  {"id": "aow-ht-ch-31", "g": "ht", "n": 31, "m": 13, "name": "Battle for the Cape"},
+  {"id": "aow-ht-ch-32", "g": "ht", "n": 32, "m": 14, "name": "Alien Intrusion"},
+  {"id": "aow-ht-ch-33", "g": "ht", "n": 33, "m": 14, "name": "Shadow Hawk"},
+  {"id": "aow-ht-ch-34", "g": "ht", "n": 34, "m": 14, "name": "Traitors in Our Midst"}
+ ],
+ "missions": [
+  {"id": "aow-da-diff-01", "g": "da", "n": 1, "date": "10 May, 06:20", "ch": ["aow-da-ch-01"], "so": []},
+  {"id": "aow-da-diff-02", "g": "da", "n": 2, "date": "21 May", "ch": ["aow-da-ch-02", "aow-da-ch-03"], "so": []},
+  {"id": "aow-da-diff-03", "g": "da", "n": 3, "date": "21 May, 13:20", "ch": ["aow-da-ch-04", "aow-da-ch-05", "aow-da-ch-06"], "so": []},
+  {"id": "aow-da-diff-04", "g": "da", "n": 4, "date": "23 May, 07:10", "ch": ["aow-da-ch-07", "aow-da-ch-08", "aow-da-ch-09"], "so": []},
+  {"id": "aow-da-diff-05", "g": "da", "n": 5, "date": "23 May, 14:05", "ch": ["aow-da-ch-10", "aow-da-ch-11", "aow-da-ch-12"], "so": ["aow-da-side-05-swat-units", "aow-da-side-05-hostages"]},
+  {"id": "aow-da-diff-06", "g": "da", "n": 6, "date": "8 June, 08:15", "ch": ["aow-da-ch-13", "aow-da-ch-14"], "so": ["aow-da-side-06-oil-tankers", "aow-da-side-06-generators"]},
+  {"id": "aow-da-diff-07", "g": "da", "n": 7, "date": "9 June, 18:00", "ch": ["aow-da-ch-15", "aow-da-ch-16"], "so": ["aow-da-side-07-air-tower", "aow-da-side-07-sa12"]},
+  {"id": "aow-da-diff-08", "g": "da", "n": 8, "date": "11 June, 10:20", "ch": ["aow-da-ch-17", "aow-da-ch-18"], "so": ["aow-da-side-08-reactors"]},
+  {"id": "aow-da-diff-09", "g": "da", "n": 9, "date": "18 June, 12:05", "ch": ["aow-da-ch-19", "aow-da-ch-20"], "so": ["aow-da-side-09-barracks", "aow-da-side-09-pathfinders", "aow-da-side-09-reactors", "aow-da-side-09-dirt-road"]},
+  {"id": "aow-da-diff-10", "g": "da", "n": 10, "date": "20 June, 06:30", "ch": ["aow-da-ch-21", "aow-da-ch-22", "aow-da-ch-23"], "so": ["aow-da-side-10-engineers"]},
+  {"id": "aow-da-diff-11", "g": "da", "n": 11, "date": "20 June, 18:45", "ch": ["aow-da-ch-24", "aow-da-ch-25", "aow-da-ch-26"], "so": ["aow-da-side-11-first-armored", "aow-da-side-11-chopper-pad", "aow-da-side-11-sa12", "aow-da-side-11-pows", "aow-da-side-11-tac-site"]},
+  {"id": "aow-da-diff-12", "g": "da", "n": 12, "date": "22 June, 08:00", "ch": ["aow-da-ch-27", "aow-da-ch-28"], "so": ["aow-da-side-12-swat-teams", "aow-da-side-12-intel-post"]},
+  {"id": "aow-da-diff-13", "g": "da", "n": 13, "date": "22 June, 09:15", "ch": ["aow-da-ch-29", "aow-da-ch-30"], "so": []},
+  {"id": "aow-da-diff-14", "g": "da", "n": 14, "date": "22 June, 10:00", "ch": ["aow-da-ch-31", "aow-da-ch-32", "aow-da-ch-33"], "so": ["aow-da-side-14-west-bank", "aow-da-side-14-east-bank", "aow-da-side-14-north-bank", "aow-da-side-14-repair-centre", "aow-da-side-14-east-generators", "aow-da-side-14-west-generators"]},
+  {"id": "aow-ht-diff-01", "g": "ht", "n": 1, "date": "T-3 days, 00:30", "ch": ["aow-ht-ch-01", "aow-ht-ch-02"], "so": []},
+  {"id": "aow-ht-diff-02", "g": "ht", "n": 2, "date": "T-3 days, 00:45", "ch": ["aow-ht-ch-03", "aow-ht-ch-04"], "so": ["aow-ht-side-02-swat-1", "aow-ht-side-02-swat-2", "aow-ht-side-02-swat-3"]},
+  {"id": "aow-ht-diff-03", "g": "ht", "n": 3, "date": "T-3 days, 01:00", "ch": ["aow-ht-ch-05", "aow-ht-ch-06"], "so": []},
+  {"id": "aow-ht-diff-04", "g": "ht", "n": 4, "date": "T-3 days, 07:30", "ch": ["aow-ht-ch-07", "aow-ht-ch-08"], "so": ["aow-ht-side-04-computer-data"]},
+  {"id": "aow-ht-diff-05", "g": "ht", "n": 5, "date": "T-3 days, 12:04", "ch": ["aow-ht-ch-09", "aow-ht-ch-10", "aow-ht-ch-11"], "so": ["aow-ht-side-05-vehicles", "aow-ht-side-05-bunkers", "aow-ht-side-05-power", "aow-ht-side-05-air-threat"]},
+  {"id": "aow-ht-diff-06", "g": "ht", "n": 6, "date": "T-3 days, 21:26", "ch": ["aow-ht-ch-12", "aow-ht-ch-13"], "so": []},
+  {"id": "aow-ht-diff-07", "g": "ht", "n": 7, "date": "T-2 days, 05:12", "ch": ["aow-ht-ch-14", "aow-ht-ch-15", "aow-ht-ch-16"], "so": []},
+  {"id": "aow-ht-diff-08", "g": "ht", "n": 8, "date": "T-2 days, 11:26", "ch": ["aow-ht-ch-17", "aow-ht-ch-18"], "so": []},
+  {"id": "aow-ht-diff-09", "g": "ht", "n": 9, "date": "T-2 days, 17:45", "ch": ["aow-ht-ch-19", "aow-ht-ch-20", "aow-ht-ch-21"], "so": []},
+  {"id": "aow-ht-diff-10", "g": "ht", "n": 10, "date": "T-2 days, 20:45", "ch": ["aow-ht-ch-22", "aow-ht-ch-23", "aow-ht-ch-24"], "so": []},
+  {"id": "aow-ht-diff-11", "g": "ht", "n": 11, "date": "T-1 day, 05:45", "ch": ["aow-ht-ch-25", "aow-ht-ch-26"], "so": []},
+  {"id": "aow-ht-diff-12", "g": "ht", "n": 12, "date": "T-1 day, 20:54", "ch": ["aow-ht-ch-27", "aow-ht-ch-28"], "so": []},
+  {"id": "aow-ht-diff-13", "g": "ht", "n": 13, "date": "T-60 minutes", "ch": ["aow-ht-ch-29", "aow-ht-ch-30", "aow-ht-ch-31"], "so": []},
+  {"id": "aow-ht-diff-14", "g": "ht", "n": 14, "date": "T+1 day, 12:01", "ch": ["aow-ht-ch-32", "aow-ht-ch-33", "aow-ht-ch-34"], "so": []}
+ ],
+ "side": [
+  {"id": "aow-da-side-05-swat-units", "g": "da", "m": 5, "name": "Find the missing SWAT units", "done": "The San Mateo, Alameda and Marin County SWAT units are under your command"},
+  {"id": "aow-da-side-05-hostages", "g": "da", "m": 5, "name": "Free the police station hostages", "done": "The police station is clear and the hostages reach your Hospital or Headquarters"},
+  {"id": "aow-da-side-06-oil-tankers", "g": "da", "m": 6, "name": "Destroy the oil tankers", "done": "The parked tanker convoy is destroyed"},
+  {"id": "aow-da-side-06-generators", "g": "da", "m": 6, "name": "Destroy the power generators", "done": "The western reactors feeding the railgun turrets are destroyed"},
+  {"id": "aow-da-side-07-air-tower", "g": "da", "m": 7, "name": "Destroy the enemy air control tower", "done": "The marked tower is destroyed and the MiG-21 strikes stop"},
+  {"id": "aow-da-side-07-sa12", "g": "da", "m": 7, "name": "Destroy the SA-12 site", "done": "The marked SA-12 launchers are destroyed"},
+  {"id": "aow-da-side-08-reactors", "g": "da", "m": 8, "name": "Destroy the reactors near the entrance", "done": "The reactors powering the gate defences are destroyed"},
+  {"id": "aow-da-side-09-barracks", "g": "da", "m": 9, "name": "Destroy the enemy barracks", "done": "The barracks north of the highway is destroyed"},
+  {"id": "aow-da-side-09-pathfinders", "g": "da", "m": 9, "name": "Locate all the missing Pathfinders", "done": "All three Pathfinder squads are found"},
+  {"id": "aow-da-side-09-reactors", "g": "da", "m": 9, "name": "Destroy the tokamak reactors", "done": "The reactors powering the railgun turrets are destroyed"},
+  {"id": "aow-da-side-09-dirt-road", "g": "da", "m": 9, "name": "Scout the unpaved road", "done": "Infantry have explored the dirt road by the reactors"},
+  {"id": "aow-da-side-10-engineers", "g": "da", "m": 10, "name": "Extract the power plant engineers", "done": "The engineers reach the Task Force Talon Headquarters"},
+  {"id": "aow-da-side-11-first-armored", "g": "da", "m": 11, "name": "Rally the First Armored Division", "done": "You have entered the division's base and taken command of it"},
+  {"id": "aow-da-side-11-chopper-pad", "g": "da", "m": 11, "name": "Destroy the Chopper Pad", "done": "The Chopper Pad in the centre of the enemy base is destroyed"},
+  {"id": "aow-da-side-11-sa12", "g": "da", "m": 11, "name": "Destroy the SA-12 launcher site", "done": "The north-east SA-12 site is destroyed"},
+  {"id": "aow-da-side-11-pows", "g": "da", "m": 11, "name": "Free the American POWs", "done": "The prisoners are back at your base"},
+  {"id": "aow-da-side-11-tac-site", "g": "da", "m": 11, "name": "Destroy the tactical weapon launch site", "done": "The launch site is found and destroyed"},
+  {"id": "aow-da-side-12-swat-teams", "g": "da", "m": 12, "name": "Take command of every SWAT team", "done": "All SWAT teams are under your control"},
+  {"id": "aow-da-side-12-intel-post", "g": "da", "m": 12, "name": "Cut off the enemy's intel", "done": "The hidden command outpost is destroyed"},
+  {"id": "aow-da-side-14-west-bank", "g": "da", "m": 14, "name": "Take the western bank building", "done": "The western bank is captured"},
+  {"id": "aow-da-side-14-east-bank", "g": "da", "m": 14, "name": "Take the eastern bank building", "done": "The eastern bank is captured"},
+  {"id": "aow-da-side-14-north-bank", "g": "da", "m": 14, "name": "Take the northern bank building", "done": "The northern bank is captured"},
+  {"id": "aow-da-side-14-repair-centre", "g": "da", "m": 14, "name": "Destroy the enemy repair centre", "done": "The repair centre is destroyed"},
+  {"id": "aow-da-side-14-east-generators", "g": "da", "m": 14, "name": "Destroy the eastern generators", "done": "The generators to the east are destroyed"},
+  {"id": "aow-da-side-14-west-generators", "g": "da", "m": 14, "name": "Destroy the western generators", "done": "The generators to the west are destroyed"},
+  {"id": "aow-ht-side-02-swat-1", "g": "ht", "m": 2, "name": "Make contact with SWAT Team 1", "done": "SWAT Team 1 is found and its perimeter is secure"},
+  {"id": "aow-ht-side-02-swat-2", "g": "ht", "m": 2, "name": "Make contact with SWAT Team 2", "done": "SWAT Team 2 is found and its perimeter is secure"},
+  {"id": "aow-ht-side-02-swat-3", "g": "ht", "m": 2, "name": "Make contact with SWAT Team 3", "done": "SWAT Team 3 is found and its perimeter is secure"},
+  {"id": "aow-ht-side-04-computer-data", "g": "ht", "m": 4, "name": "Retrieve all the data from the main computer", "done": "The data is recovered"},
+  {"id": "aow-ht-side-05-vehicles", "g": "ht", "m": 5, "name": "Take control of all the abandoned vehicles", "done": "Every abandoned vehicle is yours"},
+  {"id": "aow-ht-side-05-bunkers", "g": "ht", "m": 5, "name": "Take control of the ammunition bunkers", "done": "The storage bunkers are captured"},
+  {"id": "aow-ht-side-05-power", "g": "ht", "m": 5, "name": "Destroy the enemy's power supplies", "done": "The generators feeding the defences are destroyed"},
+  {"id": "aow-ht-side-05-air-threat", "g": "ht", "m": 5, "name": "Eliminate the air threat", "done": "The enemy radar is destroyed and the A-10 strikes stop"}
+ ],
+ "engagement": [
+  {"id": "aow-da-eng-usa", "g": "da", "name": "Win as the U.S. Army", "done": "Win an Engagement playing the U.S. Army"},
+  {"id": "aow-da-eng-tft", "g": "da", "name": "Win as Task Force Talon", "done": "Win an Engagement playing Task Force Talon"},
+  {"id": "aow-da-eng-cst", "g": "da", "name": "Win as the Consortium", "done": "Win an Engagement playing the Consortium"},
+  {"id": "aow-da-eng-hard", "g": "da", "name": "Beat the hardest AI", "done": "Win an Engagement against an AI opponent set to its hardest difficulty"},
+  {"id": "aow-da-eng-multi", "g": "da", "name": "Win while outnumbered", "done": "Win an Engagement alone against two or more AI opponents on other teams"},
+  {"id": "aow-ht-eng-hq", "g": "ht", "name": "Win by Destroy Enemy HQ", "done": "Win an Engagement with the Destroy Enemy HQ condition switched on"},
+  {"id": "aow-ht-eng-pow", "g": "ht", "name": "Win a POW Run", "done": "Win an Engagement by POW Run: be first to hold fifty prisoners"},
+  {"id": "aow-ht-eng-wmd", "g": "ht", "name": "Win a WMD Run", "done": "Win an Engagement by WMD Run: have ten tactical weapons ready to launch"},
+  {"id": "aow-ht-eng-merc", "g": "ht", "name": "Win with hired help", "done": "Win an Engagement after hiring at least one mercenary team"},
+  {"id": "aow-ht-eng-hard", "g": "ht", "name": "Beat the hardest High Treason AI", "done": "Win a High Treason Engagement against an AI opponent set to its hardest difficulty"}
+ ],
+ "theatres": [
+  {"id": "da-libya", "name": "Libya", "op": "Operation Morning Strike", "ms": ["aow-da-diff-01"]},
+  {"id": "da-london", "name": "London", "op": "Operation Silver Star", "ms": ["aow-da-diff-02", "aow-da-diff-03"]},
+  {"id": "da-sf", "name": "San Francisco", "op": "Operation Rolling Sea", "ms": ["aow-da-diff-04", "aow-da-diff-05"]},
+  {"id": "da-egypt", "name": "Egypt", "op": "Operation Falling Hawk", "ms": ["aow-da-diff-06", "aow-da-diff-07", "aow-da-diff-08"]},
+  {"id": "da-russia", "name": "Russia", "op": "Operation Red Viper", "ms": ["aow-da-diff-09", "aow-da-diff-10", "aow-da-diff-11"]},
+  {"id": "da-dc", "name": "Washington, D.C.", "op": "Operation Rushmore", "ms": ["aow-da-diff-12", "aow-da-diff-13", "aow-da-diff-14"]},
+  {"id": "ht-nyc", "name": "New York City", "op": "", "ms": ["aow-ht-diff-01", "aow-ht-diff-02", "aow-ht-diff-03"]},
+  {"id": "ht-mccoy", "name": "Fort McCoy", "op": "", "ms": ["aow-ht-diff-04", "aow-ht-diff-05", "aow-ht-diff-06"]},
+  {"id": "ht-yucatan", "name": "Yucatan Peninsula and Florida Strait", "op": "", "ms": ["aow-ht-diff-07", "aow-ht-diff-08"]},
+  {"id": "ht-cuba", "name": "Cuba", "op": "", "ms": ["aow-ht-diff-09", "aow-ht-diff-10", "aow-ht-diff-11"]},
+  {"id": "ht-bahamas", "name": "The Bahamas", "op": "", "ms": ["aow-ht-diff-12"]},
+  {"id": "ht-cape", "name": "Cape Canaveral", "op": "", "ms": ["aow-ht-diff-13"]},
+  {"id": "ht-takla", "name": "Taklamakan Desert", "op": "", "ms": ["aow-ht-diff-14"]}
+ ],
+ "sources": [
+  ["Act of War Wiki: Direct Action campaign", "https://actofwar.fandom.com/wiki/Act_of_War:_Direct_Action_campaign"],
+  ["Act of War Wiki: High Treason campaign", "https://actofwar.fandom.com/wiki/Act_of_War:_High_Treason_campaign"],
+  ["GameFAQs guide by skye07", "https://gamefaqs.gamespot.com/pc/922366-act-of-war-direct-action/faqs/38795"],
+  ["Game Destroyer's High Treason videos", "https://www.youtube.com/watch?v=9JxJWIVP9n8"],
+  ["Direct Action manual", "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2710/manuals/manual_en.pdf"],
+  ["High Treason manual", "http://img3.wikia.nocookie.net/__cb20140220030746/actofwar/images/4/4f/HT_Manual_En.pdf"],
+  ["Act of War Wiki: Engagement mode", "https://actofwar.fandom.com/wiki/Engagement_mode"]
+ ]
+};
+
+const KEY = "aow-tracker-v1", GAME = "aow", TOTAL = 1000, TOAST_MS = 15000;
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ACH = Object.values(ACHIEVEMENTS);
+const GAMES = {da: "Direct Action", ht: "High Treason"};
+const VIEWS = [["da", "Campaign"], ["ht", "High Treason"], ["eng", "Engagement"], ["ach", "Achievements"]];
+const by = (list) => Object.fromEntries(list.map(x => [x.id, x]));
+const CH = by(DATA.chapters), MI = by(DATA.missions), SI = by(DATA.side), EN = by(DATA.engagement), TH = by(DATA.theatres);
+const TICKS = {...CH, ...SI, ...EN};
+const refs = a => a.rule.all || a.rule.grade;
+const FEEDS = {};
+for (const a of ACH) for (const id of refs(a)) (FEEDS[id] = FEEDS[id] || []).push(a);
+const missionOf = id => CH[id] ? DATA.missions.find(m => m.ch.includes(id)) : SI[id] ? DATA.missions.find(m => m.so.includes(id)) : MI[id];
+const theatreOf = m => DATA.theatres.find(t => t.ms.includes(m.id));
+
+/* ---------- state ---------- */
+const blank = () => ({game: GAME, version: 1, ticks: {}, grades: {}, granted: {}, revealed: {}, dismissed: {}, awards: {}, resume: null, notify: window.MediaDashboardGuide?.popups!==false, settings: {revealAll: false}});
+function clean(raw) {
+  const s = blank(), skipped = [], obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+  const iso = v => typeof v === "string" && !isNaN(Date.parse(v)) ? v : null;
+  for (const [k, v] of Object.entries(obj(raw.ticks))) if (TICKS[k]) { if (v) s.ticks[k] = iso(v) || true; } else skipped.push(k);
+  for (const [k, v] of Object.entries(obj(raw.grades))) {
+    if (!MI[k]) { skipped.push(k); continue; }
+    const n = Number(v && typeof v === "object" ? v.v : v);
+    if (n === 1 || n === 2) s.grades[k] = {v: n, at: iso(v.at) || null};
+  }
+  for (const k of ["granted", "dismissed"]) for (const id of Object.keys(obj(raw[k]))) if (MI[id]) s[k][id] = true;
+  for (const id of Object.keys(obj(raw.revealed))) if (CH[id] || TH[id]) s.revealed[id] = true;
+  for (const [k, v] of Object.entries(obj(raw.awards))) if (ACHIEVEMENTS[k]) s.awards[k] = iso(v); else skipped.push(k);
+  const r = obj(raw.resume); if (TICKS[r.id] || MI[r.id]) s.resume = {id: r.id};
+  const t = obj(raw.settings), no = raw.notify ?? t.toasts; s.settings = {revealAll: t.revealAll === true}; if (typeof no === "boolean") s.notify = no; // kept under settings before
+  return {state: s, skipped};
+}
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) S = clean(JSON.parse(raw)).state; } catch (e) { /* storage blocked: keep going in memory */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- scoring ---------- */
+const level = id => S.grades[id] ? S.grades[id].v : 0;
+const has = (a, id) => a.rule.all ? !!S.ticks[id] : level(id) >= a.rule.min;
+const progress = a => { const r = refs(a); return [r.filter(id => has(a, id)).length, r.length]; };
+const earned = a => Object.prototype.hasOwnProperty.call(S.awards, a.id);
+const points = () => Math.round(ACH.reduce((n, a) => n + (earned(a) ? a.points : 0), 0) * 1000) / 1000;
+const units = () => [Object.keys(S.ticks).length + Object.values(S.grades).reduce((n, g) => n + g.v, 0), Object.keys(TICKS).length + DATA.missions.length * 2];
+function lastTime(a) { // for imports without a recorded date: use the real time of the last tick, never an invented one
+  const t = refs(a).map(id => a.rule.all ? S.ticks[id] : S.grades[id].at);
+  return t.every(x => typeof x === "string") ? t.sort((x, y) => Date.parse(x) - Date.parse(y)).pop() : null;
+}
+function recompute(imported) {
+  const fresh = [], now = new Date().toISOString();
+  for (const a of ACH) {
+    const [n, t] = progress(a), on = n === t;
+    if (on && !earned(a)) { S.awards[a.id] = imported ? lastTime(a) : now; fresh.push(a); }
+    else if (!on && earned(a)) delete S.awards[a.id];
+  }
+  return fresh;
+}
+function payload() {
+  const [completed, total] = units();
+  return {earned: points(), total: TOTAL, objectives: {completed, total},
+    achievements: ACH.filter(earned).map(a => { const o = {id: a.id, title: a.title + " - " + a.desc, points: a.points}; if (S.awards[a.id]) o.earnedAt = S.awards[a.id]; return o; })};
+}
+function publish() {
+  const p = payload();
+  try { localStorage.setItem('gamerscore', JSON.stringify(p)); } catch (e) {}
+  try { window.MediaDashboardGamerscore?.publish(p); } catch (e) {}
+}
+function commit(quiet, imported) {
+  const fresh = recompute(imported); save(); publish();
+  if (!quiet) fresh.forEach(queueToast);
+  render();
+  return fresh;
+}
+
+/* ---------- logging ---------- */
+let notice = null; // {mission, text, undo}
+function setTick(id, on) {
+  notice = null;
+  if (on) { S.ticks[id] = new Date().toISOString(); S.resume = {id}; } else delete S.ticks[id];
+  commit();
+}
+function setGrade(id, v) {
+  const m = MI[id]; notice = null;
+  if (v) {
+    S.grades[id] = {v, at: new Date().toISOString()}; S.resume = {id};
+    const miss = m.ch.filter(c => !S.ticks[c]);
+    if (miss.length && !S.granted[id]) { // finishing the mission guarantees its chapters: grant them once
+      const now = new Date().toISOString(); miss.forEach(c => S.ticks[c] = now); S.granted[id] = true;
+      notice = {mission: id, text: `Also ticked ${miss.length === 1 ? "the last chapter" : miss.length + " chapters"}, because finishing the mission covers ${miss.length === 1 ? "it" : "them"}.`, undo: miss};
+    }
+  } else delete S.grades[id];
+  commit();
+}
+function markAll(id) {
+  const now = new Date().toISOString(), m = MI[id];
+  m.ch.forEach(c => { if (!S.ticks[c]) S.ticks[c] = now; });
+  S.resume = {id: m.ch[m.ch.length - 1]}; notice = null; commit();
+}
+
+/* ---------- spoiler-safe names ---------- */
+const chOpen = c => !!(S.ticks[c.id] || S.revealed[c.id] || S.settings.revealAll);
+const thOpen = t => t.id.startsWith("da-") || S.settings.revealAll || S.revealed[t.id] || chaptersIn(t).some(c => chOpen(CH[c]));
+const chaptersIn = t => t.ms.flatMap(m => MI[m].ch);
+const thName = t => thOpen(t) ? t.name : "Theatre " + (DATA.theatres.filter(x => x.id.startsWith("ht-")).indexOf(t) + 1);
+const chName = c => chOpen(c) ? c.name : "Chapter " + c.n;
+const achOpen = a => !a.secret || earned(a) || S.settings.revealAll || (a.rule.all && a.rule.all.length === 1 && S.revealed[a.rule.all[0]]);
+const achTitle = a => achOpen(a) ? a.title : "Secret achievement";
+const achDesc = a => achOpen(a) ? a.desc : a.secret;
+function label(id) {
+  if (CH[id]) { const c = CH[id]; return [chOpen(c) ? c.name : "Chapter " + c.n, `${GAMES[c.g]}, Mission ${c.m}${chOpen(c) ? ", Chapter " + c.n : ""}`]; }
+  if (SI[id]) return [SI[id].name, `${GAMES[SI[id].g]}, Mission ${SI[id].m}, secondary objective`];
+  if (EN[id]) return [EN[id].name, `Engagement, ${GAMES[EN[id].g]}`];
+  const m = MI[id]; return [`Mission ${m.n} difficulty`, `${GAMES[m.g]}, ${thName(theatreOf(m))}`];
+}
+
+/* ---------- view state and history ---------- */
+let V = {view: "da", th: {da: "da-libya", ht: "ht-nyc"}, filter: "all", sort: "list", open: null};
+let openRows = new Set(), confirming = null;
+const snap = () => ({aow: 1, V: JSON.parse(JSON.stringify(V)), y: scrollY});
+const remember = () => { try { history.replaceState(snap(), ""); } catch (e) {} };
+const pushView = () => { try { history.pushState(snap(), ""); } catch (e) {} };
+try { history.scrollRestoration = "manual"; } catch (e) {}
+addEventListener("popstate", e => {
+  if (modal) closeModal(true);
+  if (e.state && e.state.aow) { V = e.state.V; render(); scrollTo(0, e.state.y); }
+});
+let scrollT = 0; addEventListener("scroll", () => { clearTimeout(scrollT); scrollT = setTimeout(() => { if (!modal) remember(); }, 160); }, {passive: true});
+const dock = () => $("#tabs").parentElement.offsetHeight + $(".topbar").offsetHeight;
+function topOfView() { const y = $("#main").getBoundingClientRect().top + scrollY - dock(); if (scrollY > y) scrollTo(0, y); }
+function go(patch, keep) { remember(); Object.assign(V, patch); confirming = null; notice = null; render(); if (!keep) topOfView(); pushView(); }
+
+function jump(id) { // straight to a loggable item or an achievement
+  remember();
+  if (ACHIEVEMENTS[id]) Object.assign(V, {view: "ach", filter: "all", sort: "list", open: id});
+  else if (EN[id]) V.view = "eng";
+  else { const m = missionOf(id); V.view = m.g; V.th = {...V.th, [m.g]: theatreOf(m).id}; }
+  render(); pushView();
+  const el = document.getElementById("i-" + id); if (!el) return;
+  el.scrollIntoView({block: "center"}); el.classList.add("flash");
+  const f = $("input:checked,input[type=checkbox],.achbtn", el); if (f) f.focus({preventScroll: true});
+  remember();
+}
+function resume() { jump(S.resume ? S.resume.id : DATA.chapters[0].id); }
+
+/* ---------- drawing ---------- */
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+const bar = (a, b) => `<div class="bar" aria-hidden="true"><i style="width:${pct(a, b)}%"></i></div>`;
+const CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>';
+function chip(id) {
+  const f = FEEDS[id];
+  if (S.ticks[id]) { const own = f.find(a => refs(a).length === 1); return own ? `<span class="chip got num">${own.points}G</span>` : f.every(earned) ? '<span class="chip got">Done</span>' : nearest(f); }
+  const g = f.filter(a => { const [n, t] = progress(a); return !earned(a) && t - n === 1; }).reduce((n, a) => n + a.points, 0);
+  return g ? `<span class="chip next num" title="Unlocks on this tick">+${g}G</span>` : nearest(f);
+}
+function nearest(f) { const [n, t] = f.map(progress).filter(([a, b]) => a < b).sort((x, y) => (x[1] - x[0]) - (y[1] - y[0]))[0] || [1, 1]; return `<span class="chip num" title="Closest award">${n} of ${t}</span>`; }
+function feedList(id, list) {
+  return `<ul class="feeds" id="f-${id}">` + (list || FEEDS[id]).map(a => { const [n, t] = progress(a);
+    return `<li><span class="p num">${a.points}G</span><button type="button" data-jump="${a.id}">${esc(achTitle(a))}</button><span class="s num">${earned(a) ? "Earned" : t - n === 1 && !(TICKS[id] && S.ticks[id]) ? "Next tick" : n + " of " + t}</span></li>`; }).join("") + "</ul>";
+}
+function row(id, name, sub, extra) {
+  const on = !!S.ticks[id], open = openRows.has(id);
+  return `<div class="row${on ? " on" : ""}" id="i-${id}"><div class="rowline"><label><input type="checkbox" id="c-${id}" data-tick="${id}"${on ? " checked" : ""}><span class="nm"><b>${esc(name)}</b>${sub ? `<em>${esc(sub)}</em>` : ""}</span></label>${extra || ""}${chip(id)}<button type="button" class="more" id="m-${id}" data-more="${id}" aria-expanded="${open}" aria-label="Achievements fed by ${esc(name)}">${CHEV}</button></div>${open ? feedList(id) : ""}</div>`;
+}
+function chapterRow(c) {
+  const open = chOpen(c);
+  return row(c.id, chName(c), open ? "Chapter " + c.n : "Name hidden", open ? "" : `<button type="button" class="btn text" id="r-${c.id}" data-reveal="${c.id}" aria-label="Reveal the name of Chapter ${c.n}">Reveal</button>`);
+}
+function gradeBox(m) {
+  const v = level(m.id), open = openRows.has(m.id);
+  const f = FEEDS[m.id], near = lv => { const a = f.filter(x => x.rule.min === lv)[0], [n, t] = progress(a); return `${n} of ${t}`; };
+  return `<fieldset class="grade block" id="i-${m.id}"><legend class="sr">Mission ${m.n} difficulty</legend>
+  <div class="lab"><span>Difficulty finished on</span><button type="button" class="more" id="m-${m.id}" data-more="${m.id}" aria-expanded="${open}" aria-label="Achievements fed by Mission ${m.n} difficulty">${CHEV}</button></div>
+  <div class="seg">${[["", "Not logged"], ["", "Advanced"], ["", "Expert"]].map(([, n], i) => `<label><input type="radio" name="g-${m.id}" id="g-${m.id}-${i}" value="${i}" data-grade="${m.id}"${v === i ? " checked" : ""}>${n}</label>`).join("")}</div>
+  <p class="hint num">In this theatre: Advanced ${near(1)}, Expert ${near(2)}</p>${open ? feedList(m.id) : ""}</fieldset>`;
+}
+function mission(m) {
+  const n = m.ch.filter(c => S.ticks[c]).length, all = n === m.ch.length, so = m.so.filter(s => !S.ticks[s]).length, v = level(m.id);
+  const full = all && !so && v === 2;
+  let foot = "";
+  if (notice && notice.mission === m.id) foot = `<div class="note"><span>${notice.text}</span><button type="button" class="btn text" id="undo" data-undo="${m.id}">Undo</button></div>`;
+  else if (all && (so || !v) && !S.dismissed[m.id]) {
+    const bits = []; if (so) bits.push(`${so} secondary objective${so > 1 ? "s" : ""}`); if (!v) bits.push("the difficulty, if it was Advanced or Expert");
+    foot = `<div class="note"><span>Mission done. Still to log: ${bits.join(" and ")}.</span><button type="button" class="btn text" id="d-${m.id}" data-dismiss="${m.id}">Dismiss</button></div>`;
+  }
+  const mark = all || m.ch.length < 2 ? "" : confirming === m.id
+    ? `<span><button type="button" class="btn text" id="y-${m.id}" data-yes="${m.id}">Tick all ${m.ch.length}</button><button type="button" class="btn text" id="n-${m.id}" data-no="${m.id}">Cancel</button></span>`
+    : `<button type="button" class="btn text" id="a-${m.id}" data-all="${m.id}">Mark all</button>`;
+  return `<article class="mission" aria-labelledby="h-${m.id}"><div class="mhead"><h3 id="h-${m.id}">Mission ${m.n}<span class="when">${esc(m.date)}</span></h3>${full ? '<span class="done">Fully cleared</span>' : ""}</div>
+  <div class="mbody"><div class="col"><div class="lab"><span class="num">Chapters ${n} of ${m.ch.length}</span>${mark}</div>${m.ch.map(c => chapterRow(CH[c])).join("")}</div>
+  <div class="col">${m.so.length ? `<div class="lab"><span class="num">Secondary objectives ${m.so.length - so} of ${m.so.length}</span></div>${m.so.map(s => row(s, SI[s].name, SI[s].done)).join("")}` : ""}${gradeBox(m)}</div></div>${foot}</article>`;
+}
+function campaign(g) {
+  const ths = DATA.theatres.filter(t => t.id.startsWith(g + "-")), cur = TH[V.th[g]], cs = DATA.chapters.filter(c => c.g === g), d = cs.filter(c => S.ticks[c.id]).length;
+  const near = ACH.filter(a => !earned(a) && refs(a).length > 1 && refs(a).every(id => id.startsWith("aow-" + g))).filter(a => { const [n, t] = progress(a); return t - n === 1; });
+  return `<div class="viewhead"><div><h1>${g === "da" ? "Direct Action campaign" : "High Treason campaign"}</h1><p>Pick a theatre, then log chapters, secondary objectives and difficulty as you finish them. Chapter Selection lets you replay anything you miss.</p></div><div class="big num">${d}<small> of ${cs.length}</small></div></div>
+  <div class="board" style="--n:${ths.length}" role="group" aria-label="Theatres">${ths.map(t => { const c = chaptersIn(t), n = c.filter(x => S.ticks[x]).length; return `<button type="button" class="th" id="t-${t.id}" data-th="${t.id}" aria-pressed="${t === cur}"><b>${esc(thName(t))}</b><span><span class="num">${n} of ${c.length}</span>${bar(n, c.length)}</span></button>`; }).join("")}</div>
+  <div class="thhead"><h2>${esc(thName(cur))}</h2>${cur.op ? `<span class="muted">${esc(cur.op)}</span>` : ""}${thOpen(cur) ? "" : `<button type="button" class="btn text" id="rt-${cur.id}" data-reveal="${cur.id}">Reveal location</button>`}</div>
+  ${cur.ms.map(m => mission(MI[m])).join("")}
+  ${near.length ? `<section class="card"><h2>One tick away</h2>${feedList("near-" + g, near)}</section>` : ""}
+  <p class="hint">Expert means the hardest level on the menu, which the game labels Special Forces. A higher level also counts for the lower one.</p>`;
+}
+function engagement() {
+  const n = DATA.engagement.filter(e => S.ticks[e.id]).length;
+  const box = g => `<section class="card"><h2>${GAMES[g]}</h2><p class="muted small" style="margin:3px 0 6px">${g === "da" ? "One win with each side, then two proper challenges." : "The expansion adds special victory conditions and hired guns."}</p>${DATA.engagement.filter(e => e.g === g).map(e => row(e.id, e.name, e.done)).join("")}</section>`;
+  return `<div class="viewhead"><div><h1>Engagement</h1><p>A taste of the solo skirmish mode against the AI. Any map will do, and one match can tick several of these.</p></div><div class="big num">${n}<small> of ${DATA.engagement.length}</small></div></div><div class="two">${box("da")}${box("ht")}</div>`;
+}
+const fmt = t => { try { return new Date(t).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}); } catch (e) { return ""; } };
+function achItem(a) {
+  const e = earned(a), [n, t] = progress(a), open = V.open === a.id;
+  let ex = "";
+  if (open) ex = (e ? `<p class="quote">${esc(a.toast)}</p>` : "") + `<ul class="feeds" id="f-${a.id}">` + refs(a).map(id => { const [x, y] = label(id); return `<li><button type="button" data-jump="${id}">${esc(x)}</button><span class="s">${has(a, id) ? "Done" : esc(y)}</span></li>`; }).join("") + "</ul>";
+  return `<li class="ach${e ? " got" : ""}" id="i-${a.id}"><button type="button" class="achbtn" id="b-${a.id}" data-open="${a.id}" aria-expanded="${open}"><span class="pts num">${a.points}G</span><span><b>${esc(achTitle(a))}</b><span class="d">${esc(achDesc(a))}</span></span><span class="prog num">${e ? (S.awards[a.id] ? "Earned " + fmt(S.awards[a.id]) : "Earned") : `${n} of ${t}${bar(n, t)}`}</span></button>${ex}</li>`;
+}
+function achievements() {
+  const g = points(), c = ACH.filter(earned).length;
+  let list = ACH.filter(a => V.filter === "all" || earned(a) === (V.filter === "earned")), body = "";
+  const wrap = l => `<div class="card" style="padding:4px 0"><ul class="alist">${l.map(achItem).join("")}</ul></div>`;
+  if (V.sort === "list") for (const cat of [...new Set(ACH.map(a => a.category))]) {
+    const l = list.filter(a => a.category === cat); if (!l.length) continue;
+    const all = ACH.filter(a => a.category === cat), eg = all.filter(earned).reduce((n, a) => n + a.points, 0);
+    body += `<div class="cat"><h2>${cat}</h2><span class="muted num">${eg} of ${all.reduce((n, a) => n + a.points, 0)}G</span></div>` + wrap(l);
+  } else {
+    list = [...list].sort(V.sort === "points" ? (a, b) => b.points - a.points : (a, b) => (Date.parse(S.awards[b.id]) || 0) - (Date.parse(S.awards[a.id]) || 0));
+    if (list.length) body = `<div style="height:12px"></div>` + wrap(list);
+  }
+  if (!list.length) body = `<div class="card" style="margin-top:14px">${V.filter === "earned" ? "Nothing earned yet. The first chapter of the campaign fixes that." : "Nothing left to earn. That's the full 1000G."}</div>`;
+  return `<div class="viewhead"><div><h1>Achievements</h1><p class="num">${c} of ${ACH.length} earned</p></div><div class="big num">${g}<small> of ${TOTAL}G</small></div></div>${bar(g, TOTAL)}
+  <div class="tools"><div role="group" aria-label="Filter" style="display:flex;gap:6px">${[["all", "All"], ["earned", "Earned"], ["unearned", "Unearned"]].map(([k, n]) => `<button type="button" class="btn" id="fl-${k}" data-filter="${k}" aria-pressed="${V.filter === k}">${n}</button>`).join("")}</div>
+  <label>Sort by <select id="sort">${[["list", "List order"], ["points", "Points"], ["recent", "Recently earned"]].map(([k, n]) => `<option value="${k}"${V.sort === k ? " selected" : ""}>${n}</option>`).join("")}</select></label></div>${body}`;
+}
+function render() {
+  const act = document.activeElement, fid = act && act.id && ($("#main").contains(act) || $("#tabs").contains(act)) ? act.id : null, bx = $(".board") ? $(".board").scrollLeft : 0, tx = $("#tabs").scrollLeft, pv = render.v;
+  $("#tabs").innerHTML = VIEWS.map(([k, n]) => `<button type="button" class="tab" id="v-${k}" data-view="${k}"${V.view === k ? ' aria-current="page"' : ""}>${n}${k === "ach" ? `<span class="num">${points()}G</span>` : ""}</button>`).join("");
+  $(".crumb").innerHTML = `Act of War / <b>${VIEWS.find(v => v[0] === V.view)[1]}</b>`;
+  $("#main").innerHTML = V.view === "ach" ? achievements() : V.view === "eng" ? engagement() : campaign(V.view);
+  $("#tabs").scrollLeft = tx;
+  const b = $(".board"); if (b) { if (pv === V.view) b.scrollLeft = bx; const s = $("[aria-pressed=true]", b); if (s && (s.offsetLeft < b.scrollLeft || s.offsetLeft + s.offsetWidth > b.scrollLeft + b.clientWidth)) b.scrollLeft = s.offsetLeft - 20; }
+  const tb = $("[aria-current=page]", $("#tabs")), tr = $("#tabs"); if (tb.offsetLeft + tb.offsetWidth > tr.scrollLeft + tr.clientWidth || tb.offsetLeft < tr.scrollLeft) tr.scrollLeft = tb.offsetLeft - 20;
+  render.v = V.view;
+  if (fid) { const el = document.getElementById(fid) || fallback(fid); if (el) el.focus({preventScroll: true}); }
+}
+function fallback(fid) { // the focused control was replaced: stay next to where it was
+  const id = fid.replace(/^(r|rt|a|y|n|d|undo)-?/, ""); return document.getElementById("c-" + id) || document.getElementById("y-" + id) || document.getElementById("a-" + id) || (MI[id] && document.getElementById("c-" + MI[id].ch[0])) || $("#main");
+}
+
+/* ---------- unlock toasts ---------- */
+const queue = []; let showing = 0;
+const room = () => innerWidth <= 760 ? 1 : 3;
+function queueToast(a) { if (!S.notify) return; queue.push(a); pump(); }
+function pump() {
+  while (queue.length && showing < room()) {
+    const a = queue.shift(), el = document.createElement("div"); showing++;
+    el.className = "toast"; el.dataset.id = a.id;
+    el.innerHTML = `<b>${esc(a.title)}</b><span class="g num">${a.points}G</span><span class="d">${esc(a.desc)}</span><span class="v">${esc(a.toast)}</span><button type="button" class="x" aria-label="Dismiss ${esc(a.title)}">Dismiss</button>`;
+    $("#toasts").append(el);
+    const end = () => { if (!el.isConnected) return; clearTimeout(tm); el.remove(); showing--; pump(); }, tm = setTimeout(end, TOAST_MS);
+    $(".x", el).addEventListener("click", end);
+  }
+}
+
+/* ---------- modals ---------- */
+let modal = null, back = null;
+function openModal(title, html, first) {
+  if (modal) closeModal();
+  back = {el: document.activeElement, id: document.activeElement && document.activeElement.id, y: scrollY};
+  const v = document.createElement("div"); v.className = "veil";
+  v.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><header><h2 id="mt">${title}</h2><button type="button" class="btn" data-close>Close</button></header><div class="in">${html}</div></div>`;
+  $("#layer").append(v); document.body.classList.add("locked"); modal = v;
+  v.addEventListener("mousedown", e => { if (e.target === v) closeModal(); });
+  ($(first || "[data-close]", v)).focus();
+}
+function closeModal(noFocus) {
+  if (artDlg.open) { artDlg.close(); return; }
+  if (!modal) return; modal.remove(); modal = null; document.body.classList.remove("locked");
+  if (noFocus) return;
+  scrollTo(0, back.y); const el = back.el && back.el.isConnected ? back.el : document.getElementById(back.id); if (el && el.focus) el.focus({preventScroll: true});
+}
+addEventListener("keydown", e => {
+  if (!modal || artDlg.open) return;
+  if (e.key === "Escape") { e.preventDefault(); closeModal(); }
+  else if (e.key === "Tab") {
+    const f = $$("button,input,select,a[href]", modal).filter(x => !x.disabled && x.offsetParent !== null); if (!f.length) return;
+    const i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
+  }
+});
+
+/* search: hidden names never match, only their safe labels do */
+let lastQ = "";
+function openSearch() {
+  openModal("Search", `<label class="sr" for="q">Search chapters, objectives and achievements</label><input class="inp" id="q" type="search" autocomplete="off" placeholder="Chapter 7, bridge, Expert…"><ul class="res" id="hits"></ul>`, "#q");
+  $("#q").value = lastQ; $("#q").addEventListener("input", hits); hits(); $("#q").select();
+}
+function hits() {
+  const q = $("#q").value.trim().toLowerCase(); lastQ = $("#q").value;
+  if (!q) { $("#hits").innerHTML = '<li><span class="muted">Type to search everything you can log, and every achievement.</span></li>'; return; }
+  const w = q.split(/\s+/), out = [];
+  for (const id of [...Object.keys(TICKS), ...DATA.missions.map(m => m.id)]) {
+    const [a, b] = label(id), c = CH[id], m = missionOf(id);
+    out.push([id, a, b, `${a} ${b} ${c ? "chapter " + c.n : ""} ${m ? thName(theatreOf(m)) : ""} ${SI[id] ? SI[id].done : EN[id] ? EN[id].done : MI[id] ? "advanced expert" : ""}`]);
+  }
+  for (const a of ACH) out.push([a.id, achTitle(a), `${a.points}G achievement. ${achDesc(a)}`, achTitle(a) + " " + achDesc(a) + " achievement"]);
+  const words = s => s.toLowerCase().split(/[^a-z0-9'’.]+/);
+  const m = out.filter(o => { const t = words(o[3]); return w.every(x => /^\d+$/.test(x) ? t.includes(x) : t.some(y => y.includes(x))); });
+  $("#hits").innerHTML = m.length ? m.slice(0, 40).map(o => `<li><button type="button" class="hit" data-hit="${o[0]}">${esc(o[1])}<small>${esc(o[2])}</small></button></li>`).join("") + (m.length > 40 ? `<li><span class="muted">${m.length - 40} more. Add a word to narrow it down.</span></li>` : "") : '<li><span class="muted">No matches. Hidden chapter names only appear once logged or revealed, so try the chapter number.</span></li>';
+}
+
+function openSettings() {
+  openModal("Settings &amp; corrections", `
+  <section><h3>Notifications and spoilers</h3>
+    <label class="sw"><input type="checkbox" id="s-toast"${S.notify ? " checked" : ""}> Show a pop-up when an achievement unlocks</label>
+    <label class="sw"><input type="checkbox" id="s-reveal"${S.settings.revealAll ? " checked" : ""}> Show every story name now</label></section>
+  <section><h3>Corrections</h3><p class="muted small">Remove something you logged by mistake. Its achievements are withdrawn with it.</p>
+    <label class="sr" for="cq">Find something you logged</label><input class="inp" id="cq" type="search" autocomplete="off" placeholder="Find something you logged" style="margin-top:8px"><ul class="res" id="clist"></ul></section>
+  <section><h3>Backup</h3><p class="muted small">Export before you replace this file on your dashboard, then import into the new one.</p>
+    <div class="flex"><button type="button" class="btn main" id="b-exp">Export backup</button><button type="button" class="btn" id="b-imp">Import backup</button><input type="file" id="file" accept=".json,application/json" class="sr" tabindex="-1" aria-hidden="true"></div>
+    <p class="status" id="bstat" role="status"></p></section>
+  <section><h3>Reset</h3><div class="flex" id="rz"><button type="button" class="btn danger" id="b-reset">Reset all progress</button></div></section>
+  <section><h3>Hero art</h3><p class="small">Your own wallpaper and logo at the top of the page.</p><div style="margin-top:8px"><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button></div></section>
+  <section><h3>About</h3><p class="small">Personal achievement tracker for Act of War: Direct Action and its only expansion, High Treason, on PC. It covers Steam and the GOG Gold Edition. These are custom awards, not official ones.</p><p class="small" style="margin-top:8px">Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. Needs DLC: the High Treason expansion. Custom achievements, ticked off by hand. No controller support of its own.</p>
+    <p class="small" style="margin-top:8px">The expansion's secondary objectives are listed only for the missions where a source documents them (2, 4 and 5).</p>
+    <p class="small" style="margin-top:8px">Sources: ${DATA.sources.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(", ")}.</p></section>`);
+  $("#cq").addEventListener("input", corr); corr();
+  $("#s-toast").addEventListener("change", e => { S.notify = e.target.checked; if (!e.target.checked) queue.length = 0; save(); });
+  $("#s-reveal").addEventListener("change", e => { S.settings.revealAll = e.target.checked; save(); render(); corr(); });
+  $("#file").addEventListener("change", async e => { const f = e.target.files[0]; if (f) importText(await f.text()); e.target.value = ""; });
+}
+function corr() {
+  const q = $("#cq").value.trim().toLowerCase();
+  const l = [...Object.keys(S.ticks), ...Object.keys(S.grades)].map(id => { const [a, b] = label(id); return [id, MI[id] ? `${a}: ${["", "Advanced", "Expert"][level(id)]}` : a, b]; }).filter(o => (o[1] + " " + o[2]).toLowerCase().includes(q));
+  $("#clist").innerHTML = l.length ? l.slice(0, 30).map(o => `<li><span>${esc(o[1])}<small class="muted" style="display:block">${esc(o[2])}</small></span><button type="button" class="btn" data-remove="${o[0]}" aria-label="Remove ${esc(o[1])}">Remove</button></li>`).join("") + (l.length > 30 ? `<li><span class="muted">${l.length - 30} more. Search to find them.</span></li>` : "") : `<li><span class="muted">${q ? "Nothing you've logged matches." : "Nothing logged yet."}</span></li>`;
+}
+function exportText() { return JSON.stringify({...S, exportedAt: new Date().toISOString()}, null, 1); }
+function importText(text) {
+  const st = $("#bstat"); let raw;
+  const say = m => { if (st) st.textContent = m; return m; };
+  try { raw = JSON.parse(text); } catch (e) { return say("That file isn't valid JSON, so nothing was changed."); }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw) || raw.game !== GAME) return say("That backup isn't from the Act of War tracker, so nothing was changed.");
+  const r = clean(raw); S = r.state; notice = null; confirming = null; queue.length = 0; commit(true, true); if ($("#clist")) { corr(); $("#rz").innerHTML = '<button type="button" class="btn danger" id="b-reset">Reset all progress</button>'; }
+  if ($("#s-toast")) { $("#s-toast").checked = S.notify; $("#s-reveal").checked = S.settings.revealAll; }
+  return say(`Backup restored: ${points()}G.` + (r.skipped.length ? ` Skipped ${r.skipped.length} unknown item${r.skipped.length > 1 ? "s" : ""}: ${r.skipped.slice(0, 5).join(", ")}${r.skipped.length > 5 ? " and more" : ""}.` : ""));
+}
+
+/* ---------- events ---------- */
+$('[aria-label="Settings and corrections"]').addEventListener("click", openSettings);
+$('.sq[aria-label="Search"]').addEventListener("click", openSearch);
+$(".resume").addEventListener("click", resume);
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.tick) setTick(t.dataset.tick, t.checked);
+  else if (t.dataset.grade) setGrade(t.dataset.grade, +t.value);
+  else if (t.id === "sort") { V.sort = t.value; render(); remember(); }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.view) { if (d.view !== V.view) go({view: d.view}); }
+  else if (d.th) go({th: {...V.th, [V.view]: d.th}}, true);
+  else if (d.more) { openRows.has(d.more) ? openRows.delete(d.more) : openRows.add(d.more); render(); }
+  else if (d.reveal) { S.revealed[d.reveal] = true; save(); render(); }
+  else if (d.all) { confirming = d.all; render(); const y = document.getElementById("y-" + d.all); if (y) y.focus({preventScroll: true}); }
+  else if (d.yes) { confirming = null; markAll(d.yes); }
+  else if (d.no) { confirming = null; render(); }
+  else if (d.undo) { notice.undo.forEach(c => delete S.ticks[c]); notice = null; commit(); }
+  else if (d.dismiss) { S.dismissed[d.dismiss] = true; save(); render(); }
+  else if (d.filter) { V.filter = d.filter; render(); remember(); }
+  else if (d.open) { V.open = V.open === d.open ? null : d.open; render(); remember(); }
+  else if (d.jump) jump(d.jump);
+  else if (d.hit) { const y = back.y; closeModal(true); scrollTo(0, y); jump(d.hit); }
+  else if ("close" in d) closeModal();
+  else if (d.remove) { if (MI[d.remove]) delete S.grades[d.remove]; else delete S.ticks[d.remove]; commit(); corr(); $("#cq").focus(); }
+  else if (b.id === "b-exp") { const u = URL.createObjectURL(new Blob([exportText()], {type: "application/json"})), a = document.createElement("a"); a.href = u; a.download = "aow-tracker-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); $("#bstat").textContent = "Backup exported."; }
+  else if (b.id === "b-imp") $("#file").click();
+  else if (b.id === "b-reset") { $("#rz").innerHTML = '<span>Clear every tick and achievement?</span><button type="button" class="btn main" id="b-wipe">Reset everything</button><button type="button" class="btn" id="b-keep">Keep my progress</button>'; $("#b-keep").focus(); }
+  else if (b.id === "b-keep") { $("#rz").innerHTML = '<button type="button" class="btn danger" id="b-reset">Reset all progress</button>'; $("#b-reset").focus(); }
+  else if (b.id === "b-wipe") { const keep = S.settings, no = S.notify; S = blank(); S.settings = keep; S.notify = no; openRows.clear(); notice = null; queue.length = 0; commit(true); corr(); $("#rz").innerHTML = '<span>Progress cleared.</span>'; $("[data-close]", modal).focus(); }
+});
+
+/* ---------- start ---------- */
+if (S.resume) { const id = S.resume.id; if (EN[id]) V.view = "eng"; else { const m = missionOf(id); V.view = m.g; V.th[m.g] = theatreOf(m).id; } }
+commit(true, true);
+remember();
+</script>
+</body>
+</html>

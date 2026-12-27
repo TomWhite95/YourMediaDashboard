@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en" data-code="mexo" data-game="Metro Exodus" data-file="mexo-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metro Exodus</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="Yes: The Two Colonels and Sam's Story">
+<meta name="guide-controller" content="No">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* ---- Below the hero: designed for Metro Exodus ---- */
+  :root{--soft:#f6e9e6;--warn:#8a5a12;--warnbg:#fbf0dc;--ok:#3f6b52;--head:65px}
+  main button,main input,main select,main .row,main .ach{scroll-margin:140px 0 40px}
+  h1,h2,h3{font-family:var(--display);line-height:1.25;margin:0}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .btn:hover{border-color:var(--accent)} .btn.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.sm{padding:3px 11px;font-size:12px}
+  .tabs{position:sticky;top:var(--head);z-index:15;background:var(--page);border-bottom:1px solid var(--line)}
+  .tabs .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+  .tabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 15px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .tabs button[aria-current=page]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tabs .g{margin-left:6px;font-weight:500;opacity:.8}
+  main{max-width:1040px;margin:0 auto;padding:22px 20px 90px;min-height:70vh}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px 20px;margin:0 0 16px;min-width:0}
+  .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  /* the line map */
+  .line{overflow-x:auto;padding:16px 6px 12px}
+  .line ol{list-style:none;display:flex;margin:0;padding:0;min-width:860px}
+  .line li{flex:1;position:relative}
+  .line li+li::before{content:"";position:absolute;top:16px;right:50%;width:100%;height:6px;background:var(--line)}
+  .line li.done+li::before{background:var(--accent)}
+  .line button{position:relative;width:100%;border:0;background:none;padding:4px 2px;cursor:pointer;display:grid;justify-items:center;gap:6px;color:var(--ink);font-size:12.5px;font-weight:600;border-radius:12px}
+  .stop{width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid #dccfc2;display:grid;place-items:center;z-index:1}
+  .line li.some .stop{border-color:#d08ea0}.line li.done .stop{border-color:var(--accent)}.line li.full .stop{background:var(--accent)}
+  .line [aria-current] .stop{outline:3px solid var(--ink);outline-offset:2px}
+  .line [aria-current] .nm{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .line small{color:var(--muted);font-weight:500;font-size:11.5px}
+  .chead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:end;margin:22px 0 14px}.chead h1{font-size:27px;flex:1;min-width:200px}.chead p{margin:0;color:var(--muted);font-size:13.5px}
+  .chead .bar{flex-basis:100%}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.cols.one{grid-template-columns:1fr}
+  .cols>div{min-width:0}
+  .gh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.gh h2{font-size:17px;flex:1}.gh span{color:var(--muted);font-size:13px}
+  .rows{list-style:none;margin:0;padding:0}
+  .row{position:relative;display:grid;grid-template-columns:26px 1fr auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+  .row:first-child{border-top:0}
+  .row input[type=checkbox]{appearance:none;width:24px;height:24px;margin:0;border:2px solid #bfb0a2;border-radius:7px;background:var(--card);cursor:pointer;display:grid;place-items:center;z-index:1}
+  .row input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+  .row input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+  .story .row{border-top:0}.story .row input{border-radius:50%}
+  .story .row:not(:last-child)::after{content:"";position:absolute;left:10px;top:38px;bottom:-10px;width:4px;background:var(--line)}
+  .story .row.on:has(+.row.on)::after{background:var(--accent)}
+  .row>.btn{align-self:start}
+  .row label{font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+  .row .body{min-width:0}.row p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .tag{display:inline-block;margin-left:8px;padding:0 8px;border-radius:7px;background:var(--warnbg);color:var(--warn);font-size:11.5px;font-weight:600;vertical-align:1px}
+  .miss{display:block;width:fit-content;margin-top:5px;padding:3px 9px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-size:12.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .chip{border:1px solid var(--line);background:var(--page);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--ink);cursor:pointer;max-width:100%;text-align:left}
+  .chip b{color:var(--accent)}.chip.next{border-color:var(--accent);background:var(--soft)}.chip.got{background:var(--accent);border-color:var(--accent);color:#fff}.chip.got b{color:#fff}
+  .flash{animation:fl 1.8s}@keyframes fl{0%,60%{background:var(--soft)}100%{background:transparent}}
+  .also{position:relative;z-index:2;grid-column:1/-1;background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13.5px}
+  .also div{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .count{display:flex;align-items:center;gap:10px;margin-top:8px}.count button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:19px;line-height:1;cursor:pointer}.count button:disabled{opacity:.4;cursor:default}
+  .count output{font-weight:700;min-width:58px;text-align:center}
+  fieldset{border:0;margin:0;padding:0;min-width:0}fieldset legend{padding:0;font-weight:600}
+  .grades{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.grades label{position:relative;cursor:pointer}
+  .grades input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .grades span{display:block;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;background:var(--card)}
+  .grades .under span{background:var(--soft);border-color:#d9a9b6}.grades input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+  .grades input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+  /* achievements */
+  .score{display:grid;grid-template-columns:auto 1fr;gap:4px 24px;align-items:center}.score .big{font:700 34px/1.1 var(--display)}.score .big small{font-size:16px;color:var(--muted);font-weight:500}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;align-items:center}.tools .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tools select,.in{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 10px;color:var(--ink)}
+  .ach{border-top:1px solid var(--line)}.ach:first-child{border-top:0}
+  .ach>button{width:100%;display:grid;grid-template-columns:54px 1fr auto;gap:2px 14px;text-align:left;border:0;background:none;padding:12px 4px;cursor:pointer;color:var(--ink);border-radius:10px}
+  .pt{grid-row:span 2;align-self:center;text-align:center;border-radius:12px;padding:8px 2px;background:#f1e8dd;font-weight:700;font-size:14px}
+  .ach.got .pt{background:var(--accent);color:#fff}.ach .t{font-weight:600}.ach .d{grid-column:2;font-size:13px;color:var(--muted)}.ach .s{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .ach .more{padding:2px 4px 14px 72px;font-size:13.5px}.more ul{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+  /* modal and toasts */
+  .veil{position:fixed;inset:0;z-index:60;background:rgba(31,42,46,.5);display:grid;place-items:center;padding:18px}
+  .modal{background:var(--page);border-radius:20px;width:min(620px,100%);max-height:min(760px,calc(100dvh - 36px));display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(30,20,10,.35)}
+  .mh{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}.mh h2{flex:1;font-size:19px}
+  .mb{overflow:auto;padding:16px 20px 22px}.mb h3{font-size:15px;margin:20px 0 8px}.mb h3:first-child{margin-top:0}.mb p{margin:6px 0;font-size:14px}
+  .in{width:100%}.res{list-style:none;margin:12px 0 0;padding:0}.res button{width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 4px;cursor:pointer;color:var(--ink)}.res small{display:block;color:var(--muted)}
+  .acts{display:flex;flex-wrap:wrap;gap:8px}.srcs{padding-left:18px;font-size:13.5px}.srcs a{color:var(--accent)}
+  .toasts{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 36px));pointer-events:none}
+  .toast.ghost{opacity:.16}.toast{pointer-events:none;transition:opacity .15s;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;box-shadow:0 10px 30px rgba(30,20,10,.3)}
+  .toast .pt{background:var(--accent);padding:8px 9px;align-self:start;grid-row:span 3}.toast b{font-size:14.5px}.toast .d{grid-column:2/-1;font-size:12.5px;opacity:.8}.toast .v{grid-column:2/-1;font-size:13.5px}
+  .toast button{pointer-events:auto;border:0;background:none;color:#fff;opacity:.75;cursor:pointer;font-size:17px;line-height:1;padding:2px 4px}
+  @media (max-width:760px){
+    .cols{grid-template-columns:1fr}.card{padding:15px 14px}.score{grid-template-columns:1fr}
+    .ach .more{padding-left:4px}.ach>button{grid-template-columns:48px 1fr}.ach .s{grid-column:2;white-space:normal}
+    .toasts{left:12px;right:12px;bottom:12px;width:auto}.toast .d{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){.flash{animation:none;background:var(--soft)}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" id="btn-menu" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">Metro Exodus / <b>The Journey</b></div>
+    <button class="sq" type="button" id="btn-search" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" id="btn-resume" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Metro Exodus">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">Metro Exodus</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap" id="tabs"></div></nav>
+<main id="main"></main>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+const CHAPTERS=[{"key": "mos", "view": "journey", "name": "Moscow"}, {"key": "win", "view": "journey", "name": "Winter"}, {"key": "vol", "view": "journey", "name": "The Volga"}, {"key": "spr", "view": "journey", "name": "Spring"}, {"key": "yam", "view": "journey", "name": "Yamantau"}, {"key": "cas", "view": "journey", "name": "The Caspian"}, {"key": "sum", "view": "journey", "name": "Summer"}, {"key": "tai", "view": "journey", "name": "The Taiga"}, {"key": "aut", "view": "journey", "name": "Autumn"}, {"key": "dea", "view": "journey", "name": "Dead City"}, {"key": "ttc", "view": "colonels", "name": "The Two Colonels"}, {"key": "sam", "view": "sam", "name": "Sam's Story"}, {"key": "run", "view": "runs", "name": "Endings & Difficulty"}];
+const MEMBERS=[
+{"id": "mexo-mos-sewers", "ch": "mos", "name": "Visit the Sewers", "safe": "Story 1", "hidden": true, "fam": "Story", "rule": "story", "done": "You are out of the tunnels and up on the surface", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-mos-city", "ch": "mos", "name": "A Journey with Anna Through the City", "safe": "Story 2", "hidden": true, "fam": "Story", "rule": "story", "done": "You and Anna have crossed the city", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-mos-base", "ch": "mos", "name": "Inside the Enemy Base", "safe": "Story 3", "hidden": true, "fam": "Story", "rule": "story", "done": "You are through the base and at the railway", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-mos-train", "ch": "mos", "name": "Hostile Train", "safe": "Story 4", "hidden": true, "fam": "Story", "rule": "story", "done": "The Moscow chapter ends", "kind": "tick", "grants": [], "ask": ["mexo-mos-brakeman"]},
+{"id": "mexo-mos-brakeman", "ch": "mos", "name": "Brakeman: detach every train car", "safe": "Brakeman: detach every train car", "hidden": false, "fam": "Challenges", "rule": "side", "done": "Every carriage has been uncoupled during the train sequence", "miss": "Only possible in the last Moscow mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-win-aurora", "ch": "win", "name": "Winter: aboard the Aurora", "safe": "Story chapter", "hidden": true, "fam": "Story", "rule": "story", "done": "The Winter chapter ends", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-win-radio", "ch": "win", "name": "Aurora downtime: find a tune on the radio", "safe": "Aurora downtime: find a tune on the radio", "hidden": false, "fam": "Try it once", "rule": "sample", "done": "Music plays on the train's radio", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-vol-church", "ch": "vol", "name": "Infiltrate the church", "safe": "Story 1", "hidden": true, "fam": "Story", "rule": "story", "done": "You are out of the church", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-vol-krest", "ch": "vol", "name": "Meet with Krest", "safe": "Story 2", "hidden": true, "fam": "Story", "rule": "story", "done": "You have spoken to Krest at his crane", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-vol-anna", "ch": "vol", "name": "Find Anna", "safe": "Story 3", "hidden": true, "fam": "Story", "rule": "story", "done": "Anna is found", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-vol-railcar", "ch": "vol", "name": "Retrieve the railcar", "safe": "Story 4", "hidden": true, "fam": "Story", "rule": "story", "done": "The railcar is yours", "kind": "tick", "grants": [], "ask": ["mexo-vol-tsarfish"]},
+{"id": "mexo-vol-carriage", "ch": "vol", "name": "Retrieve the sleeper carriage", "safe": "Story 5", "hidden": true, "fam": "Story", "rule": "story", "done": "The sleeper carriage is with the Aurora", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-vol-barge", "ch": "vol", "name": "Infiltrate the trading barge", "safe": "Story 6", "hidden": true, "fam": "Story", "rule": "story", "done": "You are done aboard the barge", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-vol-bridge", "ch": "vol", "name": "Reach the top of the bridge", "safe": "Story 7", "hidden": true, "fam": "Story", "rule": "story", "done": "The Volga chapter ends", "kind": "tick", "grants": [], "ask": ["mexo-vol-duke"]},
+{"id": "mexo-vol-duke", "ch": "vol", "name": "Duke stays with the crew", "safe": "Crew outcome: The Volga", "hidden": true, "fam": "Crew", "rule": "ending", "done": "Duke is still aboard when the Volga chapter ends", "miss": "Decided by your conduct across the Volga. Go quietly and spare the locals.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-vol-teddy", "ch": "vol", "name": "Find Nastya's teddy bear", "safe": "Find Nastya's teddy bear", "hidden": false, "fam": "Side missions", "rule": "side", "done": "The bear is back with Nastya", "miss": "Do this before the last Volga story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": [], "start": "Talk to Nastya on the Aurora"},
+{"id": "mexo-vol-guitar", "ch": "vol", "name": "Find a guitar for Stepan", "safe": "Find a guitar for Stepan", "hidden": false, "fam": "Side missions", "rule": "side", "done": "The guitar is with Stepan", "miss": "Do this before the last Volga story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": [], "start": "Talk to Stepan on the Aurora"},
+{"id": "mexo-vol-tower", "ch": "vol", "name": "Free the captive at the bandit tower", "safe": "Free the captive at the bandit tower", "hidden": false, "fam": "Side missions", "rule": "side", "done": "The prisoner at the transmission tower is free", "miss": "Do this before the last Volga story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-vol-camp", "ch": "vol", "name": "Free the prisoners in the bandit camp", "safe": "Free the prisoners in the bandit camp", "hidden": false, "fam": "Side missions", "rule": "side", "done": "The cage is open and the prisoners are out", "miss": "Do this before the last Volga story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": [], "start": "Bandit camp north of the tanker-car safehouse"},
+{"id": "mexo-vol-tsarfish", "ch": "vol", "name": "Kill the Tsar-Fish", "safe": "Volga beast", "hidden": true, "fam": "Bosses", "rule": "side", "done": "The giant catfish is dead", "miss": "Do this before the last Volga story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": [], "start": "At the flooded train terminal"},
+{"id": "mexo-vol-gas", "ch": "vol", "name": "Clear the gas station", "safe": "Clear the gas station", "hidden": false, "fam": "On the map", "rule": "hunt", "done": "The bandits at the gas station are dealt with", "miss": "Do this before the last Volga story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-vol-pylons", "ch": "vol", "name": "Climb to the pylon outpost", "safe": "Climb to the pylon outpost", "hidden": false, "fam": "On the map", "rule": "hunt", "done": "You have reached the outpost on the ruined pylons", "miss": "Do this before the last Volga story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-vol-spiders", "ch": "vol", "name": "Clear the spider shack", "safe": "Clear the spider shack", "hidden": false, "fam": "On the map", "rule": "hunt", "done": "The spiders are gone and the shack is safe", "miss": "Do this before the last Volga story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-vol-warehouse", "ch": "vol", "name": "Clear the eastern warehouse nest", "safe": "Clear the eastern warehouse nest", "hidden": false, "fam": "On the map", "rule": "hunt", "done": "The humanimals in the eastern warehouse are dead", "miss": "Do this before the last Volga story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-vol-lurkers", "ch": "vol", "name": "Clear the lurker nest", "safe": "Clear the lurker nest", "hidden": false, "fam": "On the map", "rule": "hunt", "done": "The nest west of the railcar safehouse is clear", "miss": "Do this before the last Volga story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-vol-depot", "ch": "vol", "name": "Clear the island train depot", "safe": "Clear the island train depot", "hidden": false, "fam": "On the map", "rule": "hunt", "done": "The humanimals in the southern train depot are dead", "miss": "Do this before the last Volga story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-vol-generator", "ch": "vol", "name": "Open the powered doors", "safe": "Open the powered doors", "hidden": false, "fam": "On the map", "rule": "hunt", "done": "You have fuelled the generator and opened the building", "miss": "Do this before the last Volga story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-spr-aurora", "ch": "spr", "name": "Spring: aboard the Aurora", "safe": "Story chapter", "hidden": true, "fam": "Story", "rule": "story", "done": "The Spring chapter ends", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-yam-bunker", "ch": "yam", "name": "Yamantau", "safe": "Story chapter", "hidden": true, "fam": "Story", "rule": "story", "done": "You are out of the mountain and the chapter ends", "kind": "tick", "grants": ["mexo-yam-gatling"], "ask": []},
+{"id": "mexo-yam-gatling", "ch": "yam", "name": "Beat the Gatling gunner", "safe": "Yamantau heavyweight", "hidden": true, "fam": "Bosses", "rule": "side", "done": "The heavy with the Gatling gun is down", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-recon", "ch": "cas", "name": "Recon the village", "safe": "Story 1", "hidden": true, "fam": "Story", "rule": "story", "done": "The village is scouted and the van is yours", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-lighthouse", "ch": "cas", "name": "Meet Giul at the lighthouse", "safe": "Story 2", "hidden": true, "fam": "Story", "rule": "story", "done": "You have met Giul", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-maps", "ch": "cas", "name": "Retrieve the satellite maps", "safe": "Story 3", "hidden": true, "fam": "Story", "rule": "story", "done": "The maps are in your hands", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-return", "ch": "cas", "name": "Return to the Aurora with the maps", "safe": "Story 4", "hidden": true, "fam": "Story", "rule": "story", "done": "The maps are delivered", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-water", "ch": "cas", "name": "Retrieve the water truck", "safe": "Story 5", "hidden": true, "fam": "Story", "rule": "story", "done": "The water truck is yours", "kind": "tick", "grants": [], "ask": ["mexo-cas-lift"]},
+{"id": "mexo-cas-ambush", "ch": "cas", "name": "Repel the attack on the Aurora", "safe": "Story 6", "hidden": true, "fam": "Story", "rule": "story", "done": "The attack on the Aurora is beaten", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-fuel", "ch": "cas", "name": "Retrieve the fuel tanker", "safe": "Story 7", "hidden": true, "fam": "Story", "rule": "story", "done": "You are into the oil derrick for the fuel", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-baron", "ch": "cas", "name": "Meet the Baron", "safe": "Story 8", "hidden": true, "fam": "Story", "rule": "story", "done": "You have met the Baron", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-showdown", "ch": "cas", "name": "Confront the Baron", "safe": "Story 9", "hidden": true, "fam": "Story", "rule": "story", "done": "The Caspian chapter ends", "kind": "tick", "grants": [], "ask": ["mexo-cas-damir"]},
+{"id": "mexo-cas-damir", "ch": "cas", "name": "Damir stays with the crew", "safe": "Crew outcome: The Caspian", "hidden": true, "fam": "Crew", "rule": "ending", "done": "Damir is still with the crew when the Caspian chapter ends", "miss": "Decided by your conduct across the Caspian. Spare and free the enslaved workers.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-shipyard", "ch": "cas", "name": "Free the slaves at the ship-breaking camp", "safe": "Free the slaves at the ship-breaking camp", "hidden": false, "fam": "Side missions", "rule": "side", "done": "The slavers are beaten and the captives are free", "miss": "Do this before the last Caspian story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-hulk", "ch": "cas", "name": "Free the slaves from the Prison Hulk", "safe": "Free the slaves from the Prison Hulk", "hidden": false, "fam": "Side missions", "rule": "side", "done": "Both switches are thrown and the cages are open", "miss": "Do this before the last Caspian story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-photo", "ch": "cas", "name": "Retrieve Giul's family photo", "safe": "Retrieve Giul's family photo", "hidden": false, "fam": "Side missions", "rule": "side", "done": "You have the photo from the communications bunker", "miss": "It is inside the satellite-map bunker. Look for the half-open blue door before you leave.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-post", "ch": "cas", "name": "Meet Anna at her observation post", "safe": "Meet Anna at her observation post", "hidden": false, "fam": "Side missions", "rule": "side", "done": "You have joined Anna at the observation post", "miss": "Do this before the last Caspian story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-sniper", "ch": "cas", "name": "Defeat the sniper at the port crane", "safe": "Defeat the sniper at the port crane", "hidden": false, "fam": "Side missions", "rule": "side", "done": "The crane sniper is dead", "miss": "Do this before the last Caspian story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-helibase", "ch": "cas", "name": "Clear the abandoned helicopter base", "safe": "Clear the abandoned helicopter base", "hidden": false, "fam": "Side missions", "rule": "side", "done": "The hangars are clear of mutants", "miss": "Do this before the last Caspian story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-lift", "ch": "cas", "name": "Roller coaster: ride the bucket lift to the oasis", "safe": "Roller coaster: ride the bucket lift to the oasis", "hidden": false, "fam": "Challenges", "rule": "side", "done": "You reached the oasis by bucket lift", "miss": "Do this before the last Caspian story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-hideouts", "ch": "cas", "name": "Clear the southern mutant hideouts", "safe": "Clear the southern mutant hideouts", "hidden": false, "fam": "On the map", "rule": "hunt", "done": "The hideouts in the south of the map are clear", "miss": "Do this before the last Caspian story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-canyon", "ch": "cas", "name": "Clear the hidden slaver canyon", "safe": "Clear the hidden slaver canyon", "hidden": false, "fam": "On the map", "rule": "hunt", "done": "The slavers are dead and the ladder has dropped", "miss": "Do this before the last Caspian story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-lair", "ch": "cas", "name": "Clear the trapped mutant safehouse", "safe": "Clear the trapped mutant safehouse", "hidden": false, "fam": "On the map", "rule": "hunt", "done": "Tripwires dodged and monsters dead", "miss": "Do this before the last Caspian story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-tripwire", "ch": "cas", "name": "Get through the tripwire safehouse", "safe": "Get through the tripwire safehouse", "hidden": false, "fam": "On the map", "rule": "hunt", "done": "You are in with every tripwire grenade avoided", "miss": "Do this before the last Caspian story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-cas-oldcamp", "ch": "cas", "name": "Clear the old canyon camp", "safe": "Clear the old canyon camp", "hidden": false, "fam": "On the map", "rule": "hunt", "done": "The bandit at the old camp is beaten", "miss": "Do this before the last Caspian story mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sum-aurora", "ch": "sum", "name": "Summer: aboard the Aurora", "safe": "Story chapter", "hidden": true, "fam": "Story", "rule": "story", "done": "The Summer chapter ends", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-tai-fate", "ch": "tai", "name": "Investigate Alyosha's fate", "safe": "Story 1", "hidden": true, "fam": "Story", "rule": "story", "done": "You know what happened to Alyosha", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-tai-free", "ch": "tai", "name": "Free Alyosha", "safe": "Story 2", "hidden": true, "fam": "Story", "rule": "story", "done": "Alyosha is out", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-tai-church", "ch": "tai", "name": "Follow Alyosha to the church", "safe": "Story 3", "hidden": true, "fam": "Story", "rule": "story", "done": "You have reached the church", "kind": "tick", "grants": [], "ask": ["mexo-tai-bearstand"]},
+{"id": "mexo-tai-proceed", "ch": "tai", "name": "Proceed to the dam", "safe": "Story 4", "hidden": true, "fam": "Story", "rule": "story", "done": "You are on the way to the dam", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-tai-boat", "ch": "tai", "name": "Find a boat", "safe": "Story 5", "hidden": true, "fam": "Story", "rule": "story", "done": "You have a boat", "kind": "tick", "grants": [], "ask": ["mexo-tai-tea"]},
+{"id": "mexo-tai-climb", "ch": "tai", "name": "Find a way up to the dam", "safe": "Story 6", "hidden": true, "fam": "Story", "rule": "story", "done": "You are up at the dam", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-tai-tunnels", "ch": "tai", "name": "Traverse the service tunnels", "safe": "Story 7", "hidden": true, "fam": "Story", "rule": "story", "done": "You are through the tunnels", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-tai-dam", "ch": "tai", "name": "Get to the dam", "safe": "Story 8", "hidden": true, "fam": "Story", "rule": "story", "done": "The Taiga chapter ends", "kind": "tick", "grants": ["mexo-tai-bear"], "ask": ["mexo-tai-alyosha"]},
+{"id": "mexo-tai-alyosha", "ch": "tai", "name": "Alyosha comes through unhurt", "safe": "Crew outcome: The Taiga", "hidden": true, "fam": "Crew", "rule": "ending", "done": "Alyosha is not wounded when the Taiga chapter ends", "miss": "Decided by your conduct across the Taiga. Go quietly and spare the forest folk.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-tai-post", "ch": "tai", "name": "Free the bandit tied to the post", "safe": "Free the bandit tied to the post", "hidden": false, "fam": "Side missions", "rule": "side", "done": "The bandit near the start is untied", "miss": "The Taiga is one way: you cannot walk back. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-tai-prisoner", "ch": "tai", "name": "Free the prisoner at the camp", "safe": "Free the prisoner at the camp", "hidden": false, "fam": "Side missions", "rule": "side", "done": "The prisoner before the first bear encounter is free", "miss": "The Taiga is one way: you cannot walk back. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-tai-tea", "ch": "tai", "name": "Take tea with the Admiral", "safe": "Take tea with the Admiral", "hidden": false, "fam": "Side missions", "rule": "side", "done": "The Admiral's tea party is over", "miss": "The Taiga is one way: you cannot walk back. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": [], "start": "At the sawmill. Accept his offer, then pick up the guitar"},
+{"id": "mexo-tai-bear", "ch": "tai", "name": "Defeat the Master of the Forest", "safe": "Taiga beast", "hidden": true, "fam": "Bosses", "rule": "side", "done": "The final fight with the forest's master is won", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-tai-bearstand", "ch": "tai", "name": "Stand your ground at the first bear encounter", "safe": "Taiga dare", "hidden": true, "fam": "Challenges", "rule": "side", "done": "The bear backs off at the first meeting", "miss": "The Taiga is one way: you cannot walk back. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-tai-statue", "ch": "tai", "name": "Destroy the big statue by the children's camp", "safe": "Destroy the big statue by the children's camp", "hidden": false, "fam": "Challenges", "rule": "side", "done": "The large statue is destroyed", "miss": "The Taiga is one way: you cannot walk back. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-tai-ghost", "ch": "tai", "name": "Forest child: finish the Taiga unseen and unviolent", "safe": "Forest child: finish the Taiga unseen and unviolent", "hidden": false, "fam": "Challenges", "rule": "side", "done": "The chapter ends with nobody attacked and no hostile noticing you", "miss": "Best done as its own run of the chapter through chapter select.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-aut-aurora", "ch": "aut", "name": "Autumn: aboard the Aurora", "safe": "Story chapter", "hidden": true, "fam": "Story", "rule": "story", "done": "The Autumn chapter ends", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-dea-way", "ch": "dea", "name": "Way to the Metro", "safe": "Story 1", "hidden": true, "fam": "Story", "rule": "story", "done": "You are down in the Novosibirsk Metro", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-dea-boy", "ch": "dea", "name": "Through the Metro to the boy", "safe": "Story 2", "hidden": true, "fam": "Story", "rule": "story", "done": "You have found the boy", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-dea-medicine", "ch": "dea", "name": "Kirill's hideout and the search for medicine", "safe": "Story 3", "hidden": true, "fam": "Story", "rule": "story", "done": "You have set out for the medicine", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-dea-crossing", "ch": "dea", "name": "The boat crossing", "safe": "Story 4", "hidden": true, "fam": "Story", "rule": "story", "done": "You are across the water", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-dea-final", "ch": "dea", "name": "The research institute", "safe": "Story 5", "hidden": true, "fam": "Story", "rule": "story", "done": "You have what you came for and the last mission ends", "kind": "tick", "grants": [], "ask": ["mexo-dea-guide", "mexo-run-end-good", "mexo-run-end-bad"]},
+{"id": "mexo-dea-guide", "ch": "dea", "name": "Guide: spare every blind one", "safe": "Dead City dare", "hidden": true, "fam": "Challenges", "rule": "side", "done": "You are through the research facility without killing one of them", "miss": "Only in the last mission. Chapter select brings it back.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-ttc-pump", "ch": "ttc", "name": "December 2034: clear the tunnels", "safe": "Story 1", "hidden": true, "fam": "Story", "rule": "story", "done": "The pump is running and the holiday party is done", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-ttc-supply", "ch": "ttc", "name": "Six months later: the missing supply", "safe": "Story 2", "hidden": true, "fam": "Story", "rule": "story", "done": "The supply is dealt with", "kind": "tick", "grants": [], "ask": ["mexo-ttc-choice"]},
+{"id": "mexo-ttc-riots", "ch": "ttc", "name": "Three months later: the riots", "safe": "Story 3", "hidden": true, "fam": "Story", "rule": "story", "done": "You are through the evacuation", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-ttc-maps", "ch": "ttc", "name": "One month before: the satellite centre", "safe": "Story 4", "hidden": true, "fam": "Story", "rule": "story", "done": "The map is reached", "kind": "tick", "grants": [], "ask": ["mexo-ttc-dodge"]},
+{"id": "mexo-ttc-miller", "ch": "ttc", "name": "One month later: the second colonel", "safe": "Story 5", "hidden": true, "fam": "Story", "rule": "story", "done": "The credits roll on the DLC", "kind": "tick", "grants": [], "ask": ["mexo-ttc-medkit", "mexo-ttc-difficulty"]},
+{"id": "mexo-ttc-choice", "ch": "ttc", "name": "Make the call over the Radioprotector", "safe": "A moral choice", "hidden": true, "fam": "The call", "rule": "ending", "done": "You have either taken the supply or left it", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-ttc-melee", "ch": "ttc", "name": "Nosalises killed with the flamethrower's melee attack", "safe": "Nosalises killed with the flamethrower's melee attack", "hidden": false, "fam": "Challenges", "rule": "side", "done": "Three nosalises killed with the melee swing", "kind": "count", "grants": [], "ask": [], "max": 3},
+{"id": "mexo-ttc-dodge", "ch": "ttc", "name": "Dodge master: dodge every thrown attack", "safe": "Two Colonels dare", "hidden": true, "fam": "Challenges", "rule": "side", "done": "Nothing the blind one throws has hit you", "miss": "Only in the satellite centre. Watch for the white smoke.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-ttc-medkit", "ch": "ttc", "name": "It's just a scratch: use no medkits", "safe": "It's just a scratch: use no medkits", "hidden": false, "fam": "Challenges", "rule": "side", "done": "Finished on Normal or higher with no medkit used", "miss": "Decide before you start. Unbinding the medkit key stops accidents.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-ttc-difficulty", "ch": "ttc", "name": "The Two Colonels", "safe": "The Two Colonels", "hidden": false, "fam": "Difficulty", "rule": "difficulty", "done": "Finished on the chosen difficulty", "kind": "grade", "grades": ["Normal", "Hardcore", "Ranger Hardcore"], "grants": [], "ask": [], "hint": "A harder finish also counts for every easier one."},
+{"id": "mexo-sam-east", "ch": "sam", "name": "The road to Vladivostok", "safe": "Story 1", "hidden": true, "fam": "Story", "rule": "story", "done": "You have reached Vladivostok", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-tram", "ch": "sam", "name": "The tram station", "safe": "Story 2", "hidden": true, "fam": "Story", "rule": "story", "done": "The stranger at the tram station is rescued", "kind": "tick", "grants": [], "ask": ["mexo-sam-batwing1"]},
+{"id": "mexo-sam-tom", "ch": "sam", "name": "Capture and an offer", "safe": "Story 3", "hidden": true, "fam": "Story", "rule": "story", "done": "You have met Tom and heard the offer", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-captain", "ch": "sam", "name": "Find the Captain", "safe": "Story 4", "hidden": true, "fam": "Story", "rule": "story", "done": "The Captain is saved and the attackers beaten", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-base", "ch": "sam", "name": "The Captain's hideout", "safe": "Story 5", "hidden": true, "fam": "Story", "rule": "story", "done": "The Captain agrees to talk", "kind": "tick", "grants": [], "ask": ["mexo-sam-traps"]},
+{"id": "mexo-sam-suits", "ch": "sam", "name": "The fire depot", "safe": "Story 6", "hidden": true, "fam": "Story", "rule": "story", "done": "You have the protective suits", "kind": "tick", "grants": [], "ask": ["mexo-sam-tape"]},
+{"id": "mexo-sam-rods", "ch": "sam", "name": "The bunker", "safe": "Story 7", "hidden": true, "fam": "Story", "rule": "story", "done": "The control rods are yours", "kind": "tick", "grants": ["mexo-sam-batwing3"], "ask": []},
+{"id": "mexo-sam-dock", "ch": "sam", "name": "The dry dock", "safe": "Story 8", "hidden": true, "fam": "Story", "rule": "story", "done": "The dock gates are open", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-klim", "ch": "sam", "name": "The last fight", "safe": "Story 9", "hidden": true, "fam": "Story", "rule": "story", "done": "Klim is beaten and you are at the submarine", "kind": "tick", "grants": [], "ask": ["mexo-sam-end-captain", "mexo-sam-end-tom", "mexo-sam-untouchable", "mexo-sam-difficulty"]},
+{"id": "mexo-sam-lower", "ch": "sam", "name": "Lower your weapon at the first meeting", "safe": "Trust moment 1", "hidden": true, "fam": "Earning trust", "rule": "side", "done": "The gun goes down when you first meet the Captain", "miss": "It happens in the first cutscene with a certain someone. Hold the prompt.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-lift", "ch": "sam", "name": "Help the Captain shift the obstacle", "safe": "Trust moment 2", "hidden": true, "fam": "Earning trust", "rule": "side", "done": "The obstacle is moved", "miss": "Sam's Story has points of no return. Do it while you are in the area.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-share", "ch": "sam", "name": "Share your food at the hideout", "safe": "Trust moment 3", "hidden": true, "fam": "Earning trust", "rule": "side", "done": "The Captain eats before you fix his knee", "miss": "It happens in a cutscene at the hideout, and the window is short.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-tape", "ch": "sam", "name": "Play the recording near the fire station", "safe": "Trust moment 4", "hidden": true, "fam": "Earning trust", "rule": "side", "done": "The tape recorder has been played", "miss": "Sam's Story has points of no return. Do it while you are in the area.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-traps", "ch": "sam", "name": "Traps set at the hideout", "safe": "Traps set at the hideout", "hidden": false, "fam": "Earning trust", "rule": "side", "done": "All five numbered traps are loaded", "miss": "Load all five before you take the zipline out. Each one needs a Molotov.", "kind": "count", "grants": [], "ask": [], "max": 5},
+{"id": "mexo-sam-cinema", "ch": "sam", "name": "Cinephile: put on a documentary screening", "safe": "Cinephile: put on a documentary screening", "hidden": false, "fam": "Side missions", "rule": "side", "done": "The film is running in the cinema", "miss": "Sam's Story has points of no return. Do it while you are in the area.", "kind": "tick", "grants": [], "ask": [], "start": "Take the film from the rack by the ropeway room to the projector"},
+{"id": "mexo-sam-batwing1", "ch": "sam", "name": "Batwing: first encounter", "safe": "Vladivostok beast, round 1", "hidden": true, "fam": "Bosses", "rule": "side", "done": "You survived the first attack", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-batwing2", "ch": "sam", "name": "Batwing: the junkyard", "safe": "Vladivostok beast, round 2", "hidden": true, "fam": "Bosses", "rule": "side", "done": "You survived the junkyard attack", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-batwing3", "ch": "sam", "name": "Batwing: the final fight", "safe": "Vladivostok beast, final round", "hidden": true, "fam": "Bosses", "rule": "side", "done": "The Batwing is dead", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-untouchable", "ch": "sam", "name": "Untouchable: no deaths to the Batwing", "safe": "Sam's dare", "hidden": true, "fam": "Challenges", "rule": "side", "done": "Finished on Normal or higher without dying in any Batwing encounter", "miss": "Runs across the whole DLC, on Normal or higher.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-stash-pool", "ch": "sam", "name": "Stash 1: the swimming pool", "safe": "Stash 1: the swimming pool", "hidden": false, "fam": "Night Hunter stashes", "rule": "hunt", "done": "From the diving tower, look back to the passage below", "miss": "Sam's Story has points of no return. Do it while you are in the area.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-stash-reddoor", "ch": "sam", "name": "Stash 2: the red door", "safe": "Stash 2: the red door", "hidden": false, "fam": "Night Hunter stashes", "rule": "hunt", "done": "On the half-flooded floor, cut the rope through the hole in the wall", "miss": "Sam's Story has points of no return. Do it while you are in the area.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-stash-cans", "ch": "sam", "name": "Stash 3: the balcony bridge", "safe": "Stash 3: the balcony bridge", "hidden": false, "fam": "Night Hunter stashes", "rule": "hunt", "done": "On the third floor, cross by the balconies and shoot the cans", "miss": "Sam's Story has points of no return. Do it while you are in the area.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-stash-sniper", "ch": "sam", "name": "Stash 4: the sniper's block", "safe": "Stash 4: the sniper's block", "hidden": false, "fam": "Night Hunter stashes", "rule": "hunt", "done": "After the sniper attack, look past the marker, under the table", "miss": "Sam's Story has points of no return. Do it while you are in the area.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-stash-hotel", "ch": "sam", "name": "Stash 5: the hotel painting", "safe": "Stash 5: the hotel painting", "hidden": false, "fam": "Night Hunter stashes", "rule": "hunt", "done": "Shoot the painting by the wall", "miss": "Sam's Story has points of no return. Do it while you are in the area.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-stash-island", "ch": "sam", "name": "Stash 6: the island cabin", "safe": "Stash 6: the island cabin", "hidden": false, "fam": "Night Hunter stashes", "rule": "hunt", "done": "In the one-storey building on the small island, under a table", "miss": "Sam's Story has points of no return. Do it while you are in the area.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-stash-switches", "ch": "sam", "name": "Stash 7: the three switches", "safe": "Stash 7: the three switches", "hidden": false, "fam": "Night Hunter stashes", "rule": "hunt", "done": "At the bandit sniper building, press the switches 2, 3, 1 from the left", "miss": "Sam's Story has points of no return. Do it while you are in the area.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-stash-pipe", "ch": "sam", "name": "Stash 8: the pier pipe", "safe": "Stash 8: the pier pipe", "hidden": false, "fam": "Night Hunter stashes", "rule": "hunt", "done": "Near the fire station, fuel the generator and start it up", "miss": "Sam's Story has points of no return. Do it while you are in the area.", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-end-captain", "ch": "sam", "name": "Sam's Story: the Captain's ending", "safe": "Sam's Story ending A", "hidden": true, "fam": "Endings", "rule": "ending", "done": "Finished with the Captain's full trust", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-end-tom", "ch": "sam", "name": "Sam's Story: Tom's ending", "safe": "Sam's Story ending B", "hidden": true, "fam": "Endings", "rule": "ending", "done": "Finished the other way", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-sam-difficulty", "ch": "sam", "name": "Sam's Story", "safe": "Sam's Story", "hidden": false, "fam": "Difficulty", "rule": "difficulty", "done": "Finished on the chosen difficulty", "kind": "grade", "grades": ["Normal", "Hardcore", "Ranger Hardcore"], "grants": [], "ask": [], "hint": "A harder finish also counts for every easier one."},
+{"id": "mexo-run-end-good", "ch": "run", "name": "Base game: the good ending (Your Destination)", "safe": "Metro Exodus ending A", "hidden": true, "fam": "Endings", "rule": "ending", "done": "The credits roll on the good ending", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-run-end-bad", "ch": "run", "name": "Base game: the bad ending (Eternal Voyage)", "safe": "Metro Exodus ending B", "hidden": true, "fam": "Endings", "rule": "ending", "done": "The credits roll on the bad ending", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-run-ngplus", "ch": "run", "name": "Finish New Game+ with a modifier on", "safe": "Finish New Game+ with a modifier on", "hidden": false, "fam": "Modes", "rule": "difficulty", "done": "The credits roll in New Game+ with at least one modifier", "kind": "tick", "grants": [], "ask": [], "start": "New Game menu, after finishing the game once"},
+{"id": "mexo-run-iron", "ch": "run", "name": "Finish the game in Iron Mode", "safe": "Finish the game in Iron Mode", "hidden": false, "fam": "Modes", "rule": "difficulty", "done": "The credits roll in Iron Mode", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-run-firebird", "ch": "run", "name": "Firebird: kill a demon with fire", "safe": "Firebird: kill a demon with fire", "hidden": false, "fam": "Challenge kills", "rule": "side", "done": "A demon dies by fire", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-run-kaleidoscope", "ch": "run", "name": "Kaleidoscope: scoped kills in full kit", "safe": "Kaleidoscope: scoped kills in full kit", "hidden": false, "fam": "Challenge kills", "rule": "side", "done": "Three scoped kills with gas mask and night vision on", "kind": "tick", "grants": [], "ask": []},
+{"id": "mexo-run-difficulty", "ch": "run", "name": "Metro Exodus", "safe": "Metro Exodus", "hidden": false, "fam": "Difficulty", "rule": "difficulty", "done": "Finished on the chosen difficulty", "kind": "grade", "grades": ["Reader", "Easy", "Normal", "Hardcore", "Ranger Hardcore"], "grants": [], "ask": [], "hint": "A harder finish also counts for every easier one."}
+];
+const ACHIEVEMENTS={
+"mexo-ach-0001":{"id": "mexo-ach-0001", "title": "Drain Brain", "desc": "Make It Through the Moscow Sewers", "points": 5, "toast": "Most people's commute improves once they leave the sewer. Yours has mutants at both ends.", "ch": "mos", "tier": "story", "secret": true, "safe": "Story 1", "safed": "Complete the First Moscow Story Mission", "req": {"all": ["mexo-mos-sewers"]}},
+"mexo-ach-0002":{"id": "mexo-ach-0002", "title": "Date Night, Minus Forty", "desc": "Cross the Frozen City with Anna", "points": 5, "toast": "A brisk walk, a lovely view, light radiation. She's a keeper, mate.", "ch": "mos", "tier": "story", "secret": true, "safe": "Story 2", "safed": "Complete the Second Moscow Story Mission", "req": {"all": ["mexo-mos-city"]}},
+"mexo-ach-0003":{"id": "mexo-ach-0003", "title": "Let Yourself In", "desc": "Get Through the Enemy Base", "points": 5, "toast": "No visitor badge, no appointment, no manners. Splendid work.", "ch": "mos", "tier": "story", "secret": true, "safe": "Story 3", "safed": "Complete the Third Moscow Story Mission", "req": {"all": ["mexo-mos-base"]}},
+"mexo-ach-0004":{"id": "mexo-ach-0004", "title": "Off-Peak Return", "desc": "Get Away on the Hostile Train", "points": 5, "toast": "No ticket, no seat reservation, considerable gunfire. Still better than a replacement bus.", "ch": "mos", "tier": "story", "secret": true, "safe": "Story 4", "safed": "Complete the Fourth Moscow Story Mission", "req": {"all": ["mexo-mos-train"]}},
+"mexo-ach-0005":{"id": "mexo-ach-0005", "title": "Mind the Gap", "desc": "Complete Every Moscow Story Mission", "points": 8, "toast": "Twenty years of underground living and you hand in your notice like that. Class.", "ch": "mos", "tier": "story", "secret": true, "safe": "All of Moscow", "safed": "Complete Every Moscow Story Mission", "req": {"all": ["mexo-mos-sewers", "mexo-mos-city", "mexo-mos-base", "mexo-mos-train"]}},
+"mexo-ach-0006":{"id": "mexo-ach-0006", "title": "Couples Therapy", "desc": "Detach Every Train Car in Moscow", "points": 3, "toast": "It's not you, it's the forty tonnes of rolling stock behind you.", "ch": "mos", "tier": "side", "secret": false, "req": {"all": ["mexo-mos-brakeman"]}},
+"mexo-ach-0007":{"id": "mexo-ach-0007", "title": "What's in a Name?", "desc": "Settle in Aboard the Aurora", "points": 5, "toast": "She's got a name, a boiler and a crew of heavily armed optimists. What could go wrong?", "ch": "win", "tier": "story", "secret": true, "safe": "Story chapter", "safed": "Complete the Winter Chapter", "req": {"all": ["mexo-win-aurora"]}},
+"mexo-ach-0008":{"id": "mexo-ach-0008", "title": "Pirate Radio", "desc": "Find a Tune on the Aurora's Radio", "points": 1, "toast": "Nuclear winter, and there's still nothing on.", "ch": "win", "tier": "hunt", "secret": false, "req": {"all": ["mexo-win-radio"]}},
+"mexo-ach-0009":{"id": "mexo-ach-0009", "title": "Evensong and Dance", "desc": "Infiltrate the Church", "points": 5, "toast": "You left before the collection plate came round. Smart.", "ch": "vol", "tier": "story", "secret": true, "safe": "Story 1", "safed": "Complete the First The Volga Story Mission", "req": {"all": ["mexo-vol-church"]}},
+"mexo-ach-0010":{"id": "mexo-ach-0010", "title": "Crane Spotting", "desc": "Meet with Krest", "points": 4, "toast": "A man who lives up a crane and distrusts everybody. Honestly, fair enough.", "ch": "vol", "tier": "story", "secret": true, "safe": "Story 2", "safed": "Complete the Second The Volga Story Mission", "req": {"all": ["mexo-vol-krest"]}},
+"mexo-ach-0011":{"id": "mexo-ach-0011", "title": "Till Depth Do Us Part", "desc": "Find Anna", "points": 5, "toast": "In sickness, in health and in a hole full of horrors. That's marriage.", "ch": "vol", "tier": "story", "secret": true, "safe": "Story 3", "safed": "Complete the Third The Volga Story Mission", "req": {"all": ["mexo-vol-anna"]}},
+"mexo-ach-0012":{"id": "mexo-ach-0012", "title": "Trolley Dash", "desc": "Retrieve the Railcar", "points": 5, "toast": "One careful owner, several careless ones, and something enormous in the water.", "ch": "vol", "tier": "story", "secret": true, "safe": "Story 4", "safed": "Complete the Fourth The Volga Story Mission", "req": {"all": ["mexo-vol-railcar"]}},
+"mexo-ach-0013":{"id": "mexo-ach-0013", "title": "Sleeper Agent", "desc": "Retrieve the Sleeper Carriage", "points": 5, "toast": "Actual beds. You've nicked a hotel, basically.", "ch": "vol", "tier": "story", "secret": true, "safe": "Story 5", "safed": "Complete the Fifth The Volga Story Mission", "req": {"all": ["mexo-vol-carriage"]}},
+"mexo-ach-0014":{"id": "mexo-ach-0014", "title": "Barge Right In", "desc": "Infiltrate the Trading Barge", "points": 5, "toast": "For once the pun and the instructions are the same thing.", "ch": "vol", "tier": "story", "secret": true, "safe": "Story 6", "safed": "Complete the Sixth The Volga Story Mission", "req": {"all": ["mexo-vol-barge"]}},
+"mexo-ach-0015":{"id": "mexo-ach-0015", "title": "Bridge Over Troubled Zealots", "desc": "Reach the Top of the Bridge", "points": 6, "toast": "They banned electricity and you brought a train. Awkward for everyone.", "ch": "vol", "tier": "story", "secret": true, "safe": "Story 7", "safed": "Complete the Seventh The Volga Story Mission", "req": {"all": ["mexo-vol-bridge"]}},
+"mexo-ach-0016":{"id": "mexo-ach-0016", "title": "River Deep, Mutant High", "desc": "Complete Every Volga Story Mission", "points": 14, "toast": "One river, one cult, one very big fish. Put it on the postcard.", "ch": "vol", "tier": "story", "secret": true, "safe": "All of The Volga", "safed": "Complete Every Volga Story Mission", "req": {"all": ["mexo-vol-church", "mexo-vol-krest", "mexo-vol-anna", "mexo-vol-railcar", "mexo-vol-carriage", "mexo-vol-barge", "mexo-vol-bridge"]}},
+"mexo-ach-0017":{"id": "mexo-ach-0017", "title": "Duke of Hazard", "desc": "Bring Duke Through the Volga", "points": 12, "toast": "Still breathing, still talking, still convinced it was all his doing.", "ch": "vol", "tier": "story", "secret": true, "safe": "Crew outcome: The Volga", "safed": "Earn the Best Volga Crew Outcome", "req": {"all": ["mexo-vol-duke"]}},
+"mexo-ach-0018":{"id": "mexo-ach-0018", "title": "Bear Necessities", "desc": "Return Nastya's Teddy Bear", "points": 3, "toast": "You climbed a radioactive tower and robbed a demon for a stuffed toy. Correct priorities.", "ch": "vol", "tier": "side", "secret": false, "req": {"all": ["mexo-vol-teddy"]}},
+"mexo-ach-0019":{"id": "mexo-ach-0019", "title": "While My Guitar Gently Weeps Rads", "desc": "Bring Stepan a Guitar", "points": 3, "toast": "If he plays Wonderwall, you're legally allowed to throw him off the train.", "ch": "vol", "tier": "side", "secret": false, "req": {"all": ["mexo-vol-guitar"]}},
+"mexo-ach-0020":{"id": "mexo-ach-0020", "title": "Signal Boost", "desc": "Free the Captive at the Bandit Tower", "points": 3, "toast": "Terrible reception up there. The welcome wasn't much better.", "ch": "vol", "tier": "side", "secret": false, "req": {"all": ["mexo-vol-tower"]}},
+"mexo-ach-0021":{"id": "mexo-ach-0021", "title": "Uncaged Melody", "desc": "Free the Prisoners in the Bandit Camp", "points": 3, "toast": "They needed telling the door was open. Bless them.", "ch": "vol", "tier": "side", "secret": false, "req": {"all": ["mexo-vol-camp"]}},
+"mexo-ach-0022":{"id": "mexo-ach-0022", "title": "Good Samaritan, Bad Neighbourhood", "desc": "Complete Every Volga Side Mission", "points": 6, "toast": "The entire riverbank owes you a pint. Shame about the pubs.", "ch": "vol", "tier": "side", "secret": false, "req": {"all": ["mexo-vol-teddy", "mexo-vol-guitar", "mexo-vol-tower", "mexo-vol-camp"]}},
+"mexo-ach-0023":{"id": "mexo-ach-0023", "title": "Cod Almighty", "desc": "Kill the Tsar-Fish", "points": 4, "toast": "You're going to need a bigger batter.", "ch": "vol", "tier": "side", "secret": true, "safe": "Volga beast", "safed": "Defeat the Volga Beast", "req": {"all": ["mexo-vol-tsarfish"]}},
+"mexo-ach-0024":{"id": "mexo-ach-0024", "title": "Pump Action", "desc": "Clear the Bandit Gas Station", "points": 2, "toast": "Fill her up, wipe the windscreen, bury the staff.", "ch": "vol", "tier": "hunt", "secret": false, "req": {"all": ["mexo-vol-gas"]}},
+"mexo-ach-0025":{"id": "mexo-ach-0025", "title": "Pylon the Pressure", "desc": "Climb to the Ruined Pylon Outpost", "points": 2, "toast": "Crates, beams and blind faith. Health and Safety would like a word.", "ch": "vol", "tier": "hunt", "secret": false, "req": {"all": ["mexo-vol-pylons"]}},
+"mexo-ach-0026":{"id": "mexo-ach-0026", "title": "Web Hosting", "desc": "Clear the Spider Shack", "points": 2, "toast": "Eight legs each and not one of them any use against you.", "ch": "vol", "tier": "hunt", "secret": false, "req": {"all": ["mexo-vol-spiders"]}},
+"mexo-ach-0027":{"id": "mexo-ach-0027", "title": "Stock Clearance", "desc": "Clear the Eastern Warehouse Nest", "points": 2, "toast": "Everything must go. Everything went. Loudly.", "ch": "vol", "tier": "hunt", "secret": false, "req": {"all": ["mexo-vol-warehouse"]}},
+"mexo-ach-0028":{"id": "mexo-ach-0028", "title": "Lurk No Further", "desc": "Clear the Lurker Nest", "points": 2, "toast": "They'd been watching for ages without posting. Banned.", "ch": "vol", "tier": "hunt", "secret": false, "req": {"all": ["mexo-vol-lurkers"]}},
+"mexo-ach-0029":{"id": "mexo-ach-0029", "title": "Depot Repo", "desc": "Clear the Island Train Depot", "points": 2, "toast": "Signal failure, leaves on the line, tenants on the ceiling.", "ch": "vol", "tier": "hunt", "secret": false, "req": {"all": ["mexo-vol-depot"]}},
+"mexo-ach-0030":{"id": "mexo-ach-0030", "title": "Watt's Behind the Door?", "desc": "Power Up and Open the Sealed Building", "points": 2, "toast": "A can of petrol and a bit of nerve. That's an electrician round here.", "ch": "vol", "tier": "hunt", "secret": false, "req": {"all": ["mexo-vol-generator"]}},
+"mexo-ach-0031":{"id": "mexo-ach-0031", "title": "Riverbank Regular", "desc": "Clear Every Volga Map Spot", "points": 5, "toast": "Nothing left on that river worth shooting. It's practically Henley.", "ch": "vol", "tier": "hunt", "secret": false, "req": {"all": ["mexo-vol-gas", "mexo-vol-pylons", "mexo-vol-spiders", "mexo-vol-warehouse", "mexo-vol-lurkers", "mexo-vol-depot", "mexo-vol-generator"]}},
+"mexo-ach-0032":{"id": "mexo-ach-0032", "title": "Spring in Your Step", "desc": "Ride the Aurora Through Spring", "points": 5, "toast": "Birds, sunshine, a functioning toilet. Don't get used to it.", "ch": "spr", "tier": "story", "secret": true, "safe": "Story chapter", "safed": "Complete the Spring Chapter", "req": {"all": ["mexo-spr-aurora"]}},
+"mexo-ach-0033":{"id": "mexo-ach-0033", "title": "Meat the Neighbours", "desc": "Escape Yamantau", "points": 6, "toast": "One star. Lovely welcome, appalling menu.", "ch": "yam", "tier": "story", "secret": true, "safe": "Story chapter", "safed": "Complete the Yamantau Chapter", "req": {"all": ["mexo-yam-bunker"]}},
+"mexo-ach-0034":{"id": "mexo-ach-0034", "title": "Spin Doctor", "desc": "Beat the Gatling Gunner", "points": 4, "toast": "He fired four thousand rounds and missed the point entirely.", "ch": "yam", "tier": "side", "secret": true, "safe": "Yamantau heavyweight", "safed": "Win the Big Yamantau Fight", "req": {"all": ["mexo-yam-gatling"]}},
+"mexo-ach-0035":{"id": "mexo-ach-0035", "title": "Van Demand", "desc": "Recon the Village", "points": 5, "toast": "It's not stealing if everyone who objects has teeth like that.", "ch": "cas", "tier": "story", "secret": true, "safe": "Story 1", "safed": "Complete the First The Caspian Story Mission", "req": {"all": ["mexo-cas-recon"]}},
+"mexo-ach-0036":{"id": "mexo-ach-0036", "title": "Light Entertainment", "desc": "Meet Giul at the Lighthouse", "points": 5, "toast": "She shoots first, asks questions later, and has excellent taste in property.", "ch": "cas", "tier": "story", "secret": true, "safe": "Story 2", "safed": "Complete the Second The Caspian Story Mission", "req": {"all": ["mexo-cas-lighthouse"]}},
+"mexo-ach-0037":{"id": "mexo-ach-0037", "title": "Maps and Legends", "desc": "Retrieve the Satellite Maps", "points": 5, "toast": "Dark, airless and full of legs. You'd think someone would've posted them.", "ch": "cas", "tier": "story", "secret": true, "safe": "Story 3", "safed": "Complete the Third The Caspian Story Mission", "req": {"all": ["mexo-cas-maps"]}},
+"mexo-ach-0038":{"id": "mexo-ach-0038", "title": "Special Delivery", "desc": "Bring the Maps Back to the Aurora", "points": 4, "toast": "Signed for, undamaged and only slightly covered in spider.", "ch": "cas", "tier": "story", "secret": true, "safe": "Story 4", "safed": "Complete the Fourth The Caspian Story Mission", "req": {"all": ["mexo-cas-return"]}},
+"mexo-ach-0039":{"id": "mexo-ach-0039", "title": "Still Water, Runs Deep", "desc": "Retrieve the Water Truck", "points": 5, "toast": "Grand Theft Hydro.", "ch": "cas", "tier": "story", "secret": true, "safe": "Story 5", "safed": "Complete the Fifth The Caspian Story Mission", "req": {"all": ["mexo-cas-water"]}},
+"mexo-ach-0040":{"id": "mexo-ach-0040", "title": "Ticket Inspectors", "desc": "Repel the Attack on the Aurora", "points": 5, "toast": "No valid travelcard, no boarding. Rules are rules.", "ch": "cas", "tier": "story", "secret": true, "safe": "Story 6", "safed": "Complete the Sixth The Caspian Story Mission", "req": {"all": ["mexo-cas-ambush"]}},
+"mexo-ach-0041":{"id": "mexo-ach-0041", "title": "Well Oiled", "desc": "Go After the Fuel Tanker", "points": 5, "toast": "Still cheaper than the motorway services.", "ch": "cas", "tier": "story", "secret": true, "safe": "Story 7", "safed": "Complete the Seventh The Caspian Story Mission", "req": {"all": ["mexo-cas-fuel"]}},
+"mexo-ach-0042":{"id": "mexo-ach-0042", "title": "Baron Wasteland", "desc": "Meet the Baron", "points": 4, "toast": "All that oil and not a drop of charm.", "ch": "cas", "tier": "story", "secret": true, "safe": "Story 8", "safed": "Complete the Eighth The Caspian Story Mission", "req": {"all": ["mexo-cas-baron"]}},
+"mexo-ach-0043":{"id": "mexo-ach-0043", "title": "Baronly Legal", "desc": "Confront the Baron", "points": 6, "toast": "Consider it a hostile takeover of the energy sector.", "ch": "cas", "tier": "story", "secret": true, "safe": "Story 9", "safed": "Complete the Ninth The Caspian Story Mission", "req": {"all": ["mexo-cas-showdown"]}},
+"mexo-ach-0044":{"id": "mexo-ach-0044", "title": "Shore Thing", "desc": "Complete Every Caspian Story Mission", "points": 16, "toast": "A seaside trip with no sea, no ice cream and a warlord. Still beats Skegness in February.", "ch": "cas", "tier": "story", "secret": true, "safe": "All of The Caspian", "safed": "Complete Every Caspian Story Mission", "req": {"all": ["mexo-cas-recon", "mexo-cas-lighthouse", "mexo-cas-maps", "mexo-cas-return", "mexo-cas-water", "mexo-cas-ambush", "mexo-cas-fuel", "mexo-cas-baron", "mexo-cas-showdown"]}},
+"mexo-ach-0045":{"id": "mexo-ach-0045", "title": "Damir Mortal", "desc": "Keep Damir with the Crew", "points": 12, "toast": "He weighed up his options and picked the train. Must be the catering.", "ch": "cas", "tier": "story", "secret": true, "safe": "Crew outcome: The Caspian", "safed": "Earn the Best Caspian Crew Outcome", "req": {"all": ["mexo-cas-damir"]}},
+"mexo-ach-0046":{"id": "mexo-ach-0046", "title": "Breakers' Yard", "desc": "Free the Slaves at the Ship-Breaking Camp", "points": 3, "toast": "You broke up the workplace. Best industrial action the Caspian's ever seen.", "ch": "cas", "tier": "side", "secret": false, "req": {"all": ["mexo-cas-shipyard"]}},
+"mexo-ach-0047":{"id": "mexo-ach-0047", "title": "Hulk Smashed", "desc": "Free the Slaves from the Prison Hulk", "points": 3, "toast": "Two switches, several cages, zero slavers. Tidy sums, those.", "ch": "cas", "tier": "side", "secret": false, "req": {"all": ["mexo-cas-hulk"]}},
+"mexo-ach-0048":{"id": "mexo-ach-0048", "title": "Picture This", "desc": "Retrieve Giul's Family Photo", "points": 3, "toast": "Worth a thousand words, and you've not said one of them all game.", "ch": "cas", "tier": "side", "secret": false, "req": {"all": ["mexo-cas-photo"]}},
+"mexo-ach-0049":{"id": "mexo-ach-0049", "title": "Scope for Romance", "desc": "Meet Anna at Her Observation Post", "points": 3, "toast": "Dinner, sunset, overlapping fields of fire.", "ch": "cas", "tier": "side", "secret": false, "req": {"all": ["mexo-cas-post"]}},
+"mexo-ach-0050":{"id": "mexo-ach-0050", "title": "Crane Kick", "desc": "Defeat the Port Crane Sniper", "points": 3, "toast": "He had height, cover and a 6x scope. You had a grudge.", "ch": "cas", "tier": "side", "secret": false, "req": {"all": ["mexo-cas-sniper"]}},
+"mexo-ach-0051":{"id": "mexo-ach-0051", "title": "Chopper Squad", "desc": "Clear the Abandoned Helicopter Base", "points": 3, "toast": "Every flight cancelled. Passengers eaten. Usual service, then.", "ch": "cas", "tier": "side", "secret": false, "req": {"all": ["mexo-cas-helibase"]}},
+"mexo-ach-0052":{"id": "mexo-ach-0052", "title": "Desert Island Discontent", "desc": "Complete Every Caspian Side Mission", "points": 8, "toast": "The whole seabed's tidier for having you. Marie Kondo with a shotgun.", "ch": "cas", "tier": "side", "secret": false, "req": {"all": ["mexo-cas-shipyard", "mexo-cas-hulk", "mexo-cas-photo", "mexo-cas-post", "mexo-cas-sniper", "mexo-cas-helibase"]}},
+"mexo-ach-0053":{"id": "mexo-ach-0053", "title": "Bucket List", "desc": "Ride the Bucket Lift to the Oasis", "points": 2, "toast": "No harness, no queue, no refunds.", "ch": "cas", "tier": "side", "secret": false, "req": {"all": ["mexo-cas-lift"]}},
+"mexo-ach-0054":{"id": "mexo-ach-0054", "title": "Going South", "desc": "Clear the Southern Mutant Hideouts", "points": 2, "toast": "Lovely spot for a second home, now the first lot have moved out.", "ch": "cas", "tier": "hunt", "secret": false, "req": {"all": ["mexo-cas-hideouts"]}},
+"mexo-ach-0055":{"id": "mexo-ach-0055", "title": "Ladder Day Saint", "desc": "Clear the Hidden Slaver Canyon", "points": 2, "toast": "They pulled the ladder up behind them. Typical landlords.", "ch": "cas", "tier": "hunt", "secret": false, "req": {"all": ["mexo-cas-canyon"]}},
+"mexo-ach-0056":{"id": "mexo-ach-0056", "title": "Unsafehouse", "desc": "Clear the Trapped Mutant Safehouse", "points": 2, "toast": "Two lies in one word, that. Neither safe nor much of a house.", "ch": "cas", "tier": "hunt", "secret": false, "req": {"all": ["mexo-cas-lair"]}},
+"mexo-ach-0057":{"id": "mexo-ach-0057", "title": "Wire We Doing This?", "desc": "Get Through the Tripwire Safehouse", "points": 2, "toast": "The doorbell's a grenade. Ring twice for the afterlife.", "ch": "cas", "tier": "hunt", "secret": false, "req": {"all": ["mexo-cas-tripwire"]}},
+"mexo-ach-0058":{"id": "mexo-ach-0058", "title": "Carry On Camping", "desc": "Clear the Old Canyon Camp", "points": 2, "toast": "In-tents fighting. Sorry. No, actually, not sorry.", "ch": "cas", "tier": "hunt", "secret": false, "req": {"all": ["mexo-cas-oldcamp"]}},
+"mexo-ach-0059":{"id": "mexo-ach-0059", "title": "Sand and Deliver", "desc": "Clear Every Caspian Map Spot", "points": 5, "toast": "You've got sand in places the sand would rather not discuss.", "ch": "cas", "tier": "hunt", "secret": false, "req": {"all": ["mexo-cas-hideouts", "mexo-cas-canyon", "mexo-cas-lair", "mexo-cas-tripwire", "mexo-cas-oldcamp"]}},
+"mexo-ach-0060":{"id": "mexo-ach-0060", "title": "Something Borrowed, Something Glowing", "desc": "Celebrate Summer Aboard the Aurora", "points": 5, "toast": "Free bar, live music, nobody got eaten. Best do in twenty years.", "ch": "sum", "tier": "story", "secret": true, "safe": "Story chapter", "safed": "Complete the Summer Chapter", "req": {"all": ["mexo-sum-aurora"]}},
+"mexo-ach-0061":{"id": "mexo-ach-0061", "title": "Where's Wally's Mate?", "desc": "Investigate Alyosha's Fate", "points": 5, "toast": "Lost: one crewmate. Handsome, chatty, no sense of direction.", "ch": "tai", "tier": "story", "secret": true, "safe": "Story 1", "safed": "Complete the First The Taiga Story Mission", "req": {"all": ["mexo-tai-fate"]}},
+"mexo-ach-0062":{"id": "mexo-ach-0062", "title": "Alyosha, Not Sorry", "desc": "Free Alyosha", "points": 5, "toast": "He'd have talked his way out eventually. Probably into something worse.", "ch": "tai", "tier": "story", "secret": true, "safe": "Story 2", "safed": "Complete the Second The Taiga Story Mission", "req": {"all": ["mexo-tai-free"]}},
+"mexo-ach-0063":{"id": "mexo-ach-0063", "title": "Nave Gazing", "desc": "Follow Alyosha to the Church", "points": 5, "toast": "Your second church of the trip. People will talk.", "ch": "tai", "tier": "story", "secret": true, "safe": "Story 3", "safed": "Complete the Third The Taiga Story Mission", "req": {"all": ["mexo-tai-church"]}},
+"mexo-ach-0064":{"id": "mexo-ach-0064", "title": "Are We Nearly Dam?", "desc": "Head for the Dam", "points": 4, "toast": "Trees, trees, arrows, trees. Lovely part of the world.", "ch": "tai", "tier": "story", "secret": true, "safe": "Story 4", "safed": "Complete the Fourth The Taiga Story Mission", "req": {"all": ["mexo-tai-proceed"]}},
+"mexo-ach-0065":{"id": "mexo-ach-0065", "title": "Oar Else", "desc": "Find a Boat", "points": 4, "toast": "Borrowed, technically. The paperwork's in the post.", "ch": "tai", "tier": "story", "secret": true, "safe": "Story 5", "safed": "Complete the Fifth The Taiga Story Mission", "req": {"all": ["mexo-tai-boat"]}},
+"mexo-ach-0066":{"id": "mexo-ach-0066", "title": "Upstream Swimmer", "desc": "Find a Way Up to the Dam", "points": 5, "toast": "There's a lift in every other dam in the world. Not this one.", "ch": "tai", "tier": "story", "secret": true, "safe": "Story 6", "safed": "Complete the Sixth The Taiga Story Mission", "req": {"all": ["mexo-tai-climb"]}},
+"mexo-ach-0067":{"id": "mexo-ach-0067", "title": "Staff Only", "desc": "Cross the Service Tunnels", "points": 5, "toast": "The staff had too many legs and no name badges.", "ch": "tai", "tier": "story", "secret": true, "safe": "Story 7", "safed": "Complete the Seventh The Taiga Story Mission", "req": {"all": ["mexo-tai-tunnels"]}},
+"mexo-ach-0068":{"id": "mexo-ach-0068", "title": "Dam Fine Work", "desc": "Reach the Dam", "points": 6, "toast": "All that way for some concrete and a bit of perspective.", "ch": "tai", "tier": "story", "secret": true, "safe": "Story 8", "safed": "Complete the Eighth The Taiga Story Mission", "req": {"all": ["mexo-tai-dam"]}},
+"mexo-ach-0069":{"id": "mexo-ach-0069", "title": "Can't See the Wood for the Teeth", "desc": "Complete Every Taiga Story Mission", "points": 14, "toast": "Fresh air, long walks, constant peril. The Ramblers would love it.", "ch": "tai", "tier": "story", "secret": true, "safe": "All of The Taiga", "safed": "Complete Every Taiga Story Mission", "req": {"all": ["mexo-tai-fate", "mexo-tai-free", "mexo-tai-church", "mexo-tai-proceed", "mexo-tai-boat", "mexo-tai-climb", "mexo-tai-tunnels", "mexo-tai-dam"]}},
+"mexo-ach-0070":{"id": "mexo-ach-0070", "title": "Not a Scratch on Him", "desc": "Bring Alyosha Through Unhurt", "points": 12, "toast": "Still pretty, and by God he'll mention it.", "ch": "tai", "tier": "story", "secret": true, "safe": "Crew outcome: The Taiga", "safed": "Earn the Best Taiga Crew Outcome", "req": {"all": ["mexo-tai-alyosha"]}},
+"mexo-ach-0071":{"id": "mexo-ach-0071", "title": "Post Haste", "desc": "Free the Bandit Tied to the Post", "points": 3, "toast": "He'd have done the same for you. He absolutely wouldn't, but still.", "ch": "tai", "tier": "side", "secret": false, "req": {"all": ["mexo-tai-post"]}},
+"mexo-ach-0072":{"id": "mexo-ach-0072", "title": "Camp Counsellor", "desc": "Free the Camp Prisoner", "points": 3, "toast": "Out on good behaviour. Yours, mainly.", "ch": "tai", "tier": "side", "secret": false, "req": {"all": ["mexo-tai-prisoner"]}},
+"mexo-ach-0073":{"id": "mexo-ach-0073", "title": "More Tea, Admiral?", "desc": "Take Tea with the Admiral", "points": 3, "toast": "Milk in first or last? He'd have shot you for asking.", "ch": "tai", "tier": "side", "secret": false, "req": {"all": ["mexo-tai-tea"]}},
+"mexo-ach-0074":{"id": "mexo-ach-0074", "title": "Woodland Trust", "desc": "Complete Every Taiga Side Mission", "points": 5, "toast": "You brought manners to a forest that shoots at strangers. The nerve.", "ch": "tai", "tier": "side", "secret": false, "req": {"all": ["mexo-tai-post", "mexo-tai-prisoner", "mexo-tai-tea"]}},
+"mexo-ach-0075":{"id": "mexo-ach-0075", "title": "Bear with Me", "desc": "Defeat the Master of the Forest", "points": 4, "toast": "Goldilocks never had this much trouble. Mind you, she never brought a crossbow.", "ch": "tai", "tier": "side", "secret": true, "safe": "Taiga beast", "safed": "Defeat the Taiga Beast", "req": {"all": ["mexo-tai-bear"]}},
+"mexo-ach-0076":{"id": "mexo-ach-0076", "title": "Grin and Bear It", "desc": "Stand Your Ground at the First Bear Encounter", "points": 3, "toast": "They say make yourself look big. They don't say it'd bloody work.", "ch": "tai", "tier": "side", "secret": true, "safe": "Taiga dare", "safed": "Hold Your Nerve in the Taiga", "req": {"all": ["mexo-tai-bearstand"]}},
+"mexo-ach-0077":{"id": "mexo-ach-0077", "title": "Statue of Limitations", "desc": "Destroy the Big Statue by the Children's Camp", "points": 2, "toast": "Good likeness. Bad luck.", "ch": "tai", "tier": "side", "secret": false, "req": {"all": ["mexo-tai-statue"]}},
+"mexo-ach-0078":{"id": "mexo-ach-0078", "title": "If a Ranger Falls in a Forest", "desc": "Finish the Taiga Without Attacking or Being Noticed", "points": 12, "toast": "Nobody saw you, nobody heard you, nobody will ever believe you.", "ch": "tai", "tier": "side", "secret": false, "req": {"all": ["mexo-tai-ghost"]}},
+"mexo-ach-0079":{"id": "mexo-ach-0079", "title": "Autumn Leaves, So Do We", "desc": "Ride the Aurora Through Autumn", "points": 5, "toast": "Everyone's gone a bit quiet. Put the kettle on, eh?", "ch": "aut", "tier": "story", "secret": true, "safe": "Story chapter", "safed": "Complete the Autumn Chapter", "req": {"all": ["mexo-aut-aurora"]}},
+"mexo-ach-0080":{"id": "mexo-ach-0080", "title": "Old Haunts", "desc": "Find the Way to the Metro", "points": 5, "toast": "Out of one Metro, across a continent, straight into another. Creature of habit.", "ch": "dea", "tier": "story", "secret": true, "safe": "Story 1", "safed": "Complete the First Dead City Story Mission", "req": {"all": ["mexo-dea-way"]}},
+"mexo-ach-0081":{"id": "mexo-ach-0081", "title": "Lost and Found Property", "desc": "Find the Boy in the Metro", "points": 5, "toast": "Small, brave and better at this than most of the grown-ups.", "ch": "dea", "tier": "story", "secret": true, "safe": "Story 2", "safed": "Complete the Second Dead City Story Mission", "req": {"all": ["mexo-dea-boy"]}},
+"mexo-ach-0082":{"id": "mexo-ach-0082", "title": "Repeat Prescription", "desc": "Set Out for the Medicine", "points": 5, "toast": "Eight thousand kilometres to a chemist, and you just know it's shut for lunch.", "ch": "dea", "tier": "story", "secret": true, "safe": "Story 3", "safed": "Complete the Third Dead City Story Mission", "req": {"all": ["mexo-dea-medicine"]}},
+"mexo-ach-0083":{"id": "mexo-ach-0083", "title": "Row, Row, Row for Your Life", "desc": "Survive the Boat Crossing", "points": 5, "toast": "Gently down the stream, it was not.", "ch": "dea", "tier": "story", "secret": true, "safe": "Story 4", "safed": "Complete the Fourth Dead City Story Mission", "req": {"all": ["mexo-dea-crossing"]}},
+"mexo-ach-0084":{"id": "mexo-ach-0084", "title": "Blind Faith", "desc": "Finish the Last Mission in the Dead City", "points": 6, "toast": "You looked the worst place on Earth in the eye. It hasn't got any, but still.", "ch": "dea", "tier": "story", "secret": true, "safe": "Story 5", "safed": "Complete the Fifth Dead City Story Mission", "req": {"all": ["mexo-dea-final"]}},
+"mexo-ach-0085":{"id": "mexo-ach-0085", "title": "Ghost Town Planning", "desc": "Complete Every Dead City Story Mission", "points": 14, "toast": "In and out. Quick adventure. Twenty minutes, they said.", "ch": "dea", "tier": "story", "secret": true, "safe": "All of Dead City", "safed": "Complete Every Dead City Story Mission", "req": {"all": ["mexo-dea-way", "mexo-dea-boy", "mexo-dea-medicine", "mexo-dea-crossing", "mexo-dea-final"]}},
+"mexo-ach-0086":{"id": "mexo-ach-0086", "title": "The Blind Leading", "desc": "Pass the Research Facility Without Killing a Blind One", "points": 6, "toast": "Tiptoe, tiptoe, bottle, bugger, tiptoe. Beautifully done.", "ch": "dea", "tier": "side", "secret": true, "safe": "Dead City dare", "safed": "Complete the Dead City Dare", "req": {"all": ["mexo-dea-guide"]}},
+"mexo-ach-0087":{"id": "mexo-ach-0087", "title": "Slime of Your Life", "desc": "Clear the Tunnels and See in the New Year", "points": 5, "toast": "Up to the knees in slime, home in time for a toast. That's a proper shift.", "ch": "ttc", "tier": "story", "secret": true, "safe": "Story 1", "safed": "Complete the First The Two Colonels Story Mission", "req": {"all": ["mexo-ttc-pump"]}},
+"mexo-ach-0088":{"id": "mexo-ach-0088", "title": "Short Measures", "desc": "Track Down the Missing Supply", "points": 5, "toast": "Nobody comes out of a stock check like that feeling good.", "ch": "ttc", "tier": "story", "secret": true, "safe": "Story 2", "safed": "Complete the Second The Two Colonels Story Mission", "req": {"all": ["mexo-ttc-supply"]}},
+"mexo-ach-0089":{"id": "mexo-ach-0089", "title": "Mass Exodus", "desc": "Survive the Evacuation", "points": 5, "toast": "If the bosses have all left by the back door, that's your cue.", "ch": "ttc", "tier": "story", "secret": true, "safe": "Story 3", "safed": "Complete the Third The Two Colonels Story Mission", "req": {"all": ["mexo-ttc-riots"]}},
+"mexo-ach-0090":{"id": "mexo-ach-0090", "title": "Signal Lost", "desc": "Reach the Map at the Satellite Centre", "points": 5, "toast": "One bloke, one flamethrower, one job. Hell of a colonel.", "ch": "ttc", "tier": "story", "secret": true, "safe": "Story 4", "safed": "Complete the Fourth The Two Colonels Story Mission", "req": {"all": ["mexo-ttc-maps"]}},
+"mexo-ach-0091":{"id": "mexo-ach-0091", "title": "Pass It On", "desc": "Finish the Second Colonel's Mission", "points": 6, "toast": "Two colonels, one map. Raise a glass, mate.", "ch": "ttc", "tier": "story", "secret": true, "safe": "Story 5", "safed": "Complete the Fifth The Two Colonels Story Mission", "req": {"all": ["mexo-ttc-miller"]}},
+"mexo-ach-0092":{"id": "mexo-ach-0092", "title": "Colonel of Truth", "desc": "Complete Every Two Colonels Story Section", "points": 10, "toast": "Bleak, brilliant and over in an evening. Like a good night at the theatre, with more slime.", "ch": "ttc", "tier": "story", "secret": true, "safe": "All of The Two Colonels", "safed": "Complete Every Two Colonels Story Section", "req": {"all": ["mexo-ttc-pump", "mexo-ttc-supply", "mexo-ttc-riots", "mexo-ttc-maps", "mexo-ttc-miller"]}},
+"mexo-ach-0093":{"id": "mexo-ach-0093", "title": "Conscience Objector", "desc": "Make the Call over the Radioprotector", "points": 6, "toast": "No right answer, no refund, no sleep.", "ch": "ttc", "tier": "story", "secret": true, "safe": "A moral choice", "safed": "Make the Moral Choice in The Two Colonels", "req": {"all": ["mexo-ttc-choice"]}},
+"mexo-ach-0094":{"id": "mexo-ach-0094", "title": "Tank You, Next", "desc": "Kill 3 Nosalises with the Flamethrower's Melee Attack", "points": 3, "toast": "It throws fire, and you hit them with it. Reading the manual is for cowards.", "ch": "ttc", "tier": "side", "secret": false, "req": {"count": ["mexo-ttc-melee", 3]}},
+"mexo-ach-0095":{"id": "mexo-ach-0095", "title": "Dodge, Duck, Dip, Dive", "desc": "Dodge Every Thrown Attack in The Two Colonels", "points": 4, "toast": "If you can dodge a filing cabinet, you can dodge a ball.", "ch": "ttc", "tier": "side", "secret": true, "safe": "Two Colonels dare", "safed": "Complete the Two Colonels Dare", "req": {"all": ["mexo-ttc-dodge"]}},
+"mexo-ach-0096":{"id": "mexo-ach-0096", "title": "'Tis But a Scratch", "desc": "Finish The Two Colonels on Normal or Higher Without a Medkit", "points": 6, "toast": "Walk it off, Colonel. Limp it off. Fine, crawl it off.", "ch": "ttc", "tier": "side", "secret": false, "req": {"all": ["mexo-ttc-medkit"]}},
+"mexo-ach-0097":{"id": "mexo-ach-0097", "title": "Standard Issue", "desc": "Finish The Two Colonels on Normal or Harder", "points": 4, "toast": "By the book, by the numbers, by the skin of your teeth.", "ch": "ttc", "tier": "side", "secret": false, "req": {"grade": ["mexo-ttc-difficulty", 1]}},
+"mexo-ach-0098":{"id": "mexo-ach-0098", "title": "Hard Boiled Colonel", "desc": "Finish The Two Colonels on Hardcore or Harder", "points": 6, "toast": "Tougher than army bacon.", "ch": "ttc", "tier": "side", "secret": false, "req": {"grade": ["mexo-ttc-difficulty", 2]}},
+"mexo-ach-0099":{"id": "mexo-ach-0099", "title": "Ranger in the Ranks", "desc": "Finish The Two Colonels on Ranger Hardcore", "points": 12, "toast": "They should name a tunnel after you. A nice one.", "ch": "ttc", "tier": "side", "secret": false, "req": {"grade": ["mexo-ttc-difficulty", 3]}},
+"mexo-ach-0100":{"id": "mexo-ach-0100", "title": "Go East, Young Marine", "desc": "Reach Vladivostok", "points": 5, "toast": "The van died, the tractor didn't. Buy agricultural.", "ch": "sam", "tier": "story", "secret": true, "safe": "Story 1", "safed": "Complete the First Sam's Story Story Mission", "req": {"all": ["mexo-sam-east"]}},
+"mexo-ach-0101":{"id": "mexo-ach-0101", "title": "Tram-pled Underfoot", "desc": "Win the Tram Station Rescue", "points": 5, "toast": "Never get between a Marine and public transport.", "ch": "sam", "tier": "story", "secret": true, "safe": "Story 2", "safed": "Complete the Second Sam's Story Story Mission", "req": {"all": ["mexo-sam-tram"]}},
+"mexo-ach-0102":{"id": "mexo-ach-0102", "title": "Major Tom", "desc": "Hear Tom's Offer", "points": 5, "toast": "Knocked out, tied up, offered a job. LinkedIn's got nothing on this.", "ch": "sam", "tier": "story", "secret": true, "safe": "Story 3", "safed": "Complete the Third Sam's Story Story Mission", "req": {"all": ["mexo-sam-tom"]}},
+"mexo-ach-0103":{"id": "mexo-ach-0103", "title": "O Captain, My Captain", "desc": "Find and Save the Captain", "points": 5, "toast": "Grumpy, armed and allergic to visitors. You'll get on like a house on fire.", "ch": "sam", "tier": "story", "secret": true, "safe": "Story 4", "safed": "Complete the Fourth Sam's Story Story Mission", "req": {"all": ["mexo-sam-captain"]}},
+"mexo-ach-0104":{"id": "mexo-ach-0104", "title": "Knees Up", "desc": "Win the Captain Round at His Hideout", "points": 5, "toast": "One dodgy knee and a drinks cabinet. Diplomacy, Russian style.", "ch": "sam", "tier": "story", "secret": true, "safe": "Story 5", "safed": "Complete the Fifth Sam's Story Story Mission", "req": {"all": ["mexo-sam-base"]}},
+"mexo-ach-0105":{"id": "mexo-ach-0105", "title": "Suits You, Sir", "desc": "Fetch the Suits from the Fire Depot", "points": 5, "toast": "Off the peg, slightly singed, only one previous owner.", "ch": "sam", "tier": "story", "secret": true, "safe": "Story 6", "safed": "Complete the Sixth Sam's Story Story Mission", "req": {"all": ["mexo-sam-suits"]}},
+"mexo-ach-0106":{"id": "mexo-ach-0106", "title": "Hot Rods", "desc": "Retrieve the Control Rods", "points": 5, "toast": "Handle with care. Or tongs. Ideally somebody else's tongs.", "ch": "sam", "tier": "story", "secret": true, "safe": "Story 7", "safed": "Complete the Seventh Sam's Story Story Mission", "req": {"all": ["mexo-sam-rods"]}},
+"mexo-ach-0107":{"id": "mexo-ach-0107", "title": "Dock Holiday", "desc": "Open the Dry Dock Gates", "points": 5, "toast": "I'm your huckleberry. Mind the water.", "ch": "sam", "tier": "story", "secret": true, "safe": "Story 8", "safed": "Complete the Eighth Sam's Story Story Mission", "req": {"all": ["mexo-sam-dock"]}},
+"mexo-ach-0108":{"id": "mexo-ach-0108", "title": "Sub Standard Behaviour", "desc": "Win the Last Fight at the Submarine", "points": 6, "toast": "He wanted your seat. He can want.", "ch": "sam", "tier": "story", "secret": true, "safe": "Story 9", "safed": "Complete the Ninth Sam's Story Story Mission", "req": {"all": ["mexo-sam-klim"]}},
+"mexo-ach-0109":{"id": "mexo-ach-0109", "title": "Semper Fine", "desc": "Complete Every Sam's Story Mission", "points": 14, "toast": "Vladivostok, sorted by one bloke with a rifle and a harmonica. Oorah, or whatever it is.", "ch": "sam", "tier": "story", "secret": true, "safe": "All of Sam's Story", "safed": "Complete Every Sam's Story Mission", "req": {"all": ["mexo-sam-east", "mexo-sam-tram", "mexo-sam-tom", "mexo-sam-captain", "mexo-sam-base", "mexo-sam-suits", "mexo-sam-rods", "mexo-sam-dock", "mexo-sam-klim"]}},
+"mexo-ach-0110":{"id": "mexo-ach-0110", "title": "Stand Down, Soldier", "desc": "Lower Your Weapon at the First Meeting", "points": 2, "toast": "The boldest thing you can do with a gun is point it at the floor.", "ch": "sam", "tier": "side", "secret": true, "safe": "Trust moment 1", "safed": "Pass the First Test of Trust", "req": {"all": ["mexo-sam-lower"]}},
+"mexo-ach-0111":{"id": "mexo-ach-0111", "title": "Lift with Your Knees", "desc": "Help the Captain Shift the Obstacle", "points": 2, "toast": "He'd have managed. He'd like you to know he'd have managed.", "ch": "sam", "tier": "side", "secret": true, "safe": "Trust moment 2", "safed": "Pass the Second Test of Trust", "req": {"all": ["mexo-sam-lift"]}},
+"mexo-ach-0112":{"id": "mexo-ach-0112", "title": "Meals on Heels", "desc": "Share Your Food with the Captain", "points": 2, "toast": "The way to a submariner's heart is through a tin.", "ch": "sam", "tier": "side", "secret": true, "safe": "Trust moment 3", "safed": "Pass the Third Test of Trust", "req": {"all": ["mexo-sam-share"]}},
+"mexo-ach-0113":{"id": "mexo-ach-0113", "title": "For the Record", "desc": "Play the Recording Near the Fire Station", "points": 2, "toast": "Some messages take twenty years to arrive. Royal Mail nods approvingly.", "ch": "sam", "tier": "side", "secret": true, "safe": "Trust moment 4", "safed": "Pass the Fourth Test of Trust", "req": {"all": ["mexo-sam-tape"]}},
+"mexo-ach-0114":{"id": "mexo-ach-0114", "title": "Home Alone in Vladivostok", "desc": "Set the First Trap at the Hideout", "points": 1, "toast": "Paint cans next time. Classic for a reason.", "ch": "sam", "tier": "side", "secret": false, "req": {"count": ["mexo-sam-traps", 1]}},
+"mexo-ach-0115":{"id": "mexo-ach-0115", "title": "It's a Trap!", "desc": "Set All 5 Traps at the Hideout", "points": 4, "toast": "Postie's in for a hell of a Monday.", "ch": "sam", "tier": "side", "secret": false, "req": {"count": ["mexo-sam-traps", 5]}},
+"mexo-ach-0116":{"id": "mexo-ach-0116", "title": "Trust Exercise", "desc": "Pass Every Test of the Captain's Trust", "points": 5, "toast": "Fall backwards and he'll catch you. Probably. Mind the knee.", "ch": "sam", "tier": "side", "secret": false, "req": {"all": ["mexo-sam-lower", "mexo-sam-lift", "mexo-sam-share", "mexo-sam-tape"], "count": ["mexo-sam-traps", 5]}},
+"mexo-ach-0117":{"id": "mexo-ach-0117", "title": "Now Showing", "desc": "Put On a Documentary Screening", "points": 3, "toast": "No trailers, no popcorn, no phones. Finest cinema in the East.", "ch": "sam", "tier": "side", "secret": false, "req": {"all": ["mexo-sam-cinema"]}},
+"mexo-ach-0118":{"id": "mexo-ach-0118", "title": "Winging It", "desc": "Survive the First Batwing Attack", "points": 3, "toast": "Big wings, bad breath, no concept of personal space.", "ch": "sam", "tier": "side", "secret": true, "safe": "Vladivostok beast, round 1", "safed": "Survive the First Beast Attack", "req": {"all": ["mexo-sam-batwing1"]}},
+"mexo-ach-0119":{"id": "mexo-ach-0119", "title": "Scrap Metal Fan", "desc": "Survive the Batwing in the Junkyard", "points": 3, "toast": "Any old iron, any old iron, any any any old RUN.", "ch": "sam", "tier": "side", "secret": true, "safe": "Vladivostok beast, round 2", "safed": "Survive the Second Beast Attack", "req": {"all": ["mexo-sam-batwing2"]}},
+"mexo-ach-0120":{"id": "mexo-ach-0120", "title": "Clipped Wings", "desc": "Kill the Batwing", "points": 4, "toast": "Bat's all, folks.", "ch": "sam", "tier": "side", "secret": true, "safe": "Vladivostok beast, final round", "safed": "Win the Final Beast Fight", "req": {"all": ["mexo-sam-batwing3"]}},
+"mexo-ach-0121":{"id": "mexo-ach-0121", "title": "Can't Touch This", "desc": "Finish Sam's Story on Normal or Higher Without Dying to the Batwing", "points": 8, "toast": "Three goes at you and not so much as a ruffled fringe.", "ch": "sam", "tier": "side", "secret": true, "safe": "Sam's dare", "safed": "Complete the Sam's Story Dare", "req": {"all": ["mexo-sam-untouchable"]}},
+"mexo-ach-0122":{"id": "mexo-ach-0122", "title": "Deep End", "desc": "Find the Night Hunter Stash at the Pool", "points": 2, "toast": "No running, no petting, no bombing. Well, some bombing.", "ch": "sam", "tier": "hunt", "secret": false, "req": {"all": ["mexo-sam-stash-pool"]}},
+"mexo-ach-0123":{"id": "mexo-ach-0123", "title": "Red Door, Paint It Open", "desc": "Open the Stash Behind the Red Door", "points": 2, "toast": "Cut one rope, open one door. MacGyver would've used the gum.", "ch": "sam", "tier": "hunt", "secret": false, "req": {"all": ["mexo-sam-stash-reddoor"]}},
+"mexo-ach-0124":{"id": "mexo-ach-0124", "title": "Can Do Attitude", "desc": "Open the Stash Across the Balcony Bridge", "points": 2, "toast": "Village fête rules: knock 'em all down, win a rifle part.", "ch": "sam", "tier": "hunt", "secret": false, "req": {"all": ["mexo-sam-stash-cans"]}},
+"mexo-ach-0125":{"id": "mexo-ach-0125", "title": "Under the Counter", "desc": "Find the Stash After the Sniper Attack", "points": 2, "toast": "Under the table, as all the best deals are.", "ch": "sam", "tier": "hunt", "secret": false, "req": {"all": ["mexo-sam-stash-sniper"]}},
+"mexo-ach-0126":{"id": "mexo-ach-0126", "title": "Art Critic", "desc": "Open the Stash Behind the Hotel Painting", "points": 2, "toast": "Everyone's a critic. You're just better armed.", "ch": "sam", "tier": "hunt", "secret": false, "req": {"all": ["mexo-sam-stash-hotel"]}},
+"mexo-ach-0127":{"id": "mexo-ach-0127", "title": "No Man Is an Island", "desc": "Find the Stash on the Small Island", "points": 2, "toast": "One hut, one table, one very smug marine.", "ch": "sam", "tier": "hunt", "secret": false, "req": {"all": ["mexo-sam-stash-island"]}},
+"mexo-ach-0128":{"id": "mexo-ach-0128", "title": "Switch Hitter", "desc": "Solve the Three-Switch Stash", "points": 2, "toast": "Two, three, one. As easy as A, C, B.", "ch": "sam", "tier": "hunt", "secret": false, "req": {"all": ["mexo-sam-stash-switches"]}},
+"mexo-ach-0129":{"id": "mexo-ach-0129", "title": "Pipe Dream", "desc": "Open the Stash in the Pier Pipe", "points": 2, "toast": "Down the pipe for treasure. An Italian plumber sheds a single tear.", "ch": "sam", "tier": "hunt", "secret": false, "req": {"all": ["mexo-sam-stash-pipe"]}},
+"mexo-ach-0130":{"id": "mexo-ach-0130", "title": "Night Hunter Gatherer", "desc": "Open Every Night Hunter Stash", "points": 10, "toast": "Eight secret hoards and you've had the lot. They'll be livid.", "ch": "sam", "tier": "hunt", "secret": false, "req": {"all": ["mexo-sam-stash-pool", "mexo-sam-stash-reddoor", "mexo-sam-stash-cans", "mexo-sam-stash-sniper", "mexo-sam-stash-hotel", "mexo-sam-stash-island", "mexo-sam-stash-switches", "mexo-sam-stash-pipe"]}},
+"mexo-ach-0131":{"id": "mexo-ach-0131", "title": "A Man of Principle", "desc": "Reach the Captain's Ending", "points": 20, "toast": "Long way from home, conscience spotless. There are worse deals.", "ch": "sam", "tier": "story", "secret": true, "safe": "Sam's Story ending A", "safed": "Reach One of the Two Sam's Story Endings", "req": {"all": ["mexo-sam-end-captain"]}},
+"mexo-ach-0132":{"id": "mexo-ach-0132", "title": "California Dreamin'", "desc": "Reach Tom's Ending", "points": 20, "toast": "Sun, surf and a small matter you'd rather not discuss.", "ch": "sam", "tier": "story", "secret": true, "safe": "Sam's Story ending B", "safed": "Reach the Other Sam's Story Ending", "req": {"all": ["mexo-sam-end-tom"]}},
+"mexo-ach-0133":{"id": "mexo-ach-0133", "title": "Yankee Doodle Doable", "desc": "Finish Sam's Story on Normal or Harder", "points": 5, "toast": "Solid work, Marine. At ease. Have a biscuit.", "ch": "sam", "tier": "side", "secret": false, "req": {"grade": ["mexo-sam-difficulty", 1]}},
+"mexo-ach-0134":{"id": "mexo-ach-0134", "title": "The Few, the Proud, the Knackered", "desc": "Finish Sam's Story on Hardcore or Harder", "points": 8, "toast": "Pain is weakness leaving the body. You must be bloody invincible by now.", "ch": "sam", "tier": "side", "secret": false, "req": {"grade": ["mexo-sam-difficulty", 2]}},
+"mexo-ach-0135":{"id": "mexo-ach-0135", "title": "From the Halls of Vladivostok", "desc": "Finish Sam's Story on Ranger Hardcore", "points": 16, "toast": "Somewhere a drill instructor has gone misty-eyed.", "ch": "sam", "tier": "side", "secret": false, "req": {"grade": ["mexo-sam-difficulty", 3]}},
+"mexo-ach-0136":{"id": "mexo-ach-0136", "title": "Destination: Dad's Old Job", "desc": "Reach the Good Ending", "points": 30, "toast": "All that kindness finally paid off. Don't let it go to your head, boss.", "ch": "run", "tier": "story", "secret": true, "safe": "Metro Exodus ending A", "safed": "Reach One of the Two Metro Exodus Endings", "req": {"all": ["mexo-run-end-good"]}},
+"mexo-ach-0137":{"id": "mexo-ach-0137", "title": "The Night Train", "desc": "Reach the Bad Ending", "points": 30, "toast": "Well, that's cheerful. Go and hug someone.", "ch": "run", "tier": "story", "secret": true, "safe": "Metro Exodus ending B", "safed": "Reach the Other Metro Exodus Ending", "req": {"all": ["mexo-run-end-bad"]}},
+"mexo-ach-0138":{"id": "mexo-ach-0138", "title": "Same Again, Please", "desc": "Finish New Game+ with a Modifier", "points": 15, "toast": "You saw the end of the world and asked for seconds.", "ch": "run", "tier": "side", "secret": false, "req": {"all": ["mexo-run-ngplus"]}},
+"mexo-ach-0139":{"id": "mexo-ach-0139", "title": "Iron Maiden Voyage", "desc": "Finish the Game in Iron Mode", "points": 30, "toast": "No saves, no safety net, no excuses. You absolute lunatic.", "ch": "run", "tier": "side", "secret": false, "req": {"all": ["mexo-run-iron"]}},
+"mexo-ach-0140":{"id": "mexo-ach-0140", "title": "Great Balls of Firebird", "desc": "Kill a Demon with Fire", "points": 3, "toast": "Flame-grilled, wing side up. That'll be six ninety-nine.", "ch": "run", "tier": "side", "secret": false, "req": {"all": ["mexo-run-firebird"]}},
+"mexo-ach-0141":{"id": "mexo-ach-0141", "title": "Specs Appeal", "desc": "Get 3 Scoped Kills in a Gas Mask and Night Vision", "points": 3, "toast": "Three layers of glass between you and the enemy, and he still copped it.", "ch": "run", "tier": "side", "secret": false, "req": {"all": ["mexo-run-kaleidoscope"]}},
+"mexo-ach-0142":{"id": "mexo-ach-0142", "title": "Light Reading", "desc": "Finish Metro Exodus on Reader or Harder", "points": 3, "toast": "Here for the plot. A person of culture.", "ch": "run", "tier": "side", "secret": false, "req": {"grade": ["mexo-run-difficulty", 1]}},
+"mexo-ach-0143":{"id": "mexo-ach-0143", "title": "Easy Does It", "desc": "Finish Metro Exodus on Easy or Harder", "points": 4, "toast": "Took the scenic route. Nothing wrong with a nice view.", "ch": "run", "tier": "side", "secret": false, "req": {"grade": ["mexo-run-difficulty", 2]}},
+"mexo-ach-0144":{"id": "mexo-ach-0144", "title": "Perfectly Normal, Thank You", "desc": "Finish Metro Exodus on Normal or Harder", "points": 8, "toast": "Threat level: a bank holiday at Ikea.", "ch": "run", "tier": "side", "secret": false, "req": {"grade": ["mexo-run-difficulty", 3]}},
+"mexo-ach-0145":{"id": "mexo-ach-0145", "title": "Hardcore Commuter", "desc": "Finish Metro Exodus on Hardcore or Harder", "points": 18, "toast": "Every bullet counted, every filter rationed, every swear word used.", "ch": "run", "tier": "side", "secret": false, "req": {"grade": ["mexo-run-difficulty", 4]}},
+"mexo-ach-0146":{"id": "mexo-ach-0146", "title": "Lone Ranger", "desc": "Finish Metro Exodus on Ranger Hardcore", "points": 40, "toast": "No interface, no mercy, no idea how. Take a bow, you magnificent sod.", "ch": "run", "tier": "side", "secret": false, "req": {"grade": ["mexo-run-difficulty", 5]}},
+"mexo-ach-0147":{"id": "mexo-ach-0147", "title": "Full House", "desc": "Bring Duke, Damir and Alyosha Through Together", "points": 20, "toast": "Everyone aboard, nobody dead, nobody perforated. Somebody put the kettle on.", "ch": "run", "tier": "story", "secret": true, "safe": "The whole crew", "safed": "Earn All Three of the Best Crew Outcomes", "req": {"all": ["mexo-vol-duke", "mexo-cas-damir", "mexo-tai-alyosha"]}},
+"mexo-ach-0148":{"id": "mexo-ach-0148", "title": "End of the Line", "desc": "Finish the Story of Metro Exodus with Any Ending", "points": 100, "toast": "Moscow to the far side of a continent, on foot, by train, by sheer bloody-mindedness. This is your stop, ranger.", "ch": "run", "tier": "story", "secret": false, "req": {"all": ["mexo-mos-sewers", "mexo-mos-city", "mexo-mos-base", "mexo-mos-train", "mexo-win-aurora", "mexo-vol-church", "mexo-vol-krest", "mexo-vol-anna", "mexo-vol-railcar", "mexo-vol-carriage", "mexo-vol-barge", "mexo-vol-bridge", "mexo-spr-aurora", "mexo-yam-bunker", "mexo-cas-recon", "mexo-cas-lighthouse", "mexo-cas-maps", "mexo-cas-return", "mexo-cas-water", "mexo-cas-ambush", "mexo-cas-fuel", "mexo-cas-baron", "mexo-cas-showdown", "mexo-sum-aurora", "mexo-tai-fate", "mexo-tai-free", "mexo-tai-church", "mexo-tai-proceed", "mexo-tai-boat", "mexo-tai-climb", "mexo-tai-tunnels", "mexo-tai-dam", "mexo-aut-aurora", "mexo-dea-way", "mexo-dea-boy", "mexo-dea-medicine", "mexo-dea-crossing", "mexo-dea-final"], "any": ["mexo-run-end-good", "mexo-run-end-bad"]}}
+};
+const SOURCES=[["https://www.gamepressure.com/metro-exodus/all-missions-and-objectives-list/zebe61", "Gamepressure: mission list by chapter"], ["https://www.gamepressure.com/metro-exodus/volga-side-missions-walkthrough/z4be49", "Gamepressure: Volga side mission"], ["https://www.gamepressure.com/metro-exodus/the-caspian-sea/z3be7e", "Gamepressure: Caspian side missions"], ["https://www.gamepressure.com/metro-exodus/sams-story/z0d084", "Gamepressure: Sam's Story contents list"], ["https://metrovideogame.fandom.com/wiki/The_Volga_(Metro_Exodus_Level)", "Metro Wiki: The Volga objectives and locations"], ["https://metrovideogame.fandom.com/wiki/The_Caspian_(Metro_Exodus_Level)", "Metro Wiki: The Caspian objectives and locations"], ["https://metrovideogame.fandom.com/wiki/The_Taiga_(Metro_Exodus_Level)", "Metro Wiki: The Taiga objectives and encounters"], ["https://metrovideogame.fandom.com/wiki/The_Two_Colonels", "Metro Wiki: The Two Colonels sections and achievements"], ["https://metrovideogame.fandom.com/wiki/Sam%27s_Story", "Metro Wiki: Sam's Story sequence and endings"], ["https://www.gamesradar.com/au/metro-exodus-map-location-guide/", "GamesRadar+: map locations"], ["https://www.powerpyx.com/?p=45036", "PowerPyx: trophy guide, crew outcomes, endings, chapter select"], ["https://www.exophase.com/game/metro-exodus-steam/achievements/", "Exophase: Steam achievement list, base game and both DLC"], ["https://steamcommunity.com/sharedfiles/filedetails/?id=3178717885", "Steam Community: walkthrough for all achievements"], ["https://bloody-disgusting.com/video-games/3552852/metro-exodus-ranger-update-adds-new-game-plus/", "Bloody Disgusting: how New Game+ unlocks (search extract only)"], ["https://www.pcgamer.com/metro-exodus-ranger-update-adds-new-game-plus-mode-and-more", "PC Gamer: Ranger Update modes (search extract only)"]];
+(function(){
+"use strict";
+const KEY="mexo-tracker-v1",GAME="Metro Exodus",TOAST_MS=15000;
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const VIEWS=[["journey","The Journey"],["colonels","The Two Colonels"],["sam","Sam's Story"],["runs","Endings & Difficulty"],["achievements","Achievements"]];
+const BY={};MEMBERS.forEach(m=>BY[m.id]=m);
+const CHAP={};CHAPTERS.forEach(c=>CHAP[c.key]=c);
+const ACH=Object.values(ACHIEVEMENTS),TOTAL=ACH.reduce((s,a)=>s+a.points,0);
+const reqIds=a=>[...(a.req.all||[]),...(a.req.any||[]),...(a.req.grade?[a.req.grade[0]]:[]),...(a.req.count?[a.req.count[0]]:[])];
+const FEEDS={};MEMBERS.forEach(m=>FEEDS[m.id]=[]);ACH.forEach(a=>reqIds(a).forEach(i=>FEEDS[i].push(a)));
+const units=m=>m.kind==="grade"?m.grades.length:m.kind==="count"?m.max:1;
+const UNITS=MEMBERS.reduce((s,m)=>s+units(m),0);
+const FIRST=MEMBERS[0].id;
+
+/* ---- state ---- */
+const blank=()=>({v:1,ticks:{},grades:{},counts:{},revealed:{},granted:{},earned:{},resume:null,notify:window.MediaDashboardGuide?.popups!==false});
+let mem=null;
+function load(){try{return localStorage.getItem(KEY)}catch(e){return mem}}
+function save(){const s=JSON.stringify(S);mem=s;try{localStorage.setItem(KEY,s)}catch(e){}}
+const obj=o=>o&&typeof o==="object"&&!Array.isArray(o)?o:{};
+const isDate=t=>typeof t==="string"&&/^\d{4}-\d\d-\d\dT/.test(t)&&!isNaN(Date.parse(t));
+function clean(r){const n=blank();let skip=0;r=obj(r);
+  for(const[k,t]of Object.entries(obj(r.ticks))){if(!BY[k]||BY[k].kind!=="tick")skip++;else if(t)n.ticks[k]=isDate(t)?t:true}
+  for(const[k,f]of[["grades","grade"],["counts","count"]])for(const[i,x]of Object.entries(obj(r[k]))){const m=BY[i];if(!m||m.kind!==f){skip++;continue}const q=Math.max(0,Math.min(units(m),Math.floor(Number(x))||0));if(q)n[k][i]=q}
+  for(const k of Object.keys(obj(r.revealed)))if(BY[k]||ACHIEVEMENTS[k])n.revealed[k]=1;
+  for(const k of Object.keys(obj(r.granted)))if(BY[k])n.granted[k]=1;
+  for(const[k,t]of Object.entries(obj(r.earned))){if(!ACHIEVEMENTS[k])skip++;else n.earned[k]=isDate(t)?t:""}
+  if(r.resume&&BY[r.resume])n.resume=r.resume;
+  if(typeof r.notify==="boolean")n.notify=r.notify;return[n,skip]}
+let S=blank();try{const t=load();if(t)S=clean(JSON.parse(t))[0]}catch(e){}
+
+/* ---- scoring ---- */
+const val=id=>{const m=BY[id];return m.kind==="grade"?S.grades[id]||0:m.kind==="count"?S.counts[id]||0:S.ticks[id]?1:0};
+function prog(a){let d=0,t=0;const r=a.req;
+  if(r.all){t+=r.all.length;d+=r.all.filter(val).length}
+  if(r.any){t++;d+=r.any.some(val)?1:0}
+  if(r.grade){t++;d+=val(r.grade[0])>=r.grade[1]?1:0}
+  if(r.count){t+=r.count[1];d+=Math.min(val(r.count[0]),r.count[1])}
+  return[d,t]}
+const met=a=>{const p=prog(a);return p[0]>=p[1]};
+const has=a=>a.id in S.earned;
+/* mode: "live" stamps new awards now; "quiet" (load/import) leaves an unknown date blank instead of inventing one */
+function score(mode){const fresh=[],now=new Date().toISOString();
+  for(const a of ACH){if(met(a)){if(!has(a)){S.earned[a.id]=mode==="live"?now:"";fresh.push(a)}}else if(has(a))delete S.earned[a.id]}
+  return fresh}
+const earnedG=()=>Math.round(ACH.filter(has).reduce((s,a)=>s+a.points,0)*1000)/1000;
+function publish(){
+  const payload={earned:earnedG(),total:TOTAL,objectives:{completed:MEMBERS.reduce((s,m)=>s+val(m.id),0),total:UNITS},
+    achievements:ACH.filter(has).map(a=>{const o={id:a.id,title:a.title+" - "+a.desc,points:a.points};if(S.earned[a.id])o.earnedAt=S.earned[a.id];return o})};
+  try{localStorage.setItem('gamerscore',JSON.stringify(payload))}catch(e){}
+  try{window.MediaDashboardGamerscore?.publish(payload)}catch(e){}
+}
+let ask=null; // id of the story row currently showing its "while you were there" prompt
+function set(id,v){const m=BY[id];
+  if(m.kind==="tick"){if(v)S.ticks[id]=S.ticks[id]||new Date().toISOString();else delete S.ticks[id]}
+  else{const b=m.kind==="grade"?S.grades:S.counts;v=Math.max(0,Math.min(units(m),v));if(v)b[id]=v;else delete b[id]}}
+function log(changes,opts){opts=opts||{};
+  for(const[id,v]of changes){set(id,v);const m=BY[id];
+    if(v&&m.kind==="tick")for(const g of m.grants)if(!S.granted[g]){S.granted[g]=1;if(!val(g))set(g,1)}}
+  const last=changes[changes.length-1];
+  if(last[1])S.resume=last[0];
+  if(changes.length===1&&!opts.keep)ask=last[1]&&BY[last[0]].ask.some(i=>!val(i))?last[0]:(ask===last[0]?null:ask);
+  const fresh=score("live");save();publish();render();fresh.forEach(toast)}
+
+/* ---- naming: nothing hidden leaks until logged or revealed ---- */
+const open=m=>!m.hidden||val(m.id)>0||S.revealed[m.id];
+const label=m=>open(m)?m.name:m.safe;
+const where=m=>CHAP[m.ch].name;
+const aOpen=a=>!a.secret||has(a)||S.revealed[a.id]||(reqIds(a).length===1&&open(BY[reqIds(a)[0]]));
+const aT=a=>aOpen(a)?a.title:a.safe,aD=a=>aOpen(a)?a.desc:a.safed;
+
+/* ---- views ---- */
+let V={view:"journey",ch:"mos",filter:"all",sort:"list",sel:null};
+const members=(ch,f)=>MEMBERS.filter(m=>m.ch===ch&&(!f||m.fam===f));
+const doneOf=l=>[l.reduce((s,m)=>s+val(m.id),0),l.reduce((s,m)=>s+units(m),0)];
+const pct=(d,t)=>t?Math.round(d/t*100):0;
+const bar=(d,t,n)=>`<div class="bar" role="progressbar" aria-label="${esc(n)}" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${d}"><i style="width:${pct(d,t)}%"></i></div>`;
+const gs=n=>n+"G";
+function chips(m){return`<div class="chips">`+FEEDS[m.id].map(a=>{const[d,t]=prog(a),e=has(a),next=!e&&t-d===1&&!(m.kind==="tick"&&val(m.id));
+  const solo=t===1&&m.kind==="tick";
+  const st=e?"earned":solo||m.kind==="grade"?"":next?"unlocks next":d+" of "+t;
+  const nm=solo?(aOpen(a)?a.title:"Secret award"):aT(a);
+  return`<button type="button" class="chip${e?" got":next?" next":""}" data-ach="${a.id}" data-f="c-${m.id}-${a.id}" title="${esc(aD(a))}"><b>${gs(a.points)}</b> ${esc(nm)}${st?" · "+st:""}</button>`}).join("")+`</div>`}
+function row(m,shared){const on=val(m.id)>0,o=open(m);let notes="";
+  if(o&&m.start&&!on)notes+=`<p>${esc(m.start)}.</p>`;
+  if(o)notes+=`<p>${m.fam==="Night Hunter stashes"?"Getting in":"Done when"}: ${esc(m.done)}.</p>`;
+  if(m.hint&&m.fam!=="Night Hunter stashes"&&(o||m.fam==="Endings"||m.id==="mexo-ttc-choice"))notes+=`<p>${esc(m.hint)}</p>`;
+  const due=m.miss&&val(m.id)<units(m),tag=due&&m.miss===shared?`<span class="tag">Missable</span>`:"";
+  if(due&&!tag)notes+=`<span class="miss">Missable: ${esc(m.miss)}</span>`;
+  const ctx=esc(label(m)+", "+where(m));let c="",ctl="";
+  if(m.kind==="tick")c=`<input type="checkbox" id="k-${m.id}" data-tick="${m.id}" data-f="k-${m.id}" aria-label="${ctx}" ${on?"checked":""}>`;
+  if(m.kind==="count"){const n=val(m.id);ctl=`<div class="count"><button type="button" data-step="-1" data-id="${m.id}" data-f="d-${m.id}" aria-label="One fewer: ${ctx}" ${n?"":"disabled"}>−</button><output aria-live="polite">${n} of ${m.max}</output><button type="button" data-step="1" data-id="${m.id}" data-f="u-${m.id}" aria-label="One more: ${ctx}" ${n<m.max?"":"disabled"}>+</button></div>`}
+  if(m.kind==="grade"){const n=val(m.id);return`<li class="row" id="r-${m.id}" style="grid-template-columns:1fr"><fieldset><legend>${esc(m.name)}: hardest difficulty finished</legend><p>${esc(m.hint)}</p><div class="grades">${["Not yet",...m.grades].map((g,i)=>`<label class="${i&&i<n?"under":""}"><input type="radio" name="g-${m.id}" value="${i}" data-grade="${m.id}" data-f="g-${m.id}-${i}" ${i===n?"checked":""}><span>${esc(g)}</span></label>`).join("")}</div>${chips(m)}</fieldset></li>`}
+  const rev=!o?`<button type="button" class="btn sm" data-reveal="${m.id}" data-f="v-${m.id}" aria-label="Reveal the name of ${ctx}">Reveal</button>`:"";
+  let also="";
+  if(ask===m.id){const l=m.ask.map(i=>BY[i]).filter(x=>!val(x.id));if(l.length)also=`<div class="also"><b>While you were there, did you also manage any of these?</b><div>${l.map(x=>x.kind==="tick"?`<button type="button" class="btn sm" data-also="${x.id}" data-f="a-${x.id}">${esc(label(x))}</button>`:`<button type="button" class="btn sm" data-goto="${x.id}" data-f="a-${x.id}">${esc(x.kind==="grade"?"Log the difficulty":x.name)}</button>`).join("")}<button type="button" class="btn sm" data-noask data-f="noask">Dismiss</button></div></div>`}
+  return`<li class="row${on?" on":""}" id="r-${m.id}">${c||"<span></span>"}<div class="body">${m.kind==="tick"?`<label for="k-${m.id}">${esc(label(m))}</label>${tag}`:`<b>${esc(m.name)}</b>`}${notes}${ctl}${chips(m)}</div>${rev}${also}</li>`}
+const BULK=new Set(["Story","On the map","Side missions","Night Hunter stashes"]);
+const FAMNOTE={"On the map":"Crafted fights, climbs and puzzles around the map.","Earning trust":"Small choices that add up.","Crew":"How you behave here decides who stays."};
+function group(ch,f){const l=members(ch,f);if(!l.length)return"";const[d,t]=doneOf(l);const left=l.filter(m=>m.kind==="tick"&&!val(m.id));
+  const name=l[0].rule==="sample"?"Try it":f,ms=l.map(m=>m.miss),shared=ms.find((x,i)=>x&&ms.indexOf(x)!==i);
+  return`<section class="card${f==="Story"?" story":""}"><div class="gh"><h2>${esc(name)}</h2><span>${d} of ${t}</span>${BULK.has(f)&&left.length>1?`<button type="button" class="btn sm" data-all="${ch}|${f}" data-f="all-${ch}-${f}" aria-label="Mark all of ${esc(name)} in ${esc(CHAP[ch].name)}">Mark all</button>`:""}</div>${FAMNOTE[f]?`<p style="margin:0 0 4px;color:var(--muted);font-size:13px">${FAMNOTE[f]}</p>`:""}${shared&&l.some(m=>m.miss===shared&&!val(m.id))?`<span class="miss">${esc(shared)}</span>`:""}<ul class="rows">${l.map(m=>row(m,shared)).join("")}</ul></section>`}
+function chapter(ch){const l=members(ch),[d,t]=doneOf(l),fams=[...new Set(l.map(m=>m.fam))];
+  const ga=ACH.filter(a=>a.ch===ch),g=ga.filter(has).reduce((s,a)=>s+a.points,0),gt=ga.reduce((s,a)=>s+a.points,0);
+  const L=ch==="run"?["Endings","Modes"]:["Story","Crew","Endings","The call","Bosses"].concat(ch==="sam"?["Challenges","Difficulty"]:members(ch,"Side missions").length?["Challenges"]:[]),left=L.filter(f=>fams.includes(f)),right=fams.filter(f=>!left.includes(f));
+  return`<div class="chead"><h1>${esc(CHAP[ch].name)}</h1><p>${d} of ${t} logged · ${g} of ${gt}G</p>${bar(d,t,CHAP[ch].name+" progress")}</div><div class="cols${right.length&&left.length?"":" one"}"><div>${left.map(f=>group(ch,f)).join("")}</div>${right.length?`<div>${right.map(f=>group(ch,f)).join("")}</div>`:""}</div>`}
+function journey(){const st=CHAPTERS.filter(c=>c.view==="journey");
+  return`<nav class="card line" aria-label="Chapters"><ol>${st.map(c=>{const l=members(c.key),[d,t]=doneOf(l),s=doneOf(l.filter(m=>m.fam==="Story"));
+    return`<li class="${d===t?"done full":s[0]===s[1]?"done":d?"some":""}"><button type="button" data-ch="${c.key}" data-f="ch-${c.key}" ${V.ch===c.key?'aria-current="true"':""}><span class="stop" aria-hidden="true"></span><span class="nm">${esc(c.name)}</span><small>${d} of ${t}</small></button></li>`}).join("")}</ol></nav>${chapter(V.ch)}`}
+const fmt=t=>t?new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"Date not recorded";
+function achRow(a){const[d,t]=prog(a),e=has(a),sel=V.sel===a.id;
+  return`<li class="ach${e?" got":""}" id="r-${a.id}"><button type="button" data-sel="${a.id}" data-f="s-${a.id}" aria-expanded="${sel}"><span class="pt">${gs(a.points)}</span><span class="t">${esc(aT(a))}</span><span class="s">${e?fmt(S.earned[a.id]):t>1?d+" of "+t:"Not yet"}</span><span class="d">${esc(aD(a))}</span></button>${sel?`<div class="more">${e?`<i>${esc(a.toast)}</i>`:""}${!e&&t>1?bar(d,t,"Progress"):""}${!aOpen(a)?`<p><button type="button" class="btn sm" data-reveal="${a.id}" data-f="v-${a.id}">Reveal this secret</button></p>`:""}<ul>${reqIds(a).map(i=>`<li><button type="button" class="chip${val(i)?" got":""}" data-goto="${i}" data-f="l-${a.id}-${i}">${esc(where(BY[i])+": "+label(BY[i]))}</button></li>`).join("")}</ul></div>`:""}</li>`}
+function achievements(){const e=ACH.filter(has),l=ACH.filter(a=>V.filter==="all"||has(a)===(V.filter==="earned"));let body;
+  if(V.sort==="list")body=CHAPTERS.map(c=>{const x=l.filter(a=>a.ch===c.key);if(!x.length)return"";const all=ACH.filter(a=>a.ch===c.key);return`<section class="card"><div class="gh"><h2>${esc(c.name)}</h2><span>${all.filter(has).length} of ${all.length} earned</span></div><ul class="rows">${x.map(achRow).join("")}</ul></section>`}).join("");
+  else{const x=[...l].sort(V.sort==="points"?(a,b)=>b.points-a.points:(a,b)=>(has(b)-has(a))||String(S.earned[b.id]||"").localeCompare(String(S.earned[a.id]||"")));body=x.length?`<section class="card"><ul class="rows">${x.map(achRow).join("")}</ul></section>`:""}
+  return`<h1 class="vh">Achievements</h1><section class="card score"><div class="big">${earnedG()} <small>of ${TOTAL}G</small></div><div><p style="margin:0 0 7px">${e.length} of ${ACH.length} achievements earned</p>${bar(earnedG(),TOTAL,"Gamerscore")}</div></section>
+  <div class="tools"><span role="group" aria-label="Filter" style="display:flex;gap:8px">${[["all","All"],["earned","Earned"],["unearned","Unearned"]].map(f=>`<button type="button" class="btn" data-filter="${f[0]}" data-f="f-${f[0]}" aria-pressed="${V.filter===f[0]}">${f[1]}</button>`).join("")}</span><label>Sort <select data-sort data-f="sort">${[["list","List order"],["points","Points"],["recent","Recently earned"]].map(o=>`<option value="${o[0]}" ${V.sort===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></label></div>${body||`<p class="card">Nothing here yet. Log something in The Journey and it will turn up.</p>`}`}
+function render(){const f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.f:null,ln=$(".line"),sx=ln?ln.scrollLeft:0,y=scrollY;
+  const a=V.view==="achievements";
+  $("#tabs").innerHTML=VIEWS.map(v=>`<button type="button" data-view="${v[0]}" data-f="t-${v[0]}" ${V.view===v[0]?'aria-current="page"':""}>${esc(v[1])}${v[0]==="achievements"?`<span class="g">${earnedG()}G</span>`:""}</button>`).join("");
+  $("#main").innerHTML=V.view==="journey"?journey():a?achievements():chapter({colonels:"ttc",sam:"sam",runs:"run"}[V.view]);
+  $(".crumb").innerHTML=GAME+" / <b>"+esc(V.view==="journey"?CHAP[V.ch].name:VIEWS.find(v=>v[0]===V.view)[1])+"</b>";
+  if($(".line"))$(".line").scrollLeft=sx;
+  if(scrollY!==y)scrollTo(0,y);
+  if(f&&!modal){let n=$$("[data-f]").find(x=>x.dataset.f===f);
+    if((!n||n.disabled)&&/^[ud]-/.test(f))n=$$("[data-f]").find(x=>x.dataset.f===(f[0]==="u"?"d":"u")+f.slice(1));
+    if(!n&&/^v-/.test(f))n=$$("[data-f]").find(x=>x.dataset.f==="k-"+f.slice(2)||x.dataset.f==="s-"+f.slice(2));
+    if(!n&&/^(a-|noask)/.test(f))n=S.resume&&$("#k-"+S.resume);
+    if(n)n.focus({preventScroll:true})}}
+
+/* ---- navigation ---- */
+const snap=()=>({...V,y:scrollY,f:document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.f||null:null});
+function hist(fn,s){try{history[fn](s,"")}catch(e){}}
+function seeTabs(){const c=$("#tabs [aria-current]"),w=$("#tabs");if(c)w.scrollLeft=c.offsetLeft-20;const s=$(".line [aria-current]"),l=$(".line");if(s&&l){const x=s.getBoundingClientRect(),b=l.getBoundingClientRect();if(x.left<b.left||x.right>b.right)l.scrollLeft+=x.left-b.left-40}}
+let carry=null;
+function go(next,then){hist("replaceState",carry||snap());carry=null;V={...V,...next};hist("pushState",{...V,y:0});render();seeTabs();
+  if(then)then();else{const t=$("#main").offsetTop-$(".topbar").offsetHeight-$(".tabs").offsetHeight;if(scrollY>t)scrollTo(0,t)}}
+function show(id,sel){const e=document.getElementById("r-"+id);if(!e)return;e.scrollIntoView({block:"center"});e.classList.add("flash");const c=$(sel||"input:checked,input,button",e);if(c)c.focus({preventScroll:true})}
+function goMember(id){const m=BY[id],c=CHAP[m.ch];go({view:c.view,ch:c.view==="journey"?m.ch:V.ch},()=>show(id))}
+function goAch(id){go({view:"achievements",filter:"all",sort:"list",sel:id},()=>show(id))}
+addEventListener("popstate",e=>{const s=e.state;if(!s||!s.view)return;if(modal)closeModal(true);V={view:s.view,ch:s.ch,filter:s.filter,sort:s.sort,sel:s.sel};render();seeTabs();scrollTo(0,s.y||0);if(s.f){const n=$$("[data-f]").find(x=>x.dataset.f===s.f);if(n)n.focus({preventScroll:true})}
+  if(s.q!=null)openSearch(s.q)});
+try{history.scrollRestoration="manual"}catch(e){}
+
+/* ---- toasts ---- */
+const queue=[];let live=0;
+const maxLive=()=>innerWidth<=760?2:3;
+function toast(a){if(!S.notify)return;queue.push(a);pump()}
+function pump(){while(live<maxLive()&&queue.length){const a=queue.shift(),t=document.createElement("div");live++;t.className="toast";t.dataset.toast=a.id;
+  t.innerHTML=`<span class="pt">${gs(a.points)}</span><b>${esc(a.title)}</b><button type="button" aria-label="Dismiss ${esc(a.title)}">×</button><span class="d">${esc(a.desc)}</span><span class="v">${esc(a.toast)}</span>`;
+  let gone=false;const end=()=>{if(gone)return;gone=true;clearTimeout(tm);t.remove();live--;pump()};const tm=setTimeout(end,TOAST_MS);
+  $("button",t).addEventListener("click",end);$("#toasts").appendChild(t);ghost()}}
+
+/* toasts let clicks through, and fade while they sit over the pointer or the focused control */
+let px=-1,py=-1;
+function ghost(){const a=document.activeElement,f=a&&a!==document.body&&!a.closest(".toast")?(a.closest(".grades,.count")||a).getBoundingClientRect():null;
+  $$(".toast").forEach(t=>{const r=t.getBoundingClientRect(),b=$("button",t).getBoundingClientRect(),over=(x,y,q,m)=>x>=q.left-m&&x<=q.right+m&&y>=q.top-m&&y<=q.bottom+m;
+    t.classList.toggle("ghost",(over(px,py,r,0)&&!over(px,py,b,14))||!!(f&&f.width&&f.left<r.right&&f.right>r.left&&f.top<r.bottom&&f.bottom>r.top))})}
+addEventListener("pointermove",e=>{if(e.pointerType!=="touch"){px=e.clientX;py=e.clientY;ghost()}},{passive:true});
+addEventListener("focusin",ghost);addEventListener("scroll",ghost,{passive:true});
+
+/* ---- modals ---- */
+let modal=null,back=null;
+function openModal(title,html,after){if(modal)closeModal(true);back={el:document.activeElement,f:document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.f:null,y:scrollY};
+  modal=document.createElement("div");modal.className="veil";modal.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mh"><h2 id="mt">${esc(title)}</h2><button type="button" class="btn" data-close>Close</button></div><div class="mb">${html}</div></div>`;
+  document.body.appendChild(modal);document.body.style.overflow="hidden";modal.addEventListener("mousedown",e=>{if(e.target===modal)closeModal()});if(after)after(modal);if(!modal.contains(document.activeElement))$("[data-close]",modal).focus()}
+function closeModal(quiet){if(artDlg.open){artDlg.close();return}if(!modal)return;modal.remove();modal=null;document.body.style.overflow="";if(quiet)return;const b=back;scrollTo(0,b.y);let n=b.f&&$$("[data-f]").find(x=>x.dataset.f===b.f);n=n||(b.el&&document.contains(b.el)?b.el:$("#btn-menu"));if(n)n.focus({preventScroll:true})}
+function confirmBox(title,text,yes,fn){openModal(title,`<p>${esc(text)}</p><div class="acts" style="margin-top:16px"><button type="button" class="btn solid" data-yes>${esc(yes)}</button><button type="button" class="btn" data-close>Cancel</button></div>`,m=>{$("[data-yes]",m).addEventListener("click",()=>{closeModal();fn()});$(".acts [data-close]",m).focus()})}
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f']/g,"");
+function find(q,only){const w=norm(q).split(/\s+/).filter(Boolean);if(!w.length)return[];const hit=s=>w.every(x=>norm(s).includes(x));
+  const r=MEMBERS.filter(m=>hit(label(m)+" "+where(m)+" "+m.fam)).map(m=>({t:label(m),s:where(m)+" · "+m.fam+(val(m.id)?" · logged":""),id:m.id}));
+  return only?r:r.concat(ACH.filter(a=>hit(aT(a)+" "+aD(a))).map(a=>({t:aT(a),s:"Achievement · "+a.points+"G · "+aD(a),a:a.id})))}
+function openSearch(q){openModal("Search",`<label class="vh" for="q">Search everything</label><input class="in" id="q" type="search" placeholder="Missions, places, achievements" autocomplete="off"><ul class="res" id="res"></ul>`,m=>{const i=$("#q",m);i.value=q||"";
+  const draw=()=>{const r=find(i.value);$("#res",m).innerHTML=r.length?r.slice(0,60).map(x=>`<li><button type="button" ${x.id?`data-hit="${x.id}"`:`data-hita="${x.a}"`}>${esc(x.t)}<small>${esc(x.s)}</small></button></li>`).join("")+(r.length>60?`<li><p>${r.length-60} more. Keep typing to narrow it down.</p></li>`:""):`<li><p>${i.value.trim()?"No match. Hidden names only turn up once you log or reveal them.":"Try a chapter, a side mission or an achievement."}</p></li>`};
+  i.addEventListener("input",draw);i.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=$(".res button",m);if(b)b.click()}});draw();i.focus()})}
+function hitGo(fn){const q=$("#q").value;closeModal();carry={...snap(),q};fn()}
+function openSettings(msg){openModal("Settings & corrections",`${msg?`<p class="card" role="status" style="padding:10px 14px">${esc(msg)}</p>`:""}
+  <h3>Corrections</h3><label class="vh" for="cq">Find something to correct</label><input class="in" id="cq" type="search" placeholder="Find a logged item to change" autocomplete="off"><ul class="res" id="cres"></ul>
+  <h3>Notifications</h3><label><input type="checkbox" id="nt" ${S.notify?"checked":""}> Show a pop-up when an achievement unlocks</label>
+  <h3>Backup</h3><div class="acts"><button type="button" class="btn" id="ex">Export progress</button><button type="button" class="btn" id="im">Import progress</button><input type="file" id="fi" accept="application/json,.json" hidden aria-label="Choose a backup file"></div>
+  <h3>Start again</h3><button type="button" class="btn" id="rs">Reset all progress</button>
+  <h3>Hero art</h3><p>Your own wallpaper and logo at the top of the page.</p><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button>
+  <h3>About</h3><p>Metro Exodus for PC, with The Two Colonels and Sam's Story. Custom achievements for personal use, not official Steam or Xbox ones. Researched December 2026.</p><p>Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. Needs DLC: The Two Colonels and Sam's Story. Custom achievements, ticked off by hand. No controller support of its own.</p><p>Sources:</p><ul class="srcs">${SOURCES.map(s=>`<li><a href="${esc(s[0])}" target="_blank" rel="noopener">${esc(s[1])}</a></li>`).join("")}</ul>`,m=>{
+  const cq=$("#cq",m),draw=()=>{const q=cq.value.trim(),l=(q?find(q,true).map(x=>BY[x.id]):MEMBERS.filter(x=>val(x.id))).filter(x=>val(x.id));
+    $("#cres",m).innerHTML=l.length?l.slice(0,q?40:6).map(x=>`<li><button type="button" data-hit="${x.id}">${esc(label(x))}<small>${esc(where(x))} · go to it</small></button></li>`).join(""):`<li><p>${q?"Nothing logged matches that.":"Nothing logged yet."}</p></li>`};
+  cq.addEventListener("input",draw);draw();
+  $("#nt",m).addEventListener("change",e=>{S.notify=e.target.checked;save()});
+  $("#ex",m).addEventListener("click",()=>{const b=new Blob([exportText()],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="mexo-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+  $("#im",m).addEventListener("click",()=>$("#fi",m).click());
+  $("#fi",m).addEventListener("change",async e=>{const f=e.target.files[0];if(f)openSettings(importText(await f.text()))});
+  $("#rs",m).addEventListener("click",()=>confirmBox("Reset all progress?","Every tick, grade and unlock date goes. Export a backup first if you might want them back.","Reset everything",()=>{const n=S.notify;S=blank();S.notify=n;ask=null;save();publish();render()}))})}
+const exportText=()=>JSON.stringify({app:"guide-builder-tracker",game:"mexo",version:1,exportedAt:new Date().toISOString(),state:S},null,1);
+function importText(t){let j;try{j=JSON.parse(t)}catch(e){return"That file isn't valid JSON, so nothing was changed."}
+  if(!j||typeof j!=="object"||Array.isArray(j))return"That isn't a tracker backup, so nothing was changed.";
+  if(j.game&&j.game!=="mexo")return"That backup belongs to a different game, so nothing was changed.";
+  const st=j.state||j,keys=["ticks","grades","counts"].flatMap(k=>Object.keys(obj(st[k])));
+  if(!["ticks","grades","counts"].some(k=>st[k]&&typeof st[k]==="object")||(j.game!=="mexo"&&!keys.some(k=>k.startsWith("mexo-"))))return"That isn't a Metro Exodus backup, so nothing was changed.";
+  const[n,skip]=clean(st);S=n;ask=null;score("quiet");save();publish();render();
+  return"Progress imported."+(skip?` ${skip} unknown ${skip===1?"entry was":"entries were"} skipped.`:"")}
+
+/* ---- events ---- */
+$("#btn-search").addEventListener("click",()=>openSearch());
+$("#btn-menu").addEventListener("click",()=>openSettings());
+$("#btn-resume").addEventListener("click",()=>goMember(S.resume||FIRST));
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if("close"in d)return closeModal();
+  if(d.hit)return hitGo(()=>goMember(d.hit));
+  if(d.hita)return hitGo(()=>goAch(d.hita));
+  if(d.view)return go({view:d.view,sel:null});
+  if(d.ch)return go({ch:d.ch});
+  if(d.ach)return goAch(d.ach);
+  if(d.goto)return goMember(d.goto);
+  if(d.sel){V.sel=V.sel===d.sel?null:d.sel;return render()}
+  if(d.filter){V.filter=d.filter;return render()}
+  if(d.reveal){S.revealed[d.reveal]=1;save();return render()}
+  if(d.step)return log([[d.id,val(d.id)+Number(d.step)]]);
+  if(d.also){const k=ask;log([[d.also,1]],{keep:true});ask=k&&BY[k].ask.some(i=>!val(i))?k:null;if(k)S.resume=k;save();return render()}
+  if("noask"in d){ask=null;return render()}
+  if(d.all){const[ch,f]=d.all.split("|"),l=members(ch,f).filter(m=>m.kind==="tick"&&!val(m.id));
+    return confirmBox("Mark all?",`This logs the ${l.length} remaining under ${f} in ${CHAP[ch].name}.`,"Mark all "+l.length,()=>log(l.map(m=>[m.id,1])))}
+});
+document.addEventListener("change",e=>{const d=e.target.dataset||{};
+  if(d.tick)log([[d.tick,e.target.checked?1:0]]);
+  else if(d.grade)log([[d.grade,Number(e.target.value)]]);
+  else if("sort"in d){V.sort=e.target.value;render()}});
+document.addEventListener("keydown",e=>{if(!modal||artDlg.open)return;
+  if(e.key==="Escape"){e.preventDefault();return closeModal()}
+  if(e.key==="Tab"){const f=$$("button,input:not([hidden]),a[href],select",modal).filter(x=>!x.disabled&&x.offsetParent!==null),a=document.activeElement;
+    if(e.shiftKey&&(a===f[0]||!modal.contains(a))){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(a===f[f.length-1]||!modal.contains(a))){e.preventDefault();f[0].focus()}}});
+
+score("quiet");save();
+if(S.resume){const c=CHAP[BY[S.resume].ch];if(c.view==="journey")V.ch=c.key}
+render();hist("replaceState",{...V,y:0});publish();seeTabs();
+})();
+</script>
+</body>
+</html>

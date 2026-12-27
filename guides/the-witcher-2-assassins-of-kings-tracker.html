@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en" data-code="tw2" data-game="The Witcher 2: Assassins of Kings" data-file="tw2-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Witcher 2: Assassins of Kings — Tracker</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="Yes">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* ---- Stage 4: everything below the hero ---- */
+  body{overflow-x:clip}
+  .nav{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid var(--line)}
+  .stations{position:relative;max-width:1040px;margin:0 auto;padding:8px 20px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .stations::-webkit-scrollbar{display:none}
+  .st{position:relative;flex:1 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 12px 9px;cursor:pointer;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden}
+  .st i{position:absolute;left:0;right:0;bottom:0;height:4px;background:#f3eae0}
+  .st i b{display:block;height:100%;background:var(--accent)}
+  .st[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .st[aria-selected=true] i{background:#c4738a}.st[aria-selected=true] i b{background:#fff}
+  main{display:block;max-width:1040px;margin:0 auto;padding:16px 20px 90px;min-height:calc(100vh - 110px)}
+  h1,h2,h3{font-family:var(--display);margin:0;line-height:1.25}
+  button{color:inherit}
+  .head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 20px;margin:0 0 14px}
+  .head h1{font-size:25px;letter-spacing:-.01em}
+  .head p{margin:0;color:var(--muted)}
+  .head .sp{flex:1}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .col{display:grid;gap:16px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;min-width:0}
+  .card-head{display:flex;align-items:center;gap:10px;padding:13px 16px 11px;border-bottom:1px solid var(--line)}
+  .card-head h2{font-size:17px;flex:1;min-width:0}
+  .sets{display:flex;flex-wrap:wrap;gap:6px;padding:9px 16px;border-bottom:1px solid var(--line)}
+  .n{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .note{margin:0;padding:10px 16px;color:var(--muted);font-size:13.5px;border-bottom:1px solid var(--line)}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 11px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap}
+  .btn:hover,.chip:hover{border-color:#d9c6b4}
+  .btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn[disabled]{opacity:.45;cursor:default}
+  .row{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 11px;padding:11px 16px 12px;border-bottom:1px solid var(--line)}
+  .row:last-child,.ach:last-child{border-bottom:0}
+  .row>input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);cursor:pointer}
+  .row>.body{min-width:0}
+  .row label{display:block;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+  .row.done label{color:#5b6467}
+  .row.flash,.ach.flash{background:#fbeef1}
+  .meta{display:block;color:var(--muted);font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+  .warn{display:block;margin-top:4px;color:#7a4b0c;background:#fcf1dc;border-radius:8px;padding:4px 9px;font-size:13px;line-height:1.4}
+  .tag{font-size:12px;font-weight:600;color:#4d5a5e;background:#f3eae0;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .chip{border:1px solid var(--line);background:var(--page);border-radius:999px;padding:2px 10px;font-size:12.5px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip b{font-variant-numeric:tabular-nums}
+  .chip.won{background:#f8e9ed;border-color:#ecccd5;color:#872541}
+  .chip.next{border-color:var(--accent);color:var(--accent);font-weight:600}
+  .while{margin-top:9px;border:1px solid #ecccd5;background:#fdf6f7;border-radius:12px;padding:9px 12px;font-size:13.5px}
+  .while p{margin:0 0 7px}
+  .while div{display:flex;flex-wrap:wrap;gap:6px}
+  .dec{border-bottom:1px solid var(--line)}.dec:last-child{border-bottom:0}
+  .dec h3{font-size:13.5px;color:var(--muted);padding:11px 16px 0;font-weight:600}
+  .dec .row{border-bottom:0;padding-top:7px}
+  .roads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+  .road{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:11px 16px;cursor:pointer}
+  .road strong{display:block;font-family:var(--display);font-size:16px}
+  .road span{color:var(--muted);font-size:13.5px}
+  .road .bar{margin-top:8px}
+  .road[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .road[aria-pressed=true] strong{color:var(--accent)}
+  .bar{height:7px;border-radius:9px;background:#f0e6da;overflow:hidden}
+  .bar b{display:block;height:100%;background:var(--accent);border-radius:9px}
+  .almost{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 14px;font-size:13.5px}
+  fieldset.grade{border:0;margin:0;padding:13px 16px;border-bottom:1px solid var(--line);min-width:0}
+  .grade legend{float:left;width:100%;padding:0;font-weight:600}
+  .grade .meta{clear:both}
+  .opts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .opt{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:4px 13px 4px 9px;cursor:pointer;background:var(--page);font-size:14px}
+  .opt input{accent-color:var(--accent);width:17px;height:17px;margin:0}
+  .opt.on{border-color:var(--accent);color:var(--accent);font-weight:600;background:#fff}
+  .score{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px;margin:0 0 14px}
+  .score .big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:9px}
+  .score strong{font-family:var(--display);font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .score .bar{height:11px}
+  .filters{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 14px}
+  .pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 14px;cursor:pointer;font-size:13.5px;font-weight:600}
+  .pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .filters select,.field{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;color:var(--ink)}
+  .filters label{margin-left:auto;font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .achs{display:grid;gap:16px}
+  .ach{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:2px 13px;padding:11px 16px 12px;border-bottom:1px solid var(--line)}
+  .g{align-self:start;justify-self:start;min-width:50px;text-align:center;border-radius:10px;background:#f3eae0;color:#4d5a5e;font-weight:700;font-size:13.5px;padding:4px 5px;font-variant-numeric:tabular-nums}
+  .ach.won .g{background:var(--accent);color:#fff}
+  .ach h3{font-size:15px;overflow-wrap:anywhere}
+  .ach p{margin:0;color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+  .ach p.line{color:var(--ink);margin-top:3px}
+  .ach .st8{display:flex;align-items:center;gap:12px;align-self:start;font-size:13px;color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .feeds{grid-column:2/4;list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .empty{padding:26px 16px;text-align:center;color:var(--muted)}
+  /* modal */
+  .dim{position:fixed;inset:0;z-index:60;background:rgba(31,26,22,.5);display:grid;place-items:center;padding:16px}
+  .modal{width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--page);border-radius:20px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(30,15,5,.3)}
+  .modal header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;background:var(--page);border-bottom:1px solid var(--line);padding:14px 18px}
+  .modal header h2{flex:1;font-size:19px}
+  .modal section{padding:15px 18px;border-bottom:1px solid var(--line)}
+  .modal section:last-child{border-bottom:0}
+  .modal h3{font-size:15.5px;margin-bottom:6px}
+  .modal p{margin:0 0 9px}
+  .field{width:100%;padding:9px 12px}
+  .results{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:6px}
+  .result{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;cursor:pointer}
+  .result span{flex:1;min-width:0;overflow-wrap:anywhere}
+  .result small{color:var(--muted);display:block;font-size:12.5px}
+  .set{display:flex;gap:10px;align-items:center;margin:0 0 9px;cursor:pointer}
+  .set input{width:19px;height:19px;accent-color:var(--accent)}
+  .acts{display:flex;flex-wrap:wrap;gap:8px}
+  .say{color:var(--muted);font-size:13.5px;min-height:1.4em}
+  .modal details{font-size:13.5px}.modal details li{margin:0 0 5px}
+  .modal a{color:var(--accent)}
+  /* toasts */
+  .toasts{position:fixed;right:18px;bottom:18px;z-index:80;display:grid;gap:10px;width:min(350px,calc(100vw - 36px));pointer-events:none}
+  .toast{pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;background:#1f2a2e;color:#fffdf9;border-radius:16px;padding:12px 12px 13px;box-shadow:0 10px 30px rgba(20,10,5,.3)}
+  .toast .g{background:var(--accent);color:#fff}
+  .toast strong{display:block;font-family:var(--display);line-height:1.3}
+  .toast em{display:block;font-style:normal;color:#c9cfcf;font-size:13px;line-height:1.4}
+  .toast p{margin:5px 0 0;font-size:14px;line-height:1.4}
+  .toast button{border:0;background:none;color:#c9cfcf;font-size:18px;line-height:1;width:26px;height:26px;cursor:pointer;align-self:start;border-radius:7px}
+  /* controller layout */
+  .padbar{display:none}
+  body.pad .padbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 13px;position:fixed;left:18px;bottom:16px;z-index:70;max-width:calc(100vw - 410px);background:#1f2a2e;color:#fffdf9;border-radius:14px;padding:8px 14px;font-size:13px;box-shadow:0 8px 26px rgba(20,10,5,.28)}
+  .padbar kbd{font:700 12px/1 var(--text);display:inline-block;min-width:20px;text-align:center;background:#3a474c;border-radius:6px;padding:4px 6px;margin-right:4px}
+  .padbar .tip{color:#f3b9c8;font-weight:700}.padbar .tip:empty{display:none}
+  body.pad :focus{outline:4px solid var(--accent);outline-offset:3px}
+  body.pad .st:focus,body.pad .toast :focus{outline-offset:-3px}
+  body.pad .row:focus-within,body.pad .ach:focus-within,body.pad fieldset.grade:focus-within{background:#fbeef1;box-shadow:inset 5px 0 0 var(--accent)}
+  body.pad .card:focus-within{border-color:var(--accent)}
+  body.pad .row{min-height:52px;padding-top:14px;padding-bottom:14px}
+  body.pad .row>input,body.pad .opt input,body.pad .set input{width:28px;height:28px;margin-top:0}
+  body.pad .chip{font-size:14px;padding:6px 14px}
+  body.pad .st{font-size:15px;padding:9px 15px 13px}
+  body.pad .btn,body.pad .pill{font-size:15px;padding:9px 16px}
+  body.pad .opt{padding:8px 18px 8px 12px;font-size:16px}
+  body.pad .ach{min-height:52px;padding-top:14px;padding-bottom:14px}
+  body.pad .result{min-height:52px}
+  body.pad main{padding-bottom:140px}
+  body.pad .dim{padding-bottom:84px}
+  body.pad .modal{max-height:calc(100vh - 100px)}
+  @media (max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}
+    body.pad .padbar{left:0;right:0;bottom:0;max-width:none;border-radius:0;justify-content:center;gap:4px 12px;padding:8px 10px}
+    body.pad .padbar .x{display:none} body.pad .toasts{bottom:62px}}
+  @media (max-width:760px){.roads{gap:8px}.road{padding:10px 12px}.head h1{font-size:22px}.row,.card-head,.note,fieldset.grade,.ach{padding-left:13px;padding-right:13px}
+    .ach{grid-template-columns:50px minmax(0,1fr)}.ach .st8{grid-column:2;margin-top:5px;flex-direction:row-reverse;justify-content:flex-end}.feeds{grid-column:1/3}.filters label{margin-left:0}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" id="btn-menu" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">The Witcher 2 / <b id="crumb-view">Prologue</b></div>
+    <button class="sq" type="button" id="btn-search" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" id="btn-resume" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="The Witcher 2: Assassins of Kings">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">The Witcher 2: Assassins of Kings</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<nav class="nav" aria-label="Sections"><div class="stations" id="stations" role="tablist" aria-label="Sections"></div></nav>
+<main id="main" role="tabpanel"></main>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="padbar" id="padbar" aria-hidden="true"><span><kbd>LB</kbd><kbd>RB</kbd>Sections</span><span><kbd>✚</kbd>Move</span><span><kbd>A</kbd>Tick / choose</span><span class="x"><kbd>X</kbd>Reveal</span><span><kbd>Y</kbd>Search</span><span class="x"><kbd>LT</kbd><kbd>RT</kbd>Cards</span><span class="x"><kbd>☰</kbd>Settings</span><span><kbd>B</kbd>Back</span><span class="tip" id="padtip"></span></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+const MEMBERS=[
+{"id":"tw2-story-by-the-kings-will","name":"By the King's Will","safe":"Prologue · story quest 1","secret":true,"rule":"story","ch":0,"route":"","region":"La Valette Castle","start":"The first memory of the interrogation","done":"The journal closes the quest and the assault begins","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-at-the-fore","name":"At the Fore","safe":"Prologue · story quest 2","secret":true,"rule":"story","ch":0,"route":"","region":"La Valette Castle","start":"Follows the first memory","done":"The outer defences are behind you","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-barricade","name":"Barricade","safe":"Prologue · story quest 3","secret":true,"rule":"story","ch":0,"route":"","region":"La Valette Castle","start":"During the assault","done":"The barricade no longer blocks the army","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-trial-by-fire","name":"Trial by Fire","safe":"Prologue · story quest 4","secret":true,"rule":"story","ch":0,"route":"","region":"La Valette Castle","start":"During the assault","done":"You bring the king through the attack on the bridge","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-to-the-temple","name":"To the Temple!","safe":"Prologue · story quest 5","secret":true,"rule":"story","ch":0,"route":"","region":"La Valette Castle","start":"After Trial by Fire","done":"The monastery gate is open to the king's men","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-blood-of-his-blood","name":"Blood of His Blood","safe":"Prologue · story quest 6","secret":true,"rule":"story","ch":0,"route":"","region":"La Valette Castle","start":"Inside the monastery","done":"The scene in the solar ends","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-dungeons","name":"The Dungeons of the La Valettes","safe":"Prologue · story quest 7","secret":true,"rule":"story","ch":0,"route":"","region":"La Valette Castle","start":"Back in the present, after the interrogation","done":"You are out of the castle","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-woe-to-the-vanquished","name":"Woe to the Vanquished","safe":"Woe to the Vanquished","secret":false,"rule":"side","ch":0,"route":"","region":"La Valette Castle","start":"During To the Temple!, enter the house a villager flees from","done":"The soldiers inside leave the villagers alone","warn":"Only while you are looking for the way into the monastery.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-branch-aryan-surrender","name":"Aryan La Valette surrenders","safe":"The duel on the battlements · outcome A","secret":true,"rule":"branch","ch":0,"route":"","region":"La Valette Castle","start":"Face the castle's young lord","done":"He lays down his sword","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"dec":"aryan"},
+{"id":"tw2-branch-aryan-slain","name":"Aryan La Valette falls","safe":"The duel on the battlements · outcome B","secret":true,"rule":"branch","ch":0,"route":"","region":"La Valette Castle","start":"Face the castle's young lord","done":"He dies in the duel","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"dec":"aryan"},
+{"id":"tw2-story-a-rough-landing","name":"A Rough Landing","safe":"Chapter 1 · story quest 1","secret":true,"rule":"story","ch":1,"route":"","region":"Flotsam","start":"Chapter 1 opens","done":"You reach the town","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-by-the-gods","name":"By the Gods – Stringing Up Sods","safe":"Chapter 1 · story quest 2","secret":true,"rule":"story","ch":1,"route":"","region":"Flotsam","start":"On entering town","done":"The scene in the square is settled","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-indecent-proposal","name":"Indecent Proposal","safe":"Chapter 1 · story quest 3","secret":true,"rule":"story","ch":1,"route":"","region":"Flotsam","start":"Called to the commandant's residence","done":"Your business with the commandant is concluded","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-the-kayran","name":"The Kayran","safe":"Chapter 1 · story quest 4","secret":true,"rule":"story","ch":1,"route":"","region":"Flotsam","start":"From the merchants at the docks","done":"The river monster is dead","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-rose-of-remembrance","name":"The Rose of Remembrance","safe":"Chapter 1 · story quest 5","secret":true,"rule":"story","ch":1,"route":"","region":"Flotsam","start":"Triss asks for a rare flower","done":"The rose is in your bag, alone or in company","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-aok-flotsam","name":"The Assassins of Kings (Flotsam)","safe":"Chapter 1 · story quest 6","secret":true,"rule":"story","ch":1,"route":"","region":"Flotsam","start":"The journal's long-running lead","done":"You have faced the kingslayer in the elven ruins","warn":"","req":true,"dlc":false,"stage":true,"grade":false},
+{"id":"tw2-story-triss-flotsam","name":"Where Is Triss Merigold? (Flotsam)","safe":"Chapter 1 · story quest 7","secret":true,"rule":"story","ch":1,"route":"","region":"Flotsam","start":"After the duel in the ruins","done":"The search in town is done and the journal asks you to choose an ally","warn":"","req":true,"dlc":false,"stage":true,"grade":false},
+{"id":"tw2-story-crossroads-roche","name":"At a Crossroads: Vernon Roche","safe":"The choice that splits the game · road A","secret":true,"rule":"story","ch":1,"route":"r","region":"Flotsam","start":"Near the end of Chapter 1","done":"You have committed to Vernon Roche","warn":"Finish every Flotsam side quest and keep a separate save first. Committing closes the town.","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-death-to-the-traitor","name":"Death to the Traitor!","safe":"Chapter 1 finale · Kaedweni Camp road","secret":true,"rule":"story","ch":1,"route":"r","region":"Flotsam","start":"After siding with Roche","done":"The commandant is dealt with and you sail","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-crossroads-scoiatael","name":"At a Crossroads: Scoia'tael","safe":"The choice that splits the game · road B","secret":true,"rule":"story","ch":1,"route":"i","region":"Flotsam","start":"Near the end of Chapter 1","done":"You have committed to Iorveth","warn":"Finish every Flotsam side quest and keep a separate save first. Committing closes the town.","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-the-floating-prison","name":"The Floating Prison","safe":"Chapter 1 finale · Vergen road","secret":true,"rule":"story","ch":1,"route":"i","region":"Flotsam","start":"After siding with Iorveth","done":"The prison barge is yours and you sail","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-branch-loredo-revenge","name":"Vengeance on Loredo","safe":"The Flotsam finale · outcome A","secret":true,"rule":"branch","ch":1,"route":"i","region":"Flotsam","start":"During The Floating Prison","done":"You go after Loredo and leave the tower to burn","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"dec":"loredo"},
+{"id":"tw2-branch-loredo-rescue","name":"The women in the tower","safe":"The Flotsam finale · outcome B","secret":true,"rule":"branch","ch":1,"route":"i","region":"Flotsam","start":"During The Floating Prison","done":"You save the elven women from the burning tower","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"dec":"loredo"},
+{"id":"tw2-side-ostmurk","name":"The Kayran: Ostmurk","safe":"The Kayran: Ostmurk","secret":false,"rule":"side","ch":1,"route":"","region":"Flotsam","start":"While preparing for the river monster","done":"You have found the ostmurk","warn":"Do it before you kill the river monster.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-matter-of-price","name":"The Kayran: A Matter of Price","safe":"The Kayran: A Matter of Price","secret":false,"rule":"side","ch":1,"route":"","region":"Flotsam","start":"Haggle with the merchants over the river monster","done":"Your fee is agreed and collected","warn":"Haggle before you kill the river monster.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-the-ballista","name":"The Ballista","safe":"The Ballista","secret":false,"rule":"side","ch":1,"route":"","region":"Flotsam","start":"Roche asks once you are inside the commandant's grounds","done":"The ballista is out of action: win two arm wrestles or pay for a distraction","warn":"Only during Indecent Proposal.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-hung-over","name":"Hung Over","safe":"Hung Over","secret":false,"rule":"side","ch":1,"route":"","region":"Flotsam","start":"After asking Cedric about the river monster, visit the house west of the inn","done":"You have your gear back and have reported to Ves","warn":"Staying out of the argument at the party ends the quest early.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-claws-of-madness","name":"In the Claws of Madness","safe":"In the Claws of Madness","secret":false,"rule":"side","ch":1,"route":"","region":"Flotsam","start":"Notice board outside the inn, then Cedric","done":"The asylum is quiet, whichever way you settle it","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-malena","name":"Malena","safe":"Malena","secret":false,"rule":"side","ch":1,"route":"","region":"Flotsam","start":"Guards confront an elf near the witch's house east of town","done":"The guards or Malena have had their answer","warn":"Refusing to get involved fails the quest.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-scent-of-incense","name":"The Scent of Incense","safe":"The Scent of Incense","secret":false,"rule":"side","ch":1,"route":"","region":"Flotsam","start":"Vencel Pugg on the lower docks","done":"The matter of the recipe is settled","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-little-shop","name":"Little Shop of Dreams","safe":"Little Shop of Dreams","secret":false,"rule":"side","ch":1,"route":"","region":"Flotsam","start":"Start The Scent of Incense, then see Matilda Szabo east of the inn","done":"You report back to Matilda","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-a-sword-for-monsters","name":"A Sword for Monsters","safe":"A Sword for Monsters","secret":false,"rule":"side","ch":1,"route":"","region":"Flotsam","start":"Automatic in Flotsam","done":"A proper silver sword is on your back","warn":"An imported save completes this by itself: tick it anyway.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-meliteles-heart","name":"Melitele's Heart","safe":"Melitele's Heart","secret":false,"rule":"side","ch":1,"route":"","region":"Flotsam","start":"Get Newboy's talisman in the Prologue, then talk to Anezka east of town","done":"The midnight ritual is complete","warn":"Don't leave the Prologue without Newboy's talisman, and don't sell it.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-troll-trouble","name":"Troll Trouble","safe":"Troll Trouble","secret":false,"rule":"side","ch":1,"route":"","region":"Flotsam","start":"Notice board outside the inn","done":"The troll's fate is decided and you have reported to Louis Merse","warn":"","req":false,"dlc":true,"stage":false,"grade":false},
+{"id":"tw2-side-fight-club","name":"Fight Club","safe":"Fight Club","secret":false,"rule":"side","ch":1,"route":"","region":"Flotsam","start":"Finish One on One: Flotsam, wait for 21:00, then see King Ziggy","done":"You beat the last fighter","warn":"Agreeing to throw the final fight fails the quest.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-margots-disappearance","name":"Margot's Disappearance","safe":"Margot's Disappearance","secret":false,"rule":"side","ch":1,"route":"r","region":"Flotsam","start":"Comes up during the search in town on the Kaedweni Camp road","done":"You have read the letter and notes in her room at the inn","warn":"Kaedweni Camp road only, and gone once you sail.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-contract-nekker","name":"The Nekker Contract","safe":"The Nekker Contract","secret":false,"rule":"contract","ch":1,"route":"","region":"Flotsam","start":"Notice board outside the inn","done":"Four nests are sealed and Louis Merse has paid","warn":"Keep one Warrior Nekker Blood for Chapter 3.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-contract-endrega","name":"The Endrega Contract","safe":"The Endrega Contract","secret":false,"rule":"contract","ch":1,"route":"","region":"Flotsam","start":"Notice board outside the inn","done":"The cocoons and their queen are gone and Louis Merse has paid","warn":"Keep one Queen Endrega's Pheromones for Chapter 3.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-find-mystic-river-1","name":"Mystic River: the Flotsam wreck","safe":"Mystic River: the Flotsam wreck","secret":false,"rule":"find","ch":1,"route":"","region":"Flotsam","start":"Loot the captain in the wreck in the north-east swamp","done":"The Royal Post box in Flotsam is open and its papers are yours","warn":"This starts a trail that runs to Chapter 3. Keep every document.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-prelude-kaedwen","name":"Prelude to War: Kaedwen","safe":"Chapter 2 · Kaedweni Camp story quest 1","secret":true,"rule":"story","ch":2,"route":"r","region":"Kaedweni Camp","start":"Chapter 2 opens","done":"You are through the mist and into the camp","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-conspiracy-theory","name":"Conspiracy Theory","safe":"Chapter 2 · Kaedweni Camp story quest 2","secret":true,"rule":"story","ch":2,"route":"r","region":"Kaedweni Camp","start":"In the camp","done":"The conspirators are known to you","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-path-to-vision","name":"The Path to Vision","safe":"Chapter 2 · Kaedweni Camp story quest 3","secret":true,"rule":"story","ch":2,"route":"r","region":"Kaedweni Camp","start":"From the visionary near the shrine","done":"You have been through the vision","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-spear-of-destiny","name":"The Spear of Destiny","safe":"Chapter 2 · Kaedweni Camp story quest 4","secret":true,"rule":"story","ch":2,"route":"r","region":"Kaedweni Camp","start":"While lifting the curse","done":"The spear is in your hands","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-the-blood-curse","name":"The Blood Curse","safe":"Chapter 2 · Kaedweni Camp story quest 5","secret":true,"rule":"story","ch":2,"route":"r","region":"Kaedweni Camp","start":"The king asks for help","done":"The curse on the king is lifted","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-aok-camp","name":"The Assassins of Kings (Kaedweni Camp)","safe":"Chapter 2 · Kaedweni Camp story quest 6","secret":true,"rule":"story","ch":2,"route":"r","region":"Kaedweni Camp","start":"The journal's long-running lead","done":"You have seen the dead man's memory through to the end","warn":"","req":true,"dlc":false,"stage":true,"grade":false},
+{"id":"tw2-story-courage-symbolized","name":"Courage Symbolized","safe":"Chapter 2 · Kaedweni Camp story quest 7","secret":true,"rule":"story","ch":2,"route":"r","region":"Kaedweni Camp","start":"While preparing for the mist","done":"You hold the token of courage","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-death-symbolized-camp","name":"Death Symbolized (Kaedweni Camp)","safe":"Chapter 2 · Kaedweni Camp story quest 8","secret":true,"rule":"story","ch":2,"route":"r","region":"Kaedweni Camp","start":"While preparing for the mist","done":"You hold the token of death","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-hatred-symbolized-camp","name":"Hatred Symbolized (Kaedweni Camp)","safe":"Chapter 2 · Kaedweni Camp story quest 9","secret":true,"rule":"story","ch":2,"route":"r","region":"Kaedweni Camp","start":"While preparing for the mist","done":"You hold the token of hatred","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-faith-symbolized","name":"Faith Symbolized","safe":"Chapter 2 · Kaedweni Camp story quest 10","secret":true,"rule":"story","ch":2,"route":"r","region":"Kaedweni Camp","start":"While preparing for the mist","done":"You hold the token of faith","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-eternal-battle-camp","name":"The Eternal Battle (Kaedweni Camp)","safe":"Chapter 2 · Kaedweni Camp story quest 11","secret":true,"rule":"story","ch":2,"route":"r","region":"Kaedweni Camp","start":"With all four tokens in hand","done":"The battle in the mist is over","warn":"Finish the camp's side quests first.","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-siege-of-vergen","name":"The Siege of Vergen","safe":"Chapter 2 · Kaedweni Camp story quest 12","secret":true,"rule":"story","ch":2,"route":"r","region":"Kaedweni Camp","start":"After the mist lifts","done":"You are through the city and the king's fate is settled","warn":"Everyone in the camp is gone after this.","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-branch-henselt-spared","name":"Henselt lives","safe":"After the siege · outcome A","secret":true,"rule":"branch","ch":2,"route":"r","region":"Kaedweni Camp","start":"At the end of the siege","done":"You stop Roche","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"dec":"henselt"},
+{"id":"tw2-branch-henselt-killed","name":"Henselt dies","safe":"After the siege · outcome B","secret":true,"rule":"branch","ch":2,"route":"r","region":"Kaedweni Camp","start":"At the end of the siege","done":"You let Roche have his revenge","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"dec":"henselt"},
+{"id":"tw2-side-in-cervisia-veritas","name":"In Cervisia Veritas","safe":"In Cervisia Veritas","secret":false,"rule":"side","ch":2,"route":"r","region":"Kaedweni Camp","start":"While looking into the conspiracy","done":"The journal closes the quest","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-butcher-of-cidaris","name":"The Butcher of Cidaris","safe":"The Butcher of Cidaris","secret":false,"rule":"side","ch":2,"route":"r","region":"Kaedweni Camp","start":"While looking into the conspiracy","done":"The journal closes the quest","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-lost-lambs","name":"Lost Lambs","safe":"Lost Lambs","secret":false,"rule":"side","ch":2,"route":"r","region":"Kaedweni Camp","start":"The first time you leave the camp","done":"The soldiers are home and Zyvik knows it","warn":"Sending them off alone fails the quest.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-ave-henselt","name":"Ave Henselt!","safe":"Ave Henselt!","secret":false,"rule":"side","ch":2,"route":"r","region":"Kaedweni Camp","start":"Follows The Butcher of Cidaris","done":"You have won the last tournament duel","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-little-sisters","name":"Little Sisters","safe":"Little Sisters","secret":false,"rule":"side","ch":2,"route":"r","region":"Kaedweni Camp","start":"Mavrick, held at the western gate","done":"The graves are at peace and you have spoken up for Mavrick","warn":"Accusing Mavrick fails the quest.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-contract-rotfiend","name":"The Rotfiend Contract","safe":"The Rotfiend Contract","secret":false,"rule":"contract","ch":2,"route":"r","region":"Kaedweni Camp","start":"Notice board in the camp","done":"The bodies are burned and Proximo has paid","warn":"Finish before the siege.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-prelude-aedirn","name":"Prelude to War: Aedirn","safe":"Chapter 2 · Vergen story quest 1","secret":true,"rule":"story","ch":2,"route":"i","region":"Vergen","start":"Chapter 2 opens","done":"You are through the mist and inside the city","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-the-war-council","name":"The War Council","safe":"Chapter 2 · Vergen story quest 2","secret":true,"rule":"story","ch":2,"route":"i","region":"Vergen","start":"In the city","done":"The council breaks up","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-subterranean-life","name":"Subterranean Life","safe":"Chapter 2 · Vergen story quest 3","secret":true,"rule":"story","ch":2,"route":"i","region":"Vergen","start":"The dwarves' mines","done":"You come back up with what you went down for","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-hunting-magic","name":"Hunting Magic","safe":"Chapter 2 · Vergen story quest 4","secret":true,"rule":"story","ch":2,"route":"i","region":"Vergen","start":"The quarry above the city","done":"You have the right crystal from the lair","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-royal-blood","name":"Royal Blood","safe":"Chapter 2 · Vergen story quest 5","secret":true,"rule":"story","ch":2,"route":"i","region":"Vergen","start":"A crowd gathers in the city","done":"The accused's fate is settled","warn":"This one runs on a clock, and With Flickering Heart ends with it. Finish that first.","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-matter-of-life-and-death","name":"A Matter of Life and Death","safe":"Chapter 2 · Vergen story quest 6","secret":true,"rule":"story","ch":2,"route":"i","region":"Vergen","start":"After the council","done":"Every ingredient is delivered and the patient recovers","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-triss-vergen","name":"Where Is Triss Merigold? (Vergen)","safe":"Chapter 2 · Vergen story quest 7","secret":true,"rule":"story","ch":2,"route":"i","region":"Vergen","start":"The journal's long-running search","done":"The Chapter 2 leads are exhausted","warn":"","req":true,"dlc":false,"stage":true,"grade":false},
+{"id":"tw2-story-death-symbolized-vergen","name":"Death Symbolized (Vergen)","safe":"Chapter 2 · Vergen story quest 8","secret":true,"rule":"story","ch":2,"route":"i","region":"Vergen","start":"While preparing for the mist","done":"You hold the token of death","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-hatred-symbolized-vergen","name":"Hatred Symbolized (Vergen)","safe":"Chapter 2 · Vergen story quest 9","secret":true,"rule":"story","ch":2,"route":"i","region":"Vergen","start":"While preparing for the mist","done":"You hold the token of hatred","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-eternal-battle-vergen","name":"The Eternal Battle (Vergen)","safe":"Chapter 2 · Vergen story quest 10","secret":true,"rule":"story","ch":2,"route":"i","region":"Vergen","start":"With all four tokens gathered","done":"The battle in the mist is over","warn":"Finish the city's side quests first.","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-vergen-besieged","name":"Vergen Besieged","safe":"Chapter 2 · Vergen story quest 11","secret":true,"rule":"story","ch":2,"route":"i","region":"Vergen","start":"After the mist lifts","done":"The city's fate is decided","warn":"Side quests in the city close after this.","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-branch-stennis-mob","name":"The mob takes Stennis","safe":"A verdict in Vergen · outcome A","secret":true,"rule":"branch","ch":2,"route":"i","region":"Vergen","start":"During Royal Blood","done":"You let the mob have him","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"dec":"stennis"},
+{"id":"tw2-branch-stennis-trial","name":"Stennis is protected","safe":"A verdict in Vergen · outcome B","secret":true,"rule":"branch","ch":2,"route":"i","region":"Vergen","start":"During Royal Blood","done":"You hold the mob off","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"dec":"stennis"},
+{"id":"tw2-side-the-walls-have-ears","name":"The Walls Have Ears","safe":"The Walls Have Ears","secret":false,"rule":"side","ch":2,"route":"i","region":"Vergen","start":"In the city","done":"The journal closes the quest","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-baltimores-nightmare","name":"Baltimore's Nightmare","safe":"Baltimore's Nightmare","secret":false,"rule":"side","ch":2,"route":"i","region":"Vergen","start":"Watch the dead man's crystal during Hunting Magic","done":"You have reported the truth to Cecil Burdon","warn":"Pick up every crystal in the harpies' lair.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-suspect-thorak","name":"Suspect: Thorak","safe":"Suspect: Thorak","secret":false,"rule":"side","ch":2,"route":"i","region":"Vergen","start":"Ask the dwarves in the crowd during Royal Blood","done":"You have shown Cecil what was in the chest","warn":"Needs Baltimore's Nightmare first, and Thorak's key before you speak to him.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-works-on-in-the-mines","name":"Hey, Work's on in the Mines!","safe":"Hey, Work's on in the Mines!","secret":false,"rule":"side","ch":2,"route":"i","region":"Vergen","start":"Carry three Grapeshot bombs into the mines during Subterranean Life","done":"Three tunnels are sealed and Cecil Burdon has paid","warn":"Pack three Grapeshot bombs before you go down.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-with-flickering-heart","name":"With Flickering Heart","safe":"With Flickering Heart","secret":false,"rule":"side","ch":2,"route":"i","region":"Vergen","start":"Ele'yas, outside the inn","done":"You have decided who is telling the truth","warn":"Must be finished before Royal Blood ends.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-contract-harpy","name":"The Harpy Contract","safe":"The Harpy Contract","secret":false,"rule":"contract","ch":2,"route":"i","region":"Vergen","start":"Notice board outside the inn","done":"Every quarry nest is trapped and Cecil Burdon has paid","warn":"Part of it needs the quarry door opened in Hunting Magic.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-contract-queen-harpy","name":"The Queen Harpy Contract","safe":"The Queen Harpy Contract","secret":false,"rule":"contract","ch":2,"route":"i","region":"Vergen","start":"Notice board outside the inn, once the quarry door is open","done":"The queen is dead and Cecil has paid","warn":"May not show in the journal. It still counts.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-a-sackful-of-fluff","name":"A Sackful of Fluff","safe":"A Sackful of Fluff","secret":false,"rule":"side","ch":2,"route":"","region":"Pontar Valley","start":"Elthon, in the shack at the top of the quarry","done":"All three batches of feathers are delivered (80 in total)","warn":"On the Kaedweni Camp road you can only reach him after the mist lifts.","req":false,"dlc":true,"stage":false,"grade":false},
+{"id":"tw2-find-mystic-river-2","name":"Mystic River: the Vergen wreck","safe":"Mystic River: the Vergen wreck","secret":false,"rule":"find","ch":2,"route":"","region":"Pontar Valley","start":"Follow the Chapter 1 papers to the next wreck","done":"The wreck's chest is empty","warn":"On the Kaedweni Camp road it is across the mist.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-for-temeria","name":"For Temeria!","safe":"Chapter 3 · Kaedweni Camp road opening","secret":true,"rule":"story","ch":3,"route":"r","region":"Loc Muinne","start":"Chapter 3 opens","done":"You have to decide who to go after","warn":"Explore Loc Muinne before you make that choice.","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-of-his-blood-and-bone","name":"Of His Blood and Bone","safe":"Chapter 3 · Kaedweni Camp road, first choice","secret":true,"rule":"story","ch":3,"route":"r","region":"Loc Muinne","start":"Go with Roche","done":"The king's daughter is safe","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-for-a-higher-cause","name":"For a Higher Cause!","safe":"Chapter 3 · Vergen road opening","secret":true,"rule":"story","ch":3,"route":"i","region":"Loc Muinne","start":"Chapter 3 opens","done":"You have to decide who to go after","warn":"Explore Loc Muinne before you make that choice.","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-the-spellbreaker","name":"The Spellbreaker","safe":"Chapter 3 · Vergen road, first choice","secret":true,"rule":"story","ch":3,"route":"i","region":"Loc Muinne","start":"Go with Iorveth","done":"The dagger is yours","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-triss-loc-muinne","name":"Where Is Triss Merigold? (Loc Muinne)","safe":"Chapter 3 · the other choice, either road","secret":true,"rule":"story","ch":3,"route":"","region":"Loc Muinne","start":"Go after Triss instead","done":"You reach Triss and get her out","warn":"","req":false,"dlc":false,"stage":true,"grade":false},
+{"id":"tw2-story-a-summit-of-mages","name":"A Summit of Mages","safe":"Chapter 3 · the summit","secret":true,"rule":"story","ch":3,"route":"","region":"Loc Muinne","start":"After the rescue","done":"The summit is over","warn":"Point of no return for everything in Loc Muinne.","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-enter-the-dragon","name":"Enter the Dragon","safe":"Chapter 3 · finale","secret":true,"rule":"story","ch":3,"route":"","region":"Loc Muinne","start":"Straight after the summit","done":"The fight on the tower is over","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-branch-anais-natalis","name":"Anaïs to John Natalis","safe":"The Loc Muinne handover · outcome A","secret":true,"rule":"branch","ch":3,"route":"r","region":"Loc Muinne","start":"After Of His Blood and Bone","done":"You hand her to John Natalis","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"dec":"anais"},
+{"id":"tw2-branch-anais-radovid","name":"Anaïs to King Radovid","safe":"The Loc Muinne handover · outcome B","secret":true,"rule":"branch","ch":3,"route":"r","region":"Loc Muinne","start":"After Of His Blood and Bone","done":"You hand her to King Radovid","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"dec":"anais"},
+{"id":"tw2-branch-sile-saved","name":"Síle escapes","safe":"At the top of the tower · outcome A","secret":true,"rule":"branch","ch":3,"route":"","region":"Loc Muinne","start":"At the top of the tower","done":"You pull out the flawed diamond","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"dec":"sile"},
+{"id":"tw2-branch-sile-left","name":"Síle does not","safe":"At the top of the tower · outcome B","secret":true,"rule":"branch","ch":3,"route":"","region":"Loc Muinne","start":"At the top of the tower","done":"You leave the flawed diamond where it is","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"dec":"sile"},
+{"id":"tw2-branch-dragon-slain","name":"The dragon is slain","safe":"After the last battle · outcome A","secret":true,"rule":"branch","ch":3,"route":"","region":"Loc Muinne","start":"After the fight on the tower","done":"You finish it","warn":"Whether you get this depends on your first choice in Chapter 3.","req":false,"dlc":false,"stage":false,"grade":false,"dec":"dragon"},
+{"id":"tw2-branch-dragon-spared","name":"The dragon is spared","safe":"After the last battle · outcome B","secret":true,"rule":"branch","ch":3,"route":"","region":"Loc Muinne","start":"After the fight on the tower","done":"You walk away","warn":"Whether you get this depends on your first choice in Chapter 3.","req":false,"dlc":false,"stage":false,"grade":false,"dec":"dragon"},
+{"id":"tw2-branch-dragon-freed","name":"The dragon is freed","safe":"After the last battle · outcome C","secret":true,"rule":"branch","ch":3,"route":"i","region":"Loc Muinne","start":"After the fight on the tower","done":"You use the dagger","warn":"Vergen road only, and it depends on your first choice in Chapter 3.","req":false,"dlc":false,"stage":false,"grade":false,"dec":"dragon"},
+{"id":"tw2-side-a-score-to-settle","name":"A Score to Settle","safe":"A Score to Settle","secret":false,"rule":"side","ch":3,"route":"","region":"Loc Muinne","start":"Win the Chapter 2 fistfighting quest, then accept the challenge that follows","done":"You win the rematch in Loc Muinne","warn":"Starts in Chapter 2: win the fistfights there on whichever road you take.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-crown-witness","name":"Crown Witness","safe":"Crown Witness","secret":false,"rule":"side","ch":3,"route":"r","region":"Loc Muinne","start":"Brigida Papebrock, after you meet King Radovid","done":"You have heard what she knows","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-lilies-and-vipers","name":"Lilies and Vipers","safe":"Lilies and Vipers","secret":false,"rule":"side","ch":3,"route":"r","region":"Loc Muinne","start":"Follows Crown Witness","done":"You make your accusation to John Natalis","warn":"Hold off going to Natalis until The Messenger and Pacta Sunt Servanda are done.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-the-messenger","name":"The Messenger","safe":"The Messenger","secret":false,"rule":"side","ch":3,"route":"r","region":"Loc Muinne","start":"Study the letter during Lilies and Vipers, then report to Kimbolt","done":"You have the messenger's letter","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-pacta-sunt-servanda","name":"Pacta Sunt Servanda","safe":"Pacta Sunt Servanda","secret":false,"rule":"side","ch":3,"route":"r","region":"Loc Muinne","start":"Maravel's man stops you after you leave Kimbolt","done":"The matter of the blackmailers is settled and reported","warn":"Maravel has no quest marker.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-the-secrets-of-loc-muinne","name":"The Secrets of Loc Muinne","safe":"The Secrets of Loc Muinne","secret":false,"rule":"side","ch":3,"route":"i","region":"Loc Muinne","start":"The scholars in the crowd south of the tower","done":"You leave the laboratory with the matter decided","warn":"Turning the scholars down fails the quest.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-dearhennas-journal","name":"Dearhenna's Journal","safe":"Dearhenna's Journal","secret":false,"rule":"side","ch":3,"route":"i","region":"Loc Muinne","start":"During The Secrets of Loc Muinne","done":"The journal closes this part","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-side-a-tome-truly-rare","name":"A Tome Truly Rare","safe":"A Tome Truly Rare","secret":false,"rule":"side","ch":3,"route":"i","region":"Loc Muinne","start":"During The Secrets of Loc Muinne","done":"The journal closes this part","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-contract-gargoyle","name":"The Gargoyle Contract","safe":"The Gargoyle Contract","secret":false,"rule":"contract","ch":3,"route":"","region":"Loc Muinne","start":"Notice board outside the inn","done":"All three seals are open and Bras has paid","warn":"Finish before the summit.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-find-mystic-river-3","name":"Mystic River: the last chest","safe":"Mystic River: the last chest","secret":false,"rule":"find","ch":3,"route":"","region":"Loc Muinne","start":"Follow the papers from the first two wrecks into the northern sewers","done":"The last chest is open","warn":"Needs the documents from Chapters 1 and 2.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-find-from-a-bygone-era","name":"From a Bygone Era","safe":"From a Bygone Era","secret":false,"rule":"find","ch":3,"route":"","region":"Loc Muinne","start":"Find Malget's Notes on the Kaedweni side of the map in Chapter 2","done":"The puzzles in the sewers are solved and the Operator is dealt with","warn":"Keep Malget's Notes: don't hand them to Dethmold in Chapter 2.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-find-an-encrypted-manuscript","name":"An Encrypted Manuscript","safe":"An Encrypted Manuscript","secret":false,"rule":"find","ch":3,"route":"","region":"Loc Muinne","start":"Loot the tome during The Gargoyle Contract","done":"Bras has every ingredient and the text is deciphered","warn":"Two of the ingredients come from the Chapter 1 contracts.","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-returning-memories","name":"Returning Memories","safe":"The long-running mystery","secret":true,"rule":"story","ch":4,"route":"","region":"Loc Muinne","start":"Runs through the whole game","done":"The last piece is told, at the latest in the final conversation","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-story-epilogue","name":"The Assassins of Kings (Epilogue)","safe":"The epilogue","secret":true,"rule":"story","ch":4,"route":"","region":"Loc Muinne","start":"Leave the tower","done":"The credits roll","warn":"","req":true,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-branch-letho-killed","name":"Letho dies","safe":"The last conversation · outcome A","secret":true,"rule":"branch","ch":4,"route":"","region":"Loc Muinne","start":"The epilogue","done":"You fight him and win","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"dec":"letho"},
+{"id":"tw2-branch-letho-spared","name":"Letho walks away","safe":"The last conversation · outcome B","secret":true,"rule":"branch","ch":4,"route":"","region":"Loc Muinne","start":"The epilogue","done":"You let him leave","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"dec":"letho"},
+{"id":"tw2-ending-camp-anais","name":"Roche's road, Anaïs rescued","safe":"Ending 1 · Kaedweni Camp road","secret":true,"rule":"ending","ch":4,"route":"r","region":"Loc Muinne","start":"Go with Roche in Chapter 3","done":"The credits roll","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-ending-camp-triss","name":"Roche's road, Triss rescued","safe":"Ending 2 · Kaedweni Camp road","secret":true,"rule":"ending","ch":4,"route":"r","region":"Loc Muinne","start":"Go after Triss in Chapter 3","done":"The credits roll","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-ending-vergen-philippa","name":"Iorveth's road, the dagger found","safe":"Ending 3 · Vergen road","secret":true,"rule":"ending","ch":4,"route":"i","region":"Loc Muinne","start":"Go with Iorveth in Chapter 3","done":"The credits roll","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-ending-vergen-triss","name":"Iorveth's road, Triss rescued","safe":"Ending 4 · Vergen road","secret":true,"rule":"ending","ch":4,"route":"i","region":"Loc Muinne","start":"Go after Triss in Chapter 3","done":"The credits roll","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-sample-tutorial","name":"Finish the Tutorial","safe":"Finish the Tutorial","secret":false,"rule":"sample","ch":5,"route":"","region":"Anywhere","start":"Main menu","done":"You reach the end of the tutorial","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"mode":"arena"},
+{"id":"tw2-sample-arena-first","name":"Win your first Arena fight","safe":"Win your first Arena fight","secret":false,"rule":"sample","ch":5,"route":"","region":"Anywhere","start":"Arena, from the main menu","done":"One fight survived","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"mode":"arena"},
+{"id":"tw2-sample-arena-fifth","name":"Survive your 5th Arena fight","safe":"Survive your 5th Arena fight","secret":false,"rule":"sample","ch":5,"route":"","region":"Anywhere","start":"Arena, from the main menu","done":"You survive your fifth fight","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"mode":"arena"},
+{"id":"tw2-sample-dice-win","name":"Win a game of dice poker","safe":"Win a game of dice poker","secret":false,"rule":"sample","ch":5,"route":"","region":"Anywhere","start":"Any dice player","done":"You win one game","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"mode":"dice"},
+{"id":"tw2-sample-dice-town","name":"Finish any Poker Face quest","safe":"Finish any Poker Face quest","secret":false,"rule":"sample","ch":5,"route":"","region":"Anywhere","start":"Flotsam, Kaedweni Camp, Vergen or Loc Muinne","done":"The journal closes one Poker Face quest","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"mode":"dice"},
+{"id":"tw2-sample-arm-win","name":"Win an arm wrestling match","safe":"Win an arm wrestling match","secret":false,"rule":"sample","ch":5,"route":"","region":"Anywhere","start":"Any arm wrestler","done":"You win one match","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"mode":"arm"},
+{"id":"tw2-sample-arm-town","name":"Finish any Bring It On quest","safe":"Finish any Bring It On quest","secret":false,"rule":"sample","ch":5,"route":"","region":"Anywhere","start":"Flotsam, Kaedweni Camp, Vergen or Loc Muinne","done":"The journal closes one Bring It On quest","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"mode":"arm"},
+{"id":"tw2-sample-fist-win","name":"Win a fistfight","safe":"Win a fistfight","secret":false,"rule":"sample","ch":5,"route":"","region":"Anywhere","start":"Any fistfighter","done":"You win one bout","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"mode":"fist"},
+{"id":"tw2-sample-fist-town","name":"Finish a fistfighting quest","safe":"Finish a fistfighting quest","secret":false,"rule":"sample","ch":5,"route":"","region":"Anywhere","start":"One on One in Flotsam or Vergen, or Against the Blue Stripes in the camp","done":"The journal closes one of them","warn":"","req":false,"dlc":false,"stage":false,"grade":false,"mode":"fist"},
+{"id":"tw2-difficulty-finish","name":"Highest standard difficulty finished","safe":"Highest standard difficulty finished","secret":false,"rule":"difficulty","ch":5,"route":"","region":"Anywhere","start":"New game","done":"The credits roll on that setting","warn":"","req":false,"dlc":false,"stage":false,"grade":true},
+{"id":"tw2-difficulty-dark","name":"Finish the game on Dark","safe":"Finish the game on Dark","secret":false,"rule":"difficulty","ch":5,"route":"","region":"Anywhere","start":"New game on Dark","done":"The credits roll on Dark","warn":"","req":false,"dlc":false,"stage":false,"grade":false},
+{"id":"tw2-difficulty-insane","name":"Finish the game on Insane","safe":"Finish the game on Insane","secret":false,"rule":"difficulty","ch":5,"route":"","region":"Anywhere","start":"New game on Insane","done":"The credits roll without a single death","warn":"One death deletes the run. Saves from this run can't be used to see other outcomes.","req":false,"dlc":false,"stage":false,"grade":false}
+];
+const ACHIEVEMENTS=[
+{"id":"tw2-ach-0001","title":"Royal Wake-Up Call","desc":"Complete By the King's Will","points":4,"cat":"Prologue","tier":"story","secret":true,"safe":"Prologue · story quest 1","when":"tw2-story-by-the-kings-will","toast":"Dragged out of a warm bed by a king before breakfast. The pay had better be good."},
+{"id":"tw2-ach-0002","title":"Siege the Day","desc":"Complete At the Fore","points":4,"cat":"Prologue","tier":"story","secret":true,"safe":"Prologue · story quest 2","when":"tw2-story-at-the-fore","toast":"Ladder, wall, screaming, other side of the wall. Textbook stuff."},
+{"id":"tw2-ach-0003","title":"Bolt from the Blue","desc":"Complete Barricade","points":4,"cat":"Prologue","tier":"story","secret":true,"safe":"Prologue · story quest 3","when":"tw2-story-barricade","toast":"Barricade: formerly a noun, now kindling."},
+{"id":"tw2-ach-0004","title":"Scale of the Problem","desc":"Complete Trial by Fire","points":5,"cat":"Prologue","tier":"story","secret":true,"safe":"Prologue · story quest 4","when":"tw2-story-trial-by-fire","toast":"Nobody mentioned a dragon in the briefing. Someone in planning wants a stern word."},
+{"id":"tw2-ach-0005","title":"Cloister Phobia","desc":"Complete To the Temple!","points":4,"cat":"Prologue","tier":"story","secret":true,"safe":"Prologue · story quest 5","when":"tw2-story-to-the-temple","toast":"Broke into a monastery the hard way. They do have a front door, mate."},
+{"id":"tw2-ach-0006","title":"Heir Today","desc":"Complete Blood of His Blood","points":5,"cat":"Prologue","tier":"story","secret":true,"safe":"Prologue · story quest 6","when":"tw2-story-blood-of-his-blood","toast":"Well. As family reunions go, that one went spectacularly tits up."},
+{"id":"tw2-ach-0007","title":"Out on Bad Behaviour","desc":"Complete The Dungeons of the La Valettes","points":6,"cat":"Prologue","tier":"story","secret":true,"safe":"Prologue · story quest 7","when":"tw2-story-dungeons","toast":"Out of the cell, out of the castle, still in desperate need of a bath."},
+{"id":"tw2-ach-0008","title":"Prologue and Behold","desc":"Complete Every Prologue Story Quest","points":8,"cat":"Prologue","tier":"story","secret":false,"safe":"","when":{"all":["tw2-story-by-the-kings-will","tw2-story-at-the-fore","tw2-story-barricade","tw2-story-trial-by-fire","tw2-story-to-the-temple","tw2-story-blood-of-his-blood","tw2-story-dungeons"]},"toast":"That was the warm-up. One siege, one dragon and one very awkward misunderstanding."},
+{"id":"tw2-ach-0009","title":"Shore Thing","desc":"Complete A Rough Landing","points":5,"cat":"Chapter 1 · Flotsam","tier":"story","secret":true,"safe":"Chapter 1 · story quest 1","when":"tw2-story-a-rough-landing","toast":"Barely off the boat and already picking arrows out of the luggage. Welcome to Flotsam."},
+{"id":"tw2-ach-0010","title":"No Noose Is Good News","desc":"Complete By the Gods – Stringing Up Sods","points":5,"cat":"Chapter 1 · Flotsam","tier":"story","secret":true,"safe":"Chapter 1 · story quest 2","when":"tw2-story-by-the-gods","toast":"Two mates, one gallows, no funerals. Dandelion will be insufferable about it by supper."},
+{"id":"tw2-ach-0011","title":"An Offer You Can Refuse","desc":"Complete Indecent Proposal","points":5,"cat":"Chapter 1 · Flotsam","tier":"story","secret":true,"safe":"Chapter 1 · story quest 3","when":"tw2-story-indecent-proposal","toast":"Never trust a man who keeps siege equipment in his garden."},
+{"id":"tw2-ach-0012","title":"Calamari, Medium Rare","desc":"Defeat the Kayran","points":9,"cat":"Chapter 1 · Flotsam","tier":"story","secret":true,"safe":"Chapter 1 · story quest 4","when":"tw2-story-the-kayran","toast":"Too many limbs, one bad attitude and nowhere near enough tartare sauce."},
+{"id":"tw2-ach-0013","title":"Stop and Smell the Ruins","desc":"Complete The Rose of Remembrance","points":6,"cat":"Chapter 1 · Flotsam","tier":"story","secret":true,"safe":"Chapter 1 · story quest 5","when":"tw2-story-rose-of-remembrance","toast":"Flower picking in a haunted ruin. Romance isn't dead, it's just heavily armed."},
+{"id":"tw2-ach-0014","title":"Old School Rivalry","desc":"Face the Kingslayer in the Elven Ruins","points":7,"cat":"Chapter 1 · Flotsam","tier":"story","secret":true,"safe":"Chapter 1 · story quest 6","when":"tw2-story-aok-flotsam","toast":"Another witcher, built like a barn and half as chatty. Mind that shoulder in the morning."},
+{"id":"tw2-ach-0015","title":"Merigold Rush","desc":"Finish the Search for Triss in Flotsam","points":5,"cat":"Chapter 1 · Flotsam","tier":"story","secret":true,"safe":"Chapter 1 · story quest 7","when":"tw2-story-triss-flotsam","toast":"One missing sorceress, one very smug town and a trail that reeks of magic."},
+{"id":"tw2-ach-0016","title":"Blue Stripes Forever","desc":"Side with Vernon Roche","points":5,"cat":"Chapter 1 · Flotsam","tier":"story","secret":true,"safe":"The choice that splits the game · road A","when":"tw2-story-crossroads-roche","toast":"It's a chaperon, apparently. Don't call it a hat. He has a mace."},
+{"id":"tw2-ach-0017","title":"Commandant Performance","desc":"Complete Death to the Traitor!","points":7,"cat":"Chapter 1 · Flotsam","tier":"story","secret":true,"safe":"Chapter 1 finale · Kaedweni Camp road","when":"tw2-story-death-to-the-traitor","toast":"Party's over. Worst host in Temeria, and that's a bloody competitive field."},
+{"id":"tw2-ach-0018","title":"Squirrel Away","desc":"Side with Iorveth","points":5,"cat":"Chapter 1 · Flotsam","tier":"story","secret":true,"safe":"The choice that splits the game · road B","when":"tw2-story-crossroads-scoiatael","toast":"A one-eyed elf and his forest full of angry archers. Lovely bunch once you stop dodging."},
+{"id":"tw2-ach-0019","title":"Barge Right In","desc":"Complete The Floating Prison","points":7,"cat":"Chapter 1 · Flotsam","tier":"story","secret":true,"safe":"Chapter 1 finale · Vergen road","when":"tw2-story-the-floating-prison","toast":"You nicked a prison ship with the prisoners still aboard. Technically that's a ferry service."},
+{"id":"tw2-ach-0020","title":"Flotsam and Get Some","desc":"Complete Every Chapter 1 Story Quest on Either Road","points":10,"cat":"Chapter 1 · Flotsam","tier":"story","secret":false,"safe":"","when":{"all":["tw2-story-a-rough-landing","tw2-story-by-the-gods","tw2-story-indecent-proposal","tw2-story-the-kayran","tw2-story-rose-of-remembrance","tw2-story-aok-flotsam","tw2-story-triss-flotsam",{"any":[{"all":["tw2-story-crossroads-roche","tw2-story-death-to-the-traitor"]},{"all":["tw2-story-crossroads-scoiatael","tw2-story-the-floating-prison"]}]}]},"toast":"Flotsam is behind you. Not even the damp will miss it."},
+{"id":"tw2-ach-0021","title":"Henselt and Pepper","desc":"Complete Prelude to War: Kaedwen","points":5,"cat":"Chapter 2 · Kaedweni Camp","tier":"story","secret":true,"safe":"Chapter 2 · Kaedweni Camp story quest 1","when":"tw2-story-prelude-kaedwen","toast":"A valley full of angry ghosts, and His Majesty's main complaint is the service."},
+{"id":"tw2-ach-0022","title":"Coup de Tent","desc":"Complete Conspiracy Theory","points":6,"cat":"Chapter 2 · Kaedweni Camp","tier":"story","secret":true,"safe":"Chapter 2 · Kaedweni Camp story quest 2","when":"tw2-story-conspiracy-theory","toast":"A plot under canvas. In fairness, treason does pass the time between meals."},
+{"id":"tw2-ach-0023","title":"Shrine On, You Crazy Hermit","desc":"Complete The Path to Vision","points":6,"cat":"Chapter 2 · Kaedweni Camp","tier":"story","secret":true,"safe":"Chapter 2 · Kaedweni Camp story quest 3","when":"tw2-story-path-to-vision","toast":"Drank something a hermit brewed and saw things. That's not prophecy, that's Glastonbury."},
+{"id":"tw2-ach-0024","title":"Get to the Point","desc":"Complete The Spear of Destiny","points":5,"cat":"Chapter 2 · Kaedweni Camp","tier":"story","secret":true,"safe":"Chapter 2 · Kaedweni Camp story quest 4","when":"tw2-story-spear-of-destiny","toast":"One holy spear, slightly used, previous owner very dead. No refunds."},
+{"id":"tw2-ach-0025","title":"Hex and the City","desc":"Complete The Blood Curse","points":9,"cat":"Chapter 2 · Kaedweni Camp","tier":"story","secret":true,"safe":"Chapter 2 · Kaedweni Camp story quest 5","when":"tw2-story-the-blood-curse","toast":"Curse lifted, king intact, nobody said ta. Standard witcher contract, then."},
+{"id":"tw2-ach-0026","title":"Dead Men Tell Tales","desc":"Relive the Dead Assassin's Memory","points":7,"cat":"Chapter 2 · Kaedweni Camp","tier":"story","secret":true,"safe":"Chapter 2 · Kaedweni Camp story quest 6","when":"tw2-story-aok-camp","toast":"You wandered about in a dead man's memories, in his boots. Don't think about the boots."},
+{"id":"tw2-ach-0027","title":"Dutch Courage","desc":"Complete Courage Symbolized","points":4,"cat":"Chapter 2 · Kaedweni Camp","tier":"story","secret":true,"safe":"Chapter 2 · Kaedweni Camp story quest 7","when":"tw2-story-courage-symbolized","toast":"Courage, now available in a convenient portable size."},
+{"id":"tw2-ach-0028","title":"Grave Concern","desc":"Complete Death Symbolized in the Kaedweni Camp","points":4,"cat":"Chapter 2 · Kaedweni Camp","tier":"story","secret":true,"safe":"Chapter 2 · Kaedweni Camp story quest 8","when":"tw2-story-death-symbolized-camp","toast":"Death, collected and crossed off a list. Feels a bit casual when you say it aloud."},
+{"id":"tw2-ach-0029","title":"Hate Mail","desc":"Complete Hatred Symbolized in the Kaedweni Camp","points":4,"cat":"Chapter 2 · Kaedweni Camp","tier":"story","secret":true,"safe":"Chapter 2 · Kaedweni Camp story quest 9","when":"tw2-story-hatred-symbolized-camp","toast":"Went looking for hatred on a battlefield. Not exactly a needle in a haystack."},
+{"id":"tw2-ach-0030","title":"Leap of Faith","desc":"Complete Faith Symbolized","points":4,"cat":"Chapter 2 · Kaedweni Camp","tier":"story","secret":true,"safe":"Chapter 2 · Kaedweni Camp story quest 10","when":"tw2-story-faith-symbolized","toast":"Faith, acquired through deeply unholy channels. The priests will be thrilled."},
+{"id":"tw2-ach-0031","title":"Mist Connections","desc":"End the Eternal Battle from the Kaedweni Camp","points":9,"cat":"Chapter 2 · Kaedweni Camp","tier":"story","secret":true,"safe":"Chapter 2 · Kaedweni Camp story quest 11","when":"tw2-story-eternal-battle-camp","toast":"That battle had been dragging on for years. Somebody had to tell them the whistle had gone."},
+{"id":"tw2-ach-0032","title":"Wall or Nothing","desc":"Complete The Siege of Vergen","points":10,"cat":"Chapter 2 · Kaedweni Camp","tier":"story","secret":true,"safe":"Chapter 2 · Kaedweni Camp story quest 12","when":"tw2-story-siege-of-vergen","toast":"Right wall, wrong side. Best keep that one out of the memoirs."},
+{"id":"tw2-ach-0033","title":"Happy Camper","desc":"Complete Every Chapter 2 Story Quest in the Kaedweni Camp","points":12,"cat":"Chapter 2 · Kaedweni Camp","tier":"story","secret":false,"safe":"","when":{"all":["tw2-story-prelude-kaedwen","tw2-story-conspiracy-theory","tw2-story-path-to-vision","tw2-story-spear-of-destiny","tw2-story-the-blood-curse","tw2-story-aok-camp","tw2-story-courage-symbolized","tw2-story-death-symbolized-camp","tw2-story-hatred-symbolized-camp","tw2-story-faith-symbolized","tw2-story-eternal-battle-camp","tw2-story-siege-of-vergen"]},"toast":"Survived the war, the king and the camp cooking. The last one deserves a medal."},
+{"id":"tw2-ach-0034","title":"Fog of War","desc":"Complete Prelude to War: Aedirn","points":5,"cat":"Chapter 2 · Vergen","tier":"story","secret":true,"safe":"Chapter 2 · Vergen story quest 1","when":"tw2-story-prelude-aedirn","toast":"Lost in a fog full of dead soldiers. Still better signposted than Milton Keynes."},
+{"id":"tw2-ach-0035","title":"Toast of the Town","desc":"Complete The War Council","points":5,"cat":"Chapter 2 · Vergen","tier":"story","secret":true,"safe":"Chapter 2 · Vergen story quest 2","when":"tw2-story-the-war-council","toast":"One round of drinks and the whole summit's on the floor. Usually takes dwarves longer than that."},
+{"id":"tw2-ach-0036","title":"Mine, All Mine","desc":"Complete Subterranean Life","points":6,"cat":"Chapter 2 · Vergen","tier":"story","secret":true,"safe":"Chapter 2 · Vergen story quest 3","when":"tw2-story-subterranean-life","toast":"Dark tunnels, foul smells and things that bite. Remarkably like the Northern line."},
+{"id":"tw2-ach-0037","title":"Harpy Never After","desc":"Complete Hunting Magic","points":7,"cat":"Chapter 2 · Vergen","tier":"story","secret":true,"safe":"Chapter 2 · Vergen story quest 4","when":"tw2-story-hunting-magic","toast":"Harpies nick people's dreams, it turns out. Worse, they keep them in a cave."},
+{"id":"tw2-ach-0038","title":"Poisoned Chalice","desc":"Complete Royal Blood","points":8,"cat":"Chapter 2 · Vergen","tier":"story","secret":true,"safe":"Chapter 2 · Vergen story quest 5","when":"tw2-story-royal-blood","toast":"A prince, a mob and a cup of something nasty. Worst dinner party since the last one."},
+{"id":"tw2-ach-0039","title":"Just What the Witcher Ordered","desc":"Complete A Matter of Life and Death","points":8,"cat":"Chapter 2 · Vergen","tier":"story","secret":true,"safe":"Chapter 2 · Vergen story quest 6","when":"tw2-story-matter-of-life-and-death","toast":"A shopping list of impossible ingredients. Even Boots would have sent you away."},
+{"id":"tw2-ach-0040","title":"Still No Merigold","desc":"Exhaust the Search for Triss in Vergen","points":5,"cat":"Chapter 2 · Vergen","tier":"story","secret":true,"safe":"Chapter 2 · Vergen story quest 7","when":"tw2-story-triss-vergen","toast":"You followed the trail as far as it goes. That's a lot of bother over one redhead."},
+{"id":"tw2-ach-0041","title":"Rest in Pieces","desc":"Complete Death Symbolized in Vergen","points":4,"cat":"Chapter 2 · Vergen","tier":"story","secret":true,"safe":"Chapter 2 · Vergen story quest 8","when":"tw2-story-death-symbolized-vergen","toast":"Somebody else's death, now yours to carry about. Bit grim. Nice craftsmanship, though."},
+{"id":"tw2-ach-0042","title":"Loathe at First Sight","desc":"Complete Hatred Symbolized in Vergen","points":4,"cat":"Chapter 2 · Vergen","tier":"story","secret":true,"safe":"Chapter 2 · Vergen story quest 9","when":"tw2-story-hatred-symbolized-vergen","toast":"Hatred, in object form. Keep it away from the dwarves, they've plenty already."},
+{"id":"tw2-ach-0043","title":"Ghosting Season","desc":"End the Eternal Battle from Vergen","points":9,"cat":"Chapter 2 · Vergen","tier":"story","secret":true,"safe":"Chapter 2 · Vergen story quest 10","when":"tw2-story-eternal-battle-vergen","toast":"Walked into a war fought entirely by the dead and won it. Not bad for a man with one good shirt."},
+{"id":"tw2-ach-0044","title":"Hold the Door","desc":"Complete Vergen Besieged","points":10,"cat":"Chapter 2 · Vergen","tier":"story","secret":true,"safe":"Chapter 2 · Vergen story quest 11","when":"tw2-story-vergen-besieged","toast":"Dwarves, elves and farmhands against a proper army. Nobody told them they were meant to lose."},
+{"id":"tw2-ach-0045","title":"Dwarf Fortress","desc":"Complete Every Chapter 2 Story Quest in Vergen","points":12,"cat":"Chapter 2 · Vergen","tier":"story","secret":false,"safe":"","when":{"all":["tw2-story-prelude-aedirn","tw2-story-the-war-council","tw2-story-subterranean-life","tw2-story-hunting-magic","tw2-story-royal-blood","tw2-story-matter-of-life-and-death","tw2-story-triss-vergen","tw2-story-death-symbolized-vergen","tw2-story-hatred-symbolized-vergen","tw2-story-eternal-battle-vergen","tw2-story-vergen-besieged"]},"toast":"Vergen still stands and so, somehow, do you. The ale's on the house. It's a small house."},
+{"id":"tw2-ach-0046","title":"Both Sides of the Story","desc":"Complete Every Chapter 2 Story Quest on Both Roads","points":13,"cat":"Chapter 2 · Vergen","tier":"story","secret":false,"safe":"","when":{"all":["tw2-story-prelude-kaedwen","tw2-story-conspiracy-theory","tw2-story-path-to-vision","tw2-story-spear-of-destiny","tw2-story-the-blood-curse","tw2-story-aok-camp","tw2-story-courage-symbolized","tw2-story-death-symbolized-camp","tw2-story-hatred-symbolized-camp","tw2-story-faith-symbolized","tw2-story-eternal-battle-camp","tw2-story-siege-of-vergen","tw2-story-prelude-aedirn","tw2-story-the-war-council","tw2-story-subterranean-life","tw2-story-hunting-magic","tw2-story-royal-blood","tw2-story-matter-of-life-and-death","tw2-story-triss-vergen","tw2-story-death-symbolized-vergen","tw2-story-hatred-symbolized-vergen","tw2-story-eternal-battle-vergen","tw2-story-vergen-besieged"]},"toast":"One war, seen from both ends. Turns out it's equally muddy from either."},
+{"id":"tw2-ach-0047","title":"Patriot Games","desc":"Complete For Temeria!","points":6,"cat":"Chapter 3 · Loc Muinne","tier":"story","secret":true,"safe":"Chapter 3 · Kaedweni Camp road opening","when":"tw2-story-for-temeria","toast":"Kings, mages and far too many guards. And you, trying to look like you were invited."},
+{"id":"tw2-ach-0048","title":"Child Support","desc":"Complete Of His Blood and Bone","points":9,"cat":"Chapter 3 · Loc Muinne","tier":"story","secret":true,"safe":"Chapter 3 · Kaedweni Camp road, first choice","when":"tw2-story-of-his-blood-and-bone","toast":"Stormed a royal camp for one small girl. Best babysitting service in the North."},
+{"id":"tw2-ach-0049","title":"Cause and Elf-Fect","desc":"Complete For a Higher Cause!","points":6,"cat":"Chapter 3 · Loc Muinne","tier":"story","secret":true,"safe":"Chapter 3 · Vergen road opening","when":"tw2-story-for-a-higher-cause","toast":"For freedom, for justice, and for a frankly remarkable amount of sewer."},
+{"id":"tw2-ach-0050","title":"Sharp Practice","desc":"Complete The Spellbreaker","points":9,"cat":"Chapter 3 · Loc Muinne","tier":"story","secret":true,"safe":"Chapter 3 · Vergen road, first choice","when":"tw2-story-the-spellbreaker","toast":"One very old dagger, one very smug sorceress. Only one of them is worth keeping."},
+{"id":"tw2-ach-0051","title":"Red Alert","desc":"Rescue Triss in Loc Muinne","points":9,"cat":"Chapter 3 · Loc Muinne","tier":"story","secret":true,"safe":"Chapter 3 · the other choice, either road","when":"tw2-story-triss-loc-muinne","toast":"Found her. Only took three chapters, two kingdoms and most of your potions."},
+{"id":"tw2-ach-0052","title":"Mage Against the Machine","desc":"Complete A Summit of Mages","points":7,"cat":"Chapter 3 · Loc Muinne","tier":"story","secret":true,"safe":"Chapter 3 · the summit","when":"tw2-story-a-summit-of-mages","toast":"Every powerful person in the North in one place. Naturally it was carnage by teatime."},
+{"id":"tw2-ach-0053","title":"Wing and a Prayer","desc":"Complete Enter the Dragon","points":10,"cat":"Chapter 3 · Loc Muinne","tier":"story","secret":true,"safe":"Chapter 3 · finale","when":"tw2-story-enter-the-dragon","toast":"You fought a dragon on top of a tower. The risk assessment runs to forty pages."},
+{"id":"tw2-ach-0054","title":"Loc, Stock and Barrel","desc":"Complete the Chapter 3 Story on Either Road","points":10,"cat":"Chapter 3 · Loc Muinne","tier":"story","secret":false,"safe":"","when":{"all":["tw2-story-a-summit-of-mages","tw2-story-enter-the-dragon",{"any":["tw2-story-for-temeria","tw2-story-for-a-higher-cause"]},{"any":["tw2-story-of-his-blood-and-bone","tw2-story-the-spellbreaker","tw2-story-triss-loc-muinne"]}]},"toast":"Loc Muinne has stood for centuries. It had you round for one weekend and now look at it."},
+{"id":"tw2-ach-0055","title":"Total Recall","desc":"Complete Returning Memories","points":5,"cat":"The Finish","tier":"story","secret":true,"safe":"The long-running mystery","when":"tw2-story-returning-memories","toast":"It's all come back to you. Some of it you might have preferred to leave where it was."},
+{"id":"tw2-ach-0056","title":"Long Live the King, Whoever That Is","desc":"Complete the Main Story and See the Credits","points":100,"cat":"The Finish","tier":"story","secret":false,"safe":"","when":{"all":["tw2-story-by-the-kings-will","tw2-story-at-the-fore","tw2-story-barricade","tw2-story-trial-by-fire","tw2-story-to-the-temple","tw2-story-blood-of-his-blood","tw2-story-dungeons","tw2-story-a-rough-landing","tw2-story-by-the-gods","tw2-story-indecent-proposal","tw2-story-the-kayran","tw2-story-rose-of-remembrance","tw2-story-aok-flotsam","tw2-story-triss-flotsam",{"any":[{"all":["tw2-story-crossroads-roche","tw2-story-death-to-the-traitor","tw2-story-prelude-kaedwen","tw2-story-conspiracy-theory","tw2-story-path-to-vision","tw2-story-spear-of-destiny","tw2-story-the-blood-curse","tw2-story-aok-camp","tw2-story-courage-symbolized","tw2-story-death-symbolized-camp","tw2-story-hatred-symbolized-camp","tw2-story-faith-symbolized","tw2-story-eternal-battle-camp","tw2-story-siege-of-vergen","tw2-story-for-temeria"]},{"all":["tw2-story-crossroads-scoiatael","tw2-story-the-floating-prison","tw2-story-prelude-aedirn","tw2-story-the-war-council","tw2-story-subterranean-life","tw2-story-hunting-magic","tw2-story-royal-blood","tw2-story-matter-of-life-and-death","tw2-story-triss-vergen","tw2-story-death-symbolized-vergen","tw2-story-hatred-symbolized-vergen","tw2-story-eternal-battle-vergen","tw2-story-vergen-besieged","tw2-story-for-a-higher-cause"]}]},"tw2-story-a-summit-of-mages","tw2-story-enter-the-dragon",{"any":["tw2-story-of-his-blood-and-bone","tw2-story-the-spellbreaker","tw2-story-triss-loc-muinne"]},"tw2-story-epilogue"]},"toast":"That's the credits, witcher. A pile of dead royals, one cleared name and not a single decent night's sleep. Go and get yourself a pint."},
+{"id":"tw2-ach-0057","title":"Talk Is Cheap","desc":"Convince Aryan La Valette to Surrender","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"The duel on the battlements · outcome A","when":"tw2-branch-aryan-surrender","toast":"Talked a man off the battlements without pushing him. That's what we call growth."},
+{"id":"tw2-ach-0058","title":"Swords Speak Louder","desc":"Defeat Aryan La Valette in the Duel","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"The duel on the battlements · outcome B","when":"tw2-branch-aryan-slain","toast":"He wanted a duel and he got one. Careful what you wish for, sunshine."},
+{"id":"tw2-ach-0059","title":"Revenge, Served Hot","desc":"Go After Loredo and Leave the Tower to Burn","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"The Flotsam finale · outcome A","when":"tw2-branch-loredo-revenge","toast":"Some men only understand one kind of resignation letter."},
+{"id":"tw2-ach-0060","title":"Tower of Strength","desc":"Save the Women from the Burning Tower","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"The Flotsam finale · outcome B","when":"tw2-branch-loredo-rescue","toast":"Ran into a burning building on purpose. Geralt will deny having a heart if asked."},
+{"id":"tw2-ach-0061","title":"Reign Check","desc":"Stop Roche from Killing King Henselt","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"After the siege · outcome A","when":"tw2-branch-henselt-spared","toast":"You saved the worst man in the room from the angriest one. Nobody's buying you a drink tonight."},
+{"id":"tw2-ach-0062","title":"Crown Him One","desc":"Let Roche Kill King Henselt","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"After the siege · outcome B","when":"tw2-branch-henselt-killed","toast":"You looked the other way. With eyes like yours, that takes real effort."},
+{"id":"tw2-ach-0063","title":"Mob Rule","desc":"Let the Mob Have Prince Stennis","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"A verdict in Vergen · outcome A","when":"tw2-branch-stennis-mob","toast":"Justice was swift, loud and carrying farm equipment."},
+{"id":"tw2-ach-0064","title":"Due Process","desc":"Protect Prince Stennis from the Mob","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"A verdict in Vergen · outcome B","when":"tw2-branch-stennis-trial","toast":"Stood between a prince and a pitchfork for the sake of paperwork. How terribly British."},
+{"id":"tw2-ach-0065","title":"Natalis Treasure","desc":"Hand Anaïs to John Natalis","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"The Loc Muinne handover · outcome A","when":"tw2-branch-anais-natalis","toast":"Left her with the one man in the room who doesn't fancy a throne. Sensible."},
+{"id":"tw2-ach-0066","title":"Redanian Custody","desc":"Hand Anaïs to King Radovid","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"The Loc Muinne handover · outcome B","when":"tw2-branch-anais-radovid","toast":"He's young, clever and just a bit much. Still, he's got a lovely big castle."},
+{"id":"tw2-ach-0067","title":"Diamond in the Rough","desc":"Save Síle from the Broken Portal","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"At the top of the tower · outcome A","when":"tw2-branch-sile-saved","toast":"Pulled her out of a mess of her own making. Don't wait up for the thank-you card."},
+{"id":"tw2-ach-0068","title":"Mind the Gap","desc":"Leave Síle to the Broken Portal","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"At the top of the tower · outcome B","when":"tw2-branch-sile-left","toast":"Please stand clear of the closing portal. Oh. Never mind."},
+{"id":"tw2-ach-0069","title":"Here Be No Dragons","desc":"Kill the Dragon","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"After the last battle · outcome A","when":"tw2-branch-dragon-slain","toast":"Witchers don't kill dragons, as a rule. You've always been iffy about rules."},
+{"id":"tw2-ach-0070","title":"Scales of Mercy","desc":"Spare the Dragon","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"After the last battle · outcome B","when":"tw2-branch-dragon-spared","toast":"You had the sword, the angle and the excuse, and you walked away. Class."},
+{"id":"tw2-ach-0071","title":"Cut Loose","desc":"Free the Dragon with the Dagger","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"After the last battle · outcome C","when":"tw2-branch-dragon-freed","toast":"Stabbed someone for their own good. It's a very narrow field of medicine."},
+{"id":"tw2-ach-0072","title":"Viper Room","desc":"Defeat Letho in the Epilogue","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"The last conversation · outcome A","when":"tw2-branch-letho-killed","toast":"One last scrap between professionals. Nobody clapped, but they bloody should have."},
+{"id":"tw2-ach-0073","title":"No Hard Feelings","desc":"Let Letho Walk Away","points":5,"cat":"Decisions","tier":"story","secret":true,"safe":"The last conversation · outcome B","when":"tw2-branch-letho-spared","toast":"All that chasing, and you settled it with a chat. Healthier, probably."},
+{"id":"tw2-ach-0074","title":"Sliding Doors","desc":"See Every Major Decision Go Every Way","points":10,"cat":"Decisions","tier":"story","secret":false,"safe":"","when":{"all":["tw2-branch-aryan-surrender","tw2-branch-aryan-slain","tw2-branch-loredo-revenge","tw2-branch-loredo-rescue","tw2-branch-henselt-spared","tw2-branch-henselt-killed","tw2-branch-stennis-mob","tw2-branch-stennis-trial","tw2-branch-anais-natalis","tw2-branch-anais-radovid","tw2-branch-sile-saved","tw2-branch-sile-left","tw2-branch-dragon-slain","tw2-branch-dragon-spared","tw2-branch-dragon-freed","tw2-branch-letho-killed","tw2-branch-letho-spared"]},"toast":"Every door opened, every regret personally inspected. That's not indecision, that's thoroughness."},
+{"id":"tw2-ach-0075","title":"For King's Daughter and Country","desc":"Finish the Epilogue After Rescuing Anaïs with Roche","points":10,"cat":"Endings","tier":"story","secret":true,"safe":"Ending 1 · Kaedweni Camp road","when":"tw2-ending-camp-anais","toast":"You put a kingdom before a girlfriend. Expect that to come up at every dinner from now on."},
+{"id":"tw2-ach-0076","title":"Love Over Loyalty","desc":"Finish the Epilogue After Rescuing Triss on Roche's Road","points":10,"cat":"Endings","tier":"story","secret":true,"safe":"Ending 2 · Kaedweni Camp road","when":"tw2-ending-camp-triss","toast":"Roche understands. He said so through extremely gritted teeth."},
+{"id":"tw2-ach-0077","title":"Free as a Bird","desc":"Finish the Epilogue After Finding the Dagger with Iorveth","points":10,"cat":"Endings","tier":"story","secret":true,"safe":"Ending 3 · Vergen road","when":"tw2-ending-vergen-philippa","toast":"You trusted a sorceress and mostly got away with it. Do not make a habit of that."},
+{"id":"tw2-ach-0078","title":"Red Over Green","desc":"Finish the Epilogue After Rescuing Triss on Iorveth's Road","points":10,"cat":"Endings","tier":"story","secret":true,"safe":"Ending 4 · Vergen road","when":"tw2-ending-vergen-triss","toast":"The elf went one way and you went the other. No note, no flowers, typical witcher."},
+{"id":"tw2-ach-0079","title":"Woe Is Them","desc":"Complete Woe to the Vanquished","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-woe-to-the-vanquished","toast":"Stopped your own side behaving like animals. You'd think there'd be a bonus."},
+{"id":"tw2-ach-0080","title":"Murk in Progress","desc":"Complete The Kayran: Ostmurk","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-ostmurk","toast":"You went into a hole for some moss. Naturally the hole was occupied."},
+{"id":"tw2-ach-0081","title":"Tentacle Terms and Conditions","desc":"Complete The Kayran: A Matter of Price","points":3,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-matter-of-price","toast":"Squeezed more coin out of a merchant. That's the real monster slaying."},
+{"id":"tw2-ach-0082","title":"Arms Race","desc":"Complete The Ballista","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-the-ballista","toast":"Disarmed a siege engine by way of guards with weak wrists. Tactical genius, that."},
+{"id":"tw2-ach-0083","title":"The Mourning After","desc":"Complete Hung Over","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-hung-over","toast":"No trousers, no memory and new ink. Cracking night, by all accounts."},
+{"id":"tw2-ach-0084","title":"Ghost Ward","desc":"Complete In the Claws of Madness","points":5,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-claws-of-madness","toast":"An abandoned asylum, after dark. Every horror film ever made was yelling at you."},
+{"id":"tw2-ach-0085","title":"Elf and Safety","desc":"Complete Malena","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-malena","toast":"Dead guards, a frightened elf and a story full of holes. You made your call."},
+{"id":"tw2-ach-0086","title":"Common Incense","desc":"Complete The Scent of Incense","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-scent-of-incense","toast":"A dodgy recipe from a dodgy docker. The blindfold really should have been a clue."},
+{"id":"tw2-ach-0087","title":"Shop Therapy","desc":"Complete Little Shop of Dreams","points":3,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-little-shop","toast":"A row between alchemists, and nothing exploded. Slightly disappointing, that."},
+{"id":"tw2-ach-0088","title":"Silver Service","desc":"Complete A Sword for Monsters","points":3,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-a-sword-for-monsters","toast":"A proper silver sword at last. The other one's for people."},
+{"id":"tw2-ach-0089","title":"Heart to Heart","desc":"Complete Melitele's Heart","points":5,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-meliteles-heart","toast":"Grisly ingredients, a midnight ritual and a queue of wraiths. Cupid does it differently."},
+{"id":"tw2-ach-0090","title":"Bridge Over Troubled Troll","desc":"Complete Troll Trouble","points":5,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-troll-trouble","toast":"Drink, grief and a crumbling bridge. It's basically a soap with bigger hands."},
+{"id":"tw2-ach-0091","title":"First Rule, Broken","desc":"Complete Fight Club","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-fight-club","toast":"You've gone and told everyone already, haven't you?"},
+{"id":"tw2-ach-0092","title":"Dear Margot","desc":"Complete Margot's Disappearance","points":3,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-margots-disappearance","toast":"Read somebody else's letters and felt rotten about it. Good. You should."},
+{"id":"tw2-ach-0093","title":"Talk of the Town","desc":"Complete Every Flotsam Side Quest Open to Both Roads","points":10,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":{"all":["tw2-side-ostmurk","tw2-side-matter-of-price","tw2-side-the-ballista","tw2-side-hung-over","tw2-side-claws-of-madness","tw2-side-malena","tw2-side-scent-of-incense","tw2-side-little-shop","tw2-side-a-sword-for-monsters","tw2-side-meliteles-heart","tw2-side-troll-trouble","tw2-side-fight-club"]},"toast":"There isn't a door in Flotsam you haven't knocked on. A few of them you knocked off."},
+{"id":"tw2-ach-0094","title":"In Beer, Truth","desc":"Complete In Cervisia Veritas","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-in-cervisia-veritas","toast":"People will tell you anything after a pint. Mostly about their ex, but still."},
+{"id":"tw2-ach-0095","title":"Prime Cut","desc":"Complete The Butcher of Cidaris","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-butcher-of-cidaris","toast":"They call him the Butcher, and he's never sold a sausage in his life."},
+{"id":"tw2-ach-0096","title":"Good Shepherd","desc":"Complete Lost Lambs","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-lost-lambs","toast":"Walked a few lost soldiers home past the monsters. They'll leave you out of the story."},
+{"id":"tw2-ach-0097","title":"Are You Not Entertained?","desc":"Complete Ave Henselt!","points":6,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-ave-henselt","toast":"Undefeated. The crowd went wild. Someone threw a shoe, but in a nice way."},
+{"id":"tw2-ach-0098","title":"Light Entertainment","desc":"Complete Little Sisters","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-little-sisters","toast":"Candles in the right order, ghosts in the right mood. A dinner party, essentially."},
+{"id":"tw2-ach-0099","title":"Camp Counsellor","desc":"Complete Every Kaedweni Camp Side Quest","points":8,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":{"all":["tw2-side-in-cervisia-veritas","tw2-side-butcher-of-cidaris","tw2-side-lost-lambs","tw2-side-ave-henselt","tw2-side-little-sisters"]},"toast":"You fixed everything wrong with that camp except the war."},
+{"id":"tw2-ach-0100","title":"Ear to the Ground","desc":"Complete The Walls Have Ears","points":3,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-the-walls-have-ears","toast":"Eavesdropping is rude. It's also about half the job."},
+{"id":"tw2-ach-0101","title":"Dream On, Baltimore","desc":"Complete Baltimore's Nightmare","points":5,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-baltimores-nightmare","toast":"Cracked a murder using a dead man's dream. Try getting that past a magistrate."},
+{"id":"tw2-ach-0102","title":"Runesmith and Wesson","desc":"Complete Suspect: Thorak","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-suspect-thorak","toast":"He had a chest full of secrets. You had the key. Shocking home security, really."},
+{"id":"tw2-ach-0103","title":"Fire in the Hole","desc":"Complete Hey, Work's on in the Mines!","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-works-on-in-the-mines","toast":"Three tunnels plugged with high explosive. Dwarves call that light maintenance."},
+{"id":"tw2-ach-0104","title":"Horns of a Dilemma","desc":"Complete With Flickering Heart","points":5,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-with-flickering-heart","toast":"A succubus, an elf and a poet walk into a crypt. You got to write the punchline."},
+{"id":"tw2-ach-0105","title":"Long Service Medal","desc":"Complete Every Vergen Side Quest","points":8,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":{"all":["tw2-side-the-walls-have-ears","tw2-side-baltimores-nightmare","tw2-side-suspect-thorak","tw2-side-works-on-in-the-mines","tw2-side-with-flickering-heart"]},"toast":"Honorary dwarf status granted. The beard is optional, the drinking isn't."},
+{"id":"tw2-ach-0106","title":"Down to Business","desc":"Complete A Sackful of Fluff","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-a-sackful-of-fluff","toast":"Eighty harpy feathers for a man in a shed. Don't ask. Really, do not ask."},
+{"id":"tw2-ach-0107","title":"Knuckle Down","desc":"Complete A Score to Settle","points":5,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-a-score-to-settle","toast":"Two chapters of dirty looks, sorted in one proper punch-up. Lovely."},
+{"id":"tw2-ach-0108","title":"Paddle Not Included","desc":"Complete Crown Witness","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-crown-witness","toast":"A quiet stroll to a boat. It was neither quiet nor, in the end, much of a boat."},
+{"id":"tw2-ach-0109","title":"Lily-Livered Lords","desc":"Complete Lilies and Vipers","points":7,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-lilies-and-vipers","toast":"Two barons, no scruples, one witcher doing all the reading. Politics is brilliant."},
+{"id":"tw2-ach-0110","title":"Don't Shoot the Messenger","desc":"Complete The Messenger","points":5,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-the-messenger","toast":"You didn't shoot him. The sword was a completely separate matter."},
+{"id":"tw2-ach-0111","title":"Signed, Sealed, Threatened","desc":"Complete Pacta Sunt Servanda","points":5,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-pacta-sunt-servanda","toast":"A deal's a deal, especially when everyone in the room is armed."},
+{"id":"tw2-ach-0112","title":"Temerian Secret Service","desc":"Complete All Four Quests in the Lilies and Vipers Affair","points":8,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":{"all":["tw2-side-crown-witness","tw2-side-lilies-and-vipers","tw2-side-the-messenger","tw2-side-pacta-sunt-servanda"]},"toast":"Every letter read, every liar sweated. Roche would hire you if you could stand the uniform."},
+{"id":"tw2-ach-0113","title":"Scholar's Mate","desc":"Complete The Secrets of Loc Muinne","points":7,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-the-secrets-of-loc-muinne","toast":"Took academics into a death trap. They still found time to correct your pronunciation."},
+{"id":"tw2-ach-0114","title":"Dear Diary","desc":"Complete Dearhenna's Journal","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-dearhennas-journal","toast":"A sorceress's private journal, thoroughly read. She's dead, she won't mind."},
+{"id":"tw2-ach-0115","title":"Overdue Book","desc":"Complete A Tome Truly Rare","points":4,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":"tw2-side-a-tome-truly-rare","toast":"Ancient, priceless and several centuries late back. The fine alone could buy Redania."},
+{"id":"tw2-ach-0116","title":"Laboratory Conditions","desc":"Complete All Three Quests in the Loc Muinne Laboratory","points":7,"cat":"Side Quests","tier":"side","secret":false,"safe":"","when":{"all":["tw2-side-the-secrets-of-loc-muinne","tw2-side-dearhennas-journal","tw2-side-a-tome-truly-rare"]},"toast":"Riddles solved, traps sprung, scholars mostly in one piece. Peer review was brutal."},
+{"id":"tw2-ach-0117","title":"Nest Egged","desc":"Complete The Nekker Contract","points":5,"cat":"Monster Contracts","tier":"side","secret":false,"safe":"","when":"tw2-contract-nekker","toast":"Four nests, four bangs. Flotsam's good crockery will never recover."},
+{"id":"tw2-ach-0118","title":"Cocoon Fever","desc":"Complete The Endrega Contract","points":5,"cat":"Monster Contracts","tier":"side","secret":false,"safe":"","when":"tw2-contract-endrega","toast":"Burned down the nursery, then met the mother. Bit awkward."},
+{"id":"tw2-ach-0119","title":"Rotten Luck","desc":"Complete The Rotfiend Contract","points":5,"cat":"Monster Contracts","tier":"side","secret":false,"safe":"","when":"tw2-contract-rotfiend","toast":"Set fire to a lot of corpses for money. Environmental health would like a word."},
+{"id":"tw2-ach-0120","title":"Bird Is the Word","desc":"Complete The Harpy Contract","points":5,"cat":"Monster Contracts","tier":"side","secret":false,"safe":"","when":"tw2-contract-harpy","toast":"A bomb in every nest. Somewhere a man from the RSPB is weeping."},
+{"id":"tw2-ach-0121","title":"God Save the Queen","desc":"Complete The Queen Harpy Contract","points":6,"cat":"Monster Contracts","tier":"side","secret":false,"safe":"","when":"tw2-contract-queen-harpy","toast":"He didn't. Technically that's regicide, so you'll fit right in round here."},
+{"id":"tw2-ach-0122","title":"Stone Cold Cellar","desc":"Complete The Gargoyle Contract","points":7,"cat":"Monster Contracts","tier":"side","secret":false,"safe":"","when":"tw2-contract-gargoyle","toast":"Locked cellars, ancient seals and masonry that bites. Estate agents call that character."},
+{"id":"tw2-ach-0123","title":"Notice Board Meeting","desc":"Complete All Six Monster Contracts","points":10,"cat":"Monster Contracts","tier":"side","secret":false,"safe":"","when":{"all":["tw2-contract-nekker","tw2-contract-endrega","tw2-contract-rotfiend","tw2-contract-harpy","tw2-contract-queen-harpy","tw2-contract-gargoyle"]},"toast":"Every job on every board, done and paid for. Vesemir would nod. Slightly."},
+{"id":"tw2-ach-0124","title":"Wreck and Ruin","desc":"Follow Mystic River Through Flotsam","points":4,"cat":"Tracked Finds","tier":"repeatable","secret":false,"safe":"","when":"tw2-find-mystic-river-1","toast":"Went through a dead man's post. In your trade that counts as research."},
+{"id":"tw2-ach-0125","title":"Sunken Costs","desc":"Follow Mystic River to the Vergen Wreck","points":4,"cat":"Tracked Finds","tier":"repeatable","secret":false,"safe":"","when":"tw2-find-mystic-river-2","toast":"Another wreck, another chest, another pair of soggy boots."},
+{"id":"tw2-ach-0126","title":"Third Time's the Charter","desc":"Open the Last Mystic River Chest","points":5,"cat":"Tracked Finds","tier":"repeatable","secret":false,"safe":"","when":"tw2-find-mystic-river-3","toast":"Three ships, three chapters, one very soggy treasure hunt. Worth the trench foot."},
+{"id":"tw2-ach-0127","title":"Ship Happens","desc":"Complete the Whole Mystic River Trail","points":7,"cat":"Tracked Finds","tier":"repeatable","secret":false,"safe":"","when":{"all":["tw2-find-mystic-river-1","tw2-find-mystic-river-2","tw2-find-mystic-river-3"]},"toast":"You kept every scrap of paper across an entire war. Your accountant would be moved to tears."},
+{"id":"tw2-ach-0128","title":"Smooth Operator","desc":"Complete From a Bygone Era","points":7,"cat":"Tracked Finds","tier":"repeatable","secret":false,"safe":"","when":"tw2-find-from-a-bygone-era","toast":"A sewer, a stack of puzzles and something enormous with no sense of humour. Cracking day out."},
+{"id":"tw2-ach-0129","title":"Code of Dishonour","desc":"Complete An Encrypted Manuscript","points":6,"cat":"Tracked Finds","tier":"repeatable","secret":false,"safe":"","when":"tw2-find-an-encrypted-manuscript","toast":"You carried monster bits around for weeks for this. Your bag must absolutely honk."},
+{"id":"tw2-ach-0130","title":"Dicey Business","desc":"Win a Game of Dice Poker","points":3,"cat":"Tavern Games & Arena","tier":"repeatable","secret":false,"safe":"","when":"tw2-sample-dice-win","toast":"Luck, pure and simple. Tell everyone it was skill."},
+{"id":"tw2-ach-0131","title":"Poker? I Hardly Know Her","desc":"Complete Any Poker Face Quest","points":5,"cat":"Tavern Games & Arena","tier":"repeatable","secret":false,"safe":"","when":"tw2-sample-dice-town","toast":"Cleaned out an entire town's worth of gamblers. Best not linger."},
+{"id":"tw2-ach-0132","title":"Give Me a Hand","desc":"Win an Arm Wrestling Match","points":3,"cat":"Tavern Games & Arena","tier":"repeatable","secret":false,"safe":"","when":"tw2-sample-arm-win","toast":"Mutated for years to slay monsters. Used it to win a bar bet. Perfect."},
+{"id":"tw2-ach-0133","title":"Upper Arms Dealer","desc":"Complete Any Bring It On Quest","points":5,"cat":"Tavern Games & Arena","tier":"repeatable","secret":false,"safe":"","when":"tw2-sample-arm-town","toast":"Best arms in town. Shame about the ale-soaked elbow."},
+{"id":"tw2-ach-0134","title":"Fisticuffs","desc":"Win a Fistfight","points":3,"cat":"Tavern Games & Arena","tier":"repeatable","secret":false,"safe":"","when":"tw2-sample-fist-win","toast":"No swords, no Signs, no teeth. His teeth, that is."},
+{"id":"tw2-ach-0135","title":"Bare-Knuckle Fair","desc":"Complete Any Fistfighting Quest","points":5,"cat":"Tavern Games & Arena","tier":"repeatable","secret":false,"safe":"","when":"tw2-sample-fist-town","toast":"You worked through the whole queue. The last bloke looked properly sorry for himself."},
+{"id":"tw2-ach-0136","title":"Pub Crawl Champion","desc":"Complete a Dice, an Arm Wrestling and a Fistfighting Quest","points":7,"cat":"Tavern Games & Arena","tier":"repeatable","secret":false,"safe":"","when":{"all":["tw2-sample-dice-town","tw2-sample-arm-town","tw2-sample-fist-town"]},"toast":"Dice, arms, fists. All the great British pub sports, bar the quiz."},
+{"id":"tw2-ach-0137","title":"Training Wheels","desc":"Finish the Tutorial","points":2,"cat":"Tavern Games & Arena","tier":"repeatable","secret":false,"safe":"","when":"tw2-sample-tutorial","toast":"You now know which end of the sword goes in the monster. Ahead of most recruits."},
+{"id":"tw2-ach-0138","title":"Thumbs Up","desc":"Win Your First Arena Fight","points":3,"cat":"Tavern Games & Arena","tier":"repeatable","secret":false,"safe":"","when":"tw2-sample-arena-first","toast":"The crowd loves you. They'd have loved the other outcome too, mind."},
+{"id":"tw2-ach-0139","title":"Five-a-Side","desc":"Survive Your 5th Arena Fight","points":5,"cat":"Tavern Games & Arena","tier":"repeatable","secret":false,"safe":"","when":"tw2-sample-arena-fifth","toast":"Five fights, no substitutions, not an orange segment in sight."},
+{"id":"tw2-ach-0140","title":"Gentle Stroll Through Regicide","desc":"Finish the Game on Easy or Higher","points":5,"cat":"Difficulty","tier":"side","secret":false,"safe":"","when":{"any":[{"grade":["tw2-difficulty-finish",1]},"tw2-difficulty-dark","tw2-difficulty-insane"]},"toast":"You came for the story and saw it through. No shame in it. The kayran still counts."},
+{"id":"tw2-ach-0141","title":"Perfectly Normal Behaviour","desc":"Finish the Game on Normal or Higher","points":10,"cat":"Difficulty","tier":"side","secret":false,"safe":"","when":{"any":[{"grade":["tw2-difficulty-finish",2]},"tw2-difficulty-dark","tw2-difficulty-insane"]},"toast":"In this game, Normal is a filthy lie. Well played."},
+{"id":"tw2-ach-0142","title":"Hard Cheese","desc":"Finish the Game on Hard or Higher","points":18,"cat":"Difficulty","tier":"side","secret":false,"safe":"","when":{"any":[{"grade":["tw2-difficulty-finish",3]},"tw2-difficulty-dark","tw2-difficulty-insane"]},"toast":"You could have turned it down. You chose this. We're all quietly worried and very impressed."},
+{"id":"tw2-ach-0143","title":"After Dark","desc":"Finish the Game on Dark","points":28,"cat":"Difficulty","tier":"side","secret":false,"safe":"","when":"tw2-difficulty-dark","toast":"Finished on the setting where a stiff breeze can kill you. Go outside, look at a tree."},
+{"id":"tw2-ach-0144","title":"One Life, No Refunds","desc":"Finish the Game on Insane","points":35,"cat":"Difficulty","tier":"side","secret":false,"safe":"","when":"tw2-difficulty-insane","toast":"One life, start to finish, and you kept hold of it. Absolutely unhinged. Magnificent."}
+];
+const GRANTS={"tw2-ending-camp-anais":["tw2-story-epilogue"],"tw2-ending-camp-triss":["tw2-story-epilogue"],"tw2-ending-vergen-philippa":["tw2-story-epilogue"],"tw2-ending-vergen-triss":["tw2-story-epilogue"],"tw2-sample-arena-fifth":["tw2-sample-arena-first"],"tw2-sample-dice-town":["tw2-sample-dice-win"],"tw2-sample-arm-town":["tw2-sample-arm-win"],"tw2-sample-fist-town":["tw2-sample-fist-win"]};
+const NUDGES={"tw2-story-to-the-temple":["tw2-side-woe-to-the-vanquished"],"tw2-story-dungeons":["tw2-branch-aryan-surrender","tw2-branch-aryan-slain"],"tw2-story-indecent-proposal":["tw2-side-the-ballista"],"tw2-story-the-kayran":["tw2-side-ostmurk","tw2-side-matter-of-price"],"tw2-story-the-floating-prison":["tw2-branch-loredo-revenge","tw2-branch-loredo-rescue"],"tw2-story-prelude-kaedwen":["tw2-side-lost-lambs"],"tw2-story-conspiracy-theory":["tw2-side-in-cervisia-veritas","tw2-side-butcher-of-cidaris","tw2-side-ave-henselt"],"tw2-story-eternal-battle-camp":["tw2-side-a-sackful-of-fluff","tw2-find-mystic-river-2"],"tw2-story-siege-of-vergen":["tw2-branch-henselt-spared","tw2-branch-henselt-killed"],"tw2-story-subterranean-life":["tw2-side-works-on-in-the-mines"],"tw2-story-hunting-magic":["tw2-side-baltimores-nightmare","tw2-contract-harpy","tw2-contract-queen-harpy"],"tw2-story-royal-blood":["tw2-branch-stennis-mob","tw2-branch-stennis-trial","tw2-side-with-flickering-heart","tw2-side-suspect-thorak"],"tw2-story-of-his-blood-and-bone":["tw2-branch-anais-natalis","tw2-branch-anais-radovid"],"tw2-contract-gargoyle":["tw2-find-an-encrypted-manuscript"],"tw2-story-enter-the-dragon":["tw2-branch-sile-saved","tw2-branch-sile-left","tw2-branch-dragon-slain","tw2-branch-dragon-spared","tw2-branch-dragon-freed"],"tw2-story-epilogue":["tw2-branch-letho-killed","tw2-branch-letho-spared","tw2-difficulty-finish"]};
+const SOURCES=[
+["S1","The Witcher 2 quests","Witcher Wiki (Fandom)","https://witcher.fandom.com/wiki/The_Witcher_2_quests","read","Full quest list by chapter and road, how each starts, which are DLC"],
+["S2","Game Guide index","gamepressure.com","https://www.gamepressure.com/thewitcher2assassinsofkings/game-guide/z08cad","read","Independent quest list, split into main and side by act and road"],
+["S3","Side Quests","Nightsolo","https://www.nightsolo.net/games/witcher2/side.html","read","How each side quest, contract and tavern quest starts and ends; failure conditions"],
+["S4","The Witcher 2 decision checklist","Witcher Wiki (Fandom)","https://witcher.fandom.com/wiki/The_Witcher_2_decision_checklist","read","Every major decision and its outcomes"],
+["S5","The Witcher 2 quests","SegmentNext","https://segmentnext.com/the-witcher-2/quests","read","Quest notes, failure conditions, ending drivers"],
+["S6","The Witcher 2 ending","Witcher Wiki (Fandom)","https://witcher.fandom.com/wiki/The_Witcher_2_ending","excerpt","The sixteen combinations; dragon outcome on the Vergen road"],
+["S7","List of all 16 endings","GOG forum","https://www.gog.com/forum/the_witcher_2/spoilers_list_of_all_16_endings/page1","excerpt","A second, different list of sixteen"],
+["S8","Patch 2.0","Witcher Wiki (Fandom)","https://witcher.fandom.com/wiki/Patch_2.0_(The_Witcher_2)","excerpt","The nine DLC packs, Arena, Tutorial and Dark difficulty"],
+["S9","Enhanced Edition","Witcher Wiki (Fandom)","https://witcher.fandom.com/wiki/The_Witcher_2:_Assassins_of_Kings_-_Enhanced_Edition","excerpt","The two quest lines added to Chapter 3"],
+["S10","PC achievements","GameFAQs","https://gamefaqs.gamespot.com/pc/975399-the-witcher-2-assassins-of-kings/achievements","excerpt","Difficulty names"],
+["S11","100% Achievement Guide","Steam Community","https://steamcommunity.com/sharedfiles/filedetails/?id=2843431991","read in part","Insane and Dark behaviour, point of no return, decision outcomes. The page carries a Steam removal notice"],
+["S12","Lilies and Vipers","Witcher Wiki (Fandom)","https://witcher.fandom.com/wiki/Lilies_and_Vipers","excerpt","How the four linked quests fit together"],
+["S13","The Messenger","Witcher Wiki (Fandom)","https://witcher.fandom.com/wiki/The_Messenger","excerpt","Enhanced Edition only, Roche's road only"],
+["S14","Patch 1.3 includes a new quest","Destructoid","https://www.destructoid.com/the-witcher-2-patch-1-3-includes-a-new-quest/","excerpt","A Sackful of Fluff as free DLC"],
+["S15","Witcher 2 Walkthrough/Guide","Steam Community","https://steamcommunity.com/sharedfiles/filedetails/?id=2115093610","excerpt","Woe to the Vanquished and Faith Symbolized"],
+["S16","Complete guide: both routes and endings","Console Pulse","https://consolepulse.com/multiplatform/the-witcher/guides/the-witcher-2-complete-guide-both-routes-endings","read","Cut-off points, save advice, decision list, Enhanced Edition scope"],
+["S17","The Witcher 2 achievements","Official Witcher Wiki","https://witcher-games.fandom.com/wiki/The_Witcher_2_achievements","excerpt","Arena milestones at 5 and 30 fights"],
+["S18","The Witcher 2 EE Guide","Scribd","https://www.scribd.com/document/288862025/The-Witcher-2-EE-Guide","excerpt","Burton and A Score to Settle; Returning Memories"],
+["S19","Progression tree","Official Witcher Wiki","https://witcher-games.fandom.com/wiki/The_Witcher_2_progression_tree","excerpt","Woe to the Vanquished belongs to the Prologue"],
+["S20","The Witcher 2 tips","Wiki Game Flix","https://wikigameflix.weebly.com/the-witcher-2.html","excerpt","Ingredients for An Encrypted Manuscript"]
+];
+"use strict";
+const GAME="tw2",KEY="tw2-tracker-v1",GNAME="The Witcher 2";
+const VIEWS=[["prologue","Prologue",0],["chapter1","Chapter 1",1],["chapter2","Chapter 2",2],["chapter3","Chapter 3",3],["epilogue","Epilogue",4],["modes","Arena & Taverns",5],["achievements","Achievements",-1]];
+const GRADES=["Not yet","Easy","Normal","Hard"];
+const DECS={aryan:"The duel on the battlements",loredo:"The Flotsam finale",henselt:"After the siege",stennis:"A verdict in Vergen",anais:"The Loc Muinne handover",sile:"At the top of the tower",dragon:"After the last battle",letho:"The last conversation"};
+const BY=Object.fromEntries(MEMBERS.map(m=>[m.id,m])),ABY=Object.fromEntries(ACHIEVEMENTS.map(a=>[a.id,a]));
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- state ---------- */
+const blank=()=>({v:1,ticks:{},grades:{},earned:{},revealed:{},revealAll:false,route:null,resume:null,notify:window.MediaDashboardGuide?.popups!==false});
+let S=blank();
+const okDate=d=>typeof d==="string"&&!isNaN(Date.parse(d));
+function clean(raw){ // tolerant loader shared by start-up and import
+  const s=blank(),skipped=[];
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return{s,skipped};
+  const obj=o=>o&&typeof o==="object"&&!Array.isArray(o)?Object.entries(o):[];
+  for(const[k,v]of obj(raw.ticks)){if(BY[k]&&!BY[k].grade){if(v)s.ticks[k]=okDate(v)?v:true}else skipped.push(k)}
+  for(const[k,v]of obj(raw.grades)){if(BY[k]&&BY[k].grade){const n=Math.min(GRADES.length-1,Math.max(0,Math.floor(Number(v)||0)));if(n)s.grades[k]=n}else skipped.push(k)}
+  for(const[k,v]of obj(raw.earned)){if(ABY[k])s.earned[k]=okDate(v)?v:null;else skipped.push(k)}
+  for(const[k,v]of obj(raw.revealed)){if(BY[k]&&v)s.revealed[k]=1;else if(!BY[k])skipped.push(k)}
+  s.revealAll=!!raw.revealAll;if(typeof raw.notify==="boolean")s.notify=raw.notify;s.route=["r","i"].includes(raw.route)?raw.route:null;
+  if(raw.resume&&BY[raw.resume.id])s.resume={id:raw.resume.id,route:["r","i"].includes(raw.resume.route)?raw.resume.route:null};
+  return{s,skipped};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const t=localStorage.getItem(KEY);if(t)S=clean(JSON.parse(t)).s}catch(e){}}
+
+/* ---------- rules ---------- */
+const has=id=>BY[id].grade?(S.grades[id]||0)>0:!!S.ticks[id];
+const test=(w,st)=>typeof w==="string"?!!(st||S).ticks[w]:w.grade?((st||S).grades[w.grade[0]]||0)>=w.grade[1]:w.all?w.all.every(x=>test(x,st)):w.any.some(x=>test(x,st));
+const leaves=w=>typeof w==="string"?[w]:w.grade?[w.grade[0]]:(w.all||w.any).flatMap(leaves);
+// progress: [done,total]; an "any" counts its most advanced branch
+function prog(w){if(w.all)return w.all.map(prog).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]);
+  if(w.any)return w.any.map(prog).sort((a,b)=>(a[1]-a[0])-(b[1]-b[0]))[0];return[test(w)?1:0,1]}
+const FEEDS={};for(const m of MEMBERS)FEEDS[m.id]=[];
+for(const a of ACHIEVEMENTS)for(const id of new Set(leaves(a.when)))FEEDS[id].push(a);
+const total=ACHIEVEMENTS.reduce((t,a)=>t+a.points,0);
+const score=()=>Math.round(ACHIEVEMENTS.reduce((t,a)=>t+(a.id in S.earned?a.points:0),0)*1000)/1000;
+function recompute(now){const fresh=[];
+  for(const a of ACHIEVEMENTS){const on=test(a.when);
+    if(on&&!(a.id in S.earned)){S.earned[a.id]=now||new Date().toISOString();fresh.push(a)}
+    else if(!on&&a.id in S.earned)delete S.earned[a.id]}
+  return fresh}
+function objectives(){
+  const roads=new Set(MEMBERS.filter(m=>m.route&&has(m.id)).map(m=>m.route));if(!roads.size&&S.route)roads.add(S.route);
+  const on=MEMBERS.filter(m=>!m.route||roads.has(m.route));return{completed:on.filter(m=>has(m.id)).length,total:on.length}}
+function payload(){return{earned:score(),total,objectives:objectives(),achievements:ACHIEVEMENTS.filter(a=>a.id in S.earned).map(a=>{
+  const o={id:a.id,title:a.title+" - "+a.desc,points:a.points};if(S.earned[a.id])o.earnedAt=S.earned[a.id];return o})}}
+function publish(){const p=payload();
+  try{localStorage.setItem("gamerscore",JSON.stringify(p))}catch(e){}
+  try{window.MediaDashboardGamerscore?.publish(p)}catch(e){}}
+function commit(silent){const fresh=recompute();save();publish();render();if(!silent&&S.notify)fresh.forEach(toast);return fresh}
+
+/* ---------- spoilers ---------- */
+const open=m=>!m.secret||S.revealAll||has(m.id)||!!S.revealed[m.id];
+const mName=m=>open(m)?m.name:m.safe;
+const HIDE=MEMBERS.filter(m=>m.secret&&m.rule==="story").map(m=>[m.name.replace(/ \([^)]*\)$/,""),m]).sort((a,b)=>b[0].length-a[0].length);
+const safeText=t=>{for(const[n,m]of HIDE)if(!open(m)&&t.includes(n))t=t.split(n).join(m.safe);return t};
+const achOpen=a=>!a.secret||a.id in S.earned||S.revealAll||leaves(a.when).every(id=>open(BY[id]));
+const aTitle=a=>achOpen(a)?a.title:"Secret achievement";
+const aDesc=a=>achOpen(a)?a.desc:"Hidden until you log it: "+a.safe;
+function reveal(id){const m=BY[id];(m.dec?MEMBERS.filter(x=>x.dec===m.dec):[m]).forEach(x=>S.revealed[x.id]=1);save();render()}
+
+/* ---------- logging ---------- */
+let nudge=null; // {id, items}: "while you're here" prompt under the row just ticked
+function noteResume(id){S.resume={id,route:BY[id].route||S.route}}
+function setTick(id,on){
+  const m=BY[id];
+  if(on){const t=new Date().toISOString();S.ticks[id]=t;for(const g of GRANTS[id]||[])if(!S.ticks[g])S.ticks[g]=t;
+    if(m.route&&S.route!==m.route)S.route=m.route;
+    const left=(NUDGES[id]||[]).filter(x=>!has(x));nudge=left.length?{id,items:left}:nudge&&nudge.id===id?null:nudge}
+  else{delete S.ticks[id];if(nudge&&nudge.id===id)nudge=null}
+  noteResume(id);commit()}
+function setGrade(id,n){if(n)S.grades[id]=n;else delete S.grades[id];noteResume(id);commit()}
+function markAll(ids,label){const left=ids.filter(id=>!S.ticks[id]);if(!left.length)return;
+  confirmBox("Tick everything here?",`This ticks ${left.length} ${left.length===1?"quest":"quests"} in ${label} and unlocks whatever they earn. You can untick any of them afterwards.`,"Tick "+left.length,()=>{
+    const t=new Date().toISOString();left.forEach(id=>S.ticks[id]=t);noteResume(left[left.length-1]);nudge=null;commit()})}
+
+/* ---------- views ---------- */
+let V="prologue",F={show:"all",sort:"list"},openAch={},openChips={},flash=null;
+const vName=k=>VIEWS.find(v=>v[0]===k)[1];
+const roadName={r:"Kaedweni Camp road",i:"Vergen road"};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const inCh=(ch,r)=>MEMBERS.filter(m=>m.ch===ch&&(r===undefined||!m.route||m.route===r));
+const cnt=l=>l.filter(m=>has(m.id)).length;
+
+function chipHtml(a,m){const won=a.id in S.earned,[d,t]=prog(a.when),next=!won&&t-d===1&&t>1&&!has(m.id);
+  const text=!achOpen(a)?"Secret":t===1||typeof a.when==="string"?aTitle(a):aTitle(a)+" · "+(won?"done":d+" of "+t);
+  return`<button class="chip${won?" won":next?" next":""}" type="button" data-k="c:${m.id}:${a.id}" data-ach="${a.id}" aria-label="${esc((won?"Earned: ":next?"Unlocks next: ":"Counts towards: ")+aTitle(a)+", "+a.points+"G"+(t>1?", "+d+" of "+t:""))}"><b>${a.points}G</b> ${esc(text)}${next?" · this one unlocks it":""}</button>`}
+function chips(m){const l=FEEDS[m.id].slice().sort((a,b)=>prog(a.when)[1]-prog(b.when)[1]);
+  const near=l.filter(a=>leaves(a.when).length===1||m.grade||(!(a.id in S.earned)&&!has(m.id)&&prog(a.when)[1]-prog(a.when)[0]===1)),_=near.length||near.push(l[0]),rest=l.length-near.length,all=openChips[m.id];
+  return`<div class="chips">${(all?l:near).map(a=>chipHtml(a,m)).join("")}${rest>0||all?`<button class="chip" type="button" data-k="m:${m.id}" data-chips="${m.id}" aria-expanded="${!!all}">${all?"Fewer":"+"+rest+" more"}</button>`:""}${open(m)?"":`<button class="chip" type="button" data-k="r:${m.id}" data-reveal="${m.id}" aria-label="Reveal ${esc(m.safe)}">Reveal</button>`}</div>`}
+function row(m){const on=has(m.id),o=open(m);
+  let h=`<div class="row${on?" done":""}${flash===m.id?" flash":""}" data-row="${m.id}"><input type="checkbox" id="${m.id}" data-k="t:${m.id}" data-tick="${m.id}"${on?" checked":""}><div class="body"><label for="${m.id}">${esc(mName(m))}${m.dlc?'<span class="tag">DLC</span>':""}</label>`;
+  if(o&&!on)h+=`<span class="meta">${esc(safeText(m.start))}. <b>Tick when:</b> ${esc(safeText(m.done.replace(/^(The|You|Your|Every|All|Both|One|Four|Five|Three|He|It)\b/,x=>x.toLowerCase())))}.</span>`;
+  if(m.warn&&!on)h+=`<span class="warn">${esc(safeText(m.warn))}</span>`;
+  h+=chips(m);
+  if(nudge&&nudge.id===m.id){const it=nudge.items.filter(x=>!has(x));if(it.length)h+=`<div class="while"><p>While you're here, did you also do any of these?</p><div>${it.map(x=>`<button class="btn" type="button" data-k="n:${x}" data-go="${x}">${esc(mName(BY[x]))}</button>`).join("")}<button class="btn" type="button" data-k="nx" data-dismiss="1">Dismiss</button></div></div>`}
+  return h+"</div></div>"}
+function card(title,list,o){o=o||{};if(!list.length)return"";
+  return`<section class="card" aria-label="${esc(title)}"><div class="card-head"><h2>${esc(title)}</h2><span class="n">${cnt(list)} of ${list.length}</span>${o.all&&cnt(list)<list.length?`<button class="btn" type="button" data-k="all:${title}" data-all="${list.map(m=>m.id).join(" ")}" data-label="${esc(title)}">Tick all</button>`:""}</div>${o.note?`<p class="note">${o.note}</p>`:""}${sets(list)}${o.body||list.map(row).join("")}</section>`}
+// the set awards most of a card feeds, shown once at the top of the card instead of on every row
+function sets(list){const l=ACHIEVEMENTS.filter(a=>{const ids=new Set(leaves(a.when));return a.when.all&&ids.size>1&&a.points<100&&list.length>1&&list.filter(m=>ids.has(m.id)).length>=list.length*.6}).slice(0,3);
+  return l.length?`<div class="sets">${l.map(a=>{const[d,t]=prog(a.when),w=a.id in S.earned;return`<button class="chip${w?" won":t-d===1?" next":""}" type="button" data-k="s:${list[0].id}:${a.id}" data-ach="${a.id}"><b>${a.points}G</b> ${esc(aTitle(a))} · ${w?"done":d+" of "+t}</button>`}).join("")}</div>`:""}
+function decisions(list){if(!list.length)return"";const g=[...new Set(list.map(m=>m.dec))];
+  return card("Decisions",list,{note:"Tick each outcome as you reach it, replays included. One never removes the other.",body:g.map(k=>`<div class="dec"><h3>${esc(DECS[k])}</h3>${list.filter(m=>m.dec===k).map(row).join("")}</div>`).join("")})}
+function roads(ch){const b=r=>{const l=MEMBERS.filter(m=>m.ch===ch&&m.route===r);return`<button class="road" type="button" data-k="road:${r}" data-road="${r}" aria-pressed="${S.route===r}"><strong>${roadName[r]}</strong><span>${cnt(l)} of ${l.length} logged on this road</span><div class="bar"><b style="width:${pct(cnt(l),l.length)}%"></b></div></button>`};
+  return`<div class="roads" role="group" aria-label="Which road are you on?">${b("r")}${b("i")}</div>`}
+function almost(list){const ids=new Set(list.map(m=>m.id)),l=ACHIEVEMENTS.filter(a=>{if(a.id in S.earned)return false;const[d,t]=prog(a.when);return t>1&&t-d===1&&leaves(a.when).some(x=>ids.has(x)&&!has(x))});
+  return l.length?`<div class="almost"><span>One tick away:</span>${l.map(a=>`<button class="chip next" type="button" data-k="al:${a.id}" data-ach="${a.id}"><b>${a.points}G</b> ${esc(aTitle(a))}</button>`).join("")}</div>`:""}
+function head(title,sub,list){return`<div class="head"><h1>${title}</h1><p>${sub}</p><span class="sp"></span><span class="n">${cnt(list)} of ${list.length} logged</span></div>`}
+
+function chapter(ch){
+  const split=ch===1||ch===2||ch===3,list=split?inCh(ch,S.route||"none"):inCh(ch),by=(r)=>list.filter(m=>m.rule===r);
+  const places={0:"La Valette Castle",1:"Flotsam and its forest",2:S.route==="r"?"The Kaedweni Camp":S.route==="i"?"Vergen":"Two roads through one war",3:"Loc Muinne",4:"After the summit"};
+  let h=head(vName(V),places[ch],list)+almost(list);
+  if(ch===2||ch===3)h+=roads(ch);
+  let L="",R="";
+  if(ch===4){L=card("The last of the story",by("story"))+decisions(by("branch"));
+    R=card("Endings",by("ending"),{note:"One tick for each time you roll the credits a different way. Ticking one also ticks the epilogue."})}
+  else{
+    const story=by("story");
+    if(ch===1){const cross=MEMBERS.filter(m=>m.id.startsWith("tw2-story-crossroads-"));
+      L=card("Main story",story.filter(m=>!m.route),{all:1})+card("The crossroads",[...cross,...story.filter(m=>m.route&&!cross.includes(m))],{note:S.route?"Reload your save here to see the other road. Ticks from both roads are kept.":"The end of this chapter splits the game in two. Tick the one you took and the rest of the tracker follows it."})}
+    else if(ch===2&&!S.route)L=`<section class="card"><div class="card-head"><h2>Pick a road</h2></div><p class="note">Chapter 2 is two different chapters. Ticking the choice at the end of Chapter 1 opens the right one, or press a road above to look ahead. Story names stay hidden.</p></section>`;
+    else if(ch===3){const o=story.filter(m=>m.route&&m.req),c=story.filter(m=>!m.req),e=story.filter(m=>!m.route&&m.req);
+      L=card("Main story",[...o,...c,...e],{note:"The chapter opens with a choice, so one of the two choice quests is enough to finish the story."})}
+    else L=card("Main story",story,{all:1});
+    const extra=card("Monster contracts",by("contract"))+card("Tracked finds",by("find"));
+    if(ch===0)R=decisions(by("branch"));else L+=decisions(by("branch"));
+    if(ch===1)L+=extra;
+    R+=card("Side quests",by("side"))+(ch===1?"":extra);
+  }
+  return h+`<div class="cols"><div class="col">${L}</div><div class="col">${R}</div></div>`}
+
+function grade(m){const g=S.grades[m.id]||0;
+  return`<fieldset class="grade${flash===m.id?" flash":""}" data-row="${m.id}"><legend>${esc(m.name)}</legend><span class="meta">A higher setting counts for the ones below it. Dark and Insane count for all three.</span><div class="opts">${GRADES.map((n,i)=>`<label class="opt${g===i?" on":""}"><input type="radio" name="${m.id}" value="${i}" data-k="g:${m.id}:${i}" data-grade="${m.id}"${g===i?" checked":""}>${n}</label>`).join("")}</div>${chips(m)}</fieldset>`}
+function modes(){const l=inCh(5),q=k=>l.filter(m=>m.mode===k),d=l.filter(m=>m.rule==="difficulty");
+  return head("Arena & Taverns","A taste of each, plus how hard you played",l)+almost(l)+`<div class="cols"><div class="col">${card("Difficulty",d,{body:d.map(m=>m.grade?grade(m):row(m)).join("")})}${card("Arena and Tutorial",q("arena"),{note:"The Arena never ends. Five fights is plenty."})}</div><div class="col">${card("Dice poker",q("dice"))}${card("Arm wrestling",q("arm"))}${card("Fistfighting",q("fist"))}</div></div>`}
+
+const when=iso=>{if(!iso)return"Date not recorded";const d=new Date(iso);return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+function achHtml(a){const won=a.id in S.earned,[d,t]=prog(a.when),ex=!!openAch[a.id],ls=[...new Set(leaves(a.when))];
+  return`<article class="ach${won?" won":""}${flash===a.id?" flash":""}" data-row="${a.id}"><span class="g">${a.points}G</span><div><h3>${esc(aTitle(a))}</h3><p>${esc(aDesc(a))}</p>${won?`<p class="line">${esc(a.toast)}</p>`:""}</div><div class="st8"><span>${won?when(S.earned[a.id]):t>1?d+" of "+t:"Not yet"}</span><button class="btn" type="button" data-k="a:${a.id}" data-open="${a.id}" aria-expanded="${ex}" aria-label="${ex?"Hide":"Show"} what counts towards ${esc(aTitle(a))}">${ex?"Hide":"What counts"}</button></div>${ex?`<ul class="feeds">${ls.map(id=>`<li><button class="chip${has(id)?" won":""}" type="button" data-k="f:${a.id}:${id}" data-go="${id}">${has(id)?"✓ ":""}${esc(mName(BY[id]))}</button></li>`).join("")}</ul>`:""}</article>`}
+function achievements(){const e=Object.keys(S.earned).length,g=score();
+  let l=ACHIEVEMENTS.filter(a=>F.show==="all"||(F.show==="earned")===(a.id in S.earned));
+  const p=(k,n)=>`<button class="pill" type="button" data-k="fl:${k}" data-show="${k}" aria-pressed="${F.show===k}">${n}</button>`;
+  let h=`<div class="score"><div class="big"><strong>${g}</strong><span>of ${total}G</span><span class="sp" style="flex:1"></span><span class="n">${e} of ${ACHIEVEMENTS.length} achievements</span></div><div class="bar" role="progressbar" aria-label="Gamerscore" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${g}"><b style="width:${g/total*100}%"></b></div></div>
+  <div class="filters">${p("all","All")}${p("earned","Earned")}${p("unearned","Unearned")}<label>Sort by <select data-k="sort" data-sort><option value="list"${F.sort==="list"?" selected":""}>List order</option><option value="points"${F.sort==="points"?" selected":""}>Points</option><option value="recent"${F.sort==="recent"?" selected":""}>Recently earned</option></select></label></div>`;
+  if(!l.length)return h+`<section class="card"><p class="empty">${F.show==="earned"?"Nothing yet. Tick your first quest and it lands here.":"Nothing left. All 1000G is yours."}</p></section>`;
+  if(F.sort==="list"){const cats=[...new Set(l.map(a=>a.cat))];
+    return h+`<div class="achs">${cats.map(c=>{const all=ACHIEVEMENTS.filter(a=>a.cat===c),got=all.filter(a=>a.id in S.earned);return`<section class="card" aria-label="${esc(c)}"><div class="card-head"><h2>${esc(c)}</h2><span class="n">${got.reduce((t,a)=>t+a.points,0)} of ${all.reduce((t,a)=>t+a.points,0)}G</span></div>${l.filter(a=>a.cat===c).map(achHtml).join("")}</section>`}).join("")}</div>`}
+  l=l.slice().sort(F.sort==="points"?(a,b)=>b.points-a.points:(a,b)=>(Date.parse(S.earned[b.id]||0)||0)-(Date.parse(S.earned[a.id]||0)||0));
+  return h+`<section class="card">${l.map(achHtml).join("")}</section>`}
+
+function navHtml(){return VIEWS.map(([k,n,ch])=>{let p;if(ch<0)p=score()/total*100;else{const l=ch>=1&&ch<=3?MEMBERS.filter(m=>m.ch===ch&&(!m.route||m.route===S.route||has(m.id))):inCh(ch);p=pct(cnt(l),l.length)}
+  return`<button class="st" type="button" role="tab" id="tab-${k}" data-view="${k}" aria-selected="${k===V}" aria-controls="main" tabindex="${k===V?0:-1}">${k==="achievements"?n+" · "+score()+"G":n}<i><b style="width:${p}%"></b></i></button>`}).join("")}
+function render(){
+  const a=document.activeElement,k=a&&a.dataset?a.dataset.k:null,rowId=a&&a.closest?a.closest("[data-row]")?.dataset.row:null,main=$("#main"),inMain=a&&main.contains(a),navV=a&&a.classList&&a.classList.contains("st");
+  $("#crumb-view").textContent=vName(V);
+  const nx=$("#stations"),sl=nx.scrollLeft;nx.innerHTML=navHtml();nx.scrollLeft=sl;
+  main.setAttribute("aria-labelledby","tab-"+V);
+  main.innerHTML=V==="achievements"?achievements():V==="modes"?modes():chapter(VIEWS.find(v=>v[0]===V)[2]);
+  if(navV)$("#tab-"+V)?.focus({preventScroll:true});
+  else if(inMain){const f=(k&&$$("[data-k]",main).find(e=>e.dataset.k===k))||(rowId&&main.querySelector(`[data-row="${rowId}"] input, [data-row="${rowId}"] button`));if(f)f.focus({preventScroll:true})}
+}
+const sel=()=>{const n=$("#stations"),t=$("#tab-"+V);if(t&&n.scrollWidth>n.clientWidth)n.scrollLeft=t.offsetLeft-n.clientWidth/2+t.offsetWidth/2};
+
+/* ---------- history: optional, never required ---------- */
+let depth=0;
+const snap=()=>({tw2:1,view:V,route:S.route,y:scrollY,f:{...F},depth,open:{...openAch}});
+function keep(){try{history.replaceState(snap(),"")}catch(e){}}
+function push(){try{depth++;history.pushState(snap(),"")}catch(e){depth=0}}
+addEventListener("popstate",e=>{const s=e.state;if(!s||!s.tw2)return;if(modalEl)closeModal();V=s.view;F={...s.f};depth=s.depth;openAch=s.open||{};if(s.route!==S.route){S.route=s.route;save()}flash=null;render();sel();scrollTo(0,s.y)});
+let kt=0;addEventListener("scroll",()=>{clearTimeout(kt);kt=setTimeout(keep,120)},{passive:true});
+const dockAt=()=>Math.max(0,Math.round($("#main").getBoundingClientRect().top+scrollY-$(".nav").getBoundingClientRect().bottom));
+function navigate(key){if(key===V)return;const d=dockAt(),docked=scrollY>0&&scrollY>=d-2;keep();V=key;flash=null;nudge=null;push();render();sel();if(docked)scrollTo(0,d)}
+function jump(id){ // to a loggable or an achievement
+  if(modalEl)closeModal(true);keep();
+  if(ABY[id]){V="achievements";if((F.show==="earned")&&!(id in S.earned)||(F.show==="unearned")&&(id in S.earned))F.show="all"}
+  else{const m=BY[id];V=VIEWS.find(v=>v[2]===m.ch)[0];if(m.route&&m.route!==S.route&&!m.id.startsWith("tw2-story-crossroads-")&&m.ch<4){S.route=m.route;save()}}
+  flash=id;push();render();sel();
+  const r=$(`[data-row="${id}"]`);if(r){const b=r.getBoundingClientRect(),top=$(".nav").getBoundingClientRect().height+80;scrollTo(0,Math.max(0,b.top+scrollY-top-60));(r.querySelector("input:checked,input,button")).focus({preventScroll:true})}
+  setTimeout(()=>{flash=null;$$(".flash").forEach(x=>x.classList.remove("flash"))},2200)}
+function resume(){const r=S.resume;if(r&&r.route&&r.route!==S.route&&!BY[r.id].route){S.route=r.route;save()}jump(r?r.id:FIRST)}
+const FIRST="tw2-story-by-the-kings-will";
+
+/* ---------- modals ---------- */
+let modalEl=null,backTo=null,backY=0;
+function openModal(title,html,after){
+  if(!modalEl){const a=document.activeElement;backTo=a&&a!==document.body?{el:a,k:a.dataset&&a.dataset.k}:null;backY=scrollY}else modalEl.remove();
+  modalEl=document.createElement("div");modalEl.className="dim";
+  modalEl.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><header><h2 id="mt">${title}</h2><button class="btn" type="button" data-close>Close</button></header>${html}</div>`;
+  document.body.appendChild(modalEl);$$("body>*:not(.dim):not(.toasts):not(script):not(#art-dlg)").forEach(e=>e.inert=true);
+  after&&after(modalEl);if(!modalEl.contains(document.activeElement))$("[data-close]",modalEl).focus({preventScroll:true})}
+function closeModal(noFocus){if(artDlg.open){artDlg.close();return}if(!modalEl)return;modalEl.remove();modalEl=null;$$("body>*").forEach(e=>e.inert=false);
+  scrollTo(0,backY);if(!noFocus&&backTo){const f=backTo.el.isConnected?backTo.el:backTo.k&&$$("[data-k]").find(e=>e.dataset.k===backTo.k);f&&f.focus({preventScroll:true})}backTo=null}
+function confirmBox(title,text,yes,fn){openModal(title,`<section><p>${text}</p><div class="acts"><button class="btn main" type="button" data-yes>${yes}</button><button class="btn" type="button" data-close>Cancel</button></div></section>`,m=>{$("[data-yes]",m).onclick=()=>{closeModal();fn()};$("[data-yes]",m).focus()})}
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"");
+function find(q){q=norm(q).split(/\s+/).filter(Boolean);if(!q.length)return[];const hit=t=>{t=norm(t);return q.every(w=>t.includes(w))};
+  return[...MEMBERS.filter(m=>hit(mName(m)+" "+m.region+" "+({contract:"contract",find:"find",side:"side quest",ending:"ending"}[m.rule]||""))).map(m=>({id:m.id,name:mName(m),sub:(m.ch===5?"Arena & Taverns":VIEWS[m.ch][1])+(m.route?" · "+roadName[m.route]:"")+(has(m.id)?" · logged":"")})),
+    ...ACHIEVEMENTS.filter(a=>hit(aTitle(a)+" "+aDesc(a))).map(a=>({id:a.id,name:aTitle(a)+(achOpen(a)?"":" · "+a.safe),sub:"Achievement · "+a.points+"G"+(a.id in S.earned?" · earned":"")}))]}
+let lastQ="";
+function openSearch(){openModal("Search",`<section><input class="field" type="search" id="q" placeholder="Quest, contract or achievement" aria-label="Search quests and achievements" autocomplete="off"><p class="say" id="qs" role="status"></p><ul class="results" id="qr"></ul></section>`,m=>{
+  const q=$("#q",m),go=()=>{lastQ=q.value;const l=find(q.value);$("#qs",m).textContent=q.value.trim()?(l.length?l.length+(l.length===1?" result":" results"):"Nothing matches. Story quests stay hidden until you log or reveal them."):"";
+    $("#qr",m).innerHTML=l.slice(0,60).map(r=>`<li><button class="result" type="button" data-jump="${r.id}"><span>${esc(r.name)}<small>${esc(r.sub)}</small></span></button></li>`).join("")};
+  q.value=lastQ;q.oninput=go;go();q.focus();q.select()})}
+function logged(q){const n=norm(q||"");return MEMBERS.filter(m=>has(m.id)&&norm(m.name).includes(n))}
+function openSettings(msg){openModal("Settings &amp; corrections",`
+  <section><h3>Correct something</h3><p>Untick anything logged by mistake. Whatever it earned goes with it.</p><input class="field" type="search" id="cq" placeholder="Find something you've logged" aria-label="Find something you've logged"><ul class="results" id="cr"></ul><p class="say" id="cs" role="status"></p></section>
+  <section><h3>Display</h3><label class="set"><input type="checkbox" id="sn"${S.notify?" checked":""}> Show a pop-up when an achievement unlocks</label><label class="set"><input type="checkbox" id="sr"${S.revealAll?" checked":""}> Show every hidden story name (spoilers)</label></section>
+  <section><h3>Backup</h3><div class="acts"><button class="btn" type="button" id="ex">Export progress</button><button class="btn" type="button" id="im">Import progress</button><input type="file" id="imf" accept=".json,application/json" hidden><button class="btn" type="button" id="rs">Reset everything</button></div><p class="say" id="bs" role="status">${msg||""}</p></section>
+  <section><h3>Hero art</h3><p>Your own wallpaper and logo at the top of the page.</p><div class="acts"><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button></div></section>
+  <section><h3>About</h3><p>The Witcher 2: Assassins of Kings Enhanced Edition, PC, with all nine free DLC packs, Arena and Dark difficulty. Researched 23 December 2026. This is personal custom Gamerscore, separate from the game's own achievements.</p><p>Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. No DLC needed. Custom achievements, ticked off by hand. Built for a controller too.</p><details><summary>Sources (${SOURCES.length})</summary><ul>${SOURCES.map(s=>`<li><a href="${s[3]}" target="_blank" rel="noopener">${esc(s[1])}, ${esc(s[2])}</a></li>`).join("")}</ul></details></section>`,m=>{
+  const cq=$("#cq",m),list=()=>{const l=logged(cq.value);$("#cr",m).innerHTML=l.slice(0,cq.value?40:6).map(x=>`<li><button class="result" type="button" data-un="${x.id}"><span>${esc(x.name)}<small>${x.grade?GRADES[S.grades[x.id]]+" · ":""}${x.region}</small></span><b>Untick</b></button></li>`).join("");
+    if(!l.length)$("#cs",m).textContent=cq.value?"Nothing you've logged matches.":"Nothing logged yet.";else $("#cs",m).textContent=l.length>6&&!cq.value?"Showing 6 of "+l.length+". Type to find the rest.":""};
+  cq.oninput=list;list();
+  $("#cr",m).onclick=e=>{const b=e.target.closest("[data-un]");if(!b)return;const id=b.dataset.un;BY[id].grade?setGrade(id,0):setTick(id,false);list();$("#cs",m).textContent="Unticked "+BY[id].name+".";($("#cr .result",m)||cq).focus()};
+  $("#sn",m).onchange=e=>{S.notify=e.target.checked;save()};
+  $("#sr",m).onchange=e=>{S.revealAll=e.target.checked;save();render()};
+  $("#ex",m).onclick=()=>{const b=new Blob([exportText()],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="tw2-progress-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$("#bs",m).textContent="Exported. Keep the file somewhere safe."};
+  $("#im",m).onclick=()=>$("#imf",m).click();
+  $("#imf",m).onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=importText(await f.text());$("#bs",m).textContent=r.message;$("#sn",m).checked=S.notify;$("#sr",m).checked=S.revealAll;if(r.ok)list();e.target.value=""};
+  $("#rs",m).onclick=()=>confirmBox("Reset everything?","This clears every tick, date and achievement for this game. Export first if you might want them back.","Reset",()=>{S=blank();V="prologue";F={show:"all",sort:"list"};nudge=null;openAch={};commit(true);sel();scrollTo(0,0)})})}
+function exportText(){return JSON.stringify({game:GAME,key:KEY,format:1,exportedAt:new Date().toISOString(),state:S},null,1)}
+function importText(t){let d;try{d=JSON.parse(t)}catch(e){return{ok:false,message:"That file isn't valid JSON, so nothing was changed."}}
+  if(!d||typeof d!=="object"||Array.isArray(d))return{ok:false,message:"That file isn't a progress export, so nothing was changed."};
+  const st=d.state||d;const ids=st&&st.ticks&&typeof st.ticks==="object"?Object.keys(st.ticks):null;
+  if((d.game&&d.game!==GAME)||(d.key&&d.key!==KEY)||!ids||(!d.game&&ids.length&&!ids.some(i=>i.startsWith("tw2-"))))return{ok:false,message:"That export belongs to another game, so nothing was changed."};
+  const{s,skipped}=clean(st);S=s;nudge=null;commit(true);
+  return{ok:true,skipped,message:"Imported. "+score()+"G restored."+(skipped.length?" Skipped "+skipped.length+" unknown "+(skipped.length===1?"item":"items")+": "+skipped.slice(0,5).join(", ")+(skipped.length>5?"…":"")+".":"")}}
+
+/* ---------- toasts: 15 seconds each, stacked, the rest wait their turn ---------- */
+const TMS=15000,queue=[];let live=0;
+function toast(a){queue.push(a);pump()}
+function room(){return innerHeight<620?2:innerWidth<760?2:4}
+function pump(){while(live<room()&&queue.length){const a=queue.shift(),el=document.createElement("div");live++;el.className="toast";el.dataset.toast=a.id;
+  el.innerHTML=`<span class="g">${a.points}G</span><div><strong>${esc(a.title)}</strong><em>${esc(a.desc)}</em><p>${esc(a.toast)}</p></div><button type="button" aria-label="Dismiss ${esc(a.title)}">×</button>`;
+  const done=()=>{if(!el.isConnected)return;clearTimeout(t);el.remove();live--;pump()},t=setTimeout(done,TMS);el.querySelector("button").onclick=done;$("#toasts").appendChild(el)}}
+
+/* ---------- events ---------- */
+$("#stations").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)navigate(b.dataset.view)});
+$("#stations").addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d&&e.key!=="Home"&&e.key!=="End")return;e.preventDefault();
+  const i=VIEWS.findIndex(v=>v[0]===V),n=e.key==="Home"?0:e.key==="End"?VIEWS.length-1:(i+d+VIEWS.length)%VIEWS.length;navigate(VIEWS[n][0]);$("#tab-"+V).focus({preventScroll:true})});
+$("#main").addEventListener("change",e=>{const t=e.target,d=t.dataset;if(d.tick)setTick(d.tick,t.checked);else if(d.grade)setGrade(d.grade,+t.value);else if("sort"in d){F.sort=t.value;render();keep()}});
+$("#main").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.ach)jump(d.ach);else if(d.go)jump(d.go);else if(d.reveal)reveal(d.reveal);
+  else if(d.chips){openChips[d.chips]=!openChips[d.chips];render()}else if(d.open){openAch[d.open]=!openAch[d.open];render();keep()}
+  else if(d.road){S.route=d.road;save();render()}else if(d.show){F.show=d.show;render();keep()}
+  else if(d.all)markAll(d.all.split(" "),d.label);else if(d.dismiss){const id=nudge&&nudge.id;nudge=null;render();const r=id&&$(`[data-row="${id}"] input`);r&&r.focus({preventScroll:true})}});
+document.addEventListener("click",e=>{if(!modalEl)return;if(e.target===modalEl||e.target.closest("[data-close]"))return closeModal();const j=e.target.closest("[data-jump]");if(j&&modalEl.contains(j))jump(j.dataset.jump)});
+document.addEventListener("keydown",e=>{if(!modalEl||artDlg.open)return;if(e.key==="Escape"){e.preventDefault();return closeModal()}
+  if(e.key==="Tab"){const l=$$("button,input:not([hidden]),a[href],summary",modalEl).filter(x=>!x.disabled&&x.offsetParent!==null&&(x.tagName==="SUMMARY"||!x.closest("details:not([open])"))),a=document.activeElement;
+    if(e.shiftKey&&a===l[0]){e.preventDefault();l[l.length-1].focus()}else if(!e.shiftKey&&a===l[l.length-1]){e.preventDefault();l[0].focus()}}});
+const btnMenu=$("#btn-menu"),btnSearch=$("#btn-search"),btnResume=$("#btn-resume");
+btnMenu.onclick=()=>openSettings();btnSearch.onclick=openSearch;btnResume.onclick=resume;
+
+/* ---------- start ---------- */
+load();recompute();save();publish();
+if(S.resume)V=VIEWS.find(v=>v[2]===BY[S.resume.id].ch)[0];
+{const s=(()=>{try{return history.state}catch(e){return null}})();if(s&&s.tw2){V=s.view;F={...F,...s.f};depth=s.depth||0}}
+render();sel();keep();
+
+/* ---------- controller (05_Controller_Build.md) ---------- */
+/* adapted from controller-reference.js, Guide Builder V5.1.1 */
+function createGuidePad(cfg) {
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const vis = el => el && el.offsetParent !== null && !el.disabled && !el.closest("[hidden]");
+  const scope = () => cfg.modal() || cfg.content();
+  const unitOf = el => el.closest(cfg.units) || el;
+  const box = el => el.getBoundingClientRect();
+  const overlapX = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const overlapY = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  // A graded picker is one stop: land on its checked option.
+  const target = el => el.type === "radio" ? (el.closest("fieldset")?.querySelector("input:checked") || el) : el;
+
+  function padMode(on) { document.body.classList.toggle("pad", on); }
+  let tipTimer = 0;
+  function tip(text) {
+    if (!cfg.hintTip) return;
+    cfg.hintTip.textContent = text; clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => (cfg.hintTip.textContent = ""), 1800);
+  }
+
+  // ---- scrolling: only when the focused row would be out of sight, only by as much as it takes
+  function keepInView(el) {
+    const r = box(unitOf(el));
+    const modal = cfg.modal();
+    if (modal) { el.scrollIntoView({block: "nearest"}); return; }
+    const h = cfg.header && cfg.header();
+    const top = (h ? box(h).bottom : 0) + 8;
+    const bar = cfg.hintBar;
+    const bottom = innerHeight - (bar && bar.offsetHeight > 0 ? bar.offsetHeight + 20 : 0) - 8;
+    if (r.top < top) window.scrollBy(0, r.top - top);
+    else if (r.bottom > bottom) window.scrollBy(0, Math.min(r.bottom - bottom, r.top - top));
+  }
+  function go(el, stay) {
+    if (!el) return false;
+    padMode(true);
+    el.focus({preventScroll: true});
+    if (!stay) keepInView(el);
+    return true;
+  }
+  const current = () => { const a = document.activeElement; return a && a !== document.body && scope().contains(a) ? a : null; };
+
+  // ---- stops: one per unit (row, grade picker, card head, achievement, search result), in reading order
+  function units() {
+    const seen = new Map();
+    for (const el of $$('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])', scope()).filter(vis)) {
+      if (el.type === "radio" && !el.checked) continue;
+      const u = unitOf(el);
+      if (!seen.has(u)) seen.set(u, el);
+    }
+    return [...seen.entries()];
+  }
+
+  // Up/down follow the column you're in (cards side by side stay in their column) and never jump back up the page.
+  function vertical(d) {
+    const list = units(); if (!list.length) return false;
+    const a = current();
+    if (!a) {
+      const first = list.find(([u]) => box(u).top >= 0 && box(u).bottom <= innerHeight) || list[0];
+      return go(target(first[1]));
+    }
+    const cu = unitOf(a), cr = box(cu);
+    let best = null, bestGap = Infinity;
+    for (const [u, ctrl] of list) {
+      if (u === cu || u.contains(a)) continue;
+      const r = box(u);
+      if (overlapX(r, cr) < Math.min(r.width, cr.width) * 0.3) continue;   // another column
+      const gap = d > 0 ? r.top - cr.bottom : cr.top - r.bottom;
+      if (gap < -4) continue;                                             // not in the direction pressed
+      if (gap < bestGap) { bestGap = gap; best = ctrl; }
+    }
+    if (!best) { // end of the column: carry on in reading order, but never back up the page
+      const i = list.findIndex(([x]) => x === cu || x.contains(a));
+      for (let k = i + d; k >= 0 && k < list.length; k += d) {
+        const r = box(list[k][0]);
+        if (d > 0 ? r.top >= cr.top : r.top <= cr.top) { best = list[k][1]; break; }
+      }
+    }
+    return best ? go(target(best)) : false;
+  }
+  // Left/right move along a row (its award chips, Reveal, a picker's grades), then across to the card beside it.
+  function horizontal(d) {
+    const a = current(); if (!a) return vertical(1);
+    const u = unitOf(a);
+    const inUnit = $$("button, input, select, a[href]", u).filter(vis);
+    const n = inUnit[inUnit.indexOf(a) + d];
+    if (n) return go(n);
+    const cr = box(u); let best = null, bestD = Infinity;
+    for (const [v, ctrl] of units()) {
+      if (v === u) continue;
+      const r = box(v);
+      if (d > 0 ? r.left < cr.right - 4 : r.right > cr.left + 4) continue;
+      if (overlapY(r, cr) <= 0 && Math.abs(r.top - cr.top) > 200) continue;
+      const dist = Math.abs(r.top - cr.top) + Math.abs(d > 0 ? r.left - cr.right : cr.left - r.right) * 0.5;
+      if (dist < bestD) { bestD = dist; best = ctrl; }
+    }
+    return best ? go(target(best)) : false;
+  }
+  function card(d) {
+    const cards = $$(cfg.cards).filter(vis);
+    const a = current(); const i = a ? cards.findIndex(c => c.contains(a)) : -1;
+    const c = cards[Math.max(0, Math.min(cards.length - 1, i + d))]; if (!c) return false;
+    const f = $$("input[type=checkbox], input[type=radio]:checked, button, a[href]", c).filter(vis)[0];
+    return f ? go(target(f)) : (keepInView(c), true);
+  }
+  // LB/RB never scroll: at the top nothing moves; scrolled past the hero, the header stays put and the
+  // section changes underneath it. Returns the new section's name (the overlay shows it).
+  function tab(d) {
+    if (cfg.modal()) return false;
+    const views = cfg.views(), i = views.findIndex(v => v.key === cfg.currentView());
+    const n = views[(i + d + views.length) % views.length];
+    const h = cfg.header && cfg.header(), main = cfg.content();
+    const headerBottom = h ? box(h).bottom : 0;
+    const dockAt = main ? Math.max(0, Math.round(box(main).top + scrollY - headerBottom)) : 0;
+    const docked = scrollY > 0 && scrollY >= dockAt - 2;
+    cfg.navigate(n.key);
+    if (docked) window.scrollTo({top: dockAt});
+    tip(n.name);
+    if (!current()) {
+      const first = units().find(([u]) => { const r = box(u); return r.top >= 0 && r.bottom <= innerHeight; });
+      if (first) go(target(first[1]), true);
+    }
+    padMode(true);
+    return n.name;
+  }
+  function press() {
+    const a = current(); if (!a) return vertical(1);
+    padMode(true);
+    if (a.matches("select")) { a.selectedIndex = (a.selectedIndex + 1) % a.options.length; a.dispatchEvent(new Event("change", {bubbles: true})); return true; }
+    a.click(); return true;
+  }
+  function back() {
+    if (cfg.modal()) { cfg.closeModal(); return true; }
+    if (cfg.canBack()) { try { history.back(); return true; } catch (e) {} }
+    return false;
+  }
+  function reveal() {
+    const a = current(); const r = a && unitOf(a).querySelector(cfg.reveal);
+    if (r) { r.click(); return true; }
+    return false;
+  }
+
+  // ---- the command set (the overlay calls these by name)
+  function cmd(name, arg) {
+    switch (name) {
+      case "tab": return tab(arg);                 // LB = -1, RB = +1
+      case "up": return vertical(-1);
+      case "down": return vertical(1);
+      case "left": return horizontal(-1);
+      case "right": return horizontal(1);
+      case "a": return press();
+      case "b": return back();                     // browser only; in the overlay B means "close"
+      case "close": if (cfg.modal()) { cfg.closeModal(); return true; } return false;  // false → the overlay closes itself
+      case "x": return reveal();
+      case "y": if (!cfg.modal()) { cfg.openSearch(); padMode(true); } return true;
+      case "menu": if (!cfg.modal()) { cfg.openSettings(); padMode(true); } else cfg.closeModal(); return true;
+      case "view": if (!cfg.modal()) cfg.resume(); return true;
+      case "card": return card(arg);               // LT = -1, RT = +1
+      case "scroll": window.scrollBy({top: arg}); return true;
+    }
+    return false;
+  }
+
+  // ---- browser Gamepad API (stands down when the Gamerscore Overlay app is driving)
+  const BTN = {0: "a", 1: "b", 2: "x", 3: "y", 4: "lb", 5: "rb", 6: "lt", 7: "rt", 8: "view", 9: "menu", 12: "up", 13: "down", 14: "left", 15: "right"};
+  const REPEAT = new Set(["up", "down", "left", "right"]);
+  let prev = {}, nextAt = {}, raf = 0;
+  function fire(nm) {
+    if (nm === "lb") return cmd("tab", -1);
+    if (nm === "rb") return cmd("tab", 1);
+    if (nm === "lt") return cmd("card", -1);
+    if (nm === "rt") return cmd("card", 1);
+    return cmd(nm);
+  }
+  function poll() {
+    raf = 0;
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    if (!pads.length) { prev = {}; return; }
+    raf = requestAnimationFrame(poll);
+    if (window.__GSO_PAD__ || !document.hasFocus()) { prev = {}; return; }
+    const g = pads[0], now = performance.now(), cur = {}, ax = g.axes || [];
+    for (const [i, nm] of Object.entries(BTN)) cur[nm] = !!(g.buttons[i] && g.buttons[i].pressed);
+    if ((ax[1] || 0) < -0.6) cur.up = true;
+    if ((ax[1] || 0) > 0.6) cur.down = true;
+    if ((ax[0] || 0) < -0.6) cur.left = true;
+    if ((ax[0] || 0) > 0.6) cur.right = true;
+    for (const [nm, down] of Object.entries(cur)) {
+      if (down && !prev[nm]) { nextAt[nm] = now + 380; fire(nm); }                       // press
+      else if (down && REPEAT.has(nm) && now >= nextAt[nm]) { nextAt[nm] = now + 110; fire(nm); } // hold to repeat
+    }
+    const ry = ax[3] || 0;
+    if (Math.abs(ry) > 0.25) window.scrollBy({top: ry * 18});                            // right stick scrolls
+    prev = cur;
+  }
+  addEventListener("gamepadconnected", () => { padMode(true); if (!raf) raf = requestAnimationFrame(poll); });
+  addEventListener("mousedown", () => padMode(false), true);                             // the mouse switches back
+  if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) raf = requestAnimationFrame(poll);
+
+  return {cmd, tip};
+}
+
+const Pad=createGuidePad({
+  views:()=>VIEWS.map(([key,name])=>({key,name})),currentView:()=>V,navigate,
+  openSearch:()=>btnSearch.click(),openSettings:()=>btnMenu.click(),resume:()=>btnResume.click(),
+  modal:()=>modalEl,closeModal:()=>closeModal(),content:()=>$("#main"),header:()=>$(".nav"),canBack:()=>depth>0,
+  units:".row, fieldset.grade, .ach, .result, .card-head, .sets, .roads, .almost, .filters, .acts, .set, .modal header",
+  cards:"main .card",reveal:"[data-reveal]",hintBar:$("#padbar"),hintTip:$("#padtip")});
+window.GuidePad={cmd:(name,arg)=>Pad.cmd(name,arg),version:1};
+
+</script>
+</body>
+</html>
