@@ -14,7 +14,7 @@ import json, os, re, secrets, urllib.error, urllib.request
 from datetime import datetime, timedelta
 from urllib.parse import quote, urlencode, urlsplit
 
-import covers, lookup
+import covers as frames, lookup
 
 ART_CONFIG = None  # set by app.py to a file in the data folder
 SGDB, TMDB, BOOKS, TVMAZE = 'https://www.steamgriddb.com/api/v2', 'https://api.themoviedb.org/3', 'https://openlibrary.org', 'https://api.tvmaze.com'
@@ -174,7 +174,7 @@ def images(kind, item, shape, page, key, source=None, season=None):
         out, more = out[page * 24:page * 24 + 24], len(out) > (page + 1) * 24
     elif source == 'steamgriddb':
         if not re.fullmatch(r'\d{1,12}', item): raise ValueError('Invalid artwork request')
-        params = {'types': 'static', 'nsfw': 'false', 'page': page, **({'dimensions': covers.GRIDS[shape_of(kind)]} if shape == 'cover' else {})}
+        params = {'types': 'static', 'nsfw': 'false', 'page': page, **({'dimensions': frames.GRIDS[shape_of(kind)]} if shape == 'cover' else {})}
         place = {'cover': '/grids', 'hero': '/heroes', 'logo': '/logos'}[shape] + '/game/' + item
         data = call('steamgriddb', place, params, key)
         if shape == 'cover' and not data['data'] and shape_of(kind) != 'poster':  # nobody has made one that size: posters, then
