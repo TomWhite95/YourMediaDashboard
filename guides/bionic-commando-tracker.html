@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en" data-code="bioc" data-game="Bionic Commando" data-file="bioc-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bionic Commando tracker</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="Yes">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* ---- tracker (everything below the locked header and hero) ---- */
+  [hidden]{display:none!important}
+  .nav{position:sticky;top:65px;z-index:19;background:var(--page);border-bottom:1px solid var(--line)}
+  .nav-row{display:flex;align-items:center;gap:16px;padding-top:8px;padding-bottom:8px}
+  .tabs{display:flex;gap:6px;flex:1;min-width:0}
+  .pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 15px;min-height:36px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+  .pill:hover{border-color:#d9c6b4}
+  .pill[aria-selected=true],.pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .navg{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .navg small{font-weight:400;color:var(--muted);font-size:13px}
+  main{min-height:calc(100vh - 120px);padding-bottom:150px!important;padding-top:18px!important}
+  h2,h3,.big{font-family:var(--display);line-height:1.25;margin:0;text-wrap:balance}
+  h2{font-size:22px;font-weight:700}
+  h3{font-size:16px;font-weight:700}
+  .sec{display:flex;align-items:baseline;gap:12px;margin:28px 0 12px;flex-wrap:wrap}
+  .sec:first-child{margin-top:0}
+  .sec p,.lead{margin:0;color:var(--muted);font-size:14px}
+  .lead{max-width:66ch;margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .card-head{display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:58px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .card-head .ttl{flex:1;min-width:130px}
+  .count{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:5px 12px;min-height:34px;font-size:13px;font-weight:600;cursor:pointer}
+  .btn:hover{border-color:#d9c6b4}
+  .btn.go{background:var(--accent);border-color:var(--accent);color:#fff}
+  .bar{height:6px;border-radius:9px;background:#f1e6da;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+
+  /* rows: a hex per item; story rows hang off one wire */
+  .row{position:relative;display:flex;align-items:flex-start;gap:12px;padding:10px 16px;min-height:46px;border-top:1px solid #f6eee5}
+  .card-head + .row,.rows .row:first-child{border-top:0}
+  .hex{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:24px;margin:0;cursor:pointer;position:relative;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath d='M11 1.5l9 5.2v10.6l-9 5.2-9-5.2V6.7z' fill='%23fffdf9' stroke='%23a08f80' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;border-radius:6px}
+  .hex:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath d='M11 1.5l9 5.2v10.6l-9 5.2-9-5.2V6.7z' fill='%23a3304f' stroke='%23a3304f' stroke-width='1.6'/%3E%3Cpath d='M6.6 12.3l3.1 3 5.6-6.2' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+  .wire .row::before{content:"";position:absolute;left:26px;top:0;bottom:0;width:2px;background:var(--line)}
+  .wire .row:first-child::before{top:22px}
+  .wire .row:last-of-type::before{bottom:calc(100% - 22px)}
+  .wire .row.done::before{background:#d9a3b1}
+  .row label{flex:1;min-width:0;cursor:pointer}
+  .nm{display:block;font-weight:600;overflow-wrap:anywhere}
+  .nm.hid{color:var(--muted);font-weight:500}
+  .done .nm{color:#59474c}
+  .sub{display:block;font-size:13px;line-height:1.45;color:var(--muted)}
+  .warn{display:block;font-size:13px;line-height:1.45;color:#8a4a12;margin-top:2px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:46%}
+  .chip{border:1px solid var(--line);background:#fbf5ef;color:#4c565a;border-radius:999px;padding:2px 9px;min-height:26px;font-size:12px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .chip:hover{border-color:#d9c6b4}
+  .chip.hot{border-color:var(--accent);color:var(--accent);background:#fdf1f3}
+  .chip.won{background:var(--accent);border-color:var(--accent);color:#fff}
+  .flash{animation:fl 1.6s ease-out}
+  @keyframes fl{0%{background:#f7dbe1}100%{background:transparent}}
+  .prompt{margin:0 16px 12px 50px;padding:10px 12px;border:1px solid #ecd3c0;background:#fdf6ec;border-radius:12px;font-size:14px}
+  .prompt div{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+  .strip{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;padding:14px 18px;align-items:center}
+  .big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+  .big small{font:400 14px var(--text);color:var(--muted)}
+  .strip .near{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+
+  fieldset.grade{margin:0 0 14px;padding:14px 18px 16px;min-width:0}
+  fieldset.grade legend{float:left;width:100%;padding:0;font:700 16px/1.3 var(--display);margin-bottom:10px}
+  .opts{clear:both;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .opt{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;cursor:pointer;font-weight:600;font-size:14px}
+  .opt:has(input:checked){border-color:var(--accent);background:#fdf1f3;color:var(--accent)}
+  .opt.imp{border-color:#e3bcc6;background:#fef8f9}
+  .opt input{accent-color:var(--accent);width:18px;height:18px;margin:0;flex:none}
+  .feeds{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+  .tools label{margin-left:auto;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+  select,.inp{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 10px;min-height:38px}
+  .inp{width:100%}
+  .ach{border-top:1px solid #f6eee5}
+  .ach:first-child,.card-head + .ach{border-top:0}
+  .ach-b{display:flex;gap:14px;width:100%;text-align:left;border:0;background:none;color:inherit;padding:12px 16px;cursor:pointer;align-items:flex-start;outline-offset:-3px}
+  .pts{flex:none;min-width:50px;text-align:center;border-radius:10px;padding:5px 8px;font-weight:700;font-size:14px;background:#f5ece2;color:#6a5a4c;font-variant-numeric:tabular-nums}
+  .ach.won .pts{background:var(--accent);color:#fff}
+  .ach-t{flex:1;min-width:0}
+  .ach-t b{display:block;font-weight:700}
+  .ach-m{flex:none;width:118px;text-align:right;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ach-m .bar{margin-top:5px}
+  .ach-d{padding:0 16px 14px 80px;font-size:14px}
+  .ach-d q{display:block;quotes:none;margin-bottom:8px;color:#59474c;font-style:italic}
+
+  .dim{position:fixed;inset:0;z-index:50;background:rgba(20,16,14,.55);display:grid;place-items:center;padding:16px}
+  .modal{background:var(--card);border-radius:20px;width:min(620px,100%);max-height:min(86vh,760px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(30,16,8,.35);overflow:hidden}
+  .modal-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .modal-h h2{flex:1;font-size:19px}
+  .modal-b{padding:16px 18px 20px;overflow:auto;overscroll-behavior:contain}
+  .modal-b section + section{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .modal-b h3{margin-bottom:8px}
+  .set-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .set-row + .set-row{margin-top:8px}
+  .modal-b p{margin:0 0 8px;font-size:14px;color:var(--muted)}
+  .modal-b ul{margin:0 0 8px;padding-left:18px;font-size:14px}
+  .modal-b a{color:var(--accent)}
+  .msg{font-size:14px;font-weight:600;margin-top:8px}
+  .res,.fix{display:flex;width:100%;gap:12px;align-items:center;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:inherit;padding:9px 6px;min-height:44px}
+  .res{cursor:pointer}.res:hover{background:#fbf5ef}
+  .res span,.fix span{flex:1;min-width:0}
+  .tag{font-size:12px;color:var(--muted);flex:none!important}
+  .list{margin-top:10px}
+
+  .toasts{position:fixed;right:18px;bottom:18px;z-index:45;width:min(350px,calc(100vw - 36px));display:flex;flex-direction:column;gap:10px;pointer-events:none}
+  .toast{pointer-events:none;display:flex;gap:12px;background:#22191b;color:#fbf5ef;border-radius:16px;padding:13px 14px;box-shadow:0 10px 30px rgba(30,16,8,.35);animation:up .25s ease-out}
+  .toast .pts{background:var(--accent);color:#fff;align-self:flex-start}
+  .toast div{flex:1;min-width:0;font-size:13px;line-height:1.45}
+  .toast b{display:block;font-size:15px}
+  .toast em{display:block;margin-top:5px;color:#ecd9cf}
+  .toast button{pointer-events:auto;align-self:flex-start;border:0;background:none;color:#e6d3c8;font-size:18px;line-height:1;width:28px;height:28px;cursor:pointer;border-radius:8px}
+  .toasts.see .toast{opacity:.14}
+  @keyframes up{from{transform:translateY(12px);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.toast,.flash{animation:none}}
+
+  /* controller layout */
+  .padbar{display:none}
+  .pad .padbar{display:flex;position:fixed;left:18px;bottom:18px;z-index:55;gap:4px 14px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 420px);background:#22191b;color:#f3e6dc;border-radius:14px;padding:9px 14px;font-size:13px;box-shadow:0 8px 24px rgba(30,16,8,.3)}
+  .padbar kbd{font:700 12px var(--text);background:#4b3a3d;color:#fff;border-radius:6px;padding:1px 7px;margin-right:4px}
+  .padbar #padtip:not(:empty){position:absolute;left:0;bottom:calc(100% + 8px);background:var(--accent);color:#fff;font-weight:700;border-radius:999px;padding:5px 14px}
+  .pad main :focus,.pad .modal :focus{outline:4px solid var(--accent);outline-offset:2px}
+  .pad .ach-b:focus,.pad .res:focus{outline-offset:-4px}
+  .pad .row:focus-within,.pad .ach:focus-within,.pad .card-head:focus-within,.pad .fix:focus-within,.pad .res:focus{background:#fdeef1}
+  .pad fieldset.grade:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px #eec4ce}
+  .pad .hex{width:28px;height:30px}
+  .pad .row{padding-top:12px;padding-bottom:12px;min-height:56px}
+  .pad .wire .row::before{left:29px}
+  .pad .chip{min-height:34px;padding:4px 11px;font-size:13px}
+  .pad .chips{flex-wrap:wrap;max-width:62%}
+  .pad .pill{min-height:42px;padding:8px 18px}
+  .pad .btn{min-height:42px;padding:8px 16px}
+  .pad .opt{min-height:54px}.pad .opt input{width:24px;height:24px}
+  .pad .res,.pad .fix{min-height:52px}
+
+  @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:760px){
+    .navg{display:none}
+    .tabs{gap:5px;justify-content:space-between}
+    .pill,.pad .pill{padding:5px 0;flex:1 1 auto;font-size:12.5px}
+    .tools .pill{flex:0 0 auto;padding:5px 14px}
+    .row{flex-wrap:wrap}
+    .row label{flex-basis:calc(100% - 60px)}
+    .chips,.pad .chips{max-width:none;margin-left:34px;justify-content:flex-start;width:100%}
+    .strip{grid-template-columns:1fr}
+    .opts{grid-template-columns:1fr 1fr}
+    .tools label{margin-left:0}
+    .ach-b{flex-wrap:wrap}.ach-t{flex-basis:calc(100% - 70px)}
+    .ach-m{width:auto;text-align:left;margin-left:64px;flex:1}
+    .ach-d{padding-left:16px}
+    .prompt{margin-left:16px}
+    .toast{padding:10px 12px}
+    .pad .padbar{left:0;right:0;bottom:0;max-width:none;border-radius:0;justify-content:center;gap:4px 10px;padding:8px 6px;font-size:12px}
+    .padbar .x{display:none}
+    .padbar #padtip{display:none}
+    .pad .toasts{bottom:58px}
+  }
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" id="btnMenu" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">Bionic Commando / <b id="crumb">Campaign</b></div>
+    <button class="sq" id="btnSearch" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" id="btnResume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Bionic Commando">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">Bionic Commando</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+<nav class="nav" id="nav" aria-label="Sections"><div class="wrap nav-row"><div class="tabs" role="tablist" aria-label="Sections"><button type="button" class="pill" role="tab" id="tab-campaign" data-view="campaign" aria-controls="main" aria-selected="false">Campaign</button><button type="button" class="pill" role="tab" id="tab-challenges" data-view="challenges" aria-controls="main" aria-selected="false">Challenges</button><button type="button" class="pill" role="tab" id="tab-difficulty" data-view="difficulty" aria-controls="main" aria-selected="false">Difficulty</button><button type="button" class="pill" role="tab" id="tab-achievements" data-view="achievements" aria-controls="main" aria-selected="false">Achievements</button></div><div class="navg" id="navg"></div></div></nav>
+<main class="wrap" id="main" role="tabpanel"></main>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="padbar" id="padbar" aria-hidden="true"><span><kbd>LB</kbd><kbd>RB</kbd>Sections</span><span><kbd>✚</kbd>Move</span><span><kbd>A</kbd>Tick / choose</span><span class="x"><kbd>X</kbd>Reveal</span><span><kbd>Y</kbd>Search</span><span class="x"><kbd>LT</kbd><kbd>RT</kbd>Cards</span><span class="x"><kbd>☰</kbd>Settings</span><span><kbd>B</kbd>Back</span><span id="padtip"></span></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+(() => {
+"use strict";
+const KEY = "bioc-tracker-v1", CODE = "bioc", GAME = "Bionic Commando", TOTAL = 1000;
+const VIEWS = [["campaign", "Campaign"], ["challenges", "Challenges"], ["difficulty", "Difficulty"], ["achievements", "Achievements"]];
+const GRADES = ["Not yet", "Normal", "Hard", "Commando"];
+const ITEMS = [
+  {"id": "bioc-story-a1c1-downtown-1", "kind": "story", "name": "Ascension City Downtown I", "safe": "Act 1 · Chapter 1 · Mission 1", "short": "Mission 1", "ch": "a1c1", "act": "Act 1"},
+  {"id": "bioc-story-a1c1-tutorial", "kind": "story", "name": "Tutorial", "safe": "Act 1 · Chapter 1 · Mission 2", "short": "Mission 2", "ch": "a1c1", "act": "Act 1"},
+  {"id": "bioc-story-a1c1-downtown-1b", "kind": "story", "name": "Ascension City Downtown I Continued", "safe": "Act 1 · Chapter 1 · Mission 3", "short": "Mission 3", "ch": "a1c1", "act": "Act 1"},
+  {"id": "bioc-story-a1c1-downtown-2", "kind": "story", "name": "Ascension City Downtown II", "safe": "Act 1 · Chapter 1 · Mission 4", "short": "Mission 4", "ch": "a1c1", "act": "Act 1"},
+  {"id": "bioc-story-a1c1-downtown-3", "kind": "story", "name": "Ascension City Downtown III", "safe": "Act 1 · Chapter 1 · Mission 5", "short": "Mission 5", "ch": "a1c1", "act": "Act 1"},
+  {"id": "bioc-story-a1c1-downtown-4", "kind": "story", "name": "Ascension City Downtown IV", "safe": "Act 1 · Chapter 1 · Mission 6", "short": "Mission 6", "ch": "a1c1", "act": "Act 1"},
+  {"id": "bioc-story-a1c2-downtown-5", "kind": "story", "name": "Ascension City Downtown V", "safe": "Act 1 · Chapter 2 · Mission 1", "short": "Mission 1", "ch": "a1c2", "act": "Act 1"},
+  {"id": "bioc-story-a1c2-downtown-6", "kind": "story", "name": "Ascension City Downtown VI", "safe": "Act 1 · Chapter 2 · Mission 2", "short": "Mission 2", "ch": "a1c2", "act": "Act 1"},
+  {"id": "bioc-story-a1c2-trent-1", "kind": "story", "name": "Trent Industrial District I", "safe": "Act 1 · Chapter 2 · Mission 3", "short": "Mission 3", "ch": "a1c2", "act": "Act 1"},
+  {"id": "bioc-story-a1c2-trent-2", "kind": "story", "name": "Trent Industrial District II", "safe": "Act 1 · Chapter 2 · Mission 4", "short": "Mission 4", "ch": "a1c2", "act": "Act 1"},
+  {"id": "bioc-story-a1c2-trent-3", "kind": "story", "name": "Trent Industrial District III", "safe": "Act 1 · Chapter 2 · Mission 5", "short": "Mission 5", "ch": "a1c2", "act": "Act 1"},
+  {"id": "bioc-story-a1c2-trent-4", "kind": "story", "name": "Trent Industrial District IV", "safe": "Act 1 · Chapter 2 · Mission 6", "short": "Mission 6", "ch": "a1c2", "act": "Act 1"},
+  {"id": "bioc-story-a1c3-fissure-1", "kind": "story", "name": "Fissure I", "safe": "Act 1 · Chapter 3 · Mission 1", "short": "Mission 1", "ch": "a1c3", "act": "Act 1"},
+  {"id": "bioc-story-a1c3-fissure-2", "kind": "story", "name": "Fissure II", "safe": "Act 1 · Chapter 3 · Mission 2", "short": "Mission 2", "ch": "a1c3", "act": "Act 1"},
+  {"id": "bioc-story-a1c3-downtown-7", "kind": "story", "name": "Ascension City Downtown VII", "safe": "Act 1 · Chapter 3 · Mission 3", "short": "Mission 3", "ch": "a1c3", "act": "Act 1"},
+  {"id": "bioc-story-a1c3-downtown-8", "kind": "story", "name": "Ascension City Downtown VIII", "safe": "Act 1 · Chapter 3 · Mission 4", "short": "Mission 4", "ch": "a1c3", "act": "Act 1"},
+  {"id": "bioc-story-a1c3-fsa-avenue", "kind": "story", "name": "FSA Avenue", "safe": "Act 1 · Chapter 3 · Mission 5", "short": "Mission 5", "ch": "a1c3", "act": "Act 1"},
+  {"id": "bioc-story-a1c3-buraq", "kind": "story", "name": "The Buraq", "safe": "Act 1 · Chapter 3 · Mission 6", "short": "Mission 6", "ch": "a1c3", "act": "Act 1"},
+  {"id": "bioc-story-a2c1-fissure-3", "kind": "story", "name": "Fissure III", "safe": "Act 2 · Chapter 1 · Mission 1", "short": "Mission 1", "ch": "a2c1", "act": "Act 2"},
+  {"id": "bioc-story-a2c1-saints-end", "kind": "story", "name": "Saints' End Station", "safe": "Act 2 · Chapter 1 · Mission 2", "short": "Mission 2", "ch": "a2c1", "act": "Act 2"},
+  {"id": "bioc-story-a2c1-fissure-4", "kind": "story", "name": "Fissure IV", "safe": "Act 2 · Chapter 1 · Mission 3", "short": "Mission 3", "ch": "a2c1", "act": "Act 2"},
+  {"id": "bioc-story-a2c1-park-1", "kind": "story", "name": "Ascension City Park I", "safe": "Act 2 · Chapter 1 · Mission 4", "short": "Mission 4", "ch": "a2c1", "act": "Act 2"},
+  {"id": "bioc-story-a2c1-heroes", "kind": "story", "name": "Avenue of Heroes", "safe": "Act 2 · Chapter 1 · Mission 5", "short": "Mission 5", "ch": "a2c1", "act": "Act 2"},
+  {"id": "bioc-story-a2c1-park-2", "kind": "story", "name": "Ascension City Park II", "safe": "Act 2 · Chapter 1 · Mission 6", "short": "Mission 6", "ch": "a2c1", "act": "Act 2"},
+  {"id": "bioc-story-a2c2-garden", "kind": "story", "name": "Ascension City Garden", "safe": "Act 2 · Chapter 2 · Mission 1", "short": "Mission 1", "ch": "a2c2", "act": "Act 2"},
+  {"id": "bioc-story-a2c2-park-3", "kind": "story", "name": "Ascension City Park III", "safe": "Act 2 · Chapter 2 · Mission 2", "short": "Mission 2", "ch": "a2c2", "act": "Act 2"},
+  {"id": "bioc-story-a2c2-park-4", "kind": "story", "name": "Ascension City Park IV", "safe": "Act 2 · Chapter 2 · Mission 3", "short": "Mission 3", "ch": "a2c2", "act": "Act 2"},
+  {"id": "bioc-story-a2c2-archives", "kind": "story", "name": "Federal Archives", "safe": "Act 2 · Chapter 2 · Mission 4", "short": "Mission 4", "ch": "a2c2", "act": "Act 2"},
+  {"id": "bioc-story-a2c2-mohole", "kind": "story", "name": "The Mohole", "safe": "Act 2 · Chapter 2 · Mission 5", "short": "Mission 5", "ch": "a2c2", "act": "Act 2"},
+  {"id": "bioc-story-a2c3-port-1", "kind": "story", "name": "Port Anderson I", "safe": "Act 2 · Chapter 3 · Mission 1", "short": "Mission 1", "ch": "a2c3", "act": "Act 2"},
+  {"id": "bioc-story-a2c3-port-2", "kind": "story", "name": "Port Anderson II", "safe": "Act 2 · Chapter 3 · Mission 2", "short": "Mission 2", "ch": "a2c3", "act": "Act 2"},
+  {"id": "bioc-story-a2c3-port-3", "kind": "story", "name": "Port Anderson III", "safe": "Act 2 · Chapter 3 · Mission 3", "short": "Mission 3", "ch": "a2c3", "act": "Act 2"},
+  {"id": "bioc-story-a3c1-armada", "kind": "story", "name": "Buraq Armada", "safe": "Act 3 · Chapter 1 · Mission 1", "short": "Mission 1", "ch": "a3c1", "act": "Act 3"},
+  {"id": "bioc-story-a3c1-ash-city", "kind": "story", "name": "Ash City", "safe": "Act 3 · Chapter 1 · Mission 2", "short": "Mission 2", "ch": "a3c1", "act": "Act 3"},
+  {"id": "bioc-story-a3c1-constructor", "kind": "story", "name": "The Constructor", "safe": "Act 3 · Chapter 1 · Mission 3", "short": "Mission 3", "ch": "a3c1", "act": "Act 3"},
+  {"id": "bioc-story-a3c1-vault", "kind": "story", "name": "The Vault", "safe": "Act 3 · Chapter 1 · Mission 4", "short": "Mission 4", "ch": "a3c1", "act": "Act 3"},
+  {"id": "bioc-story-a3c1-final-battle", "kind": "story", "name": "The Final Battle", "safe": "Act 3 · Chapter 1 · Mission 5", "short": "Mission 5", "ch": "a3c1", "act": "Act 3"},
+  {"id": "bioc-ch-first-swing", "kind": "challenge", "name": "First Swing", "safe": "First Swing", "req": "Swing on the wire once.", "group": "swing", "groupName": "Swinging and Climbing", "cat": "Arm and Wire Action", "tip": "Use the nearest thing you can grab as soon as the challenge appears."},
+  {"id": "bioc-ch-reel-in", "kind": "challenge", "name": "Reel In", "safe": "Reel In", "req": "Reel yourself in three times.", "group": "swing", "groupName": "Swinging and Climbing", "cat": "Arm and Wire Action", "tip": "Easy to do straight away, while you are still inside."},
+  {"id": "bioc-ch-leap-up", "kind": "challenge", "name": "Leap Up!", "safe": "Leap Up!", "req": "Perform a Leap Up.", "group": "swing", "groupName": "Swinging and Climbing", "cat": "Arm and Wire Action", "tip": "Do it straight away, while you are still inside."},
+  {"id": "bioc-ch-swinger", "kind": "challenge", "name": "Swinger", "safe": "Swinger", "req": "Swing three times in a row.", "group": "swing", "groupName": "Swinging and Climbing", "cat": "Arm and Wire Action", "tip": "The opening Downtown area has the easiest run of anchors."},
+  {"id": "bioc-ch-speed-swinger", "kind": "challenge", "name": "Speed Swinger", "safe": "Speed Swinger", "req": "Swing five times in a row.", "group": "swing", "groupName": "Swinging and Climbing", "cat": "Arm and Wire Action", "tip": "Do it early in Act 1. Good runs of anchors are harder to find later."},
+  {"id": "bioc-ch-monkey-man", "kind": "challenge", "name": "Monkey Man", "safe": "Monkey Man", "req": "Swing more than 30 metres without touching anything.", "group": "swing", "groupName": "Swinging and Climbing", "cat": "Arm and Wire Action", "tip": "Neither the ground nor any other object may touch you mid-swing."},
+  {"id": "bioc-ch-kick-back", "kind": "challenge", "name": "Kick in the Back", "safe": "Kick in the Back", "req": "Zip Kick the same enemy twice.", "group": "hand", "groupName": "Hand-to-Hand", "cat": "Arm and Wire Action", "tip": "Works on the very first enemies you meet."},
+  {"id": "bioc-ch-hand-to-hand", "kind": "challenge", "name": "Hand-to-Hand", "safe": "Hand-to-Hand", "req": "Defeat an enemy in melee.", "group": "hand", "groupName": "Hand-to-Hand", "cat": "Arm and Wire Action", "tip": "Any early enemy will do."},
+  {"id": "bioc-ch-jabber-man", "kind": "challenge", "name": "Jabber Man", "safe": "Jabber Man", "req": "Kill 10 enemies in hand-to-hand combat.", "group": "hand", "groupName": "Hand-to-Hand", "cat": "Arm and Wire Action", "tip": "Snipers standing on their own are the easiest targets."},
+  {"id": "bioc-ch-worthy-foe", "kind": "challenge", "name": "Worthy Foe", "safe": "Worthy Foe", "req": "Kill three Biomechs in hand-to-hand combat.", "group": "hand", "groupName": "Hand-to-Hand", "cat": "Arm and Wire Action", "tip": "Zip Kicks count. Do it before the tougher upgraded Biomechs turn up."},
+  {"id": "bioc-ch-feel-the-beat", "kind": "challenge", "name": "Feel the Beat, Y'all!", "safe": "Feel the Beat, Y'all!", "req": "Kill 30 enemies in hand-to-hand combat.", "group": "hand", "groupName": "Hand-to-Hand", "cat": "Arm and Wire Action", "tip": "Carries on from Jabber Man. Keep hunting lone snipers."},
+  {"id": "bioc-ch-train-block", "kind": "challenge", "name": "Train Block!", "safe": "Train Block!", "req": "Pull down a train.", "group": "train", "groupName": "Trains", "cat": "Arm and Wire Action", "tip": "You have to do this to get past, so it comes on its own."},
+  {"id": "bioc-ch-train-wreck", "kind": "challenge", "name": "Train Wreck", "safe": "Train Wreck", "req": "Pull down three trains.", "group": "train", "groupName": "Trains", "cat": "Arm and Wire Action", "tip": "The first train counts, so you only need two more."},
+  {"id": "bioc-ch-incoming", "kind": "challenge", "name": "Incoming!", "safe": "Incoming!", "req": "Kill an enemy with Death from Above.", "group": "dfa", "groupName": "Death from Above", "cat": "Arm and Wire Action", "tip": "Wait for a clean landing. There is no rush."},
+  {"id": "bioc-ch-barrage", "kind": "challenge", "name": "Barrage", "safe": "Barrage", "req": "Kill three grunts with one Death from Above.", "group": "dfa", "groupName": "Death from Above", "cat": "Arm and Wire Action", "tip": "Wait for a tight group."},
+  {"id": "bioc-ch-shellshock", "kind": "challenge", "name": "Shellshock", "safe": "Shellshock", "req": "Kill five grunts with one Death from Above.", "group": "dfa", "groupName": "Death from Above", "cat": "Arm and Wire Action", "tip": "Wounded grunts count, so soften the group first and land in the middle.", "warn": "Easy to miss: big enough groups are limited, and the game only saves forwards."},
+  {"id": "bioc-ch-receiving-end", "kind": "challenge", "name": "Receiving End", "safe": "Receiving End", "req": "Throw an object at an enemy.", "group": "throw", "groupName": "Throws", "cat": "Arm and Wire Action", "tip": "The caves are full of loose rock."},
+  {"id": "bioc-ch-pinball", "kind": "challenge", "name": "The Pinball Effect", "safe": "The Pinball Effect", "req": "Kill two enemies with one throw.", "group": "throw", "groupName": "Throws", "cat": "Arm and Wire Action", "tip": "Throw a rock at a small group in the caves."},
+  {"id": "bioc-ch-pull", "kind": "challenge", "name": "Pull!", "safe": "Pull!", "req": "Destroy a Polycraft with a throw.", "group": "throw", "groupName": "Throws", "cat": "Arm and Wire Action", "tip": "The first flying machine does not count. Wait until you are out of the caves."},
+  {"id": "bioc-ch-pitcher", "kind": "challenge", "name": "The Pitcher", "safe": "The Pitcher", "req": "Kill 50 grunts with throws.", "group": "throw", "groupName": "Throws", "cat": "Arm and Wire Action", "tip": "Reach for scenery before your gun and it takes care of itself."},
+  {"id": "bioc-ch-whoo-paah", "kind": "challenge", "name": "Whoo-paah!", "safe": "Whoo-paah!", "req": "Kill a grunt with a Whip Spin.", "group": "whip", "groupName": "Whip Spin", "cat": "Arm and Wire Action", "tip": "Needs a full adrenaline bar and someone standing close."},
+  {"id": "bioc-ch-lash-out", "kind": "challenge", "name": "Lash Out", "safe": "Lash Out", "req": "Kill four grunts with one Whip Spin.", "group": "whip", "groupName": "Whip Spin", "cat": "Arm and Wire Action", "tip": "Get into the middle of a group before you spin."},
+  {"id": "bioc-ch-crowd-control", "kind": "challenge", "name": "Crowd Control", "safe": "Crowd Control", "req": "Kill six grunts with one Whip Spin.", "group": "whip", "groupName": "Whip Spin", "cat": "Arm and Wire Action", "tip": "Save adrenaline for packed little rooms near the end of the game.", "warn": "Easy to miss: the best groups come late, and the game only saves forwards."},
+  {"id": "bioc-ch-whip-em-good", "kind": "challenge", "name": "Whip 'Em Good", "safe": "Whip 'Em Good", "req": "Kill 50 grunts with Whip Spins.", "group": "whip", "groupName": "Whip Spin", "cat": "Arm and Wire Action", "tip": "Spin every time the adrenaline bar is full."},
+  {"id": "bioc-ch-go-to-heaven", "kind": "challenge", "name": "Go To Heaven", "safe": "Go To Heaven", "req": "Use Kite to kill an enemy.", "group": "kite", "groupName": "Kite", "cat": "Arm and Wire Action", "tip": "Lift him, then shoot before he lands."},
+  {"id": "bioc-ch-down-to-earth", "kind": "challenge", "name": "Down To Earth", "safe": "Down To Earth", "req": "Use Kite to throw one enemy into another.", "group": "kite", "groupName": "Kite", "cat": "Arm and Wire Action", "tip": "Lift one, then aim him at a mate."},
+  {"id": "bioc-ch-shoot-em-up", "kind": "challenge", "name": "Shoot 'Em Up!", "safe": "Shoot 'Em Up!", "req": "Kill 15 grunts using Kite.", "group": "kite", "groupName": "Kite", "cat": "Arm and Wire Action", "tip": "The caves are a good hunting ground."},
+  {"id": "bioc-ch-blood-trial", "kind": "challenge", "name": "Blood Trial", "safe": "Blood Trial", "req": "Kill 10 grunts.", "group": "grunt", "groupName": "Grunts", "cat": "Enemy Combat", "tip": "Comes naturally."},
+  {"id": "bioc-ch-slayer", "kind": "challenge", "name": "Slayer", "safe": "Slayer", "req": "Kill 25 grunts.", "group": "grunt", "groupName": "Grunts", "cat": "Enemy Combat", "tip": "Comes naturally."},
+  {"id": "bioc-ch-headshot-bonanza", "kind": "challenge", "name": "Headshot Bonanza", "safe": "Headshot Bonanza", "req": "Kill 50 grunts with headshots.", "group": "grunt", "groupName": "Grunts", "cat": "Enemy Combat", "tip": "Start early and pick off anyone standing alone."},
+  {"id": "bioc-ch-nemesis", "kind": "challenge", "name": "Nemesis", "safe": "Nemesis", "req": "Kill 350 grunts.", "group": "grunt", "groupName": "Grunts", "cat": "Enemy Combat", "tip": "Fight everyone you see and it should land during Act 2.", "warn": "Needs steady work: skip too many fights and you can run out of grunts."},
+  {"id": "bioc-ch-bold-approach", "kind": "challenge", "name": "The Bold Approach!", "safe": "The Bold Approach!", "req": "Damage a Biomech with Death from Above.", "group": "biomech", "groupName": "Biomechs", "cat": "Enemy Combat", "tip": "Do it on the first Biomech you meet. Damage it, no need to finish it."},
+  {"id": "bioc-ch-fair-fight", "kind": "challenge", "name": "Fair Fight!", "safe": "Fair Fight!", "req": "Defeat a Biomech.", "group": "biomech", "groupName": "Biomechs", "cat": "Enemy Combat", "tip": "You need to beat one to move on anyway."},
+  {"id": "bioc-ch-cracker", "kind": "challenge", "name": "Cracker", "safe": "Cracker", "req": "Defeat five Biomechs.", "group": "biomech", "groupName": "Biomechs", "cat": "Enemy Combat", "tip": "Comes naturally."},
+  {"id": "bioc-ch-biomech-sweeper", "kind": "challenge", "name": "Biomech Sweeper", "safe": "Biomech Sweeper", "req": "Defeat 15 Biomechs.", "group": "biomech", "groupName": "Biomechs", "cat": "Enemy Combat", "tip": "Earlier Biomechs count."},
+  {"id": "bioc-ch-come-out-and-play", "kind": "challenge", "name": "Come Out and Play", "safe": "Come Out and Play", "req": "Destroy a Biomech with the adrenaline finisher.", "group": "biomech", "groupName": "Biomechs", "cat": "Enemy Combat", "tip": "Stun it, latch on, then use a full adrenaline bar."},
+  {"id": "bioc-ch-anti-air", "kind": "challenge", "name": "Anti-Air Measures!", "safe": "Anti-Air Measures!", "req": "Destroy a Polycraft.", "group": "poly", "groupName": "Polycrafts", "cat": "Enemy Combat", "tip": "Zip Kicks work, and so do rockets."},
+  {"id": "bioc-ch-torn", "kind": "challenge", "name": "Torn Into Pieces", "safe": "Torn Into Pieces", "req": "Destroy a Polycraft while it is in the air.", "group": "poly", "groupName": "Polycrafts", "cat": "Enemy Combat", "tip": "Zip Kick the first one and you can get this alongside Anti-Air Measures!"},
+  {"id": "bioc-ch-poly-cruncher", "kind": "challenge", "name": "Poly Cruncher", "safe": "Poly Cruncher", "req": "Destroy 10 Polycrafts.", "group": "poly", "groupName": "Polycrafts", "cat": "Enemy Combat", "tip": "Do not let any of them get away."},
+  {"id": "bioc-ch-spence-air", "kind": "challenge", "name": "Spence is in the Air", "safe": "Spence is in the Air", "req": "Destroy a Polycraft with the adrenaline finisher.", "group": "poly", "groupName": "Polycrafts", "cat": "Enemy Combat", "tip": "Fill the bar, latch on, then finish it."},
+  {"id": "bioc-ch-close-up", "kind": "challenge", "name": "Close Up", "safe": "Close Up", "req": "Kill a grunt with the view zoomed in.", "group": "gun", "groupName": "Zoom and HIKER", "cat": "Weapon Usage", "tip": "The first grunt you meet will do."},
+  {"id": "bioc-ch-two-hit-wonder", "kind": "challenge", "name": "Two Hit Wonder", "safe": "Two Hit Wonder", "req": "Kill two grunts with one HIKER shell.", "group": "gun", "groupName": "Zoom and HIKER", "cat": "Weapon Usage", "tip": "Wait for a tight group after you find the HIKER."},
+  {"id": "bioc-ch-drive-by", "kind": "challenge", "name": "Drive-by", "safe": "Drive-by", "req": "Kill three grunts with the HIKER while swinging.", "group": "gun", "groupName": "Zoom and HIKER", "cat": "Weapon Usage", "tip": "If the first group goes wrong, more HIKER chances come later."},
+  {"id": "bioc-ch-lead-sprayer", "kind": "challenge", "name": "Lead Sprayer", "safe": "Lead Sprayer", "req": "Kill 30 grunts with the HIKER.", "group": "gun", "groupName": "Zoom and HIKER", "cat": "Weapon Usage", "tip": "Kills count from your first shell, even before this shows up."},
+  {"id": "bioc-ch-kaboom", "kind": "challenge", "name": "Kaboom", "safe": "Kaboom", "req": "Kill a grunt with a grenade.", "group": "nade", "groupName": "Grenades", "cat": "Weapon Usage", "tip": "Unlocks the other grenade challenges."},
+  {"id": "bioc-ch-the-turn", "kind": "challenge", "name": "The Turn", "safe": "The Turn", "req": "Kill four enemies with one grenade.", "group": "nade", "groupName": "Grenades", "cat": "Weapon Usage", "tip": "Surprise a group in a tunnel before they can scatter."},
+  {"id": "bioc-ch-the-river", "kind": "challenge", "name": "The River", "safe": "The River", "req": "Kill five enemies with one grenade.", "group": "nade", "groupName": "Grenades", "cat": "Weapon Usage", "tip": "Wait for a bigger group."},
+  {"id": "bioc-ch-man-locked-up", "kind": "challenge", "name": "Man Locked Up", "safe": "Man Locked Up", "req": "Kill a grunt with a Tarantula lock-on.", "group": "tara", "groupName": "Tarantula", "cat": "Weapon Usage", "tip": "Clear any Polycrafts first so the lock finds a soldier."},
+  {"id": "bioc-ch-rocket-man", "kind": "challenge", "name": "Rocket Man", "safe": "Rocket Man", "req": "Eliminate 10 targets with the Tarantula.", "group": "tara", "groupName": "Tarantula", "cat": "Weapon Usage", "tip": "Polycrafts and Biomechs count too."},
+  {"id": "bioc-ch-air-to-surface", "kind": "challenge", "name": "Air to Surface", "safe": "Air to Surface", "req": "Kill six grunts with the Tarantula while swinging.", "group": "tara", "groupName": "Tarantula", "cat": "Weapon Usage", "tip": "Aim for groups whenever you find rockets."},
+  {"id": "bioc-ch-stroke-of-luck", "kind": "challenge", "name": "Stroke of Luck", "safe": "Stroke of Luck", "req": "Kill a grunt with the Bulldog.", "group": "bull", "groupName": "Bulldog", "cat": "Weapon Usage", "tip": "One kill with the new launcher does it."},
+  {"id": "bioc-ch-explosive-delivery", "kind": "challenge", "name": "Explosive Delivery", "safe": "Explosive Delivery", "req": "Kill two grunts with the Bulldog while swinging.", "group": "bull", "groupName": "Bulldog", "cat": "Weapon Usage", "tip": "Try it from the rooftop where you first pick up the Bulldog."},
+  {"id": "bioc-ch-let-the-dog-out", "kind": "challenge", "name": "Let the Dog Out", "safe": "Let the Dog Out", "req": "Kill three enemies with one Bulldog shot.", "group": "bull", "groupName": "Bulldog", "cat": "Weapon Usage", "tip": "Get close and fire before they spread out."},
+  {"id": "bioc-ch-bulldogs-eye", "kind": "challenge", "name": "Bulldog's Eye", "safe": "Bulldog's Eye", "req": "Kill two grunts at once with the Bulldog from 120 metres.", "group": "bull", "groupName": "Bulldog", "cat": "Weapon Usage", "tip": "The first park has a high ledge with a clear view of a distant camp."}
+];
+const DIFFS = [
+  {"id": "bioc-diff-act1", "key": "a1", "act": "Act 1"},
+  {"id": "bioc-diff-act2", "key": "a2", "act": "Act 2"},
+  {"id": "bioc-diff-act3", "key": "a3", "act": "Act 3"}
+];
+const CHAPTERS = [
+  {"key": "a1c1", "act": "Act 1", "name": "Chapter 1"},
+  {"key": "a1c2", "act": "Act 1", "name": "Chapter 2"},
+  {"key": "a1c3", "act": "Act 1", "name": "Chapter 3"},
+  {"key": "a2c1", "act": "Act 2", "name": "Chapter 1"},
+  {"key": "a2c2", "act": "Act 2", "name": "Chapter 2"},
+  {"key": "a2c3", "act": "Act 2", "name": "Chapter 3"},
+  {"key": "a3c1", "act": "Act 3", "name": "Chapter 1"}
+];
+const GROUPS = [
+  {"key": "swing", "name": "Swinging and Climbing", "cat": "Arm and Wire Action"},
+  {"key": "hand", "name": "Hand-to-Hand", "cat": "Arm and Wire Action"},
+  {"key": "train", "name": "Trains", "cat": "Arm and Wire Action"},
+  {"key": "dfa", "name": "Death from Above", "cat": "Arm and Wire Action"},
+  {"key": "throw", "name": "Throws", "cat": "Arm and Wire Action"},
+  {"key": "whip", "name": "Whip Spin", "cat": "Arm and Wire Action"},
+  {"key": "kite", "name": "Kite", "cat": "Arm and Wire Action"},
+  {"key": "grunt", "name": "Grunts", "cat": "Enemy Combat"},
+  {"key": "biomech", "name": "Biomechs", "cat": "Enemy Combat"},
+  {"key": "poly", "name": "Polycrafts", "cat": "Enemy Combat"},
+  {"key": "gun", "name": "Zoom and HIKER", "cat": "Weapon Usage"},
+  {"key": "nade", "name": "Grenades", "cat": "Weapon Usage"},
+  {"key": "tara", "name": "Tarantula", "cat": "Weapon Usage"},
+  {"key": "bull", "name": "Bulldog", "cat": "Weapon Usage"}
+];
+const CATEGORIES = ["Arm and Wire Action", "Enemy Combat", "Weapon Usage"];
+const BOSSES = [
+  {"name": "Out of the Bush", "id": "bioc-story-a1c3-buraq"},
+  {"name": "Can you dig it?", "id": "bioc-story-a2c2-mohole"},
+  {"name": "The Constructor", "id": "bioc-story-a3c1-constructor"}
+];
+const ITEM_PROMPTS = {"bioc-story-a1c1-downtown-1": ["bioc-ch-swinger"], "bioc-story-a1c1-downtown-1b": ["bioc-ch-speed-swinger"], "bioc-story-a1c3-fissure-2": ["bioc-ch-receiving-end", "bioc-ch-pinball", "bioc-ch-shoot-em-up"], "bioc-story-a2c1-park-1": ["bioc-ch-bulldogs-eye"], "bioc-story-a3c1-ash-city": ["bioc-ch-crowd-control"]};
+const GRADE_PROMPTS = {"bioc-story-a1c3-buraq": "a1", "bioc-story-a2c3-port-3": "a2", "bioc-story-a3c1-final-battle": "a3"};
+const SOURCES = [
+  ["gamepressure: Full level list, act and chapter order, four challenge categories", "https://www.gamepressure.com/bioniccommando/game-guide/zc8c89"],
+  ["gamepressure: 27 Arm and Wire Action challenges, requirements, tips", "https://www.gamepressure.com/bioniccommando/arm-and-wire-action-category/z11d6f"],
+  ["gamepressure: 13 Enemy Combat challenges", "https://www.gamepressure.com/bioniccommando/enemy-combat-category/zc1d70"],
+  ["gamepressure: 14 Weapon Usage challenges", "https://www.gamepressure.com/bioniccommando/weapon-usage-category/zd1d71"],
+  ["gamepressure: 3 Bosses challenges and the act each boss belongs to", "https://www.gamepressure.com/bioniccommando/bosses-category/ze1d72"],
+  ["gamepressure: 49 official achievements", "https://www.gamepressure.com/bioniccommando/achievements/z11d75"],
+  ["gamepressure: Chapter membership and one-line level summaries", "https://www.gamepressure.com/bioniccommando/act-1-chapter-1/za1d41"],
+  ["XboxAchievements: Commando finish also grants Hard", "https://www.xboxachievements.com/game/bionic-commando/guide/"],
+  ["XboxAchievements forum: Three difficulties", "https://www.xboxachievements.com/forum/topic/133296-achievement-guide-and-road-map/"],
+  ["PSNProfiles: About 20 hours over 2 playthroughs", "https://psnprofiles.com/guide/7802-bionic-commando-trophy-guide"],
+  ["Steam: PC edition", "https://store.steampowered.com/app/21670"],
+  ["Grokipedia: States that no downloadable content was announced or released", "https://grokipedia.com/page/Bionic_Commando_(2009_video_game)"],
+  ["Cheatbook: Red, White and Purple Matrix doors", "https://www.cheatbook.de/files/bioniccommando2009.htm"],
+  ["TrueAchievements: A Jump To Level option exists", "https://www.trueachievements.com/game/Bionic-Commando/walkthrough/1"],
+  ["Wikipedia: Developer, publisher, release dates, single-player and multiplayer", "https://en.wikipedia.org/wiki/Bionic_Commando_(2009_video_game)"]
+];
+const ACHIEVEMENTS = [
+  {"id": "bioc-ach-0001", "title": "City Break", "desc": "Complete Ascension City Downtown I", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 1 · Mission 1", "all": ["bioc-story-a1c1-downtown-1"], "grades": {}, "toast": "Welcome to Ascension City. The views are spectacular and the buildings are mostly sideways. One star, would not demolish again."},
+  {"id": "bioc-ach-0002", "title": "Learning the Ropes", "desc": "Complete Tutorial", "points": 5, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 1 · Mission 2", "all": ["bioc-story-a1c1-tutorial"], "grades": {}, "toast": "You've now been taught to swing by professionals. Every playground in the country is quietly furious."},
+  {"id": "bioc-ach-0003", "title": "Previously, on Downtown", "desc": "Complete Ascension City Downtown I Continued", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 1 · Mission 3", "all": ["bioc-story-a1c1-downtown-1b"], "grades": {}, "toast": "Same city, same rubble, marginally better grip. That's what we call personal growth."},
+  {"id": "bioc-ach-0004", "title": "Mind the Crater", "desc": "Complete Ascension City Downtown II", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 1 · Mission 4", "all": ["bioc-story-a1c1-downtown-2"], "grades": {}, "toast": "Somebody's lost a train, a street and most of a postcode. You only lost your dignity, and only twice."},
+  {"id": "bioc-ach-0005", "title": "Third Time's the Arm", "desc": "Complete Ascension City Downtown III", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 1 · Mission 5", "all": ["bioc-story-a1c1-downtown-3"], "grades": {}, "toast": "Three Downtowns in and the arm's doing all the graft. The other one's just there for the photos."},
+  {"id": "bioc-ach-0006", "title": "Downtown and Out", "desc": "Complete Ascension City Downtown IV", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 1 · Mission 6", "all": ["bioc-story-a1c1-downtown-4"], "grades": {}, "toast": "Still standing, which is more than anyone can say for the architecture."},
+  {"id": "bioc-ach-0007", "title": "Getting Into the Swing", "desc": "Complete Every Mission in Act 1 Chapter 1", "points": 15, "cat": "Act 1", "kind": "chapter", "secret": false, "safe": "", "all": ["bioc-story-a1c1-downtown-1", "bioc-story-a1c1-tutorial", "bioc-story-a1c1-downtown-1b", "bioc-story-a1c1-downtown-2", "bioc-story-a1c1-downtown-3", "bioc-story-a1c1-downtown-4"], "grades": {}, "toast": "Chapter one done. You've stopped flapping about like a wet flag and started looking dangerous."},
+  {"id": "bioc-ach-0008", "title": "High Five", "desc": "Complete Ascension City Downtown V", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 2 · Mission 1", "all": ["bioc-story-a1c2-downtown-5"], "grades": {}, "toast": "Five Downtowns. Whoever named these districts clocked off early and went to the pub."},
+  {"id": "bioc-ach-0009", "title": "Deep Six", "desc": "Complete Ascension City Downtown VI", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 2 · Mission 2", "all": ["bioc-story-a1c2-downtown-6"], "grades": {}, "toast": "Handy tip for next time: half a hundredweight of metal arm makes a rubbish armband."},
+  {"id": "bioc-ach-0010", "title": "Trent Setter", "desc": "Complete Trent Industrial District I", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 2 · Mission 3", "all": ["bioc-story-a1c2-trent-1"], "grades": {}, "toast": "A whole industrial district and nobody offered you a hi-vis. Shocking site management."},
+  {"id": "bioc-ach-0011", "title": "Health and Safety Gone Mad", "desc": "Complete Trent Industrial District II", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 2 · Mission 4", "all": ["bioc-story-a1c2-trent-2"], "grades": {}, "toast": "Days since last incident: zero. The incident has dreadlocks."},
+  {"id": "bioc-ach-0012", "title": "Factory Reset", "desc": "Complete Trent Industrial District III", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 2 · Mission 5", "all": ["bioc-story-a1c2-trent-3"], "grades": {}, "toast": "You've turned it off. Nobody's going to be turning it on again."},
+  {"id": "bioc-ach-0013", "title": "Clocking Off", "desc": "Complete Trent Industrial District IV", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 2 · Mission 6", "all": ["bioc-story-a1c2-trent-4"], "grades": {}, "toast": "Shift's over. Shame about the workforce."},
+  {"id": "bioc-ach-0014", "title": "Second Swing Lucky", "desc": "Complete Every Mission in Act 1 Chapter 2", "points": 15, "cat": "Act 1", "kind": "chapter", "secret": false, "safe": "", "all": ["bioc-story-a1c2-downtown-5", "bioc-story-a1c2-downtown-6", "bioc-story-a1c2-trent-1", "bioc-story-a1c2-trent-2", "bioc-story-a1c2-trent-3", "bioc-story-a1c2-trent-4"], "grades": {}, "toast": "Chapter two, hammered flat. The secret's all in the elbow. The metal one."},
+  {"id": "bioc-ach-0015", "title": "Crack Commando", "desc": "Complete Fissure I", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 3 · Mission 1", "all": ["bioc-story-a1c3-fissure-1"], "grades": {}, "toast": "Into a massive hole in the ground, on purpose, on a rope. Your mum would be beside herself."},
+  {"id": "bioc-ach-0016", "title": "Between a Rock and a Hard Case", "desc": "Complete Fissure II", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 3 · Mission 2", "all": ["bioc-story-a1c3-fissure-2"], "grades": {}, "toast": "Cave survived, rocks thrown, daylight badly missed. Blink a few times, it comes back."},
+  {"id": "bioc-ach-0017", "title": "Seventh Heaving", "desc": "Complete Ascension City Downtown VII", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 3 · Mission 3", "all": ["bioc-story-a1c3-downtown-7"], "grades": {}, "toast": "Downtown again. At this point you could run the walking tour."},
+  {"id": "bioc-ach-0018", "title": "Pieces of Eight", "desc": "Complete Ascension City Downtown VIII", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 3 · Mission 4", "all": ["bioc-story-a1c3-downtown-8"], "grades": {}, "toast": "Eight Downtowns. They ought to stamp your loyalty card and give you a free coffee."},
+  {"id": "bioc-ach-0019", "title": "Avenue Laugh", "desc": "Complete FSA Avenue", "points": 8, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 3 · Mission 5", "all": ["bioc-story-a1c3-fsa-avenue"], "grades": {}, "toast": "Lovely wide boulevard, that. It was, anyway."},
+  {"id": "bioc-ach-0020", "title": "Bird Strike", "desc": "Defeat The Buraq", "points": 12, "cat": "Act 1", "kind": "mission", "secret": true, "safe": "Act 1 · Chapter 3 · Mission 6", "all": ["bioc-story-a1c3-buraq"], "grades": {}, "toast": "It had wings, guns and a very high opinion of itself. You had an arm. Hardly seems fair."},
+  {"id": "bioc-ach-0021", "title": "Hook, Line and Sinker", "desc": "Complete Every Mission in Act 1 Chapter 3", "points": 15, "cat": "Act 1", "kind": "chapter", "secret": false, "safe": "", "all": ["bioc-story-a1c3-fissure-1", "bioc-story-a1c3-fissure-2", "bioc-story-a1c3-downtown-7", "bioc-story-a1c3-downtown-8", "bioc-story-a1c3-fsa-avenue", "bioc-story-a1c3-buraq"], "grades": {}, "toast": "Chapter three, caught and gutted. You've earned a sit down and something with chips."},
+  {"id": "bioc-ach-0022", "title": "First Act of Aggression", "desc": "Complete Every Mission in Act 1", "points": 30, "cat": "Act 1", "kind": "act", "secret": false, "safe": "", "all": ["bioc-story-a1c1-downtown-1", "bioc-story-a1c1-tutorial", "bioc-story-a1c1-downtown-1b", "bioc-story-a1c1-downtown-2", "bioc-story-a1c1-downtown-3", "bioc-story-a1c1-downtown-4", "bioc-story-a1c2-downtown-5", "bioc-story-a1c2-downtown-6", "bioc-story-a1c2-trent-1", "bioc-story-a1c2-trent-2", "bioc-story-a1c2-trent-3", "bioc-story-a1c2-trent-4", "bioc-story-a1c3-fissure-1", "bioc-story-a1c3-fissure-2", "bioc-story-a1c3-downtown-7", "bioc-story-a1c3-downtown-8", "bioc-story-a1c3-fsa-avenue", "bioc-story-a1c3-buraq"], "grades": {}, "toast": "Curtain down on act one. The audience is on its feet, largely because you've thrown all the seats."},
+  {"id": "bioc-ach-0023", "title": "Tunnel Vision", "desc": "Complete Fissure III", "points": 8, "cat": "Act 2", "kind": "mission", "secret": true, "safe": "Act 2 · Chapter 1 · Mission 1", "all": ["bioc-story-a2c1-fissure-3"], "grades": {}, "toast": "Drones in the dark and dripping walls. Still nicer than the last train home."},
+  {"id": "bioc-ach-0024", "title": "Rail Replacement Service", "desc": "Complete Saints' End Station", "points": 8, "cat": "Act 2", "kind": "mission", "secret": true, "safe": "Act 2 · Chapter 1 · Mission 2", "all": ["bioc-story-a2c1-saints-end"], "grades": {}, "toast": "All services from Saints' End are cancelled, owing to a man on the line. And the ceiling. And the guards."},
+  {"id": "bioc-ach-0025", "title": "Mine, All Mine", "desc": "Complete Fissure IV", "points": 8, "cat": "Act 2", "kind": "mission", "secret": true, "safe": "Act 2 · Chapter 1 · Mission 3", "all": ["bioc-story-a2c1-fissure-4"], "grades": {}, "toast": "A minefield. Because walking was getting a bit dull."},
+  {"id": "bioc-ach-0026", "title": "Walk in the Park", "desc": "Complete Ascension City Park I", "points": 8, "cat": "Act 2", "kind": "mission", "secret": true, "safe": "Act 2 · Chapter 1 · Mission 4", "all": ["bioc-story-a2c1-park-1"], "grades": {}, "toast": "Fresh air, greenery, heavily armed strangers. So, any park after nine at night."},
+  {"id": "bioc-ach-0027", "title": "Local Hero", "desc": "Complete Avenue of Heroes", "points": 8, "cat": "Act 2", "kind": "mission", "secret": true, "safe": "Act 2 · Chapter 1 · Mission 5", "all": ["bioc-story-a2c1-heroes"], "grades": {}, "toast": "They named the avenue after heroes. You've left them a vacancy or two."},
+  {"id": "bioc-ach-0028", "title": "Keep Off the Grass", "desc": "Complete Ascension City Park II", "points": 8, "cat": "Act 2", "kind": "mission", "secret": true, "safe": "Act 2 · Chapter 1 · Mission 6", "all": ["bioc-story-a2c1-park-2"], "grades": {}, "toast": "You did not keep off the grass. You barely kept off the men standing on it."},
+  {"id": "bioc-ach-0029", "title": "Swings and Roundabouts", "desc": "Complete Every Mission in Act 2 Chapter 1", "points": 15, "cat": "Act 2", "kind": "chapter", "secret": false, "safe": "", "all": ["bioc-story-a2c1-fissure-3", "bioc-story-a2c1-saints-end", "bioc-story-a2c1-fissure-4", "bioc-story-a2c1-park-1", "bioc-story-a2c1-heroes", "bioc-story-a2c1-park-2"], "grades": {}, "toast": "Another chapter gone. Your osteopath is putting a deposit down on a boat."},
+  {"id": "bioc-ach-0030", "title": "Garden Variety Violence", "desc": "Complete Ascension City Garden", "points": 8, "cat": "Act 2", "kind": "mission", "secret": true, "safe": "Act 2 · Chapter 2 · Mission 1", "all": ["bioc-story-a2c2-garden"], "grades": {}, "toast": "Pruned, weeded and thoroughly turned over. The village show committee would like a quiet word."},
+  {"id": "bioc-ach-0031", "title": "Park and Ruin", "desc": "Complete Ascension City Park III", "points": 8, "cat": "Act 2", "kind": "mission", "secret": true, "safe": "Act 2 · Chapter 2 · Mission 2", "all": ["bioc-story-a2c2-park-3"], "grades": {}, "toast": "Third visit. The ducks are starting to recognise you."},
+  {"id": "bioc-ach-0032", "title": "Parking Fine", "desc": "Complete Ascension City Park IV", "points": 8, "cat": "Act 2", "kind": "mission", "secret": true, "safe": "Act 2 · Chapter 2 · Mission 3", "all": ["bioc-story-a2c2-park-4"], "grades": {}, "toast": "Four parks and not one ice cream van. No wonder you're in a mood."},
+  {"id": "bioc-ach-0033", "title": "Overdue Books", "desc": "Complete Federal Archives", "points": 8, "cat": "Act 2", "kind": "mission", "secret": true, "safe": "Act 2 · Chapter 2 · Mission 4", "all": ["bioc-story-a2c2-archives"], "grades": {}, "toast": "Quiet in the library, please. Ah. Never mind."},
+  {"id": "bioc-ach-0034", "title": "The Early Bird", "desc": "Defeat The Mohole", "points": 12, "cat": "Act 2", "kind": "mission", "secret": true, "safe": "Act 2 · Chapter 2 · Mission 5", "all": ["bioc-story-a2c2-mohole"], "grades": {}, "toast": "Catches the worm, they say. They never mention it being the size of a bypass."},
+  {"id": "bioc-ach-0035", "title": "Within Arm's Reach", "desc": "Complete Every Mission in Act 2 Chapter 2", "points": 15, "cat": "Act 2", "kind": "chapter", "secret": false, "safe": "", "all": ["bioc-story-a2c2-garden", "bioc-story-a2c2-park-3", "bioc-story-a2c2-park-4", "bioc-story-a2c2-archives", "bioc-story-a2c2-mohole"], "grades": {}, "toast": "That chapter never stood a chance, mostly because you can grab things from forty feet away."},
+  {"id": "bioc-ach-0036", "title": "Any Port in a Storm", "desc": "Complete Port Anderson I", "points": 8, "cat": "Act 2", "kind": "mission", "secret": true, "safe": "Act 2 · Chapter 3 · Mission 1", "all": ["bioc-story-a2c3-port-1"], "grades": {}, "toast": "The seaside at last. Bring a bucket, a spade and considerably more grenades."},
+  {"id": "bioc-ach-0037", "title": "Shore Thing", "desc": "Complete Port Anderson II", "points": 8, "cat": "Act 2", "kind": "mission", "secret": true, "safe": "Act 2 · Chapter 3 · Mission 2", "all": ["bioc-story-a2c3-port-2"], "grades": {}, "toast": "Rooftops and warehouses, sorted. The dockers' union will be writing to you."},
+  {"id": "bioc-ach-0038", "title": "Pier Pressure", "desc": "Complete Port Anderson III", "points": 8, "cat": "Act 2", "kind": "mission", "secret": true, "safe": "Act 2 · Chapter 3 · Mission 3", "all": ["bioc-story-a2c3-port-3"], "grades": {}, "toast": "Snipers all over the shop and you still got across. Somebody's been practising. Or bleeding."},
+  {"id": "bioc-ach-0039", "title": "The Long Arm of the Lawless", "desc": "Complete Every Mission in Act 2 Chapter 3", "points": 15, "cat": "Act 2", "kind": "chapter", "secret": false, "safe": "", "all": ["bioc-story-a2c3-port-1", "bioc-story-a2c3-port-2", "bioc-story-a2c3-port-3"], "grades": {}, "toast": "Chapter closed. Quite firmly. You may have broken the hinge."},
+  {"id": "bioc-ach-0040", "title": "Second Act Trouble", "desc": "Complete Every Mission in Act 2", "points": 30, "cat": "Act 2", "kind": "act", "secret": false, "safe": "", "all": ["bioc-story-a2c1-fissure-3", "bioc-story-a2c1-saints-end", "bioc-story-a2c1-fissure-4", "bioc-story-a2c1-park-1", "bioc-story-a2c1-heroes", "bioc-story-a2c1-park-2", "bioc-story-a2c2-garden", "bioc-story-a2c2-park-3", "bioc-story-a2c2-park-4", "bioc-story-a2c2-archives", "bioc-story-a2c2-mohole", "bioc-story-a2c3-port-1", "bioc-story-a2c3-port-2", "bioc-story-a2c3-port-3"], "grades": {}, "toast": "Two acts down. This is usually where the hero has doubts, but you've got a metal arm and no time for that."},
+  {"id": "bioc-ach-0041", "title": "Frequent Flyer", "desc": "Complete Buraq Armada", "points": 8, "cat": "Act 3", "kind": "mission", "secret": true, "safe": "Act 3 · Chapter 1 · Mission 1", "all": ["bioc-story-a3c1-armada"], "grades": {}, "toast": "No legroom, no trolley and you boarded without a ticket. Best airline you've ever used."},
+  {"id": "bioc-ach-0042", "title": "Up and Coming Area", "desc": "Complete Ash City", "points": 8, "cat": "Act 3", "kind": "mission", "secret": true, "safe": "Act 3 · Chapter 1 · Mission 2", "all": ["bioc-story-a3c1-ash-city"], "grades": {}, "toast": "Grim, grey and mildly radioactive. Two-bed flats from half a million."},
+  {"id": "bioc-ach-0043", "title": "Under Deconstruction", "desc": "Defeat The Constructor", "points": 14, "cat": "Act 3", "kind": "mission", "secret": true, "safe": "Act 3 · Chapter 1 · Mission 3", "all": ["bioc-story-a3c1-constructor"], "grades": {}, "toast": "Big lad, big machine, big mess. You'll be hearing from his insurers."},
+  {"id": "bioc-ach-0044", "title": "Vaulting Ambition", "desc": "Complete The Vault", "points": 8, "cat": "Act 3", "kind": "mission", "secret": true, "safe": "Act 3 · Chapter 1 · Mission 4", "all": ["bioc-story-a3c1-vault"], "grades": {}, "toast": "Biomechs in the vault. Most people just keep their passports in there."},
+  {"id": "bioc-ach-0045", "title": "Come Down to Earth", "desc": "Complete The Final Battle", "points": 10, "cat": "Act 3", "kind": "mission", "secret": true, "safe": "Act 3 · Chapter 1 · Mission 5", "all": ["bioc-story-a3c1-final-battle"], "grades": {}, "toast": "Well, that escalated and then rather suddenly de-escalated. Breathe, mate. Put the arm away."},
+  {"id": "bioc-ach-0046", "title": "Arms and the Man", "desc": "Complete the Story and Roll the Credits", "points": 100, "cat": "Act 3", "kind": "finish", "secret": false, "safe": "", "all": ["bioc-story-a1c1-downtown-1", "bioc-story-a1c1-tutorial", "bioc-story-a1c1-downtown-1b", "bioc-story-a1c1-downtown-2", "bioc-story-a1c1-downtown-3", "bioc-story-a1c1-downtown-4", "bioc-story-a1c2-downtown-5", "bioc-story-a1c2-downtown-6", "bioc-story-a1c2-trent-1", "bioc-story-a1c2-trent-2", "bioc-story-a1c2-trent-3", "bioc-story-a1c2-trent-4", "bioc-story-a1c3-fissure-1", "bioc-story-a1c3-fissure-2", "bioc-story-a1c3-downtown-7", "bioc-story-a1c3-downtown-8", "bioc-story-a1c3-fsa-avenue", "bioc-story-a1c3-buraq", "bioc-story-a2c1-fissure-3", "bioc-story-a2c1-saints-end", "bioc-story-a2c1-fissure-4", "bioc-story-a2c1-park-1", "bioc-story-a2c1-heroes", "bioc-story-a2c1-park-2", "bioc-story-a2c2-garden", "bioc-story-a2c2-park-3", "bioc-story-a2c2-park-4", "bioc-story-a2c2-archives", "bioc-story-a2c2-mohole", "bioc-story-a2c3-port-1", "bioc-story-a2c3-port-2", "bioc-story-a2c3-port-3", "bioc-story-a3c1-armada", "bioc-story-a3c1-ash-city", "bioc-story-a3c1-constructor", "bioc-story-a3c1-vault", "bioc-story-a3c1-final-battle"], "grades": {}, "toast": "Credits rolling, arm steaming, hair immaculate. You absolute weapon. Now sit down before you pull something else over."},
+  {"id": "bioc-ach-0047", "title": "Swing Low", "desc": "Clear First Swing by Swinging on the Wire", "points": 2, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-first-swing"], "grades": {}, "toast": "And we're off the ground. Briefly majestic, wasn't it?"},
+  {"id": "bioc-ach-0048", "title": "The Reel Deal", "desc": "Clear Reel In by Reeling Yourself in Three Times", "points": 2, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-reel-in"], "grades": {}, "toast": "Like fishing, except you're the fish. Don't dwell on it."},
+  {"id": "bioc-ach-0049", "title": "Hop to It", "desc": "Clear Leap Up! by Performing a Leap Up", "points": 2, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-leap-up"], "grades": {}, "toast": "Up you get. Stairs are for people with two ordinary arms."},
+  {"id": "bioc-ach-0050", "title": "Swinging Party", "desc": "Clear Swinger by Swinging Three Times in a Row", "points": 2, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-swinger"], "grades": {}, "toast": "Three on the trot. We're not asking what you do at weekends."},
+  {"id": "bioc-ach-0051", "title": "Full Swing", "desc": "Clear Speed Swinger by Swinging Five Times in a Row", "points": 3, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-speed-swinger"], "grades": {}, "toast": "Five without touching the floor. The floor is starting to take it personally."},
+  {"id": "bioc-ach-0052", "title": "Going the Distance", "desc": "Clear Monkey Man by Swinging over 30 Metres Untouched", "points": 4, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-monkey-man"], "grades": {}, "toast": "Thirty metres of pure grace. Then, presumably, a wall."},
+  {"id": "bioc-ach-0053", "title": "Swing State", "desc": "Clear Every Swinging and Climbing Challenge", "points": 6, "cat": "Arm and Wire Action", "kind": "set", "secret": false, "safe": "", "all": ["bioc-ch-first-swing", "bioc-ch-reel-in", "bioc-ch-leap-up", "bioc-ch-swinger", "bioc-ch-speed-swinger", "bioc-ch-monkey-man"], "grades": {}, "toast": "Every swing in the book. Somewhere in a jungle, a gibbon is handing in its notice."},
+  {"id": "bioc-ach-0054", "title": "Once More with Feeling", "desc": "Clear Kick in the Back by Zip Kicking the Same Enemy Twice", "points": 2, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-kick-back"], "grades": {}, "toast": "He'd only just got up, you monster. Marvellous."},
+  {"id": "bioc-ach-0055", "title": "Knuckle Down", "desc": "Clear Hand-to-Hand by Defeating an Enemy in Melee", "points": 2, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-hand-to-hand"], "grades": {}, "toast": "One punch, one problem solved. If only the office worked like this."},
+  {"id": "bioc-ach-0056", "title": "Ten-Punch Card", "desc": "Clear Jabber Man with 10 Hand-to-Hand Kills", "points": 3, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-jabber-man"], "grades": {}, "toast": "Ten knuckle sandwiches served. The eleventh is free."},
+  {"id": "bioc-ach-0057", "title": "Pick on Someone Your Own Size", "desc": "Clear Worthy Foe by Beating Three Biomechs Hand-to-Hand", "points": 5, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-worthy-foe"], "grades": {}, "toast": "You punched a tank with legs. Three times. Seek help, or a bigger tank."},
+  {"id": "bioc-ach-0058", "title": "Beat Generation", "desc": "Clear Feel the Beat, Y'all! with 30 Hand-to-Hand Kills", "points": 5, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-feel-the-beat"], "grades": {}, "toast": "Thirty up. Your fist now qualifies for its own seat on the bus."},
+  {"id": "bioc-ach-0059", "title": "Fist Come, Fist Served", "desc": "Clear Every Hand-to-Hand Challenge", "points": 5, "cat": "Arm and Wire Action", "kind": "set", "secret": false, "safe": "", "all": ["bioc-ch-kick-back", "bioc-ch-hand-to-hand", "bioc-ch-jabber-man", "bioc-ch-worthy-foe", "bioc-ch-feel-the-beat"], "grades": {}, "toast": "All the punching, all done. Your left hook now needs its own planning permission."},
+  {"id": "bioc-ach-0060", "title": "Delays Expected", "desc": "Clear Train Block! by Pulling Down a Train", "points": 2, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-train-block"], "grades": {}, "toast": "We apologise for the inconvenience. No we don't."},
+  {"id": "bioc-ach-0061", "title": "Total Trainspotting", "desc": "Clear Train Wreck by Pulling Down Three Trains", "points": 4, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-train-wreck"], "grades": {}, "toast": "Three trains, no survivors, one very cross signalman."},
+  {"id": "bioc-ach-0062", "title": "Leaves on the Line", "desc": "Clear Both Train Challenges", "points": 3, "cat": "Arm and Wire Action", "kind": "set", "secret": false, "safe": "", "all": ["bioc-ch-train-block", "bioc-ch-train-wreck"], "grades": {}, "toast": "Three trains down and you never once claimed a refund. That's restraint."},
+  {"id": "bioc-ach-0063", "title": "Special Delivery", "desc": "Clear Incoming! with a Death from Above Kill", "points": 3, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-incoming"], "grades": {}, "toast": "He never looked up. They never look up."},
+  {"id": "bioc-ach-0064", "title": "Three's a Crowd", "desc": "Clear Barrage by Flattening Three Grunts in One Landing", "points": 4, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-barrage"], "grades": {}, "toast": "Three for the price of one, and no Clubcard needed."},
+  {"id": "bioc-ach-0065", "title": "Flat Five", "desc": "Clear Shellshock by Flattening Five Grunts in One Landing", "points": 7, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-shellshock"], "grades": {}, "toast": "Five of them. They'll be scraping that lot up with a spatula."},
+  {"id": "bioc-ach-0066", "title": "Heavy Landing", "desc": "Clear Every Death from Above Challenge", "points": 5, "cat": "Arm and Wire Action", "kind": "set", "secret": false, "safe": "", "all": ["bioc-ch-incoming", "bioc-ch-barrage", "bioc-ch-shellshock"], "grades": {}, "toast": "You've mastered falling on people. It's not subtle, but then neither is gravity."},
+  {"id": "bioc-ach-0067", "title": "Catch!", "desc": "Clear Receiving End by Throwing an Object at an Enemy", "points": 2, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-receiving-end"], "grades": {}, "toast": "He did not catch."},
+  {"id": "bioc-ach-0068", "title": "Two Birds, One Boulder", "desc": "Clear The Pinball Effect by Killing Two Enemies with One Throw", "points": 4, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-pinball"], "grades": {}, "toast": "Ding ding ding. Extra ball."},
+  {"id": "bioc-ach-0069", "title": "Clay Pigeon", "desc": "Clear Pull! by Destroying a Polycraft with a Throw", "points": 5, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-pull"], "grades": {}, "toast": "You knocked an aircraft out of the sky with litter. Extraordinary."},
+  {"id": "bioc-ach-0070", "title": "Fly-Tipping", "desc": "Clear The Pitcher with 50 Throw Kills", "points": 5, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-pitcher"], "grades": {}, "toast": "Fifty blokes, fifty bits of street furniture. The council would like a word."},
+  {"id": "bioc-ach-0071", "title": "Heavy Lifting", "desc": "Clear Every Throw Challenge", "points": 5, "cat": "Arm and Wire Action", "kind": "set", "secret": false, "safe": "", "all": ["bioc-ch-receiving-end", "bioc-ch-pinball", "bioc-ch-pull", "bioc-ch-pitcher"], "grades": {}, "toast": "Rocks, cars, whatever was handy. The council's still trying to work out where the bus stop went."},
+  {"id": "bioc-ach-0072", "title": "Whip Round", "desc": "Clear Whoo-paah! with a Whip Spin Kill", "points": 2, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-whoo-paah"], "grades": {}, "toast": "Collected for a leaving do. His."},
+  {"id": "bioc-ach-0073", "title": "Fourfold Lashing", "desc": "Clear Lash Out by Killing Four Grunts with One Whip Spin", "points": 4, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-lash-out"], "grades": {}, "toast": "Four at once. That's not anger, that's efficiency."},
+  {"id": "bioc-ach-0074", "title": "Personal Space", "desc": "Clear Crowd Control by Killing Six Grunts with One Whip Spin", "points": 7, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-crowd-control"], "grades": {}, "toast": "Six of them, gone in one twirl. Strictly would've given you a nine."},
+  {"id": "bioc-ach-0075", "title": "Whip Hand", "desc": "Clear Whip 'Em Good with 50 Whip Spin Kills", "points": 6, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-whip-em-good"], "grades": {}, "toast": "Fifty lashes. The Navy banned that, you know."},
+  {"id": "bioc-ach-0076", "title": "Round and Down", "desc": "Clear Every Whip Spin Challenge", "points": 5, "cat": "Arm and Wire Action", "kind": "set", "secret": false, "safe": "", "all": ["bioc-ch-whoo-paah", "bioc-ch-lash-out", "bioc-ch-crowd-control", "bioc-ch-whip-em-good"], "grades": {}, "toast": "You went round and round, they went down and down. Try not to be sick."},
+  {"id": "bioc-ach-0077", "title": "Up, Up and Oh Dear", "desc": "Clear Go To Heaven with a Kite Kill", "points": 3, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-go-to-heaven"], "grades": {}, "toast": "Lovely day for it. Not for him, obviously."},
+  {"id": "bioc-ach-0078", "title": "Man Overhead", "desc": "Clear Down To Earth by Throwing One Enemy into Another with Kite", "points": 4, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-down-to-earth"], "grades": {}, "toast": "Bringing people together, one collision at a time."},
+  {"id": "bioc-ach-0079", "title": "Let's Go Fly a Grunt", "desc": "Clear Shoot 'Em Up! with 15 Kite Kills", "points": 5, "cat": "Arm and Wire Action", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-shoot-em-up"], "grades": {}, "toast": "Fifteen up, fifteen down. Air traffic control has stopped picking up."},
+  {"id": "bioc-ach-0080", "title": "Highest Flyer", "desc": "Clear Every Kite Challenge", "points": 5, "cat": "Arm and Wire Action", "kind": "set", "secret": false, "safe": "", "all": ["bioc-ch-go-to-heaven", "bioc-ch-down-to-earth", "bioc-ch-shoot-em-up"], "grades": {}, "toast": "Up like a kite, down like a piano. Lovely stuff."},
+  {"id": "bioc-ach-0081", "title": "Armed to the Teeth", "desc": "Clear Every Arm and Wire Action Challenge", "points": 13, "cat": "Arm and Wire Action", "kind": "category", "secret": false, "safe": "", "all": ["bioc-ch-first-swing", "bioc-ch-reel-in", "bioc-ch-leap-up", "bioc-ch-swinger", "bioc-ch-speed-swinger", "bioc-ch-monkey-man", "bioc-ch-kick-back", "bioc-ch-hand-to-hand", "bioc-ch-jabber-man", "bioc-ch-worthy-foe", "bioc-ch-feel-the-beat", "bioc-ch-train-block", "bioc-ch-train-wreck", "bioc-ch-incoming", "bioc-ch-barrage", "bioc-ch-shellshock", "bioc-ch-receiving-end", "bioc-ch-pinball", "bioc-ch-pull", "bioc-ch-pitcher", "bioc-ch-whoo-paah", "bioc-ch-lash-out", "bioc-ch-crowd-control", "bioc-ch-whip-em-good", "bioc-ch-go-to-heaven", "bioc-ch-down-to-earth", "bioc-ch-shoot-em-up"], "grades": {}, "toast": "The whole arm syllabus. There is nothing left that wrist can be taught, and we'd rather it didn't improvise."},
+  {"id": "bioc-ach-0082", "title": "First Ten Out", "desc": "Clear Blood Trial by Killing 10 Grunts", "points": 2, "cat": "Enemy Combat", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-blood-trial"], "grades": {}, "toast": "Double figures. They've started a WhatsApp group about you."},
+  {"id": "bioc-ach-0083", "title": "Quarter Century", "desc": "Clear Slayer by Killing 25 Grunts", "points": 2, "cat": "Enemy Combat", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-slayer"], "grades": {}, "toast": "A tidy twenty-five. Raise the bat, nod at the pavilion."},
+  {"id": "bioc-ach-0084", "title": "Heads Will Roll", "desc": "Clear Headshot Bonanza with 50 Headshots", "points": 5, "cat": "Enemy Combat", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-headshot-bonanza"], "grades": {}, "toast": "Fifty off the top. You'd have made a terrifying barber."},
+  {"id": "bioc-ach-0085", "title": "Mass Redundancy", "desc": "Clear Nemesis by Killing 350 Grunts", "points": 6, "cat": "Enemy Combat", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-nemesis"], "grades": {}, "toast": "Three hundred and fifty. HR has given up on exit interviews."},
+  {"id": "bioc-ach-0086", "title": "Grunt Work", "desc": "Clear Every Grunt Challenge", "points": 5, "cat": "Enemy Combat", "kind": "set", "secret": false, "safe": "", "all": ["bioc-ch-blood-trial", "bioc-ch-slayer", "bioc-ch-headshot-bonanza", "bioc-ch-nemesis"], "grades": {}, "toast": "That's hundreds of the poor sods. Their Christmas do is going to be very quiet this year."},
+  {"id": "bioc-ach-0087", "title": "Dent in the Bonnet", "desc": "Clear The Bold Approach! by Damaging a Biomech from Above", "points": 3, "cat": "Enemy Combat", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-bold-approach"], "grades": {}, "toast": "Landing on a mech feet first. Bold is one word for it."},
+  {"id": "bioc-ach-0088", "title": "Heavy Metal", "desc": "Clear Fair Fight! by Defeating a Biomech", "points": 3, "cat": "Enemy Combat", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-fair-fight"], "grades": {}, "toast": "Fair? It had a cannon. You had a haircut. Well done."},
+  {"id": "bioc-ach-0089", "title": "Pull the Other One", "desc": "Clear Cracker by Defeating Five Biomechs", "points": 3, "cat": "Enemy Combat", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-cracker"], "grades": {}, "toast": "Five cracked open. No paper hats, though. Swizz."},
+  {"id": "bioc-ach-0090", "title": "Nuts and Bolts", "desc": "Clear Biomech Sweeper by Defeating 15 Biomechs", "points": 5, "cat": "Enemy Combat", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-biomech-sweeper"], "grades": {}, "toast": "Fifteen. The street's all washers and regret."},
+  {"id": "bioc-ach-0091", "title": "Tin Opener", "desc": "Clear Come Out and Play with an Adrenaline Finisher on a Biomech", "points": 4, "cat": "Enemy Combat", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-come-out-and-play"], "grades": {}, "toast": "Pop. Like a tin of beans, but shoutier."},
+  {"id": "bioc-ach-0092", "title": "Scrap Merchant", "desc": "Clear Every Biomech Challenge", "points": 5, "cat": "Enemy Combat", "kind": "set", "secret": false, "safe": "", "all": ["bioc-ch-bold-approach", "bioc-ch-fair-fight", "bioc-ch-cracker", "bioc-ch-biomech-sweeper", "bioc-ch-come-out-and-play"], "grades": {}, "toast": "Biomechs in every state from dented to dismantled. There's decent money in scrap, you know."},
+  {"id": "bioc-ach-0093", "title": "Grounded", "desc": "Clear Anti-Air Measures! by Destroying a Polycraft", "points": 3, "cat": "Enemy Combat", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-anti-air"], "grades": {}, "toast": "No pudding and straight to bed."},
+  {"id": "bioc-ach-0094", "title": "Some Assembly Required", "desc": "Clear Torn Into Pieces by Destroying a Polycraft in Flight", "points": 3, "cat": "Enemy Combat", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-torn"], "grades": {}, "toast": "It's raining bits. Umbrella up."},
+  {"id": "bioc-ach-0095", "title": "Recycling Centre", "desc": "Clear Poly Cruncher by Destroying 10 Polycrafts", "points": 5, "cat": "Enemy Combat", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-poly-cruncher"], "grades": {}, "toast": "Ten of them, flat-packed. The Swedes would be proud."},
+  {"id": "bioc-ach-0096", "title": "Chopper Dropper", "desc": "Clear Spence is in the Air with an Adrenaline Finisher on a Polycraft", "points": 4, "cat": "Enemy Combat", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-spence-air"], "grades": {}, "toast": "Romance is dead, and so is that helicopter thing."},
+  {"id": "bioc-ach-0097", "title": "No-Fly Zone", "desc": "Clear Every Polycraft Challenge", "points": 5, "cat": "Enemy Combat", "kind": "set", "secret": false, "safe": "", "all": ["bioc-ch-anti-air", "bioc-ch-torn", "bioc-ch-poly-cruncher", "bioc-ch-spence-air"], "grades": {}, "toast": "The skies are clear. The ground, less so. Mind the rotor blades."},
+  {"id": "bioc-ach-0098", "title": "Public Enemy Number One", "desc": "Clear Every Enemy Combat Challenge", "points": 10, "cat": "Enemy Combat", "kind": "category", "secret": false, "safe": "", "all": ["bioc-ch-blood-trial", "bioc-ch-slayer", "bioc-ch-headshot-bonanza", "bioc-ch-nemesis", "bioc-ch-bold-approach", "bioc-ch-fair-fight", "bioc-ch-cracker", "bioc-ch-biomech-sweeper", "bioc-ch-come-out-and-play", "bioc-ch-anti-air", "bioc-ch-torn", "bioc-ch-poly-cruncher", "bioc-ch-spence-air"], "grades": {}, "toast": "Grunts, mechs, flying things. If it moved, it doesn't now."},
+  {"id": "bioc-ach-0099", "title": "Ready for My Close-Up", "desc": "Clear Close Up with a Zoomed-In Kill", "points": 2, "cat": "Weapon Usage", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-close-up"], "grades": {}, "toast": "Say cheese. Oh, he can't."},
+  {"id": "bioc-ach-0100", "title": "Buy One, Get One Dead", "desc": "Clear Two Hit Wonder by Killing Two Grunts with One HIKER Shell", "points": 3, "cat": "Weapon Usage", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-two-hit-wonder"], "grades": {}, "toast": "Two down, one shell. Your accountant's delighted."},
+  {"id": "bioc-ach-0101", "title": "Swing Vote", "desc": "Clear Drive-by with Three HIKER Kills While Swinging", "points": 5, "cat": "Weapon Usage", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-drive-by"], "grades": {}, "toast": "Shotgun, rope, three blokes. It's a niche hobby but you're good at it."},
+  {"id": "bioc-ach-0102", "title": "Ramblers' Association", "desc": "Clear Lead Sprayer with 30 HIKER Kills", "points": 4, "cat": "Weapon Usage", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-lead-sprayer"], "grades": {}, "toast": "Thirty with the HIKER. Always follow the countryside code."},
+  {"id": "bioc-ach-0103", "title": "Take a HIKER", "desc": "Clear Every Zoom and HIKER Challenge", "points": 5, "cat": "Weapon Usage", "kind": "set", "secret": false, "safe": "", "all": ["bioc-ch-close-up", "bioc-ch-two-hit-wonder", "bioc-ch-drive-by", "bioc-ch-lead-sprayer"], "grades": {}, "toast": "Up close or down the sights, it all ends the same way for them."},
+  {"id": "bioc-ach-0104", "title": "Pineapple Surprise", "desc": "Clear Kaboom with a Grenade Kill", "points": 2, "cat": "Weapon Usage", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-kaboom"], "grades": {}, "toast": "Did exactly what it said on the tin."},
+  {"id": "bioc-ach-0105", "title": "Sharing Platter", "desc": "Clear The Turn by Killing Four Enemies with One Grenade", "points": 4, "cat": "Weapon Usage", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-the-turn"], "grades": {}, "toast": "One between four. Nobody went hungry."},
+  {"id": "bioc-ach-0106", "title": "Five-a-Side", "desc": "Clear The River by Killing Five Enemies with One Grenade", "points": 5, "cat": "Weapon Usage", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-the-river"], "grades": {}, "toast": "That's a whole team and nobody left to ring the subs."},
+  {"id": "bioc-ach-0107", "title": "Pulling the Pin", "desc": "Clear Every Grenade Challenge", "points": 5, "cat": "Weapon Usage", "kind": "set", "secret": false, "safe": "", "all": ["bioc-ch-kaboom", "bioc-ch-the-turn", "bioc-ch-the-river"], "grades": {}, "toast": "Count to three, then stop caring. A masterclass."},
+  {"id": "bioc-ach-0108", "title": "Lock Stock", "desc": "Clear Man Locked Up with a Tarantula Lock-On Kill", "points": 3, "cat": "Weapon Usage", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-man-locked-up"], "grades": {}, "toast": "A guided missile for one man. Proportionate, that's you."},
+  {"id": "bioc-ach-0109", "title": "Not Exactly Rocket Science", "desc": "Clear Rocket Man with 10 Tarantula Kills", "points": 4, "cat": "Weapon Usage", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-rocket-man"], "grades": {}, "toast": "Ten rockets, ten regrets. Theirs."},
+  {"id": "bioc-ach-0110", "title": "Death on a String", "desc": "Clear Air to Surface with Six Tarantula Kills While Swinging", "points": 6, "cat": "Weapon Usage", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-air-to-surface"], "grades": {}, "toast": "Rockets. From a rope. Isaac Newton is lying down in a dark room."},
+  {"id": "bioc-ach-0111", "title": "Itsy Bitsy Tarantula", "desc": "Clear Every Tarantula Challenge", "points": 5, "cat": "Weapon Usage", "kind": "set", "secret": false, "safe": "", "all": ["bioc-ch-man-locked-up", "bioc-ch-rocket-man", "bioc-ch-air-to-surface"], "grades": {}, "toast": "Climbed up a water spout, locked on, and blew the water spout to kingdom come."},
+  {"id": "bioc-ach-0112", "title": "Who Let That Out?", "desc": "Clear Stroke of Luck with a Bulldog Kill", "points": 2, "cat": "Weapon Usage", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-stroke-of-luck"], "grades": {}, "toast": "Good boy."},
+  {"id": "bioc-ach-0113", "title": "Signed For", "desc": "Clear Explosive Delivery with Two Bulldog Kills While Swinging", "points": 4, "cat": "Weapon Usage", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-explosive-delivery"], "grades": {}, "toast": "Sorry we missed you. We did not miss you."},
+  {"id": "bioc-ach-0114", "title": "Walkies", "desc": "Clear Let the Dog Out by Killing Three Enemies with One Bulldog Shot", "points": 4, "cat": "Weapon Usage", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-let-the-dog-out"], "grades": {}, "toast": "Three in one go. Remember to bag it up afterwards."},
+  {"id": "bioc-ach-0115", "title": "Long-Distance Fetch", "desc": "Clear Bulldog's Eye with a Double Kill from 120 Metres", "points": 6, "cat": "Weapon Usage", "kind": "single", "secret": false, "safe": "", "all": ["bioc-ch-bulldogs-eye"], "grades": {}, "toast": "A hundred and twenty metres. They're still wondering who threw that."},
+  {"id": "bioc-ach-0116", "title": "Best in Show", "desc": "Clear Every Bulldog Challenge", "points": 5, "cat": "Weapon Usage", "kind": "set", "secret": false, "safe": "", "all": ["bioc-ch-stroke-of-luck", "bioc-ch-explosive-delivery", "bioc-ch-let-the-dog-out", "bioc-ch-bulldogs-eye"], "grades": {}, "toast": "Sit. Stay. Explode. Give that dog a biscuit."},
+  {"id": "bioc-ach-0117", "title": "Loose Cannon", "desc": "Clear Every Weapon Usage Challenge", "points": 10, "cat": "Weapon Usage", "kind": "category", "secret": false, "safe": "", "all": ["bioc-ch-close-up", "bioc-ch-two-hit-wonder", "bioc-ch-drive-by", "bioc-ch-lead-sprayer", "bioc-ch-kaboom", "bioc-ch-the-turn", "bioc-ch-the-river", "bioc-ch-man-locked-up", "bioc-ch-rocket-man", "bioc-ch-air-to-surface", "bioc-ch-stroke-of-luck", "bioc-ch-explosive-delivery", "bioc-ch-let-the-dog-out", "bioc-ch-bulldogs-eye"], "grades": {}, "toast": "Every weapon mastered, and you've still mostly used your fist. Priorities."},
+  {"id": "bioc-ach-0118", "title": "Management Restructure", "desc": "Defeat All Three Act Bosses", "points": 6, "cat": "Bosses and Full Set", "kind": "category", "secret": false, "safe": "", "all": ["bioc-story-a1c3-buraq", "bioc-story-a2c2-mohole", "bioc-story-a3c1-constructor"], "grades": {}, "toast": "Three bosses, three vacancies. Do not put this on your CV."},
+  {"id": "bioc-ach-0119", "title": "Challenge Accepted", "desc": "Clear Every Challenge in the Game", "points": 22, "cat": "Bosses and Full Set", "kind": "category", "secret": false, "safe": "", "all": ["bioc-ch-first-swing", "bioc-ch-reel-in", "bioc-ch-leap-up", "bioc-ch-swinger", "bioc-ch-speed-swinger", "bioc-ch-monkey-man", "bioc-ch-kick-back", "bioc-ch-hand-to-hand", "bioc-ch-jabber-man", "bioc-ch-worthy-foe", "bioc-ch-feel-the-beat", "bioc-ch-train-block", "bioc-ch-train-wreck", "bioc-ch-incoming", "bioc-ch-barrage", "bioc-ch-shellshock", "bioc-ch-receiving-end", "bioc-ch-pinball", "bioc-ch-pull", "bioc-ch-pitcher", "bioc-ch-whoo-paah", "bioc-ch-lash-out", "bioc-ch-crowd-control", "bioc-ch-whip-em-good", "bioc-ch-go-to-heaven", "bioc-ch-down-to-earth", "bioc-ch-shoot-em-up", "bioc-ch-blood-trial", "bioc-ch-slayer", "bioc-ch-headshot-bonanza", "bioc-ch-nemesis", "bioc-ch-bold-approach", "bioc-ch-fair-fight", "bioc-ch-cracker", "bioc-ch-biomech-sweeper", "bioc-ch-come-out-and-play", "bioc-ch-anti-air", "bioc-ch-torn", "bioc-ch-poly-cruncher", "bioc-ch-spence-air", "bioc-ch-close-up", "bioc-ch-two-hit-wonder", "bioc-ch-drive-by", "bioc-ch-lead-sprayer", "bioc-ch-kaboom", "bioc-ch-the-turn", "bioc-ch-the-river", "bioc-ch-man-locked-up", "bioc-ch-rocket-man", "bioc-ch-air-to-surface", "bioc-ch-stroke-of-luck", "bioc-ch-explosive-delivery", "bioc-ch-let-the-dog-out", "bioc-ch-bulldogs-eye", "bioc-story-a1c3-buraq", "bioc-story-a2c2-mohole", "bioc-story-a3c1-constructor"], "grades": {}, "toast": "Every last one ticked. The list is empty, the city's empty, and you're insufferable. Rightly so."},
+  {"id": "bioc-ach-0120", "title": "Hard Shoulder", "desc": "Clear Act 1 on Hard or Higher", "points": 8, "cat": "Difficulty", "kind": "difficulty", "secret": false, "safe": "", "all": [], "grades": {"a1": 2}, "toast": "You did that the hard way. On purpose. We should talk about it."},
+  {"id": "bioc-ach-0121", "title": "Going Commando", "desc": "Clear Act 1 on Commando", "points": 12, "cat": "Difficulty", "kind": "difficulty", "secret": false, "safe": "", "all": [], "grades": {"a1": 3}, "toast": "Bracing, isn't it? Bit of a breeze."},
+  {"id": "bioc-ach-0122", "title": "The Harder They Fall", "desc": "Clear Act 2 on Hard or Higher", "points": 10, "cat": "Difficulty", "kind": "difficulty", "secret": false, "safe": "", "all": [], "grades": {"a2": 2}, "toast": "Harder, sweatier, considerably more bruised."},
+  {"id": "bioc-ach-0123", "title": "Nothing Underneath", "desc": "Clear Act 2 on Commando", "points": 15, "cat": "Difficulty", "kind": "difficulty", "secret": false, "safe": "", "all": [], "grades": {"a2": 3}, "toast": "Two acts, full Commando, no safety net and no pants. Heroic."},
+  {"id": "bioc-ach-0124", "title": "Perfectly Normal Behaviour", "desc": "Finish All Three Acts on Normal or Higher", "points": 10, "cat": "Difficulty", "kind": "difficulty", "secret": false, "safe": "", "all": [], "grades": {"a1": 1, "a2": 1, "a3": 1}, "toast": "Perfectly normal. Man, arm, grappling hook, body count. Nothing to see here."},
+  {"id": "bioc-ach-0125", "title": "Hard as Nails", "desc": "Finish All Three Acts on Hard or Higher", "points": 20, "cat": "Difficulty", "kind": "difficulty", "secret": false, "safe": "", "all": [], "grades": {"a1": 2, "a2": 2, "a3": 2}, "toast": "Hard mode, dealt with. The nails have asked for your autograph."},
+  {"id": "bioc-ach-0126", "title": "Full Commando", "desc": "Finish All Three Acts on Commando", "points": 35, "cat": "Difficulty", "kind": "difficulty", "secret": false, "safe": "", "all": [], "grades": {"a1": 3, "a2": 3, "a3": 3}, "toast": "The toughest thing the game's got, and you've left it on its arse. Take a bow. Mind the arm."}
+];
+
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const I = Object.fromEntries(ITEMS.map(i => [i.id, i])), A = Object.fromEntries(ACHIEVEMENTS.map(a => [a.id, a]));
+const D = Object.fromEntries(DIFFS.map(d => [d.id, d])), DK = Object.fromEntries(DIFFS.map(d => [d.key, d]));
+const FEEDS = {};
+for (const a of ACHIEVEMENTS) {
+  for (const id of a.all) (FEEDS[id] = FEEDS[id] || []).push(a);
+  for (const k in a.grades) (FEEDS[DK[k].id] = FEEDS[DK[k].id] || []).push(a);
+}
+
+// ---------- state
+const isIso = s => typeof s === "string" && /^\d{4}-\d\d-\d\dT.*(Z|[+-]\d\d:\d\d)$/.test(s) && !isNaN(Date.parse(s));
+const blank = () => ({v: 1, game: CODE, ticks: {}, grades: {}, awards: {}, reveal: {}, resume: null, notify: window.MediaDashboardGuide?.popups!==false});
+function clean(raw) { // tolerate old or partial saves; report what was skipped
+  const s = blank(); let skipped = 0;
+  if (!raw || typeof raw !== "object") return {s, skipped};
+  const obj = o => o && typeof o === "object" && !Array.isArray(o) ? o : {};
+  for (const [k, v] of Object.entries(obj(raw.ticks))) { if (!I[k]) skipped++; else if (v) s.ticks[k] = isIso(v) ? v : null; }
+  for (const [k, v] of Object.entries(obj(raw.grades))) { if (!DK[k]) skipped++; else if ([1, 2, 3].includes(v)) s.grades[k] = v; }
+  for (const [k, v] of Object.entries(obj(raw.awards))) { if (!A[k]) skipped++; else s.awards[k] = isIso(v) ? v : null; }
+  for (const k of Object.keys(obj(raw.reveal))) if (I[k]) s.reveal[k] = 1;
+  if (raw.resume && (I[raw.resume] || D[raw.resume])) s.resume = raw.resume;
+  if (typeof (raw.notify ?? raw.toasts) === "boolean") s.notify = raw.notify ?? raw.toasts; // called toasts before
+  return {s, skipped};
+}
+let S = blank();
+try { S = clean(JSON.parse(localStorage.getItem(KEY) || "null")).s; } catch (e) {}
+const has = id => Object.prototype.hasOwnProperty.call(S.ticks, id);
+const won = id => Object.prototype.hasOwnProperty.call(S.awards, id);
+const now = () => new Date().toISOString();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+// ---------- scoring
+function prog(a) {
+  const gk = Object.keys(a.grades);
+  return {n: a.all.filter(has).length + gk.filter(k => (S.grades[k] || 0) >= a.grades[k]).length, m: a.all.length + gk.length};
+}
+function recompute() {
+  const fresh = [], t = now();
+  for (const a of ACHIEVEMENTS) {
+    const p = prog(a), met = p.n === p.m;
+    if (met && !won(a.id)) { S.awards[a.id] = t; fresh.push(a); }
+    else if (!met && won(a.id)) delete S.awards[a.id];
+  }
+  return fresh;
+}
+const earned = () => ACHIEVEMENTS.reduce((n, a) => n + (won(a.id) ? a.points : 0), 0);
+const logged = () => Object.keys(S.ticks).length + Object.keys(S.grades).length;
+const UNITS = ITEMS.length + DIFFS.length;
+function publish() {
+  const payload = {
+    earned: earned(), total: TOTAL, objectives: {completed: logged(), total: UNITS},
+    achievements: ACHIEVEMENTS.filter(a => won(a.id)).map(a => {
+      const o = {id: a.id, title: a.title + " - " + a.desc, points: a.points};
+      if (S.awards[a.id]) o.earnedAt = S.awards[a.id];
+      return o;
+    })
+  };
+  try { localStorage.setItem("gamerscore", JSON.stringify(payload)); } catch (e) {}
+  try { window.MediaDashboardGamerscore?.publish(payload); } catch (e) {}
+}
+function commit(silent) { // every change to the log comes through here
+  const fresh = recompute(); save(); publish(); render();
+  if (!silent && S.notify) fresh.forEach(toast);
+}
+function setTick(id, on) {
+  if (on) { S.ticks[id] = S.ticks[id] || now(); S.resume = id; ui.prompt = promptFor(id) ? id : ui.prompt; }
+  else { delete S.ticks[id]; if (ui.prompt === id) ui.prompt = null; }
+  commit();
+}
+function setGrade(key, v) {
+  if (v) { S.grades[key] = v; S.resume = DK[key].id; } else delete S.grades[key];
+  commit();
+}
+
+// ---------- names (spoiler-safe until logged or revealed)
+const open = i => i.kind !== "story" || has(i.id) || S.reveal[i.id];
+const label = i => open(i) ? i.name : i.safe;
+const achTitle = a => a.secret && !won(a.id) ? "Secret achievement" : a.title;
+const achDesc = a => a.secret && !won(a.id) ? a.safe : a.desc;
+
+// ---------- view building
+const ui = {view: "campaign", filter: "all", sort: "list", openAch: null, prompt: null, confirm: null};
+const bar = (n, m) => `<div class="bar" aria-hidden="true"><i style="width:${m ? n / m * 100 : 0}%"></i></div>`;
+function chip(a, k, text, one) {
+  const p = prog(a), w = won(a.id), hot = !w && one && p.m - p.n === 1;
+  const t = w ? "✓ " + text : text;
+  return `<button type="button" class="chip${w ? " won" : hot ? " hot" : ""}" data-k="${k}:${a.id}" data-ach="${a.id}" aria-label="${esc(`${achTitle(a)}: ${achDesc(a)}, ${a.points}G, ${w ? "earned" : p.n + " of " + p.m + (hot ? ", next tick earns it" : "")}`)}">${t}</button>`;
+}
+function chipsFor(i) {
+  const f = FEEDS[i.id], done = has(i.id), own = f.find(a => a.all.length === 1);
+  const set = f.find(a => a.kind === (i.kind === "story" ? "chapter" : "set")) || f.find(a => a.kind === "finish");
+  const p = prog(set), nm = set.kind === "finish" ? "Credits" : i.kind === "story" ? "Chapter" : "Set";
+  return chip(own, i.id, own.points + "G", false) + chip(set, i.id, `${nm} ${p.n}/${p.m}`, !done);
+}
+function row(i) {
+  const d = has(i.id), o = open(i);
+  const nm = i.kind === "story" && !o ? i.short : i.name;
+  return `<div class="row${d ? " done" : ""}" data-item="${i.id}">
+<input type="checkbox" class="hex" id="t-${i.id}" data-k="t:${i.id}" data-tick="${i.id}"${d ? " checked" : ""}>
+<label for="t-${i.id}"><span class="nm${o ? "" : " hid"}">${esc(nm)}</span>${i.req ? `<span class="sub">${esc(i.req)}</span>` : ""}${i.tip && !d ? `<span class="sub">Tip: ${esc(i.tip)}</span>` : ""}${i.warn && !d ? `<span class="warn">${esc(i.warn)}</span>` : ""}</label>
+<div class="chips">${o ? "" : `<button type="button" class="chip" data-reveal="${i.id}" data-k="r:${i.id}" aria-label="Reveal the name of ${esc(i.safe)}">Reveal</button>`}${chipsFor(i)}</div>
+</div>${ui.prompt === i.id ? promptHtml(i.id) : ""}`;
+}
+function promptFor(id) {
+  if (GRADE_PROMPTS[id]) return S.grades[GRADE_PROMPTS[id]] ? null : {grade: GRADE_PROMPTS[id]};
+  const l = (ITEM_PROMPTS[id] || []).filter(x => !has(x));
+  return l.length ? {items: l} : null;
+}
+function promptHtml(id) {
+  const p = promptFor(id); if (!p) return "";
+  const body = p.grade
+    ? `<b>${DK[p.grade].act} cleared.</b> Which difficulty was that on?<div>${[1, 2, 3].map(v => `<button type="button" class="btn" data-k="pg:${v}" data-grade="${p.grade}:${v}">${GRADES[v]}</button>`).join("")}`
+    : `<b>Good spot for ${p.items.length > 1 ? "these challenges" : "this challenge"}.</b> Tick ${p.items.length > 1 ? "any" : "it if"} you cleared:<div>${p.items.map(x => `<button type="button" class="btn" data-k="pi:${x}" data-ptick="${x}">${esc(I[x].name)}</button>`).join("")}`;
+  return `<div class="prompt" role="group" aria-label="Suggestion">${body}<button type="button" class="btn" data-k="px" data-pclose>Not now</button></div></div>`;
+}
+function head(key, title, list, unit) {
+  const n = list.filter(i => has(i.id)).length, left = list.length - n;
+  const act = ui.confirm === key
+    ? `<button type="button" class="btn go" data-k="my:${key}" data-markyes="${key}">Yes, tick ${left}</button><button type="button" class="btn" data-k="mn:${key}" data-markno>Cancel</button>`
+    : left ? `<button type="button" class="btn" data-k="m:${key}" data-mark="${key}" aria-label="Mark all in ${esc(title)}">Mark all</button>` : "";
+  return `<div class="card-head"><div class="ttl"><h3>${esc(title)}</h3><span class="count">${n} of ${list.length} ${unit}</span></div>${act}</div>`;
+}
+const listOf = key => ITEMS.filter(i => i.ch === key || i.group === key);
+function strip() {
+  const e = earned(), near = ACHIEVEMENTS.map(a => ({a, p: prog(a)})).filter(x => !won(x.a.id) && x.p.m > 1 && x.p.n > 0)
+    .sort((x, y) => (x.p.m - x.p.n) - (y.p.m - y.p.n) || y.p.n / y.p.m - x.p.n / x.p.m).slice(0, 3);
+  return `<div class="card strip"><div class="big">${e}<small> / ${TOTAL}G</small></div><div>${bar(e, TOTAL)}</div>
+<div class="count">${ACHIEVEMENTS.filter(a => won(a.id)).length} of ${ACHIEVEMENTS.length} achievements</div>
+<div class="near">${near.length ? "Closest: " + near.map(({a, p}) => chip(a, "near", `${esc(achTitle(a))} ${p.n}/${p.m}`, true)).join("") : "Tick your first mission and the points start landing."}</div></div>`;
+}
+const V = {
+  campaign() {
+    let h = strip();
+    for (const act of ["Act 1", "Act 2", "Act 3"]) {
+      const l = ITEMS.filter(i => i.act === act), aa = ACHIEVEMENTS.find(a => a.cat === act && (a.kind === "act" || a.kind === "finish")), p = prog(aa);
+      h += `<div class="sec"><h2>${act}</h2><p>${l.filter(i => has(i.id)).length} of ${l.length} missions</p>${chip(aa, "act", `${aa.kind === "finish" ? "Credits" : "Whole act"} ${p.n}/${p.m}`, true)}</div><div class="grid">`;
+      for (const c of CHAPTERS.filter(c => c.act === act))
+        h += `<section class="card" aria-label="${act} ${c.name}">${head(c.key, c.name, listOf(c.key), "missions")}<div class="rows wire">${listOf(c.key).map(row).join("")}</div></section>`;
+      h += "</div>";
+    }
+    return h + `<p class="lead" style="margin-top:18px">Tick a mission when the game moves you on to the next one. The last one counts when the credits roll.</p>`;
+  },
+  challenges() {
+    let h = `<p class="lead">This follows the game's own challenge list. Tick one when the game marks it complete. Your ticks stay put across runs.</p>`;
+    for (const cat of CATEGORIES) {
+      const l = ITEMS.filter(i => i.cat === cat), aa = ACHIEVEMENTS.find(a => a.kind === "category" && a.cat === cat), p = prog(aa);
+      h += `<div class="sec"><h2>${cat}</h2><p>${l.filter(i => has(i.id)).length} of ${l.length}</p>${chip(aa, "cat", `Whole category ${p.n}/${p.m}`, true)}</div><div class="grid">`;
+      for (const g of GROUPS.filter(g => g.cat === cat))
+        h += `<section class="card" aria-label="${esc(g.name)}">${head(g.key, g.name, listOf(g.key), "challenges")}<div class="rows">${listOf(g.key).map(row).join("")}</div></section>`;
+      h += "</div>";
+    }
+    const bs = ACHIEVEMENTS.filter(a => a.cat === "Bosses and Full Set");
+    return h + `<div class="sec"><h2>Bosses</h2><p>Granted automatically from your Campaign ticks</p></div><section class="card strip" aria-label="Bosses"><div>${BOSSES.map(b => `<div>${has(b.id) ? "✓ " + esc(b.name) : "Hidden until you beat the boss"}</div>`).join("")}</div><div class="near">${bs.map(a => { const p = prog(a); return chip(a, "boss", `${esc(a.title)} ${p.n}/${p.m}`, true); }).join("")}</div></section>`;
+  },
+  difficulty() {
+    return `<p class="lead">Set the highest difficulty you have cleared each act on. A higher one covers those below it, so a Commando run fills in Hard and Normal.</p>` +
+      DIFFS.map(d => { const v = S.grades[d.key] || 0;
+        return `<fieldset class="grade card" data-item="${d.id}"><legend>${d.act} cleared on</legend><div class="opts">${GRADES.map((g, n) => `<label class="opt${n && n < v ? " imp" : ""}"><input type="radio" name="g-${d.key}" value="${n}" data-k="g:${d.key}:${n}" data-gradepick="${d.key}"${n === v ? " checked" : ""}>${g}</label>`).join("")}</div>
+<div class="feeds">${FEEDS[d.id].map(a => { const p = prog(a); return chip(a, d.id, `${esc(a.title)} ${p.m > 1 ? p.n + "/" + p.m : a.points + "G"}`, true); }).join("")}</div></fieldset>`; }).join("");
+  },
+  achievements() {
+    const e = earned(), n = ACHIEVEMENTS.filter(a => won(a.id)).length;
+    let l = ACHIEVEMENTS.filter(a => ui.filter === "all" || won(a.id) === (ui.filter === "earned"));
+    const pill = (v, t) => `<button type="button" class="pill" data-k="f:${v}" data-filter="${v}" aria-pressed="${ui.filter === v}">${t}</button>`;
+    let h = `<div class="card strip"><div class="big">${e}<small> / ${TOTAL}G</small></div><div>${bar(e, TOTAL)}</div><div class="count">${n} of ${ACHIEVEMENTS.length} earned</div></div>
+<div class="tools">${pill("all", "All")}${pill("earned", "Earned")}${pill("unearned", "Unearned")}<label>Sort by <select data-k="sort" data-sort>${[["list", "List order"], ["points", "Points"], ["recent", "Recently earned"]].map(([v, t]) => `<option value="${v}"${ui.sort === v ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>`;
+    if (!l.length) return h + `<p class="lead" style="margin-top:14px">${ui.filter === "earned" ? "Nothing earned yet. The first mission will fix that." : "All 1000G earned. Nothing left to chase."}</p>`;
+    if (ui.sort === "list") {
+      for (const c of [...new Set(l.map(a => a.cat))]) {
+        const all = ACHIEVEMENTS.filter(a => a.cat === c), w = all.filter(a => won(a.id));
+        h += `<div class="sec"><h2>${c}</h2><p>${w.length} of ${all.length} · ${w.reduce((s, a) => s + a.points, 0)} / ${all.reduce((s, a) => s + a.points, 0)}G</p></div><section class="card" aria-label="${c}">${l.filter(a => a.cat === c).map(achRow).join("")}</section>`;
+      }
+      return h;
+    }
+    l = l.map((a, x) => ({a, x})).sort((p, q) => ui.sort === "points" ? q.a.points - p.a.points || p.x - q.x
+      : (won(q.a.id) - won(p.a.id)) || String(S.awards[q.a.id] || "").localeCompare(String(S.awards[p.a.id] || "")) || p.x - q.x).map(o => o.a);
+    return h + `<section class="card" style="margin-top:14px" aria-label="Achievements">${l.map(achRow).join("")}</section>`;
+  }
+};
+const fmt = s => s ? new Date(s).toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"}) : "Date not recorded";
+function achRow(a) {
+  const w = won(a.id), p = prog(a), o = ui.openAch === a.id;
+  const links = [...a.all.map(id => ({id, t: label(I[id]), d: has(id)})), ...Object.keys(a.grades).map(k => ({id: DK[k].id, t: `${DK[k].act} on ${GRADES[a.grades[k]]}${a.grades[k] < 3 ? " or higher" : ""}`, d: (S.grades[k] || 0) >= a.grades[k]}))];
+  return `<article class="ach${w ? " won" : ""}" data-achrow="${a.id}"><button type="button" class="ach-b" data-k="a:${a.id}" data-toggle="${a.id}" aria-expanded="${o}">
+<span class="pts">${a.points}G</span><span class="ach-t"><b>${esc(achTitle(a))}</b><span class="sub">${esc(achDesc(a))}</span></span>
+<span class="ach-m">${w ? fmt(S.awards[a.id]) : p.m > 1 ? `${p.n} of ${p.m}${bar(p.n, p.m)}` : "Not yet"}</span></button>${o ? `<div class="ach-d">${w ? `<q>${esc(a.toast)}</q>` : ""}<span class="sub">Fed by</span><div class="feeds">${links.map(x => `<button type="button" class="chip${x.d ? " won" : ""}" data-k="j:${a.id}:${x.id}" data-jump="${x.id}">${x.d ? "✓ " : ""}${esc(x.t)}</button>`).join("")}</div></div>` : ""}</article>`;
+}
+
+// ---------- render, keeping focus and scroll exactly where they were
+const main = $("#main"), nav = $("#nav"), crumb = $("#crumb");
+function render() {
+  const act = document.activeElement, inMain = main.contains(act), k = inMain && act.dataset.k;
+  const home = inMain && act.closest("[data-item]")?.dataset.item, y = scrollY;
+  main.innerHTML = V[ui.view]();
+  crumb.textContent = VIEWS.find(v => v[0] === ui.view)[1];
+  $("#navg").innerHTML = `${earned()}<small> / ${TOTAL}G</small>`;
+  for (const t of $$("[role=tab]", nav)) { const on = t.dataset.view === ui.view; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; }
+  main.setAttribute("aria-labelledby", "tab-" + ui.view);
+  if (inMain) {
+    const f = (k && $(`[data-k="${CSS.escape(k)}"]`, main)) || (home && focusOf(home)) || null;
+    if (f) f.focus({preventScroll: true});
+  }
+  if (Math.abs(scrollY - y) > 1) scrollTo(0, y);
+}
+const focusOf = id => I[id] ? $(`[data-k="t:${id}"]`, main) : D[id] ? $(`[data-item="${id}"] input:checked`, main) : null;
+const kFocus = k => { const e = $(`[data-k="${CSS.escape(k)}"]`, main); if (e) e.focus({preventScroll: true}); };
+
+// ---------- navigation. History is a bonus: everything works without it
+let depth = 0;
+const snap = () => ({bioc: 1, depth, y: scrollY, view: ui.view, filter: ui.filter, sort: ui.sort, openAch: ui.openAch, q: lastQ, f: document.activeElement?.dataset?.k || null});
+let lastQ = "";
+try { history.scrollRestoration = "manual"; history.replaceState(snap(), ""); } catch (e) {}
+function leave() { try { history.replaceState(snap(), ""); depth++; } catch (e) {} }
+function arrive() { try { history.pushState(snap(), ""); } catch (e) { depth = Math.max(0, depth - 1); } }
+const dockAt = () => Math.max(0, Math.round(main.getBoundingClientRect().top + scrollY - nav.getBoundingClientRect().bottom));
+function navigate(view) { // at the top nothing moves; past the hero the header stays docked
+  if (view === ui.view) return;
+  const docked = scrollY > 0 && scrollY >= dockAt() - 2;
+  leave(); ui.view = view; ui.confirm = null; render(); if (docked) scrollTo(0, dockAt()); arrive();
+}
+addEventListener("popstate", e => {
+  const s = e.state; if (!s || !s.bioc) return;
+  if (modalOpen) closeModal(true);
+  depth = s.depth; Object.assign(ui, {view: s.view, filter: s.filter, sort: s.sort, openAch: s.openAch}); lastQ = s.q || "";
+  render(); scrollTo(0, s.y); if (s.f) kFocus(s.f);
+});
+function bring(el, box) {
+  if (!el) return;
+  const r = (box || el).getBoundingClientRect(), top = nav.getBoundingClientRect().height + 65;
+  scrollTo(0, Math.max(0, scrollY + r.top - top - Math.max(16, (innerHeight - top - r.height) / 3)));
+  el.focus({preventScroll: true});
+  const b = box || el; b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 1700);
+}
+function jumpItem(id) {
+  leave(); ui.view = D[id] ? "difficulty" : I[id].kind === "story" ? "campaign" : "challenges"; render();
+  bring(focusOf(id), $(`[data-item="${id}"]`, main)); arrive();
+}
+function jumpAch(id) {
+  leave(); ui.view = "achievements"; ui.openAch = id; if (ui.filter !== "all" && won(id) !== (ui.filter === "earned")) ui.filter = "all"; render();
+  bring($(`[data-k="a:${id}"]`, main), $(`[data-achrow="${id}"]`, main)); arrive();
+}
+const resume = () => jumpItem(S.resume || ITEMS[0].id);
+
+// ---------- events in the page
+main.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.tick) setTick(t.dataset.tick, t.checked);
+  else if (t.dataset.gradepick) setGrade(t.dataset.gradepick, +t.value);
+  else if ("sort" in t.dataset) { ui.sort = t.value; render(); }
+});
+main.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.reveal) { S.reveal[d.reveal] = 1; save(); render(); }
+  else if (d.ach) jumpAch(d.ach);
+  else if (d.jump) jumpItem(d.jump);
+  else if (d.toggle) { ui.openAch = ui.openAch === d.toggle ? null : d.toggle; render(); }
+  else if (d.filter) { ui.filter = d.filter; render(); }
+  else if (d.mark) { ui.confirm = d.mark; render(); kFocus("my:" + d.mark); }
+  else if ("markno" in d) { const c = ui.confirm; ui.confirm = null; render(); kFocus("m:" + c); }
+  else if (d.markyes) {
+    const l = listOf(d.markyes).filter(i => !has(i.id)), t = now(); ui.confirm = null;
+    for (const i of l) { S.ticks[i.id] = t; S.resume = i.id; if (GRADE_PROMPTS[i.id] && promptFor(i.id)) ui.prompt = i.id; }
+    commit(); if (l.length) focusOf(l[l.length - 1].id)?.focus({preventScroll: true});
+  }
+  else if (d.ptick) { const from = ui.prompt; setTick(d.ptick, true); if (from) ui.prompt = promptFor(from) ? from : null; S.resume = from || S.resume; save(); render(); if (from) kFocus("t:" + from); }
+  else if (d.grade) { const from = ui.prompt, [k, v] = d.grade.split(":"); ui.prompt = null; setGrade(k, +v); if (from) { S.resume = from; save(); kFocus("t:" + from); } }
+  else if ("pclose" in d) { const from = ui.prompt; ui.prompt = null; render(); kFocus("t:" + from); }
+});
+nav.addEventListener("click", e => { const t = e.target.closest("[role=tab]"); if (t) navigate(t.dataset.view); });
+nav.addEventListener("keydown", e => {
+  const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (!d || !e.target.matches("[role=tab]")) return;
+  const i = VIEWS.findIndex(v => v[0] === ui.view), n = VIEWS[(i + d + VIEWS.length) % VIEWS.length][0];
+  navigate(n); $("#tab-" + n).focus({preventScroll: true}); e.preventDefault();
+});
+
+// ---------- toasts: 15 seconds each on screen, the rest wait their turn
+const tray = $("#toasts"), queue = []; let live = 0;
+function toast(a) { queue.push(a); pump(); }
+function pump() {
+  const max = innerWidth <= 760 ? 1 : 3;
+  while (live < max && queue.length) {
+    const a = queue.shift(), el = document.createElement("div"); live++;
+    el.className = "toast"; el.dataset.toast = a.id;
+    el.innerHTML = `<span class="pts">${a.points}G</span><div><b>${esc(a.title)}</b>${esc(a.desc)}<em>${esc(a.toast)}</em></div><button type="button" tabindex="-1" aria-label="Dismiss notification">×</button>`;
+    let gone = false; const bye = () => { if (gone) return; gone = true; el.remove(); live--; pump(); };
+    $("button", el).addEventListener("click", bye); setTimeout(bye, 15000); tray.append(el);
+  }
+}
+
+// keyboard and pad: if focus moves to something under the pop-ups, they fade so it can be seen
+let lastK = "";
+document.addEventListener("focusin", e => {
+  const el = e.target, k = el.dataset.k || el.id; if (k && k === lastK) return; lastK = k;
+  let see = false;
+  if (tray.children.length && (el.matches(":focus-visible") || document.body.classList.contains("pad"))) {
+    const r = (el.closest(".opt") || el).getBoundingClientRect(), t = tray.getBoundingClientRect();
+    see = r.right > t.left + 8 && r.bottom > t.top + 8 && r.left < t.right && r.top < t.bottom && !tray.contains(el);
+  }
+  tray.classList.toggle("see", see);
+});
+
+// ---------- modals
+let modalOpen = null, back = null;
+function openModal(title, body, onReady) {
+  if (modalOpen) return;
+  back = {el: document.activeElement, k: document.activeElement?.dataset?.k, y: scrollY};
+  const w = document.createElement("div"); w.className = "dim";
+  w.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal-h"><h2 id="mt">${title}</h2><button type="button" class="btn" data-close>Close</button></div><div class="modal-b">${body}</div></div>`;
+  document.body.append(w); modalOpen = w; document.documentElement.style.overflow = "hidden";
+  w.addEventListener("mousedown", e => { if (e.target === w) closeModal(); });
+  $("[data-close]", w).addEventListener("click", () => closeModal());
+  onReady($(".modal-b", w));
+}
+function closeModal(quiet) {
+  if (artDlg.open) { artDlg.close(); return; }
+  if (!modalOpen) return; modalOpen.remove(); modalOpen = null; document.documentElement.style.overflow = "";
+  if (quiet) return; scrollTo(0, back.y);
+  const e = back.el && back.el.isConnected && back.el !== document.body ? back.el : back.k ? $(`[data-k="${CSS.escape(back.k)}"]`) : null; if (e) e.focus({preventScroll: true});
+}
+document.addEventListener("keydown", e => {
+  if (!modalOpen || artDlg.open) return;
+  if (e.key === "Escape") { e.preventDefault(); closeModal(); }
+  if (e.key === "Tab") {
+    const f = $$("button,input,select,textarea,a[href]", modalOpen).filter(x => !x.disabled && x.offsetParent), a = f[0], z = f[f.length - 1];
+    if (!modalOpen.contains(document.activeElement)) { a.focus(); e.preventDefault(); }
+    else if (e.shiftKey && document.activeElement === a) { z.focus(); e.preventDefault(); }
+    else if (!e.shiftKey && document.activeElement === z) { a.focus(); e.preventDefault(); }
+  }
+});
+function openSearch() {
+  openModal("Search", `<input class="inp" type="search" id="q" placeholder="Mission, challenge or achievement" aria-label="Search" autocomplete="off"><div class="list" id="hits" aria-live="polite"></div>`, b => {
+    const q = $("#q", b), out = $("#hits", b);
+    const run = () => {
+      lastQ = q.value; const w = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!w.length) { out.innerHTML = `<p>Hidden missions can be found by act, chapter or number.</p>`; return; }
+      const hit = t => w.every(x => t.toLowerCase().includes(x));
+      const r = [...ITEMS.filter(i => hit(label(i) + " " + i.safe + " " + (i.req || "") + " " + (i.groupName || ""))).map(i => ({id: i.id, t: label(i), g: i.kind === "story" ? "Mission" : "Challenge"})),
+        ...DIFFS.filter(d => hit(d.act + " difficulty normal hard commando")).map(d => ({id: d.id, t: d.act + " difficulty", g: "Difficulty"})),
+        ...ACHIEVEMENTS.filter(a => hit(achTitle(a) + " " + achDesc(a))).map(a => ({a: a.id, t: a.secret && !won(a.id) ? "Secret: " + a.safe : a.title, g: a.points + "G"}))];
+      out.innerHTML = r.length ? r.map(x => `<button type="button" class="res" ${x.a ? `data-ra="${x.a}"` : `data-ri="${x.id}"`}><span>${esc(x.t)}</span><span class="tag">${x.g}</span></button>`).join("") : `<p>Nothing matches. Try a shorter word.</p>`;
+    };
+    q.value = lastQ; q.addEventListener("input", run); run(); q.focus(); q.select();
+    out.addEventListener("click", e => { const t = e.target.closest(".res"); if (!t) return; closeModal(); t.dataset.ra ? jumpAch(t.dataset.ra) : jumpItem(t.dataset.ri); });
+  });
+}
+function backup() { return JSON.stringify({app: "bioc-tracker", game: CODE, title: GAME, exportedAt: now(), state: S}, null, 2); }
+function importText(text) {
+  let j; try { j = JSON.parse(text); } catch (e) { return "That file isn't valid JSON, so nothing was changed."; }
+  const st = j && typeof j === "object" && !Array.isArray(j) ? (j.state && typeof j.state === "object" ? j.state : j) : null;
+  if (!st || (j.game || st.game) !== CODE) return "That backup isn't from the Bionic Commando tracker, so nothing was changed.";
+  const c = clean(st); S = c.s; ui.prompt = null; ui.confirm = null;
+  for (const a of ACHIEVEMENTS) { const p = prog(a); if (p.n === p.m && !won(a.id)) S.awards[a.id] = null; } // no date known, so none invented
+  commit(true);
+  return `Backup restored: ${logged()} logged, ${earned()}G.` + (c.skipped ? ` Skipped ${c.skipped} unknown ${c.skipped === 1 ? "entry" : "entries"}.` : "");
+}
+function openSettings() {
+  openModal("Settings &amp; corrections", `
+<section><h3>Corrections</h3><p>Find something you logged by mistake and remove it. Its points go too.</p><input class="inp" type="search" id="cq" placeholder="Search what you've logged" aria-label="Search logged items" autocomplete="off"><div class="list" id="clist"></div></section>
+<section><h3>Notifications</h3><div class="set-row"><button type="button" class="pill" id="ntf" aria-pressed="${S.notify}">Achievement pop-ups: ${S.notify ? "on" : "off"}</button></div></section>
+<section><h3>Backup</h3><div class="set-row"><button type="button" class="btn" id="exp">Export backup</button><button type="button" class="btn" id="imp">Import backup</button><input type="file" id="file" accept=".json,application/json" hidden></div><div class="msg" id="bmsg" role="status"></div></section>
+<section><h3>Reset</h3><div class="set-row" id="rst"><button type="button" class="btn" data-r1>Reset everything</button></div></section>
+<section><h3>Hero art</h3><p>Your own wallpaper and logo at the top of the page.</p><div class="set-row"><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button></div></section>
+<section><h3>About</h3><p>Bionic Commando (2009), Windows PC. Single-player campaign and in-game challenges. No released DLC was found. Custom Gamerscore, not official.</p><p>Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. No DLC needed. Custom achievements, ticked off by hand. Built for a controller too.</p><p>Sources, researched 24 December 2026:</p><ul>${SOURCES.map(s => `<li><a href="${s[1]}" target="_blank" rel="noopener noreferrer">${esc(s[0])}</a></li>`).join("")}</ul></section>`, b => {
+    const cq = $("#cq", b), cl = $("#clist", b), msg = $("#bmsg", b);
+    const list = () => {
+      const w = cq.value.trim().toLowerCase();
+      const l = [...ITEMS.filter(i => has(i.id)).map(i => ({id: i.id, t: i.name, s: i.kind === "story" ? i.safe : i.groupName})), ...DIFFS.filter(d => S.grades[d.key]).map(d => ({id: d.id, t: `${d.act} on ${GRADES[S.grades[d.key]]}`, s: "Difficulty"}))].filter(x => !w || (x.t + " " + x.s).toLowerCase().includes(w));
+      cl.innerHTML = l.length ? l.slice(0, w ? 200 : 8).map(x => `<div class="fix"><span>${esc(x.t)}<span class="sub">${esc(x.s)}</span></span><button type="button" class="btn" data-fix="${x.id}" aria-label="Remove ${esc(x.t)}">Remove</button></div>`).join("") + (!w && l.length > 8 ? `<p style="margin-top:8px">${l.length - 8} more. Search to find them.</p>` : "") : `<p>${w ? "Nothing logged matches that." : "Nothing logged yet."}</p>`;
+    };
+    cq.addEventListener("input", list); list();
+    cl.addEventListener("click", e => { const id = e.target.dataset.fix; if (!id) return; if (D[id]) setGrade(D[id].key, 0); else setTick(id, false); list(); ($("[data-fix]", cl) || cq).focus(); });
+    $("#ntf", b).addEventListener("click", e => { S.notify = !S.notify; save(); e.target.setAttribute("aria-pressed", S.notify); e.target.textContent = "Achievement pop-ups: " + (S.notify ? "on" : "off"); });
+    $("#exp", b).addEventListener("click", () => { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([backup()], {type: "application/json"})); a.download = "bioc-backup.json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); msg.textContent = "Backup exported."; } catch (e) { msg.textContent = "This window blocked the download. Open the tracker in its own tab and try again."; } });
+    const file = $("#file", b); $("#imp", b).addEventListener("click", () => file.click());
+    file.addEventListener("change", async () => { const f = file.files[0]; if (!f) return; let t = ""; try { t = await f.text(); } catch (e) {} msg.textContent = importText(t); file.value = ""; list(); const n = $("#ntf", b); n.setAttribute("aria-pressed", S.notify); n.textContent = "Achievement pop-ups: " + (S.notify ? "on" : "off"); });
+    const rst = $("#rst", b), html = rst.innerHTML;
+    rst.addEventListener("click", e => {
+      const d = e.target.dataset;
+      if ("r1" in d) { rst.innerHTML = `<span>This clears every tick and award.</span><button type="button" class="btn go" data-r2>Yes, reset</button><button type="button" class="btn" data-r3>Cancel</button>`; $("[data-r3]", rst).focus(); }
+      else if ("r2" in d) { const t = S.notify; S = blank(); S.notify = t; Object.assign(ui, {prompt: null, confirm: null, openAch: null}); commit(true); rst.innerHTML = html; $("[data-r1]", rst).focus(); msg.textContent = "Everything has been reset."; list(); }
+      else if ("r3" in d) { rst.innerHTML = html; $("[data-r1]", rst).focus(); }
+    });
+    cq.focus();
+  });
+}
+$("#btnMenu").addEventListener("click", openSettings);
+$("#btnSearch").addEventListener("click", openSearch);
+$("#btnResume").addEventListener("click", resume);
+
+// ---------- controller (from controller-reference.js)
+function createGuidePad(cfg) {
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const vis = el => el && el.offsetParent !== null && !el.disabled && !el.closest("[hidden]");
+  const scope = () => cfg.modal() || cfg.content();
+  const unitOf = el => el.closest(cfg.units) || el;
+  const box = el => el.getBoundingClientRect();
+  const overlapX = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const overlapY = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  // A graded picker is one stop: land on its checked option.
+  const target = el => el.type === "radio" ? (el.closest("fieldset")?.querySelector("input:checked") || el) : el;
+
+  function padMode(on) { document.body.classList.toggle("pad", on); }
+  let tipTimer = 0;
+  function tip(text) {
+    if (!cfg.hintTip) return;
+    cfg.hintTip.textContent = text; clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => (cfg.hintTip.textContent = ""), 1800);
+  }
+
+  // ---- scrolling: only when the focused row would be out of sight, only by as much as it takes
+  function keepInView(el) {
+    const r = box(unitOf(el));
+    const modal = cfg.modal();
+    if (modal) { el.scrollIntoView({block: "nearest"}); return; }
+    const h = cfg.header && cfg.header();
+    const top = (h ? box(h).bottom : 0) + 8;
+    const bar = cfg.hintBar;
+    const bottom = innerHeight - (bar && bar.offsetHeight ? bar.offsetHeight + 20 : 0) - 8;
+    if (r.top < top) window.scrollBy(0, r.top - top);
+    else if (r.bottom > bottom) window.scrollBy(0, Math.min(r.bottom - bottom, r.top - top));
+  }
+  function go(el, stay) {
+    if (!el) return false;
+    padMode(true);
+    el.focus({preventScroll: true});
+    if (!stay) keepInView(el);
+    return true;
+  }
+  const current = () => { const a = document.activeElement; return a && a !== document.body && scope().contains(a) ? a : null; };
+
+  // ---- stops: one per unit (row, grade picker, card head, achievement, search result), in reading order
+  function units() {
+    const seen = new Map();
+    for (const el of $$('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])', scope()).filter(vis)) {
+      if (el.type === "radio" && !el.checked) continue;
+      const u = unitOf(el);
+      if (!seen.has(u)) seen.set(u, el);
+    }
+    return [...seen.entries()];
+  }
+
+  // Up/down follow the column you're in (cards side by side stay in their column) and never jump back up the page.
+  function vertical(d) {
+    const list = units(); if (!list.length) return false;
+    const a = current();
+    if (!a) {
+      const first = list.find(([u]) => box(u).top >= 0 && box(u).bottom <= innerHeight) || list[0];
+      return go(target(first[1]));
+    }
+    const cu = unitOf(a), cr = box(cu);
+    let best = null, bestGap = Infinity;
+    for (const [u, ctrl] of list) {
+      if (u === cu || u.contains(a)) continue;
+      const r = box(u);
+      if (overlapX(r, cr) < Math.min(r.width, cr.width) * 0.3) continue;   // another column
+      const gap = d > 0 ? r.top - cr.bottom : cr.top - r.bottom;
+      if (gap < -4) continue;                                             // not in the direction pressed
+      if (gap < bestGap) { bestGap = gap; best = ctrl; }
+    }
+    if (!best) { // end of the column: carry on in reading order, but never back up the page
+      const i = list.findIndex(([x]) => x === cu || x.contains(a));
+      for (let k = i + d; k >= 0 && k < list.length; k += d) {
+        const r = box(list[k][0]);
+        if (d > 0 ? r.top >= cr.top : r.top <= cr.top) { best = list[k][1]; break; }
+      }
+    }
+    return best ? go(target(best)) : false;
+  }
+  // Left/right move along a row (its award chips, Reveal, a picker's grades), then across to the card beside it.
+  function horizontal(d) {
+    const a = current(); if (!a) return vertical(1);
+    const u = unitOf(a);
+    const inUnit = $$("button, input, select, a[href]", u).filter(vis);
+    const n = inUnit[inUnit.indexOf(a) + d];
+    if (n) return go(n);
+    const cr = box(u); let best = null, bestD = Infinity;
+    for (const [v, ctrl] of units()) {
+      if (v === u) continue;
+      const r = box(v);
+      if (d > 0 ? r.left < cr.right - 4 : r.right > cr.left + 4) continue;
+      if (overlapY(r, cr) <= 0 && Math.abs(r.top - cr.top) > 200) continue;
+      const dist = Math.abs(r.top - cr.top) + Math.abs(d > 0 ? r.left - cr.right : cr.left - r.right) * 0.5;
+      if (dist < bestD) { bestD = dist; best = ctrl; }
+    }
+    return best ? go(target(best)) : false;
+  }
+  function card(d) {
+    const cards = $$(cfg.cards).filter(vis);
+    const a = current(); const i = a ? cards.findIndex(c => c.contains(a)) : -1;
+    const c = cards[Math.max(0, Math.min(cards.length - 1, i + d))]; if (!c) return false;
+    const f = $$("input[type=checkbox], input[type=radio]:checked, button, a[href]", c).filter(vis)[0];
+    return f ? go(target(f)) : (keepInView(c), true);
+  }
+  // LB/RB never scroll: at the top nothing moves; scrolled past the hero, the header stays put and the
+  // section changes underneath it. Returns the new section's name (the overlay shows it).
+  function tab(d) {
+    if (cfg.modal()) return false;
+    const views = cfg.views(), i = views.findIndex(v => v.key === cfg.currentView());
+    const n = views[(i + d + views.length) % views.length];
+    const h = cfg.header && cfg.header(), main = cfg.content();
+    const headerBottom = h ? box(h).bottom : 0;
+    const dockAt = main ? Math.max(0, Math.round(box(main).top + scrollY - headerBottom)) : 0;
+    const docked = scrollY > 0 && scrollY >= dockAt - 2;
+    cfg.navigate(n.key);
+    if (docked) window.scrollTo({top: dockAt});
+    tip(n.name);
+    if (!current()) {
+      const first = units().find(([u]) => { const r = box(u); return r.top >= 0 && r.bottom <= innerHeight; });
+      if (first) go(target(first[1]), true);
+    }
+    padMode(true);
+    return n.name;
+  }
+  function press() {
+    const a = current(); if (!a) return vertical(1);
+    padMode(true);
+    if (a.matches("select")) { a.selectedIndex = (a.selectedIndex + 1) % a.options.length; a.dispatchEvent(new Event("change", {bubbles: true})); return true; }
+    a.click(); return true;
+  }
+  function back() {
+    if (cfg.modal()) { cfg.closeModal(); return true; }
+    if (cfg.canBack()) { history.back(); return true; }
+    return false;
+  }
+  function reveal() {
+    const a = current(); const r = a && unitOf(a).querySelector(cfg.reveal);
+    if (r) { r.click(); return true; }
+    return false;
+  }
+
+  // ---- the command set (the overlay calls these by name)
+  function cmd(name, arg) {
+    switch (name) {
+      case "tab": return tab(arg);                 // LB = -1, RB = +1
+      case "up": return vertical(-1);
+      case "down": return vertical(1);
+      case "left": return horizontal(-1);
+      case "right": return horizontal(1);
+      case "a": return press();
+      case "b": return back();                     // browser only; in the overlay B means "close"
+      case "close": if (cfg.modal()) { cfg.closeModal(); return true; } return false;  // false → the overlay closes itself
+      case "x": return reveal();
+      case "y": if (!cfg.modal()) { cfg.openSearch(); padMode(true); } return true;
+      case "menu": if (!cfg.modal()) { cfg.openSettings(); padMode(true); } else cfg.closeModal(); return true;
+      case "view": if (!cfg.modal()) cfg.resume(); return true;
+      case "card": return card(arg);               // LT = -1, RT = +1
+      case "scroll": window.scrollBy({top: arg}); return true;
+    }
+    return false;
+  }
+
+  // ---- browser Gamepad API (stands down when the Gamerscore Overlay app is driving)
+  const BTN = {0: "a", 1: "b", 2: "x", 3: "y", 4: "lb", 5: "rb", 6: "lt", 7: "rt", 8: "view", 9: "menu", 12: "up", 13: "down", 14: "left", 15: "right"};
+  const REPEAT = new Set(["up", "down", "left", "right"]);
+  let prev = {}, nextAt = {}, raf = 0;
+  function fire(nm) {
+    if (nm === "lb") return cmd("tab", -1);
+    if (nm === "rb") return cmd("tab", 1);
+    if (nm === "lt") return cmd("card", -1);
+    if (nm === "rt") return cmd("card", 1);
+    return cmd(nm);
+  }
+  function poll() {
+    raf = 0;
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    if (!pads.length) { prev = {}; return; }
+    raf = requestAnimationFrame(poll);
+    if (window.__GSO_PAD__ || !document.hasFocus()) { prev = {}; return; }
+    const g = pads[0], now = performance.now(), cur = {}, ax = g.axes || [];
+    for (const [i, nm] of Object.entries(BTN)) cur[nm] = !!(g.buttons[i] && g.buttons[i].pressed);
+    if ((ax[1] || 0) < -0.6) cur.up = true;
+    if ((ax[1] || 0) > 0.6) cur.down = true;
+    if ((ax[0] || 0) < -0.6) cur.left = true;
+    if ((ax[0] || 0) > 0.6) cur.right = true;
+    for (const [nm, down] of Object.entries(cur)) {
+      if (down && !prev[nm]) { nextAt[nm] = now + 380; fire(nm); }                       // press
+      else if (down && REPEAT.has(nm) && now >= nextAt[nm]) { nextAt[nm] = now + 110; fire(nm); } // hold to repeat
+    }
+    const ry = ax[3] || 0;
+    if (Math.abs(ry) > 0.25) window.scrollBy({top: ry * 18});                            // right stick scrolls
+    prev = cur;
+  }
+  addEventListener("gamepadconnected", () => { padMode(true); if (!raf) raf = requestAnimationFrame(poll); });
+  addEventListener("mousedown", () => padMode(false), true);                             // the mouse switches back
+  if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) raf = requestAnimationFrame(poll);
+
+  return {cmd, tip};
+}
+
+const Pad = createGuidePad({
+  views: () => VIEWS.map(([key, name]) => ({key, name})), currentView: () => ui.view, navigate,
+  openSearch, openSettings, resume, modal: () => modalOpen, closeModal: () => closeModal(), canBack: () => depth > 0,
+  content: () => main, header: () => nav,
+  units: ".row, fieldset.grade, .ach, .card-head, .prompt, .strip, .sec, .tools, .res, .fix, .set-row, .modal-h",
+  cards: "main .card", reveal: "[data-reveal]", hintBar: $("#padbar"), hintTip: $("#padtip")
+});
+window.GuidePad = {cmd: (name, arg) => Pad.cmd(name, arg), version: 1};
+
+// ---------- first load: silent
+recompute(); save(); render(); publish();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en" data-code="bf1" data-game="Battlefield 1" data-file="bf1-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battlefield 1 tracker</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="No">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* Tracker */
+  [hidden]{display:none!important}
+  h1,h2,h3{font-family:var(--display);line-height:1.2;margin:0;font-weight:650;text-wrap:balance}
+  p{margin:0}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .nav{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid transparent}
+  .nav .wrap{display:flex;gap:8px;padding-top:8px;padding-bottom:8px}
+  .pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 16px;font-size:14px;font-weight:600;cursor:pointer;min-height:38px;white-space:nowrap}
+  .pill:hover{border-color:#d9c6b5}
+  .pill[aria-current=page],.pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  main{max-width:1040px;margin:0 auto;padding:12px 20px 340px;outline:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  .num{font-variant-numeric:tabular-nums}
+  .bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:6px}
+
+  .score{display:grid;grid-template-columns:minmax(230px,300px) 1fr;margin-bottom:22px}
+  .score>div{padding:18px 22px;min-width:0}
+  .score>div+div{border-left:1px solid var(--line)}
+  .big{font:650 30px/1.1 var(--display);letter-spacing:-.01em}
+  .big span{font-size:16px;color:var(--muted);font-weight:500}
+  .score .bar{margin:12px 0 8px}
+  .reach{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+  .reach button{width:100%;display:flex;gap:12px;align-items:baseline;justify-content:space-between;text-align:left;background:none;border:0;padding:5px 8px;margin:0 -8px;border-radius:8px;color:inherit;cursor:pointer}
+  .reach button:hover{background:#f7eee5}
+  .reach b{font-weight:600;min-width:0} .reach span{flex:none;color:var(--muted);font-size:13px}
+
+  .chapters{display:grid;grid-template-columns:108px repeat(5,minmax(0,1fr)) 108px;gap:10px;margin-bottom:26px}
+  .chap{display:flex;flex-direction:column;text-align:left;gap:3px;padding:13px 13px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);color:inherit;cursor:pointer;min-height:124px}
+  .chap:hover{border-color:#d9c6b5}
+  .chap strong{font:650 15px/1.22 var(--display)}
+  .chap em{font-style:normal;font-size:12px;line-height:1.35;color:var(--muted)}
+  .chap .foot{margin-top:auto;padding-top:9px;font-size:12px;color:var(--muted)}
+  .chap .bar{margin-bottom:6px;height:4px}
+  .chap[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:#fdf3f3}
+  .chap.done .foot{color:var(--accent);font-weight:600}
+
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 14px}
+  .head h1{font-size:26px} .head p{margin-top:4px;max-width:62ch}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;flex:none}
+  .btn:hover{border-color:#d9c6b5} .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff} .btn:disabled{opacity:.5;cursor:default}
+  .link{background:none;border:0;padding:2px 0;color:var(--accent);font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#dcb0bc}
+
+  .mission{margin-bottom:16px;scroll-margin-top:136px}
+  .m-top{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:18px 22px 12px;flex-wrap:wrap}
+  .m-top h2{font-size:19px} .m-top .sub{font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .grade{border:0;margin:0;padding:0;min-width:0}
+  .seg{display:flex;border:1px solid var(--line);border-radius:11px;background:#f8f0e8;padding:3px;gap:2px}
+  .seg label{position:relative;cursor:pointer}
+  .seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+  .seg span{display:block;padding:7px 15px;border-radius:8px;font-size:14px;font-weight:600;color:#565d60}
+  .seg label:hover span{color:var(--ink)}
+  .seg input:checked+span{background:var(--accent);color:#fff}
+  .seg label.none input:checked+span{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  .seg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+  .m-log{padding:0 22px 16px;display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap} .m-log .chips{margin:0;align-items:center} .m-note{padding:0 22px 14px}
+  .prompt{margin:0 22px 16px;padding:12px 14px;border-radius:12px;background:#f9efe6;display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap}
+  .prompt p{flex:1 1 100%;font-size:14px}
+  .prompt .pill{font-size:13px;min-height:34px;padding:5px 13px}
+  .label{font-size:13px;font-weight:600;color:var(--muted);padding:12px 22px 4px;border-top:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:24px 1fr;gap:3px 13px;padding:11px 22px;position:relative;scroll-margin-top:136px}
+  .row+.row{border-top:1px solid #f5ece2}
+  .row input[type=checkbox]{appearance:none;width:22px;height:22px;margin:1px 0 0;border:1.5px solid #cbb9a9;border-radius:7px;background:#fff;cursor:pointer;display:grid;place-items:center}
+  .row input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+  .row input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.4px 2.4px 0;transform:translateY(-1.5px) rotate(45deg)}
+  .row input:disabled{opacity:.55;cursor:default}
+  .row .t{font-weight:600} .row .c{color:#454e52;font-size:14px}
+  .row .n{color:var(--muted);font-size:13px;margin-top:2px;max-width:68ch}
+  .row .x{grid-column:2}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{border:1px solid var(--line);background:var(--card);color:#555d60;border-radius:999px;padding:3px 11px;font-size:12.5px;line-height:1.5;cursor:pointer;text-align:left}
+  .chip:hover{border-color:#d9c6b5}
+  .chip.next{border-color:var(--accent);color:var(--accent);font-weight:600}
+  .chip.got{background:#f8e9ec;border-color:#f0d5db;color:var(--accent)}
+  .flash{animation:fl 1.6s ease-out} @keyframes fl{0%,40%{background:#f8e3e7}100%{background:transparent}}
+
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .tools .sp{flex:1} .sortby{display:flex;align-items:center;gap:8px}
+  select,input[type=search],textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:40px;color:var(--ink);max-width:100%}
+  .grp{margin:0 0 20px} .grp>h2{font-size:18px;margin:0 0 9px;display:flex;justify-content:space-between;align-items:baseline;gap:12px} .grp>h2 span{font:500 13px var(--text);color:var(--muted)}
+  .list{overflow:hidden}
+  .ach{display:grid;grid-template-columns:58px 1fr auto;gap:2px 14px;padding:13px 20px;align-items:center;width:100%;text-align:left;border:0;background:none;color:inherit;cursor:pointer;scroll-margin-top:136px}
+  .achw+.achw{border-top:1px solid #f5ece2}
+  .ach:hover{background:#fdf7f1} .ach:focus-visible{outline-offset:-3px}
+  .pts{border-radius:9px;background:#f4eae0;color:#5c6366;font-weight:700;font-size:13px;padding:6px 0;text-align:center}
+  .got .pts{background:var(--accent);color:#fff}
+  .ach .t{font-weight:600} .ach .c{font-size:14px;color:#454e52} .ach .w{font-size:13px;color:var(--muted);text-align:right;min-width:86px}
+  .feeds{padding:2px 20px 14px 92px;display:flex;flex-wrap:wrap;gap:6px} .feeds p{flex:1 1 100%;font-size:14px;margin-bottom:2px}
+  .empty{padding:26px 22px;color:var(--muted)}
+
+  .veil{position:fixed;inset:0;z-index:50;background:rgba(31,24,20,.46);display:grid;place-items:center;padding:20px}
+  .modal{width:min(620px,100%);max-height:min(760px,calc(100vh - 40px));display:flex;flex-direction:column;border-radius:20px;overflow:hidden}
+  .modal header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .modal header h2{font-size:19px} .modal .body{padding:18px 20px 22px;overflow:auto;display:grid;gap:22px;align-content:start}
+  .modal section h3{font-size:15px;margin-bottom:8px} .modal section{display:grid;gap:9px;min-width:0}
+  .opt{display:flex;gap:11px;align-items:flex-start} .opt input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin:2px 0 0}
+  .acts{display:flex;flex-wrap:wrap;gap:8px} .modal input[type=search],.modal textarea{width:100%}
+  .fix{list-style:none;margin:0;padding:0;max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+  .fix li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 12px} .fix li+li{border-top:1px solid #f5ece2}
+  .res{list-style:none;margin:0;padding:0} .res button{width:100%;text-align:left;border:0;background:none;color:inherit;padding:10px 12px;border-radius:10px;cursor:pointer;display:block} .res button:hover,.res button:focus-visible{background:#f7eee5}
+  .modal a{color:var(--accent)} .modal ul.src{margin:0;padding-left:18px;font-size:13px}
+  .msg{font-size:14px;font-weight:600;color:var(--accent)} .msg:empty{display:none}
+
+  .toasts{position:fixed;right:16px;bottom:16px;z-index:40;width:340px;max-width:calc(100vw - 32px);display:grid;gap:10px;pointer-events:none}
+  .toasts button{pointer-events:auto} .toasts .all{justify-self:end;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 13px;font-size:13px;font-weight:600;color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
+  .toast{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(60,35,20,.18);padding:12px 12px 13px 15px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;animation:in .25s ease-out}
+  @keyframes in{from{transform:translateY(10px);opacity:0}}
+  .toast b{font:650 15px/1.3 var(--display)} .toast .g{background:var(--accent);color:#fff;border-radius:7px;padding:1px 8px;font-weight:700;font-size:13px}
+  .toast .d{font-size:12.5px;color:var(--muted);line-height:1.4;grid-column:1/-1} .toast .v{font-size:14px;line-height:1.45;grid-column:1/-1;margin-top:4px}
+  .toast .r{display:flex;gap:8px;align-items:flex-start} .toast button{border:0;background:none;color:var(--muted);width:24px;height:24px;border-radius:6px;cursor:pointer;line-height:1;font-size:17px;margin:-2px -2px 0 0}
+
+  @media (max-width:760px){
+    main{padding-bottom:420px}
+    .nav .wrap{gap:6px} .pill{padding:7px 13px}
+    .score{grid-template-columns:1fr} .score>div{padding:16px 18px} .score>div+div{border-left:0;border-top:1px solid var(--line)}
+    .chapters{grid-template-columns:1fr 1fr} .chap{min-height:112px} .chap:first-child{grid-column:1/-1;min-height:0}
+    .head{flex-direction:column;align-items:flex-start} .head h1{font-size:23px}
+    .m-top{padding:16px 16px 12px} .grade,.seg{width:100%} .seg label{flex:1;text-align:center} .seg span{padding:8px 4px}
+    .m-log{padding:0 16px 14px} .m-note{padding:0 16px 14px} .prompt{margin:0 16px 14px} .label{padding-left:16px;padding-right:16px} .row{padding:12px 16px}
+    .ach{grid-template-columns:50px 1fr;padding:13px 16px} .ach .w{grid-column:2;text-align:left} .feeds{padding:0 16px 14px 80px}
+    .toasts{left:12px;right:12px;bottom:12px;width:auto;max-width:none} .toast{padding:9px 10px 10px 13px} .toast .d{font-size:12px} .head>div{width:100%} .tools .sp{display:none} .sortby{flex:1 1 100%} .sortby select{flex:1}
+    .veil{padding:10px} .modal{max-height:calc(100vh - 20px)}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">Battlefield 1 / <b>War Stories</b></div>
+    <button class="sq" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Battlefield 1">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">Battlefield 1</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+<nav class="nav" aria-label="Sections"><div class="wrap" id="nav"></div></nav>
+<main tabindex="-1"></main>
+<div class="toasts" role="status" aria-live="polite"></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+"use strict";
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+const KEY="bf1-tracker-v1",GAME="bf1",NAME="Battlefield 1",TOTAL=1000;
+const GRADES=["Not yet","Easy","Normal","Hard"];
+const STORIES=[{"key": "prologue", "name": "Storm of Steel", "place": "Western Front"}, {"key": "mud", "name": "Through Mud and Blood", "place": "Cambrai"}, {"key": "friends", "name": "Friends in High Places", "place": "Royal Flying Corps"}, {"key": "avanti", "name": "Avanti Savoia!", "place": "The Dolomites"}, {"key": "runner", "name": "The Runner", "place": "Gallipoli"}, {"key": "written", "name": "Nothing Is Written", "place": "Arabia"}];
+const END="bf1-mission-remember-us",CATS=["Prologue", "Through Mud and Blood", "Friends in High Places", "Avanti Savoia!", "The Runner", "Nothing Is Written", "Difficulty", "The Campaign"];
+const ITEMS=[
+  {"id": "bf1-mission-storm-of-steel", "type": "mission", "name": "Storm of Steel", "safe": "Prologue", "note": "", "story": "prologue", "no": 1},
+  {"id": "bf1-mission-over-the-top", "type": "mission", "name": "Over the Top", "safe": "Through Mud and Blood, Mission 1", "note": "", "story": "mud", "no": 1},
+  {"id": "bf1-challenge-anti-tank-tactics", "type": "challenge", "parent": "bf1-mission-over-the-top", "name": "German Anti-Tank Tactics", "cond": "Destroy all the field guns", "note": "One guide counts 36 guns. If it refuses to finish, restart the checkpoint: a gun can fail to appear until you do.", "story": "mud", "no": 1},
+  {"id": "bf1-challenge-observation-balloons", "type": "challenge", "parent": "bf1-mission-over-the-top", "name": "Observation Balloons", "cond": "Defeat 5 enemies on foot", "note": "You have to be out of the tank for these.", "story": "mud", "no": 1},
+  {"id": "bf1-mission-fog-of-war", "type": "mission", "name": "Fog of War", "safe": "Through Mud and Blood, Mission 2", "note": "", "story": "mud", "no": 2},
+  {"id": "bf1-challenge-guiding-bess", "type": "challenge", "parent": "bf1-mission-fog-of-war", "name": "Guiding Bess", "cond": "Get through the forest undetected", "note": "", "story": "mud", "no": 2},
+  {"id": "bf1-challenge-forest-combat", "type": "challenge", "parent": "bf1-mission-fog-of-war", "name": "Forest Combat", "cond": "Get through the forest with no melee kills", "note": "", "story": "mud", "no": 2},
+  {"id": "bf1-mission-breakdown", "type": "mission", "name": "Breakdown", "safe": "Through Mud and Blood, Mission 3", "note": "", "story": "mud", "no": 3},
+  {"id": "bf1-beat-tank-hunters", "type": "beat", "parent": "bf1-mission-breakdown", "name": "Tank Hunters", "safe": "Story moment", "cond": "Retrieve the first engine component", "story": "mud", "no": 3},
+  {"id": "bf1-challenge-stealing-tanks", "type": "challenge", "parent": "bf1-mission-breakdown", "name": "Stealing Tanks", "cond": "Retrieve every engine part undetected", "note": "Clear the area around each part quietly before you pick it up.", "story": "mud", "no": 3},
+  {"id": "bf1-feat-cavalry-sword", "type": "feat", "parent": "bf1-mission-breakdown", "name": "Mightier than the Shovel", "cond": "Find the hidden cavalry sword and take down an enemy with it", "note": "Ground floor of the village house with the machine gun on its balcony.", "story": "mud", "no": 3},
+  {"id": "bf1-mission-steel-on-steel", "type": "mission", "name": "Steel on Steel", "safe": "Through Mud and Blood, Mission 4", "note": "", "story": "mud", "no": 4},
+  {"id": "bf1-challenge-bourlon-wood", "type": "challenge", "parent": "bf1-mission-steel-on-steel", "name": "Bourlon Wood", "cond": "Keep the tank undamaged until the village is cleared", "note": "Rifle fire from infantry does not count, but shells do. Reload the last checkpoint if you take one.", "story": "mud", "no": 4},
+  {"id": "bf1-challenge-beutepanzers", "type": "challenge", "parent": "bf1-mission-steel-on-steel", "name": "Beutepanzers", "cond": "Destroy one captured Mark V tank", "note": "", "story": "mud", "no": 4},
+  {"id": "bf1-mission-test-flight", "type": "mission", "name": "Test Flight", "safe": "Friends in High Places, Mission 1", "note": "", "story": "friends", "no": 1},
+  {"id": "bf1-beat-to-be-ace", "type": "beat", "parent": "bf1-mission-test-flight", "name": "To Be Ace", "safe": "Story moment", "cond": "Finish the target practice", "story": "friends", "no": 1},
+  {"id": "bf1-challenge-dicta-boelcke", "type": "challenge", "parent": "bf1-mission-test-flight", "name": "Dicta Boelcke", "cond": "Do not lose the trail during the chase", "note": "", "story": "friends", "no": 1},
+  {"id": "bf1-mission-total-war", "type": "mission", "name": "Total War", "safe": "Friends in High Places, Mission 2", "note": "", "story": "friends", "no": 2},
+  {"id": "bf1-beat-strategic-bombing", "type": "beat", "parent": "bf1-mission-total-war", "name": "Strategic Bombing", "safe": "Story moment", "cond": "Destroy the fort", "story": "friends", "no": 2},
+  {"id": "bf1-challenge-bloody-april", "type": "challenge", "parent": "bf1-mission-total-war", "name": "Bloody April", "cond": "Have at least 4 bombers survive a bombing run", "note": "", "story": "friends", "no": 2},
+  {"id": "bf1-mission-fall-from-grace", "type": "mission", "name": "Fall from Grace", "safe": "Friends in High Places, Mission 3", "note": "", "story": "friends", "no": 3},
+  {"id": "bf1-challenge-no-mans-land", "type": "challenge", "parent": "bf1-mission-fall-from-grace", "name": "No Man's Land", "cond": "Reach no man's land undetected", "note": "", "story": "friends", "no": 3},
+  {"id": "bf1-challenge-booby-traps", "type": "challenge", "parent": "bf1-mission-fall-from-grace", "name": "Booby Traps", "cond": "Kill 2 enemies with tripwire bombs", "note": "Set one near a patrol, then lure them through it. It can take a second run alongside the stealth challenge.", "story": "friends", "no": 3},
+  {"id": "bf1-mission-forte-et-fidele", "type": "mission", "name": "Forte et Fidele", "safe": "Friends in High Places, Mission 4", "note": "", "story": "friends", "no": 4},
+  {"id": "bf1-beat-gotha-raids", "type": "beat", "parent": "bf1-mission-forte-et-fidele", "name": "Gotha Raids on London", "safe": "Story moment", "cond": "Take down the bombers", "story": "friends", "no": 4},
+  {"id": "bf1-challenge-airborne-cannons", "type": "challenge", "parent": "bf1-mission-forte-et-fidele", "name": "Airborne Cannons", "cond": "Destroy 10 aircraft within 30 seconds using the stationary gun", "note": "", "story": "friends", "no": 4},
+  {"id": "bf1-mission-o-la-vittoria", "type": "mission", "name": "O La Vittoria", "safe": "Avanti Savoia!, Mission 1", "note": "", "story": "avanti", "no": 1},
+  {"id": "bf1-beat-the-daring-ones", "type": "beat", "parent": "bf1-mission-o-la-vittoria", "name": "The Daring Ones", "safe": "Story moment", "cond": "Join the fight as an Arditi elite", "story": "avanti", "no": 1},
+  {"id": "bf1-challenge-farina-armor", "type": "challenge", "parent": "bf1-mission-o-la-vittoria", "name": "Farina Armor", "cond": "Defeat 5 enemies with grenades", "note": "", "story": "avanti", "no": 1},
+  {"id": "bf1-feat-shock-wave", "type": "feat", "parent": "bf1-mission-o-la-vittoria", "name": "Shock Wave", "cond": "Defeat 5 enemies with dynamite", "note": "Counts anywhere in the campaign. Guides suggest this mission because you start it with dynamite.", "story": "avanti", "no": 1},
+  {"id": "bf1-mission-o-tutti-accoppati", "type": "mission", "name": "O Tutti Accoppati", "safe": "Avanti Savoia!, Mission 2", "note": "", "story": "avanti", "no": 2},
+  {"id": "bf1-beat-beyond-belief", "type": "beat", "parent": "bf1-mission-o-tutti-accoppati", "name": "Beyond Belief", "safe": "Story moment", "cond": "Witness the mountainside explosion", "story": "avanti", "no": 2},
+  {"id": "bf1-challenge-where-eagles-dare", "type": "challenge", "parent": "bf1-mission-o-tutti-accoppati", "name": "Where Eagles Dare", "cond": "Defeat 10 enemies with your sidearm", "note": "", "story": "avanti", "no": 2},
+  {"id": "bf1-mission-cape-helles", "type": "mission", "name": "Cape Helles", "safe": "The Runner, Mission 1", "note": "", "story": "runner", "no": 1},
+  {"id": "bf1-beat-the-big-guns", "type": "beat", "parent": "bf1-mission-cape-helles", "name": "The Big Guns", "safe": "Story moment", "cond": "Call in the offshore barrage", "story": "runner", "no": 1},
+  {"id": "bf1-challenge-torpedo-exploit", "type": "challenge", "parent": "bf1-mission-cape-helles", "name": "Torpedo Exploit", "cond": "Get 10 headshot kills", "note": "Any gun counts.", "story": "runner", "no": 1},
+  {"id": "bf1-mission-the-runner", "type": "mission", "name": "The Runner", "safe": "The Runner, Mission 2", "note": "", "story": "runner", "no": 2},
+  {"id": "bf1-challenge-drip-gun", "type": "challenge", "parent": "bf1-mission-the-runner", "name": "Drip Gun", "cond": "Defeat 10 enemies with a sidearm", "note": "", "story": "runner", "no": 2},
+  {"id": "bf1-challenge-geology", "type": "challenge", "parent": "bf1-mission-the-runner", "name": "Geology", "cond": "Defeat 5 enemies with rifle grenades", "note": "", "story": "runner", "no": 2},
+  {"id": "bf1-mission-be-safe", "type": "mission", "name": "Be Safe", "safe": "The Runner, Mission 3", "note": "", "story": "runner", "no": 3},
+  {"id": "bf1-challenge-river-clyde", "type": "challenge", "parent": "bf1-mission-be-safe", "name": "River Clyde", "cond": "Defeat 5 enemies with grenades", "note": "", "story": "runner", "no": 3},
+  {"id": "bf1-challenge-sedd-el-bahr", "type": "challenge", "parent": "bf1-mission-be-safe", "name": "Sedd El Bahr", "cond": "Defeat 10 enemies with melee attacks", "note": "", "story": "runner", "no": 3},
+  {"id": "bf1-mission-hidden-in-plain-sight", "type": "mission", "name": "Hidden in Plain Sight", "safe": "Nothing Is Written, Mission 1", "note": "", "story": "written", "no": 1},
+  {"id": "bf1-beat-hejaz-railway", "type": "beat", "parent": "bf1-mission-hidden-in-plain-sight", "name": "The Hejaz Railway", "safe": "Story moment", "cond": "Scout the crash site", "story": "written", "no": 1},
+  {"id": "bf1-challenge-the-bedouin", "type": "challenge", "parent": "bf1-mission-hidden-in-plain-sight", "name": "The Bedouin", "cond": "Find the book undetected", "note": "Being spotted at any point before you reach it breaks this one.", "story": "written", "no": 1},
+  {"id": "bf1-mission-young-mens-work", "type": "mission", "name": "Young Men's Work", "safe": "Nothing Is Written, Mission 2", "note": "If a satchel refuses to be picked up, restart the mission. It is a known bug.", "story": "written", "no": 2},
+  {"id": "bf1-challenge-gertrude-bell", "type": "challenge", "parent": "bf1-mission-young-mens-work", "name": "Gertrude Bell", "cond": "Kill an officer with a bolt-action rifle", "note": "One guide found only one officer kill per run counted towards these three, so allow for a replay. You can leave once it registers.", "story": "written", "no": 2},
+  {"id": "bf1-challenge-te-lawrence", "type": "challenge", "parent": "bf1-mission-young-mens-work", "name": "T.E. Lawrence", "cond": "Kill an officer with a melee attack", "note": "Ticks itself if you log all three officers by melee below.", "story": "written", "no": 2},
+  {"id": "bf1-challenge-tanks-in-the-desert", "type": "challenge", "parent": "bf1-mission-young-mens-work", "name": "Tanks in the Desert", "cond": "Kill an officer with a tank", "note": "The left-hand stronghold has tanks.", "story": "written", "no": 2},
+  {"id": "bf1-feat-triple-boluk-bashi", "type": "feat", "parent": "bf1-mission-young-mens-work", "name": "Triple Boluk-Bashi", "cond": "Kill all 3 officers with melee attacks", "note": "All three in the same run.", "story": "written", "no": 2},
+  {"id": "bf1-mission-hear-the-desert", "type": "mission", "name": "Hear the Desert", "safe": "Nothing Is Written, Mission 3", "note": "", "story": "written", "no": 3},
+  {"id": "bf1-challenge-desert-cars", "type": "challenge", "parent": "bf1-mission-hear-the-desert", "name": "Desert Cars", "cond": "Destroy the 3 vehicles while undetected", "note": "Plant dynamite on all three before you set any of it off.", "story": "written", "no": 3},
+  {"id": "bf1-challenge-planes-above-the-sand", "type": "challenge", "parent": "bf1-mission-hear-the-desert", "name": "Planes Above the Sand", "cond": "Keep at least 2 field guns operational", "note": "Using the field guns draws fire onto them. Other weapons are safer.", "story": "written", "no": 3},
+  {"id": "bf1-mission-remember-us", "type": "end", "name": "Remember Us", "safe": "Watch the closing chapter", "story": "closing", "no": 1}
+];
+const ACH=[
+  {id: "bf1-ach-0001", title: "Stormy Reception", desc: "Survive the Prologue, Storm of Steel", points: 10, toast: "The game said not to expect to survive, then held you to it. Cheery opening, that.", cat: "Prologue", tier: "story", secret: true, safeTitle: "Secret: Prologue", safeDesc: "Finish the prologue", need: ["bf1-mission-storm-of-steel"]},
+  {id: "bf1-ach-0002", title: "Bess Foot Forward", desc: "Complete Over the Top in Through Mud and Blood", points: 18, toast: "A chauffeur driving a tank. Still parks it better than most people manage at Tesco.", cat: "Through Mud and Blood", tier: "story", secret: true, safeTitle: "Secret: Through Mud and Blood, Mission 1", safeDesc: "Finish Mission 1 of Through Mud and Blood", need: ["bf1-mission-over-the-top"]},
+  {id: "bf1-ach-0003", title: "Field Day", desc: "Destroy All the Field Guns in Through Mud and Blood, Mission 1", points: 12, toast: "Every last one. That field is now perfectly safe for cows.", cat: "Through Mud and Blood", tier: "side", need: ["bf1-challenge-anti-tank-tactics"]},
+  {id: "bf1-ach-0004", title: "Out for a Stroll", desc: "Defeat Five Enemies on Foot in Through Mud and Blood, Mission 1", points: 5, toast: "You've got a tank and you chose to walk. Getting your steps in, I suppose.", cat: "Through Mud and Blood", tier: "side", need: ["bf1-challenge-observation-balloons"]},
+  {id: "bf1-ach-0005", title: "Foggy Notion", desc: "Complete Fog of War in Through Mud and Blood", points: 14, toast: "Strolling through thick fog with a tank creeping along behind you. Health and safety would like a word.", cat: "Through Mud and Blood", tier: "story", secret: true, safeTitle: "Secret: Through Mud and Blood, Mission 2", safeDesc: "Finish Mission 2 of Through Mud and Blood", need: ["bf1-mission-fog-of-war"]},
+  {id: "bf1-ach-0006", title: "Softly, Softly", desc: "Get Through the Forest Undetected in Through Mud and Blood, Mission 2", points: 11, toast: "In, out and nobody the wiser. With a tank in tow, no less.", cat: "Through Mud and Blood", tier: "side", need: ["bf1-challenge-guiding-bess"]},
+  {id: "bf1-ach-0007", title: "Keep Your Hands to Yourself", desc: "Get Through the Forest With No Melee Kills in Through Mud and Blood, Mission 2", points: 9, toast: "Not one shovel to the face. Your mother would be so proud.", cat: "Through Mud and Blood", tier: "side", need: ["bf1-challenge-forest-combat"]},
+  {id: "bf1-ach-0008", title: "Call the AA", desc: "Complete Breakdown in Through Mud and Blood", points: 15, toast: "All that British engineering, stopped dead by a few engine parts. Some traditions never die.", cat: "Through Mud and Blood", tier: "story", secret: true, safeTitle: "Secret: Through Mud and Blood, Mission 3", safeDesc: "Finish Mission 3 of Through Mud and Blood", need: ["bf1-mission-breakdown"]},
+  {id: "bf1-ach-0009", title: "Spark of Genius", desc: "Retrieve the First Engine Component in Through Mud and Blood, Mission 3", points: 3, toast: "One part down. It's like building flat-pack, only with more sentries.", cat: "Through Mud and Blood", tier: "story", secret: true, safeTitle: "Secret: Story Moment, Through Mud and Blood", safeDesc: "Reach a story moment in Mission 3 of Through Mud and Blood", need: ["bf1-beat-tank-hunters"]},
+  {id: "bf1-ach-0010", title: "Parts Unknown", desc: "Retrieve Every Engine Part Undetected in Through Mud and Blood, Mission 3", points: 12, toast: "Robbed the whole village blind and they'll still be blaming Klaus.", cat: "Through Mud and Blood", tier: "side", need: ["bf1-challenge-stealing-tanks"]},
+  {id: "bf1-ach-0011", title: "Sabre Rattling", desc: "Find the Hidden Cavalry Sword and Take Down an Enemy With It in Through Mud and Blood, Mission 3", points: 8, toast: "No horse, no regiment, no idea what you're doing. Magnificent form, though.", cat: "Through Mud and Blood", tier: "rest", need: ["bf1-feat-cavalry-sword"]},
+  {id: "bf1-ach-0012", title: "Tanks for the Memories", desc: "Complete Steel on Steel in Through Mud and Blood", points: 18, toast: "She did you proud, that old girl. No claims bonus is absolutely ruined, though.", cat: "Through Mud and Blood", tier: "story", secret: true, safeTitle: "Secret: Through Mud and Blood, Mission 4", safeDesc: "Finish Mission 4 of Through Mud and Blood", need: ["bf1-mission-steel-on-steel"]},
+  {id: "bf1-ach-0013", title: "Not a Scratch on Her", desc: "Keep the Tank Undamaged Until the Village Is Cleared in Through Mud and Blood, Mission 4", points: 12, toast: "Immaculate. One careful owner, light use, minor war.", cat: "Through Mud and Blood", tier: "side", need: ["bf1-challenge-bourlon-wood"]},
+  {id: "bf1-ach-0014", title: "Return to Sender", desc: "Destroy One Captured Mark V Tank in Through Mud and Blood, Mission 4", points: 5, toast: "It was one of ours. Well. It was.", cat: "Through Mud and Blood", tier: "side", need: ["bf1-challenge-beutepanzers"]},
+  {id: "bf1-ach-0015", title: "Mud in Your Eye", desc: "Complete Every Mission of Through Mud and Blood", points: 30, toast: "Four missions of muck, oil and terrible visibility. You'll be scraping Cambrai off your boots for weeks.", cat: "Through Mud and Blood", tier: "story", need: ["bf1-mission-over-the-top", "bf1-mission-fog-of-war", "bf1-mission-breakdown", "bf1-mission-steel-on-steel"]},
+  {id: "bf1-ach-0016", title: "Mudlark", desc: "Complete Every Optional Challenge in Through Mud and Blood", points: 14, toast: "Every optional extra in the filthiest corner of the war. You'd have found a way to polish the mud, given time.", cat: "Through Mud and Blood", tier: "side", need: ["bf1-challenge-anti-tank-tactics", "bf1-challenge-observation-balloons", "bf1-challenge-guiding-bess", "bf1-challenge-forest-combat", "bf1-challenge-stealing-tanks", "bf1-challenge-bourlon-wood", "bf1-challenge-beutepanzers"]},
+  {id: "bf1-ach-0017", title: "Winging It", desc: "Complete Test Flight in Friends in High Places", points: 12, toast: "No training, no permission and somebody else's name. The aeroplane showed more integrity than you did.", cat: "Friends in High Places", tier: "story", secret: true, safeTitle: "Secret: Friends in High Places, Mission 1", safeDesc: "Finish Mission 1 of Friends in High Places", need: ["bf1-mission-test-flight"]},
+  {id: "bf1-ach-0018", title: "Target Audience", desc: "Finish the Target Practice in Friends in High Places, Mission 1", points: 3, toast: "The targets didn't shoot back. Cherish that.", cat: "Friends in High Places", tier: "story", secret: true, safeTitle: "Secret: Story Moment, Friends in High Places", safeDesc: "Reach a story moment in Mission 1 of Friends in High Places", need: ["bf1-beat-to-be-ace"]},
+  {id: "bf1-ach-0019", title: "Hot on Your Tail", desc: "Keep the Trail During the Chase in Friends in High Places, Mission 1", points: 5, toast: "Stuck to him like chewing gum on a bus seat.", cat: "Friends in High Places", tier: "side", need: ["bf1-challenge-dicta-boelcke"]},
+  {id: "bf1-ach-0020", title: "Bomb Voyage", desc: "Complete Total War in Friends in High Places", points: 16, toast: "You saw them in, and you saw most of them out again. We'll not dwell on the 'most'.", cat: "Friends in High Places", tier: "story", secret: true, safeTitle: "Secret: Friends in High Places, Mission 2", safeDesc: "Finish Mission 2 of Friends in High Places", need: ["bf1-mission-total-war"]},
+  {id: "bf1-ach-0021", title: "Un-Fort-unate", desc: "Destroy the Fort in Friends in High Places, Mission 2", points: 3, toast: "Well, it was a fort. Now it's a planning application.", cat: "Friends in High Places", tier: "story", secret: true, safeTitle: "Secret: Story Moment, Friends in High Places", safeDesc: "Reach a story moment in Mission 2 of Friends in High Places", need: ["bf1-beat-strategic-bombing"]},
+  {id: "bf1-ach-0022", title: "Safety in Numbers", desc: "Have at Least Four Bombers Survive a Bombing Run in Friends in High Places, Mission 2", points: 9, toast: "Four of them made it. That's practically a miracle and definitely a round of drinks.", cat: "Friends in High Places", tier: "side", need: ["bf1-challenge-bloody-april"]},
+  {id: "bf1-ach-0023", title: "Grounds for Complaint", desc: "Complete Fall from Grace in Friends in High Places", points: 15, toast: "Shot down, knackered and on the wrong side of the lines. Still better legroom than a budget flight.", cat: "Friends in High Places", tier: "story", secret: true, safeTitle: "Secret: Friends in High Places, Mission 3", safeDesc: "Finish Mission 3 of Friends in High Places", need: ["bf1-mission-fall-from-grace"]},
+  {id: "bf1-ach-0024", title: "Nobody in No Man's Land", desc: "Reach No Man's Land Undetected in Friends in High Places, Mission 3", points: 10, toast: "Not seen, not heard, absolutely filthy. Textbook.", cat: "Friends in High Places", tier: "side", need: ["bf1-challenge-no-mans-land"]},
+  {id: "bf1-ach-0025", title: "Trip Advisor", desc: "Kill Two Enemies With Tripwire Bombs in Friends in High Places, Mission 3", points: 7, toast: "One star. Would not walk through there again.", cat: "Friends in High Places", tier: "side", need: ["bf1-challenge-booby-traps"]},
+  {id: "bf1-ach-0026", title: "Blimey, a Blimp", desc: "Complete Forte et Fidele in Friends in High Places", points: 18, toast: "Clambering about up there like it was the top deck of a night bus. Mind the gap. It's quite a big one.", cat: "Friends in High Places", tier: "story", secret: true, safeTitle: "Secret: Friends in High Places, Mission 4", safeDesc: "Finish Mission 4 of Friends in High Places", need: ["bf1-mission-forte-et-fidele"]},
+  {id: "bf1-ach-0027", title: "Gotcha, Gotha", desc: "Take Down the Bombers Over London in Friends in High Places, Mission 4", points: 3, toast: "Say it out loud a few times. It only gets better.", cat: "Friends in High Places", tier: "story", secret: true, safeTitle: "Secret: Story Moment, Friends in High Places", safeDesc: "Reach a story moment in Mission 4 of Friends in High Places", need: ["bf1-beat-gotha-raids"]},
+  {id: "bf1-ach-0028", title: "Thirty-Second Slot", desc: "Destroy Ten Aircraft Within Thirty Seconds With the Stationary Gun in Friends in High Places, Mission 4", points: 11, toast: "Ten planes in half a minute. You've spent longer looking for the remote.", cat: "Friends in High Places", tier: "side", need: ["bf1-challenge-airborne-cannons"]},
+  {id: "bf1-ach-0029", title: "Flying by the Seat of Your Pants", desc: "Complete Every Mission of Friends in High Places", points: 30, toast: "An outrageous fibber and a cracking afternoon out. Never lend him money.", cat: "Friends in High Places", tier: "story", need: ["bf1-mission-test-flight", "bf1-mission-total-war", "bf1-mission-fall-from-grace", "bf1-mission-forte-et-fidele"]},
+  {id: "bf1-ach-0030", title: "Ace Up Your Sleeve", desc: "Complete Every Optional Challenge in Friends in High Places", points: 12, toast: "Every trick in the pilot's handbook, and you never even opened the handbook.", cat: "Friends in High Places", tier: "side", need: ["bf1-challenge-dicta-boelcke", "bf1-challenge-bloody-april", "bf1-challenge-no-mans-land", "bf1-challenge-booby-traps", "bf1-challenge-airborne-cannons"]},
+  {id: "bf1-ach-0031", title: "Heavy Metal", desc: "Complete O La Vittoria in Avanti Savoia!", points: 16, toast: "Head to toe in steel plate and sent up a mountain. Big day for your knees.", cat: "Avanti Savoia!", tier: "story", secret: true, safeTitle: "Secret: Avanti Savoia!, Mission 1", safeDesc: "Finish Mission 1 of Avanti Savoia!", need: ["bf1-mission-o-la-vittoria"]},
+  {id: "bf1-ach-0032", title: "Dressed to Kill", desc: "Join the Fight As an Arditi Elite in Avanti Savoia!, Mission 1", points: 3, toast: "Fetching outfit. Dry clean only, and don't sit down in a hurry.", cat: "Avanti Savoia!", tier: "story", secret: true, safeTitle: "Secret: Story Moment, Avanti Savoia!", safeDesc: "Reach a story moment in Mission 1 of Avanti Savoia!", need: ["bf1-beat-the-daring-ones"]},
+  {id: "bf1-ach-0033", title: "Pull the Other One", desc: "Defeat Five Enemies With Grenades in Avanti Savoia!, Mission 1", points: 6, toast: "Pin out, then throw. Never the other way round. Never.", cat: "Avanti Savoia!", tier: "side", need: ["bf1-challenge-farina-armor"]},
+  {id: "bf1-ach-0034", title: "Short Fuse", desc: "Defeat Five Enemies With Dynamite Anywhere in the Campaign", points: 8, toast: "Subtle as a brick through a greenhouse. Five bricks, in fact.", cat: "Avanti Savoia!", tier: "rest", need: ["bf1-feat-shock-wave"]},
+  {id: "bf1-ach-0035", title: "Peak Performance", desc: "Complete O Tutti Accoppati in Avanti Savoia!", points: 14, toast: "Gunfire, explosions and scenery that actively hates you. Lovely spot for a walking holiday otherwise.", cat: "Avanti Savoia!", tier: "story", secret: true, safeTitle: "Secret: Avanti Savoia!, Mission 2", safeDesc: "Finish Mission 2 of Avanti Savoia!", need: ["bf1-mission-o-tutti-accoppati"]},
+  {id: "bf1-ach-0036", title: "Rock and Roll", desc: "Witness the Mountainside Explosion in Avanti Savoia!, Mission 2", points: 3, toast: "That mountain was minding its own business. Smashing seats, though.", cat: "Avanti Savoia!", tier: "story", secret: true, safeTitle: "Secret: Story Moment, Avanti Savoia!", safeDesc: "Reach a story moment in Mission 2 of Avanti Savoia!", need: ["bf1-beat-beyond-belief"]},
+  {id: "bf1-ach-0037", title: "Small Arms, Big Attitude", desc: "Defeat Ten Enemies With Your Sidearm in Avanti Savoia!, Mission 2", points: 7, toast: "Perfectly good big gun on you, and you fancied the little one. Showing off.", cat: "Avanti Savoia!", tier: "side", need: ["bf1-challenge-where-eagles-dare"]},
+  {id: "bf1-ach-0038", title: "The Italian Job Lot", desc: "Complete Every Mission of Avanti Savoia!", points: 20, toast: "You did a good deal more than blow the doors off. Grazie, and pass the grappa.", cat: "Avanti Savoia!", tier: "story", need: ["bf1-mission-o-la-vittoria", "bf1-mission-o-tutti-accoppati"]},
+  {id: "bf1-ach-0039", title: "Bravissimo", desc: "Complete Every Optional Challenge in Avanti Savoia!", points: 6, toast: "Every challenge on the mountain. Somewhere a nonna is nodding, very slightly.", cat: "Avanti Savoia!", tier: "side", need: ["bf1-challenge-farina-armor", "bf1-challenge-where-eagles-dare"]},
+  {id: "bf1-ach-0040", title: "Beach Slapped", desc: "Complete Cape Helles in The Runner", points: 16, toast: "Worst day at the seaside since that wet weekend in Skegness. At least Skegness has chips.", cat: "The Runner", tier: "story", secret: true, safeTitle: "Secret: The Runner, Mission 1", safeDesc: "Finish Mission 1 of The Runner", need: ["bf1-mission-cape-helles"]},
+  {id: "bf1-ach-0041", title: "Shore Thing", desc: "Call In the Offshore Barrage in The Runner, Mission 1", points: 3, toast: "You pointed, the Navy shouted. Best working relationship you've ever had.", cat: "The Runner", tier: "story", secret: true, safeTitle: "Secret: Story Moment, The Runner", safeDesc: "Reach a story moment in Mission 1 of The Runner", need: ["bf1-beat-the-big-guns"]},
+  {id: "bf1-ach-0042", title: "Heads Up", desc: "Get Ten Headshot Kills in The Runner, Mission 1", points: 7, toast: "Ten clean ones. Turns out a hat is more of a suggestion.", cat: "The Runner", tier: "side", need: ["bf1-challenge-torpedo-exploit"]},
+  {id: "bf1-ach-0043", title: "Cross Country", desc: "Complete The Runner in The Runner", points: 14, toast: "All those PE lessons you forged a note for, and look where it's got you.", cat: "The Runner", tier: "story", secret: true, safeTitle: "Secret: The Runner, Mission 2", safeDesc: "Finish Mission 2 of The Runner", need: ["bf1-mission-the-runner"]},
+  {id: "bf1-ach-0044", title: "Sidearm Hustle", desc: "Defeat Ten Enemies With a Sidearm in The Runner, Mission 2", points: 7, toast: "Ten with a pistol. Somewhere a cowboy has shed a single tear.", cat: "The Runner", tier: "side", need: ["bf1-challenge-drip-gun"]},
+  {id: "bf1-ach-0045", title: "Rock Bottom", desc: "Defeat Five Enemies With Rifle Grenades in The Runner, Mission 2", points: 8, toast: "The geologists would like their hillside back when you've finished.", cat: "The Runner", tier: "side", need: ["bf1-challenge-geology"]},
+  {id: "bf1-ach-0046", title: "Fort Knocks", desc: "Complete Be Safe in The Runner", points: 16, toast: "You were told to be safe. You heard it, nodded, and legged it straight at the gunfire.", cat: "The Runner", tier: "story", secret: true, safeTitle: "Secret: The Runner, Mission 3", safeDesc: "Finish Mission 3 of The Runner", need: ["bf1-mission-be-safe"]},
+  {id: "bf1-ach-0047", title: "Howzat", desc: "Defeat Five Enemies With Grenades in The Runner, Mission 3", points: 6, toast: "Lovely arm on you. The slip cordon's gone very quiet.", cat: "The Runner", tier: "side", need: ["bf1-challenge-river-clyde"]},
+  {id: "bf1-ach-0048", title: "Personal Space Invader", desc: "Defeat Ten Enemies With Melee Attacks in The Runner, Mission 3", points: 9, toast: "Ten of them, close enough to smell breakfast. Take a step back, you animal.", cat: "The Runner", tier: "side", need: ["bf1-challenge-sedd-el-bahr"]},
+  {id: "bf1-ach-0049", title: "Signed, Sealed, Delivered", desc: "Complete Every Mission of The Runner", points: 25, toast: "All that way under fire and not one 'sorry we missed you' card. The Royal Mail could learn a thing.", cat: "The Runner", tier: "story", need: ["bf1-mission-cape-helles", "bf1-mission-the-runner", "bf1-mission-be-safe"]},
+  {id: "bf1-ach-0050", title: "Going the Extra Mile", desc: "Complete Every Optional Challenge in The Runner", points: 12, toast: "You ran the race, then nipped back for all the odd jobs. Nobody likes a show-off. Well done, though.", cat: "The Runner", tier: "side", need: ["bf1-challenge-torpedo-exploit", "bf1-challenge-drip-gun", "bf1-challenge-geology", "bf1-challenge-river-clyde", "bf1-challenge-sedd-el-bahr"]},
+  {id: "bf1-ach-0051", title: "Train of Thought", desc: "Complete Hidden in Plain Sight in Nothing Is Written", points: 12, toast: "One wrecked train, one very tidy burglary. Sand in absolutely everything, mind.", cat: "Nothing Is Written", tier: "story", secret: true, safeTitle: "Secret: Nothing Is Written, Mission 1", safeDesc: "Finish Mission 1 of Nothing Is Written", need: ["bf1-mission-hidden-in-plain-sight"]},
+  {id: "bf1-ach-0052", title: "Binocular Vision", desc: "Scout the Crash Site in Nothing Is Written, Mission 1", points: 3, toast: "Lying on a dune having a good nose at the neighbours. Curtain-twitching, desert edition.", cat: "Nothing Is Written", tier: "story", secret: true, safeTitle: "Secret: Story Moment, Nothing Is Written", safeDesc: "Reach a story moment in Mission 1 of Nothing Is Written", need: ["bf1-beat-hejaz-railway"]},
+  {id: "bf1-ach-0053", title: "Read the Room", desc: "Find the Book Undetected in Nothing Is Written, Mission 1", points: 8, toast: "In and out like a ghost with a library card. No late fees, either.", cat: "Nothing Is Written", tier: "side", need: ["bf1-challenge-the-bedouin"]},
+  {id: "bf1-ach-0054", title: "Pigeon Post", desc: "Complete Young Men's Work in Nothing Is Written", points: 16, toast: "Three officers, three messages and some badly overworked birds. Still quicker than second class.", cat: "Nothing Is Written", tier: "story", secret: true, safeTitle: "Secret: Nothing Is Written, Mission 2", safeDesc: "Finish Mission 2 of Nothing Is Written", need: ["bf1-mission-young-mens-work"]},
+  {id: "bf1-ach-0055", title: "Saved by the Bell", desc: "Kill an Officer With a Bolt-Action Rifle in Nothing Is Written, Mission 2", points: 7, toast: "One shot, no fuss, home for tea. Very tidy.", cat: "Nothing Is Written", tier: "side", need: ["bf1-challenge-gertrude-bell"]},
+  {id: "bf1-ach-0056", title: "Close of Business", desc: "Kill an Officer With a Melee Attack in Nothing Is Written, Mission 2", points: 7, toast: "You could have sent a letter. You went round in person. Old-fashioned, that.", cat: "Nothing Is Written", tier: "side", need: ["bf1-challenge-te-lawrence"]},
+  {id: "bf1-ach-0057", title: "Overkill Order", desc: "Kill an Officer With a Tank in Nothing Is Written, Mission 2", points: 9, toast: "One bloke. One tank. There's making a point, and then there's this.", cat: "Nothing Is Written", tier: "side", need: ["bf1-challenge-tanks-in-the-desert"]},
+  {id: "bf1-ach-0058", title: "The Personal Touch", desc: "Kill All Three Officers With Melee Attacks in Nothing Is Written, Mission 2", points: 12, toast: "All three, by hand, in person. Somebody check on that horse. It's seen things.", cat: "Nothing Is Written", tier: "side", need: ["bf1-feat-triple-boluk-bashi"]},
+  {id: "bf1-ach-0059", title: "Off the Rails", desc: "Complete Hear the Desert in Nothing Is Written", points: 18, toast: "An entire armoured train, gone. The replacement bus service leaves in about a century.", cat: "Nothing Is Written", tier: "story", secret: true, safeTitle: "Secret: Nothing Is Written, Mission 3", safeDesc: "Finish Mission 3 of Nothing Is Written", need: ["bf1-mission-hear-the-desert"]},
+  {id: "bf1-ach-0060", title: "Long Stay Car Park", desc: "Destroy the Three Vehicles While Undetected in Nothing Is Written, Mission 3", points: 10, toast: "Three motors gone and nobody saw a thing. Best check the small print on that insurance.", cat: "Nothing Is Written", tier: "side", need: ["bf1-challenge-desert-cars"]},
+  {id: "bf1-ach-0061", title: "Two's Company", desc: "Keep at Least Two Field Guns Operational in Nothing Is Written, Mission 3", points: 8, toast: "Two guns still standing. More than can be said for your nerves.", cat: "Nothing Is Written", tier: "side", need: ["bf1-challenge-planes-above-the-sand"]},
+  {id: "bf1-ach-0062", title: "It Is Written Now", desc: "Complete Every Mission of Nothing Is Written", points: 25, toast: "Nothing was written, so you wrote it yourself, mostly in dynamite. Lovely penmanship.", cat: "Nothing Is Written", tier: "story", need: ["bf1-mission-hidden-in-plain-sight", "bf1-mission-young-mens-work", "bf1-mission-hear-the-desert"]},
+  {id: "bf1-ach-0063", title: "Grain by Grain", desc: "Complete Every Optional Challenge in Nothing Is Written", points: 14, toast: "Every challenge in the desert. Shake your boots out before you come in the house.", cat: "Nothing Is Written", tier: "side", need: ["bf1-challenge-the-bedouin", "bf1-challenge-gertrude-bell", "bf1-challenge-te-lawrence", "bf1-challenge-tanks-in-the-desert", "bf1-challenge-desert-cars", "bf1-challenge-planes-above-the-sand"]},
+  {id: "bf1-ach-0064", title: "Provisional Licence", desc: "Complete Every Mission of Through Mud and Blood on Normal or Higher", points: 6, toast: "Two hands on the wheel, mirrors, manoeuvre, cannon. The examiner's shaken but satisfied.", cat: "Difficulty", tier: "side", need: ["bf1-mission-over-the-top@2", "bf1-mission-fog-of-war@2", "bf1-mission-breakdown@2", "bf1-mission-steel-on-steel@2"]},
+  {id: "bf1-ach-0065", title: "Heavy Going", desc: "Complete Every Mission of Through Mud and Blood on Hard", points: 14, toast: "On Hard, in that mud, in that tank. You could have just had a nice bath, you know.", cat: "Difficulty", tier: "side", need: ["bf1-mission-over-the-top@3", "bf1-mission-fog-of-war@3", "bf1-mission-breakdown@3", "bf1-mission-steel-on-steel@3"]},
+  {id: "bf1-ach-0066", title: "Cruising Altitude", desc: "Complete Every Mission of Friends in High Places on Normal or Higher", points: 6, toast: "A perfectly respectable flight. Please remain seated until the shooting has come to a complete stop.", cat: "Difficulty", tier: "side", need: ["bf1-mission-test-flight@2", "bf1-mission-total-war@2", "bf1-mission-fall-from-grace@2", "bf1-mission-forte-et-fidele@2"]},
+  {id: "bf1-ach-0067", title: "Turbulence Ahead", desc: "Complete Every Mission of Friends in High Places on Hard", points: 14, toast: "Hard skies, hard landings, hard luck for everyone else. Seat back upright, you lunatic.", cat: "Difficulty", tier: "side", need: ["bf1-mission-test-flight@3", "bf1-mission-total-war@3", "bf1-mission-fall-from-grace@3", "bf1-mission-forte-et-fidele@3"]},
+  {id: "bf1-ach-0068", title: "Al Dente", desc: "Complete Every Mission of Avanti Savoia! on Normal or Higher", points: 6, toast: "Cooked just right. A bit of bite, nothing that needed the dentist.", cat: "Difficulty", tier: "side", need: ["bf1-mission-o-la-vittoria@2", "bf1-mission-o-tutti-accoppati@2"]},
+  {id: "bf1-ach-0069", title: "Extra Forte", desc: "Complete Every Mission of Avanti Savoia! on Hard", points: 14, toast: "Strong enough to stand a spoon up in. You'll not sleep till Thursday.", cat: "Difficulty", tier: "side", need: ["bf1-mission-o-la-vittoria@3", "bf1-mission-o-tutti-accoppati@3"]},
+  {id: "bf1-ach-0070", title: "Steady Pace", desc: "Complete Every Mission of The Runner on Normal or Higher", points: 6, toast: "Good rhythm, sensible shoes, only mildly shot at. Lovely run, that.", cat: "Difficulty", tier: "side", need: ["bf1-mission-cape-helles@2", "bf1-mission-the-runner@2", "bf1-mission-be-safe@2"]},
+  {id: "bf1-ach-0071", title: "Uphill Both Ways", desc: "Complete Every Mission of The Runner on Hard", points: 14, toast: "On Hard. In that heat. You'll be telling the grandkids, and they'll be ever so bored.", cat: "Difficulty", tier: "side", need: ["bf1-mission-cape-helles@3", "bf1-mission-the-runner@3", "bf1-mission-be-safe@3"]},
+  {id: "bf1-ach-0072", title: "Warm for the Time of Year", desc: "Complete Every Mission of Nothing Is Written on Normal or Higher", points: 6, toast: "A brisk day out in the sun with light explosions. Hat on, plenty of water.", cat: "Difficulty", tier: "side", need: ["bf1-mission-hidden-in-plain-sight@2", "bf1-mission-young-mens-work@2", "bf1-mission-hear-the-desert@2"]},
+  {id: "bf1-ach-0073", title: "Factor Fifty", desc: "Complete Every Mission of Nothing Is Written on Hard", points: 14, toast: "The sun wanted you dead and it was the friendliest thing out there. Outstanding.", cat: "Difficulty", tier: "side", need: ["bf1-mission-hidden-in-plain-sight@3", "bf1-mission-young-mens-work@3", "bf1-mission-hear-the-desert@3"]},
+  {id: "bf1-ach-0074", title: "The Regular Army", desc: "Complete the Prologue and Every War Story on Normal or Higher", points: 20, toast: "The whole campaign, played properly, no stabilisers. Tea and medals at sixteen hundred hours.", cat: "Difficulty", tier: "side", need: ["bf1-mission-storm-of-steel@2", "bf1-mission-over-the-top@2", "bf1-mission-fog-of-war@2", "bf1-mission-breakdown@2", "bf1-mission-steel-on-steel@2", "bf1-mission-test-flight@2", "bf1-mission-total-war@2", "bf1-mission-fall-from-grace@2", "bf1-mission-forte-et-fidele@2", "bf1-mission-o-la-vittoria@2", "bf1-mission-o-tutti-accoppati@2", "bf1-mission-cape-helles@2", "bf1-mission-the-runner@2", "bf1-mission-be-safe@2", "bf1-mission-hidden-in-plain-sight@2", "bf1-mission-young-mens-work@2", "bf1-mission-hear-the-desert@2"]},
+  {id: "bf1-ach-0075", title: "Hard as Hobnails", desc: "Complete the Prologue and Every War Story on Hard", points: 45, toast: "Every single mission on Hard. You absolute nutter. Go and stand in some fresh air.", cat: "Difficulty", tier: "side", need: ["bf1-mission-storm-of-steel@3", "bf1-mission-over-the-top@3", "bf1-mission-fog-of-war@3", "bf1-mission-breakdown@3", "bf1-mission-steel-on-steel@3", "bf1-mission-test-flight@3", "bf1-mission-total-war@3", "bf1-mission-fall-from-grace@3", "bf1-mission-forte-et-fidele@3", "bf1-mission-o-la-vittoria@3", "bf1-mission-o-tutti-accoppati@3", "bf1-mission-cape-helles@3", "bf1-mission-the-runner@3", "bf1-mission-be-safe@3", "bf1-mission-hidden-in-plain-sight@3", "bf1-mission-young-mens-work@3", "bf1-mission-hear-the-desert@3"]},
+  {id: "bf1-ach-0076", title: "Challenge Everything", desc: "Complete Every Optional Challenge in the Campaign", points: 30, toast: "All twenty-five. EA used to say it as a slogan. You took it as an order.", cat: "The Campaign", tier: "side", need: ["bf1-challenge-anti-tank-tactics", "bf1-challenge-observation-balloons", "bf1-challenge-guiding-bess", "bf1-challenge-forest-combat", "bf1-challenge-stealing-tanks", "bf1-challenge-bourlon-wood", "bf1-challenge-beutepanzers", "bf1-challenge-dicta-boelcke", "bf1-challenge-bloody-april", "bf1-challenge-no-mans-land", "bf1-challenge-booby-traps", "bf1-challenge-airborne-cannons", "bf1-challenge-farina-armor", "bf1-challenge-where-eagles-dare", "bf1-challenge-torpedo-exploit", "bf1-challenge-drip-gun", "bf1-challenge-geology", "bf1-challenge-river-clyde", "bf1-challenge-sedd-el-bahr", "bf1-challenge-the-bedouin", "bf1-challenge-gertrude-bell", "bf1-challenge-te-lawrence", "bf1-challenge-tanks-in-the-desert", "bf1-challenge-desert-cars", "bf1-challenge-planes-above-the-sand"]},
+  {id: "bf1-ach-0077", title: "Lest We Forget", desc: "Complete Every War Story and Watch Remember Us", points: 100, toast: "That's all of them, start to finish. Put the kettle on and have a quiet minute. You've earned both.", cat: "The Campaign", tier: "story", secret: true, safeTitle: "Secret: The Closing Chapter", safeDesc: "Finish the campaign and watch its closing chapter", need: ["bf1-mission-storm-of-steel", "bf1-mission-over-the-top", "bf1-mission-fog-of-war", "bf1-mission-breakdown", "bf1-mission-steel-on-steel", "bf1-mission-test-flight", "bf1-mission-total-war", "bf1-mission-fall-from-grace", "bf1-mission-forte-et-fidele", "bf1-mission-o-la-vittoria", "bf1-mission-o-tutti-accoppati", "bf1-mission-cape-helles", "bf1-mission-the-runner", "bf1-mission-be-safe", "bf1-mission-hidden-in-plain-sight", "bf1-mission-young-mens-work", "bf1-mission-hear-the-desert", "bf1-mission-remember-us"]}
+];
+const SOURCES=[["PowerPyx: campaign challenge list", "https://www.powerpyx.com/battlefield-1-all-campaign-codex-entries-challenges"], ["PowerPyx: trophy guide and roadmap", "https://www.powerpyx.com/battlefield-1-trophy-guide-roadmap/"], ["Magic Game World: campaign challenge list", "https://www.magicgameworld.com/battlefield-1-all-campaign-codex-entry-challenges/"], ["Twinfinite: campaign challenge guide", "https://twinfinite.net/guides/battlefield-1-how-to-get-campaign-codex-entries/"], ["TrueAchievements: campaign walkthrough", "https://www.trueachievements.com/game/Battlefield-1/walkthrough/8"], ["Battlefield Wiki: achievements and trophies", "https://battlefield.fandom.com/wiki/Battlefield_1_Achievements_and_Trophies"], ["PlaystationTrophies: guide", "https://www.playstationtrophies.org/game/battlefield-1/guide/"], ["Wikiwand: Battlefield 1 and its expansions", "https://www.wikiwand.com/en/articles/Battlefield_1"]];
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const IT=Object.fromEntries(ITEMS.map(i=>[i.id,i])),AC=Object.fromEntries(ACH.map(a=>[a.id,a]));
+const FEEDS={};for(const a of ACH)for(const t of a.need){const id=t.split("@")[0];const l=FEEDS[id]||(FEEDS[id]=[]);if(!l.includes(a))l.push(a)}
+const MISSIONS=ITEMS.filter(i=>i.type==="mission"),inStory=(k,t)=>ITEMS.filter(i=>i.story===k&&(!t||i.type===t));
+const CHAPS=[...STORIES.map(s=>s.key),"closing"];
+
+/* ---------- state ---------- */
+const fresh=()=>({version:1,game:GAME,missions:{},ticks:{},awards:{},reveal:{},revealAll:false,notify:window.MediaDashboardGuide?.popups!==false,resume:null,dismissed:{}});
+const isoOk=t=>typeof t==="string"&&/^\d{4}-\d\d-\d\dT.*(Z|[+-]\d\d:\d\d)$/.test(t)&&!isNaN(Date.parse(t));
+function clean(o){
+  const s=fresh();let skipped=0;const obj=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{};
+  for(const [k,v] of Object.entries(obj(o.missions))){if(IT[k]&&IT[k].type==="mission"){if(v>=1&&v<=3)s.missions[k]=Math.floor(v)}else skipped++}
+  for(const [k,v] of Object.entries(obj(o.ticks))){if(IT[k]&&IT[k].type!=="mission"){if(v)s.ticks[k]=true}else skipped++}
+  for(const [k,v] of Object.entries(obj(o.awards))){if(AC[k])s.awards[k]=isoOk(v)?v:null;else skipped++}
+  for(const k of Object.keys(obj(o.reveal)))if(IT[k])s.reveal[k]=true;
+  for(const k of Object.keys(obj(o.dismissed)))if(IT[k])s.dismissed[k]=true;
+  s.revealAll=!!o.revealAll;if(typeof o.notify==="boolean")s.notify=o.notify;
+  if(o.resume&&IT[o.resume.id])s.resume={id:o.resume.id,view:o.resume.view==="challenges"?"challenges":"story"};
+  return {s,skipped};
+}
+let S=fresh();
+function load(){try{const r=localStorage.getItem(KEY);if(r)S=clean(JSON.parse(r)).s}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- rules ---------- */
+const IMPLIES={"bf1-challenge-te-lawrence":"bf1-feat-triple-boluk-bashi"}; // all three officers by melee includes one by melee
+const grade=(id,s=S)=>s.missions[id]||0;
+const auto=(i,s=S)=>i.type==="beat"?grade(i.parent,s)>0:!!(IMPLIES[i.id]&&s.ticks[IMPLIES[i.id]]);
+const done=(id,s=S)=>{const i=IT[id];return i.type==="mission"?grade(id,s)>0:!!s.ticks[id]||auto(i,s)};
+const met=(t,s=S)=>{const [id,g]=t.split("@");return g?grade(id,s)>=+g:done(id,s)};
+const earnedBy=(a,s=S)=>a.need.every(t=>met(t,s));
+const prog=(a,s=S)=>a.need.filter(t=>met(t,s)).length;
+const isEarned=a=>a.id in S.awards;
+const points=()=>ACH.reduce((n,a)=>n+(isEarned(a)?a.points:0),0);
+const objectives=()=>({completed:ITEMS.filter(i=>done(i.id)).length,total:ITEMS.length});
+const contractTitle=a=>a.title+" - "+a.desc;
+function payload(){
+  return {earned:points(),total:TOTAL,objectives:objectives(),achievements:ACH.filter(isEarned).map(a=>{
+    const o={id:a.id,title:contractTitle(a),points:a.points};if(S.awards[a.id])o.earnedAt=S.awards[a.id];return o})};
+}
+function publish(){
+  const p=payload();
+  try{localStorage.setItem("gamerscore",JSON.stringify(p))}catch(e){}
+  try{window.MediaDashboardGamerscore?.publish(p)}catch(e){}
+}
+function recompute(stamp){
+  const got=[];for(const a of ACH){const e=earnedBy(a);
+    if(e&&!(a.id in S.awards)){S.awards[a.id]=stamp;got.push(a)}else if(!e)delete S.awards[a.id]}
+  return got;
+}
+function commit(last,quiet){
+  const got=recompute(new Date().toISOString());
+  if(last)S.resume={id:last,view:V.view==="challenges"?"challenges":"story"};
+  save();publish();render();if(!quiet)got.forEach(toast);
+}
+// what one more tick on this item would unlock: award id -> grade needed (0 for a plain tick)
+function nextFrom(i){
+  const out={};
+  if(i.type==="mission"){for(let g=grade(i.id)+1;g<=3;g++){const s={...S,missions:{...S.missions,[i.id]:g}};
+    for(const a of FEEDS[i.id])if(!isEarned(a)&&!(a.id in out)&&earnedBy(a,s))out[a.id]=g}}
+  else if(!done(i.id)){const s={...S,ticks:{...S.ticks,[i.id]:true}};for(const a of FEEDS[i.id])if(!isEarned(a)&&earnedBy(a,s))out[a.id]=0}
+  return out;
+}
+
+/* ---------- spoiler-safe names ---------- */
+const shown=i=>!i.safe||done(i.id)||S.revealAll||!!S.reveal[i.id];
+const label=i=>shown(i)?i.name:i.safe;
+const place=i=>i.type==="end"?"Closing chapter":i.story==="prologue"?"Prologue":storyOf(i.story).name+", Mission "+i.no;
+const storyOf=k=>STORIES.find(s=>s.key===k);
+const aShown=a=>!a.secret||isEarned(a)||S.revealAll||a.need.length===1&&shown(IT[a.need[0].split("@")[0]]);
+const aTitle=a=>aShown(a)?a.title:a.safeTitle,aDesc=a=>aShown(a)?a.desc:a.safeDesc;
+const day=t=>t?new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"Date not recorded";
+
+/* ---------- views ---------- */
+let V={view:"story",ch:"prologue",filter:"all",sort:"list",cf:"all",open:null,more:{}};
+const VIEWS=[["story","War Stories"],["challenges","Challenges"],["achievements","Achievements"]];
+const main=$("main");
+const bar=(a,b)=>`<div class="bar"><i style="width:${b?a/b*100:0}%"></i></div>`;
+
+function chips(i){
+  const nx=nextFrom(i),list=[...FEEDS[i.id]].sort((a,b)=>(b.id in nx)-(a.id in nx)||a.need.length-b.need.length);
+  const big=i.type==="mission",open=V.more[i.id],vis=big&&!open?list.slice(0,Math.max(1,Math.min(2,Object.keys(nx).length))):list;
+  const h=vis.map(a=>{
+    const e=isEarned(a),n=a.id in nx;
+    const nm=aShown(a)?esc(a.title):"a secret award",cap=aShown(a)?nm:"Secret award";
+    const t=e?`✓ ${esc(a.title)}`:n?`${nx[a.id]>1?`On ${GRADES[nx[a.id]]}`:"Next tick"}: ${nm}`:`${cap} ${prog(a)}/${a.need.length}`;
+    return `<button type="button" class="chip${e?" got":n?" next":""}" data-ach="${a.id}" data-k="c${i.id}${a.id}">${t} <span class="num">${a.points}G</span></button>`}).join("");
+  const more=big&&list.length>vis.length||open?`<button type="button" class="link" data-more="${i.id}" data-k="more${i.id}" aria-expanded="${!!open}">${open?"Show fewer":`Counts towards ${list.length} awards`}</button>`:"";
+  return `<div class="chips">${h}${more}</div>`;
+}
+function row(i,ctx){
+  const d=done(i.id),au=auto(i),sh=shown(i);
+  const why=au?(i.type==="beat"?"Ticked by finishing the mission.":"Ticked by logging all three officers by melee."):"";
+  return `<div class="row" data-id="${i.id}"><input type="checkbox" id="t-${i.id}" data-tick="${i.id}" data-k="t${i.id}" ${d?"checked":""} ${au?"disabled":""}>
+   <div><label for="t-${i.id}"><span class="t">${esc(label(i))}</span>${ctx?` <span class="small muted">${esc(i.story==="prologue"?"Prologue":"Mission "+i.no)}</span>`:""}
+   ${sh&&i.cond?`<div class="c">${esc(i.cond)}</div>`:""}</label>
+   ${i.note&&sh&&!d?`<div class="n">${esc(i.note)}</div>`:""}${why?`<div class="n">${why}</div>`:""}
+   ${sh?"":`<button type="button" class="link" data-reveal="${i.id}" data-k="r${i.id}">Reveal</button>`}</div>
+   <div class="x">${chips(i)}</div></div>`;
+}
+function missionCard(m){
+  const g=grade(m.id),kids=t=>ITEMS.filter(i=>i.parent===m.id&&i.type===t);
+  const beats=kids("beat"),opt=[...kids("challenge"),...kids("feat")],todo=opt.filter(i=>!done(i.id));
+  const pr=g&&todo.length&&!S.dismissed[m.id]&&V.asked===m.id;
+  return `<section class="card mission" data-id="${m.id}" aria-labelledby="h-${m.id}">
+  <div class="m-top"><div><div class="sub">${m.story==="prologue"?"Prologue":"Mission "+m.no}${shown(m)?"":`<button type="button" class="link" data-reveal="${m.id}" data-k="r${m.id}">Reveal name</button>`}</div>
+   <h2 id="h-${m.id}">${shown(m)?esc(m.name):"Name hidden until you finish it"}</h2></div></div>
+  <div class="m-log"><fieldset class="grade"><legend class="sr">Highest difficulty finished: ${esc(label(m))}</legend><div class="seg">${GRADES.map((n,x)=>
+    `<label class="${x?"":"none"}"><input type="radio" name="g-${m.id}" value="${x}" data-grade="${m.id}" data-k="g${m.id}${x}" ${g===x?"checked":""}><span>${n}</span></label>`).join("")}</div></fieldset>${chips(m)}</div>
+  ${m.note&&!g?`<p class="small muted m-note">${esc(m.note)}</p>`:""}
+  ${pr?`<div class="prompt" role="group" aria-label="Challenges from this mission"><p>Did you manage any of these on the way through?</p>${todo.map(i=>`<button type="button" class="pill" data-quick="${i.id}" data-k="q${i.id}">${esc(i.name)}</button>`).join("")}<button type="button" class="link" data-dismiss="${m.id}" data-k="d${m.id}">Dismiss</button></div>`:""}
+  ${beats.length?`<div class="label">Story moments</div>${beats.map(i=>row(i)).join("")}`:""}
+  ${opt.length?`<div class="label">Optional challenges</div>${opt.map(i=>row(i)).join("")}`:""}</section>`;
+}
+function scoreCard(){
+  const p=points(),n=ACH.filter(isEarned).length;
+  const near=ACH.filter(a=>!isEarned(a)&&a.need.length>1&&prog(a)>0).map(a=>({a,left:a.need.length-prog(a)})).sort((x,y)=>x.left-y.left||y.a.points-x.a.points).slice(0,3);
+  return `<section class="card score" aria-label="Score"><div><div class="big num">${p}<span> / ${TOTAL}G</span></div>${bar(p,TOTAL)}<p class="small muted num">${n} of ${ACH.length} achievements</p></div>
+  <div><h2 style="font-size:16px">Within reach</h2>${near.length?`<ul class="reach">${near.map(({a,left})=>`<li><button type="button" data-ach="${a.id}" data-k="w${a.id}"><b>${esc(aTitle(a))}</b><span class="num">${left===1?"one to go":left+" to go"} · ${a.points}G</span></button></li>`).join("")}</ul>`:`<p class="small muted" style="margin-top:8px">${n===ACH.length?"Nothing left. The whole thousand is yours.":"Log your first war story mission and the sets closest to landing will show up here."}</p>`}</div></section>`;
+}
+function vStory(){
+  const tiles=CHAPS.map(k=>{
+    const s=k==="closing"?{name:"Closing chapter",place:"After everything else"}:k==="prologue"?{name:"Prologue",place:"Western Front"}:storyOf(k);
+    const l=inStory(k),d=l.filter(i=>done(i.id)).length;
+    return `<button type="button" class="chap${d===l.length?" done":""}" data-ch="${k}" data-k="ch${k}" ${V.ch===k?'aria-current="true"':""}><strong>${esc(s.name)}</strong><em>${esc(s.place)}</em><span class="foot num">${bar(d,l.length)}${d===l.length?"Complete":`${d} of ${l.length}`}</span></button>`}).join("");
+  let body;
+  if(V.ch==="closing"){
+    const e=IT[END],left=MISSIONS.filter(m=>!done(m.id)).length;
+    body=`<div class="head"><div><h1>Closing chapter</h1><p class="muted">It opens on the game's chapter screen once the prologue and all five war stories are finished, and it rolls the credits.</p></div></div>
+    <section class="card">${row(e)}${left?`<p class="small muted" style="padding:0 22px 16px 59px">${left} ${left===1?"mission":"missions"} still to log before this one pays out.</p>`:""}</section>`;
+  }else{
+    const s=storyOf(V.ch),ms=inStory(V.ch,"mission"),pro=V.ch==="prologue";
+    body=`<div class="head"><div><h1>${esc(pro?"Prologue":s.name)}</h1><p class="muted">Pick the hardest difficulty you have finished each mission on. The game's setting can change by itself, so check it before you start.</p></div>
+    ${pro?"":`<button type="button" class="btn" data-group="${V.ch}" data-k="grp">Log as a group</button>`}</div>${ms.map(missionCard).join("")}`;
+  }
+  return scoreCard()+`<nav class="chapters" aria-label="Chapters">${tiles}</nav>`+body;
+}
+function vChallenges(){
+  const all=ITEMS.filter(i=>i.type==="challenge"||i.type==="feat"),ok=i=>V.cf==="all"||(V.cf==="done")===done(i.id);
+  const g=STORIES.map(s=>{const l=all.filter(i=>i.story===s.key),v=l.filter(ok);
+    return v.length?`<section class="grp"><h2>${esc(s.name)}<span class="num">${l.filter(i=>done(i.id)).length} of ${l.length}</span></h2><div class="card list">${v.map(i=>row(i,true)).join("")}</div></section>`:""}).join("");
+  return `<div class="head"><div><h1>Challenges</h1><p class="muted">Every optional challenge in one place for mopping up. Any finished mission can be replayed from the game's mission select, on any difficulty.</p></div></div>
+  <div class="tools" role="group" aria-label="Filter challenges">${[["all","All"],["todo","To do"],["done","Done"]].map(([k,n])=>`<button type="button" class="pill" data-cf="${k}" data-k="cf${k}" aria-pressed="${V.cf===k}">${n}</button>`).join("")}</div>
+  ${g||`<p class="card empty">${V.cf==="done"?"No challenges logged yet.":"All done. Every challenge is logged."}</p>`}`;
+}
+function achRow(a){
+  const e=isEarned(a),o=V.open===a.id;
+  return `<div class="achw${e?" got":""}" data-aid="${a.id}"><button type="button" class="ach" data-open="${a.id}" data-k="a${a.id}" aria-expanded="${o}"><span class="pts num">${a.points}G</span>
+   <span><span class="t">${esc(aTitle(a))}</span><br><span class="c">${esc(aDesc(a))}</span></span><span class="w num">${e?day(S.awards[a.id]):a.need.length>1?`${prog(a)} of ${a.need.length}`:"Not yet"}</span></button>
+   ${o?`<div class="feeds">${e?`<p>${esc(a.toast)}</p>`:""}${a.need.map(t=>{const [id,g]=t.split("@"),i=IT[id],m=met(t);
+     return `<button type="button" class="chip${m?" got":""}" data-go="${id}" data-k="go${a.id}${id}">${m?"✓ ":""}${esc(label(i))}${g?` on ${GRADES[g]}${g==="2"?" or higher":""}`:""}</button>`}).join("")}</div>`:""}</div>`;
+}
+function vAch(){
+  const p=points(),n=ACH.filter(isEarned).length,ok=a=>V.filter==="all"||(V.filter==="earned")===isEarned(a);
+  let l=ACH.filter(ok),h;
+  if(V.sort==="list")h=CATS.map(c=>{const x=l.filter(a=>a.cat===c),t=ACH.filter(a=>a.cat===c);
+    return x.length?`<section class="grp"><h2>${esc(c)}<span class="num">${t.filter(isEarned).reduce((s,a)=>s+a.points,0)} of ${t.reduce((s,a)=>s+a.points,0)}G</span></h2><div class="card list">${x.map(achRow).join("")}</div></section>`:""}).join("");
+  else{l=[...l].sort(V.sort==="points"?(a,b)=>b.points-a.points:(a,b)=>(isEarned(b)-isEarned(a))||String(S.awards[b.id]||"").localeCompare(String(S.awards[a.id]||"")));
+    h=l.length?`<div class="card list">${l.map(achRow).join("")}</div>`:""}
+  return `<div class="head"><div style="flex:1"><h1>Achievements</h1><p class="num" style="margin:6px 0 10px"><b>${p} / ${TOTAL}G</b> <span class="muted">· ${n} of ${ACH.length} earned</span></p>${bar(p,TOTAL)}</div></div>
+  <div class="tools">${[["all","All"],["earned","Earned"],["unearned","Unearned"]].map(([k,t])=>`<button type="button" class="pill" data-af="${k}" data-k="af${k}" aria-pressed="${V.filter===k}">${t}</button>`).join("")}<span class="sp"></span>
+  <span class="sortby"><label class="small muted" for="sort">Sort by</label><select id="sort" data-k="sort">${[["list","List order"],["points","Points"],["recent","Recently earned"]].map(([k,t])=>`<option value="${k}" ${V.sort===k?"selected":""}>${t}</option>`).join("")}</select></span></div>
+  ${h||`<p class="card empty">${V.filter==="earned"?"Nothing earned yet. Finish the prologue and the first one lands.":"Nothing left to earn."}</p>`}`;
+}
+function crumb(){return V.view==="story"?(V.ch==="closing"?"Closing chapter":V.ch==="prologue"?"Prologue":storyOf(V.ch).name):VIEWS.find(v=>v[0]===V.view)[1]}
+function render(){
+  const k=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:null;
+  $(".crumb").innerHTML=`${NAME} / <b>${esc(crumb())}</b>`;
+  $("#nav").innerHTML=VIEWS.map(([v,n])=>`<button type="button" class="pill" data-view="${v}" data-k="v${v}" ${V.view===v?'aria-current="page"':""}>${n}</button>`).join("");
+  main.innerHTML=V.view==="story"?vStory():V.view==="challenges"?vChallenges():vAch();
+  if(k){const e=$(`[data-k="${CSS.escape(k)}"]`);if(e&&!e.disabled)e.focus({preventScroll:true});else if(!modal){const r=main;r.focus({preventScroll:true})}}
+}
+
+/* ---------- navigation: every history call may throw when embedded ---------- */
+const snap=()=>({view:V.view,ch:V.ch,filter:V.filter,sort:V.sort,cf:V.cf,open:V.open,y:scrollY});
+function hist(fn,st){try{history[fn](st,"")}catch(e){}}
+function navigate(to,opt={}){
+  hist("replaceState",{bf1:snap()});Object.assign(V,{open:null,asked:null},to);render();
+  const he=$(".hero"),dock=Math.max(0,he.offsetTop+he.offsetHeight+18-65);
+  if(opt.id)goTo(opt.id);else if(!opt.stay)scrollTo(0,Math.min(scrollY,dock));
+  hist("pushState",{bf1:snap()});
+}
+addEventListener("popstate",e=>{const s=e.state&&e.state.bf1;if(!s)return;if(modal)closeModal(true);const {y,...v}=s;Object.assign(V,v);render();scrollTo(0,y||0)});
+try{history.scrollRestoration="manual"}catch(e){}
+function goTo(id){
+  const el=$(`main [data-id="${id}"],main [data-aid="${id}"]`);if(!el)return;
+  const top=el.getBoundingClientRect().top+scrollY-140;scrollTo(0,Math.max(0,top));
+  const f=$("input:checked:not(:disabled)",el)||$("input:not(:disabled)",el)||$("button",el);if(f)f.focus({preventScroll:true});
+  if(!el.classList.contains("mission")){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}
+}
+function goItem(id,view){const i=IT[id];navigate(view==="challenges"?{view:"challenges",cf:"all"}:{view:"story",ch:i.story},{id})}
+function goAch(id){navigate({view:"achievements",filter:"all",sort:"list",open:id},{id})}
+const resume=()=>{const r=S.resume;goItem(r?r.id:MISSIONS[0].id,r?r.view:"story")};
+
+/* ---------- logging ---------- */
+function setGrade(id,g){const was=grade(id);if(g)S.missions[id]=g;else delete S.missions[id];V.asked=!was&&g?id:V.asked===id&&g?id:null;commit(id)}
+function setTick(id,on){if(on)S.ticks[id]=true;else delete S.ticks[id];commit(id)}
+main.addEventListener("change",e=>{const d=e.target.dataset;
+  if(d.grade)setGrade(d.grade,+e.target.value);else if(d.tick)setTick(d.tick,e.target.checked);
+  else if(e.target.id==="sort"){V.sort=e.target.value;render()}});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.view)navigate({view:d.view});
+  else if(d.ch)navigate({view:"story",ch:d.ch},{stay:true});
+  else if(d.reveal){S.reveal[d.reveal]=true;save();render()}
+  else if(d.more){V.more[d.more]=!V.more[d.more];render()}
+  else if(d.quick)setTick(d.quick,true);
+  else if(d.dismiss){S.dismissed[d.dismiss]=true;save();render();const f=$(`[data-id="${d.dismiss}"] input:checked`);if(f)f.focus({preventScroll:true})}
+  else if(d.cf){V.cf=d.cf;render()} else if(d.af){V.filter=d.af;render()}
+  else if(d.open){V.open=V.open===d.open?null:d.open;render()}
+  else if(d.ach){closeModal(true);goAch(d.ach)} else if(d.go){closeModal(true);goItem(d.go)}
+  else if(d.group)groupDialog(d.group);
+});
+
+/* ---------- toasts ---------- */
+const box=$(".toasts"),queue=[];
+function toast(a){if(!S.notify)return;queue.push(a);pump()}
+function pump(){
+  const max=innerWidth<=760?2:3,up=()=>$$(".toast",box);
+  while(queue.length&&up().length<max){
+    const a=queue.shift(),el=document.createElement("div");el.className="toast";
+    el.innerHTML=`<b>${esc(a.title)}</b><span class="r"><span class="g num">${a.points}G</span><button type="button" aria-label="Dismiss" tabindex="-1">×</button></span><span class="d">${esc(a.desc)}</span><span class="v">${esc(a.toast)}</span>`;
+    $("button",el).onclick=()=>{el.remove();pump()};el.life=15000;el.at=performance.now();box.append(el);
+  }
+  let all=$(".all",box);
+  if(queue.length){if(!all){all=document.createElement("button");all.type="button";all.className="all";all.tabIndex=-1;all.onclick=()=>{queue.length=0;box.innerHTML=""};box.prepend(all)}all.textContent=`${queue.length} more waiting. Dismiss all`}else if(all)all.remove();
+  // only when a toast would sit on the control in use: shift the page by just enough
+  const f=document.activeElement;if(f&&main.contains(f)&&up().length){const r=(f.closest(".seg")||f).getBoundingClientRect(),q=box.getBoundingClientRect();
+    if(r.right>q.left&&r.left<q.right&&r.bottom>q.top-6&&r.top<innerHeight)scrollBy(0,r.bottom-q.top+14)}
+}
+
+// each pop-up gets its full 15 seconds on show; the clock waits while a dialog covers it
+setInterval(()=>{const n=performance.now();let gone=false;for(const el of $$(".toast",box)){if(!modal)el.life-=n-el.at;el.at=n;if(el.life<=0){el.remove();gone=true}}if(gone&&!modal)pump()},200);
+
+/* ---------- modals ---------- */
+let modal=null,ret=null;
+function openModal(title,html,onReady){
+  ret={k:document.activeElement?.dataset?.k,el:document.activeElement,y:scrollY};
+  const v=document.createElement("div");v.className="veil";
+  v.innerHTML=`<div class="modal card" role="dialog" aria-modal="true" aria-labelledby="mt"><header><h2 id="mt">${title}</h2><button type="button" class="btn" data-close>Close</button></header><div class="body">${html}</div></div>`;
+  document.body.append(v);modal=v;document.body.style.overflow="hidden";
+  v.addEventListener("mousedown",e=>{if(e.target===v)closeModal()});$("[data-close]",v).onclick=()=>closeModal();
+  if(onReady)onReady(v);($("[autofocus]",v)||$("[data-close]",v)).focus();
+}
+function closeModal(gone){
+  if(artDlg.open){artDlg.close();return}
+  if(!modal)return;modal.remove();modal=null;document.body.style.overflow="";const r=ret;ret=null;if(gone||!r)return;
+  scrollTo(0,r.y);const e=r.el&&r.el.isConnected?r.el:r.k?$(`[data-k="${CSS.escape(r.k)}"]`):null;if(e)e.focus({preventScroll:true});
+}
+addEventListener("keydown",e=>{
+  if(!modal||artDlg.open)return;if(e.key==="Escape"){e.preventDefault();closeModal();return}
+  if(e.key!=="Tab")return;const f=$$('button,input,select,textarea,a[href]',modal).filter(x=>!x.disabled&&x.offsetParent);
+  const a=f[0],z=f[f.length-1];if(!modal.contains(document.activeElement)){e.preventDefault();a.focus()}
+  else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+});
+function groupDialog(k){
+  const s=storyOf(k),ch=inStory(k,"challenge");
+  openModal("Log as a group",`<section><h3>${esc(s.name)}</h3><p>For when you finished the whole story in one go. Nothing you have already logged is lowered or removed.</p>
+   <label class="opt"><span>Every mission finished on</span></label><select id="gg" aria-label="Every mission finished on"><option value="0">Leave missions alone</option><option value="1">Easy</option><option value="2" selected>Normal</option><option value="3">Hard</option></select>
+   <label class="opt"><input type="checkbox" id="gc"><span>Also tick all ${ch.length} optional challenges</span></label></section>
+   <div class="acts"><button type="button" class="btn pri" id="gy">Log them</button></div>`,v=>{
+    $("#gy",v).onclick=()=>{const g=+$("#gg",v).value,ms=inStory(k,"mission");
+      if(g)ms.forEach(m=>{S.missions[m.id]=Math.max(grade(m.id),g)});const c=$("#gc",v).checked;if(c)ch.forEach(i=>{S.ticks[i.id]=true});
+      closeModal();if(g||c)commit(c&&!g?ch[ch.length-1].id:ms[ms.length-1].id)}});
+}
+function searchDialog(){
+  openModal("Search",`<div><label class="sr" for="q">Search missions, challenges and achievements</label><input type="search" id="q" autofocus placeholder="Missions, challenges, achievements" autocomplete="off"></div><ul class="res" aria-live="polite"></ul>`,v=>{
+    const q=$("#q",v),r=$(".res",v),run=()=>{
+      const w=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),hit=t=>w.every(x=>t.toLowerCase().includes(x));
+      const it=ITEMS.map(i=>({a:"go",id:i.id,t:label(i),s:place(i)+(shown(i)&&i.cond?" · "+i.cond:"")})),ac=ACH.map(a=>({a:"ach",id:a.id,t:aTitle(a),s:"Achievement · "+aDesc(a)+" · "+a.points+"G"}));
+      const l=w.length?[...it,...ac].filter(x=>hit(x.t+" "+x.s)).slice(0,40):[];
+      r.innerHTML=l.map(x=>`<li><button type="button" data-${x.a}="${x.id}"><b>${esc(x.t)}</b><br><span class="small muted">${esc(x.s)}</span></button></li>`).join("")||(w.length?'<li class="small muted">No match. Hidden story names only turn up once they are logged or revealed.</li>':"")};
+    q.oninput=run;q.onkeydown=e=>{if(e.key==="Enter"){const b=$("button",r);if(b)b.click()}else if(e.key==="ArrowDown"){e.preventDefault();$("button",r)?.focus()}};
+    r.onkeydown=e=>{const l=$$("button",r),n=l.indexOf(document.activeElement);if(e.key==="ArrowDown"){e.preventDefault();l[Math.min(l.length-1,n+1)].focus()}if(e.key==="ArrowUp"){e.preventDefault();(n>0?l[n-1]:q).focus()}};
+  });
+}
+const backup=()=>JSON.stringify({key:KEY,exportedAt:new Date().toISOString(),...S},null,1);
+function importText(t){
+  let o;try{o=JSON.parse(t)}catch(e){return "That is not valid JSON, so nothing was changed."}
+  if(!o||typeof o!=="object"||o.game!==GAME)return "That backup is not from this Battlefield 1 tracker, so nothing was changed.";
+  const {s,skipped}=clean(o);const was=s.awards;s.awards={};S=s;
+  for(const a of ACH)if(earnedBy(a))S.awards[a.id]=was[a.id]||null;
+  save();publish();render();return "Backup restored."+(skipped?` Skipped ${skipped} unknown ${skipped===1?"ID":"IDs"}.`:"");
+}
+function settingsDialog(){
+  openModal("Settings &amp; corrections",`<section><h3>Display</h3>
+    <label class="opt"><input type="checkbox" id="sn" ${S.notify?"checked":""}><span>Show a pop-up when an achievement unlocks</span></label>
+    <label class="opt"><input type="checkbox" id="sr" ${S.revealAll?"checked":""}><span>Show every hidden story name (spoilers)</span></label></section>
+   <section><h3>Corrections</h3><label class="sr" for="fq">Find something you logged</label><input type="search" id="fq" placeholder="Find something you logged"><ul class="fix"></ul></section>
+   <section><h3>Backup</h3><div class="acts"><button type="button" class="btn" id="ex">Export file</button><button type="button" class="btn" id="cp">Copy backup</button><button type="button" class="btn" id="im">Import file</button><input type="file" id="fi" accept=".json,application/json" hidden></div>
+    <details><summary>Paste a backup instead</summary><textarea id="pt" rows="4" aria-label="Backup text" style="margin:8px 0"></textarea><button type="button" class="btn" id="pi">Import pasted text</button></details><p class="msg" id="bm" role="status"></p></section>
+   <section><h3>Reset</h3><div class="acts" id="rz"><button type="button" class="btn" id="rs">Reset this tracker</button></div></section>
+   <section><h3>Hero art</h3><p class="small">Your own wallpaper and logo at the top of the page.</p><div class="acts"><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button></div></section>
+<section><h3>About</h3><p class="small">${NAME} on PC, with all four expansions. The expansions only add online multiplayer, which this tracker leaves out, so everything here comes from the solo War Stories.</p><p class="small">Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. No DLC needed. Custom achievements, ticked off by hand. No controller support of its own.</p><p class="small muted">Facts checked against these pages on 24 December 2026:</p><ul class="src">${SOURCES.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul></section>`,v=>{
+    const fx=$(".fix",v),fq=$("#fq",v),msg=$("#bm",v);
+    const list=()=>{const w=fq.value.trim().toLowerCase(),l=ITEMS.filter(i=>i.type==="mission"?grade(i.id):S.ticks[i.id]).filter(i=>(label(i)+" "+place(i)).toLowerCase().includes(w));
+      fx.innerHTML=l.map(i=>`<li><span>${esc(label(i))} <span class="small muted">${esc(place(i))}${i.type==="mission"?" · "+GRADES[grade(i.id)]:""}</span></span><button type="button" class="link" data-fix="${i.id}" aria-label="Remove ${esc(label(i))}">Remove</button></li>`).join("")||`<li class="small muted">${w?"Nothing logged matches that.":"Nothing logged yet."}</li>`};
+    list();fq.oninput=list;fx.onclick=e=>{const id=e.target.dataset.fix;if(!id)return;if(IT[id].type==="mission")delete S.missions[id];else delete S.ticks[id];commit(null,true);list();($("button",fx)||fq).focus()};
+    $("#sn",v).onchange=e=>{S.notify=e.target.checked;save()};$("#sr",v).onchange=e=>{S.revealAll=e.target.checked;save();render();list()};
+    $("#ex",v).onclick=()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([backup()],{type:"application/json"}));a.download="bf1-tracker-backup.json";a.click();msg.textContent="Backup file exported."}catch(e){msg.textContent="The file could not be saved here. Use Copy backup instead."}};
+    $("#cp",v).onclick=async()=>{const p=$("#pt",v);p.value=backup();try{await navigator.clipboard.writeText(p.value);msg.textContent="Backup copied."}catch(e){p.closest("details").open=true;p.select();msg.textContent="Copying was blocked, so the backup is selected below for you to copy."}};
+    const done2=t=>{msg.textContent=importText(t);list();$("#sn",v).checked=S.notify;$("#sr",v).checked=S.revealAll};
+    $("#im",v).onclick=()=>$("#fi",v).click();$("#fi",v).onchange=async e=>{const f=e.target.files[0];if(f)done2(await f.text());e.target.value=""};$("#pi",v).onclick=()=>done2($("#pt",v).value);
+    const rz=$("#rz",v),first=rz.innerHTML,wire=()=>{$("#rs",rz).onclick=()=>{rz.innerHTML='<p class="small" style="flex:1 1 100%">This clears every tick, difficulty and award. Export a backup first if you might want it back.</p><button type="button" class="btn pri" id="ry">Clear everything</button><button type="button" class="btn" id="rn">Keep my progress</button>';
+      $("#rn",rz).focus();$("#rn",rz).onclick=()=>{rz.innerHTML=first;wire();$("#rs",rz).focus()};
+      $("#ry",rz).onclick=()=>{const n=S.notify;S=fresh();S.notify=n;queue.length=0;box.innerHTML="";Object.assign(V,{asked:null,open:null,more:{}});save();publish();render();list();rz.innerHTML=first;wire();$("#rs",rz).focus();msg.textContent="Tracker reset."}}};wire();
+  });
+}
+const [bMenu,bSearch]=$$(".topbar .sq"),bRes=$(".resume");bMenu.dataset.k="menu";bSearch.dataset.k="search";bRes.dataset.k="resume";
+bMenu.onclick=settingsDialog;bSearch.onclick=searchDialog;bRes.onclick=resume;
+
+/* ---------- start ---------- */
+load();recompute(null);
+if(S.resume)V.ch=IT[S.resume.id].story;
+save();publish();render();hist("replaceState",{bf1:snap()});
+</script>
+</body>
+</html>

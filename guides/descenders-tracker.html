@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en" data-code="desc" data-game="Descenders" data-file="desc-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descenders tracker</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="Yes">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* ===== tracker (everything below the fixed header and hero) ===== */
+  :root{--soft:#f7eee6;--tint:#f8e9ec;--deep:#7f2039;--ok:#2f6b52;--okbg:#e8f1ea}
+  main button,main input,main select{scroll-margin:130px 0 90px}
+  [hidden]{display:none!important}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .nav{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid transparent}
+  .nav-in{max-width:1040px;margin:0 auto;padding:6px 20px 10px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .nav-in::-webkit-scrollbar{display:none}
+  .pill{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 15px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+  .pill:hover{border-color:#dccbbb}
+  .pill[aria-selected=true],.pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  main{max-width:1040px;margin:0 auto;padding:8px 20px 120px;min-height:calc(100vh - 118px);outline:none}
+  h1,h2,h3{font-family:var(--display);margin:0;line-height:1.25;text-wrap:balance}
+  h1{font-size:24px;letter-spacing:-.01em}
+  h2{font-size:19px} h3{font-size:15px}
+  .lead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:6px 0 14px}
+  .lead p{margin:3px 0 0;color:var(--muted);max-width:62ch}
+  .big{font-family:var(--display);font-weight:700;font-size:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .big small{font-size:13px;color:var(--muted);font-weight:500}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin:0 0 16px;overflow:hidden}
+  .card-head{display:flex;align-items:center;gap:12px;padding:15px 18px 12px}
+  .card-head .t{flex:1;min-width:0}
+  .card-head p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-weight:700;font-family:var(--display);background:var(--page)}
+  .no.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .cnt{flex:none;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+  .cnt.full{color:var(--ok)}
+  .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+  .card>.bar{height:3px;border-radius:0}
+  .subhead{display:flex;align-items:center;gap:10px;padding:13px 18px 5px;border-top:1px solid var(--line)}
+  .subhead h3{flex:1}
+  .txt{border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;padding:5px 8px;border-radius:8px;cursor:pointer}
+  .txt:hover{background:var(--tint)}
+  .row,fieldset.grade{display:flex;gap:12px;padding:12px 18px;border:0;border-top:1px solid var(--line);margin:0;min-width:0;position:relative}
+  .row.done{background:linear-gradient(90deg,var(--okbg),transparent 60%)}
+  .row.story .nm{font-size:16px}
+  .row input[type=checkbox],.set input[type=checkbox]{flex:none;appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:1px 0 0;border:2px solid #c9b8a8;border-radius:7px;background:#fff;cursor:pointer;display:grid;place-items:center}
+  .row input[type=checkbox]:hover{border-color:var(--accent)}
+  .row input[type=checkbox]:checked,.set input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+  .row input[type=checkbox]:checked::after,.set input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+  .body{flex:1;min-width:0}
+  .nm{font-weight:650;display:block;cursor:pointer;overflow-wrap:anywhere}
+  .how{margin:1px 0 0;font-size:14px}
+  .from{margin:1px 0 0;font-size:13px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .chip{border:1px solid var(--line);background:var(--page);border-radius:999px;font-size:12px;line-height:1.35;padding:3px 10px;color:var(--ink);cursor:pointer;text-align:left;max-width:100%}
+  .chip b{font-weight:700;font-variant-numeric:tabular-nums}
+  .chip:hover{border-color:var(--accent)}
+  .chip.next{border-color:var(--accent);background:var(--tint);color:var(--deep)}
+  .chip.got{background:var(--okbg);border-color:#cfe0d3;color:var(--ok)}
+  .chip.link{background:transparent;border-style:dashed}
+  .minis{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:5px}
+  .minis .row{border-top:0;border-bottom:1px solid var(--line);margin-bottom:-1px}
+  .minis .row:nth-child(odd){border-right:1px solid var(--line)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .two .card{margin:0}
+  .prompt{margin-top:9px;padding:10px 12px;background:var(--tint);border-radius:12px;font-size:13.5px}
+  .prompt div{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .btn:hover{border-color:#d3bfae}
+  .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .prompt .btn{padding:5px 12px;font-size:13px}
+  fieldset.grade{display:block}
+  .grade legend{float:left;width:100%;padding:0;font-weight:650}
+  .grade legend+*{clear:both}
+  .picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .pick{position:relative;border:1px solid var(--line);border-radius:999px;background:var(--page);padding:5px 15px;font-weight:600;font-size:13.5px;min-width:44px;min-height:32px;display:grid;place-items:center}
+  .pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .pick.lit{background:var(--tint);border-color:#e3bcc6;color:var(--deep)}
+  .pick:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
+  .pick:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+  /* route: the run drawn as a descent */
+  .route{position:relative;padding:14px 18px 12px}
+  .route svg{display:block;width:100%;height:92px;overflow:visible}
+  .route .stops{position:absolute;inset:14px 18px auto;height:92px}
+  .stop{position:absolute;width:0;height:0;cursor:pointer}
+  .stop i{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:var(--card);border:3px solid #cdbbaa;display:grid;place-items:center;font:700 12px var(--display);color:var(--muted)}
+  .stop.on i{background:var(--accent);border-color:var(--accent);color:#fff}
+  .stop.fire i{box-shadow:0 0 0 4px #f3d3b8}
+  .legend{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:12.5px;font-weight:600;margin-top:6px}
+  .legend span{overflow-wrap:anywhere}.legend small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+  /* achievements */
+  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+  .tools select{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;margin-left:auto;color:var(--ink)}
+  .ach{border-top:1px solid var(--line)}
+  .ach:first-of-type{border-top:0}
+  .ach-b{display:flex;gap:14px;width:100%;text-align:left;border:0;background:none;padding:13px 18px;cursor:pointer;color:inherit;align-items:flex-start}
+  .g{flex:none;min-width:52px;text-align:center;border-radius:10px;padding:6px 6px;font:700 15px var(--display);background:var(--soft);color:var(--muted);font-variant-numeric:tabular-nums}
+  .got .g{background:var(--accent);color:#fff}
+  .ach-b strong{display:block;font-size:15.5px}
+  .ach-b em{font-style:normal;display:block;font-size:14px}
+  .ach-b .meta{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+  .ach q{display:block;quotes:none;margin-top:4px;font-size:14px;color:var(--deep)}
+  .need{padding:0 18px 14px 84px;display:flex;flex-wrap:wrap;gap:6px}
+  .empty{padding:26px 18px;color:var(--muted)}
+  /* modal */
+  .back{position:fixed;inset:0;z-index:60;background:rgba(31,20,16,.52);display:grid;place-items:center;padding:20px}
+  .modal{background:var(--card);border-radius:20px;width:min(640px,100%);max-height:min(86vh,760px);overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 70px rgba(40,20,10,.35);position:relative}
+  .modal header{position:sticky;top:0;background:var(--card);display:flex;align-items:center;gap:12px;padding:16px 20px 12px;border-bottom:1px solid var(--line);z-index:2}
+  .modal header h2{flex:1}
+  .modal section{padding:14px 20px;border-top:1px solid var(--line)}
+  .modal header+section,.modal header+div+section{border-top:0}
+  .modal section p{margin:4px 0 10px;font-size:14px;color:var(--muted)}
+  .field{width:100%;border:1px solid var(--line);background:var(--page);border-radius:12px;padding:10px 14px;color:var(--ink)}
+  textarea.field{min-height:74px;font:12px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .set{display:flex;gap:12px;align-items:center;font-weight:600;cursor:pointer}
+  .res{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 20px;cursor:pointer;color:inherit}
+  .res:hover{background:var(--soft)}
+  .res b{display:block}.res span{font-size:13px;color:var(--muted)}
+  .modal .row{padding:9px 0}
+  .msg{font-size:14px;font-weight:600;margin:8px 0 0!important;color:var(--deep)!important}
+  .src a{color:var(--deep)}
+  /* toasts */
+  #toasts{position:fixed;right:18px;bottom:18px;z-index:70;width:min(350px,calc(100vw - 36px));display:flex;flex-direction:column;gap:10px;pointer-events:none}
+  .toast{background:#fffdf9;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;box-shadow:0 10px 30px rgba(50,25,15,.22);padding:12px 12px 12px 14px;display:flex;gap:12px;align-items:flex-start}
+  .toast .g{background:var(--accent);color:#fff}
+  .toast strong{display:block;line-height:1.3}.toast span{display:block;font-size:13px;color:var(--muted);line-height:1.4}
+  .toast p{margin:5px 0 0;font-size:14px;line-height:1.42}
+  .toast button{pointer-events:auto;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:4px 6px;border-radius:6px}
+  .toast.info{border-left-color:var(--ok);font-size:13.5px}
+  @media (prefers-reduced-motion:no-preference){.toast{animation:tin .22s ease-out}@keyframes tin{from{opacity:0;transform:translateY(10px)}}}
+  .flash{animation:fl 1.6s ease-out}
+  @keyframes fl{0%,40%{box-shadow:inset 0 0 0 2px var(--accent)}100%{box-shadow:inset 0 0 0 2px transparent}}
+  /* controller layout */
+  #padbar{display:none;position:fixed;left:18px;bottom:18px;z-index:50;background:var(--ink);color:#fbf5ef;border-radius:14px;padding:9px 14px;font-size:13px;max-width:min(620px,calc(100vw - 400px));box-shadow:0 8px 26px rgba(20,20,20,.3)}
+  #padbar .k{display:inline-flex;align-items:center;gap:6px;margin:2px 12px 2px 0;white-space:nowrap}
+  #padbar kbd{font:700 11.5px var(--display);background:#fbf5ef;color:var(--ink);border-radius:6px;padding:2px 7px;min-width:22px;text-align:center}
+  #padtip:not(:empty){display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+  body.pad #padbar{display:block}
+  body.pad main{padding-bottom:190px}
+  body.pad .row,body.pad fieldset.grade{padding-top:14px;padding-bottom:14px;min-height:56px}
+  body.pad .row input[type=checkbox],body.pad .set input[type=checkbox]{width:30px;height:30px;border-radius:9px}
+  body.pad .chip{font-size:14px;padding:7px 14px}
+  body.pad .pill{font-size:16px;padding:10px 19px}
+  body.pad .pick{min-height:44px;min-width:60px;font-size:16px;padding:8px 20px}
+  body.pad .txt,body.pad .btn{font-size:15px;padding:10px 16px}
+  body.pad .nm{font-size:17px}
+  body.pad .res{padding:14px 20px}
+  body.pad .ach-b{padding:16px 18px}
+  body.pad :focus,body.pad .pick:has(input:focus){outline:4px solid var(--accent);outline-offset:3px;border-radius:9px}
+  body.pad .pick:has(input:focus){border-radius:999px}
+  body.pad main:focus,body.pad .modal:focus{outline:none}
+  body.pad .ach-b:focus,body.pad .res:focus{outline-offset:-5px;border-radius:14px}
+  body.pad .row:focus-within,body.pad fieldset.grade:focus-within,body.pad .ach:focus-within,body.pad .subhead:focus-within{background:var(--tint);box-shadow:inset 6px 0 0 var(--accent)}
+  body.pad .card:focus-within{border-color:var(--accent)}
+  @media (max-width:760px){
+    .lead{align-items:flex-start;gap:12px}
+    .two,.minis{grid-template-columns:minmax(0,1fr)}
+    .minis .row:nth-child(odd){border-right:0}
+    .row,fieldset.grade,.card-head,.subhead,.ach-b{padding-left:14px;padding-right:14px}
+    .need{padding-left:14px;padding-right:14px}
+    .tools select{margin-left:0}
+    .legend{font-size:11px}.legend small{font-size:10.5px}.route{padding-left:12px;padding-right:12px}.route .stops{left:12px;right:12px}
+    #toasts{right:12px;left:12px;bottom:12px;width:auto}
+    .toast p{font-size:13.5px}
+    #padbar{left:0;right:0;bottom:0;max-width:none;border-radius:14px 14px 0 0;padding:8px 10px;text-align:center}
+    #padbar .k{margin:2px 6px 2px 0}#padbar .x{display:none}
+    body.pad #toasts{bottom:62px}
+  }
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" id="btnMenu" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">Descenders / <b id="crumb">Career</b></div>
+    <button class="sq" type="button" id="btnSearch" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" id="btnResume" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Descenders">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">Descenders</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+
+<nav class="nav" aria-label="Sections"><div class="nav-in" id="tabs" role="tablist" aria-label="Sections"></div></nav>
+<main id="main" role="tabpanel" tabindex="-1"></main>
+<div id="modal"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="padbar" aria-hidden="true"><span id="padtip"></span><span class="k"><kbd>LB</kbd><kbd>RB</kbd>Sections</span><span class="k"><kbd>✚</kbd>Move</span><span class="k"><kbd>A</kbd>Tick</span><span class="k x"><kbd>X</kbd>Reveal</span><span class="k"><kbd>Y</kbd>Search</span><span class="k x"><kbd>LT</kbd><kbd>RT</kbd>Cards</span><span class="k x"><kbd>☰</kbd>Settings</span><span class="k"><kbd>B</kbd>Back</span></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+/* ---------- data ---------- */
+const MEMBERS=[
+{"id":"desc-car-highlands","name":"Clear the Highlands","fam":"Region clears","rule":"story","view":"career","group":"highlands","start":"Start a Career run.","done":"Finish the Highlands boss track. You can ride under the bridge if you must.","tip":"Roughly 66–73 km/h clears the jump."},
+{"id":"desc-car-forest","name":"Clear the Forest","fam":"Region clears","rule":"story","view":"career","group":"forest","start":"Finish Highlands, or use its shortcut.","done":"Finish the Forest boss track. The ramp can be dodged.","tip":"Roughly 75–82 km/h clears the tower.","grants":["desc-car-highlands"]},
+{"id":"desc-car-canyon","name":"Clear the Canyon","fam":"Region clears","rule":"story","view":"career","group":"canyon","start":"Finish Forest, or use its shortcut.","done":"Land the Canyon boss jump and finish the track. No way round this one.","tip":"Roughly 75–85 km/h, with a straight run-in.","grants":["desc-car-forest"]},
+{"id":"desc-car-peaks","name":"Clear the Peaks","fam":"Region clears","rule":"ending","view":"career","group":"peaks","start":"Finish Canyon, or use its shortcut.","done":"Land the Peaks boss jump and finish the track. This completes Career Mode.","tip":"About 73–75 km/h into the first ramp, then pump, pedal and jump out.","grants":["desc-car-canyon"]},
+{"id":"desc-plus-desert","name":"Clear the Desert","fam":"Region clears","rule":"story","view":"plus","group":"desert","start":"Earn 100,000 total REP to open Career+.","done":"Finish the Desert boss track. You can ride round the pyramid.","tip":"Roughly 70–80 km/h up the pyramid."},
+{"id":"desc-plus-jungle","name":"Clear the Jungle","fam":"Region clears","rule":"story","view":"plus","group":"jungle","start":"Finish Desert, or use its shortcut.","done":"Land the Jungle boss jump and finish the track. No way round this one.","tip":"Roughly 74–83 km/h.","grants":["desc-plus-desert"]},
+{"id":"desc-plus-favela","name":"Clear the Favela","fam":"Region clears","rule":"story","view":"plus","group":"favela","start":"Finish Jungle, or use its shortcut.","done":"Finish the Favela boss track. A careful rider can go round.","tip":"Roughly 79–86 km/h.","grants":["desc-plus-jungle"]},
+{"id":"desc-plus-glaciers","name":"Clear the Glaciers","fam":"Region clears","rule":"ending","view":"plus","group":"glaciers","start":"Finish Favela, or use its shortcut.","done":"Land the Glaciers boss jump and finish the track. This completes Career+.","tip":"Carry all the speed you can.","grants":["desc-plus-favela"]},
+{"id":"desc-car-volcano","name":"Clear the Volcano","fam":"Region clears","rule":"ending","view":"career","group":"volcano","start":"In one run from Highlands, clear all four fire nodes and land all four ring jumps.","done":"Land the Volcano boss jump and finish the track. Just reaching the region is not enough.","tip":"Send it at around 100 km/h.","grants":["desc-ring-highlands","desc-ring-forest","desc-ring-canyon","desc-ring-peaks"],"hid":"volcano","safe":"Hidden finish to Career","safedone":"There is more after the Peaks. The fire nodes are your lead."},
+{"id":"desc-plus-ridges","name":"Clear the Ridges","fam":"Region clears","rule":"ending","view":"plus","group":"ridges","start":"In one run from Desert, clear all four fire nodes and land all four ring jumps.","done":"Land the Ridges boss jump and finish the track. Just reaching the region is not enough.","grants":["desc-ring-desert","desc-ring-jungle","desc-ring-favela","desc-ring-glaciers"],"hid":"ridges","safe":"Hidden finish to Career+","safedone":"There is more after the Glaciers. The fire nodes are your lead."},
+{"id":"desc-cut-highlands","name":"Highlands boss objectives","fam":"Boss objectives","rule":"difficulty","view":"career","group":"highlands","start":"Pick the Highlands boss node and meet its bonus objective.","done":"Meet the bonus objective on three separate boss runs. Three opens the shortcut to Forest.","grants":["desc-car-highlands"],"grade":3},
+{"id":"desc-cut-forest","name":"Forest boss objectives","fam":"Boss objectives","rule":"difficulty","view":"career","group":"forest","start":"Pick the Forest boss node and meet its bonus objective.","done":"Meet the bonus objective on three separate boss runs. Three opens the shortcut to Canyon.","grants":["desc-car-forest"],"grade":3},
+{"id":"desc-cut-canyon","name":"Canyon boss objectives","fam":"Boss objectives","rule":"difficulty","view":"career","group":"canyon","start":"Pick the Canyon boss node and meet its bonus objective.","done":"Meet the bonus objective on three separate boss runs. Three opens the shortcut to Peaks.","grants":["desc-car-canyon"],"grade":3},
+{"id":"desc-cut-desert","name":"Desert boss objectives","fam":"Boss objectives","rule":"difficulty","view":"plus","group":"desert","start":"Pick the Desert boss node and meet its bonus objective.","done":"Meet the bonus objective on three separate boss runs. Three opens the shortcut to Jungle.","grants":["desc-plus-desert"],"grade":3},
+{"id":"desc-cut-jungle","name":"Jungle boss objectives","fam":"Boss objectives","rule":"difficulty","view":"plus","group":"jungle","start":"Pick the Jungle boss node and meet its bonus objective.","done":"Meet the bonus objective on three separate boss runs. Three opens the shortcut to Favela.","grants":["desc-plus-jungle"],"grade":3},
+{"id":"desc-cut-favela","name":"Favela boss objectives","fam":"Boss objectives","rule":"difficulty","view":"plus","group":"favela","start":"Pick the Favela boss node and meet its bonus objective.","done":"Meet the bonus objective on three separate boss runs. Three opens the shortcut to Glaciers.","grants":["desc-plus-favela"],"grade":3},
+{"id":"desc-ring-highlands","name":"Highlands ring of fire","fam":"Fire rings","rule":"difficulty","view":"career","group":"highlands","start":"Find the fire node on the Highlands map. It is rated 8-8-8.","done":"Clear the fire node, then go through the ring on the Highlands boss jump and land it.","grants":["desc-car-highlands"]},
+{"id":"desc-ring-forest","name":"Forest ring of fire","fam":"Fire rings","rule":"difficulty","view":"career","group":"forest","start":"Find the fire node on the Forest map. It is rated 8-8-8.","done":"Clear the fire node, then go through the ring on the Forest boss jump and land it.","grants":["desc-car-forest"]},
+{"id":"desc-ring-canyon","name":"Canyon ring of fire","fam":"Fire rings","rule":"difficulty","view":"career","group":"canyon","start":"Find the fire node on the Canyon map. It is rated 8-8-8.","done":"Clear the fire node, then go through the ring on the Canyon boss jump and land it.","grants":["desc-car-canyon"]},
+{"id":"desc-ring-peaks","name":"Peaks ring of fire","fam":"Fire rings","rule":"difficulty","view":"career","group":"peaks","start":"Find the fire node on the Peaks map. It is rated 8-8-8.","done":"Clear the fire node, then go through the ring on the Peaks boss jump and land it.","grants":["desc-car-peaks"]},
+{"id":"desc-ring-desert","name":"Desert ring of fire","fam":"Fire rings","rule":"difficulty","view":"plus","group":"desert","start":"Find the fire node on the Desert map. It is rated 8-8-0.","done":"Clear the fire node, then go through the ring on the Desert boss jump and land it.","grants":["desc-plus-desert"]},
+{"id":"desc-ring-jungle","name":"Jungle ring of fire","fam":"Fire rings","rule":"difficulty","view":"plus","group":"jungle","start":"Find the fire node on the Jungle map. It is rated 8-8-8.","done":"Clear the fire node, then go through the ring on the Jungle boss jump and land it.","grants":["desc-plus-jungle"]},
+{"id":"desc-ring-favela","name":"Favela ring of fire","fam":"Fire rings","rule":"difficulty","view":"plus","group":"favela","start":"Find the fire node on the Favela map. It is rated 8-8-8.","done":"Clear the fire node, then go through the ring on the Favela boss jump and land it.","grants":["desc-plus-favela"]},
+{"id":"desc-ring-glaciers","name":"Glaciers ring of fire","fam":"Fire rings","rule":"difficulty","view":"plus","group":"glaciers","start":"Find the fire node on the Glaciers map. It is rated 8-8-8.","done":"Clear the fire node, then go through the ring on the Glaciers boss jump and land it.","grants":["desc-plus-glaciers"]},
+{"id":"desc-line-chicken","name":"Chicken","fam":"Boss lines","rule":"side","view":"career","group":"highlands","start":"Start the Highlands boss track.","done":"Avoid the ramp and ride under the bridge until the trick name shows."},
+{"id":"desc-line-onto-tower","name":"Onto the Tower","fam":"Boss lines","rule":"side","view":"career","group":"forest","start":"Start the Forest boss track.","done":"Land on top of the watchtower.","tip":"Roughly 68–73 km/h."},
+{"id":"desc-line-over-tower","name":"Over the Tower","fam":"Boss lines","rule":"side","view":"career","group":"forest","start":"Start the Forest boss track.","done":"Clear the watchtower completely.","tip":"Roughly 75–82 km/h."},
+{"id":"desc-line-rampin","name":"Rampin’ It Up","fam":"Boss lines","rule":"side","view":"career","group":"peaks","start":"Start the ordinary Peaks boss track, not the ring version.","done":"Jump up to the half-pipe hanging in mid-air."},
+{"id":"desc-world-construction","name":"Construction Site","fam":"Bonus worlds","rule":"side","view":"career","group":"highlands","start":"Look for the star node on the outer edge of the map, usually opposite the boss.","done":"Reach the flag at the top.","tip":"Freeride seed 1001."},
+{"id":"desc-world-megaramp","name":"Mega Ramp","fam":"Bonus worlds","rule":"side","view":"career","group":"forest","start":"Look for the star node on the outer edge of the map, usually opposite the boss.","done":"Score 5,000 REP in a single combo.","tip":"Freeride seed 1002."},
+{"id":"desc-world-ranch","name":"Ranch","fam":"Bonus worlds","rule":"side","view":"career","group":"canyon","start":"Look for the star node on the outer edge of the map, usually opposite the boss.","done":"Land a Superman Backflip, a 540 No Hander and a 180 Can Can. Not possible on the Hardtail.","tip":"Freeride seed 1003."},
+{"id":"desc-world-moon","name":"Moon","fam":"Bonus worlds","rule":"side","view":"career","group":"peaks","start":"Look for the star node on the outer edge of the map, usually opposite the boss.","done":"Collect the ten letters of DESCENDERS.","tip":"Freeride seed 1004."},
+{"id":"desc-world-kidsroom","name":"Kids Room","fam":"Bonus worlds","rule":"side","view":"career","group":"volcano","start":"Look for the star node in the Volcano, usually opposite the boss.","done":"Collect all five toys.","tip":"Freeride seed 1005 works once the Volcano boss is beaten.","hid":"kidsroom","safe":"Hidden bonus world","safedone":"One more star node, somewhere past the Peaks."},
+{"id":"desc-mini-on-the-rocks","name":"On the Rocks","fam":"Mini-bosses","rule":"hunt","view":"career","group":"highlands","start":"Ride Highlands tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"200 base REP.","mini":1},
+{"id":"desc-mini-stonehenged","name":"Stonehenged","fam":"Mini-bosses","rule":"hunt","view":"career","group":"highlands","start":"Ride Highlands tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"200 base REP.","mini":1},
+{"id":"desc-mini-king-of-the-castle","name":"King of the Castle","fam":"Mini-bosses","rule":"hunt","view":"career","group":"highlands","start":"Ride Highlands tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"High line on the castle. 200 base REP.","mini":1},
+{"id":"desc-mini-to-the-window","name":"To the Window","fam":"Mini-bosses","rule":"hunt","view":"career","group":"highlands","start":"Ride Highlands tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"Low line through the castle. 100 base REP.","mini":1},
+{"id":"desc-mini-to-the-wall","name":"To the Wall","fam":"Mini-bosses","rule":"hunt","view":"career","group":"highlands","start":"Ride Highlands tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"Low line through the castle. 100 base REP.","mini":1},
+{"id":"desc-mini-switchback","name":"Switchback","fam":"Mini-bosses","rule":"hunt","view":"career","group":"forest","start":"Ride Forest tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"250 base REP.","mini":1},
+{"id":"desc-mini-loop-de-loop","name":"Loop de Loop","fam":"Mini-bosses","rule":"hunt","view":"career","group":"forest","start":"Ride Forest tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"250 base REP.","mini":1},
+{"id":"desc-mini-firewatched","name":"Firewatched","fam":"Mini-bosses","rule":"hunt","view":"career","group":"forest","start":"Ride Forest tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"250 base REP.","mini":1},
+{"id":"desc-mini-pump-it-up","name":"Pump It Up","fam":"Mini-bosses","rule":"hunt","view":"career","group":"canyon","start":"Ride Canyon tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"300 base REP.","mini":1},
+{"id":"desc-mini-tabletopped","name":"Tabletopped","fam":"Mini-bosses","rule":"hunt","view":"career","group":"canyon","start":"Ride Canyon tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"400 base REP.","mini":1},
+{"id":"desc-mini-windy-up-here","name":"Windy Up Here","fam":"Mini-bosses","rule":"hunt","view":"career","group":"canyon","start":"Ride Canyon tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"Same obstacle as Gone With The Wind. 500 base REP.","mini":1},
+{"id":"desc-mini-gone-with-the-wind","name":"Gone With The Wind","fam":"Mini-bosses","rule":"hunt","view":"career","group":"canyon","start":"Ride Canyon tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"Same obstacle as Windy Up Here. 750 base REP.","mini":1},
+{"id":"desc-mini-burn","name":"Burn","fam":"Mini-bosses","rule":"hunt","view":"career","group":"peaks","start":"Ride Peaks tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"Same obstacle as Is It A Bird and Sweet Spot. 200 base REP.","mini":1},
+{"id":"desc-mini-is-it-a-bird","name":"Is It A Bird","fam":"Mini-bosses","rule":"hunt","view":"career","group":"peaks","start":"Ride Peaks tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"Same obstacle as Burn and Sweet Spot. 300 base REP.","mini":1},
+{"id":"desc-mini-sweet-spot","name":"Sweet Spot","fam":"Mini-bosses","rule":"hunt","view":"career","group":"peaks","start":"Ride Peaks tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"Same obstacle as Burn and Is It A Bird. 500 base REP.","mini":1},
+{"id":"desc-mini-spinebreaker","name":"Spinebreaker","fam":"Mini-bosses","rule":"hunt","view":"career","group":"peaks","start":"Ride Peaks tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"350 base REP.","mini":1},
+{"id":"desc-mini-apres-ski-party","name":"Apres Ski Party","fam":"Mini-bosses","rule":"hunt","view":"career","group":"peaks","start":"Ride Peaks tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"Same obstacle as It’s Cold Up Here and Holy Staircase. 150 base REP.","mini":1},
+{"id":"desc-mini-its-cold-up-here","name":"It’s Cold Up Here","fam":"Mini-bosses","rule":"hunt","view":"career","group":"peaks","start":"Ride Peaks tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"Same obstacle as Apres Ski Party and Holy Staircase. 400 base REP.","mini":1},
+{"id":"desc-mini-holy-staircase","name":"Holy Staircase","fam":"Mini-bosses","rule":"hunt","view":"career","group":"peaks","start":"Ride Peaks tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"Same obstacle as Apres Ski Party and It’s Cold Up Here. 1000 base REP.","mini":1},
+{"id":"desc-mini-treetopped","name":"Treetopped","fam":"Mini-bosses","rule":"hunt","view":"plus","group":"jungle","start":"Ride Jungle tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"400 base REP.","mini":1},
+{"id":"desc-mini-over-the-trees","name":"Over The Trees","fam":"Mini-bosses","rule":"hunt","view":"plus","group":"jungle","start":"Ride Jungle tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"200 base REP.","mini":1},
+{"id":"desc-mini-through-the-trees","name":"Through The Trees","fam":"Mini-bosses","rule":"hunt","view":"plus","group":"jungle","start":"Ride Jungle tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","mini":1},
+{"id":"desc-mini-narrow","name":"Narrow","fam":"Mini-bosses","rule":"hunt","view":"plus","group":"favela","start":"Ride Favela tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"350 base REP.","mini":1},
+{"id":"desc-mini-rooftap","name":"Rooftap","fam":"Mini-bosses","rule":"hunt","view":"plus","group":"favela","start":"Ride Favela tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"Same obstacle as In N Out. 300 base REP.","mini":1},
+{"id":"desc-mini-in-n-out","name":"In N Out","fam":"Mini-bosses","rule":"hunt","view":"plus","group":"favela","start":"Ride Favela tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"Same obstacle as Rooftap. 500 base REP.","mini":1},
+{"id":"desc-mini-rooftopped","name":"Rooftopped","fam":"Mini-bosses","rule":"hunt","view":"plus","group":"favela","start":"Ride Favela tracks until this obstacle turns up.","done":"Land it so its name shows in orange.","tip":"400 base REP.","mini":1},
+{"id":"desc-run-true","name":"Highlands to Peaks in one session","fam":"Whole runs","rule":"difficulty","view":"career","group":"runs","start":"Start a Career run in Highlands, no shortcuts.","done":"Finish at the Peaks without losing all your lives. Stop there: carrying on past the Peaks is reported not to count.","grants":["desc-car-peaks","desc-car-canyon","desc-car-forest","desc-car-highlands"],"tour":"True Descender"},
+{"id":"desc-run-golden","name":"Highlands to Peaks without a single bail","fam":"Whole runs","rule":"difficulty","view":"career","group":"runs","start":"Start a Career run in Highlands, no shortcuts.","done":"Finish at the Peaks without bailing once. The first two boss jumps can be dodged.","grants":["desc-run-true"],"tour":"The Golden Run"},
+{"id":"desc-run-legend","name":"Desert to Glaciers in one session","fam":"Whole runs","rule":"difficulty","view":"plus","group":"runsplus","start":"Start a Career+ run in Desert, no shortcuts.","done":"Finish at the Glaciers without losing all your lives.","grants":["desc-plus-glaciers","desc-plus-favela","desc-plus-jungle","desc-plus-desert"]},
+{"id":"desc-trick-360-front","name":"360 Frontflip","fam":"Set-piece tricks","rule":"side","view":"session","group":"tricks","start":"Any big jump. The Highlands and Canyon bosses give you the air.","done":"Land it."},
+{"id":"desc-trick-double-front","name":"Double Frontflip","fam":"Set-piece tricks","rule":"side","view":"session","group":"tricks","start":"Any big jump. The Highlands and Canyon bosses give you the air.","done":"Land it."},
+{"id":"desc-trick-720-back","name":"720 Double Backflip","fam":"Set-piece tricks","rule":"side","view":"session","group":"tricks","start":"Any big jump. The Highlands and Canyon bosses give you the air.","done":"Land it."},
+{"id":"desc-side-credits","name":"Ride the credits","fam":"Credits level","rule":"side","view":"session","group":"tricks","start":"Open the credits level, or enter Freeride seed 1006.","done":"Finish the credits."},
+{"id":"desc-team-arboreal","name":"Arboreal sponsor track","fam":"Sponsor tracks","rule":"sample","view":"session","group":"team","start":"Find the three-coloured team node and pick Arboreal.","done":"Finish the track.","tip":"Steepness, curves, stunts: 7-4-0."},
+{"id":"desc-team-enemy","name":"Enemy sponsor track","fam":"Sponsor tracks","rule":"sample","view":"session","group":"team","start":"Find the three-coloured team node and pick Enemy.","done":"Finish the track.","tip":"Steepness, curves, stunts: 4-2-8."},
+{"id":"desc-team-kinetic","name":"Kinetic sponsor track","fam":"Sponsor tracks","rule":"sample","view":"session","group":"team","start":"Find the three-coloured team node and pick Kinetic.","done":"Finish the track.","tip":"Steepness, curves, stunts: 8-2-0."},
+{"id":"desc-team-join","name":"Join a team","fam":"Team","rule":"side","view":"session","group":"team","start":"Finish three sponsor tracks for the same team.","done":"Accept the offer.","tour":"Ride For A Team"},
+{"id":"desc-team-task","name":"Finish a daily sponsor task","fam":"Sponsor tasks","rule":"sample","view":"session","group":"team","start":"Join a team, then check your three tasks for the day.","done":"Complete any one of them.","grants":["desc-team-join"]},
+{"id":"desc-team-pro","name":"Reach Pro rank","fam":"Sponsor tasks","rule":"sample","view":"session","group":"team","start":"Keep picking off sponsor tasks. It takes 16, so at least six days.","done":"Be promoted from Novice to Pro.","grants":["desc-team-task"],"tour":"Become A Pro"},
+{"id":"desc-node-nopath","name":"No-path node","fam":"Node types","rule":"sample","view":"session","group":"nodes","start":"Pick a no-path node on a Career map.","done":"Find your own way to the finish."},
+{"id":"desc-node-storm","name":"Stormy node","fam":"Node types","rule":"sample","view":"session","group":"nodes","start":"Pick a stormy weather node on a Career map.","done":"Finish it."},
+{"id":"desc-node-medic","name":"Medic camp","fam":"Node types","rule":"sample","view":"session","group":"nodes","start":"Pick a medic camp node on a Career map.","done":"Finish it and take the extra help."},
+{"id":"desc-park-bikeout","name":"BikeOut","fam":"Bike parks","rule":"side","view":"parks","group":"bikeout","start":"Ride, then Bike Parks.","done":"Beat the whole course.","tip":"By Roan Albers. Seed 1008."},
+{"id":"desc-park-mt-rosie","name":"Mt. Rosie","fam":"Bike parks","rule":"side","view":"parks","group":"house","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Roan Albers. Seed 1009."},
+{"id":"desc-park-vuurberg","name":"Vuurberg","fam":"Bike parks","rule":"side","view":"parks","group":"house","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Roan Albers. Seed 1010."},
+{"id":"desc-park-cambria","name":"Cambria","fam":"Bike parks","rule":"side","view":"parks","group":"house","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Roan Albers. Seed 1011."},
+{"id":"desc-park-stmp-line","name":"STMP Line","fam":"Bike parks","rule":"side","view":"parks","group":"house","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Roan Albers. Seed 1012."},
+{"id":"desc-park-bikeout-2","name":"BikeOut 2","fam":"Bike parks","rule":"side","view":"parks","group":"bikeout","start":"Ride, then Bike Parks.","done":"Beat the whole course.","tip":"By Roan Albers. Seed 1013."},
+{"id":"desc-park-stoker","name":"Stoker Bike Park","fam":"Bike parks","rule":"side","view":"parks","group":"mods","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Spe. Seed 1014."},
+{"id":"desc-park-dyfi","name":"Dyfi Valley","fam":"Bike parks","rule":"side","view":"parks","group":"house","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Roan Albers and Spe. Seed 1015."},
+{"id":"desc-park-bikeout-3","name":"BikeOut 3","fam":"Bike parks","rule":"side","view":"parks","group":"bikeout","start":"Ride, then Bike Parks.","done":"Beat the whole course.","tip":"By Roan Albers. Seed 1016."},
+{"id":"desc-park-new-lexico","name":"New Lexico","fam":"Bike parks","rule":"side","view":"parks","group":"house","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Roan Albers and Spe. Seed 1017."},
+{"id":"desc-park-alodalakes","name":"Alodalakes Bike Resort","fam":"Bike parks","rule":"side","view":"parks","group":"mods","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"Seed 1018."},
+{"id":"desc-park-descenders-island","name":"Descenders Island","fam":"Bike parks","rule":"side","view":"parks","group":"mods","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Siro. Seed 1019."},
+{"id":"desc-park-sanctuary","name":"The Sanctuary","fam":"Bike parks","rule":"side","view":"parks","group":"mods","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Ed (KamikazzeProds). Seed 1020."},
+{"id":"desc-park-megapark","name":"MegaPark","fam":"Bike parks","rule":"side","view":"parks","group":"mods","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Dogtorque. Seed 1021."},
+{"id":"desc-park-kushmuck","name":"Kushmuck 4X Park","fam":"Bike parks","rule":"side","view":"parks","group":"mods","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By xXKushXx. Seed 1022."},
+{"id":"desc-park-jump-city","name":"Jump City","fam":"Bike parks","rule":"side","view":"parks","group":"mods","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By BI0S0CK. Seed 1023."},
+{"id":"desc-park-bikeout-4","name":"BikeOut 4","fam":"Bike parks","rule":"side","view":"parks","group":"bikeout","start":"Ride, then Bike Parks.","done":"Beat the whole course.","tip":"By Roel Ezendam and Roan Albers. Seed 1024."},
+{"id":"desc-park-ido","name":"Ido Bike Park","fam":"Bike parks","rule":"side","view":"parks","group":"house","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Roan Albers. Seed 1025."},
+{"id":"desc-park-rose-ridge","name":"Rose Ridge","fam":"Bike parks","rule":"side","view":"parks","group":"house","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Roan Albers. Seed 1026."},
+{"id":"desc-park-mt-slope","name":"Mt. Slope","fam":"Bike parks","rule":"side","view":"parks","group":"mods","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Siro. Seed 1027."},
+{"id":"desc-park-drylands","name":"Drylands National Park","fam":"Bike parks","rule":"side","view":"parks","group":"mods","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Antgrass. Seed 1028."},
+{"id":"desc-park-dutchmans-rock","name":"Dutchman’s Rock","fam":"Bike parks","rule":"side","view":"parks","group":"house","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Roan Albers and Spe. Seed 1029."},
+{"id":"desc-park-island-cakewalk","name":"Island Cakewalk","fam":"Bike parks","rule":"side","view":"parks","group":"mods","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By BI0S0CK. Seed 1030."},
+{"id":"desc-park-llangynog","name":"Llangynog Freeride","fam":"Bike parks","rule":"side","view":"parks","group":"mods","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Antgrass. Seed 1031."},
+{"id":"desc-park-rival-falls","name":"Rival Falls","fam":"Bike parks","rule":"side","view":"parks","group":"house","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Spe. Seed 1032."},
+{"id":"desc-park-lost-cause","name":"Lost Cause Caves","fam":"Bike parks","rule":"side","view":"parks","group":"guest","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Dogtorque. Seed 1033."},
+{"id":"desc-park-snowmans-ball","name":"Snowmans Ball","fam":"Bike parks","rule":"side","view":"parks","group":"guest","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By BI0S0CK. Seed 1034."},
+{"id":"desc-park-riot","name":"RageSquid Riot","fam":"Bike parks","rule":"side","view":"parks","group":"guest","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Riotcrew. Seed 1035."},
+{"id":"desc-park-bc","name":"BC Bike Park","fam":"Bike parks","rule":"side","view":"parks","group":"guest","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Linus. Seed 1036."},
+{"id":"desc-park-red-raven","name":"Red Raven Canyon","fam":"Bike parks","rule":"side","view":"parks","group":"guest","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Ed (KamikazzeProds). Seed 1037."},
+{"id":"desc-park-grasshopper","name":"Grasshopper DH","fam":"Bike parks","rule":"side","view":"parks","group":"guest","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Wiking. Seed 1038."},
+{"id":"desc-park-utah","name":"Utah Trails","fam":"Bike parks","rule":"side","view":"parks","group":"guest","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Wiking. Seed 1039."},
+{"id":"desc-park-big-air","name":"Big Air Compound","fam":"Bike parks","rule":"side","view":"parks","group":"guest","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Matt Macduff. Seed 1040."},
+{"id":"desc-park-bikeout-5","name":"BikeOut 5","fam":"Bike parks","rule":"side","view":"parks","group":"bikeout","start":"Ride, then Bike Parks.","done":"Beat the whole course.","tip":"Seed 1041."},
+{"id":"desc-park-proving-grounds","name":"Proving Grounds","fam":"Bike parks","rule":"side","view":"parks","group":"guest","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By BBB171. Seed 1042."},
+{"id":"desc-park-autumn","name":"Autumn Jump Line","fam":"Bike parks","rule":"side","view":"parks","group":"guest","start":"Ride, then Bike Parks.","done":"Ride one trail from the start to the bottom or the finish.","tip":"By Wiking. Seed 1043."},
+{"id":"desc-tour-window-wall","name":"To The Window! To The Wall!","fam":"Tour missions","rule":"side","view":"tour","group":"nmr1","start":"Find the castle mini-boss in Highlands.","done":"Take the low side hole, then the next one, for both tricks.","grants":["desc-mini-to-the-window","desc-mini-to-the-wall"]},
+{"id":"desc-tour-dyfi-dirt","name":"Dirt Jump Time in Dyfi Valley","fam":"Tour missions","rule":"side","view":"tour","group":"nmr1","start":"Dyfi Valley. Steer right from the start and cut across the grass.","done":"Hit the ramp before the dirt jumps until “Hit the Dirt” shows.","at":"desc-park-dyfi"},
+{"id":"desc-tour-construction","name":"Reach The Top of Construction Site","fam":"Tour missions","rule":"side","view":"tour","group":"nmr1","start":"Construction Site, in Career or Freeride.","done":"Reach the flag at the top.","grants":["desc-world-construction"]},
+{"id":"desc-tour-training","name":"The Training Was Worth It","fam":"Tour missions","rule":"side","view":"tour","group":"nmr1","start":"The Highlands boss jump. Time it for the train.","done":"Jump over the train and land it.","retro":1},
+{"id":"desc-tour-break-free","name":"I Want To Break Free","fam":"Tour missions","rule":"side","view":"tour","group":"nmr1","start":"The Mt. Palumbo lobby.","done":"Ride to the edge of the map and see what happens."},
+{"id":"desc-tour-megaramp","name":"Get 5000 Rep In A Single Combo At Mega Ramp","fam":"Tour missions","rule":"side","view":"tour","group":"pua1","start":"Mega Ramp, in Career or Freeride.","done":"Bank a 5,000 REP combo.","grants":["desc-world-megaramp"]},
+{"id":"desc-tour-bikeout","name":"BikeOut!","fam":"Tour missions","rule":"side","view":"tour","group":"pua1","start":"BikeOut, from the Bike Parks menu. Session markers are allowed.","done":"Reach the finish.","grants":["desc-park-bikeout"]},
+{"id":"desc-tour-custom","name":"Create A Custom Level In Free Ride Mode","fam":"Tour missions","rule":"sample","view":"tour","group":"pua1","start":"Freeride.","done":"Build a custom level and ride it."},
+{"id":"desc-tour-stoker-air","name":"Stoker Air","fam":"Tour missions","rule":"side","view":"tour","group":"liq1","start":"Stoker Bike Park. The Whiplash trail is a good bet.","done":"Get three seconds of unbroken air and land it.","at":"desc-park-stoker"},
+{"id":"desc-tour-wheelie","name":"Wheelie Good Time","fam":"Tour missions","rule":"side","view":"tour","group":"liq1","start":"Somewhere long and flat.","done":"Hold a wheelie for five seconds, then set it down."},
+{"id":"desc-tour-bail-finish","name":"Bail Through The Finish Line","fam":"Tour missions","rule":"side","view":"tour","group":"liq1","start":"Any Career track.","done":"Cross the finish line mid-crash.","retro":1},
+{"id":"desc-tour-ranch","name":"Back At The Ranch","fam":"Tour missions","rule":"side","view":"tour","group":"liq1","start":"Ranch, in Career or Freeride. Leave the Hardtail at home.","done":"Land all three trick objectives.","grants":["desc-world-ranch"]},
+{"id":"desc-tour-tunnel","name":"Tunnel Vision At The MegaPark","fam":"Tour missions","rule":"side","view":"tour","group":"liq1","start":"MegaPark. Head for the drains underneath.","done":"Leave by the right opening until “Tunnel Vision” shows. The game may not show a mission pop-up here, so check the mission list.","at":"desc-park-megapark"},
+{"id":"desc-tour-bikeout-2","name":"BikeOut! Again!","fam":"Tour missions","rule":"side","view":"tour","group":"rs1","start":"BikeOut 2, from the Bike Parks menu.","done":"Reach the finish.","grants":["desc-park-bikeout-2"]},
+{"id":"desc-tour-moon","name":"Descenders On The Moon","fam":"Tour missions","rule":"side","view":"tour","group":"rs1","start":"Moon, in Career or Freeride.","done":"Collect the letters of DESCENDERS.","grants":["desc-world-moon"]},
+{"id":"desc-tour-made-it","name":"Made It","fam":"Tour missions","rule":"side","view":"tour","group":"rs1","start":"The ordinary Peaks boss jump, in Career.","done":"Beat it to complete Career Mode.","grants":["desc-car-peaks"]},
+{"id":"desc-tour-speed","name":"Speed Demon","fam":"Tour missions","rule":"side","view":"tour","group":"rs1","start":"Any long, steep drop.","done":"Reach 100 km/h.","retro":1},
+{"id":"desc-tour-stoker-train","name":"Training At Stoker","fam":"Tour missions","rule":"side","view":"tour","group":"rs1","start":"Stoker Bike Park. Follow the Locomotive trail to the tracks.","done":"Jump the train for “Trainspotter”.","at":"desc-park-stoker"},
+{"id":"desc-tour-night","name":"Can’t Sleep Without My Night Light","fam":"Tour missions","rule":"side","view":"tour","group":"nmr2","start":"One Career map. Ignore the boss.","done":"Keep clearing nodes until night falls: seven to dusk, two more to dark."},
+{"id":"desc-tour-gang","name":"Get The Gang Together","fam":"Tour missions","rule":"side","view":"tour","group":"nmr2","start":"One Career run, with crew of all three colours.","done":"Finish the run at the Peaks.","retro":1},
+{"id":"desc-tour-moonjump","name":"Shoot For The Moonjump","fam":"Tour missions","rule":"side","view":"tour","group":"nmr2","start":"The moonjump training area at Mt. Palumbo.","done":"Jump early on the ramp and clear the gap."},
+{"id":"desc-tour-spiky","name":"Spiky At The Slope","fam":"Tour missions","rule":"side","view":"tour","group":"nmr2","start":"Mt. Slope. Look for the loop with the spikes.","done":"Clear it.","at":"desc-park-mt-slope"},
+{"id":"desc-tour-house","name":"Anybody Home?","fam":"Tour missions","rule":"side","view":"tour","group":"pua2","start":"Alodalakes. Follow the main trail.","done":"Jump over the house.","at":"desc-park-alodalakes"},
+{"id":"desc-tour-bikeout-3","name":"Oh No, Not BikeOut Again","fam":"Tour missions","rule":"side","view":"tour","group":"pua2","start":"BikeOut 3, from the Bike Parks menu.","done":"Reach the finish.","grants":["desc-park-bikeout-3"]},
+{"id":"desc-tour-greener","name":"The Highlands Are Always Greener On The Other Side","fam":"Tour missions","rule":"side","view":"tour","group":"pua2","start":"One Highlands map in Career.","done":"Turn every node on the map green. The boss jump is not needed."},
+{"id":"desc-tour-seed","name":"Face-Planting A Seed","fam":"Tour missions","rule":"sample","view":"tour","group":"pua2","start":"Pause any level and note the number, bottom right.","done":"Enter it in Freeride and ride it."},
+{"id":"desc-tour-bikeout-4","name":"Bikeowwwwwt","fam":"Tour missions","rule":"side","view":"tour","group":"liq2","start":"BikeOut 4, from the Bike Parks menu.","done":"Reach the finish.","grants":["desc-park-bikeout-4"]},
+{"id":"desc-tour-so-long","name":"So Long, Career+","fam":"Tour missions","rule":"side","view":"tour","group":"liq2","start":"The Glaciers boss jump, in Career+.","done":"Beat it.","grants":["desc-plus-glaciers"]},
+{"id":"desc-tour-volcano","name":"It’s Volcano, Not Volcan’to","fam":"Tour missions","rule":"side","view":"tour","group":"liq2","start":"One Career run from Highlands, through all four rings.","done":"Beat the boss jump at the end of it.","grants":["desc-car-volcano"],"hid":"volcano","safe":"Hidden mission: a harder Career run","safedone":"You will know it when you have done it."},
+{"id":"desc-tour-shiprekt","name":"Shiprekt","fam":"Tour missions","rule":"side","view":"tour","group":"liq2","start":"Descenders Island. Look for the ship half buried in sand.","done":"Jump off the sand ramp over its right side.","at":"desc-park-descenders-island"},
+{"id":"desc-tour-insane","name":"Are You Insane?","fam":"Tour missions","rule":"side","view":"tour","group":"rs2","start":"The Peaks boss jump, in Career or Freeride.","done":"Clear the helicopter. You do not have to land it."},
+{"id":"desc-tour-henk","name":"Henk Of A Good Time","fam":"Tour missions","rule":"side","view":"tour","group":"rs2","start":"Kids Room, in Career or Freeride.","done":"Collect all five toys.","grants":["desc-world-kidsroom"],"hid":"kidsroom","safe":"Hidden mission: a bonus world","safedone":"You will know it when you have done it."},
+{"id":"desc-tour-ridge","name":"Ridge Over Troubled Water","fam":"Tour missions","rule":"side","view":"tour","group":"rs2","start":"One Career+ run from Desert, through all four rings.","done":"Beat the boss jump at the end of it.","grants":["desc-plus-ridges"],"hid":"ridges","safe":"Hidden mission: a harder Career+ run","safedone":"You will know it when you have done it."},
+{"id":"desc-tour-legend","name":"What A Legend","fam":"Tour missions","rule":"side","view":"tour","group":"rs2","start":"One Career+ run from Desert.","done":"Finish at the Glaciers without losing all your lives.","grants":["desc-run-legend"]},
+{"id":"desc-tour-goal","name":"GOOOAL!","fam":"Tour missions","rule":"side","view":"tour","group":"mischief","start":"Mt. Palumbo. The beach ball is by the spawn.","done":"Nudge it into the goal near the bouncy castle."},
+{"id":"desc-tour-tickets","name":"Tickets Please","fam":"Tour missions","rule":"side","view":"tour","group":"mischief","start":"The Highlands boss track, in Career or Freeride.","done":"Wait above the tunnel mouth, hop onto the train and stay on."},
+{"id":"desc-tour-bounce","name":"Bounce House","fam":"Tour missions","rule":"side","view":"tour","group":"mischief","start":"The bouncy castle at Mt. Palumbo.","done":"Get 50 bounces in a row."},
+{"id":"desc-tour-ascenders","name":"Ascenders","fam":"Tour missions","rule":"side","view":"tour","group":"mischief","start":"Any Career track. Reach the finish but do not cross it.","done":"Ride back up to the start gate without bailing."},
+{"id":"desc-tour-hang","name":"Ring of Fire Hang Time!","fam":"Tour missions","rule":"side","view":"tour","group":"mischief","start":"A boss jump with the ring lit. Desert and Favela are kindest.","done":"Hang inside the ring for one second."},
+{"id":"desc-tour-shoulders","name":"On the Shoulders of Giants","fam":"Tour missions","rule":"side","view":"tour","group":"mischief","start":"The statue in the middle of Mt. Palumbo.","done":"Use the hills and ramps to get up above it."},
+{"id":"desc-tour-leap","name":"Leap of Faith","fam":"Tour missions","rule":"side","view":"tour","group":"mischief","start":"Descenders Island. Ride into the tower and take the lift.","done":"Leap off the plank at the top.","at":"desc-park-descenders-island"},
+{"id":"desc-token-mt-palumbo","name":"Mt. Palumbo token","fam":"Scavenger Hunt","rule":"hunt","view":"tour","group":"mischief","start":"The Mischief Tour’s Scavenger Hunt sends you to Mt. Palumbo.","done":"Find and reach the hidden Descenders token.","mini":1,"token":1},
+{"id":"desc-token-descenders-island","name":"Descenders Island token","fam":"Scavenger Hunt","rule":"hunt","view":"tour","group":"mischief","start":"The Mischief Tour’s Scavenger Hunt sends you to Descenders Island.","done":"Find and reach the hidden Descenders token.","tip":"Behind the third wooden wall ride.","mini":1,"token":1,"at":"desc-park-descenders-island"},
+{"id":"desc-token-sanctuary","name":"The Sanctuary token","fam":"Scavenger Hunt","rule":"hunt","view":"tour","group":"mischief","start":"The Mischief Tour’s Scavenger Hunt sends you to The Sanctuary.","done":"Find and reach the hidden Descenders token.","tip":"By the blossom tree and stone bridge route.","mini":1,"token":1,"at":"desc-park-sanctuary"},
+{"id":"desc-token-megapark","name":"MegaPark token","fam":"Scavenger Hunt","rule":"hunt","view":"tour","group":"mischief","start":"The Mischief Tour’s Scavenger Hunt sends you to MegaPark.","done":"Find and reach the hidden Descenders token.","tip":"By the wooden loop.","mini":1,"token":1,"at":"desc-park-megapark"},
+{"id":"desc-token-stoker","name":"Stoker Bike Park token","fam":"Scavenger Hunt","rule":"hunt","view":"tour","group":"mischief","start":"The Mischief Tour’s Scavenger Hunt sends you to Stoker Bike Park.","done":"Find and reach the hidden Descenders token.","tip":"On the mountain behind the start.","mini":1,"token":1,"at":"desc-park-stoker"},
+{"id":"desc-token-ido","name":"Ido Bike Park token","fam":"Scavenger Hunt","rule":"hunt","view":"tour","group":"mischief","start":"The Mischief Tour’s Scavenger Hunt sends you to Ido Bike Park.","done":"Find and reach the hidden Descenders token.","tip":"In the left wooden shed.","mini":1,"token":1,"at":"desc-park-ido"},
+{"id":"desc-token-snowmans-ball","name":"Snowmans Ball token","fam":"Scavenger Hunt","rule":"hunt","view":"tour","group":"mischief","start":"The Mischief Tour’s Scavenger Hunt sends you to Snowmans Ball.","done":"Find and reach the hidden Descenders token.","tip":"Behind a snowman near the big jump.","mini":1,"token":1,"at":"desc-park-snowmans-ball"},
+{"id":"desc-token-dyfi","name":"Dyfi Valley token","fam":"Scavenger Hunt","rule":"hunt","view":"tour","group":"mischief","start":"The Mischief Tour’s Scavenger Hunt sends you to Dyfi Valley.","done":"Find and reach the hidden Descenders token.","tip":"At the dirt lot, by the last car.","mini":1,"token":1,"at":"desc-park-dyfi"},
+{"id":"desc-tour-riot-fpv","name":"Riot In First Person","fam":"Tour missions","rule":"difficulty","view":"tour","group":"riot","start":"RageSquid Riot, from the Bike Parks menu. Switch to first person before you set off.","done":"Finish without changing view.","grants":["desc-park-riot"],"at":"desc-park-riot"},
+{"id":"desc-tour-riot-marker","name":"Riot No Respawn Marker","fam":"Tour missions","rule":"difficulty","view":"tour","group":"riot","start":"RageSquid Riot, from the Bike Parks menu. Restart the game first if you have set a marker today.","done":"Finish without setting a respawn marker.","grants":["desc-park-riot"],"at":"desc-park-riot"},
+{"id":"desc-tour-riot-ovanny","name":"Ovanny Route","fam":"Tour missions","rule":"side","view":"tour","group":"riot","start":"RageSquid Riot, from the Bike Parks menu. Look for the Ovanny signboard.","done":"Ride the route from start to finish.","grants":["desc-park-riot"],"at":"desc-park-riot"},
+{"id":"desc-tour-riot-siro","name":"Siro Route","fam":"Tour missions","rule":"side","view":"tour","group":"riot","start":"RageSquid Riot, from the Bike Parks menu. Look for the Siro signboard.","done":"Ride the route from start to finish.","grants":["desc-park-riot"],"at":"desc-park-riot"},
+{"id":"desc-tour-riot-kmkzz","name":"KMKZZ Route","fam":"Tour missions","rule":"side","view":"tour","group":"riot","start":"RageSquid Riot, from the Bike Parks menu. Look for the KMKZZ signboard.","done":"Ride the route from start to finish.","grants":["desc-park-riot"],"at":"desc-park-riot"},
+{"id":"desc-tour-riot-antgrass","name":"Antgrass Route","fam":"Tour missions","rule":"side","view":"tour","group":"riot","start":"RageSquid Riot, from the Bike Parks menu. Look for the Antgrass signboard.","done":"Ride the route from start to finish.","grants":["desc-park-riot"],"at":"desc-park-riot"},
+{"id":"desc-tour-riot-spe","name":"Spe Route","fam":"Tour missions","rule":"side","view":"tour","group":"riot","start":"RageSquid Riot, from the Bike Parks menu. Look for the Spe signboard.","done":"Ride the route from start to finish.","grants":["desc-park-riot"],"at":"desc-park-riot"},
+{"id":"desc-tour-riot-coins","name":"Riot Scavenger Hunt","fam":"Tour missions","rule":"hunt","view":"tour","group":"riot","start":"RageSquid Riot, from the Bike Parks menu.","done":"Find all four coins.","at":"desc-park-riot"},
+{"id":"desc-tour-daredevil","name":"Daredevil","fam":"Tour missions","rule":"side","view":"tour","group":"bigair","start":"Big Air Compound, from the Bike Parks menu. A seed copy may not count.","done":"Climb the building, pass every flagged checkpoint and take the token at the end.","at":"desc-park-big-air"},
+{"id":"desc-tour-spitfire","name":"Spitfire","fam":"Tour missions","rule":"hunt","view":"tour","group":"bigair","start":"Big Air Compound, from the Bike Parks menu. A seed copy may not count.","done":"Collect all four Phillips cans.","at":"desc-park-big-air"},
+{"id":"desc-tour-speed-king","name":"Speed King","fam":"Tour missions","rule":"side","view":"tour","group":"bigair","start":"Big Air Compound, from the Bike Parks menu. A seed copy may not count. Set a marker on the platform before the big loop.","done":"Spin 180 and ride the loop backwards.","at":"desc-park-big-air"},
+{"id":"desc-tour-intergalactic","name":"Intergalactic","fam":"Tour missions","rule":"side","view":"tour","group":"bigair","start":"Big Air Compound, from the Bike Parks menu. A seed copy may not count.","done":"Get a Big Air five times in one combo.","at":"desc-park-big-air"}
+];
+const REGIONS=[{"key":"highlands","name":"Highlands","view":"career","blurb":"The boss: a ramp over a railway bridge.","clear":"desc-car-highlands","ids":["desc-car-highlands","desc-cut-highlands","desc-ring-highlands","desc-line-chicken","desc-world-construction","desc-mini-on-the-rocks","desc-mini-stonehenged","desc-mini-king-of-the-castle","desc-mini-to-the-window","desc-mini-to-the-wall"],"ring":"desc-ring-highlands"},{"key":"forest","name":"Forest","view":"career","blurb":"The boss: a watchtower.","clear":"desc-car-forest","ids":["desc-car-forest","desc-cut-forest","desc-ring-forest","desc-line-onto-tower","desc-line-over-tower","desc-world-megaramp","desc-mini-switchback","desc-mini-loop-de-loop","desc-mini-firewatched"],"ring":"desc-ring-forest"},{"key":"canyon","name":"Canyon","view":"career","blurb":"The boss: a big gap with no way round.","clear":"desc-car-canyon","ids":["desc-car-canyon","desc-cut-canyon","desc-ring-canyon","desc-world-ranch","desc-mini-pump-it-up","desc-mini-tabletopped","desc-mini-windy-up-here","desc-mini-gone-with-the-wind"],"ring":"desc-ring-canyon"},{"key":"peaks","name":"Peaks","view":"career","blurb":"The boss: up through a half-pipe under a helicopter.","clear":"desc-car-peaks","ids":["desc-car-peaks","desc-ring-peaks","desc-line-rampin","desc-world-moon","desc-mini-burn","desc-mini-is-it-a-bird","desc-mini-sweet-spot","desc-mini-spinebreaker","desc-mini-apres-ski-party","desc-mini-its-cold-up-here","desc-mini-holy-staircase"],"ring":"desc-ring-peaks"},{"key":"volcano","name":"Volcano","view":"career","blurb":"The boss: straight over the crater.","clear":"desc-car-volcano","ids":["desc-car-volcano","desc-world-kidsroom"],"hid":"volcano"},{"key":"desert","name":"Desert","view":"plus","blurb":"The boss: a pyramid. No mini-bosses here.","clear":"desc-plus-desert","ids":["desc-plus-desert","desc-cut-desert","desc-ring-desert"],"ring":"desc-ring-desert"},{"key":"jungle","name":"Jungle","view":"plus","blurb":"The boss: a jump the game calls AAHUAAAUAAA.","clear":"desc-plus-jungle","ids":["desc-plus-jungle","desc-cut-jungle","desc-ring-jungle","desc-mini-treetopped","desc-mini-over-the-trees","desc-mini-through-the-trees"],"ring":"desc-ring-jungle"},{"key":"favela","name":"Favela","view":"plus","blurb":"The boss: a statue, and a trick called Redeemed.","clear":"desc-plus-favela","ids":["desc-plus-favela","desc-cut-favela","desc-ring-favela","desc-mini-narrow","desc-mini-rooftap","desc-mini-in-n-out","desc-mini-rooftopped"],"ring":"desc-ring-favela"},{"key":"glaciers","name":"Glaciers","view":"plus","blurb":"The boss: a jump the game calls The Wall. No mini-bosses here.","clear":"desc-plus-glaciers","ids":["desc-plus-glaciers","desc-ring-glaciers"],"ring":"desc-ring-glaciers"},{"key":"ridges","name":"Ridges","view":"plus","blurb":"The boss: a jump the game calls Bluetooth Connected.","clear":"desc-plus-ridges","ids":["desc-plus-ridges"],"hid":"ridges"}];
+const TOURS=[{"key":"nmr1","name":"No More Robots Amateur Tour","set":"grand","rows":["desc-tour-window-wall","desc-tour-dyfi-dirt","desc-tour-construction","desc-tour-training","desc-tour-break-free","desc-team-join","desc-cut-highlands"],"skip":"10,000 REP total"},{"key":"pua1","name":"Power Up Audio Amateur Tour","set":"grand","rows":["desc-tour-megaramp","desc-tour-bikeout","desc-tour-custom","desc-cut-forest"],"skip":"bike type, Daily Challenge, 25,000 REP and session marker"},{"key":"liq1","name":"Liquicity Amateur Tour","set":"grand","rows":["desc-tour-stoker-air","desc-tour-wheelie","desc-tour-bail-finish","desc-tour-ranch","desc-tour-tunnel","desc-cut-canyon"],"skip":"50,000 REP and the haircut"},{"key":"rs1","name":"RageSquid Amateur Tour","set":"grand","rows":["desc-tour-bikeout-2","desc-tour-moon","desc-tour-made-it","desc-tour-speed","desc-tour-stoker-train"],"skip":"the LOVE code, 50 items and 100,000 REP"},{"key":"nmr2","name":"No More Robots Pro Tour","set":"grand","rows":["desc-team-pro","desc-tour-night","desc-tour-gang","desc-tour-moonjump","desc-tour-spiky","desc-cut-desert"],"skip":"camera views and the online horn"},{"key":"pua2","name":"Power Up Audio Pro Tour","set":"grand","rows":["desc-tour-house","desc-tour-bikeout-3","desc-tour-greener","desc-cut-jungle","desc-tour-seed","desc-run-true"],"skip":"the online friend mission and saving a replay"},{"key":"liq2","name":"Liquicity Pro Tour","set":"grand","rows":["desc-tour-bikeout-4","desc-tour-so-long","desc-tour-volcano","desc-tour-shiprekt","desc-cut-favela"],"skip":"Master rank, the daily top ten and 250,000 REP"},{"key":"rs2","name":"RageSquid Pro Tour","set":"grand","rows":["desc-tour-insane","desc-tour-henk","desc-tour-ridge","desc-run-golden","desc-tour-legend"],"skip":"a million REP, Descender rank and the co-op run"},{"key":"mischief","name":"Mischief Tour","set":"encore","rows":["desc-tour-goal","desc-tour-tickets","desc-tour-bounce","desc-tour-ascenders","desc-tour-hang","desc-tour-shoulders","desc-tour-leap","desc-token-mt-palumbo","desc-token-descenders-island","desc-token-sanctuary","desc-token-megapark","desc-token-stoker","desc-token-ido","desc-token-snowmans-ball","desc-token-dyfi"],"skip":""},{"key":"riot","name":"RageSquid Riot Tour","set":"encore","rows":["desc-tour-riot-fpv","desc-tour-riot-marker","desc-tour-riot-ovanny","desc-tour-riot-siro","desc-tour-riot-kmkzz","desc-tour-riot-antgrass","desc-tour-riot-spe","desc-tour-riot-coins"],"skip":""},{"key":"bigair","name":"Big Air Compound Tour","set":"encore","rows":["desc-tour-daredevil","desc-tour-spitfire","desc-tour-speed-king","desc-tour-intergalactic"],"skip":""}];
+const PARKS=[{"key":"bikeout","name":"BikeOut","sub":"Five obstacle courses. Bring snacks and a swear jar."},{"key":"house","name":"RageSquid Originals","sub":"Parks built by the studio’s own designers."},{"key":"mods","name":"Mods Made Good","sub":"Community mods that were taken into the game."},{"key":"guest","name":"Guest Builders","sub":"Later parks from the community and friends."}];
+const TWINS={"desc-world-construction":"desc-tour-construction","desc-world-megaramp":"desc-tour-megaramp","desc-park-bikeout":"desc-tour-bikeout","desc-world-ranch":"desc-tour-ranch","desc-park-bikeout-2":"desc-tour-bikeout-2","desc-world-moon":"desc-tour-moon","desc-car-peaks":"desc-tour-made-it","desc-park-bikeout-3":"desc-tour-bikeout-3","desc-park-bikeout-4":"desc-tour-bikeout-4","desc-plus-glaciers":"desc-tour-so-long","desc-car-volcano":"desc-tour-volcano","desc-world-kidsroom":"desc-tour-henk","desc-plus-ridges":"desc-tour-ridge","desc-run-legend":"desc-tour-legend"};
+const CUTNAMES={"desc-cut-highlands":"Unlock Shortcut To Forest","desc-cut-forest":"Unlock Shortcut To Canyon","desc-cut-canyon":"Unlock Shortcut To Peaks","desc-cut-desert":"Unlock Shortcut To Jungle","desc-cut-jungle":"Unlock Shortcut To Favela","desc-cut-favela":"Unlock Shortcut To Glaciers"};
+const SOURCES=[["Descenders Wiki: The Grand Tour","https://descenders.fandom.com/wiki/The_Grand_Tour"],["Bike Parks","https://descenders.fandom.com/wiki/Bike_Parks"],["Mini-bosses","https://descenders.fandom.com/wiki/Mini-bosses"],["Bonus Worlds","https://descenders.fandom.com/wiki/Bonus_World"],["Boss jump speeds","https://steamcommunity.com/sharedfiles/filedetails/?id=1741700041"],["Hints and tips","https://www.cheatbook.de/files/descenders.htm"],["Steam news","https://steamcommunity.com/app/681280/allnews/"]];
+const ACHIEVEMENTS=[
+{id:"desc-ach-0001",title:"Hills Are for Going Down",desc:"Clear the Highlands",points:20,toast:"First boss behind you, and most of your collarbones intact. Lovely stuff.",cat:"Career",need:["desc-car-highlands"]},
+{id:"desc-ach-0002",title:"Bark Worse Than My Bike",desc:"Clear the Forest",points:25,toast:"You and that tree looked very close back there. Family close.",cat:"Career",need:["desc-car-forest"]},
+{id:"desc-ach-0003",title:"Gorge Yourself",desc:"Clear the Canyon",points:30,toast:"No way round, so you went over. Very decisive. Very airborne.",cat:"Career",need:["desc-car-canyon"]},
+{id:"desc-ach-0004",title:"Peak Performance",desc:"Complete Career Mode by Clearing Highlands, Forest, Canyon and Peaks",points:100,toast:"That’s it, that’s Career Mode done. Somewhere a physio just felt a chill and doesn’t know why.",cat:"Career",need:["desc-car-highlands","desc-car-forest","desc-car-canyon","desc-car-peaks"]},
+{id:"desc-ach-0005",title:"Hot Under the Collar",desc:"Clear the Volcano",points:55,toast:"You looked at the end of the game and thought, \"Needs more lava.\" Absolute lunatic. Well done.",cat:"Career",need:["desc-car-volcano"],secret:"volcano",safe:"Secret Career Award",safedesc:"Reach and Finish the Hidden End of Career"},
+{id:"desc-ach-0006",title:"One Sitting, No Biscuits",desc:"Ride From Highlands to Peaks in One Session",points:15,toast:"Top to bottom in one go. You may now blink.",cat:"Career",need:["desc-run-true"]},
+{id:"desc-ach-0007",title:"Rubber Side Down",desc:"Ride From Highlands to Peaks Without a Single Bail",points:35,toast:"Not one bail. Not one! I’ve fallen off a sofa more recently than you’ve fallen off that bike.",cat:"Career",need:["desc-run-golden"]},
+{id:"desc-ach-0008",title:"Pyramid Scheme",desc:"Clear the Desert",points:30,toast:"You rode a bike up an ancient wonder. The archaeologists would like a word.",cat:"Career+",need:["desc-plus-desert"]},
+{id:"desc-ach-0009",title:"Vine, Thanks",desc:"Clear the Jungle",points:35,toast:"Hot, steep and full of trees with a grudge. You’ll be finding leaves in your helmet till March.",cat:"Career+",need:["desc-plus-jungle"]},
+{id:"desc-ach-0010",title:"Down Your Street",desc:"Clear the Favela",points:40,toast:"Down the steps, over the roofs, through somebody’s washing. Sorry about the sheets.",cat:"Career+",need:["desc-plus-favela"]},
+{id:"desc-ach-0011",title:"Cold Shoulder, Broken Collarbone",desc:"Complete Career+ by Clearing the Glaciers",points:55,toast:"Career+ done, and you can’t feel your fingers. That’s either frostbite or pride.",cat:"Career+",need:["desc-plus-glaciers"]},
+{id:"desc-ach-0012",title:"Narrow Minded",desc:"Clear the Ridges",points:70,toast:"A path the width of a baguette and you rode it on purpose. There’s nothing left to teach you, and nobody brave enough to try.",cat:"Career+",need:["desc-plus-ridges"],secret:"ridges",safe:"Secret Career+ Award",safedesc:"Reach and Finish the Hidden End of Career+"},
+{id:"desc-ach-0013",title:"Sun Cream to Snow Boots",desc:"Ride From Desert to Glaciers in One Session",points:18,toast:"Four climates, one pair of shorts. Bold packing.",cat:"Career+",need:["desc-run-legend"]},
+{id:"desc-ach-0014",title:"Skip to the Good Bit",desc:"Open the Shortcut to Forest",points:3,toast:"Highlands? Seen it. Straight to the trees, driver.",cat:"Boss Jumps",need:["desc-cut-highlands"]},
+{id:"desc-ach-0015",title:"Know a Shortcut",desc:"Open the Shortcut to Canyon",points:3,toast:"You’ve earned the right to never look at that tower again. You’ll miss it. You won’t.",cat:"Boss Jumps",need:["desc-cut-forest"]},
+{id:"desc-ach-0016",title:"Peak-a-Boo",desc:"Open the Shortcut to Peaks",points:4,toast:"Straight to the hard bit. You do know that’s the hard bit, yes?",cat:"Boss Jumps",need:["desc-cut-canyon"]},
+{id:"desc-ach-0017",title:"Sand Off",desc:"Open the Shortcut to Jungle",points:4,toast:"That objective is a pain in the arse and you did it anyway. Pyramid, defeated.",cat:"Boss Jumps",need:["desc-cut-desert"]},
+{id:"desc-ach-0018",title:"Canopy Express",desc:"Open the Shortcut to Favela",points:5,toast:"Over the jungle in one bound. Tarzan’s livid.",cat:"Boss Jumps",need:["desc-cut-jungle"]},
+{id:"desc-ach-0019",title:"Fridge Magnet",desc:"Open the Shortcut to Glaciers",points:5,toast:"Shortcut to the cold. Nobody’s ever wanted one, but it’s yours.",cat:"Boss Jumps",need:["desc-cut-favela"]},
+{id:"desc-ach-0020",title:"Poultry Excuse",desc:"Ride Under the Highlands Boss Jump",points:1,toast:"Bock bock. Honestly, no shame in it. Bit of shame in it.",cat:"Boss Jumps",need:["desc-line-chicken"]},
+{id:"desc-ach-0021",title:"Lookout Below",desc:"Land on Top of the Forest Watchtower",points:2,toast:"The ranger was having a sandwich up there, you know.",cat:"Boss Jumps",need:["desc-line-onto-tower"]},
+{id:"desc-ach-0022",title:"No Need to Sign the Visitors’ Book",desc:"Jump Clean Over the Forest Watchtower",points:3,toast:"Straight over the top. The view was wasted on you.",cat:"Boss Jumps",need:["desc-line-over-tower"]},
+{id:"desc-ach-0023",title:"Halfway to Pipe Dreams",desc:"Reach the Half-Pipe on the Peaks Boss Jump",points:4,toast:"A half-pipe dangling off a helicopter. Whoever signed off that risk assessment has since retired.",cat:"Boss Jumps",need:["desc-line-rampin"]},
+{id:"desc-ach-0024",title:"Light Lunch",desc:"Clear the Fire Node and Ring Jump in the Highlands",points:2,toast:"Through a burning hoop at speed. The circus rang. They’re worried about you.",cat:"Boss Jumps",need:["desc-ring-highlands"]},
+{id:"desc-ach-0025",title:"No Naked Flames Beyond This Point",desc:"Clear the Fire Node and Ring Jump in the Forest",points:3,toast:"A ring of fire, in a forest. What could go wrong? You, mostly.",cat:"Boss Jumps",need:["desc-ring-forest"]},
+{id:"desc-ach-0026",title:"Medium Rare",desc:"Clear the Fire Node and Ring Jump in the Canyon",points:4,toast:"Nicely seared on both sides. Rest for five minutes before serving.",cat:"Boss Jumps",need:["desc-ring-canyon"]},
+{id:"desc-ach-0027",title:"Après Singe",desc:"Clear the Fire Node and Ring Jump in the Peaks",points:5,toast:"It’s minus ten and you’re on fire. That does average out nicely.",cat:"Boss Jumps",need:["desc-ring-peaks"]},
+{id:"desc-ach-0028",title:"Hotter Than the Sand",desc:"Clear the Fire Node and Ring Jump in the Desert",points:3,toast:"As if the desert wasn’t warm enough, you went and lit something.",cat:"Boss Jumps",need:["desc-ring-desert"]},
+{id:"desc-ach-0029",title:"Jungle Flambé",desc:"Clear the Fire Node and Ring Jump in the Jungle",points:4,toast:"Eyebrows are overrated. You never used them anyway.",cat:"Boss Jumps",need:["desc-ring-jungle"]},
+{id:"desc-ach-0030",title:"Smoke Alarm Tested",desc:"Clear the Fire Node and Ring Jump in the Favela",points:5,toast:"The neighbours have stopped ringing the fire brigade. They just wave now.",cat:"Boss Jumps",need:["desc-ring-favela"]},
+{id:"desc-ach-0031",title:"Global Warming",desc:"Clear the Fire Node and Ring Jump in the Glaciers",points:6,toast:"Single-handedly melting the ice caps, one lap at a time. Nice jump, though.",cat:"Boss Jumps",need:["desc-ring-glaciers"]},
+{id:"desc-ach-0032",title:"Lord of the Rings of Fire",desc:"Clear the Fire Node and Ring Jump in All Eight Regions",points:6,toast:"Eight rings. No wizards, no eagles, no second breakfast. Just you and the burns unit.",cat:"Boss Jumps",need:["desc-ring-highlands","desc-ring-forest","desc-ring-canyon","desc-ring-peaks","desc-ring-desert","desc-ring-jungle","desc-ring-favela","desc-ring-glaciers"]},
+{id:"desc-ach-0033",title:"Hard Hat Required",desc:"Reach the Flag at the Top of the Construction Site",points:3,toast:"You’re not insured to be up here. Lovely view, mind.",cat:"Bonus Worlds",need:["desc-world-construction"]},
+{id:"desc-ach-0034",title:"Rampage",desc:"Score 5,000 REP in a Single Combo on the Mega Ramp",points:4,toast:"The ramp was mega. You were tolerable. No, all right, you were brilliant.",cat:"Bonus Worlds",need:["desc-world-megaramp"]},
+{id:"desc-ach-0035",title:"Yeehaw and Then Some",desc:"Land All Three Tricks at the Ranch",points:4,toast:"Superman, no hands and a can can. The cows have seen things today.",cat:"Bonus Worlds",need:["desc-world-ranch"]},
+{id:"desc-ach-0036",title:"One Small Step, Ten Big Letters",desc:"Collect the Letters of Descenders on the Moon",points:5,toast:"All that technology and we sent up somebody who can spell. Good.",cat:"Bonus Worlds",need:["desc-world-moon"]},
+{id:"desc-ach-0037",title:"Tidy Your Room",desc:"Collect All Five Toys in the Kids Room",points:6,toast:"All the toys picked up. Your mum’s going to want this in writing.",cat:"Bonus Worlds",need:["desc-world-kidsroom"],secret:"kidsroom",safe:"Secret Bonus World Award",safedesc:"Complete the Hidden Bonus World"},
+{id:"desc-ach-0038",title:"World Tour, Economy Class",desc:"Complete All Five Bonus Worlds",points:5,toast:"Five strange little worlds and not a duty-free in sight.",cat:"Bonus Worlds",need:["desc-world-construction","desc-world-megaramp","desc-world-ranch","desc-world-moon","desc-world-kidsroom"]},
+{id:"desc-ach-0039",title:"Whisky Business",desc:"Land On the Rocks",points:1,toast:"Served neat, landed slightly less so.",cat:"Mini-Bosses",need:["desc-mini-on-the-rocks"]},
+{id:"desc-ach-0040",title:"Druid Where’s My Bike",desc:"Land Stonehenged",points:1,toast:"Five thousand years of history and you used it as a kicker.",cat:"Mini-Bosses",need:["desc-mini-stonehenged"]},
+{id:"desc-ach-0041",title:"Dirty Rascal",desc:"Land King of the Castle",points:2,toast:"Top of the castle. Pull up the drawbridge and put the kettle on.",cat:"Mini-Bosses",need:["desc-mini-king-of-the-castle"]},
+{id:"desc-ach-0042",title:"Room With a View",desc:"Land To the Window",points:1,toast:"In through the window, like a burglar with a gravity problem.",cat:"Mini-Bosses",need:["desc-mini-to-the-window"]},
+{id:"desc-ach-0043",title:"Off the Wall",desc:"Land To the Wall",points:1,toast:"You and the wall met. It went better than usual.",cat:"Mini-Bosses",need:["desc-mini-to-the-wall"]},
+{id:"desc-ach-0044",title:"There and Whack Again",desc:"Land Switchback",points:2,toast:"Left, right, up, over, regret. Textbook.",cat:"Mini-Bosses",need:["desc-mini-switchback"]},
+{id:"desc-ach-0045",title:"Loop the Oops",desc:"Land Loop de Loop",points:2,toast:"Upside down and still smug. Impressive range.",cat:"Mini-Bosses",need:["desc-mini-loop-de-loop"]},
+{id:"desc-ach-0046",title:"Hot Desking",desc:"Land Firewatched",points:2,toast:"Another tower cleared. The rangers have started keeping score.",cat:"Mini-Bosses",need:["desc-mini-firewatched"]},
+{id:"desc-ach-0047",title:"Under Pressure",desc:"Land Pump It Up",points:2,toast:"Pumped. The bike, the legs, the ego. All of it.",cat:"Mini-Bosses",need:["desc-mini-pump-it-up"]},
+{id:"desc-ach-0048",title:"Elbows Off the Table",desc:"Land Tabletopped",points:2,toast:"Straight over the table. Nobody asked to be excused.",cat:"Mini-Bosses",need:["desc-mini-tabletopped"]},
+{id:"desc-ach-0049",title:"Bit Blowy",desc:"Land Windy Up Here",points:2,toast:"Hold on to your helmet. No, actually hold on to it.",cat:"Mini-Bosses",need:["desc-mini-windy-up-here"]},
+{id:"desc-ach-0050",title:"Frankly, My Dear, I Don’t Give a Dam",desc:"Land Gone With The Wind",points:4,toast:"The bigger line, taken with a completely straight face. Give yourself a slow clap.",cat:"Mini-Bosses",need:["desc-mini-gone-with-the-wind"]},
+{id:"desc-ach-0051",title:"Factor Fifty",desc:"Land Burn",points:1,toast:"Only a small burn. Pop some cold tea on it.",cat:"Mini-Bosses",need:["desc-mini-burn"]},
+{id:"desc-ach-0052",title:"Is It a Plane, No, It’s an Idiot",desc:"Land Is It A Bird",points:2,toast:"A magnificent flying idiot. Superb hang time.",cat:"Mini-Bosses",need:["desc-mini-is-it-a-bird"]},
+{id:"desc-ach-0053",title:"Right in the Goldilocks",desc:"Land Sweet Spot",points:4,toast:"Not too short, not too long. You’ll never do it again, so enjoy it.",cat:"Mini-Bosses",need:["desc-mini-sweet-spot"]},
+{id:"desc-ach-0054",title:"Chiropractor’s Delight",desc:"Land Spinebreaker",points:2,toast:"I heard that landing from here. Walk it off.",cat:"Mini-Bosses",need:["desc-mini-spinebreaker"]},
+{id:"desc-ach-0055",title:"Glühwein First, Questions Later",desc:"Land Apres Ski Party",points:1,toast:"You weren’t invited and you didn’t even wipe your tyres.",cat:"Mini-Bosses",need:["desc-mini-apres-ski-party"]},
+{id:"desc-ach-0056",title:"Should Have Worn a Vest",desc:"Land It’s Cold Up Here",points:2,toast:"Your nan did tell you. Your nan always tells you.",cat:"Mini-Bosses",need:["desc-mini-its-cold-up-here"]},
+{id:"desc-ach-0057",title:"Stairway to Seven Stitches",desc:"Land Holy Staircase",points:6,toast:"Good grief. You took the stairs. All of them. At once.",cat:"Mini-Bosses",need:["desc-mini-holy-staircase"]},
+{id:"desc-ach-0058",title:"Out on a Limb",desc:"Land Treetopped",points:2,toast:"Right over the top of the canopy. The parrots are writing reviews.",cat:"Mini-Bosses",need:["desc-mini-treetopped"]},
+{id:"desc-ach-0059",title:"Leaf It Out",desc:"Land Over The Trees",points:2,toast:"Up and over. Not a twig out of place.",cat:"Mini-Bosses",need:["desc-mini-over-the-trees"]},
+{id:"desc-ach-0060",title:"Trunk Call",desc:"Land Through The Trees",points:2,toast:"Between two trees at that speed? You breathed in, didn’t you.",cat:"Mini-Bosses",need:["desc-mini-through-the-trees"]},
+{id:"desc-ach-0061",title:"Mind the Gap, Both Sides",desc:"Land Narrow",points:2,toast:"You’d struggle to post a letter through that.",cat:"Mini-Bosses",need:["desc-mini-narrow"]},
+{id:"desc-ach-0062",title:"Loft Inspection",desc:"Land Rooftap",points:2,toast:"Just popping by to check the tiles.",cat:"Mini-Bosses",need:["desc-mini-rooftap"]},
+{id:"desc-ach-0063",title:"Burglar’s Holiday",desc:"Land In N Out",points:3,toast:"In one side, out the other, nothing nicked. That we know of.",cat:"Mini-Bosses",need:["desc-mini-in-n-out"]},
+{id:"desc-ach-0064",title:"Tile and Error",desc:"Land Rooftopped",points:2,toast:"Landed on a roof. Santa does this once a year and gets a mince pie.",cat:"Mini-Bosses",need:["desc-mini-rooftopped"]},
+{id:"desc-ach-0065",title:"Scot Free",desc:"Land Every Mini-Boss in the Highlands",points:2,toast:"Every daft obstacle in the Highlands, landed. Nessie’s hiding from you now.",cat:"Mini-Bosses",need:["desc-mini-on-the-rocks","desc-mini-stonehenged","desc-mini-king-of-the-castle","desc-mini-to-the-window","desc-mini-to-the-wall"]},
+{id:"desc-ach-0066",title:"Knock on Wood",desc:"Land Every Mini-Boss in the Forest",points:2,toast:"The Forest has run out of things to throw at you. Except trees. Plenty of trees.",cat:"Mini-Bosses",need:["desc-mini-switchback","desc-mini-loop-de-loop","desc-mini-firewatched"]},
+{id:"desc-ach-0067",title:"Rock Solid",desc:"Land Every Mini-Boss in the Canyon",points:3,toast:"Canyon cleared of all known nonsense.",cat:"Mini-Bosses",need:["desc-mini-pump-it-up","desc-mini-tabletopped","desc-mini-windy-up-here","desc-mini-gone-with-the-wind"]},
+{id:"desc-ach-0068",title:"Piste Off",desc:"Land Every Mini-Boss in the Peaks",points:5,toast:"Seven Peaks obstacles and you’ve had the lot. The mountain’s asked you to leave.",cat:"Mini-Bosses",need:["desc-mini-burn","desc-mini-is-it-a-bird","desc-mini-sweet-spot","desc-mini-spinebreaker","desc-mini-apres-ski-party","desc-mini-its-cold-up-here","desc-mini-holy-staircase"]},
+{id:"desc-ach-0069",title:"Tree Amigos",desc:"Land Every Mini-Boss in the Jungle",points:2,toast:"Over, through and on top. You’ve done every preposition the Jungle has.",cat:"Mini-Bosses",need:["desc-mini-treetopped","desc-mini-over-the-trees","desc-mini-through-the-trees"]},
+{id:"desc-ach-0070",title:"Raise the Roof",desc:"Land Every Mini-Boss in the Favela",points:3,toast:"Every rooftop in town knows your tyre pattern.",cat:"Mini-Bosses",need:["desc-mini-narrow","desc-mini-rooftap","desc-mini-in-n-out","desc-mini-rooftopped"]},
+{id:"desc-ach-0071",title:"Middle Management",desc:"Land Every Mini-Boss in the Game",points:8,toast:"All 26. Not quite the boss of anything, but terrifying in the car park.",cat:"Mini-Bosses",need:["desc-mini-on-the-rocks","desc-mini-stonehenged","desc-mini-king-of-the-castle","desc-mini-to-the-window","desc-mini-to-the-wall","desc-mini-switchback","desc-mini-loop-de-loop","desc-mini-firewatched","desc-mini-pump-it-up","desc-mini-tabletopped","desc-mini-windy-up-here","desc-mini-gone-with-the-wind","desc-mini-burn","desc-mini-is-it-a-bird","desc-mini-sweet-spot","desc-mini-spinebreaker","desc-mini-apres-ski-party","desc-mini-its-cold-up-here","desc-mini-holy-staircase","desc-mini-treetopped","desc-mini-over-the-trees","desc-mini-through-the-trees","desc-mini-narrow","desc-mini-rooftap","desc-mini-in-n-out","desc-mini-rooftopped"]},
+{id:"desc-ach-0072",title:"Crunk and Disorderly",desc:"Pull Off the Low Line Through the Highlands Castle",points:2,toast:"Window, wall, and you’ve now got that song in your head until Tuesday.",cat:"Grand Tour",need:["desc-tour-window-wall"]},
+{id:"desc-ach-0073",title:"Croeso, Now Jump",desc:"Hit the Dirt Jumps in Dyfi Valley",points:2,toast:"Welcome to Wales. It isn’t raining, so clearly this isn’t real.",cat:"Grand Tour",need:["desc-tour-dyfi-dirt"]},
+{id:"desc-ach-0074",title:"Mind the Gap Between the Train and Your Teeth",desc:"Jump Over the Highlands Boss Train and Land It",points:3,toast:"Over a moving train. The 10:42 to Regret has been delayed.",cat:"Grand Tour",need:["desc-tour-training"]},
+{id:"desc-ach-0075",title:"Lobby Lobber",desc:"Try to Escape Mt. Palumbo",points:1,toast:"Did you honestly think that would work? God, I love you.",cat:"Grand Tour",need:["desc-tour-break-free"]},
+{id:"desc-ach-0076",title:"Hang on a Sec, Make It Three",desc:"Land Three Seconds of Air at Stoker Bike Park",points:2,toast:"Three whole seconds up there. Long enough to reconsider everything.",cat:"Grand Tour",need:["desc-tour-stoker-air"]},
+{id:"desc-ach-0077",title:"Front Wheel Optional",desc:"Hold a Wheelie for Five Seconds",points:2,toast:"You paid for two wheels, you muppet.",cat:"Grand Tour",need:["desc-tour-wheelie"]},
+{id:"desc-ach-0078",title:"Technically a Finish",desc:"Crash Through a Finish Line",points:1,toast:"Your body finished first. The bike’s somewhere back there, disappointed.",cat:"Grand Tour",need:["desc-tour-bail-finish"]},
+{id:"desc-ach-0079",title:"Down the Pan",desc:"Find the Secret Way Out of the MegaPark Drains",points:3,toast:"You went down a drain and came out a winner. Wash your hands.",cat:"Grand Tour",need:["desc-tour-tunnel"]},
+{id:"desc-ach-0080",title:"Ton Up",desc:"Reach 100 km/h",points:2,toast:"A hundred kilometres an hour on a pushbike. Your helmet’s basically decorative now.",cat:"Grand Tour",need:["desc-tour-speed"]},
+{id:"desc-ach-0081",title:"Replacement Bike Service",desc:"Jump the Train at Stoker Bike Park",points:2,toast:"Second train you’ve jumped. This is becoming a personality.",cat:"Grand Tour",need:["desc-tour-stoker-train"]},
+{id:"desc-ach-0082",title:"Fright Light",desc:"Stay on One Career Map Until Nightfall",points:2,toast:"Out after dark with no lights. The Highway Code is weeping.",cat:"Grand Tour",need:["desc-tour-night"]},
+{id:"desc-ach-0083",title:"Traffic Light System",desc:"Finish a Run With Crew of All Three Colours",points:2,toast:"A blue one, a green one and a yellow one. You collect people like snooker balls.",cat:"Grand Tour",need:["desc-tour-gang"]},
+{id:"desc-ach-0084",title:"Fly Me to the Mid-Range",desc:"Clear the Moonjump Gap at Mt. Palumbo",points:2,toast:"Physics saw that and quietly looked the other way.",cat:"Grand Tour",need:["desc-tour-moonjump"]},
+{id:"desc-ach-0085",title:"Point Taken",desc:"Clear the Spiked Loop at Mt. Slope",points:2,toast:"A loop. With spikes on. Somebody drew that and thought, \"Yes, more spikes.\"",cat:"Grand Tour",need:["desc-tour-spiky"]},
+{id:"desc-ach-0086",title:"Nobody Home, Thank God",desc:"Jump Over the House at Alodalakes",points:2,toast:"Over the roof and gone. That’s one way to dodge the doorstep chat.",cat:"Grand Tour",need:["desc-tour-house"]},
+{id:"desc-ach-0087",title:"Mow the Lot",desc:"Clear Every Node on One Highlands Map",points:6,toast:"Every single node, half of them in the dark. That’s not a hobby, that’s a paper round.",cat:"Grand Tour",need:["desc-tour-greener"]},
+{id:"desc-ach-0088",title:"Abandon Ship",desc:"Jump the Buried Ship on Descenders Island",points:2,toast:"Landlubber of the year, three seconds running.",cat:"Grand Tour",need:["desc-tour-shiprekt"]},
+{id:"desc-ach-0089",title:"Chopper Dropper",desc:"Clear the Helicopter on the Peaks Boss Jump",points:9,toast:"You jumped OVER the helicopter. The pilot’s put in for early retirement and I don’t blame him.",cat:"Grand Tour",need:["desc-tour-insane"]},
+{id:"desc-ach-0090",title:"Playing God, Badly",desc:"Build and Ride a Custom Freeride Level",points:2,toast:"You made that hill. You made it awful. Beautiful work.",cat:"Grand Tour",need:["desc-tour-custom"]},
+{id:"desc-ach-0091",title:"Green Fingers",desc:"Ride a Level From a Seed You Found",points:2,toast:"Planted a number, grew a mountain. Monty Don could never.",cat:"Grand Tour",need:["desc-tour-seed"]},
+{id:"desc-ach-0092",title:"Bot Not",desc:"Finish Every Logged Mission on the No More Robots Amateur Tour",points:3,toast:"No more robots. Just one very bruised human.",cat:"Grand Tour",need:["desc-tour-window-wall","desc-tour-dyfi-dirt","desc-tour-construction","desc-tour-training","desc-tour-break-free","desc-team-join","desc-cut-highlands"]},
+{id:"desc-ach-0093",title:"Turn It Up",desc:"Finish Every Logged Mission on the Power Up Audio Amateur Tour",points:3,toast:"Sounds good. Sounds like grazed knees, mostly.",cat:"Grand Tour",need:["desc-tour-megaramp","desc-tour-bikeout","desc-tour-custom","desc-cut-forest"]},
+{id:"desc-ach-0094",title:"Liquid Lunch",desc:"Finish Every Logged Mission on the Liquicity Amateur Tour",points:3,toast:"Smooth, flowing, and slightly damp from the drains.",cat:"Grand Tour",need:["desc-tour-stoker-air","desc-tour-wheelie","desc-tour-bail-finish","desc-tour-ranch","desc-tour-tunnel","desc-cut-canyon"]},
+{id:"desc-ach-0095",title:"Squid Pro Quo",desc:"Finish Every Logged Mission on the RageSquid Amateur Tour",points:4,toast:"You scratch the squid’s back, the squid makes you do BikeOut twice.",cat:"Grand Tour",need:["desc-tour-bikeout-2","desc-tour-moon","desc-tour-made-it","desc-tour-speed","desc-tour-stoker-train"]},
+{id:"desc-ach-0096",title:"Robot Uprising",desc:"Finish Every Logged Mission on the No More Robots Pro Tour",points:5,toast:"Amateur no more. The robots are nervous.",cat:"Grand Tour",need:["desc-team-pro","desc-tour-night","desc-tour-gang","desc-tour-moonjump","desc-tour-spiky","desc-cut-desert"]},
+{id:"desc-ach-0097",title:"Surround Sound",desc:"Finish Every Logged Mission on the Power Up Audio Pro Tour",points:5,toast:"Screaming in full stereo by the end, there.",cat:"Grand Tour",need:["desc-tour-house","desc-tour-bikeout-3","desc-tour-greener","desc-cut-jungle","desc-tour-seed","desc-run-true"]},
+{id:"desc-ach-0098",title:"Solid State",desc:"Finish Every Logged Mission on the Liquicity Pro Tour",points:6,toast:"From liquid to rock solid. That’s basic chemistry and serious bruising.",cat:"Grand Tour",need:["desc-tour-bikeout-4","desc-tour-so-long","desc-tour-volcano","desc-tour-shiprekt","desc-cut-favela"]},
+{id:"desc-ach-0099",title:"Release the Kraken",desc:"Finish Every Logged Mission on the RageSquid Pro Tour",points:7,toast:"The hardest list they had, and you’ve ticked the lot. The squid bows to you. It has the limbs for it.",cat:"Grand Tour",need:["desc-tour-insane","desc-tour-henk","desc-tour-ridge","desc-run-golden","desc-tour-legend"]},
+{id:"desc-ach-0100",title:"Back of the Neck",desc:"Score a Goal at Mt. Palumbo",points:2,toast:"Beach ball, two wheels, top bins. England have tried worse.",cat:"Encore Tour",need:["desc-tour-goal"]},
+{id:"desc-ach-0101",title:"Fare Dodger",desc:"Ride the Highlands Boss Train",points:2,toast:"No ticket, no seat, no dignity. So, a normal train journey.",cat:"Encore Tour",need:["desc-tour-tickets"]},
+{id:"desc-ach-0102",title:"Bouncy Lawsuit",desc:"Bounce 50 Times in a Row on the Bounce House",points:1,toast:"Shoes off next time. There are children watching.",cat:"Encore Tour",need:["desc-tour-bounce"]},
+{id:"desc-ach-0103",title:"Wrong Way, Champ",desc:"Ride From a Finish Line Back Up to the Start",points:4,toast:"The game’s called Descenders. DEscenders. It’s on the box.",cat:"Encore Tour",need:["desc-tour-ascenders"]},
+{id:"desc-ach-0104",title:"Loitering With Intent to Singe",desc:"Hang Inside a Ring of Fire for One Second",points:4,toast:"Most people go through the ring of fire. You moved in.",cat:"Encore Tour",need:["desc-tour-hang"]},
+{id:"desc-ach-0105",title:"Statue of Limitations",desc:"Get Above the Statue at Mt. Palumbo",points:3,toast:"Above the statue, looking down. It’s seen better hair than yours.",cat:"Encore Tour",need:["desc-tour-shoulders"]},
+{id:"desc-ach-0106",title:"Going Down?",desc:"Leap From the Tower on Descenders Island",points:1,toast:"There was a lift. It had a down button. And yet.",cat:"Encore Tour",need:["desc-tour-leap"]},
+{id:"desc-ach-0107",title:"Token Effort",desc:"Find the Hidden Token at Mt. Palumbo",points:1,toast:"Right on your doorstep. You’ve probably ridden past it a hundred times.",cat:"Encore Tour",need:["desc-token-mt-palumbo"]},
+{id:"desc-ach-0108",title:"Buried Treasure, Not Buried",desc:"Find the Hidden Token at Descenders Island",points:1,toast:"X didn’t mark anything. Rude.",cat:"Encore Tour",need:["desc-token-descenders-island"]},
+{id:"desc-ach-0109",title:"Inner Peace, Outer Pocket",desc:"Find the Hidden Token at The Sanctuary",points:1,toast:"So serene. So shiny. So nicked.",cat:"Encore Tour",need:["desc-token-sanctuary"]},
+{id:"desc-ach-0110",title:"Mega Bite",desc:"Find the Hidden Token at MegaPark",points:1,toast:"Tiny token, massive park. You’ve the eyes of a hawk.",cat:"Encore Tour",need:["desc-token-megapark"]},
+{id:"desc-ach-0111",title:"Bram’s the Word",desc:"Find the Hidden Token at Stoker Bike Park",points:1,toast:"Up the mountain behind the start. Who looks behind the start? You do.",cat:"Encore Tour",need:["desc-token-stoker"]},
+{id:"desc-ach-0112",title:"I Do, I Do, I Do",desc:"Find the Hidden Token at Ido Bike Park",points:1,toast:"Till bail do us part.",cat:"Encore Tour",need:["desc-token-ido"]},
+{id:"desc-ach-0113",title:"Do You Want to Find a Token",desc:"Find the Hidden Token at Snowmans Ball",points:1,toast:"The snowman saw everything. He’ll keep it frosty.",cat:"Encore Tour",need:["desc-token-snowmans-ball"]},
+{id:"desc-ach-0114",title:"Welsh Cake",desc:"Find the Hidden Token at Dyfi Valley",points:1,toast:"Small, round and Welsh. Just don’t eat it.",cat:"Encore Tour",need:["desc-token-dyfi"]},
+{id:"desc-ach-0115",title:"Pocket Change",desc:"Find All Eight Scavenger Hunt Tokens",points:6,toast:"Eight tokens. Won’t even get you a trolley at Tesco.",cat:"Encore Tour",need:["desc-token-mt-palumbo","desc-token-descenders-island","desc-token-sanctuary","desc-token-megapark","desc-token-stoker","desc-token-ido","desc-token-snowmans-ball","desc-token-dyfi"]},
+{id:"desc-ach-0116",title:"Point of View, Point of Impact",desc:"Finish RageSquid Riot in First Person",points:3,toast:"You saw every rock personally.",cat:"Encore Tour",need:["desc-tour-riot-fpv"]},
+{id:"desc-ach-0117",title:"No Safety Net, No Sense",desc:"Finish RageSquid Riot Without a Respawn Marker",points:7,toast:"No markers. No mercy. Slight whimper around the middle bit, but we’ll cut that.",cat:"Encore Tour",need:["desc-tour-riot-marker"]},
+{id:"desc-ach-0118",title:"Ovanny and Out",desc:"Ride the Ovanny Route",points:2,toast:"Start to finish. Ovanny would be chuffed.",cat:"Encore Tour",need:["desc-tour-riot-ovanny"]},
+{id:"desc-ach-0119",title:"Siro to Hero",desc:"Ride the Siro Route",points:2,toast:"Went from nought to hero. Siro to hero. I’ll get my coat.",cat:"Encore Tour",need:["desc-tour-riot-siro"]},
+{id:"desc-ach-0120",title:"Vowels Not Included",desc:"Ride the KMKZZ Route",points:2,toast:"Hrd t sy, hrdr t rd.",cat:"Encore Tour",need:["desc-tour-riot-kmkzz"]},
+{id:"desc-ach-0121",title:"Ants in Your Bib Shorts",desc:"Ride the Antgrass Route",points:2,toast:"That’s why you were wriggling.",cat:"Encore Tour",need:["desc-tour-riot-antgrass"]},
+{id:"desc-ach-0122",title:"Spe Me the Details",desc:"Ride the Spe Route",points:2,toast:"Smooth. Suspiciously smooth. Have you been practising?",cat:"Encore Tour",need:["desc-tour-riot-spe"]},
+{id:"desc-ach-0123",title:"Penny Pincher",desc:"Find All Four Coins at RageSquid Riot",points:3,toast:"Four coins in a riot. That’s just looting with extra steps.",cat:"Encore Tour",need:["desc-tour-riot-coins"]},
+{id:"desc-ach-0124",title:"Scaffold Goals",desc:"Climb the Big Air Compound Through Every Checkpoint",points:5,toast:"Up the building, on a bike, past every flag. There were stairs, you know.",cat:"Encore Tour",need:["desc-tour-daredevil"]},
+{id:"desc-ach-0125",title:"Arse Backwards",desc:"Ride the Big Air Compound Loop in Reverse",points:7,toast:"Backwards. Round a loop. I’ve run out of ways to say \"please seek help\".",cat:"Encore Tour",need:["desc-tour-speed-king"]},
+{id:"desc-ach-0126",title:"High Five",desc:"Land Five Big Airs in One Combo",points:6,toast:"Five huge airs without touching the ground of common sense.",cat:"Encore Tour",need:["desc-tour-intergalactic"]},
+{id:"desc-ach-0127",title:"Can Do Attitude",desc:"Collect All Four Phillips Cans",points:3,toast:"Four fizzy drinks before a massive jump. Please don’t burp.",cat:"Encore Tour",need:["desc-tour-spitfire"]},
+{id:"desc-ach-0128",title:"Mischief Managed, Barely",desc:"Finish the Whole Mischief Tour",points:5,toast:"Goals, trains, bouncy castles. That wasn’t a tour, that was a stag do.",cat:"Encore Tour",need:["desc-tour-goal","desc-tour-tickets","desc-tour-bounce","desc-tour-ascenders","desc-tour-hang","desc-tour-shoulders","desc-tour-leap","desc-token-mt-palumbo","desc-token-descenders-island","desc-token-sanctuary","desc-token-megapark","desc-token-stoker","desc-token-ido","desc-token-snowmans-ball","desc-token-dyfi"]},
+{id:"desc-ach-0129",title:"Riot Act",desc:"Finish the Whole RageSquid Riot Tour",points:6,toast:"Every route, every coin, no respect for property. Consider it read.",cat:"Encore Tour",need:["desc-tour-riot-fpv","desc-tour-riot-marker","desc-tour-riot-ovanny","desc-tour-riot-siro","desc-tour-riot-kmkzz","desc-tour-riot-antgrass","desc-tour-riot-spe","desc-tour-riot-coins"]},
+{id:"desc-ach-0130",title:"Compound Fracture",desc:"Finish the Whole Big Air Compound Tour",points:5,toast:"Compound conquered. Fracture pending.",cat:"Encore Tour",need:["desc-tour-daredevil","desc-tour-spitfire","desc-tour-speed-king","desc-tour-intergalactic"]},
+{id:"desc-ach-0131",title:"It’s Not You, It’s the Map",desc:"Beat BikeOut",points:2,toast:"You finished BikeOut. Your thumbs would like a week off.",cat:"Bike Parks",need:["desc-park-bikeout"]},
+{id:"desc-ach-0132",title:"Rosie Outlook",desc:"Ride Mt. Rosie",points:1,toast:"Coming up roses. And one or two thorns.",cat:"Bike Parks",need:["desc-park-mt-rosie"]},
+{id:"desc-ach-0133",title:"Pardon My Dutch",desc:"Ride Vuurberg",points:1,toast:"Try saying it with a mouthguard in.",cat:"Bike Parks",need:["desc-park-vuurberg"]},
+{id:"desc-ach-0134",title:"Cambria Believe It",desc:"Ride Cambria",points:1,toast:"Down in one piece. Can you? I barely can.",cat:"Bike Parks",need:["desc-park-cambria"]},
+{id:"desc-ach-0135",title:"Vowel Movement",desc:"Ride STMP Line",points:1,toast:"Whoever nicked the vowels, they weren’t on the trail.",cat:"Bike Parks",need:["desc-park-stmp-line"]},
+{id:"desc-ach-0136",title:"Fool Me Twice",desc:"Beat BikeOut 2",points:3,toast:"You knew what it was and you came back. That’s on you.",cat:"Bike Parks",need:["desc-park-bikeout-2"]},
+{id:"desc-ach-0137",title:"Stoked",desc:"Ride Stoker Bike Park",points:1,toast:"Fast, flowy and faintly vampiric.",cat:"Bike Parks",need:["desc-park-stoker"]},
+{id:"desc-ach-0138",title:"Valley Good",desc:"Ride Dyfi Valley",points:1,toast:"Proper lush, that was.",cat:"Bike Parks",need:["desc-park-dyfi"]},
+{id:"desc-ach-0139",title:"Third Time’s the Harm",desc:"Beat BikeOut 3",points:4,toast:"Three down. The neighbours have learned some new words.",cat:"Bike Parks",need:["desc-park-bikeout-3"]},
+{id:"desc-ach-0140",title:"Better Call Brakes",desc:"Ride New Lexico",points:1,toast:"You didn’t, though. You never do.",cat:"Bike Parks",need:["desc-park-new-lexico"]},
+{id:"desc-ach-0141",title:"Alodalaughs",desc:"Ride Alodalakes Bike Resort",points:1,toast:"A bike resort. Shame about the spa facilities.",cat:"Bike Parks",need:["desc-park-alodalakes"]},
+{id:"desc-ach-0142",title:"Desert Island Discs",desc:"Ride Descenders Island",points:1,toast:"Eight records, one luxury item, and new brake pads.",cat:"Bike Parks",need:["desc-park-descenders-island"]},
+{id:"desc-ach-0143",title:"Seeking Asylum",desc:"Ride The Sanctuary",points:1,toast:"So peaceful, until you turned up screaming.",cat:"Bike Parks",need:["desc-park-sanctuary"]},
+{id:"desc-ach-0144",title:"Go Mega or Go Home",desc:"Ride MegaPark",points:1,toast:"You went mega. Home’s looking quite nice, too.",cat:"Bike Parks",need:["desc-park-megapark"]},
+{id:"desc-ach-0145",title:"Four Cross, One Livid",desc:"Ride Kushmuck 4X Park",points:1,toast:"Elbows out. Nobody else there. Elbows out anyway.",cat:"Bike Parks",need:["desc-park-kushmuck"]},
+{id:"desc-ach-0146",title:"City Break",desc:"Ride Jump City",points:1,toast:"City, yes. Break, also yes. Mostly wrist.",cat:"Bike Parks",need:["desc-park-jump-city"]},
+{id:"desc-ach-0147",title:"May the Fourth Be Over",desc:"Beat BikeOut 4",points:5,toast:"BikeOut 4, finished. You’re allowed to throw the pad now. Gently.",cat:"Bike Parks",need:["desc-park-bikeout-4"]},
+{id:"desc-ach-0148",title:"Something Borrowed, Something Bruised",desc:"Ride Ido Bike Park",points:1,toast:"And something blue, mostly your shin.",cat:"Bike Parks",need:["desc-park-ido"]},
+{id:"desc-ach-0149",title:"Every Rose Has Its Thump",desc:"Ride Rose Ridge",points:1,toast:"Thump, thump, thump, finish.",cat:"Bike Parks",need:["desc-park-rose-ridge"]},
+{id:"desc-ach-0150",title:"Slippery Customer",desc:"Ride Mt. Slope",points:1,toast:"It’s in the name, mate. Mount Slope. There were clues.",cat:"Bike Parks",need:["desc-park-mt-slope"]},
+{id:"desc-ach-0151",title:"Park and Ride",desc:"Ride Drylands National Park",points:1,toast:"Leave only tyre tracks, take only knocks.",cat:"Bike Parks",need:["desc-park-drylands"]},
+{id:"desc-ach-0152",title:"Going Dutch",desc:"Ride Dutchman’s Rock",points:1,toast:"Split the bill, and very nearly the frame.",cat:"Bike Parks",need:["desc-park-dutchmans-rock"]},
+{id:"desc-ach-0153",title:"Piece of Cake",desc:"Ride Island Cakewalk",points:1,toast:"Cakewalk, they called it. Bloody liars.",cat:"Bike Parks",need:["desc-park-island-cakewalk"]},
+{id:"desc-ach-0154",title:"Bless You",desc:"Ride Llangynog Freeride",points:1,toast:"Gesundheit. Oh, it’s a place.",cat:"Bike Parks",need:["desc-park-llangynog"]},
+{id:"desc-ach-0155",title:"Pride Comes Before",desc:"Ride Rival Falls",points:1,toast:"A fall. Several, by the look of your kit.",cat:"Bike Parks",need:["desc-park-rival-falls"]},
+{id:"desc-ach-0156",title:"Not a Lost Cause After All",desc:"Ride Lost Cause Caves",points:1,toast:"In one end of the caves, out the other. I had money on you staying in.",cat:"Bike Parks",need:["desc-park-lost-cause"]},
+{id:"desc-ach-0157",title:"Snow Laughing Matter",desc:"Ride Snowmans Ball",points:1,toast:"All downhill, then a carrot to the face.",cat:"Bike Parks",need:["desc-park-snowmans-ball"]},
+{id:"desc-ach-0158",title:"Peaceful Protest",desc:"Ride RageSquid Riot",points:1,toast:"You came, you rode, you ignored every sign.",cat:"Bike Parks",need:["desc-park-riot"]},
+{id:"desc-ach-0159",title:"Before Christ, That Was Steep",desc:"Ride BC Bike Park",points:1,toast:"British Columbia sends its regards, and an ambulance.",cat:"Bike Parks",need:["desc-park-bc"]},
+{id:"desc-ach-0160",title:"Nevermore, Probably",desc:"Ride Red Raven Canyon",points:1,toast:"Quoth the raven, \"Bit quick into that corner, weren’t you?\"",cat:"Bike Parks",need:["desc-park-red-raven"]},
+{id:"desc-ach-0161",title:"Knee High",desc:"Ride Grasshopper DH",points:1,toast:"Bounced the whole way down. Very on theme.",cat:"Bike Parks",need:["desc-park-grasshopper"]},
+{id:"desc-ach-0162",title:"Red Rock and Roll",desc:"Ride Utah Trails",points:1,toast:"There’s dust in places you didn’t know you had.",cat:"Bike Parks",need:["desc-park-utah"]},
+{id:"desc-ach-0163",title:"Backyard Physics",desc:"Ride Big Air Compound",points:1,toast:"Some people put in a patio. This bloke did that.",cat:"Bike Parks",need:["desc-park-big-air"]},
+{id:"desc-ach-0164",title:"Five Stages of Grief",desc:"Beat BikeOut 5",points:6,toast:"Denial, anger, bargaining, swearing, BikeOut 5. Beautifully done.",cat:"Bike Parks",need:["desc-park-bikeout-5"]},
+{id:"desc-ach-0165",title:"Proof Read",desc:"Ride Proving Grounds",points:1,toast:"Proven. Whatever it was, you’ve proven it.",cat:"Bike Parks",need:["desc-park-proving-grounds"]},
+{id:"desc-ach-0166",title:"Trip Advisor, Falls Expert",desc:"Ride Autumn Jump Line",points:1,toast:"Lovely time of year for falling.",cat:"Bike Parks",need:["desc-park-autumn"]},
+{id:"desc-ach-0167",title:"Out of Bike, Out of Mind",desc:"Beat Every BikeOut",points:7,toast:"All five. There’s no cure for what’s wrong with you, but there is a round of applause.",cat:"Bike Parks",need:["desc-park-bikeout","desc-park-bikeout-2","desc-park-bikeout-3","desc-park-bikeout-4","desc-park-bikeout-5"]},
+{id:"desc-ach-0168",title:"House Trained",desc:"Ride All Ten RageSquid Originals",points:4,toast:"You’ve seen everything the studio built. They’re very sorry and also very proud.",cat:"Bike Parks",need:["desc-park-mt-rosie","desc-park-vuurberg","desc-park-cambria","desc-park-stmp-line","desc-park-dyfi","desc-park-new-lexico","desc-park-ido","desc-park-rose-ridge","desc-park-dutchmans-rock","desc-park-rival-falls"]},
+{id:"desc-ach-0169",title:"Mod Cons",desc:"Ride All Eleven Parks That Began as Mods",points:4,toast:"Made by fans, survived by you.",cat:"Bike Parks",need:["desc-park-stoker","desc-park-alodalakes","desc-park-descenders-island","desc-park-sanctuary","desc-park-megapark","desc-park-kushmuck","desc-park-jump-city","desc-park-mt-slope","desc-park-drylands","desc-park-island-cakewalk","desc-park-llangynog"]},
+{id:"desc-ach-0170",title:"Good Guest",desc:"Ride All Ten Guest Builder Parks",points:4,toast:"Wiped your feet, thanked the host, wrecked the lawn.",cat:"Bike Parks",need:["desc-park-lost-cause","desc-park-snowmans-ball","desc-park-riot","desc-park-bc","desc-park-red-raven","desc-park-grasshopper","desc-park-utah","desc-park-big-air","desc-park-proving-grounds","desc-park-autumn"]},
+{id:"desc-ach-0171",title:"Park Life",desc:"Ride All 36 Bike Parks",points:7,toast:"Thirty-six parks. The pigeons know you by name and the ducks have opinions.",cat:"Bike Parks",need:["desc-park-bikeout","desc-park-mt-rosie","desc-park-vuurberg","desc-park-cambria","desc-park-stmp-line","desc-park-bikeout-2","desc-park-stoker","desc-park-dyfi","desc-park-bikeout-3","desc-park-new-lexico","desc-park-alodalakes","desc-park-descenders-island","desc-park-sanctuary","desc-park-megapark","desc-park-kushmuck","desc-park-jump-city","desc-park-bikeout-4","desc-park-ido","desc-park-rose-ridge","desc-park-mt-slope","desc-park-drylands","desc-park-dutchmans-rock","desc-park-island-cakewalk","desc-park-llangynog","desc-park-rival-falls","desc-park-lost-cause","desc-park-snowmans-ball","desc-park-riot","desc-park-bc","desc-park-red-raven","desc-park-grasshopper","desc-park-utah","desc-park-big-air","desc-park-bikeout-5","desc-park-proving-grounds","desc-park-autumn"]},
+{id:"desc-ach-0172",title:"Head Over Heels Over There",desc:"Land a 360 Frontflip",points:3,toast:"Spinning and flipping. Pick a direction, you greedy sod.",cat:"Team and Sessions",need:["desc-trick-360-front"]},
+{id:"desc-ach-0173",title:"Full English Flip",desc:"Land a Double Frontflip",points:4,toast:"Round twice and still facing forwards. Breakfast stayed down, too.",cat:"Team and Sessions",need:["desc-trick-double-front"]},
+{id:"desc-ach-0174",title:"Washing Machine, Heavy Soil",desc:"Land a 720 Double Backflip",points:5,toast:"Two spins, two flips, one very confused inner ear.",cat:"Team and Sessions",need:["desc-trick-720-back"]},
+{id:"desc-ach-0175",title:"Stayed for the Post-Credits Scene",desc:"Finish the Credits",points:1,toast:"You sat through the credits. Somebody’s nan has never been prouder.",cat:"Team and Sessions",need:["desc-side-credits"]},
+{id:"desc-ach-0176",title:"Pledge Allegiance to Lycra",desc:"Join a Team",points:3,toast:"You’ve picked a side. The other two are sulking.",cat:"Team and Sessions",need:["desc-team-join"]},
+{id:"desc-ach-0177",title:"Branch Manager",desc:"Ride an Arboreal Sponsor Track",points:1,toast:"Mud, trees and a free sticker.",cat:"Team and Sessions",need:["desc-team-arboreal"]},
+{id:"desc-ach-0178",title:"Keep Your Enemies Close",desc:"Ride an Enemy Sponsor Track",points:1,toast:"Sponsored by the Enemy. Your mum had such hopes.",cat:"Team and Sessions",need:["desc-team-enemy"]},
+{id:"desc-ach-0179",title:"Kinetic Friction",desc:"Ride a Kinetic Sponsor Track",points:1,toast:"Fast, straight and gone. A bit like your ex.",cat:"Team and Sessions",need:["desc-team-kinetic"]},
+{id:"desc-ach-0180",title:"Playing the Field",desc:"Ride a Sponsor Track for All Three Teams",points:2,toast:"Three teams, no loyalty. Your agent’s delighted.",cat:"Team and Sessions",need:["desc-team-arboreal","desc-team-enemy","desc-team-kinetic"]},
+{id:"desc-ach-0181",title:"Clocking On",desc:"Finish a Daily Sponsor Task",points:2,toast:"One honest day’s work. Don’t make a habit of it.",cat:"Team and Sessions",need:["desc-team-task"]},
+{id:"desc-ach-0182",title:"Going Pro, Keeping the Day Job",desc:"Reach Pro Rank With a Team",points:7,toast:"Pro! There’s no wage, no pension and the van’s got no heater.",cat:"Team and Sessions",need:["desc-team-pro"]},
+{id:"desc-ach-0183",title:"Off-Piste and Off Your Head",desc:"Finish a No-Path Node",points:3,toast:"No path? No problem. Several problems, actually. But you got there.",cat:"Team and Sessions",need:["desc-node-nopath"]},
+{id:"desc-ach-0184",title:"Bit of Weather",desc:"Finish a Stormy Node",points:3,toast:"Lightning, rain, a metal bike. Sensible.",cat:"Team and Sessions",need:["desc-node-storm"]},
+{id:"desc-ach-0185",title:"Plaster Caster",desc:"Finish a Medic Camp Node",points:2,toast:"Patched up and sent back out. Our NHS, everybody.",cat:"Team and Sessions",need:["desc-node-medic"]}
+];
+"use strict";
+/* ---------- helpers ---------- */
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="desc-tracker-v1", CONTRACT="gamerscore", TOTAL=1000;
+const VIEWS=[["career","Career"],["plus","Career+"],["tour","Grand Tour"],["parks","Bike Parks"],["session","Team & Sessions"],["ach","Achievements"]];
+const BY=Object.fromEntries(MEMBERS.map(m=>[m.id,m])), ACHBY=Object.fromEntries(ACHIEVEMENTS.map(a=>[a.id,a]));
+const FEEDS={}; ACHIEVEMENTS.forEach(a=>a.need.forEach(i=>(FEEDS[i]=FEEDS[i]||[]).push(a.id)));
+const AT={}; MEMBERS.forEach(m=>{if(m.at)(AT[m.at]=AT[m.at]||[]).push(m.id)});
+const TOUROF={}; TOURS.forEach(t=>t.rows.forEach(i=>TOUROF[i]=t.key));
+const UNITS=MEMBERS.reduce((n,m)=>n+(m.grade||1),0);
+const reduce=(a,f)=>a.reduce((n,x)=>n+f(x),0);
+
+/* ---------- state ---------- */
+const blank=()=>({v:1,game:"desc",ticks:{},grades:{},earned:{},revealed:{},choices:{},resume:null,notify:window.MediaDashboardGuide?.popups!==false});
+let S=blank(), mem=null;
+const ISO=/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)$/;
+function clean(o){                       // normalise any same-game save; returns [state, unknown ids]
+  const s=blank(); let skip=0; const obj=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{};
+  const iso=t=>typeof t==="string"&&ISO.test(t)&&!isNaN(Date.parse(t))?t:"";
+  for(const[i,t]of Object.entries(obj(o.ticks))){ if(!BY[i]||BY[i].grade){skip++;continue} if(t)s.ticks[i]=iso(t)||true }
+  for(const[i,n]of Object.entries(obj(o.grades))){ if(!BY[i]||!BY[i].grade){skip++;continue} const g=Math.max(0,Math.min(BY[i].grade,Math.floor(+n)||0)); if(g)s.grades[i]=g }
+  for(const[i,t]of Object.entries(obj(o.earned))){ if(!ACHBY[i]){skip++;continue} s.earned[i]=iso(t) }
+  for(const i of Object.keys(obj(o.revealed)))if(typeof i==="string"&&i.length<80)s.revealed[i]=1;
+  const r=obj(o.resume); if(VIEWS.some(v=>v[0]===r.view)&&BY[r.id])s.resume={view:r.view,id:r.id};
+  const no=o.notify??obj(o.opts).toasts; if(typeof no==="boolean")s.notify=no; return [s,skip];
+}
+function store(k,v){ try{ localStorage.setItem(k,v); return true }catch(e){ return false } }
+function save(){ mem=JSON.stringify(S); return store(KEY,mem) }
+function load(){ let raw=null; try{ raw=localStorage.getItem(KEY) }catch(e){}
+  if(!raw)return; try{ const o=JSON.parse(raw); if(o&&o.game==="desc")S=clean(o)[0] }catch(e){ store(KEY+"-unreadable",raw) } }
+
+/* ---------- rules ---------- */
+const has=i=>{const m=BY[i]; return m.grade?(S.grades[i]||0)>=m.grade:!!S.ticks[i]};
+const met=a=>a.need.every(has), doneOf=l=>l.filter(has).length;
+const now=()=>new Date().toISOString();
+const revealed=k=>!k||!!S.revealed[k]||MEMBERS.some(m=>m.hid===k&&has(m.id));
+const nameOf=m=>revealed(m.hid)?m.name:m.safe;
+const achOpen=a=>!a.secret||!!(a.id in S.earned)||revealed(a.secret);
+const achTitle=a=>achOpen(a)?a.title:a.safe, achDesc=a=>achOpen(a)?a.desc:a.safedesc;
+const score=()=>reduce(Object.keys(S.earned),i=>ACHBY[i].points);
+function recompute(stamp){
+  const got=[],lost=[];
+  for(const a of ACHIEVEMENTS){ const was=a.id in S.earned, is=met(a);
+    if(is&&!was){ S.earned[a.id]=stamp(a); got.push(a) } else if(!is&&was){ delete S.earned[a.id]; lost.push(a) } }
+  return {got,lost};
+}
+function publish(){
+  const list=ACHIEVEMENTS.filter(a=>a.id in S.earned).map(a=>{ const o={id:a.id,title:a.title+" - "+a.desc,points:a.points}; if(S.earned[a.id])o.earnedAt=S.earned[a.id]; return o });
+  const payload={earned:score(),total:TOTAL,objectives:{completed:Object.keys(S.ticks).length+reduce(Object.values(S.grades),x=>x),total:UNITS},achievements:list};
+  store(CONTRACT,JSON.stringify(payload));
+  try{ window.MediaDashboardGamerscore?.publish(payload) }catch(e){}
+  return payload;
+}
+function closure(i,out=[]){ for(const g of BY[i].grants||[])if(!out.includes(g)){ out.push(g); closure(g,out) } return out }
+let prompt=null;
+function commit(ids,on,quiet){            // tick or untick; guaranteed grants follow a tick once
+  const t=now(), extra=[]; prompt=null;
+  for(const i of ids){ if(on){ if(!S.ticks[i])S.ticks[i]=t; for(const g of closure(i))if(!S.ticks[g]&&!ids.includes(g)){ S.ticks[g]=t; extra.push(g) } } else delete S.ticks[i] }
+  settle(ids[0],on,extra,quiet);
+}
+function settle(id,on,extra,quiet){
+  if(view!=="ach"&&id)S.resume={view,id};
+  const {got}=recompute(()=>now()); save(); publish();
+  const w=on&&TWINS[id]; if(w&&!has(w)&&view!=="tour")prompt={id,w};
+  if(extra.length)info("Also logged: "+extra.map(i=>nameOf(BY[i])).join(", ")+".");
+  if(!quiet)got.forEach(toast); render(true);
+}
+function setGrade(id,n){ const x=[]; prompt=null; if(n)S.grades[id]=n; else delete S.grades[id];
+  if(n)for(const g of closure(id))if(!S.ticks[g]){ S.ticks[g]=now(); x.push(g) } settle(id,n>0,x) }
+
+/* ---------- toasts: 15 seconds each, queued ---------- */
+const LIFE=15000, queue=[]; let showing=0; const box=$("#toasts");
+const slots=()=>innerWidth<=760?2:3;
+function toast(a){ if(S.notify){ queue.push({h:`<span class="g">${a.points}G</span><div style="flex:1;min-width:0"><strong>${esc(a.title)}</strong><span>${esc(a.desc)}</span><p>${esc(a.toast)}</p></div>`,ms:LIFE}); pump() } }
+function info(t){ if(S.notify){ queue.push({h:`<div style="flex:1">${esc(t)}</div>`,ms:7000,c:" info"}); pump() } }
+function pump(){ while(showing<slots()&&queue.length){ const q=queue.shift(), d=document.createElement("div"); d.className="toast"+(q.c||""); d.innerHTML=q.h+'<button type="button" tabindex="-1" aria-label="Dismiss">×</button>'; showing++;
+    let gone=false; const end=()=>{ if(gone)return; gone=true; d.remove(); showing--; pump() }; $("button",d).onclick=end; setTimeout(end,q.ms); box.append(d) } }
+
+/* ---------- pieces ---------- */
+const units=l=>reduce(l,i=>BY[i].grade?(S.grades[i]||0):+has(i)), unitMax=l=>reduce(l,i=>BY[i].grade||1);
+const bar=(a,b)=>`<div class="bar"><i style="width:${b?a/b*100:0}%"></i></div>`;
+const cnt=(a,b)=>`<span class="cnt${a===b?" full":""}">${a===b?"✓ ":""}${a} / ${b}</span>`;
+function chips(id){
+  return `<div class="chips">`+(FEEDS[id]||[]).map(x=>{ const a=ACHBY[x], n=a.need.length, d=doneOf(a.need), got=a.id in S.earned, next=!got&&n-d===1&&!has(id);
+    return `<button type="button" class="chip${got?" got":next?" next":""}" data-k="c:${id}:${x}" data-ach="${x}" aria-label="${esc(achTitle(a))}, ${a.points}G, ${got?"earned":next?"unlocks next":d+" of "+n}">${got?"✓ ":next&&n>1?"★ ":""}${esc(achTitle(a))} <b>${n>1&&!got?(next?"unlocks next · ":d+" of "+n+" · "):""}${a.points}G</b></button>` }).join("")
+   +(AT[id]||[]).filter(i=>!has(i)).map(i=>`<button type="button" class="chip link" data-k="l:${id}:${i}" data-go="${i}">${BY[i].token?"Hidden token here":"Mission: "+esc(nameOf(BY[i]))}</button>`).join("")+`</div>`;
+}
+function row(id,o={}){
+  const m=BY[id], hid=!revealed(m.hid), on=has(id), nm=(o.name&&!hid)?o.name:nameOf(m);
+  if(m.grade&&!o.flat)return grade(m);
+  const hintKey=m.token&&m.tip?"hint:"+id:null, hintOn=hintKey&&S.revealed[hintKey];
+  let h=`<div class="row${on?" done":""}${m.rule==="story"||m.rule==="ending"?" story":""}" data-id="${id}"><input type="checkbox" id="x-${id}" data-k="t:${id}" data-tick="${id}"${m.grade?' data-flat="1"':""}${on?" checked":""}><div class="body"><label class="nm" for="x-${id}">${esc(nm)}</label>`;
+  if(hid)h+=`<p class="from">${esc(m.safedone)}</p>`;
+  else{ h+=o.short?"":`<p class="how">${esc(m.done)}</p>`; if(!o.short&&!m.mini)h+=`<p class="from">${esc(m.start)}${m.tip?" "+esc(m.tip):""}</p>`; if(m.mini&&!m.token&&m.tip)h+=`<p class="from">${esc(m.tip)}</p>`;
+    if(hintOn)h+=`<p class="from">${esc(m.tip)}</p>`;
+    if(o.tour&&(m.retro||m.tour||m.grade))h+=`<p class="from">Counts even if you did it before this tour opened.</p>` }
+  h+=chips(id);
+  if(hid)h=h.replace(/<\/div>$/,`<button type="button" class="chip link" data-reveal="${m.hid}" data-k="r:${id}">Reveal name</button></div>`);
+  else if(hintKey&&!hintOn&&!on)h=h.replace(/<\/div>$/,`<button type="button" class="chip link" data-reveal="${hintKey}" data-k="r:${id}">Reveal hint</button></div>`);
+  if(prompt&&prompt.id===id)h+=`<div class="prompt">The same ride can finish the Grand Tour mission “${esc(BY[prompt.w].name)}”, if that tour was open. Did the game pop it?<div><button type="button" class="btn pri" data-k="p:y" data-yes="${prompt.w}">Yes, log it</button><button type="button" class="btn" data-k="p:n" data-no="1">Not yet</button></div></div>`;
+  return h+`</div></div>`;
+}
+function grade(m){
+  const g=S.grades[m.id]||0;
+  return `<fieldset class="grade" data-id="${m.id}"><legend>${esc(m.name)}</legend><p class="how">${esc(m.done)}</p><div class="picks">`+[0,1,2,3].map(n=>`<label class="pick${n&&n<g?" lit":""}"><input type="radio" name="g-${m.id}" value="${n}" data-k="g:${m.id}:${n}" data-grade="${m.id}"${n===g?" checked":""}><span>${n===0?"None":n===3?"3 · Shortcut open":n}</span></label>`).join("")+`</div>${chips(m.id)}</fieldset>`;
+}
+const head=(t,sub,ids)=>`<div class="lead"><div><h1>${t}</h1><p>${sub}</p></div>${ids?`<div class="big">${units(ids)}<small> / ${unitMax(ids)} logged</small></div>`:""}</div>`;
+const group=(k,label,ids)=>{ const left=ids.filter(i=>!has(i)).length; return `<div class="subhead"><h3>${label}</h3>${cnt(doneOf(ids),ids.length)}${left>1?`<button type="button" class="txt" data-k="m:${k}" data-mark="${k}" aria-label="Mark all: ${label}">Mark all</button>`:""}</div>` };
+const GROUPS={};                          // key -> [label, ids] for “mark all”
+const pick=(f)=>MEMBERS.filter(f).map(m=>m.id);
+
+function career(v){
+  const R=REGIONS.filter(r=>r.view===v), all=pick(m=>m.view===v), run=v==="career"?"runs":"runsplus";
+  const X=[10,30,50,70,90],Y=[14,30,44,60,78], cleared=r=>has(r.clear), nm=r=>revealed(r.hid)?r.name:"?";
+  let h=head(v==="career"?"Career":"Career+",v==="career"?"Highlands down to Peaks. Bonus worlds sit on the outer edge of each map; the fire node hides somewhere in it.":"Opens at 100,000 total REP. No bonus worlds or team nodes here, but the fire nodes carry on.",all);
+  h+=`<div class="card route" aria-hidden="true"><svg viewBox="0 0 100 92" preserveAspectRatio="none"><path d="M0 8 L${X.map((x,i)=>`${x} ${Y[i]}`).join(" L")} L100 86 L100 92 L0 92Z" fill="#f7eee6"/><polyline points="${X.map((x,i)=>x+","+Y[i]).join(" ")}" fill="none" stroke="#cdbbaa" stroke-width="3" vector-effect="non-scaling-stroke" stroke-dasharray="2 6" stroke-linecap="round"/>${(()=>{const n=R.findIndex(r=>!cleared(r)),e=n<0?5:n;return e>1?`<polyline points="${X.slice(0,e).map((x,i)=>x+","+Y[i]).join(" ")}" fill="none" stroke="#a3304f" stroke-width="4" vector-effect="non-scaling-stroke"/>`:""})()}</svg><div class="stops">${R.map((r,i)=>`<div class="stop${cleared(r)?" on":""}${r.ring&&has(r.ring)?" fire":""}" data-jump="${r.key}" style="left:${X[i]}%;top:${Y[i]}px"><i>${cleared(r)?"✓":revealed(r.hid)?i+1:"?"}</i></div>`).join("")}</div><div class="legend">${R.map(r=>`<span>${esc(nm(r))}<small>${units(r.ids)} / ${unitMax(r.ids)}</small></span>`).join("")}</div></div>`;
+  R.forEach((r,i)=>{ const hid=!revealed(r.hid), u=units(r.ids), n=unitMax(r.ids), minis=r.ids.filter(x=>BY[x].fam==="Mini-bosses"), rest=r.ids.filter(x=>!minis.includes(x));
+    h+=`<section class="card" id="reg-${r.key}" aria-label="${hid?"Hidden region":r.name}"><div class="card-head"><span class="no${cleared(r)?" on":""}">${hid?"?":cleared(r)?"✓":i+1}</span><div class="t"><h2>${hid?"Beyond the finish":r.name}</h2>${hid?"":`<p>${r.blurb}</p>`}</div>${cnt(u,n)}</div>${bar(u,n)}`+rest.map(x=>row(x)).join("");
+    if(minis.length){ GROUPS[r.key+"-mini"]=[r.name+" mini-bosses",minis]; h+=group(r.key+"-mini","Mini-bosses",minis)+`<div class="minis">${minis.map(x=>row(x,{short:1})).join("")}</div>` }
+    h+=`</section>` });
+  const rr=pick(m=>m.group===run);
+  h+=`<section class="card" aria-label="Whole runs"><div class="card-head"><div class="t"><h2>Whole runs</h2><p>One session, top to bottom.</p></div>${cnt(doneOf(rr),rr.length)}</div>${bar(doneOf(rr),rr.length)}${rr.map(x=>row(x)).join("")}</section>`;
+  return h;
+}
+function tour(){
+  const all=[...new Set(TOURS.flatMap(t=>t.rows))];
+  let h=head("Grand Tour","Missions count only while their tour is open, unless marked otherwise. In the game, any five of a tour’s eight open the next one.",all);
+  for(const [set,label,sub] of [["grand","The Grand Tour","Eight tours, in the order the game opens them."],["encore","The Encore Tour","Three later tours, added in free updates."]]){
+    h+=`<div class="lead" style="margin-top:20px"><div><h2>${label}</h2><p>${sub}</p></div></div><div class="two">`;
+    TOURS.filter(t=>t.set===set).forEach((t,i)=>{ const main=t.rows.filter(x=>!BY[x].token), tok=t.rows.filter(x=>BY[x].token), u=doneOf(t.rows), n=t.rows.length;
+      h+=`<section class="card" id="tour-${t.key}" aria-label="${t.name}"><div class="card-head"><span class="no${u===n?" on":""}">${u===n?"✓":i+1}</span><div class="t"><h2>${t.name}</h2>${t.skip?`<p>Not logged here, but the game counts them: ${t.skip}.</p>`:""}</div>${cnt(u,n)}</div>${bar(u,n)}`+main.map(x=>row(x,{flat:1,tour:t.set==="grand",name:BY[x].grade?CUTNAMES[x]:BY[x].tour})).join("");
+      if(tok.length){ GROUPS.tokens=["Scavenger Hunt tokens",tok]; h+=group("tokens","Scavenger Hunt",tok)+`<div class="minis" style="grid-template-columns:minmax(0,1fr)">${tok.map(x=>row(x,{short:1})).join("")}</div>` }
+      h+=`</section>` }); h+=`</div>` }
+  return h;
+}
+function parks(){
+  let h=head("Bike Parks","Hand-built maps, from the Ride menu. Session markers are fair game unless a mission says otherwise.",pick(m=>m.view==="parks"));
+  h+=`<div class="two">`+PARKS.map(g=>{ const l=pick(m=>m.view==="parks"&&m.group===g.key), d=doneOf(l); GROUPS["park-"+g.key]=[g.name,l];
+    return `<section class="card" aria-label="${g.name}"><div class="card-head"><div class="t"><h2>${g.name}</h2><p>${g.sub}</p></div>${cnt(d,l.length)}</div>${bar(d,l.length)}${group("park-"+g.key,"Parks",l)}${l.map(x=>parkRow(x)).join("")}</section>` }).join("")+`</div>`;
+  return h;
+}
+const parkRow=id=>row(id,{short:1}).replace(/(<\/label>)/,`$1<p class="from">${esc(BY[id].tip)}</p>`);
+function session(){
+  const G=[["tricks","Set-piece tricks","Three big ones, and a quiet sit-down after."],["team","Team and sponsors","A taste of each team. No need to grind past Pro."],["nodes","Odd nodes","One of each, whenever a map offers it."]];
+  let h=head("Team & Sessions","The bits that turn up along the way. Try each once.",pick(m=>m.view==="session"));
+  h+=`<div class="two">`+G.map(([k,n,s])=>{ const l=pick(m=>m.view==="session"&&m.group===k), d=doneOf(l); return `<section class="card" aria-label="${n}"><div class="card-head"><div class="t"><h2>${n}</h2><p>${s}</p></div>${cnt(d,l.length)}</div>${bar(d,l.length)}${l.map(x=>row(x)).join("")}</section>` }).join("")+`</div>`;
+  return h;
+}
+let AF="all", AS="list"; const openAch=new Set();
+const fdate=t=>{ if(!t)return "Date not recorded"; const d=new Date(t); return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) };
+function achRow(a){
+  const got=a.id in S.earned, n=a.need.length, d=doneOf(a.need), op=openAch.has(a.id), last=!got&&n>1&&n-d===1, one=a.need.length===1&&BY[a.need[0]];
+  const pr=one&&one.grade?(S.grades[one.id]||0)+" of "+one.grade:d+" of "+n;
+  return `<div class="ach${got?" got":""}" data-id="${a.id}"><button type="button" class="ach-b" data-k="a:${a.id}" data-open="${a.id}" aria-expanded="${op}"><span class="g">${a.points}G</span><span style="flex:1;min-width:0"><strong>${esc(achTitle(a))}</strong><em>${esc(achDesc(a))}</em><span class="meta">${got?"Earned "+fdate(S.earned[a.id]):last?"★ Unlocks with one more":n===1&&!one.grade?"Not earned yet":pr}</span>${!got&&n>1?`<span class="bar" style="display:block;margin-top:7px;max-width:260px"><i style="width:${d/n*100}%"></i></span>`:""}${got?`<q>${esc(a.toast)}</q>`:""}</span></button>${op?`<div class="need">${a.need.map(i=>`<button type="button" class="chip${has(i)?" got":""}" data-k="n:${a.id}:${i}" data-go="${i}">${has(i)?"✓ ":""}${esc(nameOf(BY[i]))}${BY[i].grade?` <b>${S.grades[i]||0}/3</b>`:""}</button>`).join("")}</div>`:""}</div>`;
+}
+function achView(){
+  const g=score(), e=Object.keys(S.earned).length, N=ACHIEVEMENTS.length, c={all:N,earned:e,unearned:N-e};
+  let h=`<div class="lead"><div><h1>Achievements</h1><p>${e} of ${N} earned. Open one to see what feeds it.</p></div><div class="big">${g}<small> / ${TOTAL}G</small></div></div><div class="bar" style="height:9px" role="progressbar" aria-label="Gamerscore" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="${g}"><i style="width:${g/10}%"></i></div>`;
+  h+=`<div class="tools">${[["all","All"],["earned","Earned"],["unearned","Unearned"]].map(([k,n])=>`<button type="button" class="pill" data-k="f:${k}" data-filter="${k}" aria-pressed="${AF===k}">${n} ${c[k]}</button>`).join("")}<label class="vh" for="sort">Sort by</label><select id="sort" data-k="sort"><option value="list">List order</option><option value="points">Most points</option><option value="recent">Recently earned</option></select></div>`;
+  let l=ACHIEVEMENTS.filter(a=>AF==="all"||(a.id in S.earned)===(AF==="earned"));
+  if(!l.length)return h+`<div class="card empty">${AF==="earned"?"Nothing earned yet. The Highlands are waiting.":"Nothing left. That’s the lot."}</div>`;
+  if(AS==="list"){ for(const c of [...new Set(ACHIEVEMENTS.map(a=>a.cat))]){ const q=l.filter(a=>a.cat===c); if(!q.length)continue; const al=ACHIEVEMENTS.filter(a=>a.cat===c); h+=`<section class="card" aria-label="${c}"><div class="card-head"><div class="t"><h2>${c}</h2></div><span class="cnt">${reduce(al.filter(a=>a.id in S.earned),a=>a.points)} / ${reduce(al,a=>a.points)}G</span></div>${q.map(achRow).join("")}</section>` } return h }
+  l=l.slice(); if(AS==="points")l.sort((a,b)=>b.points-a.points); else l.sort((a,b)=>(S.earned[b.id]||"").localeCompare(S.earned[a.id]||""));
+  return h+`<section class="card" aria-label="All achievements">${l.map(achRow).join("")}</section>`;
+}
+
+/* ---------- views and navigation ---------- */
+let view="career"; const main=$("main"), nav=$(".nav"), tabs=$("#tabs");
+tabs.innerHTML=VIEWS.map(([k,n])=>`<button type="button" class="pill" role="tab" id="tab-${k}" aria-controls="main" data-view="${k}">${n}</button>`).join("");
+const viewName=k=>VIEWS.find(v=>v[0]===k)[1];
+function render(keep){
+  const k=keep&&document.activeElement&&main.contains(document.activeElement)?document.activeElement.dataset.k:null, y=scrollY;
+  main.innerHTML=view==="career"||view==="plus"?career(view):view==="tour"?tour():view==="parks"?parks():view==="session"?session():achView();
+  const so=$("#sort"); if(so)so.value=AS;
+  $("#crumb").textContent=viewName(view); main.setAttribute("aria-labelledby","tab-"+view);
+  $$("[role=tab]",tabs).forEach(b=>{ const on=b.dataset.view===view; b.setAttribute("aria-selected",on); b.tabIndex=on?0:-1; if(on){ const L=b.offsetLeft-tabs.offsetLeft, W=tabs.clientWidth; if(L<tabs.scrollLeft||L+b.offsetWidth>tabs.scrollLeft+W-20)tabs.scrollLeft=Math.max(0,L-40) } });
+  if(keep){ if(k)focusKey(k); if(scrollY!==y)window.scrollTo(0,y) }
+}
+function focusKey(k){ const e=$$("[data-k]",main).find(x=>x.dataset.k===k); if(e){ e.focus({preventScroll:true}); return true } return false }
+const canHist=()=>{ try{ return history.state } catch(e){ return null } };
+let depth=0;
+const snap=()=>({desc:1,d:depth,view,y:scrollY,k:document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k||null:null,AF,AS,open:[...openAch]});
+function hist(fn,st){ try{ history[fn](st,""); return true }catch(e){ return false } }
+const dock=()=>Math.max(0,Math.round(main.getBoundingClientRect().top+scrollY-nav.offsetHeight-$(".topbar").offsetHeight));
+function navigate(k,o={}){
+  if(k===view&&!o.force)return;
+  hist("replaceState",snap()); const docked=scrollY>=dock()-2&&scrollY>0, y=scrollY; view=k; prompt=null; render();
+  depth++; if(!hist("pushState",snap()))depth=0;
+  if(o.dock&&docked)window.scrollTo(0,dock()); else if(!o.dock&&!o.target)window.scrollTo(0,y);
+}
+addEventListener("popstate",e=>{ const s=e.state; if(!s||!s.desc)return; depth=s.d; if(modalOpen)closeModal(true); view=s.view; AF=s.AF; AS=s.AS; openAch.clear(); (s.open||[]).forEach(x=>openAch.add(x)); render(); window.scrollTo(0,s.y); if(s.k)focusKey(s.k) });
+function goTo(id){                        // a member or an achievement
+  const a=ACHBY[id], m=BY[id], v=a?"ach":m.view;
+  if(a){ AF="all"; AS="list"; openAch.add(id) }
+  navigate(v,{target:1,force:1});
+  const e=$(`[data-id="${id}"]`,main); if(!e)return;
+  const f=$("input:checked,input,button",e), r=e.getBoundingClientRect(), top=nav.offsetHeight+$(".topbar").offsetHeight+14;
+  if(f)f.focus({preventScroll:true}); window.scrollBy(0,r.top-top-Math.min(120,innerHeight*.12)); e.classList.add("flash");
+}
+function resume(){ const r=S.resume; if(!r){ goTo("desc-car-highlands"); return }
+  if(BY[r.id].view===r.view){ goTo(r.id); return }
+  navigate(r.view,{target:1,force:1}); const e=$(`[data-id="${r.id}"]`,main); if(!e){ goTo(r.id); return }
+  const f=$("input:checked,input",e); f&&f.focus({preventScroll:true}); window.scrollBy(0,e.getBoundingClientRect().top-nav.offsetHeight-$(".topbar").offsetHeight-90); e.classList.add("flash") }
+
+/* ---------- events ---------- */
+main.addEventListener("change",e=>{ const t=e.target;
+  if(t.dataset.tick){ if(t.dataset.flat)setGrade(t.dataset.tick,t.checked?3:2); else commit([t.dataset.tick],t.checked) }
+  else if(t.dataset.grade)setGrade(t.dataset.grade,+t.value);
+  else if(t.id==="sort"){ AS=t.value; render(true) } });
+main.addEventListener("click",e=>{ const b=e.target.closest("button,[data-jump]"); if(!b)return; const d=b.dataset;
+  if(d.ach)goTo(d.ach); else if(d.go)goTo(d.go);
+  else if(d.reveal){ const id=b.closest("[data-id]").dataset.id; S.revealed[d.reveal]=1; save(); render(); focusKey("t:"+id) }
+  else if(d.yes){ const id=prompt.id, r=S.resume; commit([d.yes],true); S.resume=r; save(); focusKey("t:"+id) }
+  else if(d.no){ const id=prompt.id; prompt=null; render(); focusKey("t:"+id) }
+  else if(d.open){ openAch.has(d.open)?openAch.delete(d.open):openAch.add(d.open); render(true) }
+  else if(d.filter){ AF=d.filter; render(true) }
+  else if(d.mark)confirmMark(d.mark);
+  else if(d.jump){ const c=$("#reg-"+d.jump); window.scrollBy(0,c.getBoundingClientRect().top-nav.offsetHeight-$(".topbar").offsetHeight-10) } });
+tabs.addEventListener("click",e=>{ const b=e.target.closest("[data-view]"); if(b)navigate(b.dataset.view,{dock:1}) });
+tabs.addEventListener("keydown",e=>{ const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!d)return; e.preventDefault(); const i=VIEWS.findIndex(v=>v[0]===view); navigate(VIEWS[(i+d+VIEWS.length)%VIEWS.length][0],{dock:1}); $("#tab-"+view).focus({preventScroll:true}) });
+
+/* ---------- modals ---------- */
+let modalOpen=null, opener=null;
+function openModal(title,body,after){
+  if(!modalOpen)opener={k:document.activeElement&&document.activeElement.dataset.k,el:document.activeElement,y:scrollY};
+  $("#modal").innerHTML=`<div class="back"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}" tabindex="-1"><header><h2>${esc(title)}</h2><button type="button" class="btn" data-close="1">Close</button></header>${body}</div></div>`;
+  modalOpen=$(".modal"); after&&after(modalOpen); if(!modalOpen.contains(document.activeElement))$("[data-close]",modalOpen).focus({preventScroll:true});
+}
+function closeModal(silent){ if(artDlg.open){ artDlg.close(); return } if(!modalOpen)return; $("#modal").innerHTML=""; modalOpen=null; const o=opener; opener=null; if(silent||!o)return;
+  if(!(o.k&&focusKey(o.k))&&o.el&&o.el.isConnected)o.el.focus({preventScroll:true}); window.scrollTo(0,o.y) }
+$("#modal").addEventListener("mousedown",e=>{ if(e.target.classList.contains("back"))closeModal() });
+$("#modal").addEventListener("click",e=>{ if(e.target.closest("[data-close]"))closeModal() });
+document.addEventListener("keydown",e=>{ if(artDlg.open)return; if(!modalOpen){ if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); openSearch() } return }
+  if(e.key==="Escape"){ e.preventDefault(); closeModal() }
+  else if(e.key==="Tab"){ const f=$$("button,input,select,textarea,a[href]",modalOpen).filter(x=>x.offsetParent&&!x.disabled), a=f[0], z=f[f.length-1], c=document.activeElement;
+    if(e.shiftKey&&(c===a||c===modalOpen)){ e.preventDefault(); z.focus() } else if(!e.shiftKey&&c===z){ e.preventDefault(); a.focus() } } });
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"");
+let lastQ="";
+function openSearch(){
+  openModal("Search",`<div style="padding:14px 20px"><label class="vh" for="q">Search everything</label><input id="q" class="field" type="search" placeholder="A region, park, mission or award" autocomplete="off"></div><div class="results" id="res" aria-live="polite"></div>`,m=>{
+    const q=$("#q"), go=()=>{ lastQ=q.value; const w=norm(q.value).split(/\s+/).filter(Boolean);
+      const idx=[...MEMBERS.map(x=>({id:x.id,n:nameOf(x),s:x.fam+" · "+viewName(x.view)+(has(x.id)?" · logged":""),x:revealed(x.hid)?x.group+" "+x.done:""})),...ACHIEVEMENTS.map(a=>({id:a.id,n:achTitle(a),s:`Achievement · ${a.points}G`+(a.id in S.earned?" · earned":""),x:achDesc(a)}))];
+      const hit=w.length?idx.filter(o=>{ const t=norm(o.n+" "+o.s+" "+o.x); return w.every(k=>t.includes(k)) }).sort((a,b)=>norm(b.n).includes(w[0])-norm(a.n).includes(w[0])):[];
+      $("#res").innerHTML=!w.length?`<p class="empty" style="margin:0">Start typing. Hidden finishes stay hidden here too.</p>`:hit.length?hit.slice(0,50).map(o=>`<button type="button" class="res" data-hit="${o.id}"><b>${esc(o.n)}</b><span>${esc(o.s)}</span></button>`).join("")+(hit.length>50?`<p class="empty" style="margin:0">${hit.length-50} more. Add a word to narrow it.</p>`:""):`<p class="empty" style="margin:0">Nothing matches that.</p>` };
+    q.value=lastQ; q.oninput=go; go(); q.focus({preventScroll:true}); q.select();
+    $("#res").onclick=e=>{ const b=e.target.closest("[data-hit]"); if(b){ const o=opener; closeModal(true); if(o&&o.k)focusKey(o.k); goTo(b.dataset.hit) } } });
+}
+function confirmMark(k){ const [label,ids]=GROUPS[k], left=ids.filter(i=>!has(i));
+  openModal("Mark all?",`<section><p>This logs ${left.length} in ${esc(label)}: ${esc(left.map(i=>nameOf(BY[i])).join(", "))}.</p><div class="acts"><button type="button" class="btn pri" id="mk">Mark all ${left.length}</button><button type="button" class="btn" data-close="1">Cancel</button></div></section>`,()=>{ $("#mk").focus(); $("#mk").onclick=()=>{ const f=opener; closeModal(true); commit(left,true); focusKey("t:"+left[0]); window.scrollTo(0,f.y) } }) }
+const exportText=()=>JSON.stringify({game:"desc",app:"desc-tracker",version:1,exportedAt:now(),state:S},null,1);
+function doImport(txt){
+  let o; try{ o=JSON.parse(txt) }catch(e){ return "That isn’t valid JSON, so nothing was changed." }
+  if(!o||typeof o!=="object"||o.game!=="desc")return "That file belongs to a different tracker, so nothing was changed.";
+  const [s,skip]=clean(o.state&&typeof o.state==="object"?o.state:o); S=s;
+  recompute(a=>{ const t=a.need.map(i=>S.ticks[i]).filter(x=>typeof x==="string").sort(); return t.length?t[t.length-1]:now() });
+  save(); publish(); prompt=null; render();
+  return "Imported. "+Object.keys(S.earned).length+" achievements, "+score()+"G."+(skip?` Skipped ${skip} unknown ${skip===1?"entry":"entries"}.`:"");
+}
+function openSettings(){
+  openModal("Settings & corrections",`<section><h3>Notifications</h3><label class="set" style="margin-top:8px"><input type="checkbox" id="nt"${S.notify?" checked":""}>Show unlock pop-ups</label></section>
+  <section><h3>Corrections</h3><p>Untick anything logged by mistake. Its award and points go with it.</p><label class="vh" for="cq">Search what you’ve logged</label><input id="cq" class="field" type="search" placeholder="Search what you’ve logged" autocomplete="off"><div id="cl"></div></section>
+  <section><h3>Backup</h3><p>Everything lives in this browser. Export now and then, and before replacing this file.</p><div class="acts"><button type="button" class="btn pri" id="ex">Export backup</button><button type="button" class="btn" id="im">Import a file</button><button type="button" class="btn" id="ps">Paste a backup</button><input type="file" id="fi" accept=".json,application/json" hidden></div><div id="paste" hidden><label class="vh" for="pt">Backup text</label><textarea id="pt" class="field" style="margin-top:10px" placeholder="Paste backup text here"></textarea><div class="acts"><button type="button" class="btn pri" id="pg">Import this text</button></div></div><p class="msg" id="imsg" role="status"></p></section>
+  <section><h3>Start again</h3><p>Clears every tick, rating and award on this device.</p><div class="acts" id="rs"><button type="button" class="btn" id="r1">Reset tracker</button></div></section>
+  <section><h3>Hero art</h3><p>Your own wallpaper and logo at the top of the page.</p><div class="acts"><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button></div></section>
+<section class="src"><h3>About</h3><p>Descenders on PC, including every free update to the Bag of Tricks Update of 4 December 2026. Its only DLC is a soundtrack, which adds nothing to play. Custom achievements, not official Steam or Xbox ones.</p><p>Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. No DLC needed. Custom achievements, ticked off by hand. Built for a controller too.</p><p>Sources: ${SOURCES.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(" · ")}</p></section>`,()=>{
+    const list=()=>{ const w=norm($("#cq").value).split(/\s+/).filter(Boolean), l=MEMBERS.filter(m=>m.grade?S.grades[m.id]:S.ticks[m.id]).filter(m=>{ const t=norm(nameOf(m)+" "+m.fam); return w.every(k=>t.includes(k)) });
+      $("#cl").innerHTML=l.length?l.slice(0,30).map(m=>`<div class="row"><input type="checkbox" checked id="fx-${m.id}" data-fix="${m.id}"><label class="nm body" for="fx-${m.id}">${esc(nameOf(m))} <span class="cnt">${m.fam}${m.grade?" · "+S.grades[m.id]+" of 3":""}</span></label></div>`).join("")+(l.length>30?`<p>${l.length-30} more. Search to find them.</p>`:""):`<p style="margin-top:10px">${w.length?"Nothing logged matches that.":"Nothing logged yet."}</p>` };
+    list(); $("#cq").oninput=list; $("#nt").onchange=e=>{ S.notify=e.target.checked; save() };
+    $("#cl").onchange=e=>{ const i=e.target.dataset.fix; if(!i)return; if(BY[i].grade)delete S.grades[i]; else delete S.ticks[i]; recompute(now); save(); publish(); render(); list(); $("#cq").focus({preventScroll:true}) };
+    const say=t=>{ $("#imsg").textContent=t; list() };
+    $("#ex").onclick=()=>{ const t=exportText(); try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([t],{type:"application/json"})); a.download="desc-tracker-backup-"+now().slice(0,10)+".json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000) }catch(e){} $("#paste").hidden=false; $("#pt").value=t; say("Exported. If no download appeared, copy the text below.") };
+    $("#im").onclick=()=>$("#fi").click(); $("#fi").onchange=e=>{ const f=e.target.files[0]; if(f)f.text().then(t=>say(doImport(t))); e.target.value="" };
+    $("#ps").onclick=()=>{ $("#paste").hidden=false; $("#pt").value=""; $("#pt").focus() }; $("#pg").onclick=()=>say(doImport($("#pt").value));
+    const arm=()=>{ $("#rs").innerHTML=`<button type="button" class="btn pri" id="r2">Yes, clear everything</button><button type="button" class="btn" id="r3">Keep my progress</button>`; $("#r3").focus(); $("#r3").onclick=()=>{ $("#rs").innerHTML=`<button type="button" class="btn" id="r1">Reset tracker</button>`; $("#r1").onclick=arm; $("#r1").focus() }; $("#r2").onclick=()=>{ const o=S.notify; S=blank(); S.notify=o; prompt=null; openAch.clear(); save(); publish(); render(); list(); $("#rs").innerHTML=`<p class="msg" role="status">Cleared. Fresh legs.</p>`; $("[data-close]").focus() } }; $("#r1").onclick=arm });
+}
+$("#btnMenu").onclick=openSettings; $("#btnSearch").onclick=openSearch; $("#btnResume").onclick=resume;
+
+/* ---------- controller (from controller-reference.js, Guide Builder V5.1.1) ---------- */
+function createGuidePad(cfg) {
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const vis = el => el && el.offsetParent !== null && !el.disabled && !el.closest("[hidden]");
+  const scope = () => cfg.modal() || cfg.content();
+  const unitOf = el => el.closest(cfg.units) || el;
+  const box = el => el.getBoundingClientRect();
+  const overlapX = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const overlapY = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  // A graded picker is one stop: land on its checked option.
+  const target = el => el.type === "radio" ? (el.closest("fieldset")?.querySelector("input:checked") || el) : el;
+
+  function padMode(on) { document.body.classList.toggle("pad", on); }
+  let tipTimer = 0;
+  function tip(text) {
+    if (!cfg.hintTip) return;
+    cfg.hintTip.textContent = text; clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => (cfg.hintTip.textContent = ""), 1800);
+  }
+
+  // ---- scrolling: only when the focused row would be out of sight, only by as much as it takes
+  function keepInView(el) {
+    const r = box(unitOf(el));
+    const modal = cfg.modal();
+    if (modal) { el.scrollIntoView({block: "nearest"}); return; }
+    const h = cfg.header && cfg.header();
+    const top = (h ? box(h).bottom : 0) + 8;
+    const bar = cfg.hintBar;
+    const bottom = innerHeight - (bar && bar.offsetParent !== null ? bar.offsetHeight + 20 : 0) - 8;
+    if (r.top < top) window.scrollBy(0, r.top - top);
+    else if (r.bottom > bottom) window.scrollBy(0, Math.min(r.bottom - bottom, r.top - top));
+  }
+  function go(el, stay) {
+    if (!el) return false;
+    padMode(true);
+    el.focus({preventScroll: true});
+    if (!stay) keepInView(el);
+    return true;
+  }
+  const current = () => { const a = document.activeElement; return a && a !== document.body && scope().contains(a) ? a : null; };
+
+  // ---- stops: one per unit (row, grade picker, card head, achievement, search result), in reading order
+  function units() {
+    const seen = new Map();
+    for (const el of $$('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])', scope()).filter(vis)) {
+      if (el.type === "radio" && !el.checked) continue;
+      const u = unitOf(el);
+      if (!seen.has(u)) seen.set(u, el);
+    }
+    return [...seen.entries()];
+  }
+
+  // Up/down follow the column you're in (cards side by side stay in their column) and never jump back up the page.
+  function vertical(d) {
+    const list = units(); if (!list.length) return false;
+    const a = current();
+    if (!a) {
+      const first = list.find(([u]) => box(u).top >= 0 && box(u).bottom <= innerHeight) || list[0];
+      return go(target(first[1]));
+    }
+    const cu = unitOf(a), cr = box(cu);
+    let best = null, bestGap = Infinity;
+    for (const [u, ctrl] of list) {
+      if (u === cu || u.contains(a)) continue;
+      const r = box(u);
+      if (overlapX(r, cr) < Math.min(r.width, cr.width) * 0.3) continue;   // another column
+      const gap = d > 0 ? r.top - cr.bottom : cr.top - r.bottom;
+      if (gap < -4) continue;                                             // not in the direction pressed
+      if (gap < bestGap) { bestGap = gap; best = ctrl; }
+    }
+    if (!best) { // end of the column: carry on in reading order, but never back up the page
+      const i = list.findIndex(([x]) => x === cu || x.contains(a));
+      for (let k = i + d; k >= 0 && k < list.length; k += d) {
+        const r = box(list[k][0]);
+        if (d > 0 ? r.top >= cr.top : r.top <= cr.top) { best = list[k][1]; break; }
+      }
+    }
+    return best ? go(target(best)) : false;
+  }
+  // Left/right move along a row (its award chips, Reveal, a picker's grades), then across to the card beside it.
+  function horizontal(d) {
+    const a = current(); if (!a) return vertical(1);
+    const u = unitOf(a);
+    const inUnit = $$("button, input, select, a[href]", u).filter(vis);
+    const n = inUnit[inUnit.indexOf(a) + d];
+    if (n) return go(n);
+    const cr = box(u); let best = null, bestD = Infinity;
+    for (const [v, ctrl] of units()) {
+      if (v === u) continue;
+      const r = box(v);
+      if (d > 0 ? r.left < cr.right - 4 : r.right > cr.left + 4) continue;
+      if (overlapY(r, cr) <= 0 && Math.abs(r.top - cr.top) > 200) continue;
+      const dist = Math.abs(r.top - cr.top) + Math.abs(d > 0 ? r.left - cr.right : cr.left - r.right) * 0.5;
+      if (dist < bestD) { bestD = dist; best = ctrl; }
+    }
+    return best ? go(target(best)) : false;
+  }
+  function card(d) {
+    const cards = $$(cfg.cards).filter(vis);
+    const a = current(); const i = a ? cards.findIndex(c => c.contains(a)) : -1;
+    const c = cards[Math.max(0, Math.min(cards.length - 1, i + d))]; if (!c) return false;
+    const f = $$("input[type=checkbox], input[type=radio]:checked, button, a[href]", c).filter(vis)[0];
+    return f ? go(target(f)) : (keepInView(c), true);
+  }
+  // LB/RB never scroll: at the top nothing moves; scrolled past the hero, the header stays put and the
+  // section changes underneath it. Returns the new section's name (the overlay shows it).
+  function tab(d) {
+    if (cfg.modal()) return false;
+    const views = cfg.views(), i = views.findIndex(v => v.key === cfg.currentView());
+    const n = views[(i + d + views.length) % views.length];
+    const h = cfg.header && cfg.header(), main = cfg.content();
+    const headerBottom = h ? box(h).bottom : 0;
+    const dockAt = main ? Math.max(0, Math.round(box(main).top + scrollY - headerBottom)) : 0;
+    const docked = scrollY > 0 && scrollY >= dockAt - 2;
+    cfg.navigate(n.key);
+    if (docked) window.scrollTo({top: dockAt});
+    tip(n.name);
+    if (!current()) {
+      const first = units().find(([u]) => { const r = box(u); return r.top >= 0 && r.bottom <= innerHeight; });
+      if (first) go(target(first[1]), true);
+    }
+    padMode(true);
+    return n.name;
+  }
+  function press() {
+    const a = current(); if (!a) return vertical(1);
+    padMode(true);
+    if (a.matches("select")) { a.selectedIndex = (a.selectedIndex + 1) % a.options.length; a.dispatchEvent(new Event("change", {bubbles: true})); return true; }
+    a.click(); return true;
+  }
+  function back() {
+    if (cfg.modal()) { cfg.closeModal(); return true; }
+    if (cfg.canBack()) { history.back(); return true; }
+    return false;
+  }
+  function reveal() {
+    const a = current(); const r = a && unitOf(a).querySelector(cfg.reveal);
+    if (r) { r.click(); return true; }
+    return false;
+  }
+
+  // ---- the command set (the overlay calls these by name)
+  function cmd(name, arg) {
+    switch (name) {
+      case "tab": return tab(arg);                 // LB = -1, RB = +1
+      case "up": return vertical(-1);
+      case "down": return vertical(1);
+      case "left": return horizontal(-1);
+      case "right": return horizontal(1);
+      case "a": return press();
+      case "b": return back();                     // browser only; in the overlay B means "close"
+      case "close": if (cfg.modal()) { cfg.closeModal(); return true; } return false;  // false → the overlay closes itself
+      case "x": return reveal();
+      case "y": if (!cfg.modal()) { cfg.openSearch(); padMode(true); } return true;
+      case "menu": if (!cfg.modal()) { cfg.openSettings(); padMode(true); } else cfg.closeModal(); return true;
+      case "view": if (!cfg.modal()) cfg.resume(); return true;
+      case "card": return card(arg);               // LT = -1, RT = +1
+      case "scroll": window.scrollBy({top: arg}); return true;
+    }
+    return false;
+  }
+
+  // ---- browser Gamepad API (stands down when the Gamerscore Overlay app is driving)
+  const BTN = {0: "a", 1: "b", 2: "x", 3: "y", 4: "lb", 5: "rb", 6: "lt", 7: "rt", 8: "view", 9: "menu", 12: "up", 13: "down", 14: "left", 15: "right"};
+  const REPEAT = new Set(["up", "down", "left", "right"]);
+  let prev = {}, nextAt = {}, raf = 0;
+  function fire(nm) {
+    if (nm === "lb") return cmd("tab", -1);
+    if (nm === "rb") return cmd("tab", 1);
+    if (nm === "lt") return cmd("card", -1);
+    if (nm === "rt") return cmd("card", 1);
+    return cmd(nm);
+  }
+  function poll() {
+    raf = 0;
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    if (!pads.length) { prev = {}; return; }
+    raf = requestAnimationFrame(poll);
+    if (window.__GSO_PAD__ || !document.hasFocus()) { prev = {}; return; }
+    const g = pads[0], now = performance.now(), cur = {}, ax = g.axes || [];
+    for (const [i, nm] of Object.entries(BTN)) cur[nm] = !!(g.buttons[i] && g.buttons[i].pressed);
+    if ((ax[1] || 0) < -0.6) cur.up = true;
+    if ((ax[1] || 0) > 0.6) cur.down = true;
+    if ((ax[0] || 0) < -0.6) cur.left = true;
+    if ((ax[0] || 0) > 0.6) cur.right = true;
+    for (const [nm, down] of Object.entries(cur)) {
+      if (down && !prev[nm]) { nextAt[nm] = now + 380; fire(nm); }                       // press
+      else if (down && REPEAT.has(nm) && now >= nextAt[nm]) { nextAt[nm] = now + 110; fire(nm); } // hold to repeat
+    }
+    const ry = ax[3] || 0;
+    if (Math.abs(ry) > 0.25) window.scrollBy({top: ry * 18});                            // right stick scrolls
+    prev = cur;
+  }
+  addEventListener("gamepadconnected", () => { padMode(true); if (!raf) raf = requestAnimationFrame(poll); });
+  addEventListener("mousedown", () => padMode(false), true);                             // the mouse switches back
+  if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) raf = requestAnimationFrame(poll);
+
+  return {cmd, tip};
+}
+
+const Pad=createGuidePad({
+  views:()=>VIEWS.map(([key,name])=>({key,name})), currentView:()=>view, navigate:k=>navigate(k),
+  openSearch, openSettings, resume, modal:()=>modalOpen, closeModal:()=>closeModal(), canBack:()=>depth>0,
+  content:()=>main, header:()=>nav,
+  units:".row, fieldset.grade, .ach, .subhead, .res, .set", cards:"main .card:not(.route)", reveal:"[data-reveal]",
+  hintBar:$("#padbar"), hintTip:$("#padtip")
+});
+window.GuidePad={cmd:(name,arg)=>Pad.cmd(name,arg),version:1};
+
+
+/* ---------- start ---------- */
+load(); recompute(a=>{ const t=a.need.map(i=>S.ticks[i]).filter(x=>typeof x==="string").sort(); return t.length?t[t.length-1]:now() });
+try{ history.scrollRestoration="manual" }catch(e){}
+{ const s=canHist(); if(s&&s.desc){ depth=s.d; view=s.view; AF=s.AF; AS=s.AS; (s.open||[]).forEach(x=>openAch.add(x)); render(); window.scrollTo(0,s.y) } else { render(); hist("replaceState",snap()) } }
+save(); publish();
+addEventListener("storage",e=>{ if(e.key===KEY&&e.newValue&&e.newValue!==mem){ try{ S=clean(JSON.parse(e.newValue))[0]; render(true) }catch(x){} } });
+</script>
+</body>
+</html>

@@ -52,6 +52,7 @@ To try the wizard on Linux or macOS, build the program for your system (`go buil
 | `overlay/` | The game overlay: Electron |
 | `guide-builder/` | The AI instructions: `shared/`, then one folder per type, then one per voice |
 | `dashboard/samples/` | The sample entries, their guides and covers |
+| `guides/` | Ready-made guides. Each has an issue with the label `guide`, which is what the dashboard lists |
 | `installer/` | Setup, control panel and background runner: Go standard library |
 | `phone/` | The phone link: gives your PC an https address through Tailscale. Go, with Tailscale's own library |
 

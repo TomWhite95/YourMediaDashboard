@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en" data-code="rotn" data-game="Bloodstained: Ritual of the Night" data-file="rotn-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloodstained: Ritual of the Night — tracker</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="Yes: IGA's Back Pack and Classic II: Dominique's Curse">
+<meta name="guide-controller" content="Yes">
+<!-- Stage 4 controller build · Bloodstained: Ritual of the Night · code: rotn · storage key: rotn-tracker-v1 -->
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+</style>
+<style>
+/* ---- Stage 4: everything below the hero ---- */
+  :root{--accent-soft:#f7e9ec;--accent-line:#dfb9c3;--good:#5d6f4e}
+  body.locked{overflow:hidden}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .strip{max-width:1040px;margin:0 auto 4px;padding:0 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .strip .g{font:700 22px/1.2 var(--display);font-variant-numeric:tabular-nums}
+  .strip .g small{font:400 13px var(--text);color:var(--muted)}
+  .bar{flex:1 1 160px;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:8px;transition:width .3s}
+  .strip .n{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .strip .n b{color:var(--ink)}
+  .nav{position:sticky;top:65px;z-index:19;background:var(--page);border-bottom:1px solid var(--line)}
+  .tabs{display:flex;gap:6px;padding:10px 20px;max-width:1040px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;height:36px;padding:0 14px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:7px}
+  .tabs button small{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+  .tabs [aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .tabs [aria-selected=true] small{color:#f6dbe2}
+  main{max-width:1040px;margin:0 auto;padding:22px 20px 140px;min-height:calc(100vh - 122px)}
+  h1{font:700 24px/1.25 var(--display);margin:0}
+  .lede{color:var(--muted);margin:3px 0 14px;max-width:66ch}
+  .viewmeta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .cols>div{display:grid;gap:16px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0}
+  .card-head{padding:15px 18px 12px;border-bottom:1px solid var(--line)}
+  .ht{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
+  h2{font:650 17px/1.3 var(--display);margin:0}
+  .ht .count{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .card-head p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .shards{display:flex;flex-wrap:wrap;gap:3px;margin:9px 0 0}
+  .shards i{width:9px;height:14px;background:#e2d3c4;clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%)}
+  .shards i.on{background:var(--accent)}
+  .hchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+  /* story: a descent, chapter by chapter */
+  .descent{position:relative;display:grid;gap:16px;padding-left:46px}
+  .descent:before{content:"";position:absolute;left:16px;top:22px;bottom:30px;width:1px;background:var(--accent-line)}
+  .descent .card{position:relative}
+  .gem{position:absolute;left:-46px;top:10px;width:33px;height:44px;display:grid;place-items:center;padding-bottom:5px;font:700 14px/1 var(--display);color:var(--accent);background:var(--accent-line);clip-path:polygon(50% 0,100% 36%,50% 100%,0 36%)}
+  .gem:before{content:"";position:absolute;inset:1.5px;background:var(--card);clip-path:inherit;z-index:-1}
+  .gem.full{background:var(--accent);color:#fff}.gem.full:before{background:var(--accent)}
+  .row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 18px;border-top:1px solid #f5ede4;scroll-margin:140px}
+  .card-head+.row{border-top:0}
+  .row:last-child{border-radius:0 0 16px 16px}
+  .row input,.grade input{width:19px;height:19px;margin:0;accent-color:var(--accent);cursor:pointer}
+  .row label{cursor:pointer;min-width:0}
+  .row .name{display:block;font-weight:550;overflow-wrap:anywhere}
+  .row .how{display:block;font-size:13px;line-height:1.4;color:var(--muted)}
+  .row .veil{font-style:italic;font-weight:450}
+  .row .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:330px}
+  .cols .row{grid-template-columns:22px minmax(0,1fr)}
+  .cols .row .acts{grid-column:2;justify-content:flex-start;max-width:none;margin-top:4px}
+  .row .warn{grid-column:2/-1;margin:6px 0 2px;padding:8px 12px;border-radius:10px;background:#fdf3e3;border:1px solid #efdcb9;font-size:13px;line-height:1.45}
+  .row.flash,.ach.flash,.grade.flash{animation:fl 1.8s}
+  @keyframes fl{0%,45%{background:var(--accent-soft)}}
+  .chip,.act{border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:999px;font-size:12.5px;line-height:1.35;padding:3px 10px;cursor:pointer;text-align:left}
+  .chip b{font-weight:650;font-variant-numeric:tabular-nums}
+  .chip span{color:var(--muted);font-variant-numeric:tabular-nums}
+  .chip.next{border-color:var(--accent);color:var(--accent)}.chip.next span{color:var(--accent)}
+  .chip.got{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}.chip.got span{color:var(--accent)}
+  .act{background:var(--card);border-color:#ddcfbf}
+  .act.medal[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .act:hover,.chip:hover,.tabs button:hover{border-color:var(--accent)}
+  .grade{border:0;margin:0;padding:12px 18px 16px;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .cols .grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grade label{display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;background:var(--page);min-width:0}
+  .grade label:has(:checked){border-color:var(--accent);background:var(--accent-soft)}
+  .grade small{display:block;font-size:12.5px;color:var(--muted)}
+  .prompt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:11px 18px;background:var(--accent-soft);border-top:1px solid var(--accent-line);font-size:14px}
+  .prompt p{margin:0;flex:1 1 220px}
+  .btn{border:1px solid #ddcfbf;background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:550}
+  .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.bad{color:var(--accent);border-color:var(--accent-line)}
+  /* achievements */
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+  .toolbar .pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;height:36px;padding:0 15px;cursor:pointer;font-size:14px}
+  .toolbar .pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .toolbar label{margin-left:auto;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+  select,.field{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;height:36px;padding:0 10px}
+  .cat{margin:22px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+  .cat span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ach{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:11px 18px;border-top:1px solid #f5ede4}
+  .ach:first-child{border-top:0;border-radius:16px 16px 0 0}.ach:last-child{border-radius:0 0 16px 16px}
+  .pts{justify-self:start;min-width:50px;text-align:center;border-radius:999px;padding:4px 8px;font-weight:650;font-size:13.5px;background:var(--page);border:1px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
+  .ach.got .pts{background:var(--accent);border-color:var(--accent);color:#fff}
+  .ach h3{font:650 15px/1.35 var(--display);margin:0}
+  .ach p{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+  .ach p.line{color:var(--ink);font-style:italic;margin-top:2px}
+  .ach .stat{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ach .more{justify-self:end}
+  .feeds{grid-column:2/-1;list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:4px}
+  .feeds button{width:100%;text-align:left;border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:10px;padding:6px 12px;font-size:13.5px;cursor:pointer}
+  .feeds .on button{color:var(--muted)}
+  .empty{padding:26px 18px;color:var(--muted)}
+  /* modals */
+  .back{position:fixed;inset:0;z-index:50;background:rgba(31,26,22,.5);display:grid;place-items:center;padding:20px}
+  .modal{background:var(--page);border-radius:20px;border:1px solid var(--line);width:min(640px,100%);max-height:min(82vh,760px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(30,15,10,.3)}
+  .modal header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .modal header h2{font-size:19px}
+  .modal .body{overflow:auto;padding:16px 20px 22px;overscroll-behavior:contain}
+  .modal section{padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+  .modal section:last-child{border:0;margin:0;padding:0}
+  .modal h3{font:650 15px/1.4 var(--display);margin:0 0 4px}
+  .modal p{margin:0 0 10px;font-size:14px;color:var(--muted)}
+  .modal .line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .modal .switch{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)}
+  .modal .switch input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+  .modal textarea{width:100%;height:74px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px 10px;font-size:13px;margin:8px 0}
+  .field{width:100%;height:42px}
+  .msg{font-size:14px;color:var(--accent);min-height:21px;margin-top:6px}
+  .results,.fixes{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+  .results button{width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+  .results small{display:block;color:var(--muted);font-size:12.5px}
+  .fixes li{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px 6px 12px;font-size:14px}
+  .about a{color:var(--accent)}
+  .about ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+  /* toasts */
+  .toasts{position:fixed;right:18px;bottom:18px;z-index:60;width:min(340px,calc(100vw - 24px));display:grid;gap:10px;pointer-events:none}
+  .toast{background:var(--card);border:1px solid var(--accent-line);border-radius:14px;box-shadow:0 10px 30px rgba(50,20,20,.2);padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:start;animation:in .25s ease-out}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}}
+  .toast .pts{grid-row:1/4;background:var(--accent);border-color:var(--accent);color:#fff}
+  .toast b{font:650 15px/1.3 var(--display)}
+  .toast div{grid-column:2/-1;font-size:13px;line-height:1.4;color:var(--muted)}
+  .toast div.line{color:var(--ink);font-size:13.5px}
+  .toast button{pointer-events:auto;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 4px}
+  /* controller layout */
+  .padbar{display:none}
+  body.pad .padbar{display:flex;position:fixed;left:18px;bottom:18px;z-index:45;max-width:calc(100vw - 400px);flex-wrap:wrap;gap:4px 13px;align-items:center;background:#1f2a2e;color:#f4ece4;border-radius:14px;padding:9px 14px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none}
+  .padbar b{display:inline-block;min-width:22px;text-align:center;border:1px solid #7d8688;border-radius:7px;padding:0 5px;margin-right:4px;font-weight:650;font-size:12px}
+  .padbar #padtip{color:#f3b9c7;font-weight:650}
+  .padbar #padtip:empty{display:none}
+  body.pad :focus,body.pad :focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+  body.pad .row:focus-within,body.pad .ach:focus-within,body.pad .card-head:focus-within,body.pad .results li:focus-within,body.pad .grade:focus-within{background:var(--accent-soft);box-shadow:inset 5px 0 0 var(--accent)}
+  body.pad .row,body.pad .ach{min-height:58px}
+  body.pad .row{grid-template-columns:28px minmax(0,1fr) auto}
+  body.pad .cols .row{grid-template-columns:28px minmax(0,1fr)}
+  body.pad .row input,body.pad .grade input,body.pad .switch input{width:27px;height:27px}
+  body.pad .row .name{font-size:16.5px}
+  body.pad .chip,body.pad .act{font-size:14px;padding:7px 14px}
+  body.pad .tabs button{height:44px;font-size:15.5px;padding:0 17px}
+  body.pad .btn,body.pad .results button,body.pad .feeds button,body.pad .toolbar .pill,body.pad select{min-height:44px}
+  body.pad main{padding-bottom:200px}
+  @media (max-width:820px){
+    .cols{grid-template-columns:minmax(0,1fr)}
+    .row,body.pad .row{grid-template-columns:22px minmax(0,1fr)}
+    body.pad .row,body.pad .cols .row{grid-template-columns:28px minmax(0,1fr)}
+    .row .acts{grid-column:2;justify-content:flex-start;max-width:none;margin-top:4px}
+    .grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+    body.pad .padbar{left:12px;right:12px;bottom:12px;max-width:none;justify-content:center}
+    .padbar .x{display:none}
+    body.pad .toasts{bottom:76px}
+    .toasts{right:12px;bottom:12px}
+  }
+  @media (max-width:560px){
+    .descent{padding-left:0}.descent:before,.gem{display:none}
+    .row,.card-head,.grade{padding-left:14px;padding-right:14px}
+    .ach{grid-template-columns:50px minmax(0,1fr);padding:11px 14px}
+    .ach .more{grid-column:2;justify-self:start;margin-top:5px}
+    .toolbar label{margin-left:0}
+    .back{padding:10px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">Bloodstained: Ritual of the Night / <b>Story</b></div>
+    <button class="sq" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Bloodstained: Ritual of the Night">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">Bloodstained: Ritual of the Night</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+
+<div class="strip" id="strip"></div>
+<nav class="nav" aria-label="Sections"><div class="tabs" role="tablist"></div></nav>
+<main id="main" role="tabpanel"></main>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="padbar" id="padbar" aria-hidden="true"><span><b>LB</b><b>RB</b>Sections</span><span><b>✚</b>Move</span><span><b>A</b>Tick / choose</span><span class="x"><b>X</b>Reveal</span><span><b>Y</b>Search</span><span class="x"><b>LT</b><b>RT</b>Cards</span><span class="x"><b>☰</b>Settings</span><span><b>B</b>Back</span><span id="padtip"></span></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+"use strict";
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+const KEY="rotn-tracker-v1", GAME="rotn", TOTAL=1000, GAME_NAME="Bloodstained: Ritual of the Night";
+const VIEWS=[["story", "Story"], ["quests", "Quests"], ["secrets", "Secrets"], ["endings", "Endings"], ["modes", "Modes"], ["classic", "Classic"], ["awards", "Achievements"]];
+const CATS=["Story", "Endings", "Quests", "Secrets", "Boss Medals", "Difficulty", "Extra Modes", "Classic Mode", "Classic II"];
+const PICKERS={"difficulty": ["rotn-diff-normal", "rotn-diff-hard", "rotn-diff-nightmare"], "cdiff": ["rotn-cdiff-easy", "rotn-cdiff-normal", "rotn-cdiff-hard"]};
+const GRANTS={"rotn-boss-overlord": ["rotn-find-8bit"], "rotn-boss-breeder": ["rotn-find-deadlands"], "rotn-boss-guardian": ["rotn-find-tunnels"], "rotn-zangetsu-clear": ["rotn-zangetsu-boss"], "rotn-bloodless-clear": ["rotn-bloodless-boss"], "rotn-aurora-clear": ["rotn-aurora-boss"], "rotn-random-clear": ["rotn-random-start"], "rotn-chaos-best": ["rotn-chaos-try"], "rotn-c2-end-bad": ["rotn-c2-bael"], "rotn-c2-end-bitter": ["rotn-c2-bael"], "rotn-c2-end-true": ["rotn-c2-bael", "rotn-c2-hunter-carpenter", "rotn-c2-hunter-revenant", "rotn-c2-hunter-wolfman", "rotn-c2-hunter-fourth"], "rotn-cdiff-easy": ["rotn-classic-stage-1", "rotn-classic-stage-2", "rotn-classic-stage-3", "rotn-classic-stage-4", "rotn-classic-stage-5"]};
+const PROMPTS={"rotn-story-09-bathin": {"text": "A crossover area can now be reached from the train.", "to": "rotn-find-deadlands"}, "rotn-story-17-den": {"text": "A second crossover area has just opened up.", "to": "rotn-find-tunnels"}, "rotn-end-flicker": {"text": "Boss Rush is now on the menu.", "to": "rotn-rush-1"}, "rotn-end-usurper": {"text": "Boss Rush is now on the menu.", "to": "rotn-rush-1"}};
+const SPOIL={"rotn-end-flicker": "Beat Gebel outright without the Zangetsuto.", "rotn-end-usurper": "Carry the Zangetsuto into the Gebel fight, but beat Gebel himself.", "rotn-end-dethroned": "Carry the Zangetsuto into the Gebel fight, strike the moon once it turns red, then see the story through to the end."};
+const GROUPS=[
+{"key": "ch1", "view": "story", "title": "The Voyage", "sub": "Galleon Minerva and the shore", "ids": ["rotn-story-01-vepar", "rotn-story-02-arvantville"]},
+{"key": "ch2", "view": "story", "title": "The Front Door", "sub": "The castle Entrance", "ids": ["rotn-story-03-zangetsu", "rotn-story-04-craftwork"]},
+{"key": "ch3", "view": "story", "title": "The Upper Castle", "sub": "Livre Ex Machina and the Towers of Twin Dragons", "ids": ["rotn-story-05-andrealphus", "rotn-story-06-valac"]},
+{"key": "ch4", "view": "story", "title": "The Night Train", "sub": "Bridge of Evil and the Underground Sorcery Laboratory", "ids": ["rotn-story-07-train", "rotn-story-08-glutton", "rotn-story-09-bathin"]},
+{"key": "ch5", "view": "story", "title": "Blood and Water", "sub": "Hall of Termination and the Forbidden Underground Waterway", "ids": ["rotn-story-10-bloodless", "rotn-story-11-waterway"]},
+{"key": "ch6", "view": "story", "title": "Sand and Secrets", "sub": "Hidden Desert and the Secret Sorcery Laboratory", "ids": ["rotn-story-12-alfred", "rotn-story-13-doppelganger"]},
+{"key": "ch7", "view": "story", "title": "Fire, Steel and the Throne", "sub": "Inferno Cave, Oriental Sorcery Laboratory and back to the Hall of Termination", "ids": ["rotn-story-14-orobas", "rotn-story-15-true-zangetsu", "rotn-story-16-gebel"]},
+{"key": "ch8", "view": "story", "title": "The Final Descent", "sub": "Everything after the throne room", "ids": ["rotn-story-17-den", "rotn-story-18-valefar", "rotn-story-19-gremory", "rotn-story-20-dominique", "rotn-story-21-bael"]},
+{"key": "lindsay", "view": "quests", "title": "Lindsay", "sub": "Demon bounties, in her order. The map marks rooms holding an active target.", "ids": ["rotn-lindsay-husband", "rotn-lindsay-rosaly", "rotn-lindsay-annette", "rotn-lindsay-lisa", "rotn-lindsay-simon", "rotn-lindsay-porter", "rotn-lindsay-dan", "rotn-lindsay-edward", "rotn-lindsay-shawn", "rotn-lindsay-dario", "rotn-lindsay-trevor", "rotn-lindsay-mathius", "rotn-lindsay-martha", "rotn-lindsay-soleiyu", "rotn-lindsay-carl", "rotn-lindsay-mitta", "rotn-lindsay-sypha", "rotn-lindsay-juste", "rotn-lindsay-richter", "rotn-lindsay-julius"]},
+{"key": "abigail", "view": "quests", "title": "Abigail", "sub": "Mementoes for the graves west of the village.", "ids": ["rotn-abigail-catherine", "rotn-abigail-caleb", "rotn-abigail-noel", "rotn-abigail-morris", "rotn-abigail-talia", "rotn-abigail-norah", "rotn-abigail-edith", "rotn-abigail-alba", "rotn-abigail-dennis", "rotn-abigail-lily", "rotn-abigail-wanda", "rotn-abigail-rachel", "rotn-abigail-nadia", "rotn-abigail-enos", "rotn-abigail-george"]},
+{"key": "susie", "view": "quests", "title": "Susie", "sub": "A hungry old woman and twenty-one opinions about lunch.", "ids": ["rotn-susie-rice-ball", "rotn-susie-pizza", "rotn-susie-fried-potatoes", "rotn-susie-corn-chowder", "rotn-susie-gratin", "rotn-susie-cookies", "rotn-susie-curry", "rotn-susie-omurice", "rotn-susie-crepe", "rotn-susie-spaghetti", "rotn-susie-lemonade", "rotn-susie-cutlet", "rotn-susie-souffle", "rotn-susie-chiffon", "rotn-susie-chicken", "rotn-susie-uni", "rotn-susie-risotto", "rotn-susie-ramen", "rotn-susie-forneus", "rotn-susie-sukiyaki", "rotn-susie-steak"]},
+{"key": "benjamin", "view": "quests", "title": "Benjamin", "sub": "A man who should not be allowed outside. Find him in the castle and hand him a Waystone.", "ids": ["rotn-benjamin-1", "rotn-benjamin-2", "rotn-benjamin-3"]},
+{"key": "doors", "view": "secrets", "title": "Behind Locked Doors", "sub": "Three sealed rooms. Each wants its own key and holds one very cross tenant.", "ids": ["rotn-boss-carpenter", "rotn-boss-revenant", "rotn-boss-millionaire"]},
+{"key": "hidden", "view": "secrets", "title": "Off the Beaten Path", "sub": "Optional fights the story never tells you about.", "ids": ["rotn-boss-abyssal", "rotn-find-8bit", "rotn-boss-overlord", "rotn-boss-od", "rotn-boss-iga"]},
+{"key": "cross", "view": "secrets", "title": "Uninvited Guests", "sub": "Two free crossover areas, each with its own boss.", "ids": ["rotn-find-deadlands", "rotn-boss-breeder", "rotn-find-tunnels", "rotn-boss-guardian"]},
+{"key": "demon44", "view": "secrets", "title": "Demon Number 44", "sub": "One gap in the bestiary that nearly everyone has.", "ids": ["rotn-hunt-kunekune"]},
+{"key": "endings", "view": "endings", "title": "Endings", "sub": "Three ways the story can finish. What you carry into one fight, and how you use it, decides which.", "ids": ["rotn-end-flicker", "rotn-end-usurper", "rotn-end-dethroned"]},
+{"key": "difficulty", "view": "endings", "title": "Difficulty", "sub": "Hardest setting you have finished the main game on as Miriam, with any ending.", "ids": ["rotn-diff-normal", "rotn-diff-hard", "rotn-diff-nightmare"]},
+{"key": "heroes", "view": "modes", "title": "Other Heroes", "sub": "The whole castle again, in somebody else's boots.", "ids": ["rotn-zangetsu-boss", "rotn-zangetsu-clear", "rotn-bloodless-boss", "rotn-bloodless-clear", "rotn-aurora-boss", "rotn-aurora-clear"]},
+{"key": "rush", "view": "modes", "title": "Boss Rush", "sub": "Your own Miriam, every boss, no breathers. Unlocks with your first ending.", "ids": ["rotn-rush-1", "rotn-rush-2"]},
+{"key": "revenge", "view": "modes", "title": "Boss Revenge", "sub": "Pick a boss and beat all three heroes in a row.", "ids": ["rotn-revenge-andrealphus", "rotn-revenge-bathin", "rotn-revenge-bloodless", "rotn-revenge-gremory"]},
+{"key": "speed", "view": "modes", "title": "Speed Run", "sub": "The main game with a clock watching.", "ids": ["rotn-speedrun-clear"]},
+{"key": "tryit", "view": "modes", "title": "Have a Go", "sub": "Endless or shuffled modes. A taste of each is plenty.", "ids": ["rotn-random-start", "rotn-random-clear", "rotn-chaos-try", "rotn-chaos-best"]},
+{"key": "cstages", "view": "classic", "title": "Classic Mode", "sub": "Five stages, straight through, the way your thumbs remember it.", "ids": ["rotn-classic-stage-1", "rotn-classic-stage-2", "rotn-classic-stage-3", "rotn-classic-stage-4", "rotn-classic-stage-5"]},
+{"key": "cdiff", "view": "classic", "title": "Classic Mode Difficulty", "sub": "Hardest setting you have cleared all five stages on.", "ids": ["rotn-cdiff-easy", "rotn-cdiff-normal", "rotn-cdiff-hard"]},
+{"key": "forts", "view": "classic", "title": "Classic II: The Fortresses", "sub": "Dominique's Curse. Four dungeons, then one more.", "ids": ["rotn-c2-fort-1", "rotn-c2-fort-2", "rotn-c2-fort-3", "rotn-c2-fort-4", "rotn-c2-bael"]},
+{"key": "hunters", "view": "classic", "title": "Classic II: The Hunters", "sub": "Four roaming mini-bosses that only come out during a Dead Moon.", "ids": ["rotn-c2-hunter-carpenter", "rotn-c2-hunter-revenant", "rotn-c2-hunter-wolfman", "rotn-c2-hunter-fourth"]},
+{"key": "c2ends", "view": "classic", "title": "Classic II: Endings", "sub": "Three endings, decided by how thoroughly you explored before the last fight.", "ids": ["rotn-c2-end-bad", "rotn-c2-end-bitter", "rotn-c2-end-true"]},
+{"key": "c2extra", "view": "classic", "title": "Classic II: Extra Credit", "sub": "", "ids": ["rotn-c2-duke-clean", "rotn-c2-hunter-clean", "rotn-c2-tough", "rotn-c2-omurice"]}
+];
+const ITEMS=[
+{"id": "rotn-story-01-vepar", "name": "Defeat Vepar", "view": "story", "group": "ch1", "safe": "Boss of the Galleon Minerva", "where": "Galleon Minerva"},
+{"id": "rotn-medal-vepar", "name": "Vepar Medal", "view": "story", "group": "ch1", "safe": "Medal: Boss of the Galleon Minerva", "medalOf": "rotn-story-01-vepar", "where": "Galleon Minerva"},
+{"id": "rotn-story-02-arvantville", "name": "Reach Arvantville", "view": "story", "group": "ch1", "where": "Arvantville"},
+{"id": "rotn-story-03-zangetsu", "name": "Survive the Duel With Zangetsu", "view": "story", "group": "ch2", "safe": "The duel at the Entrance", "where": "Entrance"},
+{"id": "rotn-medal-zangetsu", "name": "Zangetsu Medal", "view": "story", "group": "ch2", "safe": "Medal: The duel at the Entrance", "medalOf": "rotn-story-03-zangetsu", "where": "Entrance"},
+{"id": "rotn-story-04-craftwork", "name": "Defeat Craftwork", "view": "story", "group": "ch2", "safe": "Boss guarding the Entrance", "where": "Entrance"},
+{"id": "rotn-medal-craftwork", "name": "Craftwork Medal", "view": "story", "group": "ch2", "safe": "Medal: Boss guarding the Entrance", "medalOf": "rotn-story-04-craftwork", "where": "Entrance"},
+{"id": "rotn-story-05-andrealphus", "name": "Defeat Andrealphus", "view": "story", "group": "ch3", "safe": "Boss of Livre Ex Machina", "where": "Livre Ex Machina"},
+{"id": "rotn-medal-andrealphus", "name": "Andrealphus Medal", "view": "story", "group": "ch3", "safe": "Medal: Boss of Livre Ex Machina", "medalOf": "rotn-story-05-andrealphus", "where": "Livre Ex Machina"},
+{"id": "rotn-story-06-valac", "name": "Defeat Valac", "view": "story", "group": "ch3", "safe": "Boss of the Towers of Twin Dragons", "where": "Towers of Twin Dragons"},
+{"id": "rotn-medal-valac", "name": "Valac Medal", "view": "story", "group": "ch3", "safe": "Medal: Boss of the Towers of Twin Dragons", "medalOf": "rotn-story-06-valac", "where": "Towers of Twin Dragons"},
+{"id": "rotn-story-07-train", "name": "Board the Train", "view": "story", "group": "ch4", "how": "The previous boss leaves you what you need to get your papers in order.", "where": "Bridge of Evil"},
+{"id": "rotn-story-08-glutton", "name": "Defeat the Glutton Train", "view": "story", "group": "ch4", "safe": "Boss of the Bridge of Evil", "where": "Bridge of Evil"},
+{"id": "rotn-medal-glutton", "name": "Glutton Train Medal", "view": "story", "group": "ch4", "safe": "Medal: Boss of the Bridge of Evil", "medalOf": "rotn-story-08-glutton", "where": "Bridge of Evil"},
+{"id": "rotn-story-09-bathin", "name": "Defeat Bathin", "view": "story", "group": "ch4", "safe": "Boss of the Underground Sorcery Laboratory", "where": "Underground Sorcery Laboratory"},
+{"id": "rotn-medal-bathin", "name": "Bathin Medal", "view": "story", "group": "ch4", "safe": "Medal: Boss of the Underground Sorcery Laboratory", "medalOf": "rotn-story-09-bathin", "where": "Underground Sorcery Laboratory"},
+{"id": "rotn-story-10-bloodless", "name": "Defeat Bloodless", "view": "story", "group": "ch5", "safe": "First boss in the Hall of Termination", "where": "Hall of Termination"},
+{"id": "rotn-medal-bloodless", "name": "Bloodless Medal", "view": "story", "group": "ch5", "safe": "Medal: First boss in the Hall of Termination", "medalOf": "rotn-story-10-bloodless", "where": "Hall of Termination"},
+{"id": "rotn-story-11-waterway", "name": "Dive Beneath the Forbidden Underground Waterway", "view": "story", "group": "ch5", "how": "A power dropped by a regular demon in this area lets you swim.", "where": "Forbidden Underground Waterway"},
+{"id": "rotn-story-12-alfred", "name": "Defeat Alfred", "view": "story", "group": "ch6", "safe": "Boss of the Hidden Desert", "where": "Hidden Desert"},
+{"id": "rotn-medal-alfred", "name": "Alfred Medal", "view": "story", "group": "ch6", "safe": "Medal: Boss of the Hidden Desert", "medalOf": "rotn-story-12-alfred", "where": "Hidden Desert"},
+{"id": "rotn-story-13-doppelganger", "name": "Defeat the Doppelganger", "view": "story", "group": "ch6", "safe": "Boss of the Secret Sorcery Laboratory", "where": "Secret Sorcery Laboratory"},
+{"id": "rotn-medal-doppelganger", "name": "Doppelganger Medal", "view": "story", "group": "ch6", "safe": "Medal: Boss of the Secret Sorcery Laboratory", "medalOf": "rotn-story-13-doppelganger", "where": "Secret Sorcery Laboratory"},
+{"id": "rotn-story-14-orobas", "name": "Defeat Orobas", "view": "story", "group": "ch7", "safe": "Boss of the Inferno Cave", "where": "Inferno Cave"},
+{"id": "rotn-medal-orobas", "name": "Orobas Medal", "view": "story", "group": "ch7", "safe": "Medal: Boss of the Inferno Cave", "medalOf": "rotn-story-14-orobas", "where": "Inferno Cave"},
+{"id": "rotn-story-15-true-zangetsu", "name": "Win the Rematch With Zangetsu", "view": "story", "group": "ch7", "safe": "Boss of the Oriental Sorcery Laboratory", "where": "Oriental Sorcery Laboratory"},
+{"id": "rotn-medal-true-zangetsu", "name": "True Zangetsu Medal", "view": "story", "group": "ch7", "safe": "Medal: Boss of the Oriental Sorcery Laboratory", "medalOf": "rotn-story-15-true-zangetsu", "where": "Oriental Sorcery Laboratory"},
+{"id": "rotn-story-16-gebel", "name": "Settle Things With Gebel", "view": "story", "group": "ch7", "safe": "The throne room showdown", "note": "Make a separate save before this fight. Two of the three endings are decided here, and carrying on the story closes them off for this file.", "where": "Hall of Termination"},
+{"id": "rotn-medal-gebel", "name": "Gebel Medal", "view": "story", "group": "ch7", "safe": "Medal: The throne room showdown", "medalOf": "rotn-story-16-gebel", "where": "Hall of Termination"},
+{"id": "rotn-story-17-den", "name": "Enter the Den of Behemoths", "view": "story", "group": "ch8", "safe": "The way down opens", "where": "Den of Behemoths"},
+{"id": "rotn-story-18-valefar", "name": "Defeat Valefar", "view": "story", "group": "ch8", "safe": "Final descent: first boss"},
+{"id": "rotn-medal-valefar", "name": "Valefar Medal", "view": "story", "group": "ch8", "safe": "Medal: Final descent: first boss", "medalOf": "rotn-story-18-valefar"},
+{"id": "rotn-story-19-gremory", "name": "Defeat Gremory", "view": "story", "group": "ch8", "safe": "Final descent: second boss", "where": "Glacial Tomb"},
+{"id": "rotn-medal-gremory", "name": "Gremory Medal", "view": "story", "group": "ch8", "safe": "Medal: Final descent: second boss", "medalOf": "rotn-story-19-gremory", "where": "Glacial Tomb"},
+{"id": "rotn-story-20-dominique", "name": "Defeat Dominique", "view": "story", "group": "ch8", "safe": "Final descent: third boss", "where": "Glacial Tomb"},
+{"id": "rotn-medal-dominique", "name": "Dominique Medal", "view": "story", "group": "ch8", "safe": "Medal: Final descent: third boss", "medalOf": "rotn-story-20-dominique", "where": "Glacial Tomb"},
+{"id": "rotn-story-21-bael", "name": "Defeat Bael", "view": "story", "group": "ch8", "safe": "Final descent: last boss"},
+{"id": "rotn-medal-bael", "name": "Bael Medal", "view": "story", "group": "ch8", "safe": "Medal: Final descent: last boss", "medalOf": "rotn-story-21-bael"},
+{"id": "rotn-lindsay-husband", "name": "Avenge the Death of My Husband!", "view": "quests", "group": "lindsay", "how": "Kill 5 Mortes · Reward: Ring ×3"},
+{"id": "rotn-lindsay-rosaly", "name": "Avenge the Death of Rosaly!", "view": "quests", "group": "lindsay", "how": "Kill 3 Dullahammers · Reward: Uni Rice Bowl ×3"},
+{"id": "rotn-lindsay-annette", "name": "Avenge the Death of Annette!", "view": "quests", "group": "lindsay", "how": "Kill 4 Gieremunds · Reward: Hemp ×5"},
+{"id": "rotn-lindsay-lisa", "name": "Avenge the Death of Lisa!", "view": "quests", "group": "lindsay", "how": "Kill 2 Sabnocks · Reward: Brigandine"},
+{"id": "rotn-lindsay-simon", "name": "Avenge the Death of Simon!", "view": "quests", "group": "lindsay", "how": "Kill 4 Barbatos · Reward: Obsidian ×5"},
+{"id": "rotn-lindsay-porter", "name": "Avenge the Death of Porter!", "view": "quests", "group": "lindsay", "how": "Kill 4 Demons · Reward: Steel ×5"},
+{"id": "rotn-lindsay-dan", "name": "Avenge the Death of Dan!", "view": "quests", "group": "lindsay", "how": "Kill 3 Wolfmen · Reward: Hair Apparent III"},
+{"id": "rotn-lindsay-edward", "name": "Avenge the Death of Edward!", "view": "quests", "group": "lindsay", "how": "Kill 5 Shield Outsiders · Reward: Silver ×3"},
+{"id": "rotn-lindsay-shawn", "name": "Avenge the Death of Shawn!", "view": "quests", "group": "lindsay", "how": "Kill 4 Assassins · Reward: Cutpurse's Ring"},
+{"id": "rotn-lindsay-dario", "name": "Avenge the Death of Dario!", "view": "quests", "group": "lindsay", "how": "Kill 6 Ocypetes · Reward: Heavy Cream ×5"},
+{"id": "rotn-lindsay-trevor", "name": "Avenge the Death of Trevor!", "view": "quests", "group": "lindsay", "how": "Kill 5 Axe Outsiders · Reward: Damascus ×3"},
+{"id": "rotn-lindsay-mathius", "name": "Avenge the Death of Mathius!", "view": "quests", "group": "lindsay", "how": "Kill 6 Archdemons · Reward: Platinum ×2"},
+{"id": "rotn-lindsay-martha", "name": "Avenge the Death of Martha!", "view": "quests", "group": "lindsay", "how": "Kill 8 Deeseamas · Reward: Speed Belt"},
+{"id": "rotn-lindsay-soleiyu", "name": "Avenge the Death of Soleiyu!", "view": "quests", "group": "lindsay", "how": "Kill 4 Living Fossils · Reward: Crystal ×2"},
+{"id": "rotn-lindsay-carl", "name": "Avenge the Death of Carl!", "view": "quests", "group": "lindsay", "how": "Kill 6 Lamashtus · Reward: Diamond"},
+{"id": "rotn-lindsay-mitta", "name": "Avenge the Death of Mitta!", "view": "quests", "group": "lindsay", "how": "Kill 13 Gusions · Reward: Crimsonite"},
+{"id": "rotn-lindsay-sypha", "name": "Avenge the Death of Sypha!", "view": "quests", "group": "lindsay", "how": "Kill 6 Demon Lords · Reward: Bixbite"},
+{"id": "rotn-lindsay-juste", "name": "Avenge the Death of Juste!", "view": "quests", "group": "lindsay", "how": "Kill Millionaire's Bane · Reward: Gold Power Ring"},
+{"id": "rotn-lindsay-richter", "name": "Avenge the Death of Richter!", "view": "quests", "group": "lindsay", "how": "Kill the Revenant · Reward: Bandit Blade"},
+{"id": "rotn-lindsay-julius", "name": "Avenge the Death of Julius!", "view": "quests", "group": "lindsay", "how": "Kill IGA · Reward: Sword Whip", "note": "Needs the IGA's Back Pack DLC."},
+{"id": "rotn-abigail-catherine", "name": "In Memory of Catherine", "view": "quests", "group": "abigail", "how": "Bring: Tunic · Reward: Rice ×5"},
+{"id": "rotn-abigail-caleb", "name": "In Memory of Caleb", "view": "quests", "group": "abigail", "how": "Bring: Ring · Reward: Safe Ring"},
+{"id": "rotn-abigail-noel", "name": "In Memory of Noel", "view": "quests", "group": "abigail", "how": "Bring: Brigandine · Reward: Pizza ×3"},
+{"id": "rotn-abigail-morris", "name": "In Memory of Morris", "view": "quests", "group": "abigail", "how": "Bring: Bat Wings · Reward: Chocolate Cake ×3"},
+{"id": "rotn-abigail-talia", "name": "In Memory of Talia", "view": "quests", "group": "abigail", "how": "Bring: Rhava Búral · Reward: Toy Shoes"},
+{"id": "rotn-abigail-norah", "name": "In Memory of Norah", "view": "quests", "group": "abigail", "how": "Bring: Flame Ring · Reward: Eye of Horus"},
+{"id": "rotn-abigail-edith", "name": "In Memory of Edith", "view": "quests", "group": "abigail", "how": "Bring: Tea Dress · Reward: Hair Apparent IX"},
+{"id": "rotn-abigail-alba", "name": "In Memory of Alba", "view": "quests", "group": "abigail", "how": "Bring: Hound Vest · Reward: Cowboy Hat"},
+{"id": "rotn-abigail-dennis", "name": "In Memory of Dennis", "view": "quests", "group": "abigail", "how": "Bring: Flame Circlet · Reward: Warlock's Necklace"},
+{"id": "rotn-abigail-lily", "name": "In Memory of Lily", "view": "quests", "group": "abigail", "how": "Bring: Silver Tiara · Reward: Chicken Casserole ×3"},
+{"id": "rotn-abigail-wanda", "name": "In Memory of Wanda", "view": "quests", "group": "abigail", "how": "Bring: Silk Dress · Reward: Maid's Hairband"},
+{"id": "rotn-abigail-rachel", "name": "In Memory of Rachel", "view": "quests", "group": "abigail", "how": "Bring: Ribbon · Reward: Silver Power Ring"},
+{"id": "rotn-abigail-nadia", "name": "In Memory of Nadia", "view": "quests", "group": "abigail", "how": "Bring: Diamond · Reward: Majestic Plate"},
+{"id": "rotn-abigail-enos", "name": "In Memory of Enos", "view": "quests", "group": "abigail", "how": "Bring: Orichalcum · Reward: Forneus Meunière ×3"},
+{"id": "rotn-abigail-george", "name": "In Memory of George", "view": "quests", "group": "abigail", "how": "Bring: Ancient Tiara · Reward: Solomon's Ring"},
+{"id": "rotn-susie-rice-ball", "name": "Craving a Portable Snack", "view": "quests", "group": "susie", "how": "Serve: Rice Ball · Reward: Thorn Whip"},
+{"id": "rotn-susie-pizza", "name": "Craving Something Irresistible", "view": "quests", "group": "susie", "how": "Serve: Pizza · Reward: Convex Glasses"},
+{"id": "rotn-susie-fried-potatoes", "name": "Craving Fried Finger Food", "view": "quests", "group": "susie", "how": "Serve: Fried Potatoes · Reward: Tsurumaru"},
+{"id": "rotn-susie-corn-chowder", "name": "Craving Yellow Kernels", "view": "quests", "group": "susie", "how": "Serve: Corn Chowder · Reward: Apron"},
+{"id": "rotn-susie-gratin", "name": "Craving a Baked Dish", "view": "quests", "group": "susie", "how": "Serve: Macaroni Gratin · Reward: Kukri"},
+{"id": "rotn-susie-cookies", "name": "Craving a Classic Sweet", "view": "quests", "group": "susie", "how": "Serve: Cookies · Reward: Hair Apparent IV"},
+{"id": "rotn-susie-curry", "name": "Craving Something Spicy", "view": "quests", "group": "susie", "how": "Serve: Curry & Rice · Reward: Berdiche"},
+{"id": "rotn-susie-omurice", "name": "Craving a Novel Idea", "view": "quests", "group": "susie", "how": "Serve: Omurice · Reward: Gondo-Shizunori"},
+{"id": "rotn-susie-crepe", "name": "Craving a Rolled Up Treat", "view": "quests", "group": "susie", "how": "Serve: Strawberry Crepe · Reward: Feather Robe"},
+{"id": "rotn-susie-spaghetti", "name": "Craving Saucy Strands", "view": "quests", "group": "susie", "how": "Serve: Classic Spaghetti · Reward: Murgleis"},
+{"id": "rotn-susie-lemonade", "name": "Craving Something Refreshing", "view": "quests", "group": "susie", "how": "Serve: Lemonade · Reward: Duelist's Guard"},
+{"id": "rotn-susie-cutlet", "name": "Craving Something Breaded", "view": "quests", "group": "susie", "how": "Serve: Pork Cutlet · Reward: Dojigiri"},
+{"id": "rotn-susie-souffle", "name": "Craving Something Fluffy", "view": "quests", "group": "susie", "how": "Serve: Egg Soufflé · Reward: Misericorde"},
+{"id": "rotn-susie-chiffon", "name": "Craving a Miracle", "view": "quests", "group": "susie", "how": "Serve: Chiffon Cake · Reward: Fangshi Scarf"},
+{"id": "rotn-susie-chicken", "name": "Craving a Crispy Skin", "view": "quests", "group": "susie", "how": "Serve: Chicken Sauté · Reward: Kaladanda"},
+{"id": "rotn-susie-uni", "name": "Craving Something with Sea Urchin", "view": "quests", "group": "susie", "how": "Serve: Uni Rice Bowl · Reward: Lethality Ring"},
+{"id": "rotn-susie-risotto", "name": "Craving Risotto", "view": "quests", "group": "susie", "how": "Serve: Apple Risotto · Reward: Demon Necklace"},
+{"id": "rotn-susie-ramen", "name": "Craving Noodles in Broth", "view": "quests", "group": "susie", "how": "Serve: Soy Ramen · Reward: Gambler's Ring"},
+{"id": "rotn-susie-forneus", "name": "Craving Something That Falls Apart", "view": "quests", "group": "susie", "how": "Serve: Simmered Forneus · Reward: Dáinsleif"},
+{"id": "rotn-susie-sukiyaki", "name": "Craving a Beef Hot Pot", "view": "quests", "group": "susie", "how": "Serve: Sukiyaki · Reward: 8-bit Nightmare"},
+{"id": "rotn-susie-steak", "name": "Craving Something Life Changing", "view": "quests", "group": "susie", "how": "Serve: Exquisite Steak · Reward: Recycle Hat"},
+{"id": "rotn-benjamin-1", "name": "The Stranded Man", "view": "quests", "group": "benjamin", "how": "Entrance · Reward: 1,000G"},
+{"id": "rotn-benjamin-2", "name": "The Still Stranded Man", "view": "quests", "group": "benjamin", "how": "Forbidden Underground Waterway · Reward: 5,000G"},
+{"id": "rotn-benjamin-3", "name": "Why, Stranded Man", "view": "quests", "group": "benjamin", "how": "Oriental Sorcery Laboratory · Reward: 10,000G"},
+{"id": "rotn-boss-carpenter", "name": "Defeat the Master Carpenter", "view": "secrets", "group": "doors", "how": "Oriental Sorcery Laboratory · Needs the Carpenter's Key"},
+{"id": "rotn-boss-revenant", "name": "Defeat the Revenant", "view": "secrets", "group": "doors", "how": "Garden of Silence · Needs the matching key"},
+{"id": "rotn-boss-millionaire", "name": "Defeat Millionaire's Bane", "view": "secrets", "group": "doors", "how": "Hall of Termination · Needs the Millionaire's Key"},
+{"id": "rotn-boss-abyssal", "name": "Defeat the Abyssal Guardian", "view": "secrets", "group": "hidden", "how": "Livre Ex Machina, on a return visit"},
+{"id": "rotn-medal-abyssal", "name": "Abyssal Guardian Medal", "view": "secrets", "group": "hidden", "medalOf": "rotn-boss-abyssal"},
+{"id": "rotn-find-8bit", "name": "Find the Way Into the 8-bit Nightmare", "view": "secrets", "group": "hidden", "how": "A secret room inside a secret room in the Hall of Termination"},
+{"id": "rotn-boss-overlord", "name": "Defeat the Eight Bit Overlord", "view": "secrets", "group": "hidden", "how": "At the far right end of the 8-bit Nightmare"},
+{"id": "rotn-medal-overlord", "name": "8-bit Overlord Medal", "view": "secrets", "group": "hidden", "medalOf": "rotn-boss-overlord"},
+{"id": "rotn-boss-od", "name": "Defeat Orlok Dracule", "view": "secrets", "group": "hidden", "safe": "The invitation-only fight", "how": "Fill in at least 99% of the map, then visit the librarian wearing the Tome of Conquest."},
+{"id": "rotn-medal-od", "name": "OD Medal", "view": "secrets", "group": "hidden", "safe": "Medal: The invitation-only fight", "medalOf": "rotn-boss-od"},
+{"id": "rotn-boss-iga", "name": "Defeat IGA", "view": "secrets", "group": "hidden", "how": "IGA's Back Pack DLC · A very late-game fight"},
+{"id": "rotn-medal-iga", "name": "IGA Medal", "view": "secrets", "group": "hidden", "medalOf": "rotn-boss-iga"},
+{"id": "rotn-find-deadlands", "name": "Find the Dead Lands", "view": "secrets", "group": "cross", "how": "Buy the Crown of Creation for 1G in Dominique's shop, wear it, and ride the train from left to right."},
+{"id": "rotn-boss-breeder", "name": "Defeat the Breeder", "view": "secrets", "group": "cross", "how": "At the end of the Dead Lands"},
+{"id": "rotn-find-tunnels", "name": "Find the Tunnels", "view": "secrets", "group": "cross", "how": "Opens late in the story. Look for a new marked room on the map."},
+{"id": "rotn-boss-guardian", "name": "Defeat the Guardian", "view": "secrets", "group": "cross", "how": "At the end of the Tunnels", "note": "Only one fight per playthrough."},
+{"id": "rotn-hunt-kunekune", "name": "Hunt Down the Kunekune", "view": "secrets", "group": "demon44", "how": "Ride the train and look very carefully. The train ride is on a timer."},
+{"id": "rotn-end-flicker", "name": "Just a Flicker", "view": "endings", "group": "endings", "safe": "An early ending", "note": "Closed off for this file once the story moves past the throne room."},
+{"id": "rotn-end-usurper", "name": "Usurper", "view": "endings", "group": "endings", "safe": "A second early ending", "note": "Closed off for this file once the story moves past the throne room."},
+{"id": "rotn-end-dethroned", "name": "Dethroned", "view": "endings", "group": "endings", "safe": "The full ending"},
+{"id": "rotn-diff-normal", "name": "Finish on Normal", "view": "endings", "group": "difficulty"},
+{"id": "rotn-diff-hard", "name": "Finish on Hard", "view": "endings", "group": "difficulty"},
+{"id": "rotn-diff-nightmare", "name": "Finish on Nightmare", "view": "endings", "group": "difficulty"},
+{"id": "rotn-zangetsu-boss", "name": "Beat Your First Boss as Zangetsu", "view": "modes", "group": "heroes"},
+{"id": "rotn-zangetsu-clear", "name": "Finish the Game as Zangetsu", "view": "modes", "group": "heroes"},
+{"id": "rotn-bloodless-boss", "name": "Beat Your First Boss as Bloodless", "view": "modes", "group": "heroes"},
+{"id": "rotn-bloodless-clear", "name": "Finish the Game as Bloodless", "view": "modes", "group": "heroes"},
+{"id": "rotn-aurora-boss", "name": "Beat Your First Boss as Aurora", "view": "modes", "group": "heroes"},
+{"id": "rotn-aurora-clear", "name": "Finish the Game as Aurora", "view": "modes", "group": "heroes"},
+{"id": "rotn-rush-1", "name": "Clear Course 1", "view": "modes", "group": "rush", "how": "First clear pays a 16-bit Coin"},
+{"id": "rotn-rush-2", "name": "Clear Course 2", "view": "modes", "group": "rush", "how": "First clear pays a 32-bit Coin"},
+{"id": "rotn-revenge-andrealphus", "name": "Win as Andrealphus", "view": "modes", "group": "revenge"},
+{"id": "rotn-revenge-bathin", "name": "Win as Bathin", "view": "modes", "group": "revenge"},
+{"id": "rotn-revenge-bloodless", "name": "Win as Bloodless", "view": "modes", "group": "revenge"},
+{"id": "rotn-revenge-gremory", "name": "Win as Gremory", "view": "modes", "group": "revenge"},
+{"id": "rotn-speedrun-clear", "name": "Finish a Speed Run", "view": "modes", "group": "speed"},
+{"id": "rotn-random-start", "name": "Start a Randomizer Run", "view": "modes", "group": "tryit"},
+{"id": "rotn-random-clear", "name": "Finish One Randomizer Run", "view": "modes", "group": "tryit", "how": "Any settings you like"},
+{"id": "rotn-chaos-try", "name": "Play Chaos Mode Solo", "view": "modes", "group": "tryit"},
+{"id": "rotn-chaos-best", "name": "Beat Your Own First Chaos Run", "view": "modes", "group": "tryit"},
+{"id": "rotn-classic-stage-1", "name": "Clear Stage 1", "view": "classic", "group": "cstages", "how": "Boss: Giant Bat"},
+{"id": "rotn-classic-stage-2", "name": "Clear Stage 2", "view": "classic", "group": "cstages", "how": "Boss: Giant Dullahammer Head"},
+{"id": "rotn-classic-stage-3", "name": "Clear Stage 3", "view": "classic", "group": "cstages", "how": "Boss: Doppelgangers"},
+{"id": "rotn-classic-stage-4", "name": "Clear Stage 4", "view": "classic", "group": "cstages", "how": "Boss: Wolfman and Simian"},
+{"id": "rotn-classic-stage-5", "name": "Clear Stage 5", "view": "classic", "group": "cstages", "how": "On Normal and Hard the last fight has an extra phase"},
+{"id": "rotn-cdiff-easy", "name": "Clear Classic Mode on Easy", "view": "classic", "group": "cdiff"},
+{"id": "rotn-cdiff-normal", "name": "Clear Classic Mode on Normal", "view": "classic", "group": "cdiff"},
+{"id": "rotn-cdiff-hard", "name": "Clear Classic Mode on Hard", "view": "classic", "group": "cdiff"},
+{"id": "rotn-c2-fort-1", "name": "Defeat Bathin in the Infernal Fortress", "view": "classic", "group": "forts", "safe": "Boss of the Infernal Fortress"},
+{"id": "rotn-c2-fort-2", "name": "Defeat Valefar in the Clockwork Nightmare", "view": "classic", "group": "forts", "safe": "Boss of the Clockwork Nightmare"},
+{"id": "rotn-c2-fort-3", "name": "Defeat Focalor in the Fallen City", "view": "classic", "group": "forts", "safe": "Boss of the Fallen City"},
+{"id": "rotn-c2-fort-4", "name": "Defeat Gremory in the Furnace of Dis", "view": "classic", "group": "forts", "safe": "Boss of the Furnace of Dis"},
+{"id": "rotn-c2-bael", "name": "Defeat Bael in Pandemonium", "view": "classic", "group": "forts", "safe": "The last fight", "note": "The ending you get is settled before this fight. Keep a save from outside if you want the others."},
+{"id": "rotn-c2-hunter-carpenter", "name": "Hunt Down the Master Carpenter", "view": "classic", "group": "hunters", "safe": "Hunter one"},
+{"id": "rotn-c2-hunter-revenant", "name": "Hunt Down the Revenant", "view": "classic", "group": "hunters", "safe": "Hunter two"},
+{"id": "rotn-c2-hunter-wolfman", "name": "Hunt Down the Silver Wolfman", "view": "classic", "group": "hunters", "safe": "Hunter three"},
+{"id": "rotn-c2-hunter-fourth", "name": "Hunt Down the Fourth Hunter", "view": "classic", "group": "hunters", "safe": "Hunter four"},
+{"id": "rotn-c2-end-bad", "name": "The Bad Ending", "view": "classic", "group": "c2ends", "safe": "The ending for the impatient", "how": "Reached with loose ends on both counts"},
+{"id": "rotn-c2-end-bitter", "name": "The Bitter Ending", "view": "classic", "group": "c2ends", "safe": "The ending for the nearly thorough", "how": "Reached with all the hidden pages or all the Hunters, but not both"},
+{"id": "rotn-c2-end-true", "name": "The True Ending", "view": "classic", "group": "c2ends", "safe": "The ending for the thorough", "how": "Reached with all sixteen hidden pages and all four Hunters"},
+{"id": "rotn-c2-duke-clean", "name": "Beat Any Duke of Hell Without Taking Damage", "view": "classic", "group": "c2extra"},
+{"id": "rotn-c2-hunter-clean", "name": "Beat Any Hunter Without Taking Damage", "view": "classic", "group": "c2extra"},
+{"id": "rotn-c2-tough", "name": "Finish on the Tougher Setting", "view": "classic", "group": "c2extra"},
+{"id": "rotn-c2-omurice", "name": "Bring the Paulina Merchant His Omurice", "view": "classic", "group": "c2extra"}
+];
+/* One plain object per achievement. "toast" is the victory line; the overlay reads it too. */
+const ACHIEVEMENTS=[
+{"id": "rotn-ach-0001", "title": "Calamari Fritti", "desc": "Defeat Vepar", "points": 8, "toast": "Ten minutes on a boat and you've already battered the seafood. Lovely start.", "cat": "Story", "req": ["rotn-story-01-vepar"], "secret": ["Boss of the Galleon Minerva", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0002", "title": "Village People", "desc": "Reach Arvantville", "points": 5, "toast": "Population: a handful. Morale: dreadful. Property prices: extremely reasonable.", "cat": "Story", "req": ["rotn-story-02-arvantville"]},
+{"id": "rotn-ach-0003", "title": "Land Legs", "desc": "Complete Every Step of the Voyage", "points": 4, "toast": "Ship behind you, castle in front of you. The sensible option was the ship.", "cat": "Story", "req": ["rotn-story-01-vepar", "rotn-story-02-arvantville"]},
+{"id": "rotn-ach-0004", "title": "First Dates", "desc": "Survive the Duel With Zangetsu", "points": 8, "toast": "He tried to cut you in half and then gave you advice. We all know someone like that.", "cat": "Story", "req": ["rotn-story-03-zangetsu"], "secret": ["The duel at the Entrance", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0005", "title": "Talk to the Hand", "desc": "Defeat Craftwork", "points": 8, "toast": "Kraftwerk were better live, but this lot had more hands.", "cat": "Story", "req": ["rotn-story-04-craftwork"], "secret": ["Boss guarding the Entrance", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0006", "title": "No Cold Callers", "desc": "Complete Every Step at the Front Door", "points": 5, "toast": "Most people ring the bell. You went with structural damage.", "cat": "Story", "req": ["rotn-story-03-zangetsu", "rotn-story-04-craftwork"]},
+{"id": "rotn-ach-0007", "title": "High Heels, Higher Kicks", "desc": "Defeat Andrealphus", "points": 9, "toast": "Those legs went on for days. So did the fight, to be honest.", "cat": "Story", "req": ["rotn-story-05-andrealphus"], "secret": ["Boss of Livre Ex Machina", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0008", "title": "Two Heads Are Worse Than One", "desc": "Defeat Valac", "points": 9, "toast": "Twice the teeth, half the brain. Somebody should have told it towers are load-bearing.", "cat": "Story", "req": ["rotn-story-06-valac"], "secret": ["Boss of the Towers of Twin Dragons", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0009", "title": "Upper Class", "desc": "Complete Every Step of the Upper Castle", "points": 6, "toast": "Look at you, swanning about upstairs like you own the place.", "cat": "Story", "req": ["rotn-story-05-andrealphus", "rotn-story-06-valac"]},
+{"id": "rotn-ach-0010", "title": "Mind the Gap", "desc": "Board the Train", "points": 5, "toast": "Demonic, driverless and somehow still running on time. Take notes, Northern Rail.", "cat": "Story", "req": ["rotn-story-07-train"]},
+{"id": "rotn-ach-0011", "title": "Cancelled Due to Miriam", "desc": "Defeat the Glutton Train", "points": 9, "toast": "We apologise for the disruption to your service. The disruption had a sword.", "cat": "Story", "req": ["rotn-story-08-glutton"], "secret": ["Boss of the Bridge of Evil", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0012", "title": "Rebound Relationship", "desc": "Defeat Bathin", "points": 10, "toast": "He bounced off every wall in the room and still couldn't get away from you.", "cat": "Story", "req": ["rotn-story-09-bathin"], "secret": ["Boss of the Underground Sorcery Laboratory", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0013", "title": "Season Ticket", "desc": "Complete Every Step of the Night Train", "points": 7, "toast": "End of the line. Please take all belongings and severed limbs with you.", "cat": "Story", "req": ["rotn-story-07-train", "rotn-story-08-glutton", "rotn-story-09-bathin"]},
+{"id": "rotn-ach-0014", "title": "Bath Time's Over", "desc": "Defeat Bloodless", "points": 11, "toast": "She was having such a lovely soak, too. Rude, really.", "cat": "Story", "req": ["rotn-story-10-bloodless"], "secret": ["First boss in the Hall of Termination", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0015", "title": "Verruca Socks Advised", "desc": "Dive Beneath the Forbidden Underground Waterway", "points": 6, "toast": "No lifeguard, no lanes, and definitely no bombing. In you go.", "cat": "Story", "req": ["rotn-story-11-waterway"]},
+{"id": "rotn-ach-0016", "title": "Bloody Wet Through", "desc": "Complete Every Step of Blood and Water", "points": 6, "toast": "One part red, one part green, all of it down your boots.", "cat": "Story", "req": ["rotn-story-10-bloodless", "rotn-story-11-waterway"]},
+{"id": "rotn-ach-0017", "title": "Respect Your Elders", "desc": "Defeat Alfred", "points": 10, "toast": "You just beat up a pensioner in a desert. I'm not angry, I'm impressed.", "cat": "Story", "req": ["rotn-story-12-alfred"], "secret": ["Boss of the Hidden Desert", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0018", "title": "I Hate Me Too", "desc": "Defeat the Doppelganger", "points": 10, "toast": "Therapy would have been cheaper. Less satisfying, mind.", "cat": "Story", "req": ["rotn-story-13-doppelganger"], "secret": ["Boss of the Secret Sorcery Laboratory", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0019", "title": "Sand in Everything", "desc": "Complete Every Step of Sand and Secrets", "points": 7, "toast": "You'll be shaking that out of your coat until Christmas.", "cat": "Story", "req": ["rotn-story-12-alfred", "rotn-story-13-doppelganger"]},
+{"id": "rotn-ach-0020", "title": "Horses for Corpses", "desc": "Defeat Orobas", "points": 10, "toast": "Neigh means neigh.", "cat": "Story", "req": ["rotn-story-14-orobas"], "secret": ["Boss of the Inferno Cave", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0021", "title": "Best of Three", "desc": "Win the Rematch With Zangetsu", "points": 12, "toast": "You've met his sword, you've met his temper, and now you've met his respect. Grudging, obviously.", "cat": "Story", "req": ["rotn-story-15-true-zangetsu"], "secret": ["Boss of the Oriental Sorcery Laboratory", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0022", "title": "Old Flames", "desc": "Settle Things With Gebel", "points": 12, "toast": "Childhood friends, eh? Most people just mute each other on Facebook.", "cat": "Story", "req": ["rotn-story-16-gebel"], "secret": ["The throne room showdown", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0023", "title": "Game of Thorns", "desc": "Complete Every Step of Fire, Steel and the Throne", "points": 9, "toast": "Lava, swordsmen and a very awkward reunion. Busy week.", "cat": "Story", "req": ["rotn-story-14-orobas", "rotn-story-15-true-zangetsu", "rotn-story-16-gebel"]},
+{"id": "rotn-ach-0024", "title": "Big Lads Only", "desc": "Enter the Den of Behemoths", "points": 6, "toast": "Everything in here is enormous. Feel free to feel small.", "cat": "Story", "req": ["rotn-story-17-den"], "secret": ["The way down opens", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0025", "title": "The House Always Loses", "desc": "Defeat Valefar", "points": 12, "toast": "He gambled on you being rubbish. Poor form guide, that.", "cat": "Story", "req": ["rotn-story-18-valefar"], "secret": ["Final descent: first boss", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0026", "title": "Moon and Gone", "desc": "Defeat Gremory", "points": 13, "toast": "All that time hiding behind the moon, and you still found her. Creepy, but effective.", "cat": "Story", "req": ["rotn-story-19-gremory"], "secret": ["Final descent: second boss", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0027", "title": "No Refunds", "desc": "Defeat Dominique", "points": 14, "toast": "All that money you spent in her shop. That's customer loyalty for you.", "cat": "Story", "req": ["rotn-story-20-dominique"], "secret": ["Final descent: third boss", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0028", "title": "Three Heads, No Clue", "desc": "Defeat Bael", "points": 16, "toast": "King of the demons, and he went down like a pub quiz machine. Take a bow, you absolute menace.", "cat": "Story", "req": ["rotn-story-21-bael"], "secret": ["Final descent: last boss", "Hidden until earned. Keep playing the story."]},
+{"id": "rotn-ach-0029", "title": "Rock Bottom", "desc": "Complete Every Step of the Final Descent", "points": 13, "toast": "There is no further down. You checked. You killed it.", "cat": "Story", "req": ["rotn-story-17-den", "rotn-story-18-valefar", "rotn-story-19-gremory", "rotn-story-20-dominique", "rotn-story-21-bael"]},
+{"id": "rotn-ach-0030", "title": "Well, That Was Quick", "desc": "See the Just a Flicker Ending", "points": 20, "toast": "Job done, credits up, home for tea. You do feel like you missed something, though, don't you?", "cat": "Endings", "req": ["rotn-end-flicker"], "secret": ["An early ending", "Hidden until earned. One of three ways to finish."]},
+{"id": "rotn-ach-0031", "title": "Hostile Takeover", "desc": "See the Usurper Ending", "points": 30, "toast": "Technically that's a win. Technically so was the iceberg.", "cat": "Endings", "req": ["rotn-end-usurper"], "secret": ["A second early ending", "Hidden until earned. One of three ways to finish."]},
+{"id": "rotn-ach-0032", "title": "Till Death Do Us Smart", "desc": "See the Dethroned Ending", "points": 50, "toast": "That's the proper one. Castle down, conscience mostly clear, coat still immaculate.", "cat": "Endings", "req": ["rotn-end-dethroned"], "secret": ["The full ending", "Hidden until earned. One of three ways to finish."]},
+{"id": "rotn-ach-0033", "title": "Could Do Better", "desc": "See the Bad Ending in Classic II", "points": 12, "toast": "A crown, a kingdom and an eternity of regret. Still, nice crown.", "cat": "Endings", "req": ["rotn-c2-end-bad"], "secret": ["Classic II: the ending for the impatient", "Hidden until earned."]},
+{"id": "rotn-ach-0034", "title": "So Close, So Crystal", "desc": "See the Bitter Ending in Classic II", "points": 18, "toast": "They call it bitter for a reason. Have a biscuit.", "cat": "Endings", "req": ["rotn-c2-end-bitter"], "secret": ["Classic II: the ending for the nearly thorough", "Hidden until earned."]},
+{"id": "rotn-ach-0035", "title": "Every Last Page", "desc": "See the True Ending in Classic II", "points": 30, "toast": "No stone unturned, no wall unwhipped. You are exactly the sort of person this was made for.", "cat": "Endings", "req": ["rotn-c2-end-true"], "secret": ["Classic II: the ending for the thorough", "Hidden until earned."]},
+{"id": "rotn-ach-0036", "title": "What a Night", "desc": "Complete the Story and Roll the Credits", "points": 100, "toast": "You walked into a demon castle in a corset and heels and it was the castle that needed help. Bloody marvellous.", "cat": "Endings", "req": {"any": [["rotn-story-01-vepar", "rotn-story-02-arvantville", "rotn-story-03-zangetsu", "rotn-story-04-craftwork", "rotn-story-05-andrealphus", "rotn-story-06-valac", "rotn-story-07-train", "rotn-story-08-glutton", "rotn-story-09-bathin", "rotn-story-16-gebel", "rotn-end-flicker"], ["rotn-story-01-vepar", "rotn-story-02-arvantville", "rotn-story-03-zangetsu", "rotn-story-04-craftwork", "rotn-story-05-andrealphus", "rotn-story-06-valac", "rotn-story-07-train", "rotn-story-08-glutton", "rotn-story-09-bathin", "rotn-story-10-bloodless", "rotn-story-11-waterway", "rotn-story-12-alfred", "rotn-story-13-doppelganger", "rotn-story-14-orobas", "rotn-story-15-true-zangetsu", "rotn-story-16-gebel", "rotn-end-usurper"], ["rotn-story-01-vepar", "rotn-story-02-arvantville", "rotn-story-03-zangetsu", "rotn-story-04-craftwork", "rotn-story-05-andrealphus", "rotn-story-06-valac", "rotn-story-07-train", "rotn-story-08-glutton", "rotn-story-09-bathin", "rotn-story-10-bloodless", "rotn-story-11-waterway", "rotn-story-12-alfred", "rotn-story-13-doppelganger", "rotn-story-14-orobas", "rotn-story-15-true-zangetsu", "rotn-story-16-gebel", "rotn-story-17-den", "rotn-story-18-valefar", "rotn-story-19-gremory", "rotn-story-20-dominique", "rotn-story-21-bael", "rotn-end-dethroned"]]}},
+{"id": "rotn-ach-0037", "title": "Till Death Did They Part", "desc": "Complete Avenge the Death of My Husband", "points": 1, "toast": "Five of them for one of him. The exchange rate in this village is savage.", "cat": "Quests", "req": ["rotn-lindsay-husband"]},
+{"id": "rotn-ach-0038", "title": "Heads Will Roll", "desc": "Complete Avenge the Death of Rosaly", "points": 1, "toast": "And they did. Right across the floor. One of them winked.", "cat": "Quests", "req": ["rotn-lindsay-rosaly"]},
+{"id": "rotn-ach-0039", "title": "Bad Dog", "desc": "Complete Avenge the Death of Annette", "points": 1, "toast": "Sit. Stay. Stay dead.", "cat": "Quests", "req": ["rotn-lindsay-annette"]},
+{"id": "rotn-ach-0040", "title": "Shield Your Eyes", "desc": "Complete Avenge the Death of Lisa", "points": 1, "toast": "A lion in armour. Somebody at Demon HQ had a budget.", "cat": "Quests", "req": ["rotn-lindsay-lisa"]},
+{"id": "rotn-ach-0041", "title": "Good Hunting", "desc": "Complete Avenge the Death of Simon", "points": 1, "toast": "A man named Simon, undone by the forces of darkness. There's a first time for everything.", "cat": "Quests", "req": ["rotn-lindsay-simon"]},
+{"id": "rotn-ach-0042", "title": "Speak of the Devils", "desc": "Complete Avenge the Death of Porter", "points": 1, "toast": "Demons, called Demons. The naming committee went home early that day.", "cat": "Quests", "req": ["rotn-lindsay-porter"]},
+{"id": "rotn-ach-0043", "title": "Howl Do You Do", "desc": "Complete Avenge the Death of Dan", "points": 1, "toast": "Three wolfmen down, and one free haircut magazine. Coincidence?", "cat": "Quests", "req": ["rotn-lindsay-dan"]},
+{"id": "rotn-ach-0044", "title": "Shields Down", "desc": "Complete Avenge the Death of Edward", "points": 1, "toast": "The clue was in the name. The shields were on the outside.", "cat": "Quests", "req": ["rotn-lindsay-edward"]},
+{"id": "rotn-ach-0045", "title": "Assassinate the Assassins", "desc": "Complete Avenge the Death of Shawn", "points": 1, "toast": "They're supposed to be the sneaky ones. Embarrassing all round.", "cat": "Quests", "req": ["rotn-lindsay-shawn"]},
+{"id": "rotn-ach-0046", "title": "Clipped Wings", "desc": "Complete Avenge the Death of Dario", "points": 1, "toast": "Six angry birds and not a slingshot in sight.", "cat": "Quests", "req": ["rotn-lindsay-dario"]},
+{"id": "rotn-ach-0047", "title": "Axe to Grind", "desc": "Complete Avenge the Death of Trevor", "points": 1, "toast": "Great name, Trevor. Shame about the rest of it.", "cat": "Quests", "req": ["rotn-lindsay-trevor"]},
+{"id": "rotn-ach-0048", "title": "Middle Management", "desc": "Complete Avenge the Death of Mathius", "points": 1, "toast": "Arch by name, arch by eyebrow, flat on their backs by lunchtime.", "cat": "Quests", "req": ["rotn-lindsay-mathius"]},
+{"id": "rotn-ach-0049", "title": "Something Fishy", "desc": "Complete Avenge the Death of Martha", "points": 1, "toast": "Eight slippery beggars for one Martha. She must have made a cracking crumble.", "cat": "Quests", "req": ["rotn-lindsay-martha"]},
+{"id": "rotn-ach-0050", "title": "Extinct Again", "desc": "Complete Avenge the Death of Soleiyu", "points": 1, "toast": "Survived sixty-six million years. Didn't survive you.", "cat": "Quests", "req": ["rotn-lindsay-soleiyu"]},
+{"id": "rotn-ach-0051", "title": "Half a Dozen Regrets", "desc": "Complete Avenge the Death of Carl", "points": 2, "toast": "Six for Carl. He'd have been mortified by the fuss.", "cat": "Quests", "req": ["rotn-lindsay-carl"]},
+{"id": "rotn-ach-0052", "title": "Unlucky for Some", "desc": "Complete Avenge the Death of Mitta", "points": 2, "toast": "Thirteen. She asked for thirteen. Nobody is over it, are they?", "cat": "Quests", "req": ["rotn-lindsay-mitta"]},
+{"id": "rotn-ach-0053", "title": "Lords Reform", "desc": "Complete Avenge the Death of Sypha", "points": 2, "toast": "Six peers abolished in one sitting. Parliament has been trying that for a century.", "cat": "Quests", "req": ["rotn-lindsay-sypha"]},
+{"id": "rotn-ach-0054", "title": "Tax the Rich", "desc": "Complete Avenge the Death of Juste", "points": 2, "toast": "He had more gold than sense, and now he has neither.", "cat": "Quests", "req": ["rotn-lindsay-juste"]},
+{"id": "rotn-ach-0055", "title": "Dead Ringer", "desc": "Complete Avenge the Death of Richter", "points": 2, "toast": "One revenant, re-dead. Let's hope it sticks this time.", "cat": "Quests", "req": ["rotn-lindsay-richter"]},
+{"id": "rotn-ach-0056", "title": "Shoot the Messenger", "desc": "Complete Avenge the Death of Julius", "points": 3, "toast": "You've avenged Julius by killing the bloke who made the game. Bold feedback.", "cat": "Quests", "req": ["rotn-lindsay-julius"]},
+{"id": "rotn-ach-0057", "title": "Lindsay's Little List", "desc": "Complete Every Quest for Lindsay", "points": 10, "toast": "She never once asked how you were. Twenty murders and not so much as a cup of tea.", "cat": "Quests", "req": ["rotn-lindsay-husband", "rotn-lindsay-rosaly", "rotn-lindsay-annette", "rotn-lindsay-lisa", "rotn-lindsay-simon", "rotn-lindsay-porter", "rotn-lindsay-dan", "rotn-lindsay-edward", "rotn-lindsay-shawn", "rotn-lindsay-dario", "rotn-lindsay-trevor", "rotn-lindsay-mathius", "rotn-lindsay-martha", "rotn-lindsay-soleiyu", "rotn-lindsay-carl", "rotn-lindsay-mitta", "rotn-lindsay-sypha", "rotn-lindsay-juste", "rotn-lindsay-richter", "rotn-lindsay-julius"]},
+{"id": "rotn-ach-0058", "title": "Tunic for the Trouble", "desc": "Complete In Memory of Catherine", "points": 1, "toast": "A plain tunic for a plain grave. Quietly lovely, that.", "cat": "Quests", "req": ["rotn-abigail-catherine"]},
+{"id": "rotn-ach-0059", "title": "Put a Ring on It", "desc": "Complete In Memory of Caleb", "points": 1, "toast": "Bit late for the proposal, but it's the thought that counts.", "cat": "Quests", "req": ["rotn-abigail-caleb"]},
+{"id": "rotn-ach-0060", "title": "Armour and a Slice", "desc": "Complete In Memory of Noel", "points": 1, "toast": "You swapped a coat of armour for three pizzas. No notes.", "cat": "Quests", "req": ["rotn-abigail-noel"]},
+{"id": "rotn-ach-0061", "title": "Winging It", "desc": "Complete In Memory of Morris", "points": 1, "toast": "Bat wings for a grave, chocolate cake for you. This village is not well.", "cat": "Quests", "req": ["rotn-abigail-morris"]},
+{"id": "rotn-ach-0062", "title": "Sharp Dressed Memorial", "desc": "Complete In Memory of Talia", "points": 1, "toast": "Swapped a proper blade for squeaky shoes. Somewhere a blacksmith is weeping.", "cat": "Quests", "req": ["rotn-abigail-talia"]},
+{"id": "rotn-ach-0063", "title": "Eternal Flame", "desc": "Complete In Memory of Norah", "points": 1, "toast": "A burning ring. Johnny Cash would be proud.", "cat": "Quests", "req": ["rotn-abigail-norah"]},
+{"id": "rotn-ach-0064", "title": "Dressed for Tea", "desc": "Complete In Memory of Edith", "points": 1, "toast": "One tea dress, no tea, no Edith. Well, now I'm sad.", "cat": "Quests", "req": ["rotn-abigail-edith"]},
+{"id": "rotn-ach-0065", "title": "You Ain't Nothing But a Hound Vest", "desc": "Complete In Memory of Alba", "points": 1, "toast": "Turned up with a vest, left with a cowboy hat. Yee, and I cannot stress this enough, haw.", "cat": "Quests", "req": ["rotn-abigail-alba"]},
+{"id": "rotn-ach-0066", "title": "Crowning Glory", "desc": "Complete In Memory of Dennis", "points": 1, "toast": "You gave Dennis a flaming tiara. He'd have hated it. He'd have worn it.", "cat": "Quests", "req": ["rotn-abigail-dennis"]},
+{"id": "rotn-ach-0067", "title": "Silver Service", "desc": "Complete In Memory of Lily", "points": 1, "toast": "One silver tiara for three chicken casseroles. The Antiques Roadshow would like a word.", "cat": "Quests", "req": ["rotn-abigail-lily"]},
+{"id": "rotn-ach-0068", "title": "Smooth as Silk", "desc": "Complete In Memory of Wanda", "points": 1, "toast": "Wanda gets the frock, you get the headband. Somebody's doing the hoovering.", "cat": "Quests", "req": ["rotn-abigail-wanda"]},
+{"id": "rotn-ach-0069", "title": "Bow Selecta", "desc": "Complete In Memory of Rachel", "points": 1, "toast": "A ribbon. A simple ribbon. After the week you've had, bless it.", "cat": "Quests", "req": ["rotn-abigail-rachel"]},
+{"id": "rotn-ach-0070", "title": "Forever, Apparently", "desc": "Complete In Memory of Nadia", "points": 2, "toast": "You left an actual diamond on a grave in a village full of demons. That'll be there tomorrow.", "cat": "Quests", "req": ["rotn-abigail-nadia"]},
+{"id": "rotn-ach-0071", "title": "Mythical Meddle", "desc": "Complete In Memory of Enos", "points": 2, "toast": "The rarest metal in the land, traded for a fish supper. Economists hate you.", "cat": "Quests", "req": ["rotn-abigail-enos"]},
+{"id": "rotn-ach-0072", "title": "Curious, George", "desc": "Complete In Memory of George", "points": 2, "toast": "Last grave tended. Go on, have a moment. Then put the shiny ring on.", "cat": "Quests", "req": ["rotn-abigail-george"]},
+{"id": "rotn-ach-0073", "title": "Gone but Not for Nothing", "desc": "Complete Every Quest for Abigail", "points": 7, "toast": "Every one of them remembered. You big softie.", "cat": "Quests", "req": ["rotn-abigail-catherine", "rotn-abigail-caleb", "rotn-abigail-noel", "rotn-abigail-morris", "rotn-abigail-talia", "rotn-abigail-norah", "rotn-abigail-edith", "rotn-abigail-alba", "rotn-abigail-dennis", "rotn-abigail-lily", "rotn-abigail-wanda", "rotn-abigail-rachel", "rotn-abigail-nadia", "rotn-abigail-enos", "rotn-abigail-george"]},
+{"id": "rotn-ach-0074", "title": "On a Roll", "desc": "Complete Craving a Portable Snack", "points": 1, "toast": "It's rice, in a ball. Even you couldn't burn that.", "cat": "Quests", "req": ["rotn-susie-rice-ball"]},
+{"id": "rotn-ach-0075", "title": "A Slice of Life", "desc": "Complete Craving Something Irresistible", "points": 1, "toast": "Eighteenth-century England, fresh pizza. Don't think about it.", "cat": "Quests", "req": ["rotn-susie-pizza"]},
+{"id": "rotn-ach-0076", "title": "Chip Off the Old Block", "desc": "Complete Craving Fried Finger Food", "points": 1, "toast": "Chips. She wanted chips. Best quest in the game.", "cat": "Quests", "req": ["rotn-susie-fried-potatoes"]},
+{"id": "rotn-ach-0077", "title": "Corny but True", "desc": "Complete Craving Yellow Kernels", "points": 1, "toast": "You handed over soup and she handed over an apron. Message received.", "cat": "Quests", "req": ["rotn-susie-corn-chowder"]},
+{"id": "rotn-ach-0078", "title": "Gratin Expectations", "desc": "Complete Craving a Baked Dish", "points": 1, "toast": "Cheese on pasta, rewarded with a knife. Feels about right.", "cat": "Quests", "req": ["rotn-susie-gratin"]},
+{"id": "rotn-ach-0079", "title": "Tough Cookie", "desc": "Complete Craving a Classic Sweet", "points": 1, "toast": "They're biscuits. We've talked about this.", "cat": "Quests", "req": ["rotn-susie-cookies"]},
+{"id": "rotn-ach-0080", "title": "Friday Night Special", "desc": "Complete Craving Something Spicy", "points": 1, "toast": "Two pints and a poppadom short of perfection.", "cat": "Quests", "req": ["rotn-susie-curry"]},
+{"id": "rotn-ach-0081", "title": "Which Came First", "desc": "Complete Craving a Novel Idea", "points": 1, "toast": "Rice wearing an omelette as a hat. Fashion is cyclical.", "cat": "Quests", "req": ["rotn-susie-omurice"]},
+{"id": "rotn-ach-0082", "title": "What a Load of Crêpe", "desc": "Complete Craving a Rolled Up Treat", "points": 1, "toast": "Thin, folded and full of strawberries. We should all aspire to that.", "cat": "Quests", "req": ["rotn-susie-crepe"]},
+{"id": "rotn-ach-0083", "title": "Pasta La Vista", "desc": "Complete Craving Saucy Strands", "points": 1, "toast": "She called it saucy strands. We're choosing to move on.", "cat": "Quests", "req": ["rotn-susie-spaghetti"]},
+{"id": "rotn-ach-0084", "title": "When Life Gives You Lemons", "desc": "Complete Craving Something Refreshing", "points": 1, "toast": "You made lemonade. An actual, literal cliché, delivered by hand.", "cat": "Quests", "req": ["rotn-susie-lemonade"]},
+{"id": "rotn-ach-0085", "title": "Pork, Life", "desc": "Complete Craving Something Breaded", "points": 1, "toast": "Crumbed, fried and traded for a sword. The butcher never offers that.", "cat": "Quests", "req": ["rotn-susie-cutlet"]},
+{"id": "rotn-ach-0086", "title": "Rise to the Occasion", "desc": "Complete Craving Something Fluffy", "points": 1, "toast": "It didn't collapse. In this castle, that makes it unique.", "cat": "Quests", "req": ["rotn-susie-souffle"]},
+{"id": "rotn-ach-0087", "title": "Miracle on Thirty-Fork Street", "desc": "Complete Craving a Miracle", "points": 1, "toast": "She asked for a miracle, you gave her cake. Same thing.", "cat": "Quests", "req": ["rotn-susie-chiffon"]},
+{"id": "rotn-ach-0088", "title": "Skin in the Game", "desc": "Complete Craving a Crispy Skin", "points": 1, "toast": "Crispy on the outside, demon-adjacent on the inside. Don't ask what the bird was.", "cat": "Quests", "req": ["rotn-susie-chicken"]},
+{"id": "rotn-ach-0089", "title": "Urchin to Please", "desc": "Complete Craving Something with Sea Urchin", "points": 1, "toast": "Spiky, briny and an acquired taste. The urchin's not bad either.", "cat": "Quests", "req": ["rotn-susie-uni"]},
+{"id": "rotn-ach-0090", "title": "Risotto Voce", "desc": "Complete Craving Risotto", "points": 1, "toast": "Apple. In a risotto. We'll keep our voices down about that one.", "cat": "Quests", "req": ["rotn-susie-risotto"]},
+{"id": "rotn-ach-0091", "title": "Use Your Noodle", "desc": "Complete Craving Noodles in Broth", "points": 1, "toast": "She slurped it. Loudly. For what felt like a week.", "cat": "Quests", "req": ["rotn-susie-ramen"]},
+{"id": "rotn-ach-0092", "title": "Fall-Apart Fish", "desc": "Complete Craving Something That Falls Apart", "points": 1, "toast": "So tender it gave up entirely. We've all had Mondays like that.", "cat": "Quests", "req": ["rotn-susie-forneus"]},
+{"id": "rotn-ach-0093", "title": "Hot Pot Shot", "desc": "Complete Craving a Beef Hot Pot", "points": 1, "toast": "One bubbling pan of beef. She's nearly full. Nearly.", "cat": "Quests", "req": ["rotn-susie-sukiyaki"]},
+{"id": "rotn-ach-0094", "title": "High Steaks", "desc": "Complete Craving Something Life Changing", "points": 2, "toast": "Life-changing, she said. Took one bite, gave you a hat. Worth it.", "cat": "Quests", "req": ["rotn-susie-steak"]},
+{"id": "rotn-ach-0095", "title": "Compliments to the Chef", "desc": "Complete Every Quest for Susie", "points": 9, "toast": "Twenty-one courses. She hasn't left the chair. Neither has the chair's structural integrity.", "cat": "Quests", "req": ["rotn-susie-rice-ball", "rotn-susie-pizza", "rotn-susie-fried-potatoes", "rotn-susie-corn-chowder", "rotn-susie-gratin", "rotn-susie-cookies", "rotn-susie-curry", "rotn-susie-omurice", "rotn-susie-crepe", "rotn-susie-spaghetti", "rotn-susie-lemonade", "rotn-susie-cutlet", "rotn-susie-souffle", "rotn-susie-chiffon", "rotn-susie-chicken", "rotn-susie-uni", "rotn-susie-risotto", "rotn-susie-ramen", "rotn-susie-forneus", "rotn-susie-sukiyaki", "rotn-susie-steak"]},
+{"id": "rotn-ach-0096", "title": "Benjamin, Mate", "desc": "Complete The Stranded Man", "points": 1, "toast": "He walked into a demon castle with no plan. You did too, but you've got the boots for it.", "cat": "Quests", "req": ["rotn-benjamin-1"]},
+{"id": "rotn-ach-0097", "title": "Benjamin, Seriously", "desc": "Complete The Still Stranded Man", "points": 1, "toast": "Again. He's done it again. In a sewer.", "cat": "Quests", "req": ["rotn-benjamin-2"]},
+{"id": "rotn-ach-0098", "title": "Benjamin, I Swear to God", "desc": "Complete Why, Stranded Man", "points": 2, "toast": "Some people collect stamps. Benjamin collects near-death experiences.", "cat": "Quests", "req": ["rotn-benjamin-3"]},
+{"id": "rotn-ach-0099", "title": "Somebody Get Him a Map", "desc": "Complete Every Quest for Benjamin", "points": 3, "toast": "Rescued three times and richer each time you did it. Suspicious, when you think about it.", "cat": "Quests", "req": ["rotn-benjamin-1", "rotn-benjamin-2", "rotn-benjamin-3"]},
+{"id": "rotn-ach-0100", "title": "Citizen of the Year", "desc": "Complete Every Quest in Arvantville", "points": 15, "toast": "They should put up a statue. They won't. They'll ask for more soup.", "cat": "Quests", "req": ["rotn-lindsay-husband", "rotn-lindsay-rosaly", "rotn-lindsay-annette", "rotn-lindsay-lisa", "rotn-lindsay-simon", "rotn-lindsay-porter", "rotn-lindsay-dan", "rotn-lindsay-edward", "rotn-lindsay-shawn", "rotn-lindsay-dario", "rotn-lindsay-trevor", "rotn-lindsay-mathius", "rotn-lindsay-martha", "rotn-lindsay-soleiyu", "rotn-lindsay-carl", "rotn-lindsay-mitta", "rotn-lindsay-sypha", "rotn-lindsay-juste", "rotn-lindsay-richter", "rotn-lindsay-julius", "rotn-abigail-catherine", "rotn-abigail-caleb", "rotn-abigail-noel", "rotn-abigail-morris", "rotn-abigail-talia", "rotn-abigail-norah", "rotn-abigail-edith", "rotn-abigail-alba", "rotn-abigail-dennis", "rotn-abigail-lily", "rotn-abigail-wanda", "rotn-abigail-rachel", "rotn-abigail-nadia", "rotn-abigail-enos", "rotn-abigail-george", "rotn-susie-rice-ball", "rotn-susie-pizza", "rotn-susie-fried-potatoes", "rotn-susie-corn-chowder", "rotn-susie-gratin", "rotn-susie-cookies", "rotn-susie-curry", "rotn-susie-omurice", "rotn-susie-crepe", "rotn-susie-spaghetti", "rotn-susie-lemonade", "rotn-susie-cutlet", "rotn-susie-souffle", "rotn-susie-chiffon", "rotn-susie-chicken", "rotn-susie-uni", "rotn-susie-risotto", "rotn-susie-ramen", "rotn-susie-forneus", "rotn-susie-sukiyaki", "rotn-susie-steak", "rotn-benjamin-1", "rotn-benjamin-2", "rotn-benjamin-3"]},
+{"id": "rotn-ach-0101", "title": "Nailed Him", "desc": "Defeat the Master Carpenter", "points": 4, "toast": "He measured twice. You cut once.", "cat": "Secrets", "req": ["rotn-boss-carpenter"]},
+{"id": "rotn-ach-0102", "title": "The Re-Re-Dead", "desc": "Defeat the Revenant", "points": 4, "toast": "Came back from the grave for that? Should have stayed in bed.", "cat": "Secrets", "req": ["rotn-boss-revenant"]},
+{"id": "rotn-ach-0103", "title": "Eat the Rich", "desc": "Defeat Millionaire's Bane", "points": 4, "toast": "Mostly gold, some teeth. You'll want to wash those hands.", "cat": "Secrets", "req": ["rotn-boss-millionaire"]},
+{"id": "rotn-ach-0104", "title": "Key Worker", "desc": "Defeat Every Boss Behind a Locked Door", "points": 5, "toast": "Three locked rooms, three excellent reasons they were locked.", "cat": "Secrets", "req": ["rotn-boss-carpenter", "rotn-boss-revenant", "rotn-boss-millionaire"]},
+{"id": "rotn-ach-0105", "title": "Silence in the Library", "desc": "Defeat the Abyssal Guardian", "points": 4, "toast": "A dragon, in a library. The fines must have been astronomical.", "cat": "Secrets", "req": ["rotn-boss-abyssal"]},
+{"id": "rotn-ach-0106", "title": "Blow on the Cartridge", "desc": "Find the Way Into the 8-bit Nightmare", "points": 3, "toast": "A secret in a secret. Somebody in level design was very pleased with themselves.", "cat": "Secrets", "req": ["rotn-find-8bit"]},
+{"id": "rotn-ach-0107", "title": "A Bit Much", "desc": "Defeat the Eight Bit Overlord", "points": 5, "toast": "Eight whole bits, and he used every one of them to be a git.", "cat": "Secrets", "req": ["rotn-boss-overlord"]},
+{"id": "rotn-ach-0108", "title": "Overdue Notice", "desc": "Defeat Orlok Dracule", "points": 6, "toast": "You've beaten up the librarian. You're barred. From all libraries. Forever.", "cat": "Secrets", "req": ["rotn-boss-od"], "secret": ["The invitation-only fight", "Hidden until earned. One for the very thorough explorer."]},
+{"id": "rotn-ach-0109", "title": "Killing the Dev", "desc": "Defeat IGA", "points": 7, "toast": "He spent years making this for you, and look how you thanked him. He looked quite pleased, mind.", "cat": "Secrets", "req": ["rotn-boss-iga"]},
+{"id": "rotn-ach-0110", "title": "Leaves on the Line", "desc": "Find the Dead Lands", "points": 3, "toast": "This train now terminates in a completely different game. Sorry for any inconvenience.", "cat": "Secrets", "req": ["rotn-find-deadlands"]},
+{"id": "rotn-ach-0111", "title": "Greed Is Not Good", "desc": "Defeat the Breeder", "points": 4, "toast": "Big, ugly and constantly sick on the floor. Like last orders in Croydon.", "cat": "Secrets", "req": ["rotn-boss-breeder"]},
+{"id": "rotn-ach-0112", "title": "Scarf Weather", "desc": "Find the Tunnels", "points": 3, "toast": "Suddenly everything's beautiful and mysterious. Try not to cry on the sand.", "cat": "Secrets", "req": ["rotn-find-tunnels"]},
+{"id": "rotn-ach-0113", "title": "It's About the Journey", "desc": "Defeat the Guardian", "points": 4, "toast": "They say it isn't about the destination. The destination was a massive robot dragon, so I disagree.", "cat": "Secrets", "req": ["rotn-boss-guardian"]},
+{"id": "rotn-ach-0114", "title": "Nothing Left Under the Bed", "desc": "Defeat Every Hidden Boss", "points": 9, "toast": "Nine fights nobody asked you to have. You looked for them. You're the problem.", "cat": "Secrets", "req": ["rotn-boss-carpenter", "rotn-boss-revenant", "rotn-boss-millionaire", "rotn-boss-abyssal", "rotn-boss-overlord", "rotn-boss-od", "rotn-boss-iga", "rotn-boss-breeder", "rotn-boss-guardian"]},
+{"id": "rotn-ach-0115", "title": "Wiggle Room", "desc": "Hunt Down the Kunekune", "points": 5, "toast": "You saw something horrible in the distance and thought, \"I'll have that.\" Unhinged.", "cat": "Secrets", "req": ["rotn-hunt-kunekune"]},
+{"id": "rotn-ach-0116", "title": "Not Even Damp", "desc": "Earn the Vepar Medal", "points": 2, "toast": "You fought the sea and the sea didn't touch you.", "cat": "Boss Medals", "req": ["rotn-medal-vepar"], "secret": ["Medal: Boss of the Galleon Minerva", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0117", "title": "Missed Me", "desc": "Earn the Zangetsu Medal", "points": 2, "toast": "All that dramatic posing and he couldn't land one.", "cat": "Boss Medals", "req": ["rotn-medal-zangetsu"], "secret": ["Medal: The duel at the Entrance", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0118", "title": "Hands Off", "desc": "Earn the Craftwork Medal", "points": 3, "toast": "So many hands, and not one laid on you.", "cat": "Boss Medals", "req": ["rotn-medal-craftwork"], "secret": ["Medal: Boss guarding the Entrance", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0119", "title": "Not a Feather Out of Place", "desc": "Earn the Andrealphus Medal", "points": 3, "toast": "You dodged a bird in stilettos. Frame that.", "cat": "Boss Medals", "req": ["rotn-medal-andrealphus"], "secret": ["Medal: Boss of Livre Ex Machina", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0120", "title": "Double Miss", "desc": "Earn the Valac Medal", "points": 3, "toast": "Two heads, four eyes, zero accuracy.", "cat": "Boss Medals", "req": ["rotn-medal-valac"], "secret": ["Medal: Boss of the Towers of Twin Dragons", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0121", "title": "Off the Rails", "desc": "Earn the Glutton Train Medal", "points": 3, "toast": "A train missed you. In a corridor. Shaped like a train.", "cat": "Boss Medals", "req": ["rotn-medal-glutton"], "secret": ["Medal: Boss of the Bridge of Evil", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0122", "title": "Ricochet Whitewash", "desc": "Earn the Bathin Medal", "points": 3, "toast": "He hit every wall in the room and never you. Snooker's loss.", "cat": "Boss Medals", "req": ["rotn-medal-bathin"], "secret": ["Medal: Boss of the Underground Sorcery Laboratory", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0123", "title": "Spotless", "desc": "Earn the Bloodless Medal", "points": 4, "toast": "All that blood about and not a drop of it yours. Your dry cleaner sends thanks.", "cat": "Boss Medals", "req": ["rotn-medal-bloodless"], "secret": ["Medal: First boss in the Hall of Termination", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0124", "title": "Teaching Granddad to Suck Eggs", "desc": "Earn the Alfred Medal", "points": 3, "toast": "Centuries of experience, and he couldn't catch you once.", "cat": "Boss Medals", "req": ["rotn-medal-alfred"], "secret": ["Medal: Boss of the Hidden Desert", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0125", "title": "Better Than Me", "desc": "Earn the Doppelganger Medal", "points": 4, "toast": "You know all your own moves. Turns out only one of you was paying attention.", "cat": "Boss Medals", "req": ["rotn-medal-doppelganger"], "secret": ["Medal: Boss of the Secret Sorcery Laboratory", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0126", "title": "Stable Relationship", "desc": "Earn the Orobas Medal", "points": 4, "toast": "Not a hoof on you. Seabiscuit is furious.", "cat": "Boss Medals", "req": ["rotn-medal-orobas"], "secret": ["Medal: Boss of the Inferno Cave", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0127", "title": "Untouchable", "desc": "Earn the True Zangetsu Medal", "points": 4, "toast": "He went all out. You went for a stroll.", "cat": "Boss Medals", "req": ["rotn-medal-true-zangetsu"], "secret": ["Medal: Boss of the Oriental Sorcery Laboratory", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0128", "title": "Strictly No Contact", "desc": "Earn the Gebel Medal", "points": 4, "toast": "Kept your distance and kept your cool. Healthiest thing you've done all game.", "cat": "Boss Medals", "req": ["rotn-medal-gebel"], "secret": ["Medal: The throne room showdown", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0129", "title": "Card Counter", "desc": "Earn the Valefar Medal", "points": 4, "toast": "The odds of that were terrible. Never tell you the odds.", "cat": "Boss Medals", "req": ["rotn-medal-valefar"], "secret": ["Medal: Final descent: first boss", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0130", "title": "Dark Side of the Swoon", "desc": "Earn the Gremory Medal", "points": 5, "toast": "Moonbeams, portals and laser nonsense, and she still couldn't pin you down.", "cat": "Boss Medals", "req": ["rotn-medal-gremory"], "secret": ["Medal: Final descent: second boss", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0131", "title": "Exit Through the Gift Shop", "desc": "Earn the Dominique Medal", "points": 5, "toast": "Not a scratch. Somebody's getting a one-star review.", "cat": "Boss Medals", "req": ["rotn-medal-dominique"], "secret": ["Medal: Final descent: third boss", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0132", "title": "Perfect Night", "desc": "Earn the Bael Medal", "points": 6, "toast": "The last boss of the entire game, untouched. Tell people. Tell strangers.", "cat": "Boss Medals", "req": ["rotn-medal-bael"], "secret": ["Medal: Final descent: last boss", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0133", "title": "Shhh", "desc": "Earn the Abyssal Guardian Medal", "points": 3, "toast": "A dragon fight so clean nobody looked up from their book.", "cat": "Boss Medals", "req": ["rotn-medal-abyssal"]},
+{"id": "rotn-ach-0134", "title": "Flawless Port", "desc": "Earn the 8-bit Overlord Medal", "points": 4, "toast": "No glitches, no lag, no damage. A better conversion than most.", "cat": "Boss Medals", "req": ["rotn-medal-overlord"]},
+{"id": "rotn-ach-0135", "title": "Late Fees Waived", "desc": "Earn the OD Medal", "points": 5, "toast": "He's had centuries to practise and you've just made him look like a trainee.", "cat": "Boss Medals", "req": ["rotn-medal-od"], "secret": ["Medal: The invitation-only fight", "Hidden until earned. Beat this boss without taking damage."]},
+{"id": "rotn-ach-0136", "title": "Final Polish", "desc": "Earn the IGA Medal", "points": 6, "toast": "You no-hit the man who designed the hits. He'll be patching that out.", "cat": "Boss Medals", "req": ["rotn-medal-iga"]},
+{"id": "rotn-ach-0137", "title": "Congratulations!", "desc": "Earn Every Boss Medal", "points": 22, "toast": "Twenty-one medals and not a bruise to show for it. That's not skill any more, that's a condition.", "cat": "Boss Medals", "req": ["rotn-medal-vepar", "rotn-medal-zangetsu", "rotn-medal-craftwork", "rotn-medal-andrealphus", "rotn-medal-valac", "rotn-medal-glutton", "rotn-medal-bathin", "rotn-medal-bloodless", "rotn-medal-alfred", "rotn-medal-doppelganger", "rotn-medal-orobas", "rotn-medal-true-zangetsu", "rotn-medal-gebel", "rotn-medal-valefar", "rotn-medal-gremory", "rotn-medal-dominique", "rotn-medal-bael", "rotn-medal-abyssal", "rotn-medal-overlord", "rotn-medal-od", "rotn-medal-iga"]},
+{"id": "rotn-ach-0138", "title": "Perfectly Normal", "desc": "Finish the Game on Normal or Higher", "points": 7, "toast": "\"Normal\", they call it. With that many tentacles.", "cat": "Difficulty", "req": ["rotn-diff-normal"]},
+{"id": "rotn-ach-0139", "title": "Hard Cheese", "desc": "Finish the Game on Hard or Higher", "points": 13, "toast": "You found it a bit gentle, did you? Of course you did.", "cat": "Difficulty", "req": ["rotn-diff-hard"]},
+{"id": "rotn-ach-0140", "title": "Sleep When You're Dead", "desc": "Finish the Game on Nightmare", "points": 22, "toast": "One wrong step and you were paste, and you did the whole castle like that. Have a lie down.", "cat": "Difficulty", "req": ["rotn-diff-nightmare"]},
+{"id": "rotn-ach-0141", "title": "Sword and Bored", "desc": "Beat Your First Boss as Zangetsu", "points": 1, "toast": "No shards, no crafting, no chat. Just a grumpy man and a very sharp point.", "cat": "Extra Modes", "req": ["rotn-zangetsu-boss"]},
+{"id": "rotn-ach-0142", "title": "Lone Wolf, No Cub", "desc": "Finish the Game as Zangetsu", "points": 9, "toast": "Entire castle cleared, and I don't think he smiled once.", "cat": "Extra Modes", "req": ["rotn-zangetsu-clear"]},
+{"id": "rotn-ach-0143", "title": "Brolly Good Show", "desc": "Beat Your First Boss as Bloodless", "points": 1, "toast": "Menacing people with an umbrella. She'd fit right in at a Tube station.", "cat": "Extra Modes", "req": ["rotn-bloodless-boss"]},
+{"id": "rotn-ach-0144", "title": "Bloody Mary Poppins", "desc": "Finish the Game as Bloodless", "points": 9, "toast": "Practically perfect in every way, apart from all the exsanguination.", "cat": "Extra Modes", "req": ["rotn-bloodless-clear"]},
+{"id": "rotn-ach-0145", "title": "Past Her Bedtime", "desc": "Beat Your First Boss as Aurora", "points": 1, "toast": "A small child with a big sword just ruined somebody's evening.", "cat": "Extra Modes", "req": ["rotn-aurora-boss"]},
+{"id": "rotn-ach-0146", "title": "Bright Spark", "desc": "Finish the Game as Aurora", "points": 9, "toast": "She did the lot, and probably still wants a story and a glass of milk.", "cat": "Extra Modes", "req": ["rotn-aurora-clear"]},
+{"id": "rotn-ach-0147", "title": "Body of Work", "desc": "Finish the Game as Every Other Hero", "points": 7, "toast": "A samurai, a vampire and a princess walk into a castle. Nobody else walked out.", "cat": "Extra Modes", "req": ["rotn-zangetsu-clear", "rotn-bloodless-clear", "rotn-aurora-clear"]},
+{"id": "rotn-ach-0148", "title": "Rush Hour", "desc": "Clear Boss Rush Course 1", "points": 3, "toast": "One after another, no queue-jumping. How terribly British of you.", "cat": "Extra Modes", "req": ["rotn-rush-1"]},
+{"id": "rotn-ach-0149", "title": "Standing Room Only", "desc": "Clear Boss Rush Course 2", "points": 5, "toast": "That's the lot of them, back to back. None of them learned anything.", "cat": "Extra Modes", "req": ["rotn-rush-2"]},
+{"id": "rotn-ach-0150", "title": "Best Foot Forward", "desc": "Beat All Three Heroes as Andrealphus", "points": 3, "toast": "Kicked three heroes up the backside in immaculate footwear.", "cat": "Extra Modes", "req": ["rotn-revenge-andrealphus"]},
+{"id": "rotn-ach-0151", "title": "Off the Wall", "desc": "Beat All Three Heroes as Bathin", "points": 3, "toast": "So that's how it feels to be the annoying one.", "cat": "Extra Modes", "req": ["rotn-revenge-bathin"]},
+{"id": "rotn-ach-0152", "title": "Red Mist", "desc": "Beat All Three Heroes as Bloodless", "points": 3, "toast": "They ran out of blood before you ran out of ideas.", "cat": "Extra Modes", "req": ["rotn-revenge-bloodless"]},
+{"id": "rotn-ach-0153", "title": "Over the Moon", "desc": "Beat All Three Heroes as Gremory", "points": 3, "toast": "Heroes nil, moon three. Lunar lads on tour.", "cat": "Extra Modes", "req": ["rotn-revenge-gremory"]},
+{"id": "rotn-ach-0154", "title": "The Villains Were Right", "desc": "Win Boss Revenge as Every Boss", "points": 4, "toast": "Twelve heroes flattened. You enjoyed that more than you'll admit.", "cat": "Extra Modes", "req": ["rotn-revenge-andrealphus", "rotn-revenge-bathin", "rotn-revenge-bloodless", "rotn-revenge-gremory"]},
+{"id": "rotn-ach-0155", "title": "In a Bit of a Hurry", "desc": "Finish a Speed Run", "points": 9, "toast": "Whole castle, clock running, no time for soup. Susie is livid.", "cat": "Extra Modes", "req": ["rotn-speedrun-clear"]},
+{"id": "rotn-ach-0156", "title": "Shuffle the Deck", "desc": "Start a Randomizer Run", "points": 1, "toast": "Nothing is where you left it. Like when your mum tidies your room.", "cat": "Extra Modes", "req": ["rotn-random-start"]},
+{"id": "rotn-ach-0157", "title": "Chaos Theory", "desc": "Finish One Randomizer Run", "points": 6, "toast": "The castle was drunk and you still found your way home.", "cat": "Extra Modes", "req": ["rotn-random-clear"]},
+{"id": "rotn-ach-0158", "title": "Room for One More", "desc": "Play Chaos Mode Solo", "points": 1, "toast": "A mode built for friends, and you turned up alone. Respect.", "cat": "Extra Modes", "req": ["rotn-chaos-try"]},
+{"id": "rotn-ach-0159", "title": "Personal Beast", "desc": "Beat Your Own First Chaos Run", "points": 3, "toast": "You versus yesterday's you. Yesterday's you was rubbish.", "cat": "Extra Modes", "req": ["rotn-chaos-best"]},
+{"id": "rotn-ach-0160", "title": "Bat Out of Hell", "desc": "Clear Classic Mode Stage 1", "points": 1, "toast": "The first boss is a giant bat. The first boss is always a giant bat.", "cat": "Classic Mode", "req": ["rotn-classic-stage-1"]},
+{"id": "rotn-ach-0161", "title": "Head Start", "desc": "Clear Classic Mode Stage 2", "points": 1, "toast": "Enormous rolling head, dealt with. There's a sentence for the CV.", "cat": "Classic Mode", "req": ["rotn-classic-stage-2"]},
+{"id": "rotn-ach-0162", "title": "Seeing Double", "desc": "Clear Classic Mode Stage 3", "points": 2, "toast": "Two of them, one of you, and somehow they were the ones outnumbered.", "cat": "Classic Mode", "req": ["rotn-classic-stage-3"]},
+{"id": "rotn-ach-0163", "title": "Monkey Business, Wolf Management", "desc": "Clear Classic Mode Stage 4", "points": 2, "toast": "A werewolf and an angry ape. Sounds like a pub, fights like one too.", "cat": "Classic Mode", "req": ["rotn-classic-stage-4"]},
+{"id": "rotn-ach-0164", "title": "They Don't Make Them Like They Used To", "desc": "Clear Classic Mode Stage 5", "points": 3, "toast": "Five stages, no save points in your heart. Your ten-year-old self is beaming.", "cat": "Classic Mode", "req": ["rotn-classic-stage-5"]},
+{"id": "rotn-ach-0165", "title": "Training Whip", "desc": "Clear Classic Mode on Easy or Higher", "points": 2, "toast": "Nobody's judging. The bats are judging. Ignore the bats.", "cat": "Classic Mode", "req": ["rotn-cdiff-easy"]},
+{"id": "rotn-ach-0166", "title": "Whip-Smart", "desc": "Clear Classic Mode on Normal or Higher", "points": 4, "toast": "Knocked back into fewer pits than expected. That's growth.", "cat": "Classic Mode", "req": ["rotn-cdiff-normal"]},
+{"id": "rotn-ach-0167", "title": "Nintendo Hard", "desc": "Clear Classic Mode on Hard", "points": 7, "toast": "They used to sell helplines for this. Fifty pence a minute, ask your parents first.", "cat": "Classic Mode", "req": ["rotn-cdiff-hard"]},
+{"id": "rotn-ach-0168", "title": "Hold the Fort", "desc": "Defeat Bathin in the Infernal Fortress", "points": 3, "toast": "One duke down. The aristocracy never see it coming.", "cat": "Classic II", "req": ["rotn-c2-fort-1"], "secret": ["Classic II: Infernal Fortress boss", "Hidden until earned."]},
+{"id": "rotn-ach-0169", "title": "Clocked Him", "desc": "Defeat Valefar in the Clockwork Nightmare", "points": 3, "toast": "A clock tower level. With gears. And medusa-grade irritation. Tradition is important.", "cat": "Classic II", "req": ["rotn-c2-fort-2"], "secret": ["Classic II: Clockwork Nightmare boss", "Hidden until earned."]},
+{"id": "rotn-ach-0170", "title": "Atlantis Was Overrated", "desc": "Defeat Focalor in the Fallen City", "points": 3, "toast": "Lovely old town. Bit damp. Local lord recently deceased.", "cat": "Classic II", "req": ["rotn-c2-fort-3"], "secret": ["Classic II: Fallen City boss", "Hidden until earned."]},
+{"id": "rotn-ach-0171", "title": "Out of the Frying Pan", "desc": "Defeat Gremory in the Furnace of Dis", "points": 3, "toast": "You brought a whip to a torture dungeon. Somebody had to say it.", "cat": "Classic II", "req": ["rotn-c2-fort-4"], "secret": ["Classic II: Furnace of Dis boss", "Hidden until earned."]},
+{"id": "rotn-ach-0172", "title": "Dukes of Hazard", "desc": "Defeat All Four Dukes of Hell", "points": 5, "toast": "The full set of nobility, all out of office.", "cat": "Classic II", "req": ["rotn-c2-fort-1", "rotn-c2-fort-2", "rotn-c2-fort-3", "rotn-c2-fort-4"]},
+{"id": "rotn-ach-0173", "title": "Pandemonium Pandemonium", "desc": "Defeat Bael in Pandemonium", "points": 6, "toast": "Boss of bosses, whipped. He won't be putting that in the newsletter.", "cat": "Classic II", "req": ["rotn-c2-bael"], "secret": ["Classic II: the last fight", "Hidden until earned."]},
+{"id": "rotn-ach-0174", "title": "Hammer Time's Up", "desc": "Defeat the Master Carpenter in Classic II", "points": 2, "toast": "Out hunting at night, came home in a box he'd have made himself.", "cat": "Classic II", "req": ["rotn-c2-hunter-carpenter"], "secret": ["Classic II: Hunter one", "Hidden until earned."]},
+{"id": "rotn-ach-0175", "title": "Persistent Little Corpse", "desc": "Defeat the Revenant in Classic II", "points": 2, "toast": "You again? You again. Not any more.", "cat": "Classic II", "req": ["rotn-c2-hunter-revenant"], "secret": ["Classic II: Hunter two", "Hidden until earned."]},
+{"id": "rotn-ach-0176", "title": "Silver Lining", "desc": "Defeat the Silver Wolfman in Classic II", "points": 2, "toast": "A silver werewolf. Think about that. He clearly hadn't.", "cat": "Classic II", "req": ["rotn-c2-hunter-wolfman"], "secret": ["Classic II: Hunter three", "Hidden until earned."]},
+{"id": "rotn-ach-0177", "title": "Fourth Time Unlucky", "desc": "Defeat the Fourth Hunter in Classic II", "points": 2, "toast": "Last one off the list. The nights are considerably quieter now.", "cat": "Classic II", "req": ["rotn-c2-hunter-fourth"], "secret": ["Classic II: Hunter four", "Hidden until earned."]},
+{"id": "rotn-ach-0178", "title": "Hunter Becomes the Hunted Becomes the Hunter", "desc": "Defeat All Four Hunters", "points": 4, "toast": "They only come out at night. They won't be coming out at all now.", "cat": "Classic II", "req": ["rotn-c2-hunter-carpenter", "rotn-c2-hunter-revenant", "rotn-c2-hunter-wolfman", "rotn-c2-hunter-fourth"]},
+{"id": "rotn-ach-0179", "title": "Noble Without a Scratch", "desc": "Beat Any Duke of Hell Without Taking Damage", "points": 3, "toast": "Royalty has never been so thoroughly ignored.", "cat": "Classic II", "req": ["rotn-c2-duke-clean"]},
+{"id": "rotn-ach-0180", "title": "Bag Limit", "desc": "Beat Any Hunter Without Taking Damage", "points": 3, "toast": "The most dangerous game, and it never laid a claw on you.", "cat": "Classic II", "req": ["rotn-c2-hunter-clean"]},
+{"id": "rotn-ach-0181", "title": "Glutton for Punishment", "desc": "Finish Classic II on the Tougher Setting", "points": 5, "toast": "There was a gentler option. You looked at it, laughed, and fell down a pit.", "cat": "Classic II", "req": ["rotn-c2-tough"]},
+{"id": "rotn-ach-0182", "title": "Special Delivery", "desc": "Bring the Paulina Merchant His Omurice", "points": 2, "toast": "You carried an omelette through Limbo. Deliveroo could never.", "cat": "Classic II", "req": ["rotn-c2-omurice"]}
+];
+const ABOUT="<p>Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. Needs DLC: IGA's Back Pack and Classic II: Dominique's Curse Custom achievements, ticked off by hand. Built for a controller too.</p><p>Bloodstained: Ritual of the Night on PC, researched against update 1.60. Covers the main game, every free mode and crossover, IGA's Back Pack and Classic II: Dominique's Curse. Your progress is saved in this browser.</p><button type=\"button\" class=\"btn\" id=\"sr\" aria-expanded=\"false\">Show sources</button><ul id=\"sl\" hidden><li><a href=\"https://strategywiki.org/wiki/Bloodstained:_Ritual_of_the_Night/Quests\" target=\"_blank\" rel=\"noopener\">StrategyWiki: Quests</a></li><li><a href=\"https://gamewith.net/bloodstained-ritual-of-the-night/article/show/9913\" target=\"_blank\" rel=\"noopener\">GameWith: side quest list</a></li><li><a href=\"https://www.shacknews.com/article/112601/boss-order-in-bloodstained-ritual-of-the-night\" target=\"_blank\" rel=\"noopener\">Shacknews: boss order</a></li><li><a href=\"https://gamewith.net/bloodstained-ritual-of-the-night/article/show/9910\" target=\"_blank\" rel=\"noopener\">GameWith: boss and enemy list</a></li><li><a href=\"https://bloodstained.fandom.com/wiki/List_of_enemies_in_Ritual_of_the_Night\" target=\"_blank\" rel=\"noopener\">Bloodstained Wiki: list of enemies</a></li><li><a href=\"https://en.namu.wiki/w/Bloodstained:%20Ritual%20of%20the%20Night/%EC%A0%81\" target=\"_blank\" rel=\"noopener\">NamuWiki: enemies</a></li><li><a href=\"https://bloodstained.fandom.com/wiki/Bloodstained:_Ritual_of_the_Night\" target=\"_blank\" rel=\"noopener\">Bloodstained Wiki: game page</a></li><li><a href=\"https://bloodstained.fandom.com/wiki/Boss_Medal\" target=\"_blank\" rel=\"noopener\">Bloodstained Wiki: Boss Medal</a></li><li><a href=\"https://www.chaptercheats.com/cheats/pc/324838/bloodstained-ritual-of-the-night-cheat-codes\" target=\"_blank\" rel=\"noopener\">Chapter Cheats: boss medals</a></li><li><a href=\"https://www.gog.com/forum/bloodstained_ritual_of_the_night/changelog\" target=\"_blank\" rel=\"noopener\">GOG changelog</a></li><li><a href=\"https://bloodstainedritualofthenight.wiki.fextralife.com/Avenge+the+Death+of+Sypha!\" target=\"_blank\" rel=\"noopener\">Fextralife: Lindsay quest pages</a></li><li><a href=\"https://gamewith.net/bloodstained-ritual-of-the-night/article/show/10002\" target=\"_blank\" rel=\"noopener\">GameWith: boss guides</a></li><li><a href=\"https://gamewith.net/bloodstained-ritual-of-the-night/article/show/10000\" target=\"_blank\" rel=\"noopener\">GameWith: Eight Bit Overlord</a></li><li><a href=\"https://gamewith.net/bloodstained-ritual-of-the-night/article/show/9771\" target=\"_blank\" rel=\"noopener\">GameWith: OD secret boss</a></li><li><a href=\"https://bloodstained.fandom.com/wiki/Breeder\" target=\"_blank\" rel=\"noopener\">Bloodstained Wiki: Breeder</a></li><li><a href=\"https://www.neoseeker.com/bloodstained-ritual-of-the-night/walkthrough/Kingdom_Two_Crowns_Crossover:_Dead_Lands\" target=\"_blank\" rel=\"noopener\">Neoseeker: Dead Lands</a></li><li><a href=\"https://www.neoseeker.com/bloodstained-ritual-of-the-night/walkthrough/Journey_Crossover:_The_Tunnels\" target=\"_blank\" rel=\"noopener\">Neoseeker: The Tunnels</a></li><li><a href=\"https://bloodstained.fandom.com/wiki/Guardian\" target=\"_blank\" rel=\"noopener\">Bloodstained Wiki: Guardian</a></li><li><a href=\"https://bloodstained.fandom.com/wiki/Kunekune\" target=\"_blank\" rel=\"noopener\">Bloodstained Wiki: Kunekune</a></li><li><a href=\"https://avidachievers.com/achievements/bloodstained-ritual-of-the-night-achievements-guide/\" target=\"_blank\" rel=\"noopener\">Avid Achievers: achievement guide</a></li><li><a href=\"https://store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=692850&enddate=1595542891\" target=\"_blank\" rel=\"noopener\">Steam: Boss Revenge update post</a></li><li><a href=\"https://bloodstainedritualofthenight.wiki.fextralife.com/DLC\" target=\"_blank\" rel=\"noopener\">Fextralife: DLC</a></li><li><a href=\"https://www.neoseeker.com/bloodstained-ritual-of-the-night/walkthrough/Extra_modes\" target=\"_blank\" rel=\"noopener\">Neoseeker: extra modes</a></li><li><a href=\"https://strategywiki.org/wiki/Bloodstained:_Ritual_of_the_Night/Boss_Revenge_Mode\" target=\"_blank\" rel=\"noopener\">StrategyWiki: Boss Revenge Mode</a></li><li><a href=\"https://bloodstained.fandom.com/wiki/Boss_Revenge_Mode\" target=\"_blank\" rel=\"noopener\">Bloodstained Wiki: Boss Revenge Mode</a></li><li><a href=\"https://bloodstained.fandom.com/wiki/Classic_Mode\" target=\"_blank\" rel=\"noopener\">Bloodstained Wiki: Classic Mode</a></li><li><a href=\"https://steamcommunity.com/sharedfiles/filedetails/?id=1787179651\" target=\"_blank\" rel=\"noopener\">Steam guide: achievements</a></li><li><a href=\"https://bloodstained.fandom.com/wiki/Category:Dominique's_Curse_bosses\" target=\"_blank\" rel=\"noopener\">Bloodstained Wiki: Dominique's Curse bosses</a></li><li><a href=\"https://psnprofiles.com/guide/19801-bloodstained-ritual-of-the-night-dlc-classic-ii-dominiques-curse-100-walkthrough\" target=\"_blank\" rel=\"noopener\">PSNProfiles: Classic II guide</a></li><li><a href=\"https://www.trueachievements.com/game/Bloodstained-Ritual-of-the-Night/dlc/Dominiques-Curse\" target=\"_blank\" rel=\"noopener\">TrueAchievements: Classic II</a></li><li><a href=\"https://hardcoregamer.com/review-bloodstained-ritual-of-the-night-classic-ii-dominiques-curse/\" target=\"_blank\" rel=\"noopener\">Hardcore Gamer: Classic II review</a></li><li><a href=\"https://bloodstained.fandom.com/wiki/Fallen_City\" target=\"_blank\" rel=\"noopener\">Bloodstained Wiki: Fallen City</a></li><li><a href=\"https://foggyproductions.com/guides/bloodstained-ritual-of-the-night\" target=\"_blank\" rel=\"noopener\">Foggy Productions: trophy guide</a></li><li><a href=\"https://truesteamachievements.com/game/Bloodstained--Ritual-of-the-Night/achievements\" target=\"_blank\" rel=\"noopener\">TrueSteamAchievements: achievement list</a></li></ul>";
+
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const I=Object.fromEntries(ITEMS.map(i=>[i.id,i])), A=Object.fromEntries(ACHIEVEMENTS.map(a=>[a.id,a])), GR=Object.fromEntries(GROUPS.map(g=>[g.key,g]));
+const MEDAL={}; ITEMS.forEach(i=>{if(i.medalOf)MEDAL[i.medalOf]=i.id});
+const reqs=a=>Array.isArray(a.req)?a.req:[...new Set(a.req.any.flat())];
+const FEEDS={}; ACHIEVEMENTS.forEach(a=>reqs(a).forEach(id=>(FEEDS[id]=FEEDS[id]||[]).push(a.id)));
+const VNAME=Object.fromEntries(VIEWS);
+const LEDE={
+  story:"Miriam's way down through the castle. Boss names stay hidden until you beat them. Took no damage? Press Medal instead and the win is logged with it.",
+  quests:"Everything the villagers of Arvantville want from you.",
+  secrets:"Bosses, crossovers and one very shy demon that the story never points at.",
+  endings:"Every way the main game can end, and how hard you made it for yourself.",
+  modes:"The rest of the main menu: other heroes, boss gauntlets and the odd experiment.",
+  classic:"The two retro campaigns, stage by stage and fortress by fortress."
+};
+
+/* ---- state ---- */
+const fresh=()=>({game:GAME,version:1,ticks:{},awards:{},revealed:{},resume:null,notify:window.MediaDashboardGuide?.popups!==false});
+let S=fresh();
+function clean(raw){
+  const s=fresh(); let skipped=0; raw=raw&&typeof raw==="object"?raw:{};
+  for(const [k,v] of Object.entries(raw.ticks||{})) if(I[k]) s.ticks[k]=typeof v==="string"&&!isNaN(Date.parse(v))?v:null; else skipped++;
+  for(const [k,v] of Object.entries(raw.awards||{})) if(A[k]) s.awards[k]=typeof v==="string"&&!isNaN(Date.parse(v))?v:null; else skipped++;
+  for(const k of Object.keys(raw.revealed||{})) if(I[k]) s.revealed[k]=1;
+  if(raw.resume&&I[raw.resume.id]) s.resume={view:I[raw.resume.id].view,id:raw.resume.id};
+  { const no=raw.notify??raw.settings?.notify; if(typeof no==="boolean") s.notify=no }  // kept under settings before
+  return {s,skipped};
+}
+const store={
+  load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}},
+  save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+};
+const has=id=>id in S.ticks;
+const allOf=l=>l.every(has);
+const isMet=a=>Array.isArray(a.req)?allOf(a.req):a.req.any.some(allOf);
+const got=a=>a.id in S.awards;
+function prog(a){
+  const sets=Array.isArray(a.req)?[a.req]:a.req.any; let best=null;
+  for(const l of sets){const d=l.filter(has).length; if(!best||d/l.length>best.d/best.n) best={d,n:l.length,l};}
+  return best;
+}
+/* stamp=null on import: an award with no recorded time stays undated rather than getting an invented one */
+function recompute(stamp){
+  const news=[];
+  for(const a of ACHIEVEMENTS){
+    if(isMet(a)){ if(!got(a)){S.awards[a.id]=stamp; news.push(a);} }
+    else if(got(a)) delete S.awards[a.id];
+  }
+  return news;
+}
+const earnedG=()=>ACHIEVEMENTS.reduce((t,a)=>t+(got(a)?a.points:0),0);
+function publish(){
+  const payload={earned:earnedG(),total:TOTAL,objectives:{completed:Object.keys(S.ticks).length,total:ITEMS.length},
+    achievements:ACHIEVEMENTS.filter(got).map(a=>{const o={id:a.id,title:a.title+" - "+a.desc,points:a.points}; if(S.awards[a.id]) o.earnedAt=S.awards[a.id]; return o;})};
+  try{localStorage.setItem("gamerscore",JSON.stringify(payload))}catch(e){}
+  try{window.MediaDashboardGamerscore?.publish(payload)}catch(e){}
+}
+function add(id,now){ // one tick plus whatever it guarantees
+  if(has(id)) return;
+  S.ticks[id]=now;
+  if(I[id].medalOf) add(I[id].medalOf,now);
+  for(const p of Object.values(PICKERS)){const k=p.indexOf(id); if(k>0) add(p[k-1],now);}
+  (GRANTS[id]||[]).forEach(g=>add(g,now));
+}
+function drop(id){
+  delete S.ticks[id];
+  if(MEDAL[id]) delete S.ticks[MEDAL[id]];
+  for(const p of Object.values(PICKERS)){const k=p.indexOf(id); if(k>=0) p.slice(k).forEach(x=>delete S.ticks[x]);}
+}
+let prompt=null;
+function commit(fn,at){
+  const now=new Date().toISOString();
+  fn(now);
+  if(at) S.resume={view:I[at].view,id:at};
+  const news=recompute(now);
+  store.save(); publish(); render(); news.forEach(toast);
+}
+function toggle(id){
+  const base=I[id].medalOf||id;
+  commit(now=>{
+    if(has(id)) {drop(id); if(prompt&&prompt.at===id) prompt=null;}
+    else {const p=PROMPTS[base]; add(id,now); prompt=p&&!has(p.to)?{at:base,...p}:null;}
+  },base);
+}
+
+/* ---- names and spoilers ---- */
+const base=i=>i.medalOf?I[i.medalOf]:i;
+const hidden=i=>!!(base(i).safe&&!has(base(i).id)&&!S.revealed[base(i).id]);
+const label=i=>hidden(i)?i.safe:i.name;
+const veiled=a=>!!(a.secret&&!got(a));
+const aTitle=a=>veiled(a)?a.secret[0]:a.title, aDesc=a=>veiled(a)?a.secret[1]:a.desc;
+
+/* ---- views ---- */
+const V={view:"story",filter:"all",sort:"list",open:{}};
+const attr=(k)=>` data-f="${k}"`;
+function chip(a,kind){
+  const p=prog(a),g=got(a),left=p.n-p.d;
+  const name=veiled(a)?(kind==="row"?"Secret award":a.secret[0]):a.title;
+  const n=!g&&kind!=="row"&&left===1?" next":"";
+  const count=p.n>1&&!g?` <span>${p.d}/${p.n}</span>`:"";
+  return `<button type="button" class="chip${g?" got":n}" data-ach="${a.id}"${attr("c"+kind+a.id)} title="${esc(g?"Earned":n?"One tick away":"See this achievement")}">${g?"✓ ":""}${esc(name)}${count} <b>${a.points}G</b>${n?` <span>· next tick</span>`:""}</button>`;
+}
+function row(i){
+  const on=has(i.id),hid=hidden(i),m=MEDAL[i.id];
+  const own=(FEEDS[i.id]||[]).map(x=>A[x]).filter(a=>reqs(a).length===1);
+  const bits=[]; if(i.how) bits.push(i.how); else if(!hid&&i.where&&i.view==="story") bits.push(i.where);
+  if(!hid&&SPOIL[i.id]) bits.push(SPOIL[i.id]);
+  let h=`<div class="row" id="r-${i.id}"><input type="checkbox" id="t-${i.id}" data-tick="${i.id}"${attr("t"+i.id)}${on?" checked":""}>`+
+    `<label for="t-${i.id}"><span class="name${hid?" veil":""}">${esc(label(i))}</span>${bits.length?`<span class="how">${esc(bits.join(" · "))}</span>`:""}</label><div class="acts">`;
+  if(m){const ma=A[FEEDS[m].find(x=>reqs(A[x]).length===1)]; h+=`<button type="button" class="act medal" aria-pressed="${has(m)}" data-tick="${m}"${attr("m"+m)} aria-label="No-damage medal, ${ma.points}G">Medal <b>${ma.points}G</b></button>`;}
+  if(hid) h+=`<button type="button" class="act" data-reveal="${i.id}"${attr("v"+i.id)}>Reveal</button>`;
+  h+=own.map(a=>chip(a,"row")).join("")+`</div>`;
+  if(i.note&&!on) h+=`<div class="warn">${esc(i.note)}</div>`;
+  h+=`</div>`;
+  if(prompt&&prompt.at===i.id) h+=`<div class="prompt" role="note"><p>${esc(prompt.text)}</p><button type="button" class="btn pri" data-go="${prompt.to}"${attr("pgo")}>Take me there</button><button type="button" class="btn" data-noprompt${attr("pno")}>Dismiss</button></div>`;
+  return h;
+}
+function card(g,n){
+  const main=g.ids.filter(x=>!I[x].medalOf),done=main.filter(has).length,pk=PICKERS[g.key];
+  const set=new Set(g.ids);
+  const gc=ACHIEVEMENTS.filter(a=>{const r=reqs(a);return r.length>1&&r.every(x=>set.has(x))});
+  const bulk=BULK.includes(g.key)&&done<main.length;
+  let h=`<section class="card" id="g-${g.key}" aria-label="${esc(g.title)}">`+(n?`<span class="gem${done===main.length?" full":""}" aria-hidden="true">${n}</span>`:"")+
+    `<div class="card-head"><div class="ht"><h2>${esc(g.title)}</h2>${pk?"":`<span class="count">${done} of ${main.length}</span>`}</div>${g.sub?`<p>${esc(g.sub)}</p>`:""}`;
+  if(!pk&&main.length>1) h+=`<div class="shards" aria-hidden="true">${main.map(x=>`<i${has(x)?' class="on"':""}></i>`).join("")}</div>`;
+  if(gc.length||bulk) h+=`<div class="hchips">${gc.map(a=>chip(a,"grp")).join("")}${bulk?`<button type="button" class="act" data-bulk="${g.key}"${attr("b"+g.key)}>Mark all</button>`:""}</div>`;
+  h+=`</div>`;
+  if(pk){
+    const lvl=pk.filter(has).length, names=["Not yet",...pk.map(x=>I[x].name.replace(/^.* on /,""))];
+    h+=`<fieldset class="grade" id="r-${pk[0]}" data-key="${g.key}"><legend class="sr">${esc(g.title)}</legend>`+names.map((nm,k)=>{
+      const a=k?ACHIEVEMENTS.find(a=>reqs(a).length===1&&reqs(a)[0]===pk[k-1]):null;
+      return `<label><input type="radio" name="pk-${g.key}" value="${k}" data-pick="${g.key}"${attr("k"+g.key+k)}${k===lvl?" checked":""}><span>${esc(nm)}<small>${a?(got(a)?"✓ ":"")+a.points+"G":"0G"}</small></span></label>`}).join("")+`</fieldset>`;
+  } else h+=main.map(x=>row(I[x])).join("");
+  return h+`</section>`;
+}
+function viewMeta(v){ // awards that reach across several cards
+  const mine=new Set(ITEMS.filter(i=>i.view===v).map(i=>i.id));
+  const l=ACHIEVEMENTS.filter(a=>{const r=reqs(a); return r.length>1&&r.some(x=>mine.has(x))&&!GROUPS.some(g=>r.every(x=>g.ids.includes(x)))});
+  return l.length?`<div class="viewmeta">${l.map(a=>chip(a,"view")).join("")}</div>`:"";
+}
+const BULK=["ch4","ch7","ch8","lindsay","abigail","susie","benjamin","revenge","cstages","forts","hunters"]; // groups that get done in one go
+const LAYOUT={quests:[["lindsay","benjamin"],["abigail","susie"]],secrets:[["doors","cross"],["hidden","demon44"]],endings:[["endings"],["difficulty"]],modes:[["heroes","rush"],["revenge","speed","tryit"]],classic:[["cstages","cdiff","c2extra"],["forts","hunters","c2ends"]]};
+function vCards(v){
+  let h=`<h1>${VNAME[v]}</h1><p class="lede">${esc(LEDE[v])}</p>${viewMeta(v)}`;
+  if(v==="story") h+=`<div class="descent">${GROUPS.filter(g=>g.view===v).map((g,k)=>card(g,k+1)).join("")}</div>`;
+  else h+=`<div class="cols">${LAYOUT[v].map(c=>`<div>${c.map(k=>card(GR[k])).join("")}</div>`).join("")}</div>`;
+  return h;
+}
+const fmt=d=>d?new Date(d).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"date not recorded";
+function achItem(a){
+  const g=got(a),p=prog(a),r=reqs(a),one=r.length===1,op=!!V.open[a.id];
+  let h=`<div class="ach${g?" got":""}" id="a-${a.id}"><span class="pts">${a.points}G</span><div><h3>${esc(aTitle(a))}</h3><p>${esc(aDesc(a))}</p>${g?`<p class="line">${esc(a.toast)}</p>`:""}`+
+    `<span class="stat">${g?"Earned "+fmt(S.awards[a.id]):p.n>1?`${p.d} of ${p.n}${a.req.any?" on your closest route. Any one ending will do.":""}`:"Not yet"}</span></div>`;
+  h+=one?`<button type="button" class="act more" data-go="${r[0]}"${attr("g"+a.id)} aria-label="Go to ${esc(label(I[r[0]]))}">Go to it</button>`
+        :`<button type="button" class="act more" aria-expanded="${op}" data-open="${a.id}"${attr("o"+a.id)}>${op?"Hide parts":"Show parts"}</button>`;
+  if(op) h+=`<ul class="feeds">${p.l.map(x=>`<li class="${has(x)?"on":""}"><button type="button" data-go="${x}"${attr("f"+a.id+x)}>${has(x)?"✓ ":""}${esc(label(I[x]))}</button></li>`).join("")}</ul>`;
+  return h+`</div>`;
+}
+function vAwards(){
+  const n=ACHIEVEMENTS.filter(got).length,g=earnedG();
+  let l=ACHIEVEMENTS.filter(a=>V.filter==="all"||(V.filter==="earned")===got(a));
+  if(V.sort==="points") l=[...l].sort((a,b)=>b.points-a.points);
+  if(V.sort==="recent") l=[...l].sort((a,b)=>(got(b)-got(a))||String(S.awards[b.id]||"").localeCompare(String(S.awards[a.id]||"")));
+  let h=`<h1>Achievements</h1><p class="lede">${g} of ${TOTAL}G earned from ${n} of ${ACHIEVEMENTS.length} achievements.</p><div class="bar" style="margin:0 0 16px" role="progressbar" aria-label="Gamerscore" aria-valuemin="0" aria-valuemax="${TOTAL}" aria-valuenow="${g}"><i style="width:${g/TOTAL*100}%"></i></div>`+
+    `<div class="toolbar">${[["all","All"],["earned","Earned"],["unearned","Unearned"]].map(([k,t])=>`<button type="button" class="pill" aria-pressed="${V.filter===k}" data-filter="${k}"${attr("fl"+k)}>${t}</button>`).join("")}<label>Sort <select data-sort${attr("sort")}>${[["list","List order"],["points","Points"],["recent","Recently earned"]].map(([k,t])=>`<option value="${k}"${V.sort===k?" selected":""}>${t}</option>`).join("")}</select></label></div>`;
+  if(!l.length) return h+`<div class="card empty">${V.filter==="earned"?"Nothing yet. Tick something off in Story to get going.":"All done. Every last one."}</div>`;
+  if(V.sort!=="list") return h+`<div class="card">${l.map(achItem).join("")}</div>`;
+  return h+CATS.map(c=>{const m=l.filter(a=>a.cat===c); if(!m.length) return ""; const all=ACHIEVEMENTS.filter(a=>a.cat===c);
+    return `<div class="cat"><h2>${c}</h2><span>${all.filter(got).reduce((t,a)=>t+a.points,0)} of ${all.reduce((t,a)=>t+a.points,0)}G</span></div><div class="card">${m.map(achItem).join("")}</div>`}).join("");
+}
+const main=$("main"),nav=$(".nav"),tabs=$(".tabs");
+function render(){
+  const f=document.activeElement&&main.contains(document.activeElement)?document.activeElement.dataset.f:null;
+  const g=earnedG(),n=ACHIEVEMENTS.filter(got).length,md=ITEMS.filter(i=>i.medalOf);
+  $("#strip").innerHTML=`<span class="g">${g}<small> / ${TOTAL}G</small></span><div class="bar"><i style="width:${g/TOTAL*100}%"></i></div><span class="n"><b>${n}</b> of ${ACHIEVEMENTS.length} achievements</span><span class="n"><b>${md.filter(i=>has(i.id)).length}</b> of ${md.length} medals</span>`;
+  tabs.innerHTML=VIEWS.map(([k,t])=>{const it=ITEMS.filter(i=>i.view===k),s=k==="awards"?n:it.filter(i=>has(i.id)).length+"/"+it.length;
+    return `<button type="button" role="tab" id="tab-${k}" data-view="${k}" aria-controls="main" aria-selected="${V.view===k}" tabindex="${V.view===k?0:-1}">${t} <small>${s}</small></button>`}).join("");
+  const at=$("[aria-selected=true]",tabs); if(at.offsetLeft<tabs.scrollLeft||at.offsetLeft+at.offsetWidth>tabs.scrollLeft+tabs.clientWidth) tabs.scrollLeft=at.offsetLeft-40;
+  main.setAttribute("aria-labelledby","tab-"+V.view);
+  main.innerHTML=V.view==="awards"?vAwards():vCards(V.view);
+  $(".crumb").innerHTML=`${GAME_NAME} / <b>${VNAME[V.view]}</b>`;
+  if(f){const el=$$("[data-f]",main).find(e=>e.dataset.f===f); if(el) el.focus({preventScroll:true}); else {const id=f.replace(/^[a-z]+(?=rotn-)/,""),r=document.getElementById("t-"+id); if(r) r.focus({preventScroll:true});}}
+}
+
+/* ---- navigation: works whether or not history is allowed ---- */
+const trail=[]; let pos=0,hist=true;
+const snap=()=>({view:V.view,filter:V.filter,sort:V.sort,open:{...V.open},y:scrollY});
+const put=s=>{Object.assign(V,{view:s.view,filter:s.filter||"all",sort:s.sort||"list",open:{...(s.open||{})}})};
+function push(){
+  trail[pos]=snap(); trail.length=pos+1; pos++;
+  try{history.pushState({n:pos,view:V.view},"")}catch(e){hist=false}
+}
+function sectionTop(){return Math.max(0,Math.ceil(main.getBoundingClientRect().top+scrollY-nav.getBoundingClientRect().bottom))}
+function navigate(v){ // never smooth-scrolls; past the hero, the header stays put
+  if(v===V.view) return;
+  const docked=scrollY>0&&main.getBoundingClientRect().top<nav.getBoundingClientRect().bottom+4;
+  push(); prompt=null; const a=document.activeElement; if(a&&main.contains(a)) a.blur();
+  V.view=v; render();
+  if(docked) scrollTo(0,sectionTop());
+}
+addEventListener("popstate",e=>{
+  const n=e.state&&e.state.n||0; trail[pos]=snap(); pos=n;
+  put(trail[n]||{view:e.state&&e.state.view||"story"}); prompt=null;
+  const a=document.activeElement; if(a&&main.contains(a)) a.blur();
+  render(); scrollTo(0,trail[n]?trail[n].y:0);
+});
+try{if(history.state&&history.state.n){pos=history.state.n;V.view=VNAME[history.state.view]?history.state.view:"story"}}catch(e){hist=false}
+function show(el,focus){
+  if(!el) return;
+  const t=nav.getBoundingClientRect().bottom, r=el.getBoundingClientRect(), room=innerHeight-t;
+  scrollTo(0,scrollY+r.top-t-Math.max(12,(room-r.height)/3));
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  if(focus) focus.focus({preventScroll:true});
+}
+function goItem(id){
+  const b=base(I[id]).id, pk=Object.entries(PICKERS).find(([,p])=>p.includes(b));
+  if(V.view!==I[b].view){push(); V.view=I[b].view; prompt=null; render();} else push();
+  if(pk){const f=document.getElementById("r-"+pk[1][0]); show(f,$("input:checked",f));}
+  else show(document.getElementById("r-"+b),document.getElementById("t-"+b));
+}
+function goAch(id){
+  push(); prompt=null; V.view="awards"; V.filter="all"; V.sort="list"; render();
+  const el=document.getElementById("a-"+id); show(el,$("button",el));
+}
+
+/* ---- toasts ---- */
+const queue=[],T=$("#toasts"); const cap=()=>innerWidth<=820?2:3;
+function toast(a){ if(!S.notify) return; queue.push(a); pump(); }
+function pump(){
+  while(queue.length&&T.children.length<cap()){
+    const a=queue.shift(),d=document.createElement("div"); d.className="toast"; d.dataset.id=a.id;
+    d.innerHTML=`<span class="pts">${a.points}G</span><b>${esc(a.title)}</b><button type="button" tabindex="-1" aria-label="Dismiss">×</button><div>${esc(a.desc)}</div><div class="line">${esc(a.toast)}</div>`;
+    const end=()=>{clearTimeout(t); if(d.isConnected){d.remove(); pump();}}, t=setTimeout(end,15000);
+    $("button",d).onclick=end; T.appendChild(d);
+  }
+}
+
+/* ---- modals ---- */
+let modalOpen=null,lastFocus=null,lastKey=null,lastY=0;
+function openModal(title,html,cls){
+  if(modalOpen) closeModal();
+  lastFocus=document.activeElement; lastKey=lastFocus&&lastFocus.dataset?lastFocus.dataset.f:null; lastY=scrollY;
+  const b=document.createElement("div"); b.className="back";
+  b.innerHTML=`<div class="modal ${cls||""}" role="dialog" aria-modal="true" aria-labelledby="mt"><header><h2 id="mt">${esc(title)}</h2><button type="button" class="btn" data-close>Close</button></header><div class="body">${html}</div></div>`;
+  document.body.appendChild(b); document.body.classList.add("locked"); modalOpen=$(".modal",b);
+  b.addEventListener("mousedown",e=>{if(e.target===b) closeModal()});
+  b.addEventListener("click",e=>{if(e.target.closest("[data-close]")) closeModal()});
+  b.addEventListener("keydown",e=>{
+    if(e.key!=="Tab") return; const f=$$("button,input,select,textarea,a[href]",modalOpen).filter(x=>x.offsetParent);
+    if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[f.length-1].focus()} else if(!e.shiftKey&&document.activeElement===f[f.length-1]){e.preventDefault();f[0].focus()}
+  });
+  return modalOpen;
+}
+function closeModal(noFocus){
+  if(artDlg.open){ artDlg.close(); return }
+  if(!modalOpen) return; modalOpen.parentNode.remove(); modalOpen=null; document.body.classList.remove("locked");
+  if(noFocus===true) return;
+  scrollTo(0,lastY); const el=lastFocus&&lastFocus.isConnected?lastFocus:lastKey&&$$("[data-f]",main).find(e=>e.dataset.f===lastKey); if(el&&el!==document.body) el.focus({preventScroll:true});
+}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&modalOpen&&!artDlg.open){e.preventDefault();closeModal()}});
+const nextUp=()=>ITEMS.filter(i=>!i.medalOf&&!has(i.id)).slice(0,10);
+function openSearch(){
+  const m=openModal("Search",`<input class="field" id="q" type="search" placeholder="A boss, a quest, a villager, an achievement" aria-label="Search everything" autocomplete="off"><ul class="results" id="res"></ul>`);
+  const q=$("#q",m),res=$("#res",m);
+  const li=(k,id,t,s)=>`<li><button type="button" data-${k}="${id}">${esc(t)}<small>${esc(s)}</small></button></li>`;
+  const run=()=>{
+    const w=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),hit=t=>w.every(x=>t.toLowerCase().includes(x));
+    if(!w.length){res.innerHTML=`<li><small>Next on your list</small></li>`+nextUp().map(i=>li("si",i.id,label(i),VNAME[i.view]+" · "+GR[i.group].title)).join("");return}
+    const a=ITEMS.filter(i=>hit(label(i)+" "+(i.how||"")+" "+GR[i.group].title)).slice(0,40),b=ACHIEVEMENTS.filter(x=>hit(aTitle(x)+" "+aDesc(x))).slice(0,40);
+    res.innerHTML=a.map(i=>li("si",i.id,(has(i.id)?"✓ ":"")+label(i),VNAME[i.view]+" · "+GR[i.group].title)).join("")+b.map(x=>li("sa",x.id,(got(x)?"✓ ":"")+aTitle(x),"Achievement · "+x.points+"G · "+aDesc(x))).join("")||`<li><small>Nothing matches that. Hidden story names only show up once you've logged or revealed them.</small></li>`;
+  };
+  q.oninput=run; run(); q.focus();
+  q.onkeydown=e=>{if(e.key==="Enter"){const b=$("button",res); if(b) b.click()}};
+  res.onclick=e=>{const b=e.target.closest("button"); if(!b) return; closeModal(true); b.dataset.si?goItem(b.dataset.si):goAch(b.dataset.sa)};
+}
+function confirmBox(title,text,yes,fn){
+  const m=openModal(title,`<p>${esc(text)}</p><div class="line"><button type="button" class="btn pri" id="yes">${esc(yes)}</button><button type="button" class="btn" data-close>Cancel</button></div>`);
+  $("#yes",m).onclick=()=>{closeModal();fn()}; $("#yes",m).focus();
+}
+const backup=()=>JSON.stringify({app:"guide-tracker",...S,exportedAt:new Date().toISOString()},null,1);
+function importText(t){
+  let raw; try{raw=JSON.parse(t)}catch(e){return "That isn't valid JSON, so nothing was changed."}
+  if(!raw||typeof raw!=="object"||raw.game!==GAME||typeof raw.ticks!=="object"||!raw.ticks) return "That backup isn't from this tracker, so nothing was changed.";
+  const {s,skipped}=clean(raw); S=s; recompute(null); prompt=null; store.save(); publish(); render();
+  return `Backup restored: ${Object.keys(S.ticks).length} ticks, ${earnedG()}G.`+(skipped?` Skipped ${skipped} unknown ${skipped===1?"entry":"entries"}.`:"");
+}
+function openSettings(){
+  const m=openModal("Settings & corrections",`
+<section><h3>Unlock notifications</h3><label class="switch"><input type="checkbox" id="nt"${S.notify?" checked":""}> Show a pop-up when I earn something</label></section>
+<section><h3>Corrections</h3><p>Ticked something by mistake? Find it here and take it off. Its points go with it.</p><input class="field" id="cq" type="search" placeholder="Filter what you've logged" aria-label="Filter logged entries" autocomplete="off"><ul class="fixes" id="cl"></ul></section>
+<section><h3>Backup</h3><p>Save a copy before you replace this file or change browser.</p><div class="line"><button type="button" class="btn pri" id="ex">Download backup</button><button type="button" class="btn" id="cp">Copy backup</button><button type="button" class="btn" id="im">Restore from file</button><input type="file" id="fi" accept=".json,application/json" hidden></div><textarea id="tx" aria-label="Paste a backup" placeholder="Or paste a backup here"></textarea><div class="line"><button type="button" class="btn" id="ip">Restore pasted backup</button></div><div class="msg" id="mg" role="status"></div></section>
+<section><h3>Start over</h3><p>Clears every tick, award and date in this tracker.</p><button type="button" class="btn bad" id="rs">Reset tracker</button></section>
+<section><h3>Hero art</h3><p>Your own wallpaper and logo at the top of the page.</p><div class="line"><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button></div></section>
+<section class="about"><h3>About</h3>${ABOUT}</section>`);
+  const mg=$("#mg",m),cl=$("#cl",m),cq=$("#cq",m);
+  const list=()=>{const w=cq.value.trim().toLowerCase(),l=ITEMS.filter(i=>has(i.id)).sort((a,b)=>String(S.ticks[b.id]||"").localeCompare(String(S.ticks[a.id]||""))).filter(i=>(i.name+" "+GR[i.group].title).toLowerCase().includes(w));
+    cl.innerHTML=l.slice(0,w?60:8).map(i=>`<li><span>${esc(i.name)}</span><button type="button" class="btn" data-un="${i.id}" aria-label="Remove ${esc(i.name)}">Remove</button></li>`).join("")+(l.length>8&&!w?`<li><span>${l.length-8} more. Type to find them.</span></li>`:"")||`<li><span>${w?"Nothing logged matches that.":"Nothing logged yet."}</span></li>`};
+  list(); cq.oninput=list;
+  cl.onclick=e=>{const b=e.target.closest("[data-un]"); if(b){commit(()=>drop(b.dataset.un)); list(); const n=$("[data-un]",cl)||cq; n.focus()}};
+  $("#nt",m).onchange=e=>{S.notify=e.target.checked; store.save()};
+  $("#ex",m).onclick=()=>{try{const u=URL.createObjectURL(new Blob([backup()],{type:"application/json"})),a=document.createElement("a"); a.href=u; a.download="rotn-backup-"+new Date().toISOString().slice(0,10)+".json"; a.click(); setTimeout(()=>URL.revokeObjectURL(u),2000); mg.textContent="Backup downloaded."}catch(e){mg.textContent="Downloads are blocked here. Use Copy backup instead."}};
+  $("#cp",m).onclick=async()=>{const tx=$("#tx",m); try{await navigator.clipboard.writeText(backup()); mg.textContent="Backup copied."}catch(e){tx.value=backup(); tx.select(); mg.textContent="Copying is blocked here. The backup is in the box above, ready to copy."}};
+  const imp=t=>{const r=importText(t); list(); $("#nt",m).checked=S.notify; mg.textContent=r};
+  $("#im",m).onclick=()=>$("#fi",m).click();
+  $("#fi",m).onchange=e=>{const f=e.target.files[0]; if(f) f.text().then(imp); e.target.value=""};
+  $("#ip",m).onclick=()=>imp($("#tx",m).value);
+  $("#rs",m).onclick=()=>confirmBox("Reset tracker?","This clears everything you've logged and can't be undone. Download a backup first if you might want it back.","Reset everything",()=>{const st=S.notify; S=fresh(); S.notify=st; prompt=null; queue.length=0; T.innerHTML=""; store.save(); publish(); render()});
+  $("#sr",m).onclick=e=>{const l=$("#sl",m); l.hidden=!l.hidden; e.target.textContent=l.hidden?"Show sources":"Hide sources"; e.target.setAttribute("aria-expanded",!l.hidden)};
+  $("[data-close]",m).focus();
+}
+function resume(){
+  const r=S.resume&&I[S.resume.id]?S.resume.id:ITEMS[0].id; goItem(r);
+}
+
+/* ---- wiring ---- */
+const [btnMenu,btnSearch]=$$(".topbar .sq"),btnResume=$(".topbar .resume");
+btnMenu.onclick=openSettings; btnSearch.onclick=openSearch; btnResume.onclick=resume;
+tabs.addEventListener("click",e=>{const b=e.target.closest("[data-view]"); if(b){navigate(b.dataset.view); $("[aria-selected=true]",tabs).focus({preventScroll:true})}});
+tabs.addEventListener("keydown",e=>{
+  const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!d) return; e.preventDefault();
+  const k=VIEWS.findIndex(v=>v[0]===V.view); navigate(VIEWS[(k+d+VIEWS.length)%VIEWS.length][0]); $("[aria-selected=true]",tabs).focus({preventScroll:true});
+});
+main.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.tick) toggle(t.dataset.tick);
+  else if(t.dataset.pick){const p=PICKERS[t.dataset.pick],n=+t.value; commit(now=>{p.slice(n).forEach(x=>delete S.ticks[x]); if(n) add(p[n-1],now)},p[Math.max(0,n-1)]);}
+  else if("sort" in t.dataset){V.sort=t.value; render();}
+});
+main.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
+  if(d.tick) toggle(d.tick);
+  else if(d.reveal){S.revealed[d.reveal]=1; store.save(); render();}
+  else if(d.ach) goAch(d.ach);
+  else if(d.go) goItem(d.go);
+  else if(d.open){V.open[d.open]=!V.open[d.open]; render();}
+  else if(d.filter){V.filter=d.filter; render();}
+  else if("noprompt" in d){const at=prompt.at; prompt=null; render(); const r=document.getElementById("t-"+at); if(r) r.focus({preventScroll:true});}
+  else if(d.bulk){const g=GR[d.bulk],l=g.ids.filter(x=>!I[x].medalOf&&!has(x)); confirmBox("Mark all as done?",`This logs ${l.length} ${l.length===1?"entry":"entries"} in ${g.title}. Medals are left alone.`,"Log all "+l.length,()=>commit(now=>l.forEach(x=>add(x,now)),l[l.length-1]));}
+});
+
+/* ---- start ---- */
+S=clean(store.load()).s; recompute(null); render(); publish();
+
+/* ---- controller ---- */
+function createGuidePad(cfg) {
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const vis = el => el && el.offsetParent !== null && !el.disabled && !el.closest("[hidden]");
+  const scope = () => cfg.modal() || cfg.content();
+  const unitOf = el => el.closest(cfg.units) || el;
+  const box = el => el.getBoundingClientRect();
+  const overlapX = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const overlapY = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  // A graded picker is one stop: land on its checked option.
+  const target = el => el.type === "radio" ? (el.closest("fieldset")?.querySelector("input:checked") || el) : el;
+
+  function padMode(on) { document.body.classList.toggle("pad", on); }
+  let tipTimer = 0;
+  function tip(text) {
+    if (!cfg.hintTip) return;
+    cfg.hintTip.textContent = text; clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => (cfg.hintTip.textContent = ""), 1800);
+  }
+
+  // ---- scrolling: only when the focused row would be out of sight, only by as much as it takes
+  function keepInView(el) {
+    const r = box(unitOf(el));
+    const modal = cfg.modal();
+    if (modal) { el.scrollIntoView({block: "nearest"}); return; }
+    const h = cfg.header && cfg.header();
+    const top = (h ? box(h).bottom : 0) + 8;
+    const bar = cfg.hintBar;
+    const bottom = innerHeight - (bar && bar.offsetParent !== null ? bar.offsetHeight + 20 : 0) - 8;
+    if (r.top < top) window.scrollBy(0, r.top - top);
+    else if (r.bottom > bottom) window.scrollBy(0, Math.min(r.bottom - bottom, r.top - top));
+  }
+  function go(el, stay) {
+    if (!el) return false;
+    padMode(true);
+    el.focus({preventScroll: true});
+    if (!stay) keepInView(el);
+    return true;
+  }
+  const current = () => { const a = document.activeElement; return a && a !== document.body && scope().contains(a) ? a : null; };
+
+  // ---- stops: one per unit (row, grade picker, card head, achievement, search result), in reading order
+  function units() {
+    const seen = new Map();
+    for (const el of $$('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])', scope()).filter(vis)) {
+      if (el.type === "radio" && !el.checked) continue;
+      const u = unitOf(el);
+      if (!seen.has(u)) seen.set(u, el);
+    }
+    return [...seen.entries()];
+  }
+
+  // Up/down follow the column you're in (cards side by side stay in their column) and never jump back up the page.
+  function vertical(d) {
+    const list = units(); if (!list.length) return false;
+    const a = current();
+    if (!a) {
+      const edge = !cfg.modal() && cfg.header ? box(cfg.header()).bottom - 1 : 0;
+      const seen = list.filter(([u]) => box(u).top >= edge && box(u).bottom <= innerHeight);
+      const first = seen.find(([u]) => u.matches(".row, .grade, .ach")) || seen[0] || list[0];
+      return go(target(first[1]));
+    }
+    const cu = unitOf(a), cr = box(cu);
+    let best = null, bestGap = Infinity;
+    for (const [u, ctrl] of list) {
+      if (u === cu || u.contains(a)) continue;
+      const r = box(u);
+      if (overlapX(r, cr) < Math.min(r.width, cr.width) * 0.3) continue;   // another column
+      const gap = d > 0 ? r.top - cr.bottom : cr.top - r.bottom;
+      if (gap < -4) continue;                                             // not in the direction pressed
+      if (gap < bestGap) { bestGap = gap; best = ctrl; }
+    }
+    if (!best) { // end of the column: carry on in reading order, but never back up the page
+      const i = list.findIndex(([x]) => x === cu || x.contains(a));
+      for (let k = i + d; k >= 0 && k < list.length; k += d) {
+        const r = box(list[k][0]);
+        if (d > 0 ? r.top >= cr.top : r.top <= cr.top) { best = list[k][1]; break; }
+      }
+    }
+    return best ? go(target(best)) : false;
+  }
+  // Left/right move along a row (its award chips, Reveal, a picker's grades), then across to the card beside it.
+  function horizontal(d) {
+    const a = current(); if (!a) return vertical(1);
+    const u = unitOf(a);
+    const inUnit = $$("button, input, select, a[href]", u).filter(vis);
+    const n = inUnit[inUnit.indexOf(a) + d];
+    if (n) return go(n);
+    const cr = box(u); let best = null, bestD = Infinity;
+    for (const [v, ctrl] of units()) {
+      if (v === u) continue;
+      const r = box(v);
+      if (d > 0 ? r.left < cr.right - 4 : r.right > cr.left + 4) continue;
+      if (overlapY(r, cr) <= 0 && Math.abs(r.top - cr.top) > 200) continue;
+      const dist = Math.abs(r.top - cr.top) + Math.abs(d > 0 ? r.left - cr.right : cr.left - r.right) * 0.5;
+      if (dist < bestD) { bestD = dist; best = ctrl; }
+    }
+    return best ? go(target(best)) : false;
+  }
+  function card(d) {
+    const cards = $$(cfg.cards).filter(vis);
+    const a = current(); const i = a ? cards.findIndex(c => c.contains(a)) : -1;
+    const c = cards[Math.max(0, Math.min(cards.length - 1, i + d))]; if (!c) return false;
+    const f = $$("input[type=checkbox], input[type=radio]:checked, button, a[href]", c).filter(vis)[0];
+    return f ? go(target(f)) : (keepInView(c), true);
+  }
+  // LB/RB never scroll: at the top nothing moves; scrolled past the hero, the header stays put and the
+  // section changes underneath it. Returns the new section's name (the overlay shows it).
+  function tab(d) {
+    if (cfg.modal()) return false;
+    const views = cfg.views(), i = views.findIndex(v => v.key === cfg.currentView());
+    const n = views[(i + d + views.length) % views.length];
+    const h = cfg.header && cfg.header(), main = cfg.content();
+    const headerBottom = h ? box(h).bottom : 0;
+    const dockAt = main ? Math.max(0, Math.ceil(box(main).top + scrollY - headerBottom)) : 0;
+    const docked = scrollY > 0 && scrollY >= dockAt - 2;
+    cfg.navigate(n.key);
+    if (docked) window.scrollTo({top: dockAt});
+    tip(n.name);
+    if (!current()) {
+      const seen = units().filter(([u]) => { const r = box(u); return r.top >= headerBottom - 1 && r.bottom <= innerHeight; });
+      const first = seen.find(([u]) => u.matches(".row, .grade, .ach")) || seen[0];
+      if (first) go(target(first[1]), true);
+    }
+    padMode(true);
+    return n.name;
+  }
+  function press() {
+    const a = current(); if (!a) return vertical(1);
+    padMode(true);
+    if (a.matches("select")) { a.selectedIndex = (a.selectedIndex + 1) % a.options.length; a.dispatchEvent(new Event("change", {bubbles: true})); return true; }
+    a.click(); return true;
+  }
+  function back() {
+    if (cfg.modal()) { cfg.closeModal(); return true; }
+    if (history.state && history.length > 1) { history.back(); return true; }
+    return false;
+  }
+  function reveal() {
+    const a = current(); const r = a && unitOf(a).querySelector(cfg.reveal);
+    if (r) { r.click(); return true; }
+    return false;
+  }
+
+  // ---- the command set (the overlay calls these by name)
+  function cmd(name, arg) {
+    switch (name) {
+      case "tab": return tab(arg);                 // LB = -1, RB = +1
+      case "up": return vertical(-1);
+      case "down": return vertical(1);
+      case "left": return horizontal(-1);
+      case "right": return horizontal(1);
+      case "a": return press();
+      case "b": return back();                     // browser only; in the overlay B means "close"
+      case "close": if (cfg.modal()) { cfg.closeModal(); return true; } return false;  // false → the overlay closes itself
+      case "x": return reveal();
+      case "y": if (!cfg.modal()) { cfg.openSearch(); padMode(true); } return true;
+      case "menu": if (!cfg.modal()) { cfg.openSettings(); padMode(true); } else cfg.closeModal(); return true;
+      case "view": if (!cfg.modal()) cfg.resume(); return true;
+      case "card": return card(arg);               // LT = -1, RT = +1
+      case "scroll": window.scrollBy({top: arg}); return true;
+    }
+    return false;
+  }
+
+  // ---- browser Gamepad API (stands down when the Gamerscore Overlay app is driving)
+  const BTN = {0: "a", 1: "b", 2: "x", 3: "y", 4: "lb", 5: "rb", 6: "lt", 7: "rt", 8: "view", 9: "menu", 12: "up", 13: "down", 14: "left", 15: "right"};
+  const REPEAT = new Set(["up", "down", "left", "right"]);
+  let prev = {}, nextAt = {}, raf = 0;
+  function fire(nm) {
+    if (nm === "lb") return cmd("tab", -1);
+    if (nm === "rb") return cmd("tab", 1);
+    if (nm === "lt") return cmd("card", -1);
+    if (nm === "rt") return cmd("card", 1);
+    return cmd(nm);
+  }
+  function poll() {
+    raf = 0;
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    if (!pads.length) { prev = {}; return; }
+    raf = requestAnimationFrame(poll);
+    if (window.__GSO_PAD__ || !document.hasFocus()) { prev = {}; return; }
+    const g = pads[0], now = performance.now(), cur = {}, ax = g.axes || [];
+    for (const [i, nm] of Object.entries(BTN)) cur[nm] = !!(g.buttons[i] && g.buttons[i].pressed);
+    if ((ax[1] || 0) < -0.6) cur.up = true;
+    if ((ax[1] || 0) > 0.6) cur.down = true;
+    if ((ax[0] || 0) < -0.6) cur.left = true;
+    if ((ax[0] || 0) > 0.6) cur.right = true;
+    for (const [nm, down] of Object.entries(cur)) {
+      if (down && !prev[nm]) { nextAt[nm] = now + 380; fire(nm); }                       // press
+      else if (down && REPEAT.has(nm) && now >= nextAt[nm]) { nextAt[nm] = now + 110; fire(nm); } // hold to repeat
+    }
+    const ry = ax[3] || 0;
+    if (Math.abs(ry) > 0.25) window.scrollBy({top: ry * 18});                            // right stick scrolls
+    prev = cur;
+  }
+  addEventListener("gamepadconnected", () => { padMode(true); if (!raf) raf = requestAnimationFrame(poll); });
+  addEventListener("mousedown", () => padMode(false), true);                             // the mouse switches back
+  if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) raf = requestAnimationFrame(poll);
+
+  return {cmd, tip};
+}
+
+const Pad=createGuidePad({
+  views:()=>VIEWS.map(([key,name])=>({key,name})), currentView:()=>V.view, navigate,
+  openSearch, openSettings, resume, modal:()=>modalOpen, closeModal:()=>closeModal(),
+  content:()=>main, header:()=>nav,
+  units:".row, fieldset.grade, .feeds li, .ach, .results li, .fixes li, .card-head, .viewmeta, .toolbar, .prompt, .modal .line, .switch",
+  cards:"main .card, main .toolbar", reveal:"[data-reveal]",
+  hintBar:document.getElementById("padbar"), hintTip:document.getElementById("padtip")
+});
+window.GuidePad={cmd:(name,arg)=>Pad.cmd(name,arg),version:1};
+</script>
+</body>
+</html>
