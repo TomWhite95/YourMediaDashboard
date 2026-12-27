@@ -216,13 +216,23 @@ class ManyAtOnceTest(unittest.TestCase):
         for module, name, was in self.kept: setattr(module, name, was)
 
     def test_facts(self):
-        many = list(range(101, 141)); ready = self.l.steam_batch(many); self.assertEqual(len(self.asked), 5)  # three searches, the entries, the names
+        many = list(range(101, 141)); ready = self.l.steam_batch(many, 0); self.assertEqual(len(self.asked), 5)  # three searches, the entries, the names
         self.assertTrue(all(len(q['srsearch']) <= 300 for q in self.asked if 'srsearch' in q)); self.assertEqual([ready['items'][n] for n in (101, 102, 103, 104)], ['Q1', 'Q2', None, None])
         self.asked.clear(); got = self.s.details('Tidewrack', 101, 'facts', True, ready); self.assertEqual((self.asked, got['asked']), ([], False))
         self.assertEqual({k: got['attrs'][k] for k in ('genre', 'creator')}, {'genre': 'Adventure', 'creator': 'Lamp Works'}); self.assertIn('Tidewrack', got['attrs']['links'])
         self.assertEqual(self.s.details('Tidewrack', 101, 'facts', True)['attrs'], got['attrs']); self.assertTrue(self.asked)  # the same answer as asking for one
-        self.assertTrue(self.s.details('Unknown', 104, 'facts', True, ready)['asked']); self.assertEqual(len(self.l.steam_batch([4294967295 - n for n in range(4)])['items']), 4)
-    def test_an_empty_answer_for_many_is_not_trusted(self): self.assertIsNone(self.l.steam_batch(range(900, 910)))
+        self.assertTrue(self.s.details('Unknown', 104, 'facts', True, ready)['asked']); self.assertEqual(len(self.l.steam_batch([4294967295 - n for n in range(4)], 0)['items']), 4)
+    def test_wikipedia_is_busy(self):
+        good, turns = self.l.get, []
+        def busy(address, q):
+            turns.append(1)
+            if len(turns) in (1, 2, 4): raise self.l.Busy('busy')
+            return good(address, q)
+        self.l.get = busy; self.assertEqual(self.l.steam_batch([101, 102], 0)['items'], {101: 'Q1', 102: 'Q2'})
+        def always(*_): raise self.l.Busy('busy')
+        self.l.get = always
+        with self.assertRaises(self.l.Busy): self.l.steam_batch([101], 0)
+    def test_an_empty_answer_for_many_is_not_trusted(self): self.assertIsNone(self.l.steam_batch(range(900, 910), 0))
 
     def test_covers(self):
         self.s.read = lambda what, key='', **q: self.asked.append(q) or {'response': {'store_items': []}}

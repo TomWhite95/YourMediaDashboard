@@ -1023,8 +1023,11 @@ def steam_filler():
   if away is not None:misses=0;steam_filler.stuck=False;continue
   with db() as c:rows=c.execute("SELECT s.appid,s.details,i.*,i.updated_at=i.created_at AS untouched FROM steam_games s JOIN items i ON i.id=s.item_id WHERE s.details IN ('wikipedia','facts','redo') ORDER BY s.item_id LIMIT 16").fetchall()
   if not rows:steam_filler.wake.wait(60);steam_filler.wake.clear();continue
-  try:ready=lookup.steam_batch([r['appid'] for r in rows])
+  try:ready=lookup.steam_batch([r['appid'] for r in rows],min(1,pause('1')))
+  except lookup.Busy as busy:  # it said so four times: leave it alone for longer
+   misses=min(misses+1,8);steam_filler.stuck=True;steam_filler.wake.wait(min(600,max(busy.wait,60*misses)));steam_filler.wake.clear();continue
   except Exception:ready=None  # one at a time then, which also tells whether it can be reached at all
+  if ready:misses=0
   for row in rows:
    redo=row['details']=='redo' and bool(row['untouched'])
    try:found=steam.details(row['title'],row['appid'],row['details'] if row['details'] in ('wikipedia','facts') else 'steam',bool(row['cover']) and not redo,ready)

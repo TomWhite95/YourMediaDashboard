@@ -4,7 +4,7 @@ Search uses Wikipedia's own API; most facts come from Wikidata, the structured d
 missing running times from the article's fact box. Episode lists and season lengths come from TVmaze.
 Nothing is sent except the title the person typed.
 """
-import json, re, unicodedata, urllib.error, urllib.request
+import json, re, time, unicodedata, urllib.error, urllib.request
 from datetime import date
 from urllib.parse import quote, urlencode
 
@@ -18,12 +18,19 @@ CREATOR = {'games': ('P178', 'P123'), 'books': ('P50',), 'movies': ('P57',), 'sh
 MINUTES = {'Q7727': 1, 'Q25235': 60, 'Q11574': 1 / 60}
 
 
+class Busy(ValueError):
+    """Asked too much. wait: how many seconds Wikipedia wants to be left alone."""
+    wait = 0
+
+
 def get(address, params):
     request = urllib.request.Request(address + '?' + urlencode({**params, 'format': 'json', 'formatversion': 2}), headers={'User-Agent': AGENT, 'Accept': 'application/json'})
     try:
         with urllib.request.urlopen(request, timeout=15) as reply: data = json.loads(reply.read(12 * 1024 * 1024))
     except urllib.error.HTTPError as error:
-        raise ValueError('Wikipedia is busy. Wait a minute and try again.' if error.code == 429 else f'Wikipedia returned an error ({error.code}). Try again later.')
+        if error.code == 429:
+            busy = Busy('Wikipedia is busy. Wait a minute and try again.'); after = str(error.headers.get('Retry-After') or ''); busy.wait = int(after) if after.isdigit() else 0; raise busy
+        raise ValueError(f'Wikipedia returned an error ({error.code}). Try again later.')
     except (OSError, ValueError): raise ValueError('Could not reach Wikipedia from this PC. Check its internet connection.')
     if not isinstance(data, dict) or 'error' in data: raise ValueError('Wikipedia could not complete that search.')
     return data
@@ -63,17 +70,27 @@ def steam_item(appid):
     return names[0] if len(names) == 1 and re.fullmatch(r'Q\d{1,12}', names[0]) else None
 
 
-def steam_batch(appids):
+def calmly(address, params, pause=1):
+    """For work in the background: a breath before each request, and patience when Wikipedia is busy."""
+    for turn in range(4):
+        time.sleep(pause)
+        try: return get(address, params)
+        except Busy as busy:
+            if turn == 3: raise
+            time.sleep(min(90, max(busy.wait, 8 * 2 ** turn)) * min(pause, 1))
+
+
+def steam_batch(appids, pause=1):
     """Wikidata's entries for many Steam games in a few requests: {'items': {appid: entry or None}, 'entities': …, 'names': …}, for details() to use.
 
     Raises ValueError when Wikipedia can't be reached. Returns None when the answer can't be trusted, so each is asked on its own.
     """
     appids = list(dict.fromkeys(int(a) for a in appids)); listed, entities, names = [], {}, {}
     for start in range(0, len(appids), 16):   # a search may be 300 characters long
-        rows = get(WIKIDATA, {'action': 'query', 'list': 'search', 'srsearch': 'haswbstatement:' + '|'.join(f'P1733={a}' for a in appids[start:start + 16]), 'srlimit': 50}).get('query', {}).get('search', [])
+        rows = calmly(WIKIDATA, {'action': 'query', 'list': 'search', 'srsearch': 'haswbstatement:' + '|'.join(f'P1733={a}' for a in appids[start:start + 16]), 'srlimit': 50}, pause).get('query', {}).get('search', [])
         listed += [t for r in rows if isinstance(r, dict) and re.fullmatch(r'Q\d{1,12}', t := str(r.get('title', '')))]
     if len(appids) > 4 and not listed: return None
-    for start in range(0, len(listed), 50): entities.update(get(WIKIDATA, {'action': 'wbgetentities', 'ids': '|'.join(listed[start:start + 50]), 'props': 'claims|sitelinks', 'sitefilter': 'enwiki'}).get('entities', {}))
+    for start in range(0, len(listed), 50): entities.update(calmly(WIKIDATA, {'action': 'wbgetentities', 'ids': '|'.join(listed[start:start + 50]), 'props': 'claims|sitelinks', 'sitefilter': 'enwiki'}, pause).get('entities', {}))
     owners, wanted = {}, []
     for item, entity in entities.items():
         claims = entity.get('claims') or {}
@@ -81,14 +98,14 @@ def steam_batch(appids):
             number = str(((claim.get('mainsnak') or {}).get('datavalue') or {}).get('value', ''))
             if number.isdigit() and item not in owners.setdefault(int(number), []): owners[int(number)].append(item)
         wanted += [i for prop, limit in (*((p, 2) for p in CREATOR['games']), ('P136', 3), ('P179', 1), ('P400', 20)) for i in ids(claims, prop, limit)]
-    names.update(labels(dict.fromkeys(wanted)))
+    names.update(labels(dict.fromkeys(wanted), lambda a, p: calmly(a, p, pause)))
     return {'items': {a: owners[a][0] if len(owners.get(a, [])) == 1 else None for a in appids}, 'entities': entities, 'names': names}
 
 
-def labels(wanted):
+def labels(wanted, ask=None):
     wanted, names = list(wanted), {}
     for start in range(0, len(wanted), 50):
-        for key, value in get(WIKIDATA, {'action': 'wbgetentities', 'ids': '|'.join(wanted[start:start + 50]), 'props': 'labels', 'languages': 'en|mul'}).get('entities', {}).items():
+        for key, value in (ask or get)(WIKIDATA, {'action': 'wbgetentities', 'ids': '|'.join(wanted[start:start + 50]), 'props': 'labels', 'languages': 'en|mul'}).get('entities', {}).items():
             found = value.get('labels') or {}; names[key] = (found.get('en') or found.get('mul') or {}).get('value', '')
     return names
 
