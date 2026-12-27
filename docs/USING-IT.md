@@ -73,7 +73,7 @@ For a wallpaper from anywhere else, choose **Google** in the wallpaper finder. I
 
 Wikipedia keeps most covers small, so they can look a little soft. Add keys during setup or in **Settings → Connections**. They stay on your PC.
 
-**Want to track something else?** You can [make a library of your own](#make-your-own-library-experimental). It's experimental, and at your own risk.
+**Want to track something else?** You can [make a library of your own](#make-your-own-library-experimental). It's experimental.
 
 ## Current Rotation
 What you have on the go, on your home page: **Active Games**, **Active TV**, **Active Books** and **Active Movies**. Every row folds.
@@ -99,7 +99,7 @@ For shows, put seasons after the name, such as `1-5`, `season 3` or `all seasons
 
 ## Make your own library (experimental)
 
-> **⚠ Use this entirely at your own risk.** It is an experiment. It can break your dashboard, corrupt or lose your data, run into limits at the sites it looks things up on, or get you blocked or banned there. The developer takes no responsibility for any of that. Download a full backup first. If you aren't comfortable with that, don't use it: everything else works without it.
+> **⚠ This is experimental, so download a backup first.** It's new and may have bugs.
 
 Want to track board games, music or comics? Press **＋ Add new library** in the menu.
 
@@ -123,7 +123,9 @@ Want to track board games, music or comics? Press **＋ Add new library** in the
 
 It asks them only when you press a button, one thing at a time. They belong to other people and have rules of their own.
 
-These libraries stay on your PC: friends never see them. They have no guides, and no importing from a list. Switch one off, change it or delete it under **Settings → You**. Deleting takes its entries with it, and asks you to type `DELETE`.
+**Share it with a friend.** Friends don't get these until you say so. Tick the library for each one under **Settings → Friends**. They can look at it, with its covers and your own fields, but it doesn't become theirs. They need version 4.0 or later. Entries you marked private, money, quotes, reviews and links are never sent; notes only if you share your notes.
+
+They have no guides, and no importing from a list. Switch one off, change it or delete it under **Settings → You**. Deleting takes its entries with it, and asks you to type `DELETE`.
 
 ## Settings
 

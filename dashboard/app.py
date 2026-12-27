@@ -21,6 +21,7 @@ VERSION='4.0.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
+PAGE_FILES=frozenset(re.findall(r'(?:src|href)="(/static/[\w-]+\.(?:js|css))[?"]',(STATIC/'index.html').read_text(encoding='utf-8')))  # what the sign-in page loads: the only files that anyone gets before signing in
 HOST=os.environ.get('MEDIA_HOST','127.0.0.1'); PORT=int(os.environ.get('MEDIA_PORT','8790')); PEER_PORT=int(os.environ.get('MEDIA_PEER_PORT','8791'))
 guides.HOME=f'http://127.0.0.1:{PORT}'
 artwork.ART_CONFIG=DATA/'art-config.json';steam.FILE=DATA/'steam.json';retro.FILE=DATA/'retro.json';retro.CACHE=DATA/'retro-lists.json'  # none of them is ever part of a backup
@@ -1336,7 +1337,12 @@ def private_ids(c):
  return out
 def libraries_for(friend):
  """What I share with this friend, of what is switched on. A friend without a choice of their own gets everything."""
- chosen=friend.get('shares');return [k for k in PROFILE.get()['libraries'] if not isinstance(chosen,list) or k in chosen]
+ chosen=friend.get('shares');return [k for k in PROFILE.get()['libraries'] if not isinstance(chosen,list) or k in chosen]+[l['id'] for l in own_for(friend)]
+def own_for(friend):
+ """Libraries I made myself that this friend gets: only those ticked for them."""
+ chosen=friend.get('own') if isinstance(friend.get('own'),list) else [];return [l for l in PROFILE.get()['own'] if not l['off'] and l['id'] in chosen]
+def chosen_own(value):
+ return [l['id'] for l in PROFILE.get()['own'] if l['id'] in value] if isinstance(value,list) else []
 def kept_from(friend,item_id):
  """True when this friend has no business with that entry, whatever they ask for."""
  with db() as c:
@@ -1353,7 +1359,7 @@ def shared_cover(item_id):
  # Only cover artwork of entries in the shared libraries, never any other file.
  with db() as c:
   row=c.execute("SELECT type,cover FROM items WHERE id=?",(item_id,)).fetchone()
- if not row or row['type'] not in PROFILE.get()['libraries']:return None
+ if not row or not known_type(row['type']) or row['type'] in ALLOWED_TYPES and row['type'] not in PROFILE.get()['libraries']:return None
  row=(row['cover'],)
  if not row or not row[0]:return None
  cover=row[0]
@@ -1507,13 +1513,27 @@ def add_from_friend(fid,d):
  if folder:steam.WAKE.set()
  return {'item':item_json(saved),'already':bool(row),'guide':bool(folder),'problem':problem,'art_wanted':bool(folder) and kind=='games' and guide_art((WALKS/folder/page).read_bytes())=={}}
 
+def own_snapshot(friend,hidden):
+ """The libraries of my own that this friend gets, next to the usual list, so that a dashboard from before 4.0 simply passes over them."""
+ profile,out=PROFILE.get(),[]
+ for lib in own_for(friend):
+  with db() as c:rows=c.execute('SELECT id,title,attrs,cover,created_at FROM items WHERE type=? ORDER BY id DESC LIMIT 10000',(lib['id'],)).fetchall()
+  items=[]
+  for r in rows:
+   if r['id'] in hidden:continue
+   try:attrs=json.loads(r['attrs'] or '{}')
+   except ValueError:attrs={}
+   items.append(ownlibs.shared_item(lib,r['id'],r['title'],attrs,hashlib.sha256(r['cover'].encode()).hexdigest()[:10] if r['cover'] else '',r['created_at'],profile['share_notes'],like(str(attrs.get('status') or ''))))
+  out.append({**ownlibs.to_share(lib),'look':profile['covers'].get(lib['id']) or profile['covers'].get('all'),'items':items})
+ return out
+
 def friend_snapshot(friend):
  """Everything this linked friend receives: gaming summary, library list, names. Never passwords, files or settings."""
  profile=PROFILE.get();on=PROFILE.on('achievements')
  libraries=libraries_for(friend)
  with db() as c:hidden=set(samples.ids(c))|private_ids(c)  # samples are yours to look at, not part of your collection
  return {'gaming':{**gamers_public_snapshot(DB,PROFILE.display(),on,hidden),'tracks_achievements':on} if 'games' in libraries else {**EMPTY_GAMING,'name':PROFILE.display()},
-         'library':library_snapshot(hidden,libraries),'avatar_v':profile['avatar'],'copies':profile['share_guides'],'championships':CLUBS.for_friend(friend) if CLUBS else {'v':1,'hosting':[],'answers':{}}}
+         'library':library_snapshot(hidden,libraries),**({'own':made} if (made:=own_snapshot(friend,hidden)) else {}),'avatar_v':profile['avatar'],'copies':profile['share_guides'],'championships':CLUBS.for_friend(friend) if CLUBS else {'v':1,'hosting':[],'answers':{}}}
 
 def activity(library):
  """What the feed shows of somebody, from every library they share: the latest they finished, and what they're in the middle of."""
@@ -1547,7 +1567,7 @@ def friend_card(friend):
  gaming=snap.get('gaming') or {}
  # Judged by when they were last in touch, which is right whichever of the two does the calling.
  fresh=bool(friend.get('last_ok')) and time.time()-friend['last_ok']<200
- return {'id':friend['id'],'name':friend['gamertag'] or friend['name'],'linked':bool(friend.get('linked')),'online':fresh,'invited':bool(friend.get('invited')),'shares':friend.get('shares') if isinstance(friend.get('shares'),list) else None,'clubs':isinstance(snap.get('championships'),dict),
+ return {'id':friend['id'],'name':friend['gamertag'] or friend['name'],'linked':bool(friend.get('linked')),'online':fresh,'invited':bool(friend.get('invited')),'shares':friend.get('shares') if isinstance(friend.get('shares'),list) else None,'own':[l['id'] for l in own_for(friend)],'clubs':isinstance(snap.get('championships'),dict),
          'url':friend.get('url',''),'last_ok':friend.get('last_ok'),'error':'' if fresh else friend.get('error',''),
          'avatar':f"/api/friends/{friend['id']}/avatar?v={hashlib.sha256((str(snap.get('avatar_v'))+friend['name']).encode()).hexdigest()[:8]}",
          'earned':gaming.get('earned',0),'possible':gaming.get('possible',0),'scored_games':gaming.get('scored_games',0),'tracks_achievements':bool(gaming.get('tracks_achievements'))}
@@ -1788,7 +1808,8 @@ class App(BaseHTTPRequestHandler):
     if not friend:self.result({'enabled':False,'reason':'No friends linked yet.'});return
     snap=PEERS.snapshot_of(friend['id']) or {};items=[i for i in snap.get('library',[]) if isinstance(i,dict)]
     with db() as c:mine=mine_like(c,items)
-    self.result({'enabled':True,'friend':{**friend_card(friend),'copies':snap.get('copies')},'friend_name':friend['gamertag'] or friend['name'],'items':[{**i,'mine':m} for i,m in zip(items,mine)]});return
+    theirs,more=ownlibs.received(snap.get('own'))
+    self.result({'enabled':True,'friend':{**friend_card(friend),'copies':snap.get('copies')},'friend_name':friend['gamertag'] or friend['name'],'items':[{**i,'mine':m} for i,m in zip(items,mine)]+more,'own':theirs});return
    cover_match=re.fullmatch(r'/api/friends/(self|[0-9a-f]{12})/cover/(\d{1,12})',p)
    if cover_match and method=='GET':
     who,item_id=cover_match.group(1),int(cover_match.group(2))
@@ -2061,7 +2082,7 @@ class App(BaseHTTPRequestHandler):
   if icon:
    file=PROFILE.icon(icon);self.send_file(theme.paint(file.read_text(encoding='utf-8'),PROFILE.get()['theme']).encode() if icon=='svg' else file.read_bytes(),{'svg':'image/svg+xml','ico':'image/x-icon','png':'image/png'}[icon],file.name,attachment=False);return
   if not p.startswith('/static/') or '..' in p:self.error('Not found',404);return
-  if not self.session() and p not in ('/static/app.js','/static/suite.js','/static/artwork.js','/static/tools.js','/static/guideart.js','/static/steam.js','/static/build.js','/static/episodes.js','/static/guidein.js','/static/shelf.js','/static/phone.js','/static/several.js','/static/report.js','/static/rotation.js','/static/calendar.js','/static/clubs.js','/static/news.js','/static/styles.css','/static/suite.css'):
+  if not self.session() and p not in PAGE_FILES:
    self.error('Please sign in',401);return
   if p in ('/static/styles.css','/static/suite.css','/static/guideart.js','/static/guidelinks.js'):
    # The colours are in the address, so Settings can show a scheme before it is saved.
@@ -2162,9 +2183,11 @@ class App(BaseHTTPRequestHandler):
     data=self.parse_body(4096);PEERS.configure(data.get('url',''),data.get('open_port') is True)
     self.result({'url':PEERS.state['url'],'listen_error':PEERS.listen_error});return True
    if p=='/api/friends/invite' and method=='POST':
-    data=self.parse_body(4096);fid,code=PEERS.invite(data.get('name',''),chosen_libraries(data.get('shares')));self.result({'id':fid,'code':code});return True
+    data=self.parse_body(4096);fid,code=PEERS.invite(data.get('name',''),chosen_libraries(data.get('shares')));PEERS.update(fid,own=chosen_own(data.get('own')));self.result({'id':fid,'code':code});return True
    if p=='/api/friends/accept' and method=='POST':
-    data=self.parse_body(8192);self.result({'friend':friend_card(PEERS.find(PEERS.accept(data.get('code',''),chosen_libraries(data.get('shares')))))});return True
+    data=self.parse_body(8192);fid=PEERS.accept(data.get('code',''),chosen_libraries(data.get('shares')))
+    if own:=chosen_own(data.get('own')):PEERS.update(fid,own=own);PEERS.wake.set()
+    self.result({'friend':friend_card(PEERS.find(fid))});return True
    one=re.fullmatch(r'/api/friends/([0-9a-f]{12})(?:/(avatar|code|sync|address|add|shares))?',p)
    if not one:return False
    fid,action=one.groups()
@@ -2173,7 +2196,7 @@ class App(BaseHTTPRequestHandler):
     art=PEERS.art(fid,'avatar');self.send_avatar(art[0] if art else None,PEERS.find(fid)['gamertag'] or PEERS.find(fid)['name']);return True
    if action=='add' and method=='POST':self.result(add_from_friend(fid,self.parse_body(4096)));return True
    if action=='code' and method=='GET':self.result({'code':PEERS.code(fid)});return True
-   if action=='shares' and method=='POST':PEERS.share(fid,chosen_libraries(self.parse_body(4096).get('shares')));self.result({'friend':friend_card(PEERS.find(fid))});return True
+   if action=='shares' and method=='POST':data=self.parse_body(4096);PEERS.update(fid,own=chosen_own(data.get('own')) if 'own' in data else PEERS.find(fid).get('own'));PEERS.share(fid,chosen_libraries(data.get('shares')));self.result({'friend':friend_card(PEERS.find(fid))});return True
    if action=='sync' and method=='POST':PEERS.sync(fid);self.result({'friend':friend_card(PEERS.find(fid))});return True
    if action=='address' and method=='POST':PEERS.set_address(fid,self.parse_body(4096).get('url',''));self.result({'friend':friend_card(PEERS.find(fid))});return True
    if action is None and method=='DELETE':PEERS.remove(fid);self.result({'ok':True});return True

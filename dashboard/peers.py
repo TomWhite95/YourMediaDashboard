@@ -292,7 +292,8 @@ class Peers:
     def art_names(self, fid):
         """Artwork this friend's current snapshot refers to: covers plus the avatar. Nothing else is fetched or stored."""
         snap = self.snapshot_of(fid) or {}
-        names = {i['id']: str(i.get('cover_v') or '') for i in snap.get('library', []) if isinstance(i, dict) and type(i.get('id')) is int and i.get('cover')}
+        own = [i for l in (snap.get('own') if isinstance(snap.get('own'), list) else [])[:24] if isinstance(l, dict) and isinstance(l.get('items'), list) for i in l['items'][:10000]]
+        names = {i['id']: str(i.get('cover_v') or '') for i in [*snap.get('library', []), *own] if isinstance(i, dict) and type(i.get('id')) is int and i.get('cover')}
         if snap.get('avatar_v'): names['avatar'] = str(snap['avatar_v'])
         return names
 

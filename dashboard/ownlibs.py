@@ -1,8 +1,8 @@
 """EXPERIMENTAL. Libraries that people make themselves: board games, music, comics, anything.
 
 A library is a name, a set of fields, and a place to look things up. Its entries are rows in the same table as everything else, with
-its id (own-…) as their type. Nothing else in the dashboard knows those types, so such entries are never shared with friends, never
-imported into, and never given guides.
+its id (own-…) as their type. Friends get one only when it is ticked for them; see to_share and received. Nothing is imported into them, and they
+have no guides.
 
 Places to look are asked only when somebody presses a button, one request at a time, and never more than about one a second.
 """
@@ -10,7 +10,7 @@ import json, re, secrets, threading, time, urllib.error, urllib.request
 import xml.etree.ElementTree as xml
 from urllib.parse import quote, urlencode
 
-import lookup
+import covers, lookup
 
 ID = re.compile(r'own-[a-z0-9]{4,16}')
 MOST, MOST_EXTRA = 12, 10
@@ -84,12 +84,42 @@ def found_again(libraries, rows):
     return libraries
 
 
+# ---------------------------------------------------------------- with friends
+
+UNSHARED = ('cost', 'quote', 'review', 'links')  # as in the four usual libraries: these stay here
+SHOWN = ('status', 'status_like', 'rating', 'start_date', 'completed_date', 'stopped_date', 'notes', *(k for k in FIELDS if k not in UNSHARED))
+
+
+def to_share(lib): return {**{k: lib[k] for k in ('id', 'name', 'one', 'icon', 'unit', 'extra')}, 'fields': {k: v for k, v in lib['fields'].items() if k not in UNSHARED}}
+
+
+def shared_item(lib, id, title, attrs, cover, created, notes, status_like):
+    """One entry as a friend gets it. Notes, and long texts of any kind, only when notes are shared."""
+    keys = [k for k in SHOWN if k not in FIELDS or k in lib['fields']] + [e['key'] for e in lib['extra'] if notes or e['kind'] != 'textarea']
+    out = {k: str(attrs[k])[:2500] for k in keys if isinstance(attrs.get(k), (str, int, float)) and (notes or k != 'notes')}
+    return {**out, 'id': id, 'title': str(title)[:300], 'status_like': status_like, 'cover': bool(cover), 'cover_v': cover, 'created_at': str(created or '')}
+
+
+def received(raw):
+    """A friend's own libraries, checked before anything is shown: (libraries, entries)."""
+    libraries, items, seen = [], [], set()
+    for one in (raw if isinstance(raw, list) else [])[:MOST * 2]:
+        lib = clean_one(one)
+        if not lib or not ID.fullmatch(str(one.get('id'))) or lib['id'] in seen: continue
+        seen.add(lib['id']); known = {*SHOWN, 'created_at', *(e['key'] for e in lib['extra'])}
+        look = covers.clean({'all': one.get('look')}).get('all') if isinstance(one.get('look'), dict) else None
+        libraries.append({**to_share(lib), 'look': look})
+        for i in (one.get('items') if isinstance(one.get('items'), list) else [])[:10000]:
+            if isinstance(i, dict) and type(i.get('id')) is int and isinstance(i.get('title'), str): items.append({**{k: str(v)[:2500] for k, v in i.items() if k in known and isinstance(v, (str, int, float))}, 'id': i['id'], 'type': lib['id'], 'title': i['title'][:300], 'cover': i.get('cover') is True})
+    return libraries, items
+
+
 # ---------------------------------------------------------------- the places to look
 
 LOCK, _last = threading.Lock(), {}
 
 
-def ask(url, source, data=None, key=''):
+def ask(url, source, data=None, key='', again=True):
     """One polite request. Messages never hold the key or what the other side sent."""
     name = SOURCES[source][0].split(':')[0]
     with LOCK:
@@ -100,6 +130,7 @@ def ask(url, source, data=None, key=''):
     try:
         with urllib.request.urlopen(urllib.request.Request(url, data=json.dumps(data).encode() if data else None, headers=headers), timeout=20) as reply: return reply.read(8 * 1024 * 1024)
     except urllib.error.HTTPError as error:
+        if error.code == 503 and again: time.sleep(3); return ask(url, source, data, key, False)  # MusicBrainz says so now and then, to anyone. Once more, not over and over
         raise ValueError({401: f'{name} did not accept your token. Check it, and that your application there is approved.', 403: f'{name} refused. It may have blocked requests from here for a while.',
                           429: f'{name} is limiting requests. Wait a few minutes and try again.', 503: f'{name} is busy. Wait a minute and try again.'}.get(error.code, f'{name} returned an error ({error.code}). Try again later.')) from None
     except OSError: raise ValueError(f'Could not reach {name} from this PC. Check its internet connection.') from None
@@ -135,7 +166,7 @@ def anilist(q, key, kind='ANIME'):
     for m in (((data.get('data') or {}).get('Page') or {}).get('media') or []):
         name, cover, year = m.get('title') or {}, m.get('coverImage') or {}, (m.get('startDate') or {}).get('year')
         by = some(n.get('name') for n in ((m.get('studios') or {}).get('nodes') or [])) if kind == 'ANIME' else some((e.get('node') or {}).get('name', {}).get('full') for e in ((m.get('staff') or {}).get('edges') or []) if re.search(r'story|art\b', str(e.get('role')), re.I))
-        out.append(row(m.get('id'), name.get('english') or name.get('romaji'), ' · '.join(filter(None, (str(m.get('format') or '').replace('_', ' ').capitalize(), str(year or ''), by))),
+        out.append(row(m.get('id'), name.get('english') or name.get('romaji'), ' · '.join(filter(None, (str(m.get('format') or '').replace('_', ' ').capitalize().replace('Tv', 'TV'), str(year or ''), by))),
                        {'creator': by, 'year': year, 'genre': some(m.get('genres') or []), 'length': m.get('episodes') if kind == 'ANIME' else m.get('chapters')}, cover.get('extraLarge'), cover.get('medium')))
     return out
 

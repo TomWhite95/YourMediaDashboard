@@ -54,6 +54,28 @@ class Server(unittest.TestCase):
             for word in ('Quokka', 'Zephyr', lib, 'Ada Finch'): self.assertNotIn(word, seen)
         finally: b.close()
 
+    def test_shared_only_when_ticked(self):
+        a, b = self.a, Dashboard('Bea')
+        try:
+            a.api('/friends/address', {'url': f'http://127.0.0.1:{a.peer}'}); a.add('Lamp')
+            lib = self.build(name='Zephyr shelf', fields={'creator': 'Artist', 'length': 'Tracks', 'cost': 'Paid'}, extra=[{'label': 'Label'}, {'label': 'Diary', 'kind': 'textarea'}]); other = self.build(name='Secret shelf')
+            new = lambda kind, title, **attrs: a.api('/items', {'type': kind, 'title': title, 'attrs': {'status': 'Completed', **attrs}, 'image_data': COVER})['item']['id']
+            song = new(lib, 'Quokka Songs', creator='Ada Finch', length='9', cost='£11', notes='mynote', extra_1='Old Kiln', extra_2='mydiary'); hidden = new(lib, 'Hidden Songs', private='yes'); new(other, 'Under Wraps')
+            fid = b.api('/friends/accept', {'code': a.api('/friends/invite', {'name': 'Bea'})['code']})['friend']['id']; see = lambda: (b.api(f'/friends/{fid}/sync', {}), b.api(f'/friends/library?friend={fid}'))[1]
+            self.assertEqual(see()['own'], []); self.assertNotIn('Quokka', json.dumps(see()))
+            with self.assertRaises(urllib.error.HTTPError): b.raw(f'/api/friends/{fid}/cover/{song}')
+            mine = a.api(f'/friends/{fid}/shares', {'shares': None, 'own': [lib, 'own-madeup1']})['friend']; self.assertEqual(mine['own'], [lib])
+            got = see(); one = got['own'][0]; self.assertEqual((len(got['own']), one['name'], one['fields'], one['look']['shape']), (1, 'Zephyr shelf', {'creator': 'Artist', 'length': 'Tracks'}, 'square'))
+            item = next(i for i in got['items'] if i['type'] == lib); self.assertEqual((item['title'], item['creator'], item['length'], item['extra_1'], item['status']), ('Quokka Songs', 'Ada Finch', '9', 'Old Kiln', 'Completed'))
+            for word in ('mynote', 'mydiary', '£11', 'Hidden Songs', 'Under Wraps', 'Secret shelf'): self.assertNotIn(word, json.dumps(got))
+            self.assertEqual(b.raw(f'/api/friends/{fid}/cover/{song}')[0], PNG); self.assertIn('Lamp', json.dumps(got))
+            with self.assertRaises(urllib.error.HTTPError): b.raw(f'/api/friends/{fid}/cover/{hidden}')
+            self.assertEqual([i['title'] for i in b.api('/items')['items']], [])  # only to look at: none of it is Bea's
+            a.api('/profile', {'share_notes': True}); self.assertIn('mydiary', json.dumps(see()))
+            a.api(f'/friends/{fid}/shares', {'shares': ['games']}); self.assertEqual(len(see()['own']), 1)  # an older page that doesn't mention them changes nothing
+            a.api(f'/friends/{fid}/shares', {'shares': None, 'own': []}); self.assertNotIn('Quokka', json.dumps(see()))
+        finally: b.close()
+
     def test_export_keeps_them_apart(self):
         a = self.a; a.add('Lamp'); lib = self.build(); a.api('/items', {'type': lib, 'title': 'Kite Race', 'attrs': {'status': 'Completed'}})
         x = json.loads(a.raw('/api/export')[0]); self.assertEqual([i['title'] for i in x['items']], ['Lamp']); self.assertEqual([i['title'] for i in x['own_libraries'][0]['items']], ['Kite Race'])
@@ -71,6 +93,13 @@ class Shapes(unittest.TestCase):
     def test_a_lost_library_is_found_again(self):
         one = ownlibs.clean([{'id': 'own-aaaa', 'name': 'Zines'}]); again = ownlibs.found_again(one, [('own-aaaa', ['creator']), ('own-bbbb', ['creator', 'status', 'extra_12']), ('own-bbbb', ['year', 'extra_3']), ('games', ['genre'])])
         self.assertEqual([l['id'] for l in again], ['own-aaaa', 'own-bbbb']); self.assertEqual((list(again[1]['fields']), [e['key'] for e in again[1]['extra']], again[1]['next']), (['creator', 'year'], ['extra_3', 'extra_12'], 13)); self.assertEqual(ownlibs.found_again(again, [('own-bbbb', [])]), again); self.assertEqual(ownlibs.clean(again), again)
+
+
+class Received(unittest.TestCase):
+    def test_nonsense_from_a_friend(self):
+        for raw in (None, 'x', [1, {}], [{'id': 'games', 'name': 'x'}], {'a': 1}): self.assertEqual(ownlibs.received(raw), ([], []))
+        libs, items = ownlibs.received([{'id': 'own-aaaa', 'name': '<img src=x>', 'fields': {'creator': '<b>', 'cost': 'x'}, 'extra': 'x', 'look': 7, 'items': [{'id': 1, 'title': 'A', 'creator': 'B', '__proto__': 'x', 'evil': 'y', 'mine': 4, 'cover': 'yes'}, {'id': 'x', 'title': 'B'}, 5]}, {'id': 'own-aaaa', 'name': 'again'}])
+        self.assertEqual((len(libs), libs[0]['name'], libs[0]['fields'], libs[0]['look']), (1, 'img src=x', {'creator': 'b'}, None)); self.assertEqual(items, [{'id': 1, 'type': 'own-aaaa', 'title': 'A', 'creator': 'B', 'cover': False}])
 
 
 class Places(unittest.TestCase):

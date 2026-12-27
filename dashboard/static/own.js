@@ -1,7 +1,7 @@
 /* Your Media Dashboard, EXPERIMENTAL: libraries you make yourself. The rules and the places to look are in ownlibs.py.
    Each library joins the same lists the four usual ones are in (names, fields…), so most pages work with it as they are. */
 'use strict';
-const OWN_RISK='<b>Experimental. Use it entirely at your own risk.</b> It can break your dashboard, damage or lose your data, run into limits at the places it looks things up, or get you blocked or banned there. The developer takes no responsibility for any of that.';
+const OWN_RISK='<b>This is experimental, so download a backup first.</b> It’s new and may have bugs.';
 const isOwn=type=>String(type).startsWith('own-');
 const ownLib=type=>(state.profile.own||[]).find(l=>l.id===type);
 const builtIn=()=>TYPES().filter(t=>!isOwn(t));
@@ -19,10 +19,12 @@ function wearOwn(){
  const at=$('#nav-own');if(at)at.innerHTML=TYPES().filter(isOwn).map(t=>`<button class="nav-link ${state.page===t?'active':''}" data-page="${t}"><span>${H(emoji[t])}</span>${H(names[t])} <b id="nav-${t}"></b></button>`).join('');
 }
 const doneWords=t=>isOwn(t)?names[t]+' finished':{games:'Games completed',books:'Books read',movies:'Movies watched',shows:'Shows watched'}[t];
-const amountUnit=(t,n)=>{const u=ownLib(t)?.unit||'hours';return n===1?u.replace(/ies$/,'y').replace(/s$/,''):u};
+const peerLib=type=>isOwn(type)?(state.friendLibrary?.own||[]).find(l=>l.id===type):null;
+const peerDetails=(l,i)=>ownFields(l).filter(([k,,kind])=>k!=='categories'&&k!=='notes'&&(k!=='rating'||numericGameRating(i.rating)===null)&&i[k]).map(([k,label,kind])=>[label,kind==='date'?labelDate(i[k]):k==='length'&&Number(i[k])>0?`${fmt(Number(i[k]))} ${amountUnit(l.id,Number(i[k]))}`:i[k]]);
+const amountUnit=(t,n)=>{const u=(ownLib(t)||peerLib(t))?.unit||'hours';return n===1?u.replace(/ies$/,'y').replace(/s$/,''):u};
 const chartColour=t=>({games:'#e8cfe3',books:'#b9dec8',movies:'#bed3f4',shows:'#f9c2bd'})[t]||OWN_COLOURS[TYPES().filter(isOwn).indexOf(t)%OWN_COLOURS.length];
 const ownHeadTools=t=>`<button type="button" class="button button-outline" data-own-edit="${t}">⚙ Library settings</button>`;
-const ownNote=()=>`<p class="own-tag"><i class="fit fit-off">Experimental</i> A library you made yourself. It stays on this PC: friends don’t see it. <button type="button" class="subtle-link" data-to="new-library">What that means</button></p>`;
+const ownNote=()=>`<p class="own-tag"><i class="fit fit-off">Experimental</i> A library you made yourself. Friends see it only if you tick it for them under <button type="button" class="subtle-link" data-to-settings="friends">Settings → Friends</button>. <button type="button" class="subtle-link" data-to="new-library">What that means</button></p>`;
 
 // ------------------------------------------------------------------ making one
 let ownKit=null,lib=null;
@@ -34,7 +36,7 @@ function newLibraryPage(){
  if(ownKit.error)return `${top}<p class="field-error">${H(ownKit.error)}</p>`;
  lib??=freshLib();const k=ownKit,own=k.libraries;
  const field=(key,v)=>`<li class="own-field"><label class="tick"><input type="checkbox" data-lib-field="${key}" ${key in lib.fields?'checked':''}><span>${key in lib.fields?'':H(v.label)}</span></label>${key in lib.fields?`<input data-lib-label="${key}" maxlength="40" value="${H(lib.fields[key])}" aria-label="Name for ${H(v.label)}">${key==='length'?`<input data-lib="unit" maxlength="16" value="${H(lib.unit)}" aria-label="Counted in" placeholder="hours, plays, tracks…" class="own-unit">`:''}`:''}</li>`;
- return `${top}<div class="own-warning" role="note"><span aria-hidden="true">⚠</span><div><p>${OWN_RISK}</p><p>If you’re not comfortable with that, don’t use it. Your four usual libraries work without it.</p></div></div>
+ return `${top}<div class="own-warning" role="note"><span aria-hidden="true">⚠</span><div><p>${OWN_RISK}</p></div></div>
  ${!editing&&own.length?`<section class="panel make-part"><h2>Your own libraries</h2>${ownLibList(own)}</section>`:''}
  ${!editing&&own.length>=k.most?`<p>You have the most there can be: ${k.most}.</p>`:`<div id="own-lib">
  ${editing?'':`<section class="panel make-part"><h2>1. What is it for?</h2><div class="where-tabs" role="radiogroup" aria-label="Start from">${Object.entries(k.presets).map(([id,p])=>`<label><input type="radio" name="lib-preset" value="${id}" ${lib.preset===id?'checked':''}><span>${p.icon} ${H(p.label)}</span></label>`).join('')}</div><p class="small muted">This only fills in the rest. Change anything you like.</p></section>`}
@@ -52,15 +54,15 @@ function ownKeyBox(){
  return `<form id="lib-key" class="own-key"><p><b>${H(s.name)} needs a free ${s.id==='bgg'?'token':'key'} of your own.</b> ${s.id==='bgg'?'Register an application there, wait until they approve it, and make a token for it.':'Sign in there and make one.'} ${ext(s.key,'Open the page')}</p><div class="inline-form"><input type="password" name="key" autocomplete="off" spellcheck="false" required aria-label="${H(s.name)} ${s.id==='bgg'?'token':'key'}"><button class="button button-outline" type="submit">Connect</button></div><div class="field-error" role="alert"></div><p class="small muted">It’s kept on this PC and sent only to ${H(s.name)}. You can add it later too.</p></form>`;
 }
 const ownLibList=own=>`<ul class="own-libs">${own.map(l=>`<li><span aria-hidden="true">${H(l.icon)}</span><div><b>${H(l.name)}</b><small>${l.off?'Switched off. Nothing is deleted':entries(l.entries??totals(l.id).length)}</small></div><button type="button" class="button button-outline" data-own-edit="${l.id}">Settings</button><button type="button" class="button button-outline" data-own-off="${l.id}">${l.off?'Switch on':'Switch off'}</button><button type="button" class="button button-danger" data-own-delete="${l.id}">Delete</button></li>`).join('')}</ul>`;
-const ownSettings=()=>`<p class="small muted"><i class="fit fit-off">Experimental</i> At your own risk.</p>${(state.profile.own||[]).length?ownLibList(state.profile.own):'<p class="small muted">Board games, music, comics: make a library for anything.</p>'}<button type="button" class="button button-outline" data-to="new-library">＋ Add new library</button>`;
+const ownSettings=()=>`<p class="small muted"><i class="fit fit-off">Experimental</i> New, and may have bugs.</p>${(state.profile.own||[]).length?ownLibList(state.profile.own):'<p class="small muted">Board games, music, comics: make a library for anything.</p>'}<button type="button" class="button button-outline" data-to="new-library">＋ Add new library</button>`;
 
 // The last step: the warning once more, a backup on offer, and the word itself.
 function ownCommit(){
  if(!lib.name.trim()){$('#lib-error').textContent='Give your library a name first.';$('#lib-name').focus();return}
- openModal(`<div class="modal own-confirm" role="dialog" aria-modal="true" aria-label="Build an experimental library"><div class="modal-head"><div><div class="eyebrow">⚠ EXPERIMENTAL · AT YOUR OWN RISK</div><h2>Build “${H(lib.name.trim())}”?</h2></div><button class="close-modal" data-close="1" aria-label="Close">×</button></div>
- <div class="own-warning"><span aria-hidden="true">⚠</span><div><p><b>This feature is experimental, and you use it entirely at your own risk.</b></p><ul><li>It may break your dashboard.</li><li>It may corrupt or lose your data.</li><li>You may hit the limits of the sites it looks things up on.</li><li>Those sites may block or ban you.</li></ul><p>The developer takes no responsibility for any of this, or for anything else that comes of using it.</p></div></div>
- <section class="own-backup"><h3>First, make a backup</h3><p>One file with everything in it. If something goes wrong, it’s the way back.</p><button type="button" class="button button-outline" data-lib-backup>↓ Download full backup</button> <span class="small muted" id="lib-backed" role="status"></span></section>
- <form id="lib-confirm"><label for="lib-word">Type <b>CONFIRM</b> to accept the risk and build it</label><input id="lib-word" name="word" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="field-error" role="alert"></div><div class="modal-footer"><div></div><div class="right-actions"><button type="button" class="button button-outline" data-close="1">Cancel</button><button type="submit" class="button button-primary" disabled>Build it</button></div></div></form></div>`);
+ openModal(`<div class="modal own-confirm" role="dialog" aria-modal="true" aria-label="Build an experimental library"><div class="modal-head"><div><div class="eyebrow">⚠ EXPERIMENTAL</div><h2>Build “${H(lib.name.trim())}”?</h2></div><button class="close-modal" data-close="1" aria-label="Close">×</button></div>
+ <div class="own-warning"><span aria-hidden="true">⚠</span><div><p>${OWN_RISK}</p></div></div>
+ <section class="own-backup"><h3>Your backup</h3><p>One file with everything in it. If something goes wrong, it’s the way back.</p><button type="button" class="button button-outline" data-lib-backup>↓ Download full backup</button> <span class="small muted" id="lib-backed" role="status"></span></section>
+ <form id="lib-confirm"><label for="lib-word">Type <b>CONFIRM</b> to build it</label><input id="lib-word" name="word" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="field-error" role="alert"></div><div class="modal-footer"><div></div><div class="right-actions"><button type="button" class="button button-outline" data-close="1">Cancel</button><button type="submit" class="button button-primary" disabled>Build it</button></div></div></form></div>`);
  $('#lib-word').focus();
 }
 const ownBody=()=>({name:lib.name.trim(),one:lib.one.trim()||lib.name.trim(),icon:lib.icon.trim(),unit:lib.unit.trim(),source:lib.source,fields:lib.fields,extra:lib.extra.filter(e=>e.label.trim()),rotation:lib.rotation});

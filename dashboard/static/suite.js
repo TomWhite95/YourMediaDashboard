@@ -53,20 +53,22 @@ async function loadFriendManager(){
 }
 // Which libraries a friend gets. All of them, unless you untick some.
 const isPrivate=i=>i?.attrs?.private==='yes';
-const shareWords=s=>!s?'Everything':Object.keys(names).filter(k=>s.includes(k)).map(k=>names[k]).join(', ')||'Nothing';
-const shareTicks=s=>`<div class="share-ticks">${builtIn().map(k=>[k,names[k]]).map(([k,v])=>`<label class="tick"><input type="checkbox" name="share" value="${k}" ${!s||s.includes(k)?'checked':''}><span>${H(v)}</span></label>`).join('')}</div><p class="small muted">${names.games&&feature('achievements')?'Games includes your achievements and Gamerscore. ':''}Entries you marked 🔒 private are never shown to anyone.</p>`;
+// One you made yourself is only shared once you tick it.
+const shareWords=(s,own=[])=>{const mine=TYPES().filter(isOwn),yes=mine.filter(k=>own.includes(k));if(!s&&yes.length===mine.length)return 'Everything';return [...(!s&&yes.length?builtIn():!s?[]:builtIn().filter(k=>s.includes(k))),...yes].map(k=>names[k]).join(', ')||(s?'Nothing':'Everything, except '+mine.map(k=>names[k]).join(', '))};
+const shareTicks=(s,own=[])=>`<div class="share-ticks">${builtIn().map(k=>[k,names[k]]).map(([k,v])=>`<label class="tick"><input type="checkbox" name="share" value="${k}" ${!s||s.includes(k)?'checked':''}><span>${H(v)}</span></label>`).join('')}${TYPES().filter(isOwn).map(k=>`<label class="tick"><input type="checkbox" name="share-own" value="${k}" ${own.includes(k)?'checked':''}><span>${H(emoji[k])} ${H(names[k])} <i class="fit fit-off">Experimental</i></span></label>`).join('')}</div>${TYPES().some(isOwn)?'<p class="small muted">For a library you made yourself, they need version 4.0 too.</p>':''}<p class="small muted">${names.games&&feature('achievements')?'Games includes your achievements and Gamerscore. ':''}Entries you marked 🔒 private are never shown to anyone.</p>`;
 const shareOf=form=>{const all=[...form.querySelectorAll('[name=share]')],on=all.filter(x=>x.checked);return on.length===all.length?null:on.map(x=>x.value)};
-const shareNew=()=>`<details class="share-new"><summary>What they’ll see: <b data-share-words>Everything</b></summary>${shareTicks(null)}</details>`;
-document.addEventListener('change',e=>{if(e.target.name!=='share')return;const form=e.target.closest('form'),words=form?.querySelector('[data-share-words]');if(words)words.textContent=shareWords(shareOf(form))});
+const ownOf=form=>[...form.querySelectorAll('[name=share-own]')].filter(x=>x.checked).map(x=>x.value);
+const shareNew=()=>`<details class="share-new"><summary>What they’ll see: <b data-share-words>${H(shareWords(null))}</b></summary>${shareTicks(null)}</details>`;
+document.addEventListener('change',e=>{if(!['share','share-own'].includes(e.target.name))return;const form=e.target.closest('form'),words=form?.querySelector('[data-share-words]');if(words)words.textContent=shareWords(shareOf(form),ownOf(form))});
 document.addEventListener('submit',e=>{
  const form=e.target;if(!form.dataset?.friendShares)return;e.preventDefault();form.querySelector('.field-error').textContent='';
- busyButton(form.querySelector('[type=submit]'),async()=>{const r=await api(`/friends/${form.dataset.friendShares}/shares`,{method:'POST',body:JSON.stringify({shares:shareOf(form)})});await loadFriendManager();toast(`${r.friend.name} sees: ${shareWords(r.friend.shares)}`)});
+ busyButton(form.querySelector('[type=submit]'),async()=>{const r=await api(`/friends/${form.dataset.friendShares}/shares`,{method:'POST',body:JSON.stringify({shares:shareOf(form),own:ownOf(form)})});await loadFriendManager();toast(`${r.friend.name} sees: ${shareWords(r.friend.shares,r.friend.own)}`)});
 });
 function friendRow(f){
  const line=!f.linked&&f.invited?'Waiting for them to paste your code':f.online?'Online now':f.last_ok?'Last in touch '+agoText(f.last_ok):'Not connected yet';
  return `<div class="friend-row"><img src="${H(f.avatar)}" alt=""><div class="friend-row-text"><strong>${H(f.name)}</strong><span>${f.online?'<span class="online-dot"></span>':''}${H(line)}</span>${f.error?`<span class="friend-row-error">${H(f.error)}</span>`:''}</div>
  <div class="friend-row-actions">${f.invited&&!f.linked?`<button type="button" class="button button-secondary" data-friend-code="${f.id}">Copy code</button>`:''}${f.url?`<button type="button" class="button button-outline" data-friend-sync="${f.id}">Check now</button>`:''}${!f.invited?`<button type="button" class="button button-outline" data-friend-move="${f.id}" data-url="${H(f.url)}">New address</button>`:''}<button type="button" class="button button-danger" data-friend-remove="${f.id}" data-name="${H(f.name)}">Remove</button></div>
- <details class="friend-share"><summary>${H(f.name)} sees: <b data-share-now>${H(shareWords(f.shares))}</b> <span>Change</span></summary><form data-friend-shares="${f.id}">${shareTicks(f.shares)}<p class="small muted">They get the change the next time your dashboards talk, usually within a minute. What they already copied into their own library stays theirs.</p><div class="field-error" role="alert"></div><button class="button button-primary" type="submit">Save</button></form></details></div>`;
+ <details class="friend-share"><summary>${H(f.name)} sees: <b data-share-now>${H(shareWords(f.shares,f.own))}</b> <span>Change</span></summary><form data-friend-shares="${f.id}">${shareTicks(f.shares,f.own)}<p class="small muted">They get the change the next time your dashboards talk, usually within a minute. What they already copied into their own library stays theirs.</p><div class="field-error" role="alert"></div><button class="button button-primary" type="submit">Save</button></form></details></div>`;
 }
 // The Friends page until someone is linked.
 function friendsStart(){
@@ -288,9 +290,9 @@ function suiteSubmit(e){
    applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({libraries,features:{achievements:f.includes('achievements'),friends:f.includes('friends')}})}));
    takeItems(await api('/items'));state.friends=null;render();loadFriends();loadAchievements();toast('Choices saved')},
   'privacy-form':async()=>{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({share_notes:form.share_notes.checked,share_guides:form.share_guides.checked})}));toast('Saved')},
-  'friend-accept':async()=>{const r=await api('/friends/accept',{method:'POST',body:JSON.stringify({code:form.code.value,shares:shareOf(form)})});await refreshFriends();toast(r.friend.error?r.friend.error:`Linked with ${r.friend.name}`,Boolean(r.friend.error))},
+  'friend-accept':async()=>{const r=await api('/friends/accept',{method:'POST',body:JSON.stringify({code:form.code.value,shares:shareOf(form),own:ownOf(form)})});await refreshFriends();toast(r.friend.error?r.friend.error:`Linked with ${r.friend.name}`,Boolean(r.friend.error))},
   'friend-address':async()=>{await api('/friends/address',{method:'POST',body:JSON.stringify({url:form.url.value,open_port:form.open_port.checked})});await refreshFriends();toast('Address saved')},
-  'friend-invite':async()=>{const want={name:form.name.value,shares:shareOf(form)};if(!manager.url)return inviteStart(want);const r=await api('/friends/invite',{method:'POST',body:JSON.stringify(want)});await refreshFriends();showCode(r.code)}
+  'friend-invite':async()=>{const want={name:form.name.value,shares:shareOf(form),own:ownOf(form)};if(!manager.url)return inviteStart(want);const r=await api('/friends/invite',{method:'POST',body:JSON.stringify(want)});await refreshFriends();showCode(r.code)}
  }[form.id];
  if(!run)return false;
  e.preventDefault();form.querySelector('.field-error').textContent='';busyButton(form.querySelector('[type=submit]'),run);return true;

@@ -182,6 +182,12 @@ class SuiteTest(unittest.TestCase):
         for path in ('/api/items', '/api/friends', '/api/profile', '/api/friends/manage', '/api/backup', '/static/assets/games-hero.webp'):
             with self.assertRaises(urllib.error.HTTPError) as caught: urllib.request.urlopen(f'http://127.0.0.1:{self.guest.port}{path}')
             self.assertEqual(caught.exception.code, 401, path)
+        # the sign-in page gets every file it loads: one that is missing leaves the dashboard broken until it is loaded again
+        page = urllib.request.urlopen(f'http://127.0.0.1:{self.guest.port}/').read().decode(); files = re.findall(r'(?:src|href)="(/static/[^"]+\.(?:js|css)[^"]*)"', page); self.assertGreater(len(files), 18)
+        for path in files: self.assertEqual(urllib.request.urlopen(f'http://127.0.0.1:{self.guest.port}{path}').status, 200, path)
+        for name in ('look.js', 'guidelinks.js'):
+            if (APP.parent / 'static' / name).is_file() and not any(name in f for f in files):
+                with self.assertRaises(urllib.error.HTTPError): urllib.request.urlopen(f'http://127.0.0.1:{self.guest.port}/static/{name}')
         # first-run setup is refused through a tunnel
         fresh = Dashboard.__new__(Dashboard); fresh.temp = tempfile.TemporaryDirectory(); fresh.data = Path(fresh.temp.name) / 'data'; fresh.port, fresh.peer = free_port(), free_port()
         fresh.jar = http.cookiejar.CookieJar(); fresh.open_ = urllib.request.build_opener(); fresh.csrf = ''; fresh.start()
