@@ -107,7 +107,7 @@ Eight sections, one open at a time:
 | **Phone** | [Your dashboard on your phone](YOUR-OWN-ADDRESS.md#your-dashboard-on-your-phone) |
 | **Connections** | Steam, and your keys for SteamGridDB and TMDB |
 | **Guides** | What goes into the guides you make, and how they sound |
-| **Backups** | Download everything in one file, import a list, and the sample data |
+| **Backups** | Download everything in one file, export one library or all, import a list, and the sample data |
 | **Updates and uninstall** | The newest version, the control panel, and removing it |
 
 ## Friends
@@ -197,6 +197,6 @@ You can change these ports during setup.
 - **Your data** is in `%LOCALAPPDATA%\Your Media Dashboard`. Updates never touch it. Uninstalling closes everything, offers to save a backup first, and keeps your data unless you tick the box to delete it.
 - **A new version** shows up on your home page. Press **Update now**, or **Later**. Afterwards you can read what's new. You can switch the message off under **Settings → Updates and uninstall**.
 - **Update** from **Settings → Updates and uninstall**, or with **Update** in the Start menu: it finds the newest version, checks the download against its fingerprint and installs it, with every choice you made. You can also run a newer `YourMediaDashboardSetup.exe`, which offers **Just update** or going through setup again. If you have version 1.0, which was called Media Suite, your collection moves over and the old program is removed.
-- **Back up** from **Settings → Backups**. Your Wishlist has its own backup in its Settings.
+- **Back up** from **Settings → Backups**. **Export a list** there gives you the entries only: everything, or just one library. Your Wishlist has its own backup in its Settings.
 - **Move to another PC:** install there, stop Your Media Dashboard, then follow `HOW-TO-RESTORE.txt` inside your backup.
 - **Forgotten passwords can't be recovered.** They are stored only as a one-way hash.

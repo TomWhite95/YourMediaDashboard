@@ -77,4 +77,12 @@ class SharingTest(unittest.TestCase):
         finally: new.close(); me.api(f'/items/{self.book}', {'attrs': {'private': ''}}, method='PATCH')
 
 
+    def test_7_export_one_library(self):
+        titles = lambda q: sorted(i['title'] for i in json.loads(self.me.raw('/api/export' + q)[0])['items']); all_ = self.me.api('/items')['items']
+        for kind in ('games', 'books', 'movies', 'shows'):
+            self.assertEqual(titles('?type=' + kind), sorted(i['title'] for i in all_ if i['type'] == kind)); self.assertIn(f'media-dashboard-{kind}.json', self.me.raw('/api/export?type=' + kind)[1]['Content-Disposition'])
+        self.assertEqual(titles(''), sorted(i['title'] for i in all_)); self.assertEqual(titles('?type=all'), titles(''))
+        self.assertIn('one of your libraries', self.me.fails('/export?type=secrets')[1])
+
+
 if __name__ == '__main__': unittest.main()

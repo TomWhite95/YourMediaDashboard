@@ -491,7 +491,7 @@ $('#content').addEventListener('click',e=>{
  if(e.target.closest('#list-toggle')){state.view='list';renderResults();$('#list-toggle').classList.add('active');$('#grid-toggle').classList.remove('active')}
  if(e.target.closest('#logout'))logout();
  if(e.target.closest('#export-full'))window.location.href='/api/backup';
- if(e.target.closest('#export-data'))window.location.href='/api/export';
+ if(e.target.closest('#export-data'))window.location.href='/api/export?type='+($('#export-what')?.value||'all');
 
 });
 $('#content').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-entry]'))viewItem(+e.target.dataset.entry);if(['Enter',' '].includes(e.key)&&e.target.matches('[data-pick]')){e.preventDefault();togglePick(+e.target.dataset.pick,e.shiftKey)}});

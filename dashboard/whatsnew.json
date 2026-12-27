@@ -1,4 +1,6 @@
 [
+ {"version": "3.2.2", "date": "2026-12-27", "title": "Export just one library", "parts": [
+  {"name": "Backups", "points": ["Under Settings, Backups, choose what to export: everything, or only your games, books, movies or TV shows. The full backup still has all of it."]}]},
  {"version": "3.2.1", "date": "2026-12-27", "title": "Your Steam hours, where you can see them", "parts": [
   {"name": "Steam", "points": ["Games from Steam show their hours on their cards, finished or not. You can switch it off under Settings, Look, What your cards show.", "When Steam sends no hours for any game, the import page says so and tells you what to do, in place of calling them all Not played."]}]},
  {"version": "3.2.0", "date": "2026-12-27", "title": "Dark mode, and a proper artwork editor for your guides", "parts": [

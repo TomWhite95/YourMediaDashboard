@@ -17,7 +17,7 @@ from suite import Profile
 import artwork, clubs, episodes, guidein, guides, importer, layout, lookup, noai, releases, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='3.2.1'
+VERSION='3.2.2'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -1846,9 +1846,11 @@ class App(BaseHTTPRequestHandler):
      new=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
     self.result({'item':item_json(new)});return
    if p=='/api/export' and method=='GET':
-    data={'exported_at':utcnow().isoformat()+'Z','items':read_items()}
+    kind=q.get('type',['all'])[0]
+    if kind!='all' and kind not in ALLOWED_TYPES:self.error('Choose one of your libraries, or everything');return
+    data={'exported_at':utcnow().isoformat()+'Z','items':[i for i in read_items() if kind in ('all',i['type'])]}
     blob=json.dumps(data,ensure_ascii=False,indent=2).encode()
-    self.send_file(blob,'application/json','media-dashboard-export.json');return
+    self.send_file(blob,'application/json',f"media-dashboard-{'export' if kind=='all' else kind}.json");return
    if p=='/api/password' and method=='POST':
     d=self.parse_body();new=d.get('new','')
     if not pw_ok(d.get('current',''),setting('password')):self.error('Current password is incorrect',401);return
