@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'">
 <title>Which game is this?</title>
+<script src="look.js"></script>
 <style>
   :root{--accent:#a3304f;--ink:#1f2a2e;--muted:#5f696d;--line:#e6ddd3;--card:#fffdf9}
   html,body{margin:0;height:100%;background:#f6f1ea;color:var(--ink);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
@@ -16,6 +17,10 @@
   footer{display:flex;gap:10px;flex-wrap:wrap;padding:14px 26px 20px;border-top:1px solid var(--line)}
   footer button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 15px;font:600 14px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;cursor:pointer;color:var(--ink)}
   button:focus-visible,input:focus-visible{outline:3px solid #d98aa0;outline-offset:2px}[hidden]{display:none!important}
+  /* Dark, when your dashboard is */
+  [data-look=dark]{color-scheme:dark;--accent:#b93a5c;--ink:#f0ece7;--muted:#b3ada6;--line:#46423d;--card:#272523}
+  [data-look=dark],[data-look=dark] body{background:#1d1b19}
+  [data-look=dark] :is(input,select,button):where(:not([type=range]):not([type=checkbox]):not([type=radio])){background:#322f2c}
 </style>
 </head>
 <body>

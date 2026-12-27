@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'">
 <title>Your Overlay — Settings</title>
+<script src="look.js"></script>
 <style>
   :root{--accent:#a3304f;--ink:#1f2a2e;--muted:#6b7478;--line:#e6ddd3;--card:#fffdf9}
   html,body{margin:0;background:#f6f1ea;color:var(--ink);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
@@ -32,6 +33,11 @@
   .msg.err{color:var(--accent)}.msg.ok{color:#2f6b3a}
   .combo{display:inline-block;background:#f6efe6;border-radius:999px;padding:4px 12px;font-weight:700}
   .warn{background:#fbf3e4;border:1px solid #ecd9b6;border-radius:12px;padding:10px 12px;font-size:13px}
+  /* Dark, when your dashboard is */
+  [data-look=dark]{color-scheme:dark;--accent:#b93a5c;--ink:#f0ece7;--muted:#b3ada6;--line:#46423d;--card:#272523}
+  [data-look=dark],[data-look=dark] body{background:#1d1b19}
+  [data-look=dark] :is(input,select,button):where(:not([type=range]):not([type=checkbox]):not([type=radio])){background:#322f2c}
+  [data-look=dark] .bar{background:#1d1b19f2}[data-look=dark] button.primary{background:var(--accent)}[data-look=dark] .combo{background:#3a3632}[data-look=dark] .warn{background:#382d16;border-color:#5f4d22}[data-look=dark] .msg.ok{color:#8fd0a0}[data-look=dark] .msg.err{color:#f29bb0}
 </style>
 </head>
 <body>

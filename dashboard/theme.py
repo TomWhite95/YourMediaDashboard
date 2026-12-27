@@ -81,3 +81,98 @@ def recolour(text, main, back):
 
 def paint(text, theme): return recolour(text, theme['main'], theme['back']) if theme else text
 def tag(theme): return theme['main'][1:] + '-' + theme['back'][1:] if theme else 'creator'
+
+
+# ---------------------------------------------------------------- dark mode
+# The same stylesheet, read again with every colour's job in mind: what lies behind (a page, a card), what is written on it,
+# and the lines between. Light surfaces turn dark, dark words turn light, and buttons and pictures keep the look they had.
+# static/look.js does the same inside guides. tests/test_look.py holds the two together.
+
+MODES = ('light', 'dark', 'auto')
+PIECE = re.compile(r'/\*.*?\*/|url\(\s*"[^"]*"\s*\)|url\(\s*\'[^\']*\'\s*\)|url\([^)]*\)|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|[{};]', re.S)
+COLOUR = re.compile(r'url\([^)]*\)|#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|rgba?\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})(?:\s*[,/]\s*([\d.]+%?))?\s*\)|(?<![\w#.-])(?:white|black)(?![\w(-])')
+WRITING = re.compile(r'(?:-webkit-text-fill-|-webkit-text-stroke-|text-decoration-|caret-)?color|text-decoration')
+RULES = re.compile(r'border|outline|column-rule|text-emphasis')
+SHADE = re.compile(r'(?:-webkit-)?(?:box-shadow|text-shadow|filter|backdrop-filter)')
+
+
+def mode(value): return value if value in MODES else 'light'
+
+
+def night(rgb, alpha, job):
+    """One colour after dark. job: 'surface', 'picture' (a gradient), 'text', 'star' (one that may not be lit), 'fill' (a drawn shape), 'line' or 'shadow'."""
+    L, C, H = to_lch(rgb)
+    if job == 'shadow': return rgb if L < .8 or alpha < .5 else tuple(to_rgb(.3, min(C, .03), H))
+    if job == 'fill': job = 'text' if L < .7 or L > .985 else 'line'
+    if job == 'star':
+        if .7 <= L < .93: return tuple(to_rgb(.5, min(C, .05), H))  # faint on a light page: faint on a dark one
+        job = 'text'
+    if job == 'text': M = .93 if L < .3 else .93 - (L - .3) * .85 if L < .7 else L
+    elif job == 'line': M = L if alpha < .5 and L > .9 else max(L, .55) if L < .62 else .32 + max(0, .96 - L) * .5
+    elif L >= .62: M = L if alpha < .35 else .205 + (L - .96) * 1.25 if L >= .96 else .255 + (.96 - L)
+    elif L < .4 and .25 < alpha <= .9: M = min(L, .13)
+    elif .2 <= L < .36 and alpha > .9 and job != 'picture': M = .36 + (L - .2) * .1
+    else: M = L
+    if M == L: return rgb
+    return tuple(to_rgb(M, min(C * (.9 if job == 'text' else .55 if L >= .96 else .75), .13 if job == 'text' else .055), H))
+
+
+INKED = re.compile(r'''((fill|stroke)=\\?["']%23)([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])''')  # drawings kept inside a stylesheet
+
+
+def _swap(value, job):
+    def one(m):
+        found = m.group(0)
+        if found[:4] == 'url(': return found if 'svg' not in found else INKED.sub(lambda x: x.group(1) + _swap('#' + x.group(3), 'surface' if x.group(2) == 'fill' else 'text')[1:], found)
+        if found in ('white', 'black'): rgb, alpha, tail = ((255,) * 3 if found == 'white' else (0,) * 3), 1.0, None
+        elif found[0] == '#':
+            d = found[1:]; d = ''.join(c * 2 for c in d) if len(d) < 5 else d
+            rgb = tuple(bytes.fromhex(d[:6])); alpha = int(d[6:], 16) / 255 if len(d) == 8 else 1.0; tail = d[6:]
+        else:
+            rgb = tuple(min(255, int(v)) for v in m.groups()[:3]); a = m.group(4) or '1'
+            alpha = float(a[:-1]) / 100 if a[-1] == '%' else float(a); tail = None
+        new = night(rgb, alpha, job)
+        if tuple(new) == rgb: return found
+        if found[:3] == 'rgb': return f'rgba({new[0]},{new[1]},{new[2]},{m.group(4) or 1})'
+        return '#' + bytes(new).hex() + (tail or '')
+    return COLOUR.sub(one, value)
+
+
+def _names(value, tail): return re.sub(r'var\(\s*(--[\w-]+)\s*(\)|,)', lambda m: f'var({m.group(1)}{tail},var({m.group(1)}))' if m.group(2) == ')' else f'var({m.group(1)}{tail},', value)
+
+
+def _declare(text, star=False):
+    name, colon, value = text.partition(':'); prop = re.sub(r'/\*.*?\*/', '', name, flags=re.S).strip().lower()
+    if not colon or 'light-dark(' in value: return text
+    if prop.startswith('--'):
+        if re.search(r'\d(?:px|em)\b', value): return name + ':' + _swap(value, 'shadow')
+        if not COLOUR.search(value) and 'var(' not in value: return text
+        plain, bare = value.rstrip(), prop
+        return f'{name}:{_swap(plain, "surface")};{bare}-tx:{_names(_swap(plain, "text"), "-tx")};{bare}-ln:{_names(_swap(plain, "line"), "-ln")};{bare}-fl:{_names(_swap(plain, "fill"), "-fl")}'
+    if WRITING.fullmatch(prop): return name + ':' + _names(_swap(value, 'star' if star else 'text'), '-tx')
+    if prop in ('fill', 'stroke'): return name + ':' + _names(_swap(value, 'fill'), '-fl')
+    if RULES.match(prop): return name + ':' + _names(_swap(value, 'line'), '-ln')
+    if SHADE.fullmatch(prop): return name + ':' + _swap(value, 'shadow')
+    return name + ':' + _swap(value, 'picture' if 'gradient(' in value else 'surface') if prop.startswith(('background', 'accent-color', 'scrollbar-color')) else text
+
+
+@functools.lru_cache(24)
+def dark(css):
+    out, start, star = [], 0, False
+    for m in PIECE.finditer(css):
+        if m.group(0) not in ('{', '}', ';'): continue
+        part = css[start:m.start()]
+        if m.group(0) == '{': star = 'star' in part.lower()
+        out.append(part if m.group(0) == '{' else _declare(part, star)); out.append(m.group(0)); start = m.end()
+    # Words coloured on the spot, style="color:var(--muted)", are pointed at the after-dark version too.
+    names = dict.fromkeys(re.findall(r'(--[\w-]+)-tx:', ''.join(out)))
+    spots = ''.join(','.join(f'[style{w}color:var({n})"]' for w in ('^="', '*=";', '*=" ')) + f'{{color:var({n}-tx)!important}}' for n in names)
+    return ''.join(out) + css[start:] + '\n:root{color-scheme:dark}' + spots + '\n'
+
+
+def wear(css, theme, how, extra=''):
+    """A stylesheet in someone's colours, for light, dark, or whichever their device asks for."""
+    css = paint(css, theme)
+    if how == 'light': return css
+    night_css = dark(css) + extra
+    return night_css if how == 'dark' else css + '\n@media (prefers-color-scheme:dark){' + night_css + '}'

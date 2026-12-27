@@ -201,42 +201,53 @@
   .hero-import:focus-visible{outline-color:#fff}
   .hero-import svg{width:18px;height:18px}
   .hero.has-wall .hero-import{display:none}
-  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+  .hero-art canvas,.art-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero-art i,.art-stage i{position:absolute;inset:0}
+  .hero .art-lg,.art-stage .art-lg{position:absolute;inset:0;height:auto;padding:0;display:block;--p:40px;--w:min(440px,100% - 40px);--h:170px;--f:44px}
+  .hero .art-lg>*,.art-stage .art-lg>*{position:absolute;display:block;width:auto;height:auto;margin:0;left:calc(var(--p) + (100% - 2*var(--p))*var(--lx));top:calc(20px + (100% - 40px)*var(--ly));
+    transform:translate(calc(var(--lx)*-100%),calc(var(--ly)*-100%));max-width:calc(var(--w)*var(--ls));max-height:calc(var(--h)*var(--ls))}
+  .hero .art-lg .hero-name,.art-stage .art-lg .hero-name{max-height:none;width:max-content;font-size:calc(var(--f)*var(--ls));text-shadow:none}
+  .art-stage.small .art-lg{--p:24px;--w:58%;--h:120px;--f:26px}
+  .art-dlg{width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
     border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
   .art-dlg::backdrop{background:rgba(31,20,16,.5)}
-  .art-in{padding:20px;display:grid;gap:16px}
-  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-in{padding:20px;display:grid;gap:14px}
+  .art-top,.art-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .art-top h2{margin:0 auto 0 0;font:700 20px/1.2 var(--display)}
   .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
     color:var(--ink);font-weight:600;cursor:pointer}
   .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
   .art-btn:disabled{opacity:.45;cursor:default}
   .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+  .art-pick{display:grid;gap:2px;padding:10px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
     text-align:left;color:var(--ink);cursor:pointer;min-width:0}
   .art-pick b{font-weight:600}
   .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
-  .art-prev.can-drag{cursor:grab}
-  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
-  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
-  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
-    object-fit:contain;object-position:left center}
-  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
-  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
-    text-shadow:0 1px 3px #000}
-  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
-  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
-  .art-ctl+.art-row{margin-top:14px}
-  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.31fr);gap:12px;align-items:start}
+  .art-view{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#0b0b0d;touch-action:none}
+  .art-view.phone{aspect-ratio:35/24;pointer-events:none}
+  .art-view.can-drag{cursor:grab}
+  .art-stage{position:absolute;left:0;top:0;width:1000px;height:300px;transform-origin:0 0;overflow:hidden}
+  .art-stage.small{width:350px;height:240px}
+  .art-stage>div{position:absolute;inset:0}
+  .art-ring{position:absolute;border:2px dashed #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4);transform:translate(-50%,-50%);pointer-events:none}
+  .art-tabs{display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--page);border:1px solid var(--line)}
+  .art-tabs button,.art-opts button{flex:1;min-height:38px;padding:0 8px;border:1px solid transparent;border-radius:9px;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+  .art-tabs [aria-pressed=true],.art-opts [aria-pressed=true]{background:var(--accent);color:#fff}
+  .art-ctl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input[type=range]{width:100%;min-height:28px;margin:0;accent-color:var(--accent)}
+  .art-ctl input[type=color]{width:52px;height:38px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer}
+  .art-opts{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px}
   .art-msg{margin:0;font-size:13px;color:var(--muted)}
   .art-msg.bad{color:var(--accent);font-weight:600}
-  .art-dlg [hidden]{display:none}
+  .art-dlg [hidden]{display:none!important}
   @media (max-width:760px){
     .hero-import{right:18px;padding:0 14px}
-    .art-in{padding:16px}
-    .art-picks{grid-template-columns:1fr}
+    .hero .art-lg{--p:24px;--w:58%;--h:120px;--f:26px}
+    .art-in{padding:14px}
+    .art-picks{gap:8px}.art-pick{padding:9px 11px}
+    .art-views{position:sticky;top:0;z-index:2;background:var(--card);padding:6px 0;grid-template-columns:1fr .44fr;gap:8px}
+    .art-ctl{grid-template-columns:minmax(84px,auto) 1fr;font-size:14px}.art-tabs button{font-size:14px;padding:0 4px}
   }
   /* ===== ART IMPORT END (styles) ===== */
 </style>
@@ -277,9 +288,9 @@
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 <div id="padbar" aria-hidden="true"><span><kbd>LB</kbd><kbd>RB</kbd>Sections</span><span><kbd>✚</kbd>Move</span><span><kbd>A</kbd>Tick / choose</span><span class="x"><kbd>X</kbd>Reveal</span><span><kbd>Y</kbd>Search</span><span class="x"><kbd>LT</kbd><kbd>RT</kbd>Cards</span><span class="x"><kbd>☰</kbd>Settings</span><span><kbd>B</kbd>Back</span><span id="padtip"></span></div>
 <!-- ===== ART IMPORT START (dialog and slot) ===== -->
-<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+<dialog class="art-dlg" id="art-dlg" data-art-version="2" aria-labelledby="art-h">
   <div class="art-in">
-    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-top"><h2 id="art-h">Artwork</h2><button class="art-btn" type="button" data-look-open aria-label="Dark mode and colours">Colours</button><button class="art-btn" type="button" data-art="close">Close</button></div>
     <div class="art-picks">
       <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
       <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
@@ -287,20 +298,13 @@
     <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
     <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
     <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
-    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
-      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
-    <div id="art-tools" hidden>
-      <div class="art-ctl">
-        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
-        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
-        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
-      </div>
-      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
-        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
-    </div>
+    <div class="art-views"><div class="art-view" id="art-prev" role="img" aria-label="Preview on a computer"></div><div class="art-view phone" id="art-prev-m" role="img" aria-label="Preview on a phone"></div></div>
+    <div class="art-tabs" id="art-tabs" role="group" aria-label="What to change"></div>
+    <div class="art-ctl" id="art-ctl"></div>
     <p class="art-msg" id="art-msg" role="status"></p>
     <div class="art-row">
       <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="reset">Reset this tab</button>
       <button class="art-btn" type="button" data-art="remove">Remove art</button>
     </div>
   </div>
@@ -311,10 +315,197 @@
 <script data-guide>
 /* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
  * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * [data-look-open] opens dark mode and colours, from GuideLook below. That one can sit in Settings too.
  * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * The slot holds {savedAt, wall, logo, set}: the picture and the logo as chosen, and set, how they are placed and shaded.
  * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
  * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
  * and never uses localStorage, whose small quota belongs to your progress. */
+/* ===== LOOK START ===== Dark mode and colours for a guide: finished, tested code. It reads the page's own styles, works
+ * out a dark version and other colours from them, and puts those beside the originals, which stay untouched.
+ *   GuideLook.open()  the window (any [data-look-open] button does this too)
+ * The choice is kept with the guide. Inside a dashboard it follows the dashboard until something else is chosen. */
+window.GuideLook = window.GuideLook || (() => {
+  const page = typeof document === "undefined" ? null : document, root = page && page.documentElement;
+  const {hypot, atan2, cos, sin, min, max, PI, cbrt, round} = Math, clamp = (v, a, b) => min(max(v, a), b);
+  // ---- colour, as the eye sees it: lightness, strength, hue
+  const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const lum = c => .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+  function lch(c) {
+    const [r, g, b] = c.map(lin), l = cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+    const x = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, y = .0259040371 * l + .7827717662 * m - .808675766 * s;
+    return [.2104542553 * l + .793617785 * m - .0040720468 * s, hypot(x, y), (atan2(y, x) * 180 / PI + 360) % 360];
+  }
+  function rgb(L, C, H) {
+    for (;;) {
+      const a = C * cos(H * PI / 180), b = C * sin(H * PI / 180), l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3;
+      const o = [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
+      if (C < .002 || o.every(v => v >= -.0005 && v <= 1.0005)) return o.map(v => round(255 * clamp(v <= .0031308 ? 12.92 * v : 1.055 * max(v, 0) ** (1 / 2.4) - .055, 0, 1)));
+      C *= .94;
+    }
+  }
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), text = c => "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+  // ---- after dark: light surfaces turn dark, dark words turn light, buttons keep their colour
+  function night(c, alpha, job) {
+    const [L, C, H] = lch(c); let M = L;
+    if (job === "shadow") return L < .8 || alpha < .5 ? c : rgb(.3, min(C, .03), H);
+    if (job === "fill") job = L < .7 || L > .985 ? "text" : "line";
+    if (job === "star") { if (L >= .7 && L < .93) return rgb(.5, min(C, .05), H); job = "text"; }  // faint on a light page: faint on a dark one
+    if (job === "text") M = L < .3 ? .93 : L < .7 ? .93 - (L - .3) * .85 : L;
+    else if (job === "line") M = alpha < .5 && L > .9 ? L : L < .62 ? max(L, .55) : .32 + max(0, .96 - L) * .5;
+    else if (L >= .62) M = alpha < .35 ? L : L >= .96 ? .205 + (L - .96) * 1.25 : .255 + (.96 - L);
+    else if (L < .4 && alpha > .25 && alpha <= .9) M = min(L, .13);
+    else if (L >= .2 && L < .36 && alpha > .9 && job !== "picture") M = .36 + (L - .2) * .1;
+    return M === L ? c : rgb(M, min(C * (job === "text" ? .9 : L >= .96 ? .55 : .75), job === "text" ? .13 : .055), H);
+  }
+  // ---- other colours: every shade keeps its brightness, so words stay readable, and takes the picked hue and strength
+  function family(css) {
+    const find = n => { const m = css.match(RegExp("--" + n + "\\s*:\\s*(#[0-9a-f]{6}|#[0-9a-f]{3})\\b", "i")); return m && (m[1].length < 7 ? "#" + [...m[1].slice(1)].map(x => x + x).join("") : m[1]).toLowerCase(); };
+    return {main: find("accent"), back: find("page") || find("bg")};
+  }
+  const apart = (a, b) => { const d = Math.abs(a - b) % 360; return min(d, 360 - d); };
+  function painter(own, pick) {
+    const part = k => own[k] && pick[k] && pick[k] !== own[k] ? {own: lch(hex(own[k])), to: lch(hex(pick[k]))} : null, main = part("main"), back = part("back"), done = new Map();
+    const move = (c, p) => {
+      const [L, C, H] = lch(c), grey = p.to[1] < .004, hue = grey ? H : p.to[2], s = grey ? 0 : min(max(C, p.own[1] < .012 ? p.to[1] * .5 : 0) * min(p.to[1] / max(p.own[1], .008), 3.6), .2), want = lum(c);
+      let lo = max(0, L - .14), hi = min(1, L + .14), out = c;
+      for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; out = rgb(m, s, hue); lum(out) < want ? (lo = m) : (hi = m); }
+      return out;
+    };
+    return c => {
+      const k = c.join(); if (done.has(k)) return done.get(k);
+      const [L, C, H] = lch(c); let o = c;
+      if (main && C >= .03 && apart(H, main.own[2]) <= 30) o = move(c, main);
+      else if (back && L >= .72 && C < .06 && (C < .004 ? L < .995 : apart(H, back.own[2]) <= 50)) o = move(c, back);
+      done.set(k, o); return o;
+    };
+  }
+  // ---- a stylesheet, read declaration by declaration
+  const PIECE = /\/\*[\s\S]*?\*\/|url\(\s*"[^"]*"\s*\)|url\(\s*'[^']*'\s*\)|url\([^)]*\)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[{};]/g;
+  const COLOUR = /url\([^)]*\)|#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|rgba?\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})(?:\s*[,/]\s*([\d.]+%?))?\s*\)|(?<![\w#.-])(?:white|black)(?![\w(-])/g;
+  const INKED = /((fill|stroke)=\\?["']%23)([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g;  // drawings kept inside a stylesheet
+  const has = v => v.search(COLOUR) >= 0;
+  function css(source, {dark = false, own = {}, pick = null} = {}) {
+    const paint = pick ? painter(own, pick) : null;
+    const swap = (value, job) => value.replace(COLOUR, (found, r, g, b, a) => {
+      if (found.startsWith("url(")) return found.includes("svg") ? found.replace(INKED, (_, a, k, h) => a + swap("#" + h, k === "fill" ? "surface" : "text").slice(1)) : found;
+      let c, alpha = 1, tail = "";
+      if (found === "white" || found === "black") c = found === "white" ? [255, 255, 255] : [0, 0, 0];
+      else if (found[0] === "#") { let d = found.slice(1); if (d.length < 5) d = [...d].map(x => x + x).join(""); c = hex("#" + d.slice(0, 6)); tail = d.slice(6); if (tail) alpha = parseInt(tail, 16) / 255; }
+      else { c = [r, g, b].map(v => min(255, +v)); if (a) alpha = a.endsWith("%") ? parseFloat(a) / 100 : +a; }
+      let o = paint && job !== "shadow" ? paint(c) : c; if (dark) o = night(o, alpha, job);
+      return o.join() === c.join() ? found : found.startsWith("rgb") ? `rgba(${o},${a || 1})` : text(o) + tail;
+    });
+    const names = (v, t) => dark ? v.replace(/var\(\s*(--[\w-]+)\s*(\)|,)/g, (_, n, e) => e === ")" ? `var(${n}${t},var(${n}))` : `var(${n}${t},`) : v;
+    const declare = (s, star) => {
+      const at = s.indexOf(":"); if (at < 0) return s;
+      const name = s.slice(0, at), value = s.slice(at + 1), prop = name.replace(/\/\*[\s\S]*?\*\//g, "").trim().toLowerCase();
+      if (value.includes("light-dark(")) return s;
+      if (prop.startsWith("--")) {
+        if (/\d(?:px|em)\b/.test(value)) return name + ":" + swap(value, "shadow");
+        if (!has(value) && !value.includes("var(")) return s;
+        const v = value.trimEnd(); return dark ? `${name}:${swap(v, "surface")};${prop}-tx:${names(swap(v, "text"), "-tx")};${prop}-ln:${names(swap(v, "line"), "-ln")};${prop}-fl:${names(swap(v, "fill"), "-fl")}` : name + ":" + swap(value, "surface");
+      }
+      if (/^(?:(?:-webkit-text-fill-|-webkit-text-stroke-|text-decoration-|caret-)?color|text-decoration)$/.test(prop)) return name + ":" + names(swap(value, star ? "star" : "text"), "-tx");
+      if (prop === "fill" || prop === "stroke") return name + ":" + names(swap(value, "fill"), "-fl");
+      if (/^(?:border|outline|column-rule|text-emphasis)/.test(prop)) return name + ":" + names(swap(value, "line"), "-ln");
+      if (/^(?:-webkit-)?(?:box-shadow|text-shadow|filter|backdrop-filter)$/.test(prop)) return name + ":" + swap(value, "shadow");
+      return /^(?:background|accent-color|scrollbar-color)/.test(prop) ? name + ":" + swap(value, value.includes("gradient(") ? "picture" : "surface") : s;
+    };
+    let out = "", start = 0, star = false;
+    for (const m of source.matchAll(PIECE)) {
+      if (m[0].length > 1) continue;
+      const part = source.slice(start, m.index); if (m[0] === "{") star = part.toLowerCase().includes("star"); out += (m[0] === "{" ? part : declare(part, star)) + m[0]; start = m.index + 1;
+    }
+    // Words coloured on the spot, style="color:var(--muted)", are pointed at the after-dark version too.
+    const spots = [...new Set([...out.matchAll(/(--[\w-]+)-tx:/g)].map(m => m[1]))].map(n => ['^="', '*=";', '*=" '].map(w => `[style${w}color:var(${n})"]`).join() + `{color:var(${n}-tx)!important}`).join("");
+    return out + source.slice(start) + (dark ? "\n:root{color-scheme:dark}" + spots + "\n" : "");
+  }
+  if (!page) return {css, family, night, lch};
+
+  // ---- what was chosen, and wearing it
+  const KEY = (root.dataset.code || "guide") + "-look-v1", host = () => window.GuideLookHost || null;  // set by a dashboard: {mode, main, back, guides}
+  const device = matchMedia("(prefers-color-scheme: dark)"), COLOR = /^#[0-9a-f]{6}$/;
+  let pick = {}, worn = "", own = {};
+  for (const read of [() => localStorage.getItem(KEY), () => root.dataset.lookDefault]) try { const p = JSON.parse(read()); if (p && typeof p === "object") { pick = p; break; } } catch {}  // a saved copy can bring a look of its own
+  const now = () => {
+    const h = host() || {}, mode = ["light", "dark", "auto"].includes(pick.mode) ? pick.mode : h.mode || "light";
+    const mine = COLOR.test(pick.main) && COLOR.test(pick.back) ? pick : pick.own ? null : h.guides && h.main ? h : null;
+    return {dark: mode === "dark" || (mode === "auto" && device.matches), main: mine && mine.main, back: mine && mine.back};
+  };
+  const styles = () => [...page.querySelectorAll("style:not([data-look]):not([data-look-keep])")];
+  function dress(el, look) {              // the worn copy sits right after the original, which is switched off
+    const next = el.nextElementSibling && el.nextElementSibling.hasAttribute("data-look") ? el.nextElementSibling : null;
+    if (!look.dark && !look.main) { if (next) next.remove(); if (el.dataset.lookMedia !== undefined) { el.dataset.lookMedia ? el.setAttribute("media", el.dataset.lookMedia) : el.removeAttribute("media"); delete el.dataset.lookMedia; } return; }
+    const copy = next || Object.assign(page.createElement("style")), was = el.dataset.lookMedia ?? (el.getAttribute("media") || "");
+    copy.setAttribute("data-look", ""); if (was) copy.setAttribute("media", was);
+    copy.textContent = css(el.textContent, {dark: look.dark, own, pick: look.main ? look : null});
+    if (!next) el.after(copy); el.dataset.lookMedia = was; el.setAttribute("media", "not all");
+  }
+  let extra = null;                       // shapes the page draws with a colour written on them
+  function drawn(look) {
+    if (extra) extra.remove(); extra = null; if (!look.dark && !look.main) return;
+    const found = new Set(); for (const s of page.querySelectorAll("script:not([type]),svg")) for (const m of (s.nodeName === "SCRIPT" ? s.textContent : s.outerHTML).matchAll(/(fill|stroke)=\\?["'](#[0-9a-fA-F]{3,8})\b/g)) found.add(m[1] + m[2].toLowerCase());
+    if (!found.size) return;
+    extra = page.createElement("style"); extra.setAttribute("data-look", ""); (page.head || root).append(extra);
+    extra.textContent = css([...found].map(f => { const k = f.split("#")[0], c = "#" + f.split("#")[1]; return `[${k}="${c}" i]{${k}:${c}}`; }).join(""), {dark: look.dark, own, pick: look.main ? look : null});
+  }
+  function wear(force) {
+    const look = now(), tag = JSON.stringify(look), all = styles(); if (!own.main) own = family(all.map(s => s.textContent).join("\n"));
+    if (tag !== worn || force) { for (const s of all) dress(s, look); drawn(look); } worn = tag; root.dataset.look = look.dark ? "dark" : "light";
+  }
+  function choose(change) {
+    pick = {...pick, ...change}; for (const k in pick) if (pick[k] == null) delete pick[k];
+    try { localStorage.setItem(KEY, JSON.stringify(pick)); } catch {}
+    wear(); page.dispatchEvent(new CustomEvent("guide-look"));
+  }
+  // Takes the worn copies out of a copy of the page, so what gets saved is the guide as it was written.
+  function clean(doc) {
+    doc.querySelectorAll("style[data-look]").forEach(s => s.remove());
+    doc.querySelectorAll("style[data-look-media]").forEach(s => { s.dataset.lookMedia ? s.setAttribute("media", s.dataset.lookMedia) : s.removeAttribute("media"); s.removeAttribute("data-look-media"); });
+    doc.removeAttribute && doc.removeAttribute("data-look"); return doc;
+  }
+  // ---- the window: in a corner of its own, so the page's styles and this one leave each other alone
+  let box = null;
+  function open() {
+    if (!box) {
+      const holder = page.createElement("div"); holder.setAttribute("data-look-holder", ""); const shade = holder.attachShadow({mode: "open"}); page.body.append(holder);
+      shade.innerHTML = `<style>:host{all:initial}dialog{width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;border:1px solid var(--l);border-radius:20px;padding:20px;background:var(--c);color:var(--i);font:15px/1.5 "Segoe UI",system-ui,sans-serif;box-shadow:0 18px 60px #0007;--c:#fffdf9;--p:#f7f0e7;--i:#1f2a2e;--m:#5f6669;--l:#e6dbcf}
+        dialog.d{color-scheme:dark;--c:#25272b;--p:#303338;--i:#f0ece7;--m:#b3b0ac;--l:#45484e}dialog::backdrop{background:#0009}h2{margin:0;font-size:20px}h3{margin:18px 0 8px;font-size:14px}p{margin:8px 0 0;font-size:13px;color:var(--m)}.t{display:flex;justify-content:space-between;align-items:center}
+        button{min-height:42px;padding:0 15px;border:1px solid var(--l);border-radius:11px;background:var(--c);color:inherit;font:600 14px "Segoe UI",system-ui,sans-serif;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #7aa7d8;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+        .s{display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--p)}.s button{flex:1;padding:0 6px;border-color:transparent;background:none}.s [aria-pressed=true]{background:var(--c);border-color:var(--l);box-shadow:0 1px 4px #0003}
+        .c{display:grid;grid-template-columns:1fr 1fr;gap:10px}.c label{display:flex;align-items:center;gap:11px;padding:9px 11px;border:1px solid var(--l);border-radius:13px;font-weight:600;font-size:14px;cursor:pointer}.c input{width:40px;height:36px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}.r{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}</style>
+        <dialog aria-labelledby="h"><div class="t"><h2 id="h">Dark mode and colours</h2><button type="button" data-x>Close</button></div><h3 id="a">Light or dark</h3><div class="s" role="group" aria-labelledby="a"></div>
+        <div class="k"><h3>Colours of this guide</h3><div class="c"><label><input type="color" data-k="main">Main colour</label><label><input type="color" data-k="back">Background</label></div><p>Shades are adjusted so words stay easy to read.</p><div class="r"><button type="button" data-own>This guide’s own colours</button><button type="button" data-dash>My dashboard’s colours</button></div></div></dialog>`;
+      box = shade.querySelector("dialog"); const q = s => box.querySelector(s);
+      const paint = () => {
+        const h = host(), look = now(), mode = pick.mode || (h ? "" : "light");
+        q(".s").innerHTML = [...(h ? [["", "Dashboard"]] : []), ["light", "Light"], ["dark", "Dark"], ["auto", "Device"]].map(([k, n]) => `<button type="button" data-m="${k}" aria-pressed="${mode === k}">${n}</button>`).join("");
+        box.classList.toggle("d", look.dark); q(".k").hidden = !own.main || !own.back; for (const i of box.querySelectorAll("[data-k]")) if (box.getRootNode().activeElement !== i) i.value = look[i.dataset.k] || own[i.dataset.k] || "#000000";
+        q("[data-own]").disabled = !look.main; q("[data-dash]").hidden = !(h && h.main);
+      };
+      box.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (e.target === box || (b && b.dataset.x !== undefined)) return box.close(); if (!b) return;
+        if (b.dataset.m !== undefined) { choose({mode: b.dataset.m || null}); q(`[data-m="${b.dataset.m}"]`).focus(); }
+        else if (b.dataset.own !== undefined) choose({main: null, back: null, own: host() && host().guides ? true : null}); else if (b.dataset.dash !== undefined) choose({main: host().main, back: host().back, own: null});
+      });
+      addEventListener("keydown", e => { if (box.open) e.stopPropagation(); }, true);  // keys belong to this window while it is open
+      let wait; const colours = () => choose({own: null, ...Object.fromEntries([...box.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value]))});
+      box.addEventListener("input", e => { if (e.target.dataset.k) { clearTimeout(wait); wait = setTimeout(colours, 80); } });
+      page.addEventListener("guide-look", paint); box.paint = paint;
+    }
+    box.getRootNode().host.inert = false; box.paint(); if (!box.open) box.showModal();  // a guide's own window may have switched the rest of the page off
+  }
+  device.addEventListener?.("change", () => { wear(); page.dispatchEvent(new CustomEvent("guide-look")); });
+  page.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-look-open]")) open(); });
+  // Styles are dressed as they arrive, so a dark guide never flashes white. Once the page is read, only new ones are looked at.
+  addEventListener("message", e => { if (parent !== window && e.source === parent && e.data && e.data.kind === "your-media-dashboard-look-open-v1") open(); });
+  if (page.readyState === "loading") page.addEventListener("DOMContentLoaded", () => { own = {}; wear(true); });
+  wear(true); new MutationObserver(list => { if (list.some(m => [...m.addedNodes].some(n => n.nodeName === "STYLE" && !n.hasAttribute("data-look")))) { own = {}; wear(true); } }).observe(root, {childList: true, subtree: true});
+  return {open, css, clean, choose, state: () => ({...now(), pick: {...pick}}), family: () => ({...own})};
+})();
+/* ===== LOOK END ===== */
+
 const HeroArt = (() => {
   // A clean copy of the page as written, taken before anything renders. This is what gets saved.
   // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
@@ -323,14 +514,17 @@ const HeroArt = (() => {
   const SOURCE = document.documentElement.cloneNode(true);
   const root = document.documentElement, $ = id => document.getElementById(id);
   const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
-  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
-  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
-  let art = {};                                  // art = what the page has; draft state is below
-  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev"), msgEl = $("art-msg");
+  // How a banner looks before anyone touches it. A saved banner only keeps what differs.
+  const BASE = {tone: "dark", blur: 0, light: 100, colour: 100, side: "left", shade: 82, reach: 68, tint: "", sx: 78, sy: 50, ss: 45, clear: 0, dim: 0, glow: 0,
+    lx: 0, ly: 50, ls: 100, look: "as", shadow: 45, halo: "dark", fade: 100};
+  let art = {}, set = {...BASE};                 // art = what the page has; set and the rest are the draft in the window
+  let img = null, tiny = null, pos = null, auto = null, logo = null, fresh = null, busy = false, tab = "wall";
 
   // ---- storage: newest of the embedded slot and this browser's copy wins
   const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
-    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v));
+  const tidy = s => { const o = {...BASE}; for (const k in BASE) if (s && typeof s[k] === typeof BASE[k] && (typeof s[k] === "string" ? /^[#\w]{0,8}$/.test(s[k]) : isFinite(s[k]))) o[k] = s[k]; return o; };
   function idb(mode, fn) {
     return new Promise((ok, no) => {
       const o = indexedDB.open(DB, 1);
@@ -343,14 +537,40 @@ const HeroArt = (() => {
       };
     });
   }
-  function show(a) {
-    art = a;
-    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
-    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
-    hero.classList.toggle("has-wall", !!a.wall);
-    const el = document.createElement(a.logo ? "img" : "span");
-    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
-    box.replaceChildren(el);
+  // ---- showing it. The same code paints the banner and both previews.
+  const dark = s => s.tone === "auto" ? GuideLook.state().dark : s.tone !== "light";
+  const ink = (s, a) => { const c = /^#[0-9a-f]{6}$/i.test(s.tint) ? [1, 3, 5].map(i => parseInt(s.tint.slice(i, i + 2), 16)) : dark(s) ? [0, 0, 0] : [255, 253, 249]; return `rgba(${c},${Math.round(a * 1000) / 1000})`; };
+  function place(s, w, h) {                       // narrow screens see part of the picture: keep the spotlight in it
+    const v = Math.min(1, w / h / (W / H)), at = v >= 1 ? 1 : clamp((s.sx / 100 - v / 2) / (1 - v), 0, 1);
+    return {at, x: (s.sx / 100 - at * (1 - v)) / v * 100, r: h * (.25 + s.ss / 60)};
+  }
+  function dress(el, s, w, h, picture) {          // el = {frame, wall, glow, shade, box}
+    const {at, x, r} = place(s, w, h), k = s.shade / 100, d = dark(s), R = s.reach, spot = `${x}% ${s.sy}%`;
+    const slope = to => `linear-gradient(${to},${ink(s, k)} 0%,${ink(s, k * .756)} ${R * .47}%,${ink(s, k * .22)} ${R * .824}%,${ink(s, 0)} ${R}%)`;
+    const sides = {left: ["90deg"], right: ["270deg"], both: ["90deg", "270deg"], bottom: ["0deg"], top: ["180deg"]}[s.side] || ["90deg"];
+    el.frame.style.background = d ? "#0b0b0d" : "#f6f0e8";
+    if (picture) { picture.style.objectPosition = `${at * 100}% 50%`; picture.style.filter = s.blur || s.light !== 100 || s.colour !== 100 ? `blur(${s.blur * h / 300 / 2}px) brightness(${s.light}%) saturate(${s.colour}%)` : ""; picture.style.transform = s.blur ? `scale(${1 + s.blur / 300})` : ""; }
+    el.wall.style.backgroundImage = picture ? "none" : d ? "" : "radial-gradient(ellipse 46% 120% at 82% 50%,rgba(163,48,79,.16),transparent 72%),linear-gradient(100deg,#fbf6ef,#f1e4d8)";
+    el.glow.style.background = s.glow ? `radial-gradient(ellipse ${r * 1.15}px ${r * 1.25}px at ${spot},rgba(255,246,226,${s.glow / 130}),rgba(255,246,226,0) 100%)` : "none";
+    el.shade.style.background = [...(s.dim ? [`radial-gradient(ellipse ${r * 1.9}px ${r * 1.9}px at ${spot},${ink(s, 0)} 38%,${ink(s, s.dim / 100)} 100%)`] : []), ...sides.map(slope)].join(",");
+    const m = s.clear ? `radial-gradient(ellipse ${r}px ${r * 1.1}px at ${spot},rgba(0,0,0,${1 - s.clear / 100}) 35%,#000 100%)` : "";
+    el.shade.style.maskImage = m; el.shade.style.webkitMaskImage = m;
+    const b = el.box, o = b.firstElementChild; b.classList.add("art-lg");
+    for (const [n, v] of [["--lx", s.lx / 100], ["--ly", s.ly / 100], ["--ls", s.ls / 100]]) b.style.setProperty(n, v);
+    if (!o) return;
+    const c = s.halo === "light" ? "255,255,255" : "0,0,0", q = s.shadow, cast = q ? ` drop-shadow(0 ${s.halo === "light" ? 0 : 2}px ${4 + q * .133}px rgba(${c},${q / 100}))` + (q > 70 ? ` drop-shadow(0 0 ${q / 8}px rgba(${c},${(q - 60) / 60}))` : "") : "";
+    o.style.filter = (s.look === "white" ? "brightness(0) invert(1)" : s.look === "black" ? "brightness(0)" : "") + cast || "none"; o.style.opacity = s.fade / 100;
+    if (o.className === "hero-name") o.style.color = d ? "#f6efe9" : "#1f2a2e";
+  }
+  const name = logo => { const el = document.createElement(logo ? "img" : "span"); if (logo) { el.src = logo; el.alt = GAME; el.draggable = false; } else { el.className = "hero-name"; el.textContent = GAME; } return el; };
+  const parts = {frame: hero, wall: hero.querySelector(".hero-art"), shade: hero.querySelector(".hero-shade"), box: hero.querySelector(".hero-logo"), glow: document.createElement("i")};
+  let shown = null, turn = 0;                     // the banner's own canvas
+  const fit = () => { const s = tidy(art.set); dress(parts, s, hero.clientWidth || 1000, hero.clientHeight || 300, shown); const d = dark(s), b = hero.querySelector(".hero-import"); if (b) b.style.cssText = d ? "" : "color:#1f2a2e;background:rgba(255,255,255,.66);border-color:rgba(31,42,46,.35)"; };
+  async function show(a) {
+    const mine = ++turn; art = a; parts.box.replaceChildren(name(a.logo)); hero.classList.toggle("has-wall", !!a.wall);
+    if (!a.wall) { shown = null; parts.wall.replaceChildren(parts.glow); return fit(); }
+    fit();
+    try { const i = await picture(a.wall), c = canvas(W, H); if (mine !== turn) return; draw(c, i, a.set && a.set.at ? unpack(a.set.at, i.c) : first(i)); shown = c; parts.wall.replaceChildren(c, parts.glow); fit(); } catch {}
   }
   async function load() {
     let a = {};
@@ -361,7 +581,14 @@ const HeroArt = (() => {
 
   // ---- reading files
   const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
-  async function read(file) {
+  async function picture(url) {                   // a saved wallpaper, ready to draw
+    const i = new Image(); i.src = url; await i.decode(); const c = canvas(i.naturalWidth, i.naturalHeight); c.getContext("2d").drawImage(i, 0, 0); return ready(c);
+  }
+  function ready(c) {
+    const t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+    return {c, tiny: t, auto: measure(c)};
+  }
+  async function read(file, most) {
     let blob = file;
     if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
       const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
@@ -378,7 +605,7 @@ const HeroArt = (() => {
     const url = URL.createObjectURL(blob), i = new Image();
     try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
     if (!i.naturalWidth) throw Error("empty");
-    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const k = Math.min(1, most / Math.max(i.naturalWidth, i.naturalHeight));
     const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
     const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
     return c;
@@ -409,27 +636,19 @@ const HeroArt = (() => {
     }
     return {fx: sx / s / w, fy: sy / s / h};
   }
-  const limits = z => {
-    const w = img.width * z, h = img.height * z;
-    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
-  };
-  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const limits = (z, c = img) => { const w = c.width * z, h = c.height * z; return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0}; };
+  const zMin = (c = img) => H / c.height, zMax = (c = img) => 3 * Math.max(W / c.width, H / c.height);
   const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
-  function setPos(p) {
-    p.z = clamp(p.z, zMin(), zMax());
-    const l = limits(p.z);
-    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
-    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
-    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
-    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
-    draw(cv);
+  const held = (p, c = img) => { const z = clamp(p.z, zMin(c), zMax(c)), l = limits(z, c); return {z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip}; };
+  // A place is kept in parts of the banner, so it stays true whatever size the picture is.
+  const pack = (p, c) => ({x: +(p.x / W).toFixed(4), y: +(p.y / H).toFixed(4), w: +(c.width * p.z / W).toFixed(4), flip: p.flip});
+  const unpack = (a, c) => held({x: +a.x * W || 0, y: +a.y * H || 0, z: (+a.w || 1) * W / c.width, flip: a.flip === true}, c);
+  function first({c, auto}, flip) {               // a good starting place: the subject near the right. Older banners fill it exactly
+    if (Math.abs(c.width / c.height - W / H) < .05) return held({z: W / c.width, x: 0, y: 0, flip}, c);
+    const z = Math.max(zMin(c), Math.min(W / c.width, 1.5 * zMin(c))), f = flip ? 1 - auto.fx : auto.fx;
+    return held({z, x: W * .78 - f * c.width * z, y: H / 2 - auto.fy * c.height * z, flip}, c);
   }
-  function start(flip) {
-    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
-    const f = flip ? 1 - auto.fx : auto.fx;
-    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
-  }
-  function draw(c) {
+  function draw(c, {c: img, tiny}, pos) {
     const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
     const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
       t.save(); t.imageSmoothingQuality = "high";
@@ -447,49 +666,76 @@ const HeroArt = (() => {
       m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
       put(g, tiny, x);                                                               // blur carries on under the fade
       t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
-      const s = g.createLinearGradient(0, 0, x + fade, 0);
-      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
-      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
       g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
     } else put(g, img, x);
   }
 
-  // ---- dialog
+  // ---- the window: two previews, and four tabs of controls. Each control is [key, label, from, to] or [key, label, choices]
+  const TABS = {
+    wall: ["Picture", [["px", "Left and right", 0, 1000], ["py", "Up and down", 0, 1000], ["pz", "Zoom", 0, 1000], ["blur", "Blur", 0, 40], ["light", "Brightness", 30, 160], ["colour", "Colour", 0, 180]]],
+    logo: ["Logo", [["lx", "Left and right", 0, 100], ["ly", "Up and down", 0, 100], ["ls", "Size", 30, 200], ["look", "Colour", {as: "As it is", white: "White", black: "Black"}], ["shadow", "Shadow", 0, 100], ["halo", "Shadow is", {dark: "Dark", light: "A light glow"}], ["fade", "Opacity", 10, 100]]],
+    shade: ["Shading", [["tone", "Banner", {dark: "Dark", light: "Light", auto: "Same as the guide"}], ["side", "Gradient from", {left: "Left", right: "Right", both: "Both", bottom: "Bottom", top: "Top"}], ["shade", "Strength", 0, 100], ["reach", "Reach", 15, 130], ["tint", "Gradient colour", "color"]]],
+    spot: ["Spotlight", [["who", "The character is", {l: "On the left", m: "In the middle", r: "On the right"}], ["sx", "Left and right", 0, 100], ["sy", "Up and down", 0, 100], ["ss", "Size", 10, 100], ["clear", "Clear the shading", 0, 100], ["dim", "Darken around it", 0, 90], ["glow", "Light it up", 0, 100]]]
+  };
+  const WHO = {l: {sx: 24, side: "right", lx: 100}, m: {sx: 50, side: "left", lx: 0}, r: {sx: 78, side: "left", lx: 0}};
   const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
-  function paint() {
-    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
-    lg.hidden = !logo; if (logo) lg.src = logo;
-    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
-    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
-    if (!img) {
-      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+  const views = [[prev, 1000, 300], [$("art-prev-m"), 350, 240]].map(([view, w, h]) => {
+    const frame = document.createElement("div"); frame.className = "art-stage" + (w < 500 ? " small" : ""); frame.innerHTML = "<div></div><div></div><div></div>"; view.replaceChildren(frame);
+    const [wall, shade, box] = frame.children, glow = document.createElement("i"), c = canvas(1000, 300), ring = document.createElement("div"); ring.className = "art-ring"; ring.hidden = true; if (w > 500) view.append(ring);
+    wall.style.background = getComputedStyle(parts.wall).background; wall.style.backgroundImage = "none"; return {view, w, h, c, ring, frame, wall, shade, box, glow};
+  });
+  const track = {                                 // the picture's place, as sliders
+    get px() { const l = limits(pos.z); return at(pos.x, l.x0, l.x1); }, set px(v) { const l = limits(pos.z); pos = held({...pos, x: l.x0 + (l.x1 - l.x0) * v / 1000}); },
+    get py() { const l = limits(pos.z); return at(pos.y, l.y1, l.y0); }, set py(v) { const l = limits(pos.z); pos = held({...pos, y: l.y1 + (l.y0 - l.y1) * v / 1000}); },
+    get pz() { return at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax())); },
+    set pz(v) { const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * v / 1000), r = z / pos.z, fx = W * set.sx / 100; pos = held({...pos, z, x: fx - (fx - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r}); }  // about the spotlight
+  };
+  const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+  function render(moved) {
+    for (const v of views) {
+      const k = v.view.clientWidth / v.w; v.frame.style.transform = `scale(${k})`;
+      if (img && moved !== false) draw(v.c, {c: img, tiny}, pos);
+      const now = v.box.firstElementChild, want = logo || GAME; if (!now || now.dataset.is !== want.slice(0, 200) + want.length) { const n = name(logo); n.dataset.is = want.slice(0, 200) + want.length; v.box.replaceChildren(n); }
+      v.wall.replaceChildren(...(img ? [v.c] : []), v.glow); dress(v, set, v.w, v.h, img ? v.c : null); if (!img && dark(set)) v.wall.style.backgroundImage = EMPTY;
+      const p = place(set, v.w, v.h); v.ring.hidden = tab !== "spot"; v.ring.style.cssText = `left:${p.x}%;top:${set.sy}%;width:${p.r * 1.5 * k}px;height:${p.r * 1.65 * k}px`;
     }
   }
-  function open() {
-    img = tiny = pos = null; logo = art.logo || null; busy = false;
+  const EMPTY = getComputedStyle(parts.wall).backgroundImage;
+  function controls() {
+    $("art-tabs").innerHTML = Object.entries(TABS).map(([k, [n]]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${n}</button>`).join("");
+    const no = tab === "wall" && !img; dlg.querySelector('[data-art="reset"]').hidden = no;
+    $("art-ctl").innerHTML = no ? "" : TABS[tab][1].map(([k, n, a, b]) => {
+      const v = k[0] === "p" ? track[k] : set[k];
+      if (a === "color") return `<label for="art-${k}">${n}</label><div class="art-row"><input type="color" id="art-${k}" data-set="${k}" value="${v || (dark(set) ? "#000000" : "#fffdf9")}"><button class="art-btn" type="button" data-pick="${k}" data-value="" ${v ? "" : "disabled"}>Automatic</button></div>`;
+      if (typeof a === "object") return `<span id="art-${k}-n">${n}</span><div class="art-opts" role="group" aria-labelledby="art-${k}-n">${Object.entries(a).map(([o, t]) => `<button type="button" data-pick="${k}" data-value="${o}" aria-pressed="${k === "who" ? Object.entries(WHO[o]).every(([x, y]) => set[x] === y) : v === o}">${t}</button>`).join("")}</div>`;
+      return `<label for="art-${k}">${n}</label><input type="range" id="art-${k}" data-set="${k}" min="${a}" max="${b}" value="${v}">`;
+    }).join("") + (tab === "wall" && !no ? '<span></span><div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button></div>' : "");
+  }
+  function sync() { for (const i of $("art-ctl").querySelectorAll("input[type=range]")) if (i !== document.activeElement || grab) i.value = i.dataset.set[0] === "p" ? track[i.dataset.set] : set[i.dataset.set]; }
+  function paint() {
+    dlg.querySelector('[data-art="embed"]').disabled = busy; prev.classList.add("can-drag");
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo || art.set);
+    controls(); render();
+  }
+  const HINT = {wall: "Drag the picture in the preview, or use the sliders.", logo: "Drag the logo anywhere in the banner.", shade: "The gradient keeps the logo readable. Turn it down, turn it round, or make the banner light.", spot: "Press or drag in the preview to put the spotlight on the character. Phones follow it too."};
+  function go(t) { tab = t; controls(); render(false); say(t === "wall" && !img ? "Choose a wallpaper first." : HINT[t]); }
+  async function open() {
+    img = tiny = pos = fresh = null; logo = art.logo || null; set = tidy(art.set); busy = false; tab = "wall";
     if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
     // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
     dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
     $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
     $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
-    say("Pick either one, or both. You can come back and change them at any time.");
-    paint(); if (!dlg.open) dlg.showModal();
+    if (!dlg.open) dlg.showModal(); paint(); say(art.wall ? HINT.wall : "Pick either one, or both. You can come back and change them at any time.");
+    if (art.wall) try { const i = await picture(art.wall); if (!img) { ({c: img, tiny, auto} = i); pos = art.set && art.set.at ? unpack(art.set.at, img) : first(i); paint(); } } catch {}
   }
   async function pick(kind, file) {
     if (!file) return;
     say("Reading the image…");
     try {
-      const c = await read(file);
-      if (kind === "wall") {
-        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
-        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
-        img = c; tiny = t; auto = a; paint(); start(false);
-        say("Drag the picture so the subject sits on the right, clear of the logo.");
-      } else {
-        const r = trimLogo(c); logo = r.url; paint();
-        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
-      }
+      const c = await read(file, kind === "wall" ? 2560 : 4000);
+      if (kind === "wall") { const i = ready(c); ({c: img, tiny, auto} = i); fresh = c; pos = first(i); tab = "wall"; paint(); say("Drag the picture so the character sits clear of the logo. Then try the other tabs."); }
+      else { const r = trimLogo(c); logo = r.url; tab = "logo"; paint(); say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Drag the logo anywhere in the banner. You can turn it white or black too."); }
       $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
     } catch {
       say("That file could not be read as an image. Try a PNG or JPEG.", true);
@@ -500,6 +746,7 @@ const HeroArt = (() => {
   function html(a) {
     const doc = SOURCE.cloneNode(true);
     doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    GuideLook.clean(doc); const look = GuideLook.state().pick; if (Object.keys(look).length) doc.dataset.lookDefault = JSON.stringify(look);
     doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
     return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
   }
@@ -530,24 +777,25 @@ const HeroArt = (() => {
     return {how, here};
   }
   async function embed() {
-    if (busy || !(img || logo)) return;
-    busy = true; paint();
+    if (busy) return;
+    busy = true; dlg.querySelector('[data-art="embed"]').disabled = true;
     try {
       const a = {savedAt: new Date().toISOString()};
-      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (fresh) { let q = .86; do a.wall = fresh.toDataURL("image/jpeg", q); while (a.wall.length > 3.4e6 && (q -= .12) > .4); } else if (img && art.wall) a.wall = art.wall;
       if (logo) a.logo = logo;
+      const own = Object.fromEntries(Object.entries(set).filter(([k, v]) => BASE[k] !== v)); if (img) own.at = pack(pos, img); if (Object.keys(own).length) a.set = own;
       const {how, here} = await commit(a);
       say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
         ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
         : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
     } catch { say("The art could not be embedded. Try a smaller image.", true); }
-    busy = false; paint();
+    fresh = null; busy = false; dlg.querySelector('[data-art="embed"]').disabled = false; dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo || art.set);
   }
   async function remove() {
     if (busy) return;
     busy = true; img = null; logo = null;
     const {how} = await commit({savedAt: new Date().toISOString()});
-    busy = false; open();
+    busy = false; await open();
     say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
   }
 
@@ -561,26 +809,40 @@ const HeroArt = (() => {
       if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
       else $(PICK[act]).click();
     }
-    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
-    else if (act === "reset") start(false);
+    else if (act === "flip") { const x = W * 2 * set.sx / 100 - pos.x - img.width * pos.z; pos = held({...pos, flip: !pos.flip, x}); sync(); render(); }  // keeps the subject under the spotlight
+    else if (act === "reset") { for (const [k] of TABS[tab][1]) if (k in BASE) set[k] = BASE[k]; if (tab === "wall") pos = first({c: img, auto}); controls(); render(); }
     else if (act === "embed") embed();
     else if (act === "remove") remove();
   });
   for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
-  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
-  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
-  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
-    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
-    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  dlg.addEventListener("click", e => {
+    const t = e.target.closest("[data-tab]"), b = e.target.closest("[data-pick]"); if (t) { go(t.dataset.tab); dlg.querySelector(`[data-tab="${tab}"]`).focus(); } if (!b) return;
+    if (b.dataset.pick === "who") Object.assign(set, WHO[b.dataset.value], {clear: set.clear || 70}); else set[b.dataset.pick] = b.dataset.value;
+    controls(); render(false); dlg.querySelector(`[data-pick="${b.dataset.pick}"][data-value="${b.dataset.value}"]`)?.focus();
   });
+  dlg.addEventListener("input", e => {
+    const k = e.target.dataset.set; if (!k) return;
+    if (k[0] === "p") { track[k] = +e.target.value; sync(); render(); } else { set[k] = e.target.type === "color" ? e.target.value : +e.target.value; render(false); const b = dlg.querySelector('[data-pick="tint"]'); if (k === "tint" && b) b.disabled = false; }
+  });
+  // Dragging in the preview moves whatever the open tab is about. Pressing on the logo always takes the logo.
   let grab = null;
-  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
-  prev.addEventListener("pointermove", e => {
-    if (!grab || !img) return;
-    const k = W / prev.clientWidth;
-    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  prev.addEventListener("pointerdown", e => {
+    const b = prev.getBoundingClientRect(), l = views[0].box.firstElementChild.getBoundingClientRect(), on = e.clientX >= l.left && e.clientX <= l.right && e.clientY >= l.top && e.clientY <= l.bottom;
+    if (on && tab !== "spot" && tab !== "logo") go("logo"); if (tab === "shade") go(img ? "wall" : "logo"); if (tab === "wall" && !img) return;
+    grab = {x: e.clientX, y: e.clientY, p: pos, s: {...set}, b, l}; try { prev.setPointerCapture(e.pointerId); } catch {}
+    if (tab === "spot") drag(e); e.preventDefault();
   });
-  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  function drag(e) {
+    const {b, l, p, s} = grab, dx = e.clientX - grab.x, dy = e.clientY - grab.y, k = b.width / 1000, R = v => Math.round(clamp(v, 0, 100) * 10) / 10;
+    if (tab === "wall") pos = held({...p, x: p.x + dx * W / b.width, y: p.y + dy * W / b.width});
+    else if (tab === "spot") { set.sx = R((e.clientX - b.left) / b.width * 100); set.sy = R((e.clientY - b.top) / b.height * 100); }
+    else { set.lx = R(s.lx + dx / Math.max(1, b.width - 80 * k - l.width) * 100); const room = b.height - 40 * k - l.height; set.ly = Math.abs(room) < 4 ? s.ly : R(s.ly + dy / room * 100); if (Math.abs(set.ly - 50) < 2.5) set.ly = 50; }
+    sync(); render(tab === "wall");
+  }
+  prev.addEventListener("pointermove", e => { if (grab) drag(e); });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => { if (!grab) return; grab = null; if (tab === "spot") controls(); });
+  addEventListener("resize", () => { fit(); if (dlg.open) render(false); });
+  document.addEventListener("guide-look", () => { fit(); if (dlg.open) render(false); });
   document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
   load();
 
@@ -601,7 +863,7 @@ const HeroArt = (() => {
     });
     document.body.append(b);
   }
-  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo, set: {...art.set}})};
 })();
 /* ===== ART IMPORT END (script) ===== */
 const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
@@ -1371,7 +1633,7 @@ function openSettings(){const m=openModal("Settings &amp; corrections",`
   <h3>Backup</h3><div class="tool"><button type="button" class="btn" id="exp">Download backup</button><button type="button" class="btn" id="cpy">Copy backup</button><button type="button" class="btn" id="fil">Import a file</button><input type="file" id="file" accept=".json,application/json" hidden></div>
   <p class="mut" style="margin-top:10px">Or paste a backup here:</p><textarea id="paste" rows="2" aria-label="Paste a backup"></textarea><div class="tool" style="margin-top:8px"><button type="button" class="btn" id="imp">Import pasted text</button></div><p id="msg" role="status" class="mut" style="margin-top:8px"></p>
   <h3>Start over</h3><div class="tool"><button type="button" class="btn" id="rst">Reset everything</button></div>
-  <h3>Hero art</h3><p class="mut">Your own wallpaper and logo at the top of the page.</p><div class="tool" style="margin-top:8px"><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button></div>
+  <h3>Hero art</h3><p class="mut">Your own wallpaper and logo at the top of the page.</p><div class="tool" style="margin-top:8px"><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button> <button type="button" class="btn" data-look-open>Dark mode and colours</button></div>
   <h3>About</h3><p class="mut">${EDITION}. ${ACHIEVEMENTS.length} achievements, 1000G. This is a personal list, separate from the game's own Steam achievements. The PC DLC adds items, outfits and extras but no activities, so nothing from it is logged. Researched December 2026.</p>
   <p class="mut">Creator’s Vision guide, with the Creator’s Vision voice. PC (Steam). Offline only. No DLC needed. Custom achievements, ticked off by hand. Built for a controller too.</p>
   <p class="mut">Sources: ${SOURCES.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(", ")}.</p>`,"#nt");

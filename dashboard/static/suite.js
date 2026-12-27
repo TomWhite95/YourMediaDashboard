@@ -7,6 +7,7 @@ const ownerOf=name=>name==='My'?'Your':name+(/s$/i.test(name)?'’':'’s');
 function applyProfile(profile){
  const letterChanged=state.profile.name&&state.profile.name!==profile.name;
  state.profile=profile;
+ if(document.readyState!=='loading')paintModeButton();
  for(const type of Object.keys(allNames)){
   if(profile.libraries.includes(type))names[type]=allNames[type];
   else delete names[type];
@@ -138,7 +139,7 @@ document.addEventListener('submit',async e=>{
 // ------------------------------------------------------------------ settings
 // Eight sections, one open at a time. All of them stay on the page, so nothing half-typed is lost when another one opens.
 const SETTINGS={
- you:['👤','You','Your name, password, and what’s switched on'],look:['🎨','Look','Colours, statuses, and what your cards show'],friends:['👥','Friends','Link up, and choose what each one sees'],phone:['📱','Phone','Your dashboard on your phone, out of the house too'],
+ you:['👤','You','Your name, password, and what’s switched on'],look:['🎨','Look','Dark mode, colours, statuses, and what your cards show'],friends:['👥','Friends','Link up, and choose what each one sees'],phone:['📱','Phone','Your dashboard on your phone, out of the house too'],
  connections:['🔌','Connections','Steam, and free keys for sharper artwork'],guides:['📖','Guides','What goes into the guides you make, and how they sound'],backups:['🗄️','Backups','Save everything, import a list, sample data'],updates:['⬆️','Updates and uninstall','Your version, the control panel, and removing it']};
 function settingsPage(){const p=state.profile,name=p.name==='My'?'':p.name;state.section??='you';
  const tick=(value,label,on,attr)=>`<label class="tick"><input type="checkbox" ${attr}="${value}" ${on?'checked':''}><span>${label}</span></label>`;
@@ -207,13 +208,16 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-update-l
 
 // ---- colour scheme: shown as you pick, saved when you let go
 const lookNow=()=>state.profile.theme||state.profile.creator;
+const MODES=[['light','☀️ Light'],['dark','🌙 Dark'],['auto','Same as my device']];
+const modeButtons=()=>`<div class="mode-pick" role="radiogroup" aria-label="Light or dark">${MODES.map(([k,n])=>`<button type="button" role="radio" aria-checked="${state.profile.mode===k}" data-mode-pick="${k}">${n}</button>`).join('')}</div>`;
 function colourSettings(){const c=lookNow(),row=(k,label)=>`<label class="colour-row"><input type="color" data-colour="${k}" value="${H(c[k])}"><span><b>${label}</b><small>${H(c[k])}</small></span></label>`;
- return `<p>Pick your own. The whole dashboard follows, and it’s saved straight away.</p>${row('main','Main colour')}${row('back','Background')}<p class="small muted">Shades are adjusted so text stays easy to read, so a background always comes out light.</p><button type="button" class="button button-outline" id="colours-reset" ${state.profile.theme?'':'disabled'}>Return to creator’s</button>`}
+ return `<p class="tick-title">Light or dark</p>${modeButtons()}<p class="small muted">The whole dashboard follows, and so do your guides, your wishlist and the overlay. Each guide can still be given its own look with its Colours button.</p><p class="tick-title">Colour scheme</p>${row('main','Main colour')}${row('back','Background')}<p class="small muted">Shades are adjusted so text stays easy to read, so a background always comes out light, or dark in dark mode.</p><label class="tick"><input type="checkbox" id="guide-colours" ${state.profile.guide_colours?'checked':''}><span>Use these colours in my guides too</span></label><button type="button" class="button button-outline" id="colours-reset" ${state.profile.theme?'':'disabled'}>Return to creator’s</button>`}
 let lookTimer=0;
-function wearLook(theme){
+function wearLook(theme,mode=state.profile.mode){
+ document.documentElement.dataset.mode=mode;document.documentElement.style.colorScheme=mode==='auto'?'light dark':mode;
  const tag=theme?theme.main.slice(1)+'-'+theme.back.slice(1):'creator';
  document.querySelectorAll('link[rel="stylesheet"][href*=".css?"]').forEach(old=>{
-  if(old.dataset.leaving)return;const url=new URL(old.href);if(url.searchParams.get('look')===tag)return;url.searchParams.set('look',tag);
+  if(old.dataset.leaving)return;const url=new URL(old.href);if(url.searchParams.get('look')===tag&&(url.searchParams.get('mode')||'light')===mode)return;url.searchParams.set('look',tag);url.searchParams.set('mode',mode);
   const next=old.cloneNode();next.href=url.pathname+url.search;old.dataset.leaving='1';next.onload=next.onerror=()=>old.remove();old.after(next)});
 }
 const pickedLook=()=>Object.fromEntries([...document.querySelectorAll('[data-colour]')].map(x=>[x.dataset.colour,x.value]));
@@ -228,6 +232,15 @@ document.addEventListener('change',async e=>{const k=e.target.dataset?.feedLibra
  const libraries=[...document.querySelectorAll('[data-feed-library]')].filter(x=>x.checked).map(x=>x.dataset.feedLibrary);
  try{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({feed:{...state.profile.feed,libraries}})}))}catch(x){e.target.checked=!on;toast(x.message,true)}});
 document.addEventListener('change',e=>{if(e.target.dataset?.colour){clearTimeout(lookTimer);saveLook(pickedLook())}});
+
+async function saveMode(mode){applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({mode})}));wearLook(state.profile.theme);
+ document.querySelectorAll('.mode-pick').forEach(x=>x.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.modePick===state.profile.mode))));paintModeButton()}
+const darkNow=()=>state.profile?.mode==='dark'||(state.profile?.mode==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
+function paintModeButton(){const b=document.getElementById('mode-button');if(b){const d=darkNow();b.textContent=d?'☀':'☾';b.title=d?'Light mode':'Dark mode';b.setAttribute('aria-label',b.title)}
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=darkNow()?'#1e1c18':(state.profile.theme||state.profile.creator||{back:'#fdf7ed'}).back}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mode-pick],#mode-button');if(b)saveMode(b.dataset.modePick||(darkNow()?'light':'dark')).catch(x=>toast(x.message,true))});
+document.addEventListener('change',async e=>{if(e.target.id!=='guide-colours')return;try{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({guide_colours:e.target.checked})}))}catch(x){e.target.checked=!e.target.checked;toast(x.message,true)}});
+matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',paintModeButton);
 
 let pendingAvatar=null;
 async function squareAvatar(file){
@@ -307,7 +320,7 @@ function helpPage(){
  ${step(2,'Hand it over','Press the <b>Open</b> button. Paste the guide builder into a new chat, then the message, and press Enter. The page shows each step.')}
  ${step(3,'Save the result','A big game can take several chats; your AI gives you a line to paste into the next one. At the end, download the file that ends in <b>-tracker.html</b>, or press <b>Copy</b> on the code.')}
  ${step(4,'Add it to your dashboard','Save the file, and your dashboard finds it by itself: look for <b>A finished guide is waiting</b> on your home page. If you got a page of code instead, copy it and paste it on <button type="button" class="subtle-link" data-to="add-guide">Add a finished guide</button>. You never need to open the file.')}
- ${step(5,'Give it artwork','With a SteamGridDB key in <b>Settings → Connections</b>, this happens when you upload the guide. To choose the pictures yourself, open the guide and press <b>Find art</b>, or <b>Import art</b> for your own files. Your dashboard keeps them.')}
+ ${step(5,'Give it artwork','With a SteamGridDB key in <b>Settings → Connections</b>, this happens when you upload the guide. To choose the pictures yourself, open the guide and press <b>Find art</b>, or <b>Import art</b> for your own files. There you can also drag the logo, move and blur the wallpaper, and put a spotlight on the character. <b>Colours</b> gives a guide dark mode or colours of its own.')}
  ${step(6,'Play',`Press <b>Open walkthrough</b> and tick things off. Progress saves by itself${feature('achievements')?' and your Gamerscore updates':''}. Always open it from here, not from the file on your disk.`)}</ol>
  ${feature('achievements')?`<p class="small muted"><b>Who does the ticking?</b> With <b>custom achievements</b>, you do: tick each thing off by hand. With <b>Steam’s achievements</b>, they tick themselves as you unlock them, but only the ones in your guide, and only once Steam is connected.</p>`:''}
  <p class="small muted"><b>No AI?</b> <button type="button" class="subtle-link" data-to="build">Build without AI</button> makes a simpler guide on your own PC: from an official achievement list, a walkthrough you paste, or ones you write.</p>

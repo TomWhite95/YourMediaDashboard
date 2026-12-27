@@ -28,6 +28,8 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Make it your colour.** Pick a main colour and a background in **Settings → Look** and the whole dashboard follows. **Return to creator's** brings the original look back.
 
+**Dark mode.** Press ☾ at the top, or choose **Light**, **Dark** or **Same as my device** in **Settings → Look**. Your guides, wishlist and Your Overlay follow, and your own colours still count. Tick **Use these colours in my guides too** to dress every guide like your dashboard.
+
 **Statuses your way.** Every status has its own colour. Pick one of five sets in **Settings → Look**, or choose each colour yourself. Make your own statuses too, such as "Replaying" or "100% done", and say which usual one each counts as, so your totals stay right.
 
 **Hide a status.** Don't want to look at what you gave up on? Hide Abandoned, or any other status, from the status filter or **Settings → Look**. Nothing is deleted, and it still counts in your totals.
@@ -100,7 +102,7 @@ Eight sections, one open at a time:
 | Section | What's in it |
 |---|---|
 | **You** | Name, picture and gamertag, password, signing out, and what's switched on: achievements, friends, libraries and the overlay |
-| **Look** | Your colours. Status colours, statuses of your own, and what your cards show are folded up underneath |
+| **Look** | Light or dark, and your colours. Status colours, statuses of your own, and what your cards show are folded up underneath |
 | **Friends** | Linking up, what each friend sees, and whether they can read your notes or copy your walkthroughs |
 | **Phone** | [Your dashboard on your phone](YOUR-OWN-ADDRESS.md#your-dashboard-on-your-phone) |
 | **Connections** | Steam, and your keys for SteamGridDB and TMDB |

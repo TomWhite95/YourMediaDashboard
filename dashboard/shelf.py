@@ -17,6 +17,8 @@ TONES = {'green': ('#dff0e0', '#2b6a43', '#2f7d4f'), 'teal': ('#d8f0ee', '#1d666
          'indigo': ('#e2e5fa', '#3d469c', '#4751b3'), 'purple': ('#ecdff8', '#6b3d96', '#7a47ab'), 'pink': ('#fbdfee', '#9a2f69', '#b23a7c'),
          'red': ('#fbdfdc', '#9c342c', '#b8423a'), 'orange': ('#fde3c8', '#8a4508', '#ad5410'), 'gold': ('#fbedb8', '#705206', '#866207'),
          'brown': ('#eee2d5', '#6b4a2c', '#7b5836'), 'grey': ('#e9e9e6', '#55574f', '#65675f'), 'slate': ('#dde4e9', '#3f5566', '#4b6476')}
+NIGHT = {'green': ('#1d3b28', '#a6dcb6'), 'teal': ('#173b39', '#98d9d4'), 'blue': ('#1d3552', '#acd0f5'), 'indigo': ('#2a2f56', '#c1c8f7'), 'purple': ('#3a2652', '#dabdf3'), 'pink': ('#4a2038', '#f5b5d6'),
+         'red': ('#4d2320', '#f7b9b2'), 'orange': ('#4a2c10', '#f7c390'), 'gold': ('#41350d', '#ecd27a'), 'brown': ('#3d2f22', '#dfc3a5'), 'grey': ('#363733', '#cfd0c9'), 'slate': ('#2b3842', '#bcd0de')}  # the soft pair after dark
 SETS = {  # in the order of STATUSES
     'clear': ('Clear', 'soft', 'green blue gold grey purple red pink'), 'bold': ('Bold', 'bold', 'green blue gold grey purple red pink'),
     'warm': ('Warm', 'soft', 'green orange gold brown slate red pink'), 'cool': ('Cool', 'soft', 'green blue purple slate indigo grey pink'),

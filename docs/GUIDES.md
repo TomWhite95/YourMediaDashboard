@@ -66,6 +66,19 @@ This is based on each company's help pages in December 2026, not on a finished g
 3. Save the finished guide. Your dashboard finds it and offers to add it. See [Adding a finished guide](#adding-a-finished-guide).
 4. Press **Open walkthrough** and tick things off as you play. With a SteamGridDB key, the guide picks up a wallpaper and logo when you upload it. Press **Find art** to choose others, or **Import art** for your own files. Your AI never sees the key.
 
+**Make the banner yours.** Press **Import art**, or **Change art** in the guide's settings. You see a computer and a phone at once, and drag things where you want them:
+
+| Tab | What you can change |
+|---|---|
+| **Picture** | Move, zoom and flip the wallpaper, blur it, brightness, colour |
+| **Logo** | Drag it anywhere, size, as it is or white or black, shadow or glow, opacity |
+| **Shading** | A dark or light banner, which side the gradient comes from, its strength, reach and colour |
+| **Spotlight** | Where the character stands, how far the shading clears for them, darken around them, light them up |
+
+Nothing is final: open it again and every setting is where you left it. Guides you made earlier have it too when you open them in your dashboard.
+
+**Colours and dark mode.** Press **Colours** above a guide to give it its own main colour and background, or light or dark. Until you do, it follows your dashboard.
+
 ## Adding a finished guide
 You never need to open the file, or know what HTML is.
 

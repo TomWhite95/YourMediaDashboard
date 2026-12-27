@@ -15,7 +15,7 @@ function statusBase(value,hint=''){
  return DONE_WORDS.test(s)?'Completed':activeValues.has(s)?'In-Progress':BACKLOG_WORDS.test(s)?'Backlog':WAIT_WORDS.test(s)?'Wishlist':DROPPED_WORDS.test(s)?'Abandoned':STATUSES.find(x=>normalizedStatus(x)===s)||(STATUSES.includes(hint)?hint:'')||ownStatuses().find(o=>normalizedStatus(o.name)===s)?.like||'';
 }
 const toneOf=(name,hint='')=>{const look=state.profile.status_look||{tones:{}};return look.tones[name]||look.tones[statusBase(name,hint)]||'grey'};
-function toneStyle(tone,style=state.profile.status_look?.style){const c=state.profile.tones?.[tone];return !c?'':style==='bold'?`background:${c[2]};color:#fff`:`background:${c[0]};color:${c[1]}`}
+function toneStyle(tone,style=state.profile.status_look?.style){const c=state.profile.tones?.[tone];const n=state.profile.night_tones?.[tone];return !c?'':style==='bold'?`background:${c[2]};color:#fff`:`background:${c[0]};color:${c[1]}`+(n?`;background:light-dark(${c[0]},${n[0]});color:light-dark(${c[1]},${n[1]})`:'')}
 const statusPill=i=>`<span class="pill" style="${toneStyle(toneOf(status(i),i.attrs.status_like))}">${H(status(i))}</span>`;
 const likeOptions=now=>STATUSES.map(s=>`<option ${s===now?'selected':''}>${s}</option>`).join('');
 const waitWords=n=>n==='Wishlist'?[...new Set(TYPES().map(waitName))].join(' / '):n;

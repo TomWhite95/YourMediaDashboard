@@ -17,7 +17,7 @@ from suite import Profile
 import artwork, clubs, episodes, guidein, guides, importer, layout, lookup, noai, releases, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='3.1.1'
+VERSION='3.2.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -344,8 +344,14 @@ def clean_art(art):
  out={'savedAt':art['savedAt']}
  for k in ('wall','logo'):
   if art.get(k) is not None:
-   if not isinstance(art[k],str) or not re.fullmatch(r'data:image/(?:jpeg|png);base64,[A-Za-z0-9+/=]+',art[k]):raise ValueError('That artwork could not be read')
+   if not isinstance(art[k],str) or not re.fullmatch(r'data:image/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+',art[k]):raise ValueError('That artwork could not be read')
    out[k]=art[k]
+ look=art.get('set')
+ if isinstance(look,dict) and (out.keys()-{'savedAt'} or look):  # how it is placed and shaded: short words and numbers only
+  plain=lambda v:isinstance(v,(bool,int,float)) and abs(v)<1e5 or isinstance(v,str) and re.fullmatch(r'[#\w]{0,8}',v)
+  at=look.get('at');kept={k:v for k,v in list(look.items())[:40] if re.fullmatch(r'[a-z]{1,8}',str(k)) and plain(v)}
+  if isinstance(at,dict):kept['at']={k:v for k,v in list(at.items())[:8] if re.fullmatch(r'[a-z]{1,8}',str(k)) and plain(v)}
+  if kept:out['set']=kept
  return out
 def put_art(file,art):
  raw=file.read_bytes();blob=json.dumps(art).replace('<','\\u003c').encode()
@@ -399,6 +405,16 @@ def guide_policy(host,more='',scripts=True):
  own="'self'"+(f' http://{host} https://{host}' if re.fullmatch(r'[A-Za-z0-9.-]{1,200}(:\d{1,5})?',host or '') else '')
  return (f"sandbox{' allow-scripts' if scripts else ''}{more}; default-src {own} data: blob: 'unsafe-inline'; connect-src {own} data: blob:; frame-src {own}; "
   f"base-uri {own}; form-action 'none'; object-src 'none'")
+def scheme():return {'light':'light','dark':'dark'}.get(PROFILE.get()['mode'],'light dark')
+def with_look(raw):
+ """Dark mode and colours for a guide, whoever made it: static/look.js, told what this dashboard wears."""
+ if raw[:2] in (b'\xff\xfe',b'\xfe\xff') or b'<html' not in raw[:3000].lower():return raw
+ mine=PROFILE.get();wears={'mode':mine['mode'],**(mine['theme'] or theme.CREATOR),'guides':mine['guide_colours']}
+ js=('<script>window.GuideLookHost||Object.defineProperty(window,"GuideLookHost",{value:'+json.dumps(wears)+'});\n'+(STATIC/'look.js').read_text(encoding='utf-8')+'</script>').encode()
+ for spot in (rb'(?i)</head\s*>',rb'(?i)<body\b'):
+  at=re.search(spot,raw)
+  if at:return raw[:at.start()]+js+raw[at.start():]
+ return raw
 def with_links(raw):
  """The helper above, placed ahead of anything the guide does. Nothing written in the guide decides where it goes."""
  if raw[:2] in (b'\xff\xfe',b'\xfe\xff'):raw=raw.decode('utf-16','replace').encode('utf-8')
@@ -821,7 +837,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 def adapted_guide_page(payload, row):
     if b'<html' not in payload[:3000].lower():
         return payload
-    try: page=payload.decode('utf-8')
+    try: page=guides.renew(payload.decode('utf-8'))
     except UnicodeDecodeError: return payload
     initial=json.loads(row['guide_state'] or '{}')
     state_b64=base64.b64encode(json.dumps(initial,ensure_ascii=False).encode('utf-8')).decode('ascii')
@@ -1531,7 +1547,7 @@ class App(BaseHTTPRequestHandler):
    else:self.error('Not found',404)
    return
   if p=='/api/status' and method=='GET':
-   ss=self.session();self.result({'app':'your-media-dashboard','version':VERSION,'needs_setup':not bool(setting('password')),'logged_in':bool(ss),'csrf':ss['csrf'] if ss else None});return
+   ss=self.session();self.result({'app':'your-media-dashboard','version':VERSION,'needs_setup':not bool(setting('password')),'logged_in':bool(ss),'csrf':ss['csrf'] if ss else None,'look':PROFILE.get()['mode']});return
   if p=='/api/setup' and method=='POST':
    if setting('password'):self.error('Account is already set up',409);return
    # Proxied remote requests can arrive from loopback via cloudflared; never allow remote first-run setup.
@@ -1652,7 +1668,15 @@ class App(BaseHTTPRequestHandler):
     with db() as c:row=c.execute("SELECT walkthrough_dir,walkthrough_entry FROM items WHERE id=? AND type IN ('games','shows')",(int(art_match.group(1)),)).fetchone()
     file=guide_file(row) if row else None
     if not file or not file.is_file():self.error('No guide attached',404);return
-    with LOCK:put_art(file,art)
+    with LOCK:
+     if found:=self.headers.get('X-Found-Art'):  # new pictures from the search window: shading and spotlight stay as they were
+      before=guide_art(file.read_bytes()) or {};look={k:v for k,v in (before.get('set') or {}).items() if k!='at'} if isinstance(before.get('set'),dict) else {}
+      for k in ('wall','logo'):
+       if k not in art and before.get(k):art[k]=before[k]
+      if 'wall' in found.split(',') or not isinstance(before.get('set'),dict):pass
+      elif before['set'].get('at'):look['at']=before['set']['at']
+      if look:art=clean_art({**art,'set':look})
+     put_art(file,art)
     self.result({'ok':True});return
    upload_match=re.fullmatch(r'/api/items/(\d+)/walkthrough',p)
    if upload_match and method in ('POST','DELETE'):
@@ -1848,10 +1872,10 @@ class App(BaseHTTPRequestHandler):
    src=f'/friends-walkthrough-files/{fid}/{item_id}/{token}/{quote(str(entry.get("guide_entry") or "index.html"),safe="/")}'
    title=html.escape(str(entry.get('title','')),quote=True)
    friend=html.escape(friend_row['gamertag'] or friend_row['name'],quote=True)
-   page=(f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
+   page=(f'<!DOCTYPE html><html lang="en" style="color-scheme:{scheme()}"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
      f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>Read-only guide · {title}</title>'
-     '<style>body{margin:0;background:#1a2823;color:#fdf7ed;font-family:system-ui}header{padding:14px 24px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}header a{color:#c2d6ca}iframe{box-sizing:border-box;width:100%;height:calc(100dvh - 104px);border:0;background:white}.note{background:#fff0db;color:#634a25;padding:8px 24px;font-size:12px}</style></head>'
-     f'<body><header><div><strong>{title}</strong> · {friend}’s walkthrough</div><a href="/">Back to my dashboard</a></header>'
+     '<style>body{margin:0;background:#1a2823;color:#fdf7ed;font-family:system-ui}header{padding:14px 24px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}header a{color:#c2d6ca}iframe{box-sizing:border-box;width:100%;height:calc(100dvh - 104px);border:0;background:white;background:light-dark(white,#211d18)}.look{border:1px solid #fff5;border-radius:9px;background:none;color:inherit;font:600 13px system-ui;padding:7px 13px;cursor:pointer;margin-right:14px}.note{background:light-dark(#fff0db,#3d2f14);color:light-dark(#634a25,#f0d9ae);padding:8px 24px;font-size:12px}</style></head>'
+     f'<body><header><div><strong>{title}</strong> · {friend}’s walkthrough</div><nav><button type="button" class="look" id="guide-look">Colours</button><a href="/">Back to my dashboard</a></nav></header>'
      '<div class="note">READ-ONLY PREVIEW · Achievement checkboxes are locked. Your friend’s saved progress cannot be changed here.</div>'
      f'<iframe title="Read-only walkthrough for {title}" sandbox="allow-scripts" src="{html.escape(src,quote=True)}"></iframe><script src="/static/guidelinks.js?v={VERSION}"></script></body></html>').encode('utf-8')
    self.send_response(200)
@@ -1865,8 +1889,8 @@ class App(BaseHTTPRequestHandler):
    if suffix not in WALK_EXT:self.error('Preview file not found',404);return
    try:content=PEERS.guide(fid,item_id,relative)
    except PeerError as error:
-    content=('<!DOCTYPE html><meta charset="utf-8"><body style="font:16px system-ui;background:#fdf7ed;color:#304337;padding:40px;max-width:560px;margin:auto"><h2>Can’t open this one</h2><p>'+html.escape(str(error))+'</p>').encode();suffix='.html'
-   if suffix in ('.html','.htm'):content=with_links(content)
+    content=('<!DOCTYPE html><html style="color-scheme:'+scheme()+'"><meta charset="utf-8"><body style="font:16px system-ui;background:light-dark(#fdf7ed,#201c13);color:light-dark(#304337,#dfe6e0);padding:40px;max-width:560px;margin:auto"><h2>Can’t open this one</h2><p>'+html.escape(str(error))+'</p>').encode();suffix='.html'
+   if suffix in ('.html','.htm'):content=with_links(with_look(content))
    ctype='text/html; charset=utf-8' if suffix in ('.html','.htm') else mimetypes.guess_type('x'+suffix)[0] or 'application/octet-stream'
    self.send_response(200)
    for k,v in [('Content-Type',ctype),('Content-Length',str(len(content))),('Cache-Control','no-store'),('X-Robots-Tag','noindex, nofollow, noarchive'),('X-Content-Type-Options','nosniff'),('Referrer-Policy','no-referrer')]:self.send_header(k,v)
@@ -1887,12 +1911,12 @@ class App(BaseHTTPRequestHandler):
    title=html.escape(row['title'],quote=True)
    try:raw=guide_file(row).read_bytes();has_place=guide_art(raw) is not None;facts=episodes.read(raw) if row['type']=='shows' else None
    except OSError:has_place=False;facts=None
-   find_art='<button type="button" id="find-art">Find art</button>' if has_place else ''
+   find_art=('<button type="button" id="find-art">Find art</button>' if has_place else '')+'<button type="button" id="guide-look">Colours</button>'
    follows=steam.guide_map(guide_file(row)) if row['type']=='games' and PROFILE.on('achievements') else None;live=bool(follows) and steam.ready() and steam.sync_on()
    art_script=json.dumps({'id':item_id,'name':facts['show'] if facts else row['title'],'type':row['type'],'maze':str(facts['maze']) if facts else '','csrf':self.session()['csrf']}).replace('<','\\u003c')
-   page=theme.paint((f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
+   page=theme.paint((f'<!DOCTYPE html><html lang="en" style="color-scheme:{scheme()}"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
          f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Guide · {title}</title>'
-         '<style>body{margin:0;background:#1a2823;color:#fdf7ed;font-family:system-ui}header{padding:12px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between}header a{color:#c2d6ca}nav{display:flex;gap:18px;align-items:center;white-space:nowrap}#find-art{border:1px solid #fff5;border-radius:9px;background:none;color:inherit;font:600 13px system-ui;padding:7px 13px;cursor:pointer}#find-art:hover{background:#ffffff1f}#find-art:focus-visible{outline:3px solid #9fc4af}iframe{box-sizing:border-box;width:100%;height:calc(100dvh - '+('106' if follows else '86')+'px);border:0;background:white}small{opacity:.8}@media(max-width:600px){header{padding:10px 16px}header>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wide{display:none}nav{gap:12px;font-size:14px}}</style></head>'
+         '<style>body{margin:0;background:#1a2823;color:#fdf7ed;font-family:system-ui}header{padding:12px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between}header a{color:#c2d6ca}nav{display:flex;gap:18px;align-items:center;white-space:nowrap}#find-art,#guide-look{border:1px solid #fff5;border-radius:9px;background:none;color:inherit;font:600 13px system-ui;padding:7px 13px;cursor:pointer}#find-art:hover,#guide-look:hover{background:#ffffff1f}#find-art:focus-visible,#guide-look:focus-visible{outline:3px solid #9fc4af}iframe{box-sizing:border-box;width:100%;height:calc(100dvh - '+('106' if follows else '86')+'px);border:0;background:white;background:light-dark(white,#211d18)}small{opacity:.8}@media(max-width:600px){header{padding:10px 16px}header>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wide{display:none}nav{gap:12px;font-size:14px}}</style></head>'
          f'<body><header><div><b>{title}</b> <small class="wide">· saved HTML guide</small></div><nav>{find_art}<a href="/">Back to dashboard</a></nav></header>'
          +(f'<p style="padding:0 24px 4px;margin:0;font-size:12px;color:#c2d6ca">{("● Follows Steam: achievements tick themselves, usually within a minute." if len(follows["achievements"])==follows["count"] else f"● Follows Steam: {len(follows['achievements'])} of its {follows['count']} achievements tick themselves. Tick the others by hand.") if live else "This guide uses Steam’s achievements. Connect Steam in your dashboard and they tick themselves. Until then, tick them by hand."}</p>' if follows else '')+
          f'<p id="guide-save" role="status" style="padding:0 24px;margin:0;font-size:12px;color:#c2d6ca">Checking the live progress…</p>'
@@ -1900,8 +1924,8 @@ class App(BaseHTTPRequestHandler):
          f'<iframe id="guide-frame" title="Guide for {title}" sandbox="allow-scripts allow-forms allow-downloads allow-modals" src="{html.escape(src,quote=True)}"></iframe>'
          f'<script src="/static/guideart.js?v={VERSION}"></script><script src="/static/guidelinks.js?v={VERSION}"></script>'
          +(f'<script>let rev={tick_rev(item_id)};window.addEventListener("focus",async()=>{{try{{await pending.catch(()=>{{}});const r=await(await fetch("/api/episodes/rev/{item_id}",{{credentials:"same-origin"}})).json();if(r.rev>rev){{rev=r.rev;frame.src=frame.src}}}}catch{{}}}});'
-           f'const doneBar=(total)=>{{const key="finish-asked",asked=(()=>{{try{{return JSON.parse(localStorage.getItem(key)||"{{}}")}}catch{{return {{}}}}}})();if(asked[{item_id}]===total||document.getElementById("guide-done"))return;const box=document.createElement("div");box.id="guide-done";box.setAttribute("role","dialog");box.style.cssText="position:fixed;z-index:8;left:50%;bottom:22px;transform:translateX(-50%);background:#fffdf8;color:#26302a;border-radius:16px;padding:18px 22px;box-shadow:0 14px 50px #0008;max-width:min(460px,86vw);font:15px/1.5 system-ui";'
-           f'box.innerHTML="<b style=\\"font-size:17px\\">Looks like you’ve finished this one.</b><p style=\\"margin:4px 0 14px\\">Mark it as complete?</p>";const keep=()=>{{asked[{item_id}]=total;try{{localStorage.setItem(key,JSON.stringify(asked))}}catch{{}}box.remove()}},b=(t,main,go)=>{{const x=document.createElement("button");x.textContent=t;x.style.cssText="font:600 14px system-ui;padding:10px 16px;border-radius:10px;cursor:pointer;margin-right:8px;border:1px solid #3f5e4f;"+(main?"background:#3f5e4f;color:#fff":"background:none;color:#3f5e4f");x.onclick=go;box.append(x)}};'
+           f'const doneBar=(total)=>{{const key="finish-asked",asked=(()=>{{try{{return JSON.parse(localStorage.getItem(key)||"{{}}")}}catch{{return {{}}}}}})();if(asked[{item_id}]===total||document.getElementById("guide-done"))return;const box=document.createElement("div");box.id="guide-done";box.setAttribute("role","dialog");box.style.cssText="position:fixed;z-index:8;left:50%;bottom:22px;transform:translateX(-50%);background:light-dark(#fffdf8,#28261f);color:light-dark(#26302a,#ece7da);border-radius:16px;padding:18px 22px;box-shadow:0 14px 50px #0008;max-width:min(460px,86vw);font:15px/1.5 system-ui";'
+           f'box.innerHTML="<b style=\\"font-size:17px\\">Looks like you’ve finished this one.</b><p style=\\"margin:4px 0 14px\\">Mark it as complete?</p>";const keep=()=>{{asked[{item_id}]=total;try{{localStorage.setItem(key,JSON.stringify(asked))}}catch{{}}box.remove()}},b=(t,main,go)=>{{const x=document.createElement("button");x.textContent=t;x.style.cssText="font:600 14px system-ui;padding:10px 16px;border-radius:10px;cursor:pointer;margin-right:8px;border:1px solid #3f5e4f;"+(main?"background:#3f5e4f;color:#fff":"background:none;color:light-dark(#3f5e4f,#b9d6c5)");x.onclick=go;box.append(x)}};'
            f'b("Yes, mark it complete",true,async()=>{{try{{const r=await fetch("/api/episodes/complete",{{method:"POST",credentials:"same-origin",headers:{{"Content-Type":"application/json","X-CSRF-Token":"{self.session()["csrf"]}"}},body:JSON.stringify({{item:{item_id}}})}});if(!r.ok)throw Error();keep();say("✓ Marked as complete")}}catch{{say("⚠ That didn’t work. Try it from your dashboard.",true)}}}});b("Not yet",false,keep);document.body.append(box)}};</script>' if row['type']=='shows' else '')+
          f'<script>const frame=document.getElementById("guide-frame"),label=document.getElementById("guide-save");'
          f'const note=document.getElementById("guide-note");let noteTimer;const say=(text,bad)=>{{note.textContent=text;note.style.background=bad?"#7d3f38":"#2e5a43";note.hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>note.hidden=true,9000)}};'
@@ -1935,7 +1959,7 @@ class App(BaseHTTPRequestHandler):
    if not target.is_relative_to(root) or not target.is_file():self.error('Walkthrough file not found',404);return
    content=target.read_bytes()
    if target.suffix.lower() in ('.html','.htm'):
-    content=with_links(adapted_guide_page(content,row))
+    content=with_links(with_look(adapted_guide_page(content,row)))
    elif target.suffix.lower()=='.js':
     pass  # external scripts share the page's storage bridge
    ctype=mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
@@ -1956,7 +1980,7 @@ class App(BaseHTTPRequestHandler):
    self.send_header('Content-Length',str(len(raw)))
    self.end_headers();self.wfile.write(raw);return
   if p in ('/','/static/index.html'):
-   look=PROFILE.get()['theme'];self.page_bytes(theme.paint(PROFILE.page((STATIC/'index.html').read_text(encoding='utf-8')),look).replace('.css?v=','.css?look='+theme.tag(look)+'&v=').encode('utf-8'));return
+   look=PROFILE.get()['theme'];self.page_bytes(theme.paint(PROFILE.page((STATIC/'index.html').read_text(encoding='utf-8')),look).replace('.css?v=','.css?look='+theme.tag(look)+'&mode='+PROFILE.get()['mode']+'&v=').encode('utf-8'));return
   icon={'/static/favicon.svg':'svg','/favicon.ico':'ico','/static/favicon.ico':'ico','/static/apple-touch-icon.png':'png'}.get(p)
   if icon:
    file=PROFILE.icon(icon);self.send_file(theme.paint(file.read_text(encoding='utf-8'),PROFILE.get()['theme']).encode() if icon=='svg' else file.read_bytes(),{'svg':'image/svg+xml','ico':'image/x-icon','png':'image/png'}[icon],file.name,attachment=False);return
@@ -1965,9 +1989,9 @@ class App(BaseHTTPRequestHandler):
    self.error('Please sign in',401);return
   if p in ('/static/styles.css','/static/suite.css','/static/guideart.js','/static/guidelinks.js'):
    # The colours are in the address, so Settings can show a scheme before it is saved.
-   asked=re.fullmatch(r'([0-9a-f]{6})-([0-9a-f]{6})',parse_qs(url.query).get('look',[''])[0]);look=theme.clean({'main':'#'+asked.group(1),'back':'#'+asked.group(2)}) if asked else None if 'look' in parse_qs(url.query) else PROFILE.get()['theme']
-   if look:
-    raw=theme.paint((BASE/p.lstrip('/')).read_text(encoding='utf-8'),look).encode();self.send_response(200)
+   asked=re.fullmatch(r'([0-9a-f]{6})-([0-9a-f]{6})',parse_qs(url.query).get('look',[''])[0]);look=theme.clean({'main':'#'+asked.group(1),'back':'#'+asked.group(2)}) if asked else None if 'look' in parse_qs(url.query) else PROFILE.get()['theme'];how=theme.mode(parse_qs(url.query).get('mode',['light'])[0]) if p.endswith('.css') else 'light'
+   if look or how!='light':
+    raw=theme.wear((BASE/p.lstrip('/')).read_text(encoding='utf-8'),look,how,(STATIC/'dark.css').read_text(encoding='utf-8') if p.endswith('suite.css') else '').encode();self.send_response(200)
     for k,v in [('Content-Type','text/css; charset=utf-8' if p.endswith('.css') else 'text/javascript; charset=utf-8'),('Content-Length',str(len(raw))),('Cache-Control','no-store'),('X-Robots-Tag','noindex, nofollow, noarchive'),('Referrer-Policy','no-referrer'),('X-Content-Type-Options','nosniff')]:self.send_header(k,v)
     self.end_headers();self.wfile.write(raw);return
   self.static_file(p)
@@ -1979,7 +2003,7 @@ class App(BaseHTTPRequestHandler):
    if 'name' in data and not str(data.get('name') or '').strip():self.error('Your name can’t be empty');return True
    if 'avatar_data' in data:PROFILE.set_avatar(data['avatar_data'])
    before=PROFILE.on('friends')
-   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','cards','rotation','calendar','feed','tell_updates') if k in data}
+   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','rotation','calendar','feed','tell_updates') if k in data}
    if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
    PROFILE.save(changes)
    if 'calendar' in changes:release_watcher.wake.set()
@@ -2175,9 +2199,9 @@ class App(BaseHTTPRequestHandler):
   else:
    try:steam.finish_login(q);problem=''
    except steam.SteamError as error:problem=str(error)
-  self.page_bytes((f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Steam</title>'
+  self.page_bytes((f'<!DOCTYPE html><html lang="en" style="color-scheme:{scheme()}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Steam</title>'
    +('' if problem else '<meta http-equiv="refresh" content="0;url=/#steam">')
-   +f'<body style="font:600 16px system-ui;background:#fbf6ea;color:#274a3a;display:grid;place-items:center;min-height:90vh;margin:0;padding:20px;text-align:center"><div><p>{html.escape(problem or "Signed in. Taking you back…")}</p><p><a href="/#steam" style="color:#274a3a">Back to your dashboard</a></p></div></body></html>').encode())
+   +f'<body style="font:600 16px system-ui;background:light-dark(#fbf6ea,#201c13);color:light-dark(#274a3a,#cfe0d6);display:grid;place-items:center;min-height:90vh;margin:0;padding:20px;text-align:center"><div><p>{html.escape(problem or "Signed in. Taking you back…")}</p><p><a href="/#steam" style="color:inherit">Back to your dashboard</a></p></div></body></html>').encode())
  def steam_routes(self,p,method,q):
   """Optional. See steam.py for what is asked of Steam, and what is kept."""
   part=p.removeprefix('/api/steam').strip('/')

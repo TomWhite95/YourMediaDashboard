@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, WebContentsView, globalShortcut, ipcMain, Tray, Menu, screen, shell, nativeImage, session } = require('electron');
+const { app, BrowserWindow, WebContentsView, globalShortcut, ipcMain, Tray, Menu, screen, shell, nativeImage, nativeTheme, session } = require('electron');
 const { createFriends } = require('./friends');
 const { createSteam } = require('./steam');
 const path = require('path');
@@ -566,6 +566,7 @@ process.on('exit', safetyResume);
 process.on('uncaughtException', e => { safetyResume(); console.error(e); });
 
 function showOverlay() {
+  askLook();
   if (!overlay) return;
   letIn();
   if (!overlay.isVisible()) { captureReturnTarget(); pendingFreeze = freezeCandidate(); }
@@ -833,6 +834,15 @@ function startPad() {
   }, onPadFrame);
 }
 
+// ------------------------------------------------------------------ light or dark, as the dashboard is
+const isDark = () => cfg.look === 'dark' || (cfg.look === 'auto' && nativeTheme.shouldUseDarkColors), paper = () => isDark() ? '#1d1b19' : '#f6f1ea';
+const lookOf = () => ({ query: { look: isDark() ? 'dark' : 'light' } });
+async function askLook() {
+  if (!site || !cfg.url) return;
+  try { const { app: name, look } = await (await askSite('/api/status')).json(); if (name === 'your-media-dashboard' && ['light', 'dark', 'auto'].includes(look) && look !== cfg.look) { cfg.look = look; saveCfg(); } } catch (e) { return; }
+  if (settingsView && !settingsView.webContents.isDestroyed() && !settingsView.webContents.getURL().endsWith('look=' + lookOf().query.look)) { settingsView.setBackgroundColor(paper()); settingsView.webContents.loadFile(path.join(__dirname, 'ui', 'settings.html'), lookOf()); }
+}
+
 // ------------------------------------------------------------------ settings window
 const toSettings = (name, data) => { if (settingsView && !settingsView.webContents.isDestroyed()) settingsView.webContents.send('gso:' + name, data); };
 let layoutOverlay = () => {};
@@ -841,13 +851,13 @@ function openSettings() {
   if (!settingsView) {
     settingsView = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'preload-ui.js'), contextIsolation: true, sandbox: true } });
     uiSenders.add(settingsView.webContents.id);
-    settingsView.setBackgroundColor('#f6f1ea');
-    settingsView.webContents.loadFile(path.join(__dirname, 'ui', 'settings.html'));
+    settingsView.setBackgroundColor(paper());
+    settingsView.webContents.loadFile(path.join(__dirname, 'ui', 'settings.html'), lookOf());
     overlay.contentView.addChildView(settingsView); // last added sits on top of the page
     layoutOverlay();
   }
   if (!overlay.isVisible()) showOverlay();
-  applyOpacity(1); settingsView.webContents.focus(); pushState();
+  askLook(); applyOpacity(1); settingsView.webContents.focus(); pushState();
 }
 function closeSettings() {
   const v = settingsView; if (!v) return;
@@ -885,11 +895,11 @@ function openSetup() {
   captureReturnTarget();
   setupWin = new BrowserWindow({
     width: 620, height: 640, title: 'Set up Your Overlay', autoHideMenuBar: true, show: false, resizable: false, maximizable: false, fullscreenable: false, alwaysOnTop: true,
-    backgroundColor: '#f6f1ea', webPreferences: { preload: path.join(__dirname, 'preload-ui.js'), contextIsolation: true, sandbox: true }
+    backgroundColor: paper(), webPreferences: { preload: path.join(__dirname, 'preload-ui.js'), contextIsolation: true, sandbox: true }
   });
   uiSenders.add(setupWin.webContents.id);
   setupWin.setAlwaysOnTop(true, 'screen-saver', 1);
-  setupWin.loadFile(path.join(__dirname, 'ui', 'setup.html'));
+  setupWin.loadFile(path.join(__dirname, 'ui', 'setup.html'), lookOf());
   setupWin.once('ready-to-show', () => { setupWin.show(); setupWin.focus(); });
   setupWin.on('closed', () => { setupWin = null; if (!cfg.setupDone) setupLater = true; });
 }
@@ -1007,10 +1017,10 @@ const running = !forSettings && nowGame, hint = running ? nowGame.guess || (game
   picking = { ...askInfo(about, list, hint, running ? nowGame.title : ''), settings: forSettings, add: !!add, title: running ? nowGame.title : '' };
   pickWin = new BrowserWindow({
     width: 540, height: 600, title: 'Which game is this?', autoHideMenuBar: true, show: false, minimizable: false, maximizable: false, fullscreenable: false, alwaysOnTop: true, skipTaskbar: true,
-    backgroundColor: '#f6f1ea', webPreferences: { preload: path.join(__dirname, 'preload-ui.js'), contextIsolation: true, sandbox: true }
+    backgroundColor: paper(), webPreferences: { preload: path.join(__dirname, 'preload-ui.js'), contextIsolation: true, sandbox: true }
   });
   const own = pickWin, id = own.webContents.id; uiSenders.add(id);
-  own.setAlwaysOnTop(true, 'screen-saver', 1); own.loadFile(path.join(__dirname, 'ui', 'pick.html'));
+  own.setAlwaysOnTop(true, 'screen-saver', 1); own.loadFile(path.join(__dirname, 'ui', 'pick.html'), lookOf());
   own.once('ready-to-show', () => { if (!own.isDestroyed()) { own.show(); own.focus(); } });
   own.on('closed', () => { uiSenders.delete(id); if (pickWin === own) { pickWin = null; picking = null; } });
 }

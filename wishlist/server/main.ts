@@ -44,14 +44,14 @@ const HOME=/^\d{2,5}$/.test(process.env.GAMEVAULT_DASHBOARD_PORT??"")?process.en
 
 const escape=(s:string)=>s.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 function profile(){
- let name="";try{name=String(JSON.parse(readFileSync(PROFILE,"utf8")).name??"").trim().slice(0,40)}catch{}
+ let name="",mode="";try{const saved=JSON.parse(readFileSync(PROFILE,"utf8"));name=String(saved.name??"").trim().slice(0,40);mode=String(saved.mode??"")}catch{}
  const letter=[...name.normalize("NFKD").toUpperCase()].find(c=>/[\p{L}\p{N}]/u.test(c))??"";
- return {owner:name&&name!=="My"?name+(/s$/i.test(name)?"’":"’s"):"My",icon:/^[A-Z0-9]$/.test(letter)&&name!=="My"?letter:"star"};
+ return {owner:name&&name!=="My"?name+(/s$/i.test(name)?"’":"’s"):"My",icon:/^[A-Z0-9]$/.test(letter)&&name!=="My"?letter:"star",dark:mode==="dark"?'<link rel="stylesheet" href="/app-dark.css">':mode==="auto"?'<link rel="stylesheet" href="/app-dark.css" media="(prefers-color-scheme:dark)">':""};
 }
 function serveFile(path:string,res:ServerResponse){
  const headers={"X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex, nofollow"};
  if(path==="/"){
-  const page=readFileSync(join(PUBLIC,"index.html"),"utf8").replaceAll("{{OWNER}}",escape(profile().owner)).replaceAll("{{HOME}}",HOME);
+  const page=readFileSync(join(PUBLIC,"index.html"),"utf8").replaceAll("{{OWNER}}",escape(profile().owner)).replaceAll("{{HOME}}",HOME).replace("{{DARK}}",profile().dark);
   res.writeHead(200,{...headers,"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'"}).end(page);return;
  }
  const icon=path==="/favicon.svg"&&ICONS?join(ICONS,profile().icon+".svg"):"";

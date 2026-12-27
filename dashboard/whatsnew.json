@@ -1,4 +1,8 @@
 [
+ {"version": "3.2.0", "date": "2026-12-27", "title": "Dark mode, and a proper artwork editor for your guides", "parts": [
+  {"name": "Dark mode", "points": ["Press ☾ at the top, or choose Light, Dark or Same as my device under Settings, Look. Your dashboard, guides, wishlist and Your Overlay all follow.", "It works with your own colour scheme, and with every guide you already have."]},
+  {"name": "Colours for each guide", "points": ["Open a guide and press Colours: its own main colour and background, light or dark, or the same as your dashboard. A tick in Settings, Look gives all of them your dashboard’s colours."]},
+  {"name": "Artwork in guides", "points": ["Drag the logo anywhere and make it bigger or smaller. Turn it white or black, with a shadow or a glow.", "Move and zoom the wallpaper, blur it, or change its brightness and colour.", "Turn the gradient round, stretch it or recolour it, and make the banner dark or light.", "Put a spotlight on the character, wherever they stand. Phones follow it too.", "You can come back and change any of it later, also in guides made before today."]}]},
  {"version": "3.1.1", "date": "2026-12-27", "title": "Steam is a lot quicker", "parts": [
   {"name": "Steam", "points": ["Covers for a Steam import come in several at a time, straight from Steam. Genre, developer and year follow, many games per request.", "Hours keep themselves up to date, every 15 minutes. Hours you typed yourself stay. You can switch it off under Settings, Connections."]}]},
  {"version": "3.1.0", "date": "2026-12-27", "title": "Tidier friends on your home page, and an emoji for your categories", "parts": [

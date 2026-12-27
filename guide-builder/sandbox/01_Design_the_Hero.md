@@ -29,10 +29,12 @@ Build without stopping to ask, and never wait for artwork or ask me for it. Unti
 
 ## Include Import art
 
-`hero-reference.html` holds the finished feature between the `ART IMPORT START` and `ART IMPORT END` markers: styles, dialog, art slot and script. Copy all of it verbatim and do not rewrite it. It lets me choose a wallpaper and a logo, position the picture by dragging, zoom or flip it, and then saves a copy of the HTML with the art embedded inside.
+`hero-reference.html` holds the finished feature between the `ART IMPORT START` and `ART IMPORT END` markers: styles, dialog, art slot and script. Copy all of it verbatim and do not rewrite it. It lets me choose a wallpaper and a logo, place and shade both with a live preview, and pick dark mode and other colours, and then saves a copy of the HTML with the art embedded inside. If you can run code, copy these parts with a script instead of typing them out.
 
 - Set the three attributes on `<html>` for this game: `data-code="[code]"`, `data-game="[Game Name]"` and `data-file="[code]-hero.html"`. Replace the stand-in name in `.hero-name` too.
 - Keep the import script at the very top of the page's one main script, as the last element in `<body>`. It takes a clean copy of the page before anything renders, and that copy is what gets saved.
+- The script dresses the hero itself, in inline styles and a canvas. Do not style `.hero-art`, `.hero-shade` or `.hero-logo` anywhere else, and do not redraw them.
+- Dark mode is worked out from your stylesheet. Write colours as `#hex`, `rgb()` or custom properties in `<style>`, name the main colour `--accent` and the page background `--page`, and keep colours out of inline styles. Do not write a dark theme of your own.
 - Any art lives only in the `#hero-art-data` slot, never in the styles or the markup, so that I can always replace it.
 - Leave the slot empty (`{}`) unless I uploaded artwork, and set `data-game` to the game's exact official title. My dashboard fills an empty slot from SteamGridDB using that name when I add the guide, and shows a **Search SteamGridDB** button in the dialog. Never ask me for an API key.
 
@@ -46,7 +48,7 @@ The right side of the hero belongs to the artwork and the left side to the logo.
 - **Crop** to a wide frame of about 10:3 with the focal subject in the right 55–60% and its face or key detail clear of the right edge at narrow widths.
 - **Extend** the left side if the crop leaves the subject behind the logo. Widen the canvas with a darkened, blurred edge fill or a soft mirrored extension blended into the original, so the logo sits over calm, dark space. Never invent new subjects.
 - **Clean** baked-in text or logos in the wallpaper that would compete with the real logo. Crop them out where possible. Otherwise use the cleanest crop and flag it.
-- Export at twice display size (about 2000×600) as a JPEG around quality 82, and the trimmed logo as a PNG of up to 880×340. Put both in the `#hero-art-data` slot as `{"savedAt":"[ISO 8601 time]","wall":"data:image/jpeg;base64,…","logo":"data:image/png;base64,…"}`, leaving out whichever I did not supply.
+- Export at twice display size (about 2000×600) as a JPEG around quality 82, and the trimmed logo as a PNG of up to 880×340. Put both in the `#hero-art-data` slot as `{"savedAt":"[ISO 8601 time]","wall":"data:image/jpeg;base64,…","logo":"data:image/png;base64,…"}`, leaving out whichever I did not supply. `"set"` in the slot holds my own placing and shading. Leave it out.
 
 Render `[code]-hero.html` in a browser at 1280px and 390px wide and look at the screenshots. Check that the logo is vertically centred (measure the space above and below), prominent and readable, that the focal point is on the right and uncovered, that the header matches the reference, and that no extra text appears in the hero. If there is no art yet, check the starting state instead: the game's name on the left, Import art on the right, nothing overlapping at 390px. Then import a disposable test image, confirm the hero updates, and open the saved copy in a clean browser to confirm the art is inside it. Fix any problems and render again. Deliver the version without the test image.
 

@@ -189,6 +189,37 @@ def message(game, platform='', controller=False, loose=False, ai='other', extra=
             f'Build all stages for {game}{", " + platform if platform else ""}{", controller build" if controller else ""}.')
 
 
+SECTIONS = [(f'/* ===== ART IMPORT START (styles)', '/* ===== ART IMPORT END (styles) ===== */'), ('<!-- ===== ART IMPORT START (dialog and slot)', '<!-- ===== ART IMPORT END (dialog and slot) ===== -->'),
+            ('/* ===== ART IMPORT START (script)', '/* ===== ART IMPORT END (script) ===== */')]
+ART_DATA = re.compile(r'(<script\b[^>]*\bid="hero-art-data"[^>]*>)(.*?)(</script>)', re.S)
+
+
+def _sections(page):
+    """Where the three finished parts of the artwork feature are, or None if this guide has no such thing, or its own."""
+    out = []
+    for start, end in SECTIONS:
+        a = page.find(start); b = page.find(end, a)
+        if a < 0 or b < 0 or page.find(start, a + 1) >= 0 or out and a < out[-1][1]: return None
+        out.append((a, b + len(end)))
+    return out
+
+
+def _version(text): return int(m.group(1)) if (m := re.search(r'id="art-dlg"[^>]*\bdata-art-version="(\d{1,4})"', text)) else 1
+
+
+def renew(page):
+    """A guide made with an earlier version, shown with today's artwork editor. Its own artwork stays, and so does everything else in it."""
+    spots = _sections(page)
+    if not spots or 'const HeroArt = ' not in page[slice(*spots[2])]: return page
+    fresh = (ROOT / 'shared' / 'hero-reference.html').read_text(encoding='utf-8').replace('http://127.0.0.1:8790', HOME); new = [fresh[a:b] for a, b in _sections(fresh)]
+    if _version(page[slice(*spots[1])]) >= _version(new[1]): return page
+    slot = ART_DATA.search(page[slice(*spots[1])])
+    if not slot: return page
+    new[1] = ART_DATA.sub(lambda m: m.group(1) + slot.group(2) + m.group(3), new[1], count=1)
+    for (a, b), text in reversed(list(zip(spots, new))): page = page[:a] + text + page[b:]
+    return page
+
+
 def wrap(folder, name, title, code, blocks, made, finish=lambda script: script):
     """A finished guide page: the shared hero with its artwork import, then <name>.css, .html and .js from one folder.
 
