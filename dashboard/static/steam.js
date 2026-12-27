@@ -51,14 +51,14 @@ function steamList(){
  <p class="small muted">You can undo it afterwards. Covers follow by themselves from Steam, so they’re always the right game. Genre, developer and year come from Wikipedia, matched by Steam’s own number for the game. Where Wikipedia doesn’t list that number, the first article with a fitting title is used, so check anything that looks odd.</p>`;
 }
 const redrawList=()=>{const box=$('#steam-list');if(box)box.innerHTML=steamList()};
-const fillingLine=()=>{const f=shelf?.filling;return !f?'':f.left?`<p class="small muted">Covers and details are coming in. The bar at the top shows how far it is, on every page. You can carry on, or close your dashboard: it continues while your PC is on.</p>`:f.old?`<div class="make-note"><b>${fmt(f.old)} ${f.old===1?'game has its cover':'games have their covers'} from the last version.</b><p>Those came from the first match on Wikipedia, so a few may be wrong. Entries you’ve edited since are left alone. <button type="button" class="subtle-link" id="steam-redo">Use Steam’s covers instead</button></p></div>`:f.none?`<p class="small muted">Nothing was found for ${fmt(f.none)} ${f.none===1?'game':'games'}. You can fill those in by hand. <button type="button" class="subtle-link" id="steam-retry">Try again</button></p>`:''};
+const fillingLine=()=>{const f=shelf?.filling;return !f?'':f.left?`<p class="small muted">Your games and hours are in. Covers follow first, then genre, developer and year. The bar at the top shows how far it is, on every page. You can carry on, or close your dashboard: it continues while your PC is on.</p>`:f.old?`<div class="make-note"><b>${fmt(f.old)} ${f.old===1?'game has its cover':'games have their covers'} from the last version.</b><p>Those came from the first match on Wikipedia, so a few may be wrong. Entries you’ve edited since are left alone. <button type="button" class="subtle-link" id="steam-redo">Use Steam’s covers instead</button></p></div>`:f.none?`<p class="small muted">Nothing was found for ${fmt(f.none)} ${f.none===1?'game':'games'}. You can fill those in by hand. <button type="button" class="subtle-link" id="steam-retry">Try again</button></p>`:''};
 // Runs on every page, from the moment the dashboard opens, so the progress bar is always right.
 async function watchFilling(first=false){
  clearTimeout(fillTimer);if(!names.games)return;
  if(first||!filling)try{filling=await api('/steam/filling')}catch{}
  if(shelf&&filling)shelf.filling=filling;jobBar();if(!filling?.left)return;
  fillTimer=setTimeout(async()=>{
-  try{const now=await api('/steam/filling'),moved=now.left!==filling.left;if(moved)pace.push([Date.now(),now.left]);filling=now;if(shelf)shelf.filling=now;const box=$('#steam-filling');if(box)box.innerHTML=fillingLine();
+  try{const now=await api('/steam/filling'),moved=now.left!==filling.left||now.covers!==filling.covers;if(!now.covers!==!filling.covers)pace=[];if(moved)pace.push([Date.now(),now.covers||now.left]);filling=now;if(shelf)shelf.filling=now;const box=$('#steam-filling');if(box)box.innerHTML=fillingLine();
    if(moved){takeItems(await api('/items'));if(listPage())renderResults();else if(!now.left&&state.page==='home')render()}
    if(moved&&!now.left)toast('Your Steam games are ready')}catch{}
   watchFilling()},document.hidden?8000:3000);
@@ -70,6 +70,7 @@ function steamSettings(){
  if(!steam.signed_in)return `<p>Bring in your Steam games with their hours, and let guides tick themselves as you unlock Steam achievements. You don’t need it: everything else works without.</p>${steamPromise()}<button type="button" class="button button-outline" data-to="steam">Have a look</button>`;
  if(!steam.connected)return '<p>You’re signed in. One step is left before your games show up.</p><button type="button" class="button button-primary" data-to="steam">Carry on</button> <button type="button" class="button button-outline" id="steam-off">Disconnect</button>';
  return `<p>Connected as <b>${H(steam.name)}</b>.</p>${feature('achievements')?`<label class="tick switch-line"><input type="checkbox" id="steam-sync" role="switch" ${steam.sync?'checked':''}><span><b>Tick guides off by themselves</b><br>Only achievements that are Steam’s own: in guides made with <b>Steam’s achievements</b>, and those with the same name in guides you <b>build without AI</b>. Everything else is ticked by hand.</span></label><p class="small muted">${steam.problem?`⚠ ${H(steam.problem)}`:steam.checked?`Last checked ${agoText(Date.parse(steam.checked)/1000)}.`:'Checks every 20 seconds while you play.'} <button type="button" class="subtle-link" id="steam-check">Check now</button></p>`:''}
+ <label class="tick switch-line"><input type="checkbox" id="steam-hours" role="switch" ${steam.hours?'checked':''}><span><b>Keep hours up to date</b><br>For games you added or matched here, every 15 minutes. Hours you typed yourself stay as they are.</span></label>
  <div class="make-actions"><button type="button" class="button button-primary" data-to="steam">Add games from Steam</button><button type="button" class="button button-outline" id="steam-off">Disconnect</button></div><p class="small muted">Your key is on this PC only, and is sent only to Steam. This app never had your password. Disconnecting deletes the key and your Steam ID from here; to cancel the key itself, use ${ext('https://steamcommunity.com/dev/apikey','Steam’s key page')}.</p>`;
 }
 function makeAchievements(){
@@ -108,6 +109,7 @@ document.addEventListener('change',async e=>{
  if(t.id==='steam-status'){steamView.status=t.value;redrawList();$('#steam-status').focus();return}
  if(t.id==='steam-played')steamView.played=t.checked;
  if(t.id==='steam-covers')steamView.covers=t.value;
+ if(t.id==='steam-hours'){try{steam=await api('/steam/sync',{method:'POST',body:JSON.stringify({hours:t.checked})});toast(steam.hours?'Hours follow Steam':'Hours stay as they are')}catch(err){t.checked=!t.checked;toast(err.message,true)}}
  if(t.id==='steam-sync'){try{steam=await api('/steam/sync',{method:'POST',body:JSON.stringify({on:t.checked})});toast(steam.sync?'Guides follow Steam again':'Guides no longer follow Steam')}catch(err){t.checked=!t.checked;toast(err.message,true)}}
 });
 document.addEventListener('input',e=>{if(e.target.id==='steam-q'){steamView.q=e.target.value;steamView.more=100;redrawList()}});

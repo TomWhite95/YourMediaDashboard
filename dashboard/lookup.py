@@ -63,6 +63,36 @@ def steam_item(appid):
     return names[0] if len(names) == 1 and re.fullmatch(r'Q\d{1,12}', names[0]) else None
 
 
+def steam_batch(appids):
+    """Wikidata's entries for many Steam games in a few requests: {'items': {appid: entry or None}, 'entities': …, 'names': …}, for details() to use.
+
+    Raises ValueError when Wikipedia can't be reached. Returns None when the answer can't be trusted, so each is asked on its own.
+    """
+    appids = list(dict.fromkeys(int(a) for a in appids)); listed, entities, names = [], {}, {}
+    for start in range(0, len(appids), 16):   # a search may be 300 characters long
+        rows = get(WIKIDATA, {'action': 'query', 'list': 'search', 'srsearch': 'haswbstatement:' + '|'.join(f'P1733={a}' for a in appids[start:start + 16]), 'srlimit': 50}).get('query', {}).get('search', [])
+        listed += [t for r in rows if isinstance(r, dict) and re.fullmatch(r'Q\d{1,12}', t := str(r.get('title', '')))]
+    if len(appids) > 4 and not listed: return None
+    for start in range(0, len(listed), 50): entities.update(get(WIKIDATA, {'action': 'wbgetentities', 'ids': '|'.join(listed[start:start + 50]), 'props': 'claims|sitelinks', 'sitefilter': 'enwiki'}).get('entities', {}))
+    owners, wanted = {}, []
+    for item, entity in entities.items():
+        claims = entity.get('claims') or {}
+        for claim in claims.get('P1733') or []:
+            number = str(((claim.get('mainsnak') or {}).get('datavalue') or {}).get('value', ''))
+            if number.isdigit() and item not in owners.setdefault(int(number), []): owners[int(number)].append(item)
+        wanted += [i for prop, limit in (*((p, 2) for p in CREATOR['games']), ('P136', 3), ('P179', 1), ('P400', 20)) for i in ids(claims, prop, limit)]
+    names.update(labels(dict.fromkeys(wanted)))
+    return {'items': {a: owners[a][0] if len(owners.get(a, [])) == 1 else None for a in appids}, 'entities': entities, 'names': names}
+
+
+def labels(wanted):
+    wanted, names = list(wanted), {}
+    for start in range(0, len(wanted), 50):
+        for key, value in get(WIKIDATA, {'action': 'wbgetentities', 'ids': '|'.join(wanted[start:start + 50]), 'props': 'labels', 'languages': 'en|mul'}).get('entities', {}).items():
+            found = value.get('labels') or {}; names[key] = (found.get('en') or found.get('mul') or {}).get('value', '')
+    return names
+
+
 def search(kind, title):
     return [{'id': p['pageprops']['wikibase_item'], 'title': str(p.get('title', '')), 'about': str(p.get('description') or '')[:140]} for p in pages(kind, title)[:6]]
 
@@ -153,17 +183,14 @@ def amount(value):
     except (KeyError, TypeError, ValueError): return None, ''
 
 
-def details(kind, item, title=''):
+def details(kind, item, title='', ready=None):
     """{'attrs': …, 'platforms': […]} ready for the entry form. Only what Wikidata really states."""
     if kind not in HINT or not re.fullmatch(r'Q\d{1,12}', str(item)): raise ValueError('Unknown entry')
-    entity = get(WIKIDATA, {'action': 'wbgetentities', 'ids': item, 'props': 'claims|sitelinks', 'sitefilter': 'enwiki'}).get('entities', {}).get(item, {})
+    entity = ready['entities'].get(item, {}) if ready else get(WIKIDATA, {'action': 'wbgetentities', 'ids': item, 'props': 'claims|sitelinks', 'sitefilter': 'enwiki'}).get('entities', {}).get(item, {})
     claims = entity.get('claims') or {}
     creator = next((found for prop in CREATOR[kind] if (found := ids(claims, prop, 2))), [])
     genre, series, platforms = ids(claims, 'P136', 3), ids(claims, 'P179', 1), ids(claims, 'P400', 20) if kind == 'games' else []
-    wanted = list(dict.fromkeys(creator + genre + series + platforms)); names = {}
-    for start in range(0, len(wanted), 50):
-        for key, value in get(WIKIDATA, {'action': 'wbgetentities', 'ids': '|'.join(wanted[start:start + 50]), 'props': 'labels', 'languages': 'en|mul'}).get('entities', {}).items():
-            labels = value.get('labels') or {}; names[key] = (labels.get('en') or labels.get('mul') or {}).get('value', '')
+    wanted = list(dict.fromkeys(creator + genre + series + platforms)); names = ready['names'] if ready else labels(wanted)
     named = lambda keys: [names[k] for k in keys if names.get(k)]
     attrs = {'creator': ', '.join(named(creator))}
     tidy = lambda g: re.sub(r'\s+(video game|film|movie|fiction|television series|series)$', '', g) or g

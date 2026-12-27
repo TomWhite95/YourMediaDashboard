@@ -90,7 +90,7 @@ class SteamTest(unittest.TestCase):
 
     def test_a_nothing_without_signing_in(self):
         time.sleep(1); self.assertEqual(FakeSteam.asked, [])  # Steam isn't contacted until someone chooses it
-        self.assertEqual(self.d.api('/steam'), {'signed_in': False, 'connected': False, 'name': '', 'sync': True, 'checked': None, 'problem': ''})
+        self.assertEqual(self.d.api('/steam'), {'signed_in': False, 'connected': False, 'name': '', 'sync': True, 'hours': True, 'checked': None, 'problem': ''})
         self.assertEqual(self.d.fails('/steam/library')[0], 409); self.assertIn('Sign in', self.d.fails('/steam/key', {'key': KEY})[1])
         with self.assertRaises(urllib.error.HTTPError): urllib.request.urlopen(f'http://127.0.0.1:{self.d.port}/api/steam')
 
@@ -119,8 +119,13 @@ class SteamTest(unittest.TestCase):
         lamp = self.named('The Long Lamp'); self.assertEqual((lamp['attrs']['status'], lamp['attrs']['length'], lamp['attrs']['platform']), ('Backlog', '42.3', 'PC (Steam)'))
         mine = self.item(self.mine)['attrs']; self.assertEqual((mine['length'], mine['rating'], mine['notes'], mine['status'], mine['completed_date']), ('100', '4.5', 'Loved the pears', 'Completed', '2025-02-03'))
         self.assertEqual(self.item(self.typed)['attrs']['length'], '7'); self.assertIsNone(self.named('Paper Comets'))
+        self.assertTrue(self.d.api('/steam')['hours']); self.assertFalse(self.d.api('/steam/sync', {'hours': False})['hours']); self.assertTrue(self.d.api('/steam')['sync'])
         FakeSteam.owned = [(a, n, m + 60 if a != 623 else m) for a, n, m in FakeSteam.owned]
         states = {g['appid']: g['state'] for g in self.d.api('/steam/library?fresh=1')['games']}; self.assertEqual([states[a] for a in (620, 622, 623, 624)], ['update', 'update', 'same', 'same'])
+        # Switched on, hours Steam wrote follow by themselves, and nothing else does.
+        self.assertEqual(self.named('The Long Lamp')['attrs']['length'], '42.3'); before = self.item(self.mine); self.d.api('/steam/sync', {'hours': True})
+        until(lambda: self.named('The Long Lamp')['attrs']['length'] == '43.3'); now = self.item(self.mine); self.assertEqual(now['attrs'], {**before['attrs'], 'length': '101'}); self.assertEqual(now['updated_at'], before['updated_at'])
+        self.assertEqual(self.item(self.typed)['attrs']['length'], '7'); self.assertEqual({g['appid']: g['state'] for g in self.d.api('/steam/library')['games']}[620], 'same')
         self.d.api(f'/items/{self.named("Never Started")["id"]}', {'attrs': {'rating': '3'}}, 'PATCH'); time.sleep(1.1)
         r = self.d.api('/steam/undo', {}); self.assertEqual(r['restored'], 2)
         self.assertEqual(self.item(self.mine)['attrs'].get('length', ''), ''); self.assertEqual(self.item(self.typed)['attrs']['length'], '7'); self.assertIsNone(self.named('The Long Lamp'))
@@ -190,6 +195,45 @@ class SteamTest(unittest.TestCase):
         lamp = self.named('The Long Lamp')['id']; self.d.api('/steam/sync', {'on': False}); self.assertEqual(self.d.api(f'/items/{lamp}/steam')['unlocked'], [])
         self.d.api('/steam', {}, 'DELETE'); self.assertFalse((self.d.data / 'steam.json').exists()); time.sleep(1); asked = len(FakeSteam.asked); time.sleep(11); self.assertEqual(len(FakeSteam.asked), asked)
         self.assertIsNotNone(self.named('The Long Lamp')); self.assertEqual(self.item(lamp)['guide_progress']['gamerscore']['earned'], 1000)
+
+
+class ManyAtOnceTest(unittest.TestCase):
+    """Covers several at a time, and facts about many games in one request."""
+    def setUp(self):
+        import artwork, lookup, steam
+        self.a, self.l, self.s = artwork, lookup, steam; self.kept = [(lookup, 'get', lookup.get), (artwork, 'download', artwork.download), (steam, 'read', steam.read)]; self.asked = []
+        value = lambda v: {'rank': 'normal', 'mainsnak': {'snaktype': 'value', 'datavalue': {'value': v}}}
+        claims = lambda number, genre: {'P1733': [value(str(number))], 'P136': [value({'id': genre})], 'P178': [value({'id': 'Q90'})]}
+        self.entities = {'Q1': {'claims': claims(101, 'Q80'), 'sitelinks': {'enwiki': {'title': 'Tidewrack'}}}, 'Q2': {'claims': claims(102, 'Q81')}, 'Q3': {'claims': claims(103, 'Q80')}, 'Q4': {'claims': claims(103, 'Q81')}}
+        def get(address, q):
+            self.asked.append(q)
+            if q.get('list') == 'search': return {'query': {'search': [{'title': k} for k, e in self.entities.items() if f"P1733={e['claims']['P1733'][0]['mainsnak']['datavalue']['value']}" in q['srsearch'].removeprefix('haswbstatement:').split('|')]}}
+            if q.get('props') == 'labels': return {'entities': {k: {'labels': {'en': {'value': {'Q80': 'adventure video game', 'Q81': 'racing', 'Q90': 'Lamp Works'}[k]}}} for k in q['ids'].split('|')}}
+            if q.get('action') == 'wbgetentities': return {'entities': {k: self.entities[k] for k in q['ids'].split('|')}}
+            return {'query': {'pages': []}}
+        lookup.get = get
+    def tearDown(self):
+        for module, name, was in self.kept: setattr(module, name, was)
+
+    def test_facts(self):
+        many = list(range(101, 141)); ready = self.l.steam_batch(many); self.assertEqual(len(self.asked), 5)  # three searches, the entries, the names
+        self.assertTrue(all(len(q['srsearch']) <= 300 for q in self.asked if 'srsearch' in q)); self.assertEqual([ready['items'][n] for n in (101, 102, 103, 104)], ['Q1', 'Q2', None, None])
+        self.asked.clear(); got = self.s.details('Tidewrack', 101, 'facts', True, ready); self.assertEqual((self.asked, got['asked']), ([], False))
+        self.assertEqual({k: got['attrs'][k] for k in ('genre', 'creator')}, {'genre': 'Adventure', 'creator': 'Lamp Works'}); self.assertIn('Tidewrack', got['attrs']['links'])
+        self.assertEqual(self.s.details('Tidewrack', 101, 'facts', True)['attrs'], got['attrs']); self.assertTrue(self.asked)  # the same answer as asking for one
+        self.assertTrue(self.s.details('Unknown', 104, 'facts', True, ready)['asked']); self.assertEqual(len(self.l.steam_batch([4294967295 - n for n in range(4)])['items']), 4)
+    def test_an_empty_answer_for_many_is_not_trusted(self): self.assertIsNone(self.l.steam_batch(range(900, 910)))
+
+    def test_covers(self):
+        self.s.read = lambda what, key='', **q: self.asked.append(q) or {'response': {'store_items': []}}
+        def download(url, *_):
+            number = int(re.search(r'/apps/(\d+)/', url).group(1)); time.sleep(.1)
+            if number % 10 == 1: raise ValueError('Steam has nothing for that.')
+            if number % 10 == 2: raise ValueError('Could not reach Steam from this PC. Check its internet connection.')
+            return T.PNG
+        self.a.download = download; start = time.time(); got = {a: (raw, again) for a, raw, again in self.s.covers(list(range(100, 130)))}
+        self.assertEqual(len(self.asked), 1); self.assertLess(time.time() - start, 1.8); self.assertEqual((got[100], got[101], got[102]), ((T.PNG, False), (None, False), (None, True))); self.assertEqual(len(got), 30)
+        self.asked.clear(); list(self.s.covers([100], False)); self.assertEqual(self.asked, [])
 
 
 class DetailsTest(unittest.TestCase):

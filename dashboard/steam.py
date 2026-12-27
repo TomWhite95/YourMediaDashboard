@@ -10,6 +10,7 @@
 """
 import ctypes, json, os, re, secrets, threading, time, unicodedata, urllib.error, urllib.request
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
@@ -121,11 +122,12 @@ def forget():
 
 def ready(): return bool(steam_id() and key())
 def sync_on(): return saved().get('sync') is not False
+def hours_on(): return saved().get('hours') is not False
 
 
 def public():
     value = saved()
-    return {'signed_in': bool(steam_id()), 'connected': ready(), 'name': str(value.get('name') or '')[:64], 'sync': sync_on(), 'checked': WATCH.get('at'), 'problem': WATCH.get('problem', '')}
+    return {'signed_in': bool(steam_id()), 'connected': ready(), 'name': str(value.get('name') or '')[:64], 'sync': sync_on(), 'hours': hours_on(), 'checked': WATCH.get('at'), 'problem': WATCH.get('problem', '')}
 
 
 # ---------------------------------------------------------------- signing in, on Steam's own page
@@ -421,34 +423,55 @@ def watch(linked, update):
 def is_picture(raw): return bool(raw) and (raw[:3] == b'\xff\xd8\xff' or raw[:8] == b'\x89PNG\r\n\x1a\n' or raw[:4] == b'RIFF')
 
 
-def cover_addresses(appid):
-    """Where this exact game's portrait cover is. Newer games keep theirs under an address only the store knows, older ones at a fixed one."""
-    out, base = [], 'https://shared.steamstatic.com/store_item_assets/'
+def cover_places(appids, ask=True):
+    """{appid: [addresses]} of each game's own portrait cover, asked for all at once. Newer games keep theirs under an address only the store knows, older ones at a fixed one."""
+    base, out, found = 'https://shared.steamstatic.com/store_item_assets/', {}, {}
     try:
-        items = (read('cover', input_json=json.dumps({'ids': [{'appid': appid}], 'context': {'language': 'english', 'country_code': 'GB'}, 'data_request': {'include_assets': True}})).get('response') or {}).get('store_items') or []
-        assets = next((i['assets'] for i in items if isinstance(i, dict) and i.get('appid') == appid and isinstance(i.get('assets'), dict)), {})
-        place = str(assets.get('asset_url_format') or '')
+        items = [] if not ask else (read('cover', input_json=json.dumps({'ids': [{'appid': a} for a in appids], 'context': {'language': 'english', 'country_code': 'GB'}, 'data_request': {'include_assets': True}})).get('response') or {}).get('store_items') or []
+        found = {i['appid']: i['assets'] for i in items if isinstance(i, dict) and type(i.get('appid')) is int and isinstance(i.get('assets'), dict)}
+    except (SteamError, AttributeError, TypeError): pass
+    for appid in appids:
+        assets, own = found.get(appid) or {}, []; place = str(assets.get('asset_url_format') or '')
         if re.fullmatch(rf'steam/apps/{appid}/\$\{{FILENAME\}}(\?t=\d{{1,12}})?', place):
             for size in ('library_capsule_2x', 'library_capsule'):
                 name = str(assets.get(size) or '')
-                if re.fullmatch(r'(?:[0-9a-f]{40}/)?[\w.-]{1,120}\.(?:jpg|png|webp)', name): out.append(base + place.replace('${FILENAME}', name))
-    except (SteamError, AttributeError, TypeError): pass
-    return list(dict.fromkeys(out + [f'{base}steam/apps/{appid}/{name}' for name in ('library_600x900_2x.jpg', 'library_600x900.jpg')]))
+                if re.fullmatch(r'(?:[0-9a-f]{40}/)?[\w.-]{1,120}\.(?:jpg|png|webp)', name): own.append(base + place.replace('${FILENAME}', name))
+        out[appid] = list(dict.fromkeys(own + [f'{base}steam/apps/{appid}/{name}' for name in ('library_600x900_2x.jpg', 'library_600x900.jpg')]))
+    return out
 
 
-def details(title, appid, prefer='steam', has_cover=False):
-    """{'attrs', 'cover': bytes or None, 'again': Wikipedia couldn't be reached}.
+def cover_addresses(appid): return cover_places([appid])[appid]
+
+
+def own_cover(addresses):
+    """(picture or None, try again later): a game without a cover is not the same as Steam being out of reach."""
+    for url in addresses:
+        try:
+            if is_picture(raw := artwork.download(url, artwork.MAX_IMAGE, 'steam')): return raw, False
+        except ValueError as error:
+            if re.search(r'Could not reach|limiting requests|\(5\d\d\)', str(error)): return None, True
+    return None, False
+
+
+def covers(appids, ask=True):
+    """Yields (appid, picture or None, try again later), a few at a time. Steam's pictures come from a network made for that, so there is no need to go one by one."""
+    with ThreadPoolExecutor(6) as pool:
+        jobs = {pool.submit(own_cover, places): a for a, places in cover_places(appids, ask).items()}
+        for job in as_completed(jobs):
+            try: yield (jobs[job], *job.result())
+            except Exception as error: print('Loading a cover failed:', type(error).__name__); yield jobs[job], None, False
+
+
+def details(title, appid, prefer='steam', has_cover=False, ready=None):
+    """{'attrs', 'cover': bytes or None, 'again': Wikipedia couldn't be reached, 'asked': whether it had to be asked anything}.
 
     Steam's own cover is certain to be the right game. So are the facts, where Wikidata lists the game's Steam number.
+    prefer 'facts': Steam was asked for its cover already. ready: what lookup.steam_batch found for this game and others.
     Only without one is the first article that fits the title used, and never one that belongs to another Steam game.
     """
-    appid, attrs, page, again = int(appid), {}, None, ''
+    appid, attrs, page, again, asked_it = int(appid), {}, None, '', not ready
     def from_steam():
-        for url in cover_addresses(appid):
-            try:
-                if is_picture(raw := artwork.download(url, artwork.MAX_IMAGE, 'steam')): return raw
-            except ValueError: pass
-        return None
+        return own_cover(cover_addresses(appid))[0]
     def from_wikipedia():
         url = artwork.picture(((page or {}).get('thumbnail') or {}).get('source'))
         try: raw = artwork.download(url, artwork.MAX_IMAGE, 'wikipedia') if url and artwork.allowed(url) else None
@@ -456,9 +479,9 @@ def details(title, appid, prefer='steam', has_cover=False):
         return raw if is_picture(raw) else None
     cover = from_steam() if prefer == 'steam' and not has_cover else None
     try:
-        item = lookup.steam_item(appid); found = lookup.details('games', item, title) if item else None
+        item = ready['items'].get(appid) if ready else lookup.steam_item(appid); found = (lookup.details('games', item, title, ready) if ready else lookup.details('games', item, title)) if item else None
         if not found or not cover and not has_cover:
-            asked = set(loose(title).split()) - {'the', 'a', 'of', 'and'}
+            asked_it = True; asked = set(loose(title).split()) - {'the', 'a', 'of', 'and'}
             fits = lambda p: len(asked & set(loose(lookup.bare(str(p.get('title', '')))).split())) >= max(1, round(.6 * len(asked)))
             pages = lookup.pages('games', title, pictures=True)
             if item: page = next((p for p in pages if p['pageprops']['wikibase_item'] == item), None)
@@ -468,5 +491,5 @@ def details(title, appid, prefer='steam', has_cover=False):
                     if not facts.get('steam') or appid in facts['steam']: page, found = p, facts; break
         attrs = {k: v for k, v in (found or {}).get('attrs', {}).items() if k in ('creator', 'genre', 'year', 'links')}
     except ValueError as error: again = str(error)
-    if not cover and not has_cover: cover = from_wikipedia() or (from_steam() if prefer != 'steam' and not again else None)
-    return {'attrs': attrs, 'cover': cover, 'again': again}
+    if not cover and not has_cover: cover = from_wikipedia() or (from_steam() if prefer not in ('steam', 'facts') and not again else None)
+    return {'attrs': attrs, 'cover': cover, 'again': again, 'asked': asked_it}

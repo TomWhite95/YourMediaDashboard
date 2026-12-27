@@ -16,7 +16,7 @@
 Steam is entirely optional. If you never connect it, this app never contacts your Steam account.
 
 - **Your password never comes here.** You sign in on `steamcommunity.com`, and Steam tells the app your public Steam ID. It never sees, saves or shares your password or Steam Guard code.
-- **It only reads.** Steam shares your games and achievements only with a free key you make yourself at [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). The app uses it for your games and hours, your name and current game, and achievements. It never buys, trades, posts or changes anything. The full list of requests is at the top of [`dashboard/steam.py`](../dashboard/steam.py).
+- **It only reads.** Steam shares your games and achievements only with a free key you make yourself at [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). The app uses it for your games and hours (every 15 minutes while your dashboard is on), your name and current game, and achievements. It never buys, trades, posts or changes anything. The full list of requests is at the top of [`dashboard/steam.py`](../dashboard/steam.py).
 - **Your key stays on your PC,** encrypted for your Windows account. It is sent to Steam and nowhere else. It is never put in a backup, a log or a guide, never shown again, and never given to friends or your AI.
 - **Treat the key like a password.** Don't give it to anyone who asks. You can cancel it on the same Steam page.
 - **RetroAchievements** is optional too, and its key is kept the same way: encrypted on your PC, sent only to that site, and left out of backups.

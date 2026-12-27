@@ -1,4 +1,6 @@
 [
+ {"version": "3.1.1", "date": "2026-12-27", "title": "Steam is a lot quicker", "parts": [
+  {"name": "Steam", "points": ["Covers for a Steam import come in several at a time, straight from Steam. Genre, developer and year follow, many games per request.", "Hours keep themselves up to date, every 15 minutes. Hours you typed yourself stay. You can switch it off under Settings, Connections."]}]},
  {"version": "3.1.0", "date": "2026-12-27", "title": "Tidier friends on your home page, and an emoji for your categories", "parts": [
   {"name": "Home page", "points": ["The snapshot, Achievement Feed and Completion Feed fold, and stay the way you left them.", "Championships are right next to your friends: press one to see how it stands.", "Achievement HQ is in the menu on the left, so its banner is gone from here."]},
   {"name": "Your Overlay", "points": ["Emulators, game collections and names like game.exe can have several walkthroughs. The window title says which one opens, also when you start another game in the same program.", "If the title doesn’t say, it asks, with the ones already linked there first. Links you had stay."]},

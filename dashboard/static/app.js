@@ -736,6 +736,7 @@ $('#modal-root').addEventListener('submit',async e=>{
  }
  if(e.target.id!=='entry-form')return;e.preventDefault();let form=e.target;let f=new FormData(form),type=form.dataset.type,id=form.dataset.itemId;
  let attrs={};fields[type].forEach(([key])=>attrs[key]=String(f.get(key)||''));
+ if(id&&type==='games'&&form.querySelector('[name="length"]')?.defaultValue===attrs.length)delete attrs.length; // not touched here: Steam may have added hours in the meantime
  if(form.elements.private)attrs.private=form.elements.private.checked?'yes':'';
  if(type==='shows'&&attrs.scope!=='One season')attrs.series_number='';
  if(type==='books' && attrs.progress_percent.trim()!==''){

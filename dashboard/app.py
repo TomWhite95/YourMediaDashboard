@@ -17,7 +17,7 @@ from suite import Profile
 import artwork, clubs, episodes, guidein, guides, importer, layout, lookup, noai, releases, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='3.1.0'
+VERSION='3.1.1'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -980,43 +980,97 @@ def fill_started(c,before,fresh):
  row=c.execute("SELECT value FROM settings WHERE key='steam_fill'").fetchone();old=json.loads(row['value']) if row else {}
  c.execute("INSERT INTO settings(key,value) VALUES('steam_fill',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(json.dumps({'total':(max(old.get('total',0),before) if before else 0)+fresh}),))
 
-WAITING="SELECT COUNT(*) FROM steam_games WHERE details IN ('wikipedia','steam','redo')"
+WAITING="SELECT COUNT(*) FROM steam_games WHERE details IN ('wikipedia','steam','facts','redo')"
+
+def keep_picture(raw):
+ name='user-'+secrets.token_hex(16)+('.jpg' if raw[:2]==b'\xff\xd8' else '.png' if raw[:4]==b'\x89PNG' else '.webp');(MEDIA/name).write_bytes(raw);return name
+def drop_picture(name):
+ if name and re.fullmatch(r'user-[a-f0-9]{32}\.\w+',name):(MEDIA/name).unlink(missing_ok=True)
+
+def steam_covers():
+ """Steam's own covers, for up to 40 games at once. None: nobody is waiting. True: Steam is out of reach for now."""
+ with db() as c:
+  c.execute("UPDATE steam_games SET details='facts' WHERE details='steam' AND item_id IN (SELECT id FROM items WHERE cover IS NOT NULL AND cover!='')")
+  rows={r['appid']:r['item_id'] for r in c.execute("SELECT appid,item_id FROM steam_games WHERE details='steam' ORDER BY item_id LIMIT 40")}
+ if not rows:return None
+ away=False
+ for appid,raw,again in steam.covers(list(rows),steam.ready()):  # nothing is asked of Steam itself after disconnecting
+  if again:away=True;continue
+  name=keep_picture(raw) if raw else None
+  with db() as c:
+   # The entry may have been deleted, or given another cover, while this one was on its way.
+   if name and c.execute("UPDATE items SET cover=? WHERE id=? AND (cover IS NULL OR cover='')",('/static/assets/'+name,rows[appid])).rowcount:name=None
+   c.execute("UPDATE steam_games SET details='facts' WHERE item_id=? AND details='steam'",(rows[appid],))
+  drop_picture(name)
+ return away
 
 def steam_filler():
- """Looks up the games a Steam import added, one at a time and slowly, so nobody's website is flooded.
+ """Looks up the games a Steam import added. First the covers, straight from Steam and several at a time. Then the facts, from
+ Wikipedia and slowly, so nobody's website is flooded; there one request asks about many games.
 
- details: 'steam' or 'wikipedia' (whose cover to try first) while waiting, 'redo' for games added by 1.6.0, which took the first
- cover Wikipedia had, then 'exact' or 'none'. Only empty fields are filled in. A redo replaces what the import itself wrote, and
- only in entries nobody has touched since.
+ details: 'steam' while waiting for Steam's cover, then 'facts'. 'wikipedia' takes that one's cover first. 'redo' is for games added by
+ 1.6.0, which took the first cover Wikipedia had. Then 'exact' or 'none'. Only empty fields are filled in. A redo replaces what the
+ import itself wrote, and only in entries nobody has touched since.
  """
- misses=asked=0
+ misses=0;pause=lambda usual:float(os.environ.get('MEDIA_STEAM_PAUSE',usual))
  while True:
-  if steam.ready() and time.time()-asked>3600:
-   asked=time.time()
-   try:note_played(steam.games())
-   except Exception:pass  # asked again in an hour, or when the Steam page is opened
-  with db() as c:row=c.execute("SELECT s.appid,s.details,i.*,i.updated_at=i.created_at AS untouched FROM steam_games s JOIN items i ON i.id=s.item_id WHERE s.details IN ('wikipedia','steam','redo') ORDER BY s.item_id LIMIT 1").fetchone()
-  if not row:steam_filler.wake.wait(60);steam_filler.wake.clear();continue
-  redo=row['details']=='redo' and bool(row['untouched'])
-  try:found=steam.details(row['title'],row['appid'],'wikipedia' if row['details']=='wikipedia' else 'steam',bool(row['cover']) and not redo)
-  except Exception as e:print('Looking up a game failed:',type(e).__name__);found={'attrs':{},'cover':None,'again':''}
-  retry=bool(found['again']) and misses<8;misses=misses+1 if found['again'] else 0;name=None;steam_filler.stuck=retry and misses>1
-  if found['cover'] and not (retry and redo):
-   ext='jpg' if found['cover'][:2]==b'\xff\xd8' else 'png' if found['cover'][:4]==b'\x89PNG' else 'webp'
-   name='user-'+secrets.token_hex(16)+'.'+ext;(MEDIA/name).write_bytes(found['cover'])
-  spare=name
-  with db() as c:
-   c.execute('BEGIN IMMEDIATE');now=c.execute('SELECT attrs,cover,updated_at=created_at AS untouched FROM items WHERE id=?',(row['id'],)).fetchone()
-   if now:
-    replace=redo and bool(now['untouched']);attrs=json.loads(now['attrs'] or '{}')
-    attrs.update({k:v for k,v in clean_attrs(found['attrs']).items() if replace or not str(attrs.get(k) or '').strip()})
-    cover=now['cover']
-    if name and (replace or not cover):cover='/static/assets/'+name;spare=Path(now['cover']).name if now['cover'] else None
-    c.execute('UPDATE items SET attrs=?,cover=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),cover,row['id']))
-    if not retry:c.execute('UPDATE steam_games SET details=? WHERE item_id=?',('exact' if found['attrs'] or cover else 'none',row['id']))
-  if spare and re.fullmatch(r'user-[a-f0-9]{32}\.\w+',spare):(MEDIA/spare).unlink(missing_ok=True)
-  time.sleep(min(600,30*misses) if retry else float(os.environ.get('MEDIA_STEAM_PAUSE','1.5')))
+  try:away=steam_covers()
+  except Exception as e:print('Loading covers failed:',type(e).__name__);away=True
+  if away:
+   misses+=1;steam_filler.stuck=misses>1
+   if misses<8:time.sleep(min(600,15*misses));continue
+   with db() as c:c.execute("UPDATE steam_games SET details='facts' WHERE details='steam'")
+  if away is not None:misses=0;steam_filler.stuck=False;continue
+  with db() as c:rows=c.execute("SELECT s.appid,s.details,i.*,i.updated_at=i.created_at AS untouched FROM steam_games s JOIN items i ON i.id=s.item_id WHERE s.details IN ('wikipedia','facts','redo') ORDER BY s.item_id LIMIT 16").fetchall()
+  if not rows:steam_filler.wake.wait(60);steam_filler.wake.clear();continue
+  try:ready=lookup.steam_batch([r['appid'] for r in rows])
+  except Exception:ready=None  # one at a time then, which also tells whether it can be reached at all
+  for row in rows:
+   redo=row['details']=='redo' and bool(row['untouched'])
+   try:found=steam.details(row['title'],row['appid'],row['details'] if row['details'] in ('wikipedia','facts') else 'steam',bool(row['cover']) and not redo,ready)
+   except Exception as e:print('Looking up a game failed:',type(e).__name__);found={'attrs':{},'cover':None,'again':'','asked':True}
+   retry=bool(found['again']) and misses<8;misses=misses+1 if found['again'] else 0;steam_filler.stuck=retry and misses>1
+   spare=name=keep_picture(found['cover']) if found['cover'] and not (retry and redo) else None
+   with db() as c:
+    c.execute('BEGIN IMMEDIATE');now=c.execute('SELECT attrs,cover,updated_at=created_at AS untouched FROM items WHERE id=?',(row['id'],)).fetchone()
+    if now:
+     replace=redo and bool(now['untouched']);attrs=json.loads(now['attrs'] or '{}')
+     attrs.update({k:v for k,v in clean_attrs(found['attrs']).items() if replace or not str(attrs.get(k) or '').strip()})
+     cover=now['cover']
+     if name and (replace or not cover):cover='/static/assets/'+name;spare=Path(now['cover']).name if now['cover'] else None
+     c.execute('UPDATE items SET attrs=?,cover=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),cover,row['id']))
+     if not retry:c.execute('UPDATE steam_games SET details=? WHERE item_id=?',('exact' if found['attrs'] or cover else 'none',row['id']))
+   drop_picture(spare)
+   if retry:time.sleep(min(600,30*misses));break
+   if found['asked']:time.sleep(pause('1.5'))
+   with db() as c:
+    if c.execute("SELECT 1 FROM steam_games WHERE details='steam' LIMIT 1").fetchone():break  # another import: its covers go first
+  else:
+   if ready:time.sleep(pause('1.5'))
 steam_filler.wake=threading.Event();steam_filler.stuck=False
+
+def new_hours(owned):
+ """Hours that Steam wrote follow Steam. A number someone typed or cleared is theirs, and is never replaced."""
+ played={g['appid']:h for g in owned if (h:=steam.hours(g['minutes']))};n=0
+ with LOCK,db() as c:
+  c.execute('BEGIN IMMEDIATE')
+  for r in c.execute('SELECT s.item_id,s.appid,s.hours,i.attrs FROM steam_games s JOIN items i ON i.id=s.item_id').fetchall():
+   now=played.get(r['appid']);attrs=json.loads(r['attrs'] or '{}')
+   if not now or now==r['hours'] or str(attrs.get('length') or '').strip()!=(r['hours'] or ''):continue
+   attrs['length']=now;n+=1
+   c.execute('UPDATE items SET attrs=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),r['item_id']));c.execute('UPDATE steam_games SET hours=? WHERE item_id=?',(now,r['item_id']))
+ return n
+
+def steam_hours():
+ """Asks Steam for everyone's hours when the dashboard starts and every quarter of an hour: one request for all games."""
+ while True:
+  if steam.ready():
+   try:
+    owned=steam.games(fresh=True);note_played(owned)
+    if steam.hours_on():new_hours(owned)
+   except Exception:pass  # asked again next time, or when the Steam page is opened
+  steam_hours.wake.wait(900);steam_hours.wake.clear()
+steam_hours.wake=threading.Event()
 
 def several_filler():
  """Covers and details for entries that were added together, one at a time. Only empty fields, and never what someone changed since."""
@@ -2143,10 +2197,11 @@ class App(BaseHTTPRequestHandler):
    self.result(self.steam_filling());return True
   if part=='sync' and method=='POST':
    with steam.LOCK:
-    if steam.saved():steam.write({**steam.saved(),'sync':self.parse_body(200).get('on') is True})
-   steam.WAKE.set();self.result(steam.public());return True
+    body=self.parse_body(200)
+    if steam.saved():steam.write({**steam.saved(),**({'hours':body['hours'] is True} if 'hours' in body else {'sync':body.get('on') is True})})
+   steam.WAKE.set();steam_hours.wake.set();self.result(steam.public());return True
   if not steam.ready():self.error('Connect Steam first.',409);return True
-  if part=='check' and method=='POST':steam.WAKE.set();self.result({'ok':True});return True
+  if part=='check' and method=='POST':steam.WAKE.set();steam_hours.wake.set();self.result({'ok':True});return True
   if part=='library' and method=='GET':self.result({'games':self.steam_library(q.get('fresh',[''])[0]=='1'),'last':self.steam_last(),'filling':self.steam_filling()});return True
   if part=='game' and method=='GET':self.result(self.steam_game(q.get('title',[''])[0],q.get('appid',[''])[0]));return True
   if part=='retry' and method=='POST':
@@ -2168,8 +2223,8 @@ class App(BaseHTTPRequestHandler):
   with db() as c:
    n={r[0]:r[1] for r in c.execute('SELECT details,COUNT(*) FROM steam_games GROUP BY details')}
    old=c.execute("SELECT COUNT(*) FROM steam_games s JOIN items i ON i.id=s.item_id WHERE s.details='done' AND i.updated_at=i.created_at").fetchone()[0]
-  left=sum(n.get(k,0) for k in ('wikipedia','steam','redo'))
-  return {'left':left,'done':n.get('done',0)+n.get('exact',0),'none':n.get('none',0),'old':old,'total':max(left,json.loads(setting('steam_fill') or '{}').get('total',0)),'stuck':steam_filler.stuck and left>0}
+  left=sum(n.get(k,0) for k in ('wikipedia','steam','facts','redo'))
+  return {'left':left,'covers':n.get('steam',0),'done':n.get('done',0)+n.get('exact',0),'none':n.get('none',0),'old':old,'total':max(left,json.loads(setting('steam_fill') or '{}').get('total',0)),'stuck':steam_filler.stuck and left>0}
  @staticmethod
  def steam_last():
   batches=json.loads(setting('steam_imports') or '[]')
@@ -2177,6 +2232,7 @@ class App(BaseHTTPRequestHandler):
  @staticmethod
  def steam_library(fresh=False):
   owned=steam.games(fresh=fresh);note_played(owned)
+  if steam.hours_on():new_hours(owned)
   with db() as c:
    items=[{'id':r['id'],'title':r['title'],'length':json.loads(r['attrs'] or '{}').get('length','')} for r in c.execute("SELECT id,title,attrs FROM items WHERE type='games' ORDER BY id")]
    links={r['appid']:{'item':r['item_id'],'hours':r['hours']} for r in c.execute('SELECT * FROM steam_games')}
@@ -2237,7 +2293,8 @@ class App(BaseHTTPRequestHandler):
     now=c.execute('SELECT attrs FROM items WHERE id=?',(item,)).fetchone()
     if not now:continue
     attrs=json.loads(now['attrs'] or '{}')
-    if written is not None and attrs.get('length')==written:
+    steams=c.execute('SELECT hours FROM steam_games WHERE item_id=?',(item,)).fetchone()  # may have grown since
+    if written is not None and attrs.get('length') in (written,steams and steams['hours']):
      attrs['length']=before;c.execute('UPDATE items SET attrs=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),item))
     c.execute('DELETE FROM steam_games WHERE item_id=?',(item,));restored+=1
     if link and not c.execute('SELECT 1 FROM steam_games WHERE appid=?',(link[0],)).fetchone():c.execute('INSERT INTO steam_games(item_id,appid,hours) VALUES(?,?,?)',(item,*link))
@@ -2590,7 +2647,7 @@ if __name__=='__main__':
  except OSError as e:
   raise SystemExit(f'\nCould not start at http://{HOST}:{PORT}: {e}\nAnother program is probably using that port.')
  start_peers();start_phone();new_overlay_key()
- threading.Thread(target=steam.watch,args=(steam_guides,steam_update),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start();os.environ.get('MEDIA_WATCH')=='0' or threading.Thread(target=release_watcher,daemon=True).start()
+ threading.Thread(target=steam.watch,args=(steam_guides,steam_update),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=steam_hours,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start();os.environ.get('MEDIA_WATCH')=='0' or threading.Thread(target=release_watcher,daemon=True).start()
  with server as http:
   print(f'\n{PROFILE.owner()} dashboard (Your Media Dashboard {VERSION}) is ready: http://{HOST}:{PORT}',flush=True)
   if os.environ.get('MEDIA_OPEN_BROWSER')=='1':

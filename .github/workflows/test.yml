@@ -53,6 +53,9 @@ jobs:
       - run: python tests/live_tv.py
         if: runner.os == 'Linux'
         continue-on-error: true
+      - run: python tests/live_steam.py
+        if: runner.os == 'Linux'
+        continue-on-error: true
       # The whole installer, so a release can't be the first time it is built.
       - run: python tools/build.py --bundle-python
         if: runner.os == 'Windows'
