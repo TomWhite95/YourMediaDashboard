@@ -67,9 +67,21 @@ def clean_one(raw, kept_id=''):
 
 def clean(raw):
     out = {}
-    for item in (raw if isinstance(raw, list) else [])[:MOST]:
+    for item in (raw if isinstance(raw, list) else [])[:MOST * 2]:  # those found again may come on top
         if (one := clean_one(item)) and one['id'] not in out: out[one['id']] = one
     return list(out.values())
+
+
+def found_again(libraries, rows):
+    """Entries whose library is gone, as after going back a version and forward again, or a backup of one without the other: they get one again.
+    rows: (type, attributes). Returns the libraries, with those added."""
+    known, lost = {l['id'] for l in libraries}, {}
+    for kind, attrs in rows:
+        if ID.fullmatch(kind) and kind not in known: lost.setdefault(kind, set()).update(attrs)
+    for kind in sorted(lost)[:MOST]:
+        extra = sorted((k for k in lost[kind] if re.fullmatch(r'extra_\d{1,3}', k)), key=lambda k: int(k[6:]))
+        libraries = [*libraries, clean_one({'name': 'Found again' + (f' {len(libraries) + 1}' if libraries else ''), 'one': 'Entry', 'fields': {k: '' for k in FIELDS if k in lost[kind]}, 'extra': [{'key': k, 'label': 'Field ' + k[6:], 'kind': 'text'} for k in extra]}, kind)]
+    return libraries
 
 
 # ---------------------------------------------------------------- the places to look

@@ -38,6 +38,12 @@ class Server(unittest.TestCase):
         a.api('/own/delete', {'id': lib, 'confirm': 'DELETE'}); self.assertEqual([i['id'] for i in a.api('/items')['items']], [game]); self.assertEqual((a.api('/profile')['own'], lib in a.api('/profile')['covers']), ([], False))
         self.refused('/items', {'type': lib, 'title': 'x', 'attrs': {'status': 'Completed'}}, ''); self.refused('/items', {'type': 'own-made0up', 'title': 'x', 'attrs': {'status': 'Completed'}}, '')
 
+    def test_after_going_back_a_version(self):
+        # an older version doesn't know the library, and leaves it out when it saves the profile
+        a = self.a; lib = self.build(); a.api('/items', {'type': lib, 'title': 'Kite Race', 'attrs': {'status': 'Completed', 'creator': 'Ada Finch', 'extra_1': '2-4'}}); a.stop()
+        f = a.data / 'profile.json'; p = json.loads(f.read_text(encoding='utf-8')); p.pop('own'); f.write_text(json.dumps(p), encoding='utf-8'); a.start()
+        l = a.api('/profile')['own'][0]; self.assertEqual((l['id'], l['name'], l['extra'][0]['key']), (lib, 'Found again', 'extra_1')); self.assertEqual(a.api('/items')['items'][0]['attrs']['extra_1'], '2-4')
+
     def test_nothing_from_it_reaches_a_friend(self):
         a, b = self.a, Dashboard('Bea')
         try:
@@ -59,7 +65,12 @@ class Shapes(unittest.TestCase):
         l = ownlibs.clean([{'id': 'games', 'name': '<b>Zines</b>' + 'x' * 90, 'icon': '👩‍🚀', 'fields': {'creator': '', 'nope': 'x', 'year': 'When"'}, 'extra': [{'label': 'A', 'key': 'extra_4'}, {'label': 'B', 'key': 'extra_4'}, {'label': '', 'key': 'extra_9'}, {'label': 'C', 'key': '_x', 'kind': 'script'}], 'source': 'nope'}])[0]
         self.assertRegex(l['id'], r'^own-'); self.assertNotRegex(l['name'], '[<>]'); self.assertLessEqual(len(l['name']), 30); self.assertEqual((l['icon'], l['source'], l['fields']), ('👩‍🚀', 'none', {'creator': 'Made by', 'year': 'When'}))
         self.assertEqual(([e['key'] for e in l['extra']], l['extra'][2]['kind']), (['extra_4', 'extra_5', 'extra_6'], 'text')); self.assertEqual(ownlibs.clean([l])[0], l)
-        self.assertLessEqual(len(ownlibs.clean([{'name': f'L{n}'} for n in range(40)])), ownlibs.MOST)
+        self.assertLessEqual(len(ownlibs.clean([{'name': f'L{n}'} for n in range(40)])), ownlibs.MOST * 2)
+
+
+    def test_a_lost_library_is_found_again(self):
+        one = ownlibs.clean([{'id': 'own-aaaa', 'name': 'Zines'}]); again = ownlibs.found_again(one, [('own-aaaa', ['creator']), ('own-bbbb', ['creator', 'status', 'extra_12']), ('own-bbbb', ['year', 'extra_3']), ('games', ['genre'])])
+        self.assertEqual([l['id'] for l in again], ['own-aaaa', 'own-bbbb']); self.assertEqual((list(again[1]['fields']), [e['key'] for e in again[1]['extra']], again[1]['next']), (['creator', 'year'], ['extra_3', 'extra_12'], 13)); self.assertEqual(ownlibs.found_again(again, [('own-bbbb', [])]), again); self.assertEqual(ownlibs.clean(again), again)
 
 
 class Places(unittest.TestCase):

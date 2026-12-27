@@ -89,6 +89,8 @@ def initialize():
   c.execute('CREATE TABLE IF NOT EXISTS guide_queue (item_id INTEGER PRIMARY KEY, appid INTEGER NOT NULL, state TEXT NOT NULL, note TEXT NOT NULL DEFAULT \'\', folder TEXT, FOREIGN KEY(item_id) REFERENCES items(id) ON DELETE CASCADE)')  # guides for many Steam games at once
   c.execute('CREATE TABLE IF NOT EXISTS steam_unlocks (appid INTEGER NOT NULL, api TEXT NOT NULL, at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(appid,api))')
   tidy_entries(c);waiting_lists(c)
+  own=PROFILE.get()['own'];again=ownlibs.found_again(own,[(r[0],[k for k,v in json.loads(r[1] or '{}').items() if v]) for r in c.execute("SELECT type,attrs FROM items WHERE type LIKE 'own-%'")])
+  if len(again)>len(own):PROFILE.save({'own':again})
   if not c.execute("SELECT 1 FROM settings WHERE key='walkthrough_key'").fetchone(): c.execute("INSERT INTO settings(key,value) VALUES('walkthrough_key',?)",(secrets.token_hex(32),))
 
 def note_version():
