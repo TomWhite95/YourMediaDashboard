@@ -96,7 +96,7 @@ function artSearchView(box,kind){
  const say=(text,bad=false)=>{status.textContent=text;status.classList.toggle('art-bad',bad)};
  const show=list=>{
   for(const item of list){
-   const b=document.createElement('button'),about=item.name||(item.author?'By '+item.author:'');b.type='button';b.className='art-pick';b.title=about;
+   const b=document.createElement('button'),about=item.name||(item.author?'By '+item.author:'');b.type='button';b.className='art-pick'+(kind==='cover'&&coverLook(artType)?' cv':'');if(kind==='cover'){const [w,h]=coverSize(coverLook(artType));b.style.setProperty('--cr',w/h)}b.title=about;
    const img=document.createElement('img');img.loading='lazy';img.referrerPolicy='no-referrer';img.src=item.thumb;img.alt=`${kind==='cover'?'Cover':'Wallpaper'} option${about?': '+about:''}`;
    b.append(img);if(item.name){const label=document.createElement('span');label.textContent=item.name;b.append(label)}
    b.addEventListener('click',()=>choose(item,b));grid.append(b);
@@ -109,7 +109,7 @@ function artSearchView(box,kind){
    const r=await api('/art/images?'+new URLSearchParams({type:artType,source:box.source,shape:kind,id:game,page,season}));if(mine!==ticket||!panel.isConnected)return;
    show(r.images);
    more.classList.toggle('hidden',!r.more);
-   say(grid.children.length?'Tap a picture to use it.':`No ${kind==='cover'?'covers':'wallpapers'} found for this one.`);
+   say(grid.children.length?(r.note?r.note+' ':'')+'Tap a picture to use it.':`No ${kind==='cover'?'covers':'wallpapers'} found for this one.`);
   }catch(e){if(mine===ticket)say(e.message,true)}
  };
  const pickGame=(id)=>{game=id;page=0;grid.innerHTML='';for(const b of games.children)b.classList.toggle('selected',b.dataset.game===id);load()};

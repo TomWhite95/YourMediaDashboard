@@ -63,6 +63,7 @@ python tests/test_import.py        # what each kind of spreadsheet is understood
 python tests/test_lookup.py        # Wikipedia and cover searches
 python tests/test_guidein.py       # finished guides arriving as files, pasted code, halves and mistakes
 python tests/test_bulk.py          # Guides for many Steam games at once
+python tests/test_covers.py        # The shape of covers, and searching for the matching ones
 python tests/test_noai.py          # Build without AI: reading lists and walkthroughs, 1000 G, and the finished guide
 python tests/test_ready.py         # ready-made guides, against a stand-in for GitHub
 python tests/test_update.py        # finding a newer version, against a stand-in for GitHub

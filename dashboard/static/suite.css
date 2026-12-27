@@ -150,7 +150,7 @@ a.nav-link{text-decoration:none;box-sizing:border-box}
 .type-choices button:hover,.type-choices .way:hover{border-color:var(--green);background:#f2f7f0}.type-choices button:focus-visible{outline:3px solid #688c75;outline-offset:2px}
 .date-row{display:flex;gap:8px;flex-wrap:wrap}.date-row>*{flex:1 1 118px;min-width:0;margin:0}.date-note:empty{display:none}.date-note{margin:6px 0 0}
 
-.guide-cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}.guide-card strong{color:var(--green-dark)}
+.guide-cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}.guide-cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}.cv-shapes{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important}.guide-card strong{color:var(--green-dark)}
 .steam-promise{list-style:none;margin:14px 0;padding:0;display:grid;gap:9px;font-size:14px;line-height:1.55;color:#55685a}.steam-promise li{position:relative;padding-left:26px}.steam-promise li:before{content:"✓";position:absolute;left:2px;color:var(--green);font-weight:800}.steam-promise b{color:var(--green-dark)}
 .steam-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0}.steam-tools .where-tabs{margin:0;flex-wrap:wrap}.steam-tools input[type=search]{flex:1 1 180px;max-width:280px}
 .steam-all{display:flex;gap:12px;align-items:center;margin-bottom:8px}.steam-rows{list-style:none;margin:0 0 10px;padding:0;border-top:1px solid var(--line)}
@@ -159,7 +159,7 @@ a.nav-link{text-decoration:none;box-sizing:border-box}
 .steam-save{position:sticky;bottom:0;display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;justify-content:flex-end;padding:12px 0;background:#fffdf7;border-top:1px solid var(--line)}
 .steam-last{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.steam-store{display:block;margin:12px 0 5px;font-size:13px}.soft{color:#5e6d61;font-weight:600}
 .guide-ways .way{gap:5px;letter-spacing:normal;margin:0;text-align:center}.guide-ways .way>span{margin-bottom:5px}.guide-ways small{font-size:12px;color:#5a6d5f;font-weight:600}.guide-ways .way:focus-within{outline:3px solid #668d6d;outline-offset:2px}
-@media(max-width:580px){.guide-cards.two{grid-template-columns:1fr}.steam-save{justify-content:stretch}.steam-save .button{width:100%}}
+@media(max-width:580px){.guide-cards.two,.guide-cards.three{grid-template-columns:1fr}.steam-save{justify-content:stretch}.steam-save .button{width:100%}}
 /* Covers of another shape are stretched to fit, wherever they show. */
 .media-poster img,.rotation-cover,.modal-cover-preview,.detail-img,.memory-cover,.friend-cover,.recent-cover,.v71-peer-cover img,.v72-peer-card .media-poster img,.hero-tile img{object-fit:fill}
 .steam-bar{justify-content:flex-start}.steam-bar .button:first-of-type{margin-left:auto}#steam-key input{min-width:min(340px,60vw)}
@@ -289,3 +289,15 @@ label[for=sev-text]{display:block;letter-spacing:normal;font-size:13px;margin:4p
 .lot-names{columns:220px;margin:8px 0;padding:0;list-style:none}.lot-names li{break-inside:avoid;margin:2px 0}#lot-done details{margin:8px 0}#lot-now .job-track{display:block;max-width:none;margin:10px 0}
 /* Artwork lines up along the top of every row. A card that is a button centres what is in it when the row makes it taller. */
 .v72-peer-card,.category-card{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}.rotation-cover,.rotation-placeholder{align-self:flex-start}
+/* Covers in another shape. Without a choice in Settings nothing has the class cv, and everything looks as it always has. */
+.cv.media-poster,.rotation-cover.cv,.detail-img.cv,.modal-cover-preview.cv,.memory-cover.cv,.recent-cover.cv,.art-pick.cv{aspect-ratio:var(--cr)}
+img.cv-crop,.cv-crop img,.art-pick.cv img{object-fit:cover!important}
+.cv-stack{position:relative;display:block;overflow:hidden;isolation:isolate}.media-poster .cv-stack{width:100%;height:100%}.cv-stack .cv-back,.cv-stack .cv-main{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:0;max-width:none;max-height:none}.cv-stack .cv-back{object-fit:cover!important;filter:blur(14px) brightness(.8) saturate(1.1);transform:scale(1.2);z-index:-1}.cv-stack .cv-main{object-fit:contain!important}
+.recent-cover.cv{height:auto}.recent-row .recent-cover.cv-wide{width:76px}.recent-cover .cv-back,.modal-cover-preview .cv-back{filter:blur(6px) brightness(.8)}
+.media-list .media-poster.cv{width:min(110px,calc(81px*var(--cr)));height:auto;flex:0 0 min(110px,calc(81px*var(--cr)))}
+.modal-cover-preview.cv{height:auto;width:min(240px,calc(135px*var(--cr)))}.memory-cover.cv{height:auto;width:min(300px,38vw,calc(206px*var(--cr)));max-width:none}
+.rotation-cover.cv-wide{width:min(46%,230px);flex-basis:min(46%,230px)}.media-grid:has(.media-poster.cv-wide){grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.v7-peer-detail .cv-stack{aspect-ratio:var(--cr)}.v7-peer-detail img.cv{aspect-ratio:var(--cr);height:auto}
+.cv-shape{display:block;border-radius:4px;background:#b9cdbd;border:1px solid #92ab98;margin-bottom:8px}.cv-own{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:4px 0 12px}.cv-own label{margin:0}.cv-own input{width:110px}.cv-own .button{margin:0}.cv-own .field-error{flex-basis:100%}
+.cv-try{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}.cv-try .media-poster{width:120px;border-radius:12px}.cv-try .media-poster img{border-radius:inherit}
+@media(max-width:540px){.cv-try .media-poster{width:calc(50% - 6px)}.rotation-cover.cv-wide{width:46%;flex-basis:46%}}

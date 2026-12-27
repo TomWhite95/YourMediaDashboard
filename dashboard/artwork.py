@@ -14,7 +14,7 @@ import json, os, re, secrets, urllib.error, urllib.request
 from datetime import datetime, timedelta
 from urllib.parse import quote, urlencode, urlsplit
 
-import lookup
+import covers, lookup
 
 ART_CONFIG = None  # set by app.py to a file in the data folder
 SGDB, TMDB, BOOKS, TVMAZE = 'https://www.steamgriddb.com/api/v2', 'https://api.themoviedb.org/3', 'https://openlibrary.org', 'https://api.tvmaze.com'
@@ -153,8 +153,11 @@ def search(kind, term, key, source=None):
     return {'found': [{'id': i, 'name': str(n or '')[:300], 'year': y} for i, n, y in found]}
 
 
+def shape_of(kind): return 'poster'  # app.py puts the person's own choice here; see covers.py
+
+
 def images(kind, item, shape, page, key, source=None, season=None):
-    source, out, more = source or SOURCES[kind][0], [], False
+    source, out, more, note = source or SOURCES[kind][0], [], False, ''
     if source == 'tvmaze':
         if not re.fullmatch(r'\d{1,12}', item): raise ValueError('Invalid artwork request')
         if shape == 'cover':
@@ -171,8 +174,11 @@ def images(kind, item, shape, page, key, source=None, season=None):
         out, more = out[page * 24:page * 24 + 24], len(out) > (page + 1) * 24
     elif source == 'steamgriddb':
         if not re.fullmatch(r'\d{1,12}', item): raise ValueError('Invalid artwork request')
-        params = {'types': 'static', 'nsfw': 'false', 'page': page, **({'dimensions': '600x900'} if shape == 'cover' else {})}
-        data = call('steamgriddb', {'cover': '/grids', 'hero': '/heroes', 'logo': '/logos'}[shape] + '/game/' + item, params, key)
+        params = {'types': 'static', 'nsfw': 'false', 'page': page, **({'dimensions': covers.GRIDS[shape_of(kind)]} if shape == 'cover' else {})}
+        place = {'cover': '/grids', 'hero': '/heroes', 'logo': '/logos'}[shape] + '/game/' + item
+        data = call('steamgriddb', place, params, key)
+        if shape == 'cover' and not data['data'] and shape_of(kind) != 'poster':  # nobody has made one that size: posters, then
+            first = whole(data.get('total')) in (0, None) and page == 0; data = call('steamgriddb', place, {**params, 'dimensions': '600x900'}, key); note = 'SteamGridDB has none of this game in your size, so these are 600 × 900.' if first and data['data'] else ''
         for i in data['data']:
             if isinstance(i, dict):
                 author = i.get('author') if isinstance(i.get('author'), dict) else {}
@@ -195,7 +201,7 @@ def images(kind, item, shape, page, key, source=None, season=None):
         for edition in data.get('entries') or []: covers += (edition.get('covers') or [])[:1] if isinstance(edition, dict) else []
         out = [{'url': f'https://covers.openlibrary.org/b/id/{c}-L.jpg', 'thumb': f'https://covers.openlibrary.org/b/id/{c}-M.jpg', 'author': ''} for c in dict.fromkeys(covers) if whole(c) and c > 0][:36]
         more = (page + 1) * 50 < (whole(data.get('size')) or 0)
-    return {'images': [i for i in out if allowed(i['url']) and allowed(i['thumb'])], 'more': more}
+    return {'images': [i for i in out if allowed(i['url']) and allowed(i['thumb'])], 'more': more, **({'note': note} if note else {})}
 
 
 def art_route(app, p, q, method):

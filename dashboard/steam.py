@@ -453,9 +453,10 @@ def banner(appid):
             'logo': own_cover(picture_places(appid, assets, ('library_logo', 'logo'), ('logo.png',)))[0]}
 
 
-def cover_places(appids, ask=True):
+def cover_places(appids, ask=True, wide=False):
     """{appid: [addresses]} of each game's own portrait cover, asked for all at once. Newer games keep theirs under an address only the store knows, older ones at a fixed one."""
     found = store_assets(appids) if ask else {}
+    if wide: return {a: picture_places(a, found.get(a) or {}, ('header_2x', 'header'), ('header.jpg',)) for a in appids}  # the ones its store shows
     return {a: picture_places(a, found.get(a) or {}, ('library_capsule_2x', 'library_capsule'), ('library_600x900_2x.jpg', 'library_600x900.jpg')) for a in appids}
 
 
@@ -472,10 +473,10 @@ def own_cover(addresses):
     return None, False
 
 
-def covers(appids, ask=True):
+def covers(appids, ask=True, wide=False):
     """Yields (appid, picture or None, try again later), a few at a time. Steam's pictures come from a network made for that, so there is no need to go one by one."""
     with ThreadPoolExecutor(6) as pool:
-        jobs = {pool.submit(own_cover, places): a for a, places in cover_places(appids, ask).items()}
+        jobs = {pool.submit(own_cover, places): a for a, places in cover_places(appids, ask, wide).items()}
         for job in as_completed(jobs):
             try: yield (jobs[job], *job.result())
             except Exception as error: print('Loading a cover failed:', type(error).__name__); yield jobs[job], None, False

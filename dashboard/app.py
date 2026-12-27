@@ -14,7 +14,7 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import artwork, bulk, clubs, episodes, guidein, guides, importer, layout, lookup, noai, releases, retro, samples, several, sharing, shelf, steam, theme, updates
+import artwork, bulk, clubs, covers, episodes, guidein, guides, importer, layout, lookup, noai, releases, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
 VERSION='3.3.0'
@@ -25,6 +25,7 @@ HOST=os.environ.get('MEDIA_HOST','127.0.0.1'); PORT=int(os.environ.get('MEDIA_PO
 guides.HOME=f'http://127.0.0.1:{PORT}'
 artwork.ART_CONFIG=DATA/'art-config.json';steam.FILE=DATA/'steam.json';retro.FILE=DATA/'retro.json';retro.CACHE=DATA/'retro-lists.json'  # none of them is ever part of a backup
 PROFILE=Profile(DATA,STATIC/'icons')
+artwork.shape_of=lambda kind:covers.nearest(PROFILE.get()['covers'],kind)  # so a search on SteamGridDB asks for the size that is shown
 LAUNCHER=Launcher(DATA)
 IMPORTS={}  # spreadsheets being looked at, before anything is saved
 COOKIE_NAME=f'media_session_{PORT}'
@@ -1072,7 +1073,7 @@ def steam_covers():
   rows={r['appid']:r['item_id'] for r in c.execute("SELECT appid,item_id FROM steam_games WHERE details='steam' ORDER BY item_id LIMIT 40")}
  if not rows:return None
  away=False
- for appid,raw,again in steam.covers(list(rows),steam.ready()):  # nothing is asked of Steam itself after disconnecting
+ for appid,raw,again in steam.covers(list(rows),steam.ready(),covers.nearest(PROFILE.get()['covers'],'games')=='wide'):  # nothing is asked of Steam itself after disconnecting
   if again:away=True;continue
   name=keep_picture(raw) if raw else None
   with db() as c:
@@ -2067,7 +2068,7 @@ class App(BaseHTTPRequestHandler):
    if 'name' in data and not str(data.get('name') or '').strip():self.error('Your name can’t be empty');return True
    if 'avatar_data' in data:PROFILE.set_avatar(data['avatar_data'])
    before=PROFILE.on('friends')
-   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','rotation','calendar','feed','tell_updates') if k in data}
+   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','tell_updates') if k in data}
    if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
    PROFILE.save(changes)
    if 'calendar' in changes:release_watcher.wake.set()
