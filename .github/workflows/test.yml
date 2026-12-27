@@ -28,6 +28,7 @@ jobs:
       - run: python tests/test_noai.py
       - run: python tests/test_bulk.py
       - run: python tests/test_covers.py
+      - run: python tests/test_own.py
       - run: python tests/test_guidein.py
       - run: python tests/test_shelf.py
       - run: python tests/test_ready.py
@@ -54,6 +55,9 @@ jobs:
         working-directory: phone
       # The real TVmaze and Wikipedia. Only to look at: they may be busy.
       - run: python tests/live_tv.py
+        if: runner.os == 'Linux'
+        continue-on-error: true
+      - run: python tests/live_own.py
         if: runner.os == 'Linux'
         continue-on-error: true
       - run: python tests/live_steam.py

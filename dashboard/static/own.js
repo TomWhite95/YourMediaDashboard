@@ -104,15 +104,19 @@ const OWN_PLACES={wikipedia:'Wikipedia',musicbrainz:'MusicBrainz',openlibrary:'O
 function ownLookupMount(type){
  const go=$('#lookup-go'),title=$('#edit-title'),list=$('#lookup-list'),note=$('#lookup-note'),source=ownLib(type)?.source;if(!go)return;
  if(source==='steamgriddb'){go.closest('.lookup').remove();return}  // pictures only: those are under Cover artwork
- const put={};let ticket=0;const say=(text,bad=false)=>{note.textContent=text;note.classList.toggle('art-bad',bad)};
+ const put={};let ticket=0,cover=null;const say=(text,bad=false)=>{note.textContent=text;note.classList.toggle('art-bad',bad)};
  const use=async(hit,button)=>{
   const mine=++ticket;for(const b of list.children)b.classList.toggle('selected',b===button);say('One moment…');
   try{
    let attrs=hit.attrs;if(source==='wikipedia')attrs={...attrs,...(await api('/own/facts?'+new URLSearchParams({lib:type,id:hit.id}))).attrs};if(mine!==ticket||!go.isConnected)return;
    title.value=hit.title;const did=[];
    for(const [key,label] of fields[type]){const input=$('#field-'+key);if(!input)continue;const before=put[key]!==undefined&&input.value===put[key];if(input.value&&!before||!attrs[key]&&!before)continue;input.value=attrs[key]||'';put[key]=input.value;if(input.value)did.push(label.toLowerCase())}
-   const box=$('#edit-cover')?.parentElement.querySelector('.art-box');let art='';
-   if(hit.cover&&box&&!$('#edit-cover').files.length)try{artType=type;const file=await artFile(hit.cover,'cover',source);if(mine!==ticket||!go.isConnected)return;artPut(box,'cover',file,`From ${OWN_PLACES[source]}. Save the entry to keep it.`);const panel=box.querySelector('.art-panel');if(!panel.classList.contains('hidden')&&!panel.innerHTML)panel.classList.add('hidden');art=' The cover is in place too.'}catch{art=' It had no cover that could be used.'}
+   // The cover it put in before goes when you pick another. One you chose yourself stays.
+   const input=$('#edit-cover'),box=input?.parentElement.querySelector('.art-box'),now=input?.files[0];let art='';
+   if(box&&(!now||now===cover)){
+    if(cover){input.value='';artChosen(box,null);cover=null}
+    if(hit.cover)try{artType=type;const file=await artFile(hit.cover,'cover',source);if(mine!==ticket||!go.isConnected)return;artPut(box,'cover',file,`From ${OWN_PLACES[source]}. Save the entry to keep it.`,true);cover=input.files[0];art=' The cover is in place too.'}catch{art=' Its cover couldn’t be fetched.'}
+   }
    say((did.length?`Filled in ${did.join(', ')}.`:'It had nothing to add to what you have.')+art+' Check it, then save.');
   }catch(e){if(mine===ticket)say(e.message,true)}
  };

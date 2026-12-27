@@ -17,7 +17,7 @@ from suite import Profile
 import artwork, bulk, clubs, covers, episodes, guidein, guides, importer, layout, lookup, noai, ownlibs, releases, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='3.3.0'
+VERSION='4.0.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'

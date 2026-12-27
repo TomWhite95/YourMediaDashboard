@@ -19,8 +19,8 @@ The installer appears in `build/`, next to its SHA-256 fingerprint.
 Change `VERSION` and push. When the tests are green, either draft a new release on GitHub with a matching tag (`v` and the version) and publish it, or push the tag yourself:
 
 ```
-git tag v3.3.0
-git push origin v3.3.0
+git tag v4.0.0
+git push origin v4.0.0
 ```
 
 [The release workflow](../.github/workflows/release.yml) runs the tests, and builds the installer on Windows, which takes a few minutes. It attaches the installer to the release you published, or to a new **draft** if there isn't one yet. Try a draft, then publish it.
@@ -64,6 +64,7 @@ python tests/test_lookup.py        # Wikipedia and cover searches
 python tests/test_guidein.py       # finished guides arriving as files, pasted code, halves and mistakes
 python tests/test_bulk.py          # Guides for many Steam games at once
 python tests/test_covers.py        # The shape of covers, and searching for the matching ones
+python tests/test_own.py           # Experimental: libraries people make themselves
 python tests/test_noai.py          # Build without AI: reading lists and walkthroughs, 1000 G, and the finished guide
 python tests/test_ready.py         # ready-made guides, against a stand-in for GitHub
 python tests/test_update.py        # finding a newer version, against a stand-in for GitHub

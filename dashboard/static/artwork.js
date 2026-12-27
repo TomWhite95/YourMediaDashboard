@@ -85,10 +85,10 @@ function artGoogle(box,kind){
  drop.addEventListener('drop',e=>{e.preventDefault();const file=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));file?take(file):say('Your browser only passed on a link. Copy the picture and paste it instead.',true)});
 }
 // The chosen picture goes into the normal file box, as if it had been uploaded.
-function artPut(box,kind,file,text){
+function artPut(box,kind,file,text,quiet){
  const input=$('#edit-'+kind),transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;
  const remove=$('#remove-'+kind);if(remove)remove.checked=false;
- artChosen(box,URL.createObjectURL(file),text);box.querySelector('.art-open').click();
+ artChosen(box,URL.createObjectURL(file),text);if(!quiet)box.querySelector('.art-open').click();
 }
 function artSearchView(box,kind){
  const panel=box.querySelector('.art-panel'),site=ART_SITES[box.source],ask=ART_ASK[artType];

@@ -56,7 +56,9 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **TV your way.** Add a whole show, or one season at a time. Either way, the year and total watching time are filled in.
 
-**Find covers.** Search without leaving the page. Covers of another size are stretched to 600 × 900.
+**Covers in your shape.** They're 600 × 900 posters, and stay that way unless you change it. Under **Settings → Look → Cover size and fit**, choose 660 × 930, square, SteamGridDB's wide 920 × 430, or a size of your own, for everything or for one library. Then say what happens to a picture of another shape: stretch it, cut it to fit, or show all of it with a blurred copy behind. Your pictures aren't changed, so you can go back.
+
+**Find covers.** Search without leaving the page. SteamGridDB is asked for the size you chose, or the nearest it has.
 
 | For | Source | What you need |
 |---|---|---|
@@ -70,6 +72,8 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 For a wallpaper from anywhere else, choose **Google** in the wallpaper finder. It opens Google Images with large, wide pictures; copy the one you like and paste or drag it back. Google doesn't let other programs show its results.
 
 Wikipedia keeps most covers small, so they can look a little soft. Add keys during setup or in **Settings → Connections**. They stay on your PC.
+
+**Want to track something else?** You can [make a library of your own](#make-your-own-library-experimental). It's experimental, and at your own risk.
 
 ## Current Rotation
 What you have on the go, on your home page: **Active Games**, **Active TV**, **Active Books** and **Active Movies**. Every row folds.
@@ -93,6 +97,34 @@ Press **Add several** on any library page, or under **＋ Add entry**. Type or p
 
 For shows, put seasons after the name, such as `1-5`, `season 3` or `all seasons`, or tick them from the list. Every season becomes its own entry with its year, running time and the first cover that's found. Anything you have already is skipped, and one **Undo** takes it all away again.
 
+## Make your own library (experimental)
+
+> **⚠ Use this entirely at your own risk.** It is an experiment. It can break your dashboard, corrupt or lose your data, run into limits at the sites it looks things up on, or get you blocked or banned there. The developer takes no responsibility for any of that. Download a full backup first. If you aren't comfortable with that, don't use it: everything else works without it.
+
+Want to track board games, music or comics? Press **＋ Add new library** in the menu.
+
+1. Start from board games, music, comics, anime, podcasts, or nothing at all.
+2. Name it, and choose its emoji.
+3. Tick the fields you want and call them what you like, such as Director, Artist or Designer. Add up to ten more of your own.
+4. Choose where to look things up, or nowhere.
+5. Say whether it joins **Current Rotation**, and the shape of its covers.
+6. Download the backup it offers, and type `CONFIRM` to build it.
+
+| Look things up on | For | What you need |
+|---|---|---|
+| [Wikipedia](https://en.wikipedia.org/) | Almost anything | Nothing |
+| [MusicBrainz](https://musicbrainz.org/) | Albums | Nothing |
+| [Open Library](https://openlibrary.org/) | Books and comics | Nothing |
+| [AniList](https://anilist.co/) | Anime and manga | Nothing |
+| [TVmaze](https://www.tvmaze.com/) | Shows | Nothing |
+| [BoardGameGeek](https://boardgamegeek.com/) | Board games | Your own free token. They approve each application, which can take a while |
+| [TMDB](https://www.themoviedb.org/) | Films | Your own free key |
+| [SteamGridDB](https://www.steamgriddb.com/) | Covers for games | Your own free key |
+
+It asks them only when you press a button, one thing at a time. They belong to other people and have rules of their own.
+
+These libraries stay on your PC: friends never see them. They have no guides, and no importing from a list. Switch one off, change it or delete it under **Settings → You**. Deleting takes its entries with it, and asks you to type `DELETE`.
+
 ## Settings
 
 ![Settings, with Look open](images/settings.webp)
@@ -101,8 +133,8 @@ Eight sections, one open at a time:
 
 | Section | What's in it |
 |---|---|
-| **You** | Name, picture and gamertag, password, signing out, and what's switched on: achievements, friends, libraries and the overlay |
-| **Look** | Light or dark, and your colours. Status colours, statuses of your own, and what your cards show are folded up underneath |
+| **You** | Name, picture and gamertag, password, signing out, and what's switched on: achievements, friends, libraries and the overlay. Libraries you made yourself |
+| **Look** | Light or dark, and your colours. Status colours, statuses of your own, the size of your covers, and what your cards show are folded up underneath |
 | **Friends** | Linking up, what each friend sees, and whether they can read your notes or copy your walkthroughs |
 | **Phone** | [Your dashboard on your phone](YOUR-OWN-ADDRESS.md#your-dashboard-on-your-phone) |
 | **Connections** | Steam, and your keys for SteamGridDB and TMDB |
@@ -146,7 +178,7 @@ Your whole dashboard, at home and out of the house. Nothing to install on your p
 Only devices that scanned a code get in. Anyone else who finds the address sees "This device isn't linked": no name, no login page. Lost a phone? Remove it on the same page. Your PC has to be on and awake. More, and other ways to do it: [Your dashboard on your phone](YOUR-OWN-ADDRESS.md#your-dashboard-on-your-phone).
 
 ## Your Overlay
-Your dashboard and guides on top of any borderless or windowed game, with pop-ups when you or a friend unlocks something.
+Your dashboard and guides on top of any borderless or windowed game, with pop-ups when you or a friend unlocks something. Friends' only come while you're in a game yourself, by the same rule as the score badge. The others wait up to two hours for your next game. You can switch that off in its settings.
 
 | Shortcut | Controller | Does |
 |---|---|---|
@@ -167,7 +199,7 @@ To turn the overlay off, use the switch in your dashboard's **Settings → You**
 It can also pause the game while it is open, so your controller doesn't reach it. **Pausing is off** until you switch it on in the overlay's settings. Use it for single-player games only, and don't use the overlay with online games that have anti-cheat.
 
 ## Your Wishlist
-A wishlist that scores each deal against that game's own price history. It works in pounds (GBP), with UK Steam and GOG prices. Current prices need nothing extra; title search and price history need a free [Steam Index](https://steamidx.com/) key, which you can enter during setup or later. A **Get started** page takes you through it.
+A wishlist that scores each deal against that game's own price history. Choose from 36 currencies during setup or the first time you open it, and change it whenever you like with the button at the top. Prices are what Steam and GOG charge in that currency, not converted. Each currency keeps its own history. GOG doesn't sell in every currency; where it doesn't, its price stays empty. Current prices need nothing extra; title search and price history need a free [Steam Index](https://steamidx.com/) key, which you can enter during setup or later. A **Get started** page takes you through it.
 
 ![Your Wishlist with sample data](images/wishlist.webp)
 

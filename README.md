@@ -24,7 +24,8 @@ You need Windows 10 or 11 (64-bit).
 - **Settles who's best.** Start a championship with your own name, picture and titles, for as many friends as you like.
 - **Goes with you.** Press **Use it on my phone**, scan the code, and it opens anywhere. Nothing to install on your phone.
 - **Floats over your game.** Your Overlay remembers which walkthrough goes with which game, shows it while you play, and pops up when you or a friend unlocks something.
-- **Watches prices.** Your Wishlist scores Steam and GOG deals against each game's own price history.
+- **Watches prices.** Your Wishlist scores Steam and GOG deals against each game's own price history, in your own currency.
+- **Tracks something else (experimental).** Board games, music, comics: [make a library of your own](docs/USING-IT.md#make-your-own-library-experimental), entirely at your own risk.
 
 Achievements, friends, the overlay and the wishlist are all optional.
 
