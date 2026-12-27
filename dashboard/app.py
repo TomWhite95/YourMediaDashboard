@@ -17,7 +17,7 @@ from suite import Profile
 import artwork, clubs, episodes, guidein, guides, importer, layout, lookup, noai, releases, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='3.0.0'
+VERSION='3.1.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -2068,12 +2068,17 @@ class App(BaseHTTPRequestHandler):
  def statuses(self,d):
   """Your own statuses and the colours they all wear. Renaming or removing one takes its entries along."""
   own=[dict(s) for s in PROFILE.get()['statuses']];look=json.loads(json.dumps(PROFILE.get()['status_look']));action=d.get('action');move=None
-  if action=='category':  # a colour for one of your categories; a new name takes the old colour along
+  if action=='category':  # a colour and an emoji for one of your categories; a new name takes them along
    mine=dict(PROFILE.get()['category_tones']);name,old=(shelf.line(d.get(k),shelf.MAX_NAME+10).lower() for k in ('name','old'));tone=d.get('tone') or mine.get(old) or mine.get(name) or 'grey'
    if tone not in shelf.TONES:raise ValueError('Choose one of the colours.')
-   mine.pop(old,None)
+   icons=dict(PROFILE.get()['category_icons']);icon=icons.get(old) or icons.get(name) or ''
+   if isinstance(d.get('icon'),str):
+    icon=shelf.icon(d['icon'])
+    if d['icon'].strip() and not icon:raise ValueError('That isn’t an emoji. Pick one from the list, or paste one.')
+   mine.pop(old,None);icons.pop(old,None);icons.pop(name,None)
    if name:mine[name]=tone
-   PROFILE.save({'category_tones':mine,**({'rotation':layout.renamed(PROFILE.get()['rotation'],d['old'],name and shelf.line(d.get('name'),shelf.MAX_NAME+10))} if d.get('old') else {})});self.result({'profile':{**PROFILE.public(),**art_keys()},'moved':0});return True
+   if name and icon:icons[name]=icon
+   PROFILE.save({'category_tones':mine,'category_icons':icons,**({'rotation':layout.renamed(PROFILE.get()['rotation'],d['old'],name and shelf.line(d.get('name'),shelf.MAX_NAME+10))} if d.get('old') else {})});self.result({'profile':{**PROFILE.public(),**art_keys()},'moved':0});return True
   if action=='look':look=shelf.look({**(d.get('look') if isinstance(d.get('look'),dict) else {}),'hidden':look['hidden']})
   elif action=='hide':  # only out of sight on your own library pages: nothing is changed, counted differently or kept from friends
    name=shelf.named(d.get('name'),own)

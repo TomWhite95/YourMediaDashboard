@@ -36,7 +36,7 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Episode guides.** For a show, a page with every episode, its date and a short description. Your home page shows how far you are and when the next one is due. See [Episode guides for TV](GUIDES.md#episode-guides-for-tv).
 
-**Your own categories.** Put anything in as many as you like: Cosy, Co-op, Lent out. They show next to the status, in grey or a colour you pick. Show only one, hide one, or open **My categories**, where each has a page of its own with games, books, films and shows together. Friends see your statuses, but never your categories.
+**Your own categories.** Put anything in as many as you like: Cosy, Co-op, Lent out. They show next to the status, in grey or a colour you pick, with an emoji of your own if you like. Show only one, hide one, or open **My categories**, where each has a page of its own with games, books, films and shows together. Friends see your statuses, but never your categories.
 
 **Edit multiple.** Tick several entries, or all that are shown, and change their status, categories and dates in one go, with an **Undo**. Deleting several asks you to type `DELETE` first.
 
@@ -115,7 +115,7 @@ Seen something you like? **＋ Add to mine** copies it into your own library: yo
 
 **You choose what each friend sees.** Under **Settings → Friends**, pick the libraries for each one, also while you're linking up. Anything can be made **🔒 private**, one entry or many at once: no friend sees it, its guide or its score.
 
-The home page shows what each of you unlocked and finished lately, in every library you share. Choose which ones count under **Settings → Look**.
+The home page shows what each of you unlocked and finished lately, in every library you share. Choose which ones count under **Settings → Look**. Every part folds, and your championships are next to your friends.
 
 | How to be reachable | Cost | Encrypted |
 |---|---|---|
@@ -155,6 +155,8 @@ Your dashboard and guides on top of any borderless or windowed game, with pop-up
 The first time you play a full-screen game, a small card offers to set the overlay up: try the shortcut, choose where pop-ups go, and pick a guide. There is no password to type: it opens the dashboard on your own PC by itself. After that it stays out of the way until you call it.
 
 **It learns your games.** When a new full-screen program starts, a card asks **New game just started?** Pick its walkthrough, and it's opened by itself every time you play from then on. If it recognises the game, it suggests the right one. Not a game? Press **It's not a game**, and it never asks in that program again. No answer? It goes away after a minute, and asks the next time. Browsers, Netflix, YouTube and other video apps are left alone from the start: no question, no badge and no pausing. Play games in one of them? Choose **Treat it as a game**. Change, forget or switch off any of it under **Games and walkthroughs** in the overlay's settings, where you can also have the overlay open by itself when a game starts. It only looks at the program's file name and window title, and they stay on your PC.
+
+**Emulators and collections.** PCSX2, Dolphin, RetroArch, xemu, Halo: The Master Chief Collection and names such as `game.exe` or `javaw.exe` play more than one game, so there the window title decides which walkthrough opens. Start another game in the same program, and the overlay follows. If the title doesn't say which game it is, as in RetroArch, it asks, with the ones you've linked to that program first. For any other program, press **Add another** in the overlay's settings. You can also have a program ask every time, or always open the same one. Links you already had stay.
 
 **No double pop-ups.** While you have the overlay, a guide's own pop-ups start switched off. Without it, they start switched on. The switch is in each guide's settings, and once you've used it, it stays the way you left it.
 

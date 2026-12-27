@@ -108,7 +108,7 @@ class ShowsTest(unittest.TestCase):
         for i in ids: self.sql('UPDATE items SET attrs=? WHERE id=?', (json.dumps({'status': 'Wishlist', 'notes': 'é'}, ensure_ascii=False), i))
         self.sql("DELETE FROM settings WHERE key IN ('waiting_30','seen_version')"); d.stop(); d.start(); d.csrf = d.api('/login', {'password': T.PASSWORD}).get('csrf') or d.api('/status')['csrf']
         self.assertEqual([self.item(i)['attrs'] for i in ids], [{'status': s, 'notes': 'é'} for s in ('Wishlist', 'Reading List', 'Watchlist', 'Watchlist')])
-        n = d.api('/changes'); self.assertEqual((n['version'], n['since'], n['changes'][0]['version']), ('3.0.0', '2.1.0', '3.0.0')); d.api('/changes', {}); self.assertEqual(d.api('/changes')['since'], '3.0.0')
+        n = d.api('/changes'); self.assertEqual((n['version'], n['since'], n['changes'][0]['version']), (n['version'], '2.1.0', n['version'])); self.assertRegex(n['version'], r'^\d+\.\d+\.\d+$'); d.api('/changes', {}); self.assertEqual(d.api('/changes')['since'], n['version'])
         d.api('/items/bulk', {'ids': ids, 'status': 'Wishlist'}); self.assertEqual([self.item(i)['attrs']['status'] for i in ids], ['Wishlist', 'Reading List', 'Watchlist', 'Watchlist'])
 
     def test_6_rotation_follows_a_renamed_category(self):

@@ -60,7 +60,16 @@ const hasCategory=(i,name)=>categoriesOf(i).some(c=>c.toLowerCase()===name.toLow
 function everyCategory(items=state.items){const all=new Map();for(const i of items)for(const c of categoriesOf(i)){const k=c.toLowerCase(),e=all.get(k)||{name:c,items:[]};e.items.push(i);all.set(k,e)}return [...all.values()].sort((a,b)=>a.name.localeCompare(b.name))}
 // Grey unless you chose a colour. Always the soft kind, so the status stays the one that stands out.
 const categoryTone=name=>state.profile.category_tones?.[name.toLowerCase()]||'grey';
-const categoryPill=name=>`<span class="pill category-pill" style="${toneStyle(categoryTone(name),'soft')}"><i aria-hidden="true">◈</i><span>${H(name)}</span></span>`;
+const categoryIcon=name=>state.profile.category_icons?.[name.toLowerCase()]||'◈',ownIcon=name=>state.profile.category_icons?.[name.toLowerCase()]?categoryIcon(name)+' ':'';
+const ICONS='🛋️ 🤝 👨‍👩‍👧 👶 🐶 🐱 🌙 ☀️ 🌧️ ❄️ 🔥 🌈 ⭐ ❤️ 💎 🏆 🎯 🎲 🧩 🕹️ 🎮 📚 📖 🎧 🎬 📺 🍿 🎵 🎄 🎃 😂 😭 😱 😴 🤯 😈 👻 👽 🤖 🧙 🐉 ⚔️ 🏎️ ⚽ 🚀 🗺️ 🔍 🕵️ 🧠 💼 💸 🎁 📦 🔁 ⏳ 💤 ☕ 🍕 🌱 🇬🇧'.split(' ');
+// The button shows what it has now; the choices fold out under it. An empty name is the category that is being made.
+const iconPicker=(name,now=name?state.profile.category_icons?.[name.toLowerCase()]||'':'')=>`<details class="icon-pick" data-icon-for="${H(name)}"><summary><span class="icon-now">${now||'◈'}</span>${now?'Change emoji':'Choose an emoji'}</summary><div class="icon-box"><div class="icon-grid" role="group" aria-label="Emoji">${ICONS.map(x=>`<button type="button" data-icon="${x}" aria-label="${x}" aria-pressed="${x===now}">${x}</button>`).join('')}</div><div class="icon-own"><input data-icon-own maxlength="40" placeholder="Or paste any other" aria-label="Any other emoji" autocomplete="off"><button type="button" class="button button-outline" data-icon-use>Use it</button>${now?'<button type="button" class="subtle-link" data-icon="">No emoji</button>':''}</div><p class="small muted">On Windows, press <b>Windows key + .</b> in the box to see them all.</p><div class="icon-error" role="alert"></div></div></details>`;
+async function pickIcon(box,icon){
+ const name=box.dataset.iconFor,problem=box.querySelector('.icon-error');problem.textContent='';
+ if(!name){const next=document.createElement('div');next.innerHTML=iconPicker('',icon);const made=next.firstElementChild;made.dataset.chosen=icon;box.replaceWith(made);made.querySelector('summary').focus();return}
+ try{await saveStatus({action:'category',name,icon});if(box.closest('.deck-modal')){factsDialog(box.closest('.deck-modal').querySelector('[data-key]').dataset.key);if(state.page==='home')render()}else render()}catch(x){problem.textContent=x.message}
+}
+const categoryPill=name=>`<span class="pill category-pill" style="${toneStyle(categoryTone(name),'soft')}"><i aria-hidden="true">${categoryIcon(name)}</i><span>${H(name)}</span></span>`;
 // The status with the categories next to it. On a card: the first three, and how many more there are.
 function pillRow(i,all=false){
  const c=categoriesOf(i);if(!c.length)return statusPill(i);const shown=all||c.length<5?c:c.slice(0,3),more=c.slice(shown.length);
@@ -68,13 +77,13 @@ function pillRow(i,all=false){
 }
 const categoryDots=name=>`<div class="tone-dots" role="group" aria-label="Colour for ${H(name)}">${Object.keys(state.profile.tones).map(t=>`<button type="button" data-category-tone="${t}" data-for="${H(name)}" aria-pressed="${categoryTone(name)===t}" title="${t[0].toUpperCase()+t.slice(1)}" style="background:${state.profile.tones[t][2]}"></button>`).join('')}</div>`;
 function categoryFilter(items){
- const all=everyCategory(items);if(!all.length||state.category)return '';const option=(mark,c)=>`<option value="${H(mark+c.name)}" ${state.cat===mark+c.name?'selected':''}>${mark==='-'?'Hide ':''}${H(c.name)}</option>`;
+ const all=everyCategory(items);if(!all.length||state.category)return '';const option=(mark,c)=>`<option value="${H(mark+c.name)}" ${state.cat===mark+c.name?'selected':''}>${mark==='-'?'Hide ':''}${ownIcon(c.name)}${H(c.name)}</option>`;
  return `<select id="category-filter" class="filter-select" aria-label="Filter category"><option value="">All categories</option><optgroup label="Show only">${all.map(c=>option('+',c)).join('')}</optgroup><optgroup label="Hide">${all.map(c=>option('-',c)).join('')}</optgroup></select>`;
 }
 const inCategory=i=>!state.cat||hasCategory(i,state.cat.slice(1))===(state.cat[0]==='+');
 function categoryField(value,label='Your categories'){
  const on=splitCategories(value),known=everyCategory().map(c=>c.name),all=[...known,...on.filter(c=>!known.some(k=>k.toLowerCase()===c.toLowerCase()))];
- return `<div class="form-field wide category-field"><label for="category-new">${label}</label><input type="hidden" name="categories" id="field-categories" value="${H(on.join(', '))}"><div class="category-chips">${all.map(c=>`<button type="button" class="category-chip" data-category-toggle="${H(c)}" aria-pressed="${on.some(x=>x.toLowerCase()===c.toLowerCase())}">${H(c)}</button>`).join('')}</div><div class="inline-form"><input id="category-new" maxlength="40" placeholder="New one, such as Cosy or Co-op" autocomplete="off"><button type="button" class="button button-outline" data-category-add>Add</button></div></div>`;
+ return `<div class="form-field wide category-field"><label for="category-new">${label}</label><input type="hidden" name="categories" id="field-categories" value="${H(on.join(', '))}"><div class="category-chips">${all.map(c=>`<button type="button" class="category-chip" data-category-toggle="${H(c)}" aria-pressed="${on.some(x=>x.toLowerCase()===c.toLowerCase())}">${ownIcon(c)}${H(c)}</button>`).join('')}</div><div class="inline-form"><input id="category-new" maxlength="40" placeholder="New one, such as Cosy or Co-op" autocomplete="off"><button type="button" class="button button-outline" data-category-add>Add</button></div></div>`;
 }
 function setCategories(box,names){const now=splitCategories(names.join(',')),slot=box.querySelector('#field-categories');slot.value=now.join(', ');const typed=box.querySelector('#category-new').value;const next=document.createElement('div');next.innerHTML=categoryField(slot.value,box.querySelector('label').textContent);box.replaceWith(next.firstElementChild);return typed}
 function addTypedCategory(box){const input=box.querySelector('#category-new'),names=splitCategories(input.value);if(!names.length)return;setCategories(box,[...splitCategories(box.querySelector('#field-categories').value),...names]);$('#category-new')?.focus()}
@@ -82,11 +91,11 @@ function categoriesPage(){
  const all=everyCategory();
  if(state.category){
   const list=shownItems();
-  return `${heading(state.category,`${fmt(list.length)} ${list.length===1?'entry':'entries'} in this category.`,'◈ — CATEGORY —',`<div class="heading-actions"><button type="button" class="button button-outline" data-to="categories">All categories</button><button type="button" class="button button-outline" data-category-rename>Rename</button><button type="button" class="button button-danger" data-category-remove>Remove category</button><button type="button" class="button button-primary" data-category-fill="${H(state.category)}">＋ Put things in it</button></div>`)}<div class="category-colour">${categoryPill(state.category)}${categoryDots(state.category)}</div>${filters(list,null)}${countRow()}<div id="library-results"></div>`;
+  return `${heading(state.category,`${fmt(list.length)} ${list.length===1?'entry':'entries'} in this category.`,`${categoryIcon(state.category)} — CATEGORY —`,`<div class="heading-actions"><button type="button" class="button button-outline" data-to="categories">All categories</button><button type="button" class="button button-outline" data-category-rename>Rename</button><button type="button" class="button button-danger" data-category-remove>Remove category</button><button type="button" class="button button-primary" data-category-fill="${H(state.category)}">＋ Put things in it</button></div>`)}<div class="category-colour">${categoryPill(state.category)}${categoryDots(state.category)}${iconPicker(state.category)}</div>${filters(list,null)}${countRow()}<div id="library-results"></div>`;
  }
  return `${heading('My categories','Group things your own way. An entry can be in as many as you like.','◈ — YOUR OWN SHELVES —')}
- <section class="panel make-part"><h2>Make one</h2><form id="category-form"><div class="inline-form"><input name="name" maxlength="40" placeholder="Cosy, Co-op, Lent out, Read with the kids…" aria-label="Name of the category" autocomplete="off"><button class="button button-primary" type="submit">Next: choose what goes in</button></div><div class="field-error" role="alert"></div></form><p class="small muted">You can also add one while editing an entry. Friends don’t see your categories.</p></section>
- ${all.length?`<div class="category-shelf">${all.map(c=>`<button type="button" class="category-card" data-open-category="${H(c.name)}"><span class="category-covers">${c.items.filter(i=>i.cover).slice(0,4).map(i=>`<img src="${H(i.cover)}" alt="" loading="lazy">`).join('')||'<i>◈</i>'}</span><b><i class="tone-spot" style="background:${state.profile.tones[categoryTone(c.name)][2]}"></i>${H(c.name)}</b><small>${fmt(c.items.length)} ${c.items.length===1?'entry':'entries'}</small></button>`).join('')}</div>`:''}`;
+ <section class="panel make-part"><h2>Make one</h2><form id="category-form"><div class="inline-form"><input name="name" maxlength="40" placeholder="Cosy, Co-op, Lent out, Read with the kids…" aria-label="Name of the category" autocomplete="off"><button class="button button-primary" type="submit">Next: choose what goes in</button></div>${iconPicker('')}<div class="field-error" role="alert"></div></form><p class="small muted">You can also add one while editing an entry. Friends don’t see your categories.</p></section>
+ ${all.length?`<div class="category-shelf">${all.map(c=>`<button type="button" class="category-card" data-open-category="${H(c.name)}"><span class="category-covers">${c.items.filter(i=>i.cover).slice(0,4).map(i=>`<img src="${H(i.cover)}" alt="" loading="lazy">`).join('')||`<i>${categoryIcon(c.name)}</i>`}</span><b><i class="tone-spot" style="background:${state.profile.tones[categoryTone(c.name)][2]}"></i>${ownIcon(c.name)}${H(c.name)}</b><small>${fmt(c.items.length)} ${c.items.length===1?'entry':'entries'}</small></button>`).join('')}</div>`:''}`;
 }
 function openCategory(name){closeModal();navigate('categories');state.category=name;render();window.scrollTo({top:0})}
 const listPage=()=>Boolean(names[state.page])&&!['calendar','unwatched'].includes(state.libTab)||state.page==='search'||state.page==='categories'&&Boolean(state.category);
@@ -188,6 +197,8 @@ function shelfClick(e){
 document.addEventListener('click',e=>{
  const hit=s=>e.target.closest(s);let b;
  if(b=hit('[data-open-category]'))openCategory(b.dataset.openCategory);
+ else if(b=hit('[data-icon]'))pickIcon(b.closest('.icon-pick'),b.dataset.icon);
+ else if(b=hit('[data-icon-use]')){const box=b.closest('.icon-pick'),v=box.querySelector('[data-icon-own]').value.trim();if(v)pickIcon(box,v)}
  else if(b=hit('[data-category-toggle]')){const box=b.closest('.category-field'),on=splitCategories(box.querySelector('#field-categories').value),name=b.dataset.categoryToggle,is=on.some(c=>c.toLowerCase()===name.toLowerCase());setCategories(box,is?on.filter(c=>c.toLowerCase()!==name.toLowerCase()):[...on,name]);[...document.querySelectorAll('[data-category-toggle]')].find(x=>x.dataset.categoryToggle===name)?.focus()}
  else if(b=hit('[data-category-add]'))addTypedCategory(b.closest('.category-field'));
  else if(hit('[data-pick-stop]')){const target=picks.target;stopPicking();target?openCategory(target):render()}
@@ -205,6 +216,7 @@ document.addEventListener('change',e=>{const n=e.target.dataset?.hideStatus;if(n
 document.addEventListener('input',e=>{if(e.target.id==='delete-word')e.target.form.querySelector('[type=submit]').disabled=e.target.value.trim()!=='DELETE'});
 document.addEventListener('keydown',e=>{
  if(e.key!=='Enter')return;
+ if(e.target.dataset?.iconOwn!==undefined){e.preventDefault();e.target.closest('.icon-pick').querySelector('[data-icon-use]').click()}
  if(e.target.id==='category-new'){e.preventDefault();addTypedCategory(e.target.closest('.category-field'))}
  if(e.target.id==='new-status-name'){e.preventDefault();$('[data-add-status]').click()}
 });
@@ -225,7 +237,7 @@ document.addEventListener('submit',e=>{
    const r=await changeMany(body);closeModal();stopPicking();render();if(!r.changed)toast('They were like that already');
   },
   'delete-form':async()=>{const r=await api('/items/bulk',{method:'POST',body:JSON.stringify({action:'delete',confirm:$('#delete-word').value.trim(),ids:picked().map(i=>i.id)})});takeItems(await api('/items'));closeModal();stopPicking();render();toast(`${entries(r.deleted.length)} deleted`)},
-  'category-form':async()=>{const name=splitCategories(form.name.value)[0];if(!name)throw Error('Give it a name first.');if(everyCategory().some(c=>c.name.toLowerCase()===name.toLowerCase())){openCategory(name);return}startPicking(name);navigate('search')},
+  'category-form':async()=>{const name=splitCategories(form.name.value)[0];if(!name)throw Error('Give it a name first.');if(everyCategory().some(c=>c.name.toLowerCase()===name.toLowerCase())){openCategory(name);return}const icon=form.querySelector('.icon-pick').dataset.chosen;if(icon)await saveStatus({action:'category',name,icon});startPicking(name);navigate('search')},
   'licence-form':async()=>{const r=await api('/steam/licences',{method:'POST',body:JSON.stringify({text:form.text.value})});state.known=r.known;render();toast(`Found the day for ${fmt(r.found)} of ${fmt(r.games)} games`)}
  }[form.id]||(form.dataset.statusForm!==undefined?async()=>{const old=form.dataset.statusForm,r=await saveStatus({action:old?'change':'add',old,name:form.name.value,like:form.like.value});toast(old?'Saved'+(r.moved?`, ${entries(r.moved)} renamed`:''):'Status added')}:null);
  if(!work)return;e.preventDefault();if(slot)slot.textContent='';button.disabled=true;

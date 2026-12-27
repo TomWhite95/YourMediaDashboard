@@ -291,7 +291,7 @@ function home(){const items=state.items,completed=items.filter(isCompleted);cons
  <div class="stat-grid">${TYPES().map((t)=>`<button type="button" class="stat-card stat-link" data-finished="${t}"><span class="stat-icon">${emoji[t]}</span><span><strong>${fmt(totals(t).filter(isCompleted).length)}</strong><small>${t==='games'?'Games completed':t==='books'?'Books read':t==='movies'?'Movies watched':'Shows watched'}</small></span></button>`).join('')}</div>
  ${homeCurrentRotation()}
  ${upNextShelf()}
- ${!feature('achievements')?'':`<div class="ach-home-cta"><div><span class="eyebrow">✦ GAMING LEGACY</span><h3>Achievement HQ</h3><p>Unlock calendar, trophy cabinet, records and friendly rivalries.</p></div><button class="button button-primary" data-to="achievements">Explore achievements ↗</button></div>`}<div id="friends-home-slot">${friendHome()}</div>
+ <div id="friends-home-slot">${friendHome()}</div>
  ${quoteCard()}
  ${memoryCard()}
  ${completionChart()}
@@ -361,6 +361,8 @@ function friendQueues(person){
  return `<div class="friend-queue">${group('On the go',playing)}${group('Up next',upnext)}</div>`;
 }
 
+// A part of the home page that folds, and stays the way you left it, like the rows of the rotation.
+const homeFold=(key,title,sub,body)=>`<details class="deck feed-fold" data-deck="feed:${key}" ${foldedDecks.includes('feed:'+key)?'':'open'}><summary><b>${title}</b>${sub?`<small>${sub}</small>`:''}</summary>${body}</details>`;
 function friendSnapshotPanel(person){
  if(!person)return '';
  const latestCompletion=feedFinished(state.friends?.feed?.friend)[0]||null;
@@ -368,7 +370,7 @@ function friendSnapshotPanel(person){
  const gap=Math.max(0,(state.friends?.self?.earned||0)-(person.earned||0));
  const trail=Math.max(0,(person.earned||0)-(state.friends?.self?.earned||0));
  const comparison=!person.tracks_achievements||!state.friends?.self?.tracks_achievements?'':trail?`${H(person.name)} is ahead by <b>${fmt(trail)} G</b>.`:gap?`You are ahead by <b>${fmt(gap)} G</b>.`:'You are tied on Gamerscore right now.';
- return `<section class="friend-snapshot"><div class="friends-title"><h3>${H(person.name)} snapshot</h3><span>Read-only shared view</span></div><div class="friend-snapshot-grid"><article class="friend-snapshot-card friend-snapshot-player"><div class="friend-feed-summary">${playerAvatar(person)}<div><strong>${H(person.name)}</strong><span>${person.tracks_achievements?`${fmt(person.earned)} / ${fmt(person.possible)} G · ${fmt(person.scored_games)} scored ${person.scored_games===1?'game':'games'}`:'Not using achievements'}</span></div></div><p class="small muted" style="margin:12px 0 0">${comparison}</p><div class="friend-snapshot-stats"><span><b>${fmt(feedFinished(state.friends?.feed?.friend).length)}</b> finished</span><span><b>${fmt((person.achievements||[]).length)}</b> achievements shared</span></div></article><article class="friend-snapshot-card"><div class="friend-snapshot-label">Latest completion</div>${latestCompletion?`<div class="friend-snapshot-item">${sharedCover('friend',latestCompletion)}<div><strong>${H(latestCompletion.title)}</strong><span>${FINISHED[latestCompletion.type]} · ${H(feedDate(latestCompletion.date))}</span></div></div>`:'<p class="small muted">Nothing finished and shared yet.</p>'}</article><article class="friend-snapshot-card"><div class="friend-snapshot-label">Latest achievement</div>${latestAchievement?`<div class="friend-snapshot-item">${sharedCover('friend',latestAchievement)}<div><strong>${H(latestAchievement.achievement||latestAchievement.title)}</strong><span>${H(latestAchievement.title)}${latestAchievement.points?` · ${fmt(latestAchievement.points)} G`:''}</span><span>${H(feedDate(latestAchievement.date))}</span></div></div>`:'<p class="small muted">No achievements shared yet.</p>'}</article></div>${friendQueues(person)}</section>`;
+ return `<section class="friend-snapshot">${homeFold('snapshot',H(person.name)+' Snapshot','Read-only shared view',`<div class="friend-snapshot-grid"><article class="friend-snapshot-card friend-snapshot-player"><div class="friend-feed-summary">${playerAvatar(person)}<div><strong>${H(person.name)}</strong><span>${person.tracks_achievements?`${fmt(person.earned)} / ${fmt(person.possible)} G · ${fmt(person.scored_games)} scored ${person.scored_games===1?'game':'games'}`:'Not using achievements'}</span></div></div><p class="small muted" style="margin:12px 0 0">${comparison}</p><div class="friend-snapshot-stats"><span><b>${fmt(feedFinished(state.friends?.feed?.friend).length)}</b> finished</span><span><b>${fmt((person.achievements||[]).length)}</b> achievements shared</span></div></article><article class="friend-snapshot-card"><div class="friend-snapshot-label">Latest completion</div>${latestCompletion?`<div class="friend-snapshot-item">${sharedCover('friend',latestCompletion)}<div><strong>${H(latestCompletion.title)}</strong><span>${FINISHED[latestCompletion.type]} · ${H(feedDate(latestCompletion.date))}</span></div></div>`:'<p class="small muted">Nothing finished and shared yet.</p>'}</article><article class="friend-snapshot-card"><div class="friend-snapshot-label">Latest achievement</div>${latestAchievement?`<div class="friend-snapshot-item">${sharedCover('friend',latestAchievement)}<div><strong>${H(latestAchievement.achievement||latestAchievement.title)}</strong><span>${H(latestAchievement.title)}${latestAchievement.points?` · ${fmt(latestAchievement.points)} G`:''}</span><span>${H(feedDate(latestAchievement.date))}</span></div></div>`:'<p class="small muted">No achievements shared yet.</p>'}</article></div>${friendQueues(person)}`)}</section>`;
 }
 
 function feedList(items,kind,friendName){
@@ -390,17 +392,24 @@ function pairedActivityFeeds(f){
   const slice=items.slice(0,9);
   return `<div class="v7-feed-column"><div class="v7-feed-player">${playerAvatar(person)}<div><strong>${H(person.name)}</strong><small>${fmt(items.length)} recorded ${kind==='achievement'?'unlocks':'completions'}</small></div></div>${slice.map(row).join('')||'<p class="small muted">Nothing recorded yet.</p>'}${items.length>9?`<details class="friend-more"><summary>Show ${fmt(Math.min(items.length-9,41))} more</summary>${items.slice(9,50).map(row).join('')}</details>`:''}</div>`;
  };
- return `<section class="v7-paired-feeds" aria-label="Both players' achievement and completion feeds">${!feature('achievements')?'':`<div class="section-heading"><div><h2>Achievement feed</h2><p>Both players side by side · most recent recorded unlocks</p></div></div><div class="v7-feed-grid">${feed(f.self,'self','achievement')}${feed(f.friend,'friend','achievement')}</div>`}<div class="section-heading"><div><h2>Completion feed</h2><p>Side by side · ${feedLibraries().map(k=>names[k].toLowerCase()).join(', ')||'nothing'} you’ve each finished</p></div></div><div class="v7-feed-grid">${feed(f.self,'self','completion')}${feed(f.friend,'friend','completion')}</div></section>`;
+ return `<section class="v7-paired-feeds" aria-label="Both players' achievement and completion feeds">${!feature('achievements')?'':homeFold('achievements','Achievement Feed','The latest unlocks, side by side',`<div class="v7-feed-grid">${feed(f.self,'self','achievement')}${feed(f.friend,'friend','achievement')}</div>`)}${homeFold('completions','Completion Feed',`The ${feedLibraries().map(k=>names[k].toLowerCase()).join(', ')||'nothing'} you’ve each finished`,`<div class="v7-feed-grid">${feed(f.self,'self','completion')}${feed(f.friend,'friend','completion')}</div>`)}</section>`;
 }
-// The friends and the championships next to each other: pick whose news you see.
-function homePicker(f,cups,cup){
- const people=(f?.friends||[]).filter(x=>x.linked);if(people.length+cups.length<2)return '';
- return `<div class="friend-picker" role="group" aria-label="Whose news">${people.map(x=>`<button type="button" class="friend-pick ${!cup&&x.id===f.friend?.id?'selected':''}" data-friend-pick="${x.id}" aria-pressed="${!cup&&x.id===f.friend?.id}"><img src="${H(x.avatar)}" alt="">${H(x.name)}${x.online?'<span class="online-dot" title="Online"></span>':''}</button>`).join('')}${cups.map(c=>`<button type="button" class="friend-pick ${cup?.id===c.id?'selected':''}" data-club-pick="${c.id}" aria-pressed="${cup?.id===c.id}">${clubPic(c)} ${H(c.name)}</button>`).join('')}</div>`;
+// The friends and the championships next to each other: pick whose news you see. DUEL is the one between you and the chosen friend.
+const DUEL='Championship',duelLabel=f=>'You vs '+f.friend.name,canDuel=f=>Boolean(feature('achievements')&&f?.enabled&&f.friend?.tracks_achievements);
+function homePicker(f,cups,on){
+ const people=(f?.friends||[]).filter(x=>x.linked);if(!people.length&&!cups.length)return '';
+ const chip=(attr,id,label)=>`<button type="button" class="friend-pick ${on===id?'selected':''}" ${attr}="${id}" aria-pressed="${on===id}">${label}</button>`;
+ return `<div class="home-picks">${people.length?`<div class="friend-picker" role="group" aria-label="Friends"><span class="pick-label">Friends</span>${people.map(x=>chip('data-friend-pick',x.id,`<img src="${H(x.avatar)}" alt="">${H(x.name)}${x.online?'<span class="online-dot" title="Online"></span>':''}`)).join('')}</div>`:''}<div class="friend-picker" role="group" aria-label="Championships"><span class="pick-label">Championships</span>${canDuel(f)?chip('data-club-pick','duel',`<span class="club-pic" aria-hidden="true">🏆</span> ${H(duelLabel(f))}`):''}${cups.map(c=>chip('data-club-pick',c.id,`${clubPic(c)} ${H(c.name)}`)).join('')}<button type="button" class="friend-pick pick-new" data-club-start>＋ New</button></div></div>`;
+}
+function duelHome(f){
+ const a=f.self,b=f.friend;
+ return `${homeFold('duel',DUEL,`${H(a.name)} vs ${H(b.name)}`,achVictoryLedger(a,b,achHistoricalWinCounts(a,b),achSharedWinCounts(achCommonGames(a,b),{isLifetime:true},[],[]),achHistoricVolumeVictories(a,b)))}<div class="v7-friend-link"><button type="button" class="button button-primary" data-duel-open>Open the championship →</button><span class="small muted">Per day, week, month and year, and game by game</span></div>`;
 }
 function friendHome(){
- const f=state.friends,cups=joined(),cup=homeClub();
+ const f=state.friends,cups=joined(),cup=homeClub(),duel=!cup&&state.clubPick==='duel'&&canDuel(f);
  if(!f?.enabled&&!cups.length)return '';
- const picks=homePicker(f,cups,cup);if(cup)return `<div class="v7-friend-home">${picks}${clubHome(cup)}</div>`;if(!f?.enabled)return `<div class="v7-friend-home">${picks}</div>`;
+ const picks=homePicker(f,cups,cup?.id||(duel?'duel':f?.friend?.id));if(cup)return `<div class="v7-friend-home">${picks}${clubHome(cup)}</div>`;if(!f?.enabled)return `<div class="v7-friend-home">${picks}</div>`;
+ if(duel)return `<div class="v7-friend-home">${picks}${duelHome(f)}</div>`;
  return `<div class="v7-friend-home">${picks}${friendSnapshotPanel(f.friend)}${pairedActivityFeeds(f)}<div class="v7-friend-link"><button type="button" class="button button-primary" data-to="friend-library">Visit ${H(f.friend.name)}'s dashboard →</button><span class="small muted">Read-only: their games and guides, and everything else they share</span></div></div>`;
 }
 
@@ -475,6 +484,7 @@ $('#content').addEventListener('click',e=>{
  if(episodesClick(e))return;
  const item=e.target.closest('[data-entry]');if(item){viewItem(+item.dataset.entry);return}
  const add=e.target.closest('[data-add]');if(add){editItem(null,add.dataset.add);return}
+ if(e.target.closest('[data-duel-open]')){state.achievementTab='rivalry';navigate('achievements');return}
  const go=e.target.closest('[data-to]');if(go){navigate(go.dataset.to,go.dataset.at||'');return}
  if(e.target.closest('#grid-toggle')){state.view='grid';renderResults();$('#grid-toggle').classList.add('active');$('#list-toggle').classList.remove('active')}
  if(e.target.closest('#list-toggle')){state.view='list';renderResults();$('#list-toggle').classList.add('active');$('#grid-toggle').classList.remove('active')}

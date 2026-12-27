@@ -2,11 +2,11 @@
 const $ = id => document.getElementById(id), call = (...a) => window.gso.invoke(...a);
 let G = { games: [] };
 function draw() {
-  const q = $('find').value.trim().toLowerCase(), first = G.guess && G.guess.id;
-  const rows = G.games.filter(g => g.title.toLowerCase().includes(q)).sort((a, b) => (b.id === first) - (a.id === first));
+  const here = g => (G.linked || []).includes(g.id), q = $('find').value.trim().toLowerCase(), first = G.guess && G.guess.id;
+  const rows = G.games.filter(g => g.title.toLowerCase().includes(q)).sort((a, b) => (b.id === first) - (a.id === first) || here(b) - here(a));
   $('list').replaceChildren(...rows.map(g => {
     const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span');
-    b.type = 'button'; b.append(g.title); s.textContent = g.id === G.linked ? 'Linked now' : g.id === first ? 'Probably this one' : g.playing ? 'In-Progress' : ''; b.append(s); b.onclick = () => call('game-link', g.id); li.append(b); return li;
+    b.type = 'button'; b.append(g.title); s.textContent = here(g) ? G.several ? 'Linked to this program' : 'Linked now' : g.id === first ? 'Probably this one' : g.playing ? 'In-Progress' : ''; b.append(s); b.onclick = () => call('game-link', g.id); li.append(b); return li;
   }));
   if (!rows.length) { const li = document.createElement('li'), p = document.createElement('p'); p.textContent = G.games.length ? 'No walkthrough by that name.' : 'You have no walkthroughs yet. Get one under Guides in your dashboard.'; li.append(p); $('list').append(li); }
 }
@@ -16,7 +16,7 @@ $('never').onclick = () => call('game-never');
 $('close').onclick = () => call('game-later');
 document.addEventListener('keydown', e => { if (e.key === 'Escape') call('game-later'); });
 call('game-now').then(g => {
-  if (!g) return; G = g; $('for').textContent = `Pick the walkthrough for ${g.exe}. It opens by itself from then on.`;
+  if (!g) return; G = g; $('for').textContent = g.add ? `Pick another walkthrough for ${g.exe}. From then on, the window title says which one opens.` : g.several ? `Pick the walkthrough for this game in ${g.exe}. ${g.vague ? 'The window doesn’t say which game it is, so you’re asked each time.' : 'It’s remembered with the window title.'}` : `Pick the walkthrough for ${g.exe}. It opens by itself from then on.`;
   if (g.settings) { $('open').hidden = true; $('close').textContent = 'Cancel'; }
   draw(); const b = $('list').querySelector('button'); (b || $('find')).focus();
 });

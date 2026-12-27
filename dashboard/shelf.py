@@ -55,6 +55,20 @@ def tones(raw):
     return dict([(line(k, MAX_NAME + 10).lower(), v) for k, v in (raw.items() if isinstance(raw, dict) else ()) if isinstance(k, str) and line(k, MAX_NAME + 10) and isinstance(v, str) and v in TONES and v != 'grey'][:MAX_TONED])
 
 
+_ONE = r'(?:[\u203c\u2049\u2122\u2139\u00a9\u00ae\u2190-\u2bff\u3030\u303d\u3297\u3299]|[\U0001F000-\U0001F1E5\U0001F200-\U0001FAFF])[\ufe0e\ufe0f]?[\U0001F3FB-\U0001F3FF]?[\U000E0020-\U000E007F]*'
+EMOJI = re.compile(rf'[\U0001F1E6-\U0001F1FF]{{2}}|[0-9#*]\ufe0f?\u20e3|{_ONE}(?:\u200d{_ONE})*')
+
+
+def icon(value):
+    """The first emoji in what was typed or pasted, whole: a flag, a family and a skin colour are one emoji each. '' when there is none."""
+    found = EMOJI.search(str(value or '')[:200]); return found.group(0) if found and len(found.group(0)) <= 40 else ''
+
+
+def icons(raw):
+    """The emoji chosen for categories: {name in small letters: emoji}. The rest have the plain sign."""
+    return dict([(line(k, MAX_NAME + 10).lower(), icon(v)) for k, v in (raw.items() if isinstance(raw, dict) else ()) if isinstance(k, str) and line(k, MAX_NAME + 10) and isinstance(v, str) and icon(v)][:MAX_TONED])
+
+
 def base(value, own=()):
     """Which of the seven a status counts as, or '' for a word nobody knows."""
     word = plain(value)

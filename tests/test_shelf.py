@@ -113,6 +113,14 @@ class Whole(unittest.TestCase):
         self.assertEqual(tone(name='Snug', old='Cosy'), {'lent out': 'blue', 'snug': 'pink'}); self.assertEqual(tone(name='Plain', old='Never coloured'), {'lent out': 'blue', 'snug': 'pink'})
         self.assertEqual(tone(name='snug', tone='grey'), {'lent out': 'blue'}); self.assertEqual(tone(old='Lent out'), {}); self.assertIn('colours', d.fails('/statuses', {'action': 'category', 'name': 'Cosy', 'tone': 'url(x)'})[1])
 
+    def test_ab_category_emoji(self):
+        d = self.d; icon = lambda **k: d.api('/statuses', {'action': 'category', **k})['profile']['category_icons']
+        self.assertEqual(d.api('/profile')['category_icons'], {}); self.assertEqual(icon(name='Cosy', icon='🛋️'), {'cosy': '🛋️'})
+        for typed, kept in (('👨‍👩‍👧', '👨‍👩‍👧'), ('🇬🇧🇫🇷', '🇬🇧'), (' 👍🏽 yes', '👍🏽'), ('1️⃣', '1️⃣'), ('❤️‍🔥', '❤️‍🔥')): self.assertEqual(icon(name='Test', icon=typed)['test'], kept)
+        for wrong in ('Cosy', '<b>', '12', '#'): self.assertIn('emoji', d.fails('/statuses', {'action': 'category', 'name': 'Cosy', 'icon': wrong})[1])
+        self.assertEqual(icon(name='Test', icon=''), {'cosy': '🛋️'}); self.assertEqual(icon(name='Cosy', tone='pink'), {'cosy': '🛋️'}); self.assertEqual(icon(name='Snug', old='Cosy'), {'snug': '🛋️'})
+        self.assertEqual(d.api('/statuses', {'action': 'category', 'name': 'snug', 'icon': '🔥'})['profile']['category_tones'], {'snug': 'pink'}); self.assertEqual(icon(old='Snug'), {})
+
     def test_b_many_at_once(self):
         d = self.d
         for n in ('One', 'Two', 'Three'): d.add(n, status='Backlog', notes='mine')

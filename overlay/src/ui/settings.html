@@ -23,6 +23,7 @@
   input[type=range]{accent-color:var(--accent);width:220px}
   input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
   .prog{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.prog div{flex:1;min-width:0;overflow-wrap:anywhere}.prog b{display:block}.prog span{font-size:12.5px;color:var(--muted)}.prog button{padding:5px 10px}
+  .multi{border:1px solid var(--line);border-radius:12px;padding:9px 12px 11px;margin:8px 0}.multi-name{font-size:12.5px;color:var(--muted);padding-bottom:6px;overflow-wrap:anywhere}.multi .row{border-top:1px solid var(--line);padding-top:10px}.multi select{flex:1 1 170px;min-width:0}
   .chk{display:flex;gap:8px;align-items:center;margin:8px 0}
   button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -78,6 +79,7 @@
     <p class="hint" style="margin-top:0">With this off, the walkthrough is loaded and ready, and waits for your shortcut.</p>
     <label class="f">Opens by itself</label>
     <div id="gameLinks"></div>
+    <p class="hint">Emulators, game collections and names like game.exe can have several. The window title says which one opens. If it doesn’t, you’re asked.</p>
     <label class="f">Not games: never asks there</label>
     <div id="gameNever"></div>
     <label class="f">Left alone from the start</label>

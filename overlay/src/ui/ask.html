@@ -13,6 +13,7 @@
   h1{margin:0;font-size:18px;line-height:1.25}.exe{display:block;font-size:12px;color:rgba(244,239,233,.62);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:290px}
   p{margin:10px 0 12px;color:rgba(244,239,233,.8);font-size:13.5px}p b{color:#fff}
   .no{border-top:1px solid rgba(255,255,255,.12);margin-top:14px;padding-top:12px}.no p{margin:0 0 10px}
+  .linked:not(:empty){display:grid;gap:7px;margin:0 0 12px}.linked button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
   button{border:0;border-radius:10px;padding:10px 15px;font:600 14px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:rgba(255,255,255,.1);color:inherit;cursor:pointer}
   button:hover{background:rgba(255,255,255,.18)}
@@ -24,8 +25,9 @@
 </head>
 <body>
 <section class="card" aria-label="New game just started?">
-  <div class="top"><span class="dot" aria-hidden="true">G</span><div><h1>New game just started?</h1><span class="exe" id="exe"></span></div></div>
+  <div class="top"><span class="dot" aria-hidden="true">G</span><div><h1 id="head">New game just started?</h1><span class="exe" id="exe"></span></div></div>
   <p id="text">Pick its walkthrough, and I’ll remember it next time.</p>
+  <div class="linked" id="linked"></div>
   <div class="row"><button class="main" id="yes" hidden></button><button class="main" id="pick">Pick the walkthrough</button><button id="later">Not now</button></div>
   <div class="no"><p>Not gaming? Sorry! Dismiss me here, and I won’t show up in this program again.</p><button id="never">It’s not a game</button></div>
   <p class="small">You can change this any time in the overlay’s Settings. No mouse here? Press <kbd id="keys"></kbd><span id="pad"></span>.</p>

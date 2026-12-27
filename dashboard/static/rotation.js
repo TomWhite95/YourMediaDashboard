@@ -2,7 +2,7 @@
    which titles stay out of sight. Loaded before app.js; everything here runs once app.js has started. */
 'use strict';
 const ROW_NAMES={games:'Active Games',shows:'Active TV',books:'Active Books',movies:'Active Movies'},ROW_ORDER=['games','shows','books','movies'];
-const rowName=key=>ROW_NAMES[key]||key.slice(4),rowIcon=key=>emoji[key]||'◈',rowIsCategory=key=>key.startsWith('cat:');
+const rowName=key=>ROW_NAMES[key]||key.slice(4),rowIcon=key=>emoji[key]||categoryIcon(key.slice(4)),rowIsCategory=key=>key.startsWith('cat:');
 const freshRow=key=>({key,show:null,which:'open',hidden:[],order:[],off:false});
 // What was saved, and the libraries nobody has moved yet in their usual place.
 function rotationRows(){
@@ -59,12 +59,12 @@ function titlesDialog(key){
 function factsDialog(key){
  const row=rotationRows().find(r=>r.key===key);if(!row)return;const on=rowFacts(row);
  rowDialog('What cards show',H(rowName(key)),`<p>Choose what these cards show.</p><div class="deck-facts" data-key="${H(key)}">${factsOn(key).map(([k,[label]])=>`<label class="tick"><input type="checkbox" data-row-fact="${k}" ${on.includes(k)?'checked':''}><span>${label}</span></label>`).join('')}</div>
- ${rowIsCategory(key)?`<label for="row-which">Which titles from this category</label><select id="row-which" data-key="${H(key)}"><option value="active" ${row.which==='active'?'selected':''}>Only what’s In-Progress</option><option value="open" ${row.which==='open'?'selected':''}>Everything not finished</option><option value="all" ${row.which==='all'?'selected':''}>Everything in it</option></select>`:''}`,row.show?`<button type="button" class="subtle-link" data-facts-usual="${H(key)}">Back to the usual</button>`:'');
+ ${rowIsCategory(key)?`<label for="row-which">Which titles from this category</label><select id="row-which" data-key="${H(key)}"><option value="active" ${row.which==='active'?'selected':''}>Only what’s In-Progress</option><option value="open" ${row.which==='open'?'selected':''}>Everything not finished</option><option value="all" ${row.which==='all'?'selected':''}>Everything in it</option></select>${iconPicker(rowName(key))}`:''}`,row.show?`<button type="button" class="subtle-link" data-facts-usual="${H(key)}">Back to the usual</button>`:'');
 }
 function arrangeDialog(){
  const rows=rotationRows(),free=everyCategory().map(c=>c.name).filter(n=>!rows.some(r=>r.key.toLowerCase()==='cat:'+n.toLowerCase()));
  rowDialog('Arrange','Arrange your rotation',`<p>Drag the rows into the order you like. Untick one to leave it out.</p><ul class="sort-list" data-sort="arrange">${rows.map(r=>`<li data-row="${H(r.key)}"><button type="button" class="grip" data-grip aria-label="Move ${H(rowName(r.key))}. Use the arrow keys, or drag.">⠿</button><label class="tick"><input type="checkbox" data-row-on="${H(r.key)}" ${r.off?'':'checked'}><span><b>${rowIcon(r.key)} ${H(rowName(r.key))}</b> <small>${fmt(rowEntries(r).length)}</small></span></label>${rowIsCategory(r.key)?`<button type="button" class="subtle-link" data-row-remove="${H(r.key)}">Remove</button>`:''}</li>`).join('')}</ul>
- ${free.length?`<label for="row-add">Add one of your categories</label><div class="inline-form"><select id="row-add">${free.map(n=>`<option>${H(n)}</option>`).join('')}</select><button type="button" class="button button-outline" data-row-add>Add it</button></div>`:`<p class="small muted">${everyCategory().length?'All your categories are in it.':'You can put your own categories in here too. Make one under My categories first.'}</p>`}`);
+ ${free.length?`<label for="row-add">Add one of your categories</label><div class="inline-form"><select id="row-add">${free.map(n=>`<option value="${H(n)}">${ownIcon(n)}${H(n)}</option>`).join('')}</select><button type="button" class="button button-outline" data-row-add>Add it</button></div>`:`<p class="small muted">${everyCategory().length?'All your categories are in it.':'You can put your own categories in here too. Make one under My categories first.'}</p>`}`);
 }
 const rowProblem=e=>{const box=$('.deck-modal .field-error');if(box)box.textContent=e.message;else toast(e.message,true)};
 async function rowSaved(work,again){try{await work;if(state.page==='home')render();if(again)again()}catch(e){rowProblem(e)}}

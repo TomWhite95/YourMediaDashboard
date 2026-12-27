@@ -57,7 +57,7 @@ const DEFAULTS = {
   soundVolume: 0.6,
   gameAsk: true,                 // when a new full-screen program starts: ask which walkthrough goes with it
   gameOpen: false,               // also open the overlay when a game with a walkthrough starts
-  gameLinks: {},                 // { 'shadowofmordor.exe': { item, title } }: opened by itself from then on
+  gameLinks: {},                 // { 'shadowofmordor.exe': { item, title } }: opened by itself from then on. One that plays several games also has games: [{ item, title, windows }]
   gameAllowed: [],               // browsers and video apps are left alone, except these
   gameNever: [],                 // programs that aren't games: never asked about, and no badge there
   names: {},                     // game name per guide page: { key: { name, rank } }; rank 9 = typed in Settings
@@ -903,8 +903,24 @@ function finishSetup(how) {
 // ------------------------------------------------------------------ which game is this?
 // A new full-screen program: ask which walkthrough goes with it, once. From then on that walkthrough is opened by itself whenever
 // the program runs. What isn't a game is never asked about again. Nothing is linked without you saying so.
-const ASK_W = 420, ASK_H = 372;
-let askWin = null, askTimer = null, pickWin = null, nowGame = null; // nowGame: { exe, pid, title, since, settled, tries, games, guess }
+// Emulators, collections and names like game.exe play more than one game: there the window title decides, also when it changes (games.js).
+const ASK_W = 420, ASK_H = 372, ASK_ROW = 47;
+let askWin = null, askTimer = null, pickWin = null, nowGame = null; // nowGame: { exe, pid, title, since, settled, tries, games, guess, key, keyAt, handled, later, linked }
+const titleNow = g => { let t = ''; try { t = (fgCtl && fgCtl.title && fgCtl.title()) || ''; } catch (e) {} return t || g.title || ''; };
+// The title of a program that plays several games. Another game has started when it names something new, and keeps doing so.
+function readTitle(g) {
+  if (!g || !fgState || !fgState.fullscreen || games.exeName(fgState.exe) !== g.exe || !games.shared(cfg, g.exe)) return;
+  const title = titleNow(g), key = games.meaning(g.exe, title).key;
+  if (key !== g.key) { g.key = key; g.keyAt = Date.now(); }
+  g.title = title;
+  if (!key || key === g.handled || Date.now() - g.keyAt < 1500) return;
+  const l = games.has(cfg.gameLinks, g.exe) && cfg.gameLinks[g.exe]; if (l && l.how === 'same' && g.settled) return;
+  if (askWin && g.asked !== key) closeAsk(); // the question was about the one before
+  if (g.settled && g.games) {
+    const sure = games.which(cfg, { exe: g.exe, title }, g.games).open;
+    if (sure || (games.mayChange(cfg, g.exe) && !g.later)) { g.settled = false; g.tries = 0; } else g.handled = key;
+  }
+}
 function noticeGame() {
   if (firstTime.isGame(fgState, cfg.gameAllowed)) {
     const exe = games.exeName(fgState.exe);
@@ -919,7 +935,7 @@ async function listGames() {
 const inTheWay = () => !!(overlay && overlay.isVisible()) || !!(setupWin && !setupWin.isDestroyed()) || !!cardWin || !!askWin || !!(pickWin && !pickWin.isDestroyed());
 let lookingAt = null;
 async function gameTick() {
-  const g = nowGame;
+  const g = nowGame; readTitle(g);
   // A few seconds' grace: launchers and intro screens come and go.
   if (!g || g.settled || lookingAt || !cfg.setupDone || !cfg.url || inTheWay() || Date.now() - g.since < 3500 || Date.now() < (g.wait || 0)) return;
   if (!fgState || !fgState.fullscreen || games.exeName(fgState.exe) !== g.exe) return;
@@ -931,31 +947,43 @@ async function gameTick() {
     if (!list) { g.wait = Date.now() + 8000; if (++g.tries >= 15) g.settled = true; return; } // the dashboard may still be starting
     if (nowGame !== g || inTheWay() || !fgState.fullscreen || games.exeName(fgState.exe) !== g.exe) return;
     g.games = list;
+    if (games.refresh(cfg, g.exe, list)) { saveCfg(); gamesChanged(); } // a walkthrough that is gone
     if (what === 'open') {
-      const link = cfg.gameLinks[g.exe], hit = list.find(x => x.id === link.item) || list.find(x => x.title === link.title);
+      const link = cfg.gameLinks[g.exe], hit = link && list.find(x => x.id === link.item);
       if (hit) { g.settled = true; openGuide(g.exe, hit, 'started'); return; }
-      delete cfg.gameLinks[g.exe]; saveCfg(); gamesChanged(); // its walkthrough is gone
       if (!cfg.gameAsk) { g.settled = true; return; }
     }
+    if (what === 'title') {
+      const say = games.which(cfg, { exe: g.exe, title: g.title }, list), done = () => { g.settled = true; g.handled = g.key; };
+      if (say.open && say.open.id === g.opened) { done(); return; } // the same game under another title: your page stays as it is
+      if (say.open) { done(); openGuide(g.exe, say.open, 'started'); return; }
+      if (!say.ask || !list.length) { done(); return; }
+      if (say.vague && Date.now() - g.since < 12000) { g.wait = Date.now() + 1500; return; } // the menu of an emulator: the game may still be coming
+      g.guess = say.guess; g.asked = g.key; showAsk(); return;
+    }
     if (!list.length) { g.settled = true; return; } // nothing to choose from
-    try { g.title = (fgCtl && fgCtl.title && fgCtl.title()) || g.title; } catch (e) {}
+    g.title = titleNow(g);
     g.guess = games.guess(g, list); showAsk();
   } finally { lookingAt = null; }
 }
 setInterval(() => { gameTick().catch(() => {}); }, 1000);
 function gamesChanged() { toSettings('games', { gameLinks: cfg.gameLinks, gameNever: cfg.gameNever, gameAllowed: cfg.gameAllowed }); }
-function openGuide(exe, game, why) {
-  cfg.gameLinks[exe] = { item: game.id, title: game.title }; cfg.gameNever = cfg.gameNever.filter(x => x !== exe); saveCfg(); gamesChanged();
+function openGuide(exe, game, why, title = '') {
+  if (why === 'picked') games.link(cfg, exe, game, { title }); else Object.assign(cfg.gameLinks[exe], { item: game.id, title: game.title });
+  cfg.gameNever = cfg.gameNever.filter(x => x !== exe); saveCfg(); gamesChanged();
+  if (nowGame && nowGame.exe === exe) nowGame.opened = game.id;
   const address = `${new URL(cfg.url).origin}/walkthrough/${game.id}`;
   if (guideKey(site.webContents.getURL()).split('#')[0] !== address) site.webContents.loadURL(address).catch(() => {});
   if (why === 'picked' || cfg.gameOpen) showOverlay();
   else if (cfg.toastEnabled) { toastQueue.push({ uid: ++toastUid, note: 'Walkthrough ready', id: 'game', title: game.title, desc: cfg.keyHotkey ? `Press ${cfg.keyHotkey.replace(/Control/g, 'Ctrl').replace(/\+/g, ' + ')} to open it.` : '', game: '', points: null, quote: '', born: Date.now() }); toastTick(); }
   updateBadgeVisibility();
 }
+// What the card and the picker say: the likeliest, and what this program is linked to already.
+const askInfo = (exe, list, guess, title) => ({ exe, vague: !games.meaning(exe, title).key, games: list, guess: guess || null, linked: games.linked(cfg, exe).map(l => l.item), several: games.shared(cfg, exe) });
 function showAsk() {
-  const d = screen.getPrimaryDisplay().workArea;
+  const d = screen.getPrimaryDisplay().workArea, more = nowGame ? games.linked(cfg, nowGame.exe).filter(l => !nowGame.guess || l.item !== nowGame.guess.id).slice(0, 3).length : 0, high = ASK_H + (more ? 12 + more * ASK_ROW : 0);
   askWin = new BrowserWindow({
-    x: d.x + d.width - ASK_W - 14, y: d.y + 14, width: ASK_W, height: ASK_H, frame: false, transparent: true, resizable: false, movable: false,
+    x: d.x + d.width - ASK_W - 14, y: d.y + 14, width: ASK_W, height: high, frame: false, transparent: true, resizable: false, movable: false,
     alwaysOnTop: true, skipTaskbar: true, focusable: false, hasShadow: false, show: false, fullscreenable: false,
     webPreferences: { preload: path.join(__dirname, 'preload-ui.js'), contextIsolation: true, sandbox: true }
   });
@@ -964,18 +992,19 @@ function showAsk() {
   own.loadFile(path.join(__dirname, 'ui', 'ask.html'));
   own.once('ready-to-show', () => { if (!own.isDestroyed()) own.showInactive(); });
   own.on('closed', () => { uiSenders.delete(id); if (askWin === own) askWin = null; });
-  clearTimeout(askTimer); askTimer = setTimeout(() => answered(), 60000); // no answer: it asks again the next time the program starts
+  clearTimeout(askTimer); askTimer = setTimeout(() => answered(true), 60000); // no answer: it asks again the next time the program starts
 }
 function closeAsk() { clearTimeout(askTimer); const w = askWin; askWin = null; if (w && !w.isDestroyed()) w.destroy(); }
-function answered() { if (nowGame) nowGame.settled = true; closeAsk(); }
-let picking = null; // { exe, settings }: which program the picker is about
-async function pickGame(exe) {
+function answered(later) { if (nowGame) { nowGame.settled = true; nowGame.handled = nowGame.key; nowGame.later = !!later; } closeAsk(); }
+let picking = null; // { exe, settings, add }: which program the picker is about
+async function pickGame(exe, add) {
   const forSettings = !!exe, about = exe || (nowGame && nowGame.exe); if (!about) return;
   let list = null; try { list = !forSettings && nowGame.games || await listGames(); } catch (e) {}
   if (!forSettings) { answered(); captureReturnTarget(); }
   if (!list) return;
   if (pickWin && !pickWin.isDestroyed()) pickWin.destroy();
-  picking = { exe: about, settings: forSettings, games: list, guess: games.has(cfg.gameLinks, about) ? null : games.guess(!forSettings && nowGame ? nowGame : { exe: about }, list), linked: games.has(cfg.gameLinks, about) ? cfg.gameLinks[about].item : null };
+const running = !forSettings && nowGame, hint = running ? nowGame.guess || (games.shared(cfg, about) ? null : games.guess(nowGame, list)) : games.has(cfg.gameLinks, about) ? null : games.guess({ exe: about }, list);
+  picking = { ...askInfo(about, list, hint, running ? nowGame.title : ''), settings: forSettings, add: !!add, title: running ? nowGame.title : '' };
   pickWin = new BrowserWindow({
     width: 540, height: 600, title: 'Which game is this?', autoHideMenuBar: true, show: false, minimizable: false, maximizable: false, fullscreenable: false, alwaysOnTop: true, skipTaskbar: true,
     backgroundColor: '#f6f1ea', webPreferences: { preload: path.join(__dirname, 'preload-ui.js'), contextIsolation: true, sandbox: true }
@@ -992,9 +1021,9 @@ function closePick(back) {
   w.destroy();
 }
 function linkGame(id) {
-  const about = picking || (nowGame && { exe: nowGame.exe, games: nowGame.games || [] }), game = about && about.games.find(x => x.id === id); if (!game) return false;
-  if (about.settings) { cfg.gameLinks[about.exe] = { item: game.id, title: game.title }; saveCfg(); gamesChanged(); closePick(false); return true; }
-  answered(); closePick(false); openGuide(about.exe, game, 'picked'); return true;
+  const about = picking || (nowGame && { exe: nowGame.exe, games: nowGame.games || [], title: nowGame.title }), game = about && about.games.find(x => x.id === id); if (!game) return false;
+  if (about.settings) { games.link(cfg, about.exe, game, { add: about.add }); saveCfg(); gamesChanged(); closePick(false); return true; }
+  answered(); closePick(false); openGuide(about.exe, game, 'picked', about.title); return true;
 }
 function neverGame() {
   const about = picking || nowGame; if (!about) return;
@@ -1002,13 +1031,19 @@ function neverGame() {
   if (!about.settings) answered(); closePick(true); updateBadgeVisibility(); pushState();
 }
 function laterGame(how) {
-  const settings = picking && picking.settings; if (!settings) answered();
+  const settings = picking && picking.settings; if (!settings) answered(true);
   closePick(how !== 'open'); if (how === 'open') showOverlay();
 }
 // From Settings: forget what was said about a program. A game that's running is asked about again.
-function forgetGame(exe) {
-  exe = games.exeName(exe); delete cfg.gameLinks[exe]; cfg.gameNever = cfg.gameNever.filter(x => x !== exe); saveCfg(); gamesChanged(); updateBadgeVisibility();
-  if (nowGame && nowGame.exe === exe) { nowGame.settled = false; nowGame.tries = 0; }
+function forgetGame(exe, item) {
+  exe = games.exeName(exe); games.unlink(cfg, exe, Number.isInteger(item) ? item : 0); cfg.gameNever = cfg.gameNever.filter(x => x !== exe); saveCfg(); gamesChanged(); updateBadgeVisibility();
+  if (nowGame && nowGame.exe === exe) { nowGame.settled = false; nowGame.tries = 0; nowGame.handled = ''; nowGame.later = false; }
+}
+// From Settings, for a program that plays several games: go by the title, ask every time, or always open the same one.
+function howGame(exe, how) {
+  const l = cfg.gameLinks[games.exeName(exe)]; if (!l || !l.games) return;
+  if (how === 'ask' || how === 'same') l.how = how; else delete l.how;
+  saveCfg(); gamesChanged();
 }
 
 // ------------------------------------------------------------------ signing in by itself
@@ -1083,12 +1118,13 @@ handle('setup', () => openSetup());
 handle('setup-later', () => { setupLater = true; closeCard(); });
 handle('setup-done', how => finishSetup(how));
 handle('signed-in', () => letIn());
-handle('game-now', () => picking ? { exe: picking.exe, games: picking.games, guess: picking.guess, linked: picking.linked, settings: picking.settings } : nowGame ? { exe: nowGame.exe, games: nowGame.games || [], guess: nowGame.guess || null } : null);
-handle('game-pick', exe => pickGame(typeof exe === 'string' ? games.exeName(exe) : undefined));
+handle('game-now', () => picking || (nowGame ? askInfo(nowGame.exe, nowGame.games || [], nowGame.guess, nowGame.title) : null));
+handle('game-pick', (exe, add) => pickGame(typeof exe === 'string' ? games.exeName(exe) : undefined, add === true));
+handle('game-how', (exe, how) => howGame(exe, how));
 handle('game-link', id => linkGame(id));
 handle('game-never', () => neverGame());
 handle('game-later', how => laterGame(how));
-handle('game-forget', exe => forgetGame(exe));
+handle('game-forget', (exe, item) => forgetGame(exe, item));
 handle('game-allow', (exe, on) => { exe = games.exeName(exe); cfg.gameAllowed = cfg.gameAllowed.filter(x => x !== exe); if (on !== false && firstTime.NOT_GAMES.has(exe)) cfg.gameAllowed.push(exe); saveCfg(); gamesChanged(); updateBadgeVisibility(); });
 handle('left-alone', () => ({ browsers: firstTime.BROWSERS, video: firstTime.VIDEO }));
 handle('nav', a => {
@@ -1177,7 +1213,7 @@ function startTestServer() {
       if (u.pathname === '/diag') out.diag = await diagnose();
       if (u.pathname === '/fg') {
         if (!fgCtl || !fgCtl.fake) { global.__focusCalls = []; global.__fakeFront = { h: 'HWND-GAME', pid: 99999, exe: 'game.exe', fullscreen: true };
-          fgCtl = { fake: true, available: true, error: null, stop() {}, current: () => fgState, foreground: () => global.__fakeFront,
+          fgCtl = { fake: true, available: true, error: null, stop() {}, current: () => fgState, title: () => fgState && fgState.title, foreground: () => global.__fakeFront,
             lastExternal: () => ({ h: 'HWND-GAME', pid: 99999 }), focusWindow: h => { global.__focusCalls.push(h); global.__fakeFront = { h, pid: 99999, exe: 'game.exe', fullscreen: true }; return true; },
             suspend: pid => { (global.__susp = global.__susp || []).push('S' + pid); return true; }, resume: pid => { (global.__susp = global.__susp || []).push('R' + pid); return true; } }; }
         if (q.get('front') === 'overlay') global.__fakeFront = { h: 'HWND-OVERLAY', pid: process.pid, exe: 'gamerscore overlay.exe' };
@@ -1213,7 +1249,7 @@ function startTestServer() {
       if (u.pathname === '/settings') openSettings();
       if (u.pathname === '/quit') { quitting = true; setTimeout(() => app.quit(), 50); }
       out.state = state(); out.setup = { done: cfg.setupDone, card: !!cardWin, open: !!(setupWin && !setupWin.isDestroyed()), showing: !!(setupWin && !setupWin.isDestroyed() && setupWin.isVisible()), access, settings: !!settingsView };
-      out.games = { ask: !!askWin, pick: !!pickWin, now: nowGame && { exe: nowGame.exe, settled: nowGame.settled, guess: nowGame.guess && nowGame.guess.title }, links: cfg.gameLinks, never: cfg.gameNever, allowed: cfg.gameAllowed, page: site.webContents.getURL() };
+      out.games = { ask: !!askWin, pick: !!pickWin, now: nowGame && { exe: nowGame.exe, settled: nowGame.settled, guess: nowGame.guess && nowGame.guess.title, key: nowGame.key, handled: nowGame.handled }, links: cfg.gameLinks, never: cfg.gameNever, allowed: cfg.gameAllowed, page: site.webContents.getURL() };
       out.badgeBounds = badge.getBounds(); out.badgeVisible = badge.isVisible(); out.overlayBounds = overlay.getBounds();
       out.opacity = currentOpacity; out.cfgOpacity = cfg.opacity; out.hotkeyErrors = hotkeyErrors; out.padStatus = padStatus;
       out.overlayFocusable = overlay.isFocusable(); out.focusCalls = global.__focusCalls || []; out.returnTo = returnTo; out.lastFocusReturn = lastFocusReturn; out.dragging = !!drag; out.badgePos = cfg.badgePos; out.badgeWinVisible = badge.isVisible(); out.cfgBadgeVisible = cfg.badgeVisible; out.seenApps = cfg.seenApps; out.gameList = cfg.gameList;

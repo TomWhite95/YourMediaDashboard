@@ -101,14 +101,15 @@ const clubPost=async body=>{const r=await api('/championships',{method:'POST',bo
 // ---- on the home page
 const FINISHED={games:'Completed a game',books:'Finished a book',movies:'Watched a film',shows:'Finished a show'};
 const homeClub=()=>joined().find(c=>c.id===(state.clubPick??state.profile.feed?.who));
-function clubHome(c){const list=clubTotals(c);return `<section class="friend-snapshot club-home"><div class="friends-title"><h3>${clubPic(c)} ${H(c.name)}</h3><span>${CLUB_KINDS[c.kind][0]} · ${H(clubWhen(c))}</span></div><div class="club-home-grid"><div class="friend-snapshot-card">${clubTable(c,list,true)}</div><div class="friend-snapshot-card"><div class="friend-snapshot-label">Latest from everyone</div>${clubFeed(c,7)}</div></div></section><div class="v7-friend-link"><button type="button" class="button button-primary" data-club-open="${c.id}">Open the championship →</button></div>`}
+function clubHome(c){const list=clubTotals(c);return `<section class="friend-snapshot club-home"><div class="friends-title"><h3>${clubPic(c)} ${H(c.name)}</h3><span>${CLUB_KINDS[c.kind][0]} · ${H(clubWhen(c))}</span></div><div class="club-home-grid">${homeFold('standings','Standings','',`<div class="friend-snapshot-card">${clubTable(c,list,true)}</div>`)}${homeFold('everyone','Latest From Everyone','',`<div class="friend-snapshot-card">${clubFeed(c,7)}</div>`)}</div></section><div class="v7-friend-link"><button type="button" class="button button-primary" data-club-open="${c.id}">Open the championship →</button></div>`}
 const clubBanner=()=>{const c=invited()[0];return c?`<div class="sample-banner club-banner" role="status"><div><b>${H(c.host)} invites you to ${H(c.name)}</b><span>A championship with ${fmt(c.players.length)} players. You only take part if you accept.</span></div><div class="sample-actions"><button type="button" class="button button-primary" data-to="championships">Have a look</button></div></div>`:''};
 const clubBannerShow=()=>{const el=$('#club-banner');if(el)el.innerHTML=clubBanner()};
 
 // ---- events
 document.addEventListener('click',e=>{
  const hit=s=>e.target.closest?.(s);let b;const fail=x=>toast(x.message,true);
- if(hit('[data-club-new]')){clubs.edit=clubDraft();clubs.open='';render();window.scrollTo({top:0})}
+ if(hit('[data-club-start]')){clubs.edit=clubDraft();clubs.open='';navigate('championships')}
+ else if(hit('[data-club-new]')){clubs.edit=clubDraft();clubs.open='';render();window.scrollTo({top:0})}
  else if(b=hit('[data-club-open]')){clubs.open=b.dataset.clubOpen;clubs.edit=null;clubs.period='all';state.page==='championships'?render():navigate('championships');window.scrollTo({top:0})}
  else if(hit('[data-club-close]')){clubs.open='';render()}
  else if(b=hit('[data-club-edit]')){clubs.edit=clubDraft(clubs.data.clubs.find(c=>c.id===b.dataset.clubEdit));render();window.scrollTo({top:0})}

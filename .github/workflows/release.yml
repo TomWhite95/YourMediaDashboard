@@ -35,6 +35,7 @@ jobs:
       - run: python tests/test_episodes.py
       - run: python tests/test_version3.py
       - run: node tests/overlay_games.mjs
+      - run: node tests/overlay_titles.mjs
       - run: node tests/guide_popups.mjs
       - run: python tools/build.py --bundle-python
       - name: Attach to the release, or draft one

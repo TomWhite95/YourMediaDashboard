@@ -1,4 +1,8 @@
 [
+ {"version": "3.1.0", "date": "2026-12-27", "title": "Tidier friends on your home page, and an emoji for your categories", "parts": [
+  {"name": "Home page", "points": ["The snapshot, Achievement Feed and Completion Feed fold, and stay the way you left them.", "Championships are right next to your friends: press one to see how it stands.", "Achievement HQ is in the menu on the left, so its banner is gone from here."]},
+  {"name": "Your Overlay", "points": ["Emulators, game collections and names like game.exe can have several walkthroughs. The window title says which one opens, also when you start another game in the same program.", "If the title doesn’t say, it asks, with the ones already linked there first. Links you had stay."]},
+  {"name": "Categories", "points": ["Give a category its own emoji: open it under My categories, or press the cog on its row in Current Rotation.", "It shows on your cards, on the category’s page and in Current Rotation."]}]},
  {"version": "3.0.0", "date": "2026-12-27", "title": "Championships, a calendar, and a home page you arrange yourself", "parts": [
   {"name": "Current Rotation", "points": ["Games, TV, books and movies each have their own row, and every row folds.", "Drag rows and cards into the order you like, and add rows for your own categories.", "Press the eye to hide titles from a row, or bring them back. Press the cog to choose what its cards show.", "When the next episode is out, tick it right there."]},
   {"name": "TV", "points": ["Shows has a Calendar with every episode date, and Unwatched Episodes with just the next one of each show.", "Finish an episode guide, and it offers to mark the show as complete."]},
