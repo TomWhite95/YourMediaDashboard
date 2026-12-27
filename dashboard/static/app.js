@@ -139,7 +139,7 @@ $('#auth-form').addEventListener('submit',async ev=>{
  try{const d=await api($('#auth-form').dataset.setup==='yes'?'/setup':'/login',{method:'POST',body:JSON.stringify({password})});state.csrf=d.csrf;const s=await api('/status');if(!s.logged_in)throw Error('Password accepted, but the login session was not recognised. Reload and try again; check your tunnel if this continues.');state.csrf=s.csrf;await showApp();}
  catch(e){$('#auth-error').textContent=e.message}
 });
-async function showApp(){applyProfile(await api('/profile'));takeItems(await api('/items'));$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');render();if(state.arrive){arriveAt(state.arrive);state.arrive=''}loadFriends();loadAchievements();watchGuides();greetGuide();watchFilling(true);phoneWatch();sevWatch(true);watchLots(true);freshenEpisodes();watchNews();loadClubs();setTimeout(askFinished,1200);}
+async function showApp(){applyProfile(await api('/profile'));takeItems(await api('/items'));$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');render();if(state.arrive){arriveAt(state.arrive);state.arrive=''}loadFriends();loadAchievements();watchGuides();greetGuide();if(state.page==='friend-library')loadFriendLibrary();watchFilling(true);phoneWatch();sevWatch(true);watchLots(true);freshenEpisodes();watchNews();loadClubs();setTimeout(askFinished,1200);}
 // Pages that moved. Old links and bookmarks still arrive.
 const PAGES=/^(home|games|books|movies|shows|achievements|rewind|search|help|friend-library|settings|make|import|steam|build|add-guide|find-guide|categories|several|guides|report|episodes|calendar|championships|steam-guides|new-library|own-[a-z0-9]{4,16})$/;
 const MOVED={phone:['settings','phone']};
