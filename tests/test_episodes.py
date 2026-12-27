@@ -145,6 +145,11 @@ class EpisodesTest(unittest.TestCase):
         self.assertEqual((p['episodes'], p['episodes_pct'], p['next'], p['ended']), ({'done': 4, 'total': 4}, 100, [], True))   # the undated second episode is out, since the third is
         self.assertEqual([e['about'][:20] for e in self.guide(r['item']['id'])['episodes']], ['Ada lights the lamp.', 'alert(1) Bo ties a k', 'Already described.', ''])
         one = d.api('/episodes/save', {'id': '7', 'seasons': [2], 'item': None, 'watched': True})['item']; self.assertEqual((one['attrs']['scope'], one['attrs']['series_number'], one['guide_progress']['episodes']), ('One season', '2', {'done': 2, 'total': 4}))
+        keep, episodes.MOST = episodes.MOST, 5; real = several.tv
+        try:
+            several.tv = lambda path, params=None: {'id': 7, 'name': 'Harbour Lights', 'status': 'Running'} if path == '/shows/7' else {'rows': FakeTV.harbour}
+            self.assertRaisesRegex(ValueError, '6 episodes, too many', episodes.make, episodes.tidy({'id': '7', 'seasons': 'all'})); self.assertEqual(len(episodes.make(episodes.tidy({'id': '7', 'seasons': [2]}))['data']['episodes']), 4)
+        finally: episodes.MOST = keep; several.tv = real
         for bad in ({'item': 'x'}, {'item': 99999}, {'seasons': ['1']}, {'seasons': [True]}, {'seasons': 'some'}): self.assertIn(d.fails('/episodes/save', {'id': '7', 'seasons': 'all', 'item': None, **bad})[0], (400, 404, 422), bad)
         game = d.api('/items', {'type': 'games', 'title': 'Harbour', 'attrs': {}})['item']['id']; d.fails('/episodes/save', {'id': '7', 'seasons': 'all', 'item': game}); self.assertFalse(self.item(game)['walkthrough_file'])
 

@@ -44,7 +44,7 @@ def episodes_of(maze):
         # The exact moment, only where it still matters: so "available" starts when it does, whatever the time zone.
         if when and when >= (date.today() - timedelta(days=2)).isoformat() and re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d', str(e.get('airstamp') or '')) and abs((date.fromisoformat(e['airstamp'][:10]) - date.fromisoformat(when)).days) <= 1: row['at'] = e['airstamp']
         out.append(row)
-    out = [e for _, e in sorted(enumerate(out[:MOST]), key=lambda x: (x[1]['s'], x[0]))]
+    out = [e for _, e in sorted(enumerate(out), key=lambda x: (x[1]['s'], x[0]))]
     # An old episode nobody wrote a date for is out, if a later one in its season is.
     for i, e in enumerate(out):
         if not e['date'] and any(x['s'] == e['s'] and x['date'] and x['date'] <= today for x in out[i + 1:]): e['out'] = True
@@ -140,6 +140,7 @@ def make(choice, before=None):
     """{'html', 'file', 'data'} for one show. before: the facts of the guide it replaces, whose descriptions and numbers carry on."""
     show = show_of(choice['maze']); rows = choose(episodes_of(choice['maze']), choice['seasons'], choice['specials'])
     if not rows: raise ValueError('TVmaze has no episodes for that yet. Try again once some are announced.')
+    if len(rows) > MOST: raise ValueError(f'That’s {len(rows):,} episodes, too many for one guide. Choose “Some seasons”, and tick the ones you’re watching.')
     if before:
         old = {e['id']: e for e in before['episodes']}; place = {(e['s'], e['n']): e for e in before['episodes'] if e['n'] is not None}; now = {e['id'] for e in rows}
         for e in rows:

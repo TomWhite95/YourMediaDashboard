@@ -69,7 +69,7 @@ def call(source, path, params=None, key=''):
         if re.fullmatch(r'[0-9a-f]{32}', key): params['api_key'] = key
         else: headers['Authorization'] = 'Bearer ' + key
     else: base = {'openlibrary': BOOKS, 'tvmaze': TVMAZE}[source]
-    raw = download(base + path + ('?' + urlencode(params) if params else ''), 6 * 1024 * 1024, source, headers)
+    raw = download(base + path + ('?' + urlencode(params) if params else ''), (40 if source == 'tvmaze' else 6) * 1024 * 1024, source, headers)   # a soap has thousands of episodes
     try: data = json.loads(raw)
     except ValueError: data = None
     if source == 'tvmaze' and isinstance(data, list): return {'rows': data}
