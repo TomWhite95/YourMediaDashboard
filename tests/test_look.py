@@ -56,9 +56,9 @@ class Guides(unittest.TestCase):
 
     def test_an_older_guide_is_renewed(self):
         styles, dialog, script = [HERO[a:b] for a, b in guides._sections(HERO)]; art = '{"savedAt":"2026-01-01T10:00:00.000Z","wall":"data:image/jpeg;base64,/9j/AAAA"}'
-        old = PAGE % ('<style>' + styles.replace('.art-stage', '.old') + '</style>' + dialog.replace(' data-art-version="2"', '').replace('data-guide>{}<', 'data-guide>' + art + '<') + '<script>' + script.replace('GuideLook', 'Older') + 'rest()</script>')
-        new = guides.renew(old); self.assertIn(art, new); self.assertIn('data-art-version="2"', new); self.assertIn('GuideLook', new); self.assertIn('MINE', new); self.assertIn('rest()', new)
-        self.assertEqual(guides.renew(new), new); later = new.replace('data-art-version="2"', 'data-art-version="9"'); self.assertEqual(guides.renew(later), later)
+        old = PAGE % ('<style>' + styles.replace('.art-stage', '.old') + '</style>' + dialog.replace(' data-art-version="3"', '').replace('data-guide>{}<', 'data-guide>' + art + '<') + '<script>' + script.replace('GuideLook', 'Older') + 'rest()</script>')
+        new = guides.renew(old); self.assertIn(art, new); self.assertIn('data-art-version="3"', new); self.assertIn('GuideLook', new); self.assertIn('MINE', new); self.assertIn('rest()', new)
+        self.assertEqual(guides.renew(new), new); later = new.replace('data-art-version="3"', 'data-art-version="9"'); self.assertEqual(guides.renew(later), later)
         for other in (PAGE % '', old.replace('/* ===== ART IMPORT END (script)', '/* gone'), old + old, old.replace('const HeroArt = ', 'const Mine = ')): self.assertEqual(guides.renew(other), other)
 
     def test_in_the_dashboard(self):

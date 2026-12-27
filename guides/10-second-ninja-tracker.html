@@ -315,7 +315,7 @@
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 <div class="padbar" id="padbar" aria-hidden="true"><span><kbd>LB</kbd><kbd>RB</kbd>Sections</span><span><kbd>✚</kbd>Move</span><span><kbd>A</kbd>Tick / choose</span><span class="wide"><kbd>X</kbd>Reveal</span><span><kbd>Y</kbd>Search</span><span class="wide"><kbd>LT</kbd><kbd>RT</kbd>Cards</span><span class="wide"><kbd>☰</kbd>Settings</span><span><kbd>B</kbd>Back</span><span id="padtip"></span></div>
 <!-- ===== ART IMPORT START (dialog and slot) ===== -->
-<dialog class="art-dlg" id="art-dlg" data-art-version="2" aria-labelledby="art-h">
+<dialog class="art-dlg" id="art-dlg" data-art-version="3" aria-labelledby="art-h">
   <div class="art-in">
     <div class="art-top"><h2 id="art-h">Artwork</h2><button class="art-btn" type="button" data-look-open aria-label="Dark mode and colours">Colours</button><button class="art-btn" type="button" data-art="close">Close</button></div>
     <div class="art-picks">
@@ -544,7 +544,7 @@ const HeroArt = (() => {
   const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
   const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev"), msgEl = $("art-msg");
   // How a banner looks before anyone touches it. A saved banner only keeps what differs.
-  const BASE = {tone: "dark", blur: 0, light: 100, colour: 100, side: "left", shade: 82, reach: 68, tint: "", sx: 78, sy: 50, ss: 45, clear: 0, dim: 0, glow: 0,
+  const BASE = {tone: "dark", edge: "blur", blur: 0, light: 100, colour: 100, side: "left", shade: 82, reach: 68, tint: "", sx: 78, sy: 50, ss: 45, clear: 0, dim: 0, glow: 0,
     lx: 0, ly: 50, ls: 100, look: "as", shadow: 45, halo: "dark", fade: 100};
   let art = {}, set = {...BASE};                 // art = what the page has; set and the rest are the draft in the window
   let img = null, tiny = null, pos = null, auto = null, logo = null, fresh = null, busy = false, tab = "wall";
@@ -598,7 +598,7 @@ const HeroArt = (() => {
     const mine = ++turn; art = a; parts.box.replaceChildren(name(a.logo)); hero.classList.toggle("has-wall", !!a.wall);
     if (!a.wall) { shown = null; parts.wall.replaceChildren(parts.glow); return fit(); }
     fit();
-    try { const i = await picture(a.wall), c = canvas(W, H); if (mine !== turn) return; draw(c, i, a.set && a.set.at ? unpack(a.set.at, i.c) : first(i)); shown = c; parts.wall.replaceChildren(c, parts.glow); fit(); } catch {}
+    try { const i = await picture(a.wall), c = canvas(W, H); if (mine !== turn) return; const s = tidy(a.set), full = s.edge === "fill"; draw(c, i, s_at(a) ? unpack(a.set.at, i.c, full) : first(i, false, full), s); shown = c; parts.wall.replaceChildren(c, parts.glow); fit(); } catch {}
   }
   async function load() {
     let a = {};
@@ -664,19 +664,21 @@ const HeroArt = (() => {
     }
     return {fx: sx / s / w, fy: sy / s / h};
   }
-  const limits = (z, c = img) => { const w = c.width * z, h = c.height * z; return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0}; };
-  const zMin = (c = img) => H / c.height, zMax = (c = img) => 3 * Math.max(W / c.width, H / c.height);
+  // full: the picture always covers the whole banner. Otherwise there can be room on its left, which draw() fills.
+  const covers = () => set.edge === "fill", s_at = a => a.set && a.set.at;
+  const limits = (z, c = img, full = covers()) => { const w = c.width * z, h = c.height * z; return {w, h, x0: W - w, x1: full ? 0 : Math.max(0, W - w) + 700, y0: H - h, y1: 0}; };
+  const zMin = (c = img, full = covers()) => full ? Math.max(W / c.width, H / c.height) : H / c.height, zMax = (c = img) => 3 * Math.max(W / c.width, H / c.height);
   const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
-  const held = (p, c = img) => { const z = clamp(p.z, zMin(c), zMax(c)), l = limits(z, c); return {z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip}; };
+  const held = (p, c = img, full = covers()) => { const z = clamp(p.z, zMin(c, full), zMax(c)), l = limits(z, c, full); return {z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip}; };
   // A place is kept in parts of the banner, so it stays true whatever size the picture is.
   const pack = (p, c) => ({x: +(p.x / W).toFixed(4), y: +(p.y / H).toFixed(4), w: +(c.width * p.z / W).toFixed(4), flip: p.flip});
-  const unpack = (a, c) => held({x: +a.x * W || 0, y: +a.y * H || 0, z: (+a.w || 1) * W / c.width, flip: a.flip === true}, c);
-  function first({c, auto}, flip) {               // a good starting place: the subject near the right. Older banners fill it exactly
-    if (Math.abs(c.width / c.height - W / H) < .05) return held({z: W / c.width, x: 0, y: 0, flip}, c);
-    const z = Math.max(zMin(c), Math.min(W / c.width, 1.5 * zMin(c))), f = flip ? 1 - auto.fx : auto.fx;
-    return held({z, x: W * .78 - f * c.width * z, y: H / 2 - auto.fy * c.height * z, flip}, c);
+  const unpack = (a, c, full) => held({x: +a.x * W || 0, y: +a.y * H || 0, z: (+a.w || 1) * W / c.width, flip: a.flip === true}, c, full);
+  function first({c, auto}, flip, full) {               // a good starting place: the subject near the right. Older banners fill it exactly
+    if (Math.abs(c.width / c.height - W / H) < .05) return held({z: W / c.width, x: 0, y: 0, flip}, c, full);
+    const z = Math.max(zMin(c, full), Math.min(W / c.width, 1.5 * zMin(c, full))), f = flip ? 1 - auto.fx : auto.fx;
+    return held({z, x: W * .78 - f * c.width * z, y: H / 2 - auto.fy * c.height * z, flip}, c, full);
   }
-  function draw(c, {c: img, tiny}, pos) {
+  function draw(c, {c: img, tiny}, pos, s = set) {
     const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
     const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
       t.save(); t.imageSmoothingQuality = "high";
@@ -684,15 +686,15 @@ const HeroArt = (() => {
       t.drawImage(s, 0, 0, w, h); t.restore();
     };
     g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
-    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    const plain = s.edge === "plain"; g.fillStyle = plain ? ink(s, 1) : "#0b0b0d"; g.fillRect(0, 0, W, H);
     if (x > 0.5) {
-      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (!plain) { g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
       if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
-      g.restore();
+      g.restore(); }
       const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
       const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
       m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
-      put(g, tiny, x);                                                               // blur carries on under the fade
+      if (!plain) put(g, tiny, x);                                                   // blur carries on under the fade
       t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
       g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
     } else put(g, img, x);
@@ -700,7 +702,7 @@ const HeroArt = (() => {
 
   // ---- the window: two previews, and four tabs of controls. Each control is [key, label, from, to] or [key, label, choices]
   const TABS = {
-    wall: ["Picture", [["px", "Left and right", 0, 1000], ["py", "Up and down", 0, 1000], ["pz", "Zoom", 0, 1000], ["blur", "Blur", 0, 40], ["light", "Brightness", 30, 160], ["colour", "Colour", 0, 180]]],
+    wall: ["Picture", [["edge", "Beside the picture", {blur: "Blurred copy", plain: "Plain colour", fill: "No gap"}], ["px", "Left and right", 0, 1000], ["py", "Up and down", 0, 1000], ["pz", "Zoom", 0, 1000], ["blur", "Blur", 0, 40], ["light", "Brightness", 30, 160], ["colour", "Colour", 0, 180]]],
     logo: ["Logo", [["lx", "Left and right", 0, 100], ["ly", "Up and down", 0, 100], ["ls", "Size", 30, 200], ["look", "Colour", {as: "As it is", white: "White", black: "Black"}], ["shadow", "Shadow", 0, 100], ["halo", "Shadow is", {dark: "Dark", light: "A light glow"}], ["fade", "Opacity", 10, 100]]],
     shade: ["Shading", [["tone", "Banner", {dark: "Dark", light: "Light", auto: "Same as the guide"}], ["side", "Gradient from", {left: "Left", right: "Right", both: "Both", bottom: "Bottom", top: "Top"}], ["shade", "Strength", 0, 100], ["reach", "Reach", 15, 130], ["tint", "Gradient colour", "color"]]],
     spot: ["Spotlight", [["who", "The character is", {l: "On the left", m: "In the middle", r: "On the right"}], ["sx", "Left and right", 0, 100], ["sy", "Up and down", 0, 100], ["ss", "Size", 10, 100], ["clear", "Clear the shading", 0, 100], ["dim", "Darken around it", 0, 90], ["glow", "Light it up", 0, 100]]]
@@ -745,7 +747,7 @@ const HeroArt = (() => {
     dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo || art.set);
     controls(); render();
   }
-  const HINT = {wall: "Drag the picture in the preview, or use the sliders.", logo: "Drag the logo anywhere in the banner.", shade: "The gradient keeps the logo readable. Turn it down, turn it round, or make the banner light.", spot: "Press or drag in the preview to put the spotlight on the character. Phones follow it too."};
+  const HINT = {wall: "Drag the picture in the preview, or use the sliders. Where it doesn’t reach the left side, you choose what goes there.", logo: "Drag the logo anywhere in the banner.", shade: "The gradient keeps the logo readable. Turn it down, turn it round, or make the banner light.", spot: "Press or drag in the preview to put the spotlight on the character. Phones follow it too."};
   function go(t) { tab = t; controls(); render(false); say(t === "wall" && !img ? "Choose a wallpaper first." : HINT[t]); }
   async function open() {
     img = tiny = pos = fresh = null; logo = art.logo || null; set = tidy(art.set); busy = false; tab = "wall";
@@ -846,11 +848,12 @@ const HeroArt = (() => {
   dlg.addEventListener("click", e => {
     const t = e.target.closest("[data-tab]"), b = e.target.closest("[data-pick]"); if (t) { go(t.dataset.tab); dlg.querySelector(`[data-tab="${tab}"]`).focus(); } if (!b) return;
     if (b.dataset.pick === "who") Object.assign(set, WHO[b.dataset.value], {clear: set.clear || 70}); else set[b.dataset.pick] = b.dataset.value;
-    controls(); render(false); dlg.querySelector(`[data-pick="${b.dataset.pick}"][data-value="${b.dataset.value}"]`)?.focus();
+    if (img && b.dataset.pick === "edge") { const p = held(pos); pos = p.z === pos.z ? p : first({c: img, auto}, pos.flip); }  // zoomed in to cover it: find the subject again
+    controls(); render(b.dataset.pick === "edge" || set.edge === "plain"); dlg.querySelector(`[data-pick="${b.dataset.pick}"][data-value="${b.dataset.value}"]`)?.focus();
   });
   dlg.addEventListener("input", e => {
     const k = e.target.dataset.set; if (!k) return;
-    if (k[0] === "p") { track[k] = +e.target.value; sync(); render(); } else { set[k] = e.target.type === "color" ? e.target.value : +e.target.value; render(false); const b = dlg.querySelector('[data-pick="tint"]'); if (k === "tint" && b) b.disabled = false; }
+    if (k[0] === "p") { track[k] = +e.target.value; sync(); render(); } else { set[k] = e.target.type === "color" ? e.target.value : +e.target.value; render(k === "tint" && set.edge === "plain"); const b = dlg.querySelector('[data-pick="tint"]'); if (k === "tint" && b) b.disabled = false; }
   });
   // Dragging in the preview moves whatever the open tab is about. Pressing on the logo always takes the logo.
   let grab = null;

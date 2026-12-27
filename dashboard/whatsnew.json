@@ -1,6 +1,7 @@
 [
  {"version": "3.3.0", "date": "2026-12-27", "title": "Guides for all your Steam games at once", "parts": [
   {"name": "Guides", "points": ["Under Guides, press Make them for all my Steam games. Choose the style once, untick what you don’t want, and it makes a guide for each from its Steam achievements. No AI needed.", "They get Steam’s wallpaper and logo if you like, and what you’ve unlocked already is ticked.", "It works in the background, never touches a guide of your own, and you can take the whole lot out again."]},
+  {"name": "Artwork in guides", "points": ["Import art has a new choice for the space beside a wallpaper: a blurred copy as before, a plain colour, or no gap at all."]},
   {"name": "Backups", "points": ["Choose what to export: everything, or only your games, books, movies or TV shows. The full backup still has all of it."]}]},
  {"version": "3.2.1", "date": "2026-12-27", "title": "Your Steam hours, where you can see them", "parts": [
   {"name": "Steam", "points": ["Games from Steam show their hours on their cards, finished or not. You can switch it off under Settings, Look, What your cards show.", "When Steam sends no hours for any game, the import page says so and tells you what to do, in place of calling them all Not played."]}]},

@@ -70,7 +70,7 @@ This is based on each company's help pages in December 2026, not on a finished g
 
 | Tab | What you can change |
 |---|---|
-| **Picture** | Move, zoom and flip the wallpaper, blur it, brightness, colour |
+| **Picture** | Move, zoom and flip the wallpaper, blur it, brightness, colour. Where it does not reach the left side: a blurred copy, a plain colour, or no gap at all |
 | **Logo** | Drag it anywhere, size, as it is or white or black, shadow or glow, opacity |
 | **Shading** | A dark or light banner, which side the gradient comes from, its strength, reach and colour |
 | **Spotlight** | Where the character stands, how far the shading clears for them, darken around them, light them up |
