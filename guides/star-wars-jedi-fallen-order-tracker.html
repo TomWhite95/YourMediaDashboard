@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-code="jfo" data-game="Star Wars Jedi: Fallen Order" data-file="jfo-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Wars Jedi: Fallen Order · Tracker</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="Yes">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+  /* ---------- tracker ---------- */
+  :root{--tint:#f8ebe9;--good:#3f6b52;--head:65px}
+  main :is(input,button,select){scroll-margin:140px 0 40px}
+  body{padding-bottom:42vh}
+  h2,h3,.big{font-family:var(--display);letter-spacing:-.01em;margin:0;line-height:1.2}
+  button{color:inherit;cursor:pointer}
+  .col{max-width:1040px;margin:0 auto;padding:0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:20px 22px}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  .pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600;font-size:13px;min-height:34px}
+  .pill:hover{border-color:#d9c6b6} .pill[aria-pressed=true],.pill.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+  .bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .3s}
+  .score{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;margin-bottom:14px;padding:16px 22px}
+  .score .big{font-size:26px;font-weight:700}.score .big small{font-size:14px;color:var(--muted);font-weight:500}
+  .nav{position:sticky;top:var(--head);z-index:19;background:var(--page);padding:8px 0;border-bottom:1px solid transparent}
+  .nav.stuck{border-color:var(--line)}
+  .tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px;margin:-3px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs .pill{flex:none;min-height:38px;padding:7px 16px;font-size:14px}
+  .tabs .pill[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tabs .n{opacity:.75;font-weight:500;margin-left:6px;font-variant-numeric:tabular-nums}
+  main{padding-top:14px;min-height:calc(100vh - 60px);outline:0}
+  .stack{display:grid;gap:16px}.stack>*,.two>*{min-width:0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .card-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .card-head h2{font-size:20px}.card-head .sp{flex:1}
+  .jump{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .jump .pill{font-variant-numeric:tabular-nums}
+  .jump .done{color:var(--accent);border-color:#e3bfc6}
+
+  /* rows */
+  .row{position:relative;display:grid;grid-template-columns:24px 1fr;gap:14px;padding:12px 8px;border-radius:12px}
+  .row input[type=checkbox]{appearance:none;width:24px;height:24px;margin:0;border:2px solid #cdb9aa;border-radius:50%;background:var(--card);cursor:pointer;position:relative;z-index:1}
+  .row input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+  .row input[type=checkbox]:checked::after{content:"";position:absolute;left:6.5px;top:2.5px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(43deg)}
+  .row label{cursor:pointer;font-weight:600;font-size:16px;line-height:1.35}
+  .row .where{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .row p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+  .row .warn{color:var(--ink);background:#fbefdc;border-radius:8px;padding:6px 10px;margin-top:8px}
+  .feet{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 11px;font-size:13px;min-height:28px;color:var(--muted)}
+  .chip:hover{border-color:#d9c6b6}
+  .chip.hot{background:var(--tint);border-color:#ebcdd0;color:var(--accent);font-weight:600}
+  .track .row:not(:last-child)::before{content:"";position:absolute;left:19px;top:36px;bottom:-12px;width:2px;background:var(--line)}
+  .track .row.on:not(:last-child)::before{background:#d9a5b0}
+  .row.sub{margin-left:38px}
+  .track .row.sub::before{display:none}
+  .track .row.sub::after{content:"";position:absolute;left:-19px;top:-12px;bottom:-12px;width:2px;background:var(--line)}
+  .track .row.sub.on::after{background:#d9a5b0}
+  .track .row.sub:last-child::after{display:none}
+  .row.sub input[type=checkbox]{border-radius:7px}
+  .row.flash,.grade.flash,.ach.flash{animation:fl 1.6s}
+  @keyframes fl{0%,60%{background:var(--tint)}100%{background:transparent}}
+  .feeds{list-style:none;margin:10px 0 2px;padding:0;border-top:1px solid var(--line)}
+  .feeds li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .feeds b{display:block;font-weight:600}.feeds .muted{font-size:13px}
+  .feeds .lnk{align-self:center}
+  .lnk{border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;padding:4px 6px;border-radius:6px}
+  .lnk:hover{text-decoration:underline}
+
+  /* graded pickers */
+  .grade{border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow);margin:0;padding:16px 18px;min-width:0}
+  .grade legend{float:left;width:100%;padding:0;font:600 16px/1.35 var(--text)}
+  .grade legend .where{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grade>*:not(legend){clear:both}
+  .opts{display:flex;gap:6px;padding-top:10px;flex-wrap:wrap}
+  .opts label{position:relative;flex:1 1 0;min-width:max-content;text-align:center;border:1px solid var(--line);border-radius:10px;padding:7px 8px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;line-height:1.3}
+  .opts label span{display:block;font-size:16px;letter-spacing:.06em;color:#cdb9aa}
+  .opts label.lit{background:var(--tint);border-color:#ebcdd0;color:var(--accent)}.opts label.lit span{color:var(--accent)}
+  .opts label.cur{background:var(--accent);border-color:var(--accent);color:#fff}.opts label.cur span{color:#fff}
+  .opts label.none.cur{background:var(--line);border-color:#dccdbf;color:var(--ink)}.opts label.none.cur span{color:var(--muted)}
+  .opts input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .opts label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+  .grade[disabled] .opts{opacity:.5}
+  .plan-head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+  .map .tall{grid-row:span 2}
+  .ring{width:54px;height:54px;flex:none}.ring text{font:700 12px var(--text);fill:var(--ink)}
+
+  /* achievements */
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tools select{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;min-height:34px;color:var(--ink);margin-left:auto}
+  .ach{display:grid;grid-template-columns:58px 1fr auto;gap:4px 14px;padding:13px 8px;border-radius:12px;border-bottom:1px solid var(--line);align-items:start}
+  .ach:last-child{border-bottom:0}
+  .badge{justify-self:start;min-width:50px;text-align:center;border-radius:9px;padding:5px 6px;font-weight:700;font-size:14px;background:var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
+  .on>.badge,.toast .badge{background:var(--accent);color:#fff}
+  .ach h3{font-size:16px}.ach p{margin:2px 0 0;font-size:14px;color:var(--muted)}.ach .quip{color:var(--ink);font-style:italic}
+  .ach .side{text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+  .ach .mini{width:92px;height:5px;margin:7px 0 0 auto}
+  .ach .full{grid-column:2/-1}
+
+  /* modals */
+  .backdrop{position:fixed;inset:0;z-index:60;background:rgba(31,42,46,.48);display:grid;place-items:center;padding:20px}
+  .modal{width:min(640px,100%);max-height:min(760px,calc(100vh - 40px));background:var(--page);border-radius:22px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(30,20,10,.3);display:flex;flex-direction:column;overflow:hidden}
+  .modal header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .modal header h2{font-size:19px;flex:1}
+  .modal .bd{padding:16px 20px 22px;overflow:auto;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+  .modal .card{padding:16px 18px}.modal h3{font-size:16px;margin-bottom:4px}
+  .field{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 14px}
+  textarea.field{min-height:84px;font:12px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
+  .results{list-style:none;margin:0;padding:0}
+  .results li{border-bottom:1px solid var(--line)}
+  .results button.hit{width:100%;text-align:left;background:none;border:0;padding:10px 8px;border-radius:10px}
+  .results button.hit:hover{background:var(--card)}.results b{display:block;font-weight:600}
+  .results li.fix{display:flex;gap:10px;align-items:center;padding:8px 0}.results li.fix>div{flex:1;min-width:0}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .msg{font-size:14px;margin:8px 0 0}.msg:empty{display:none}
+  .switch{display:flex;gap:12px;align-items:center}.switch input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+  .modal a{color:var(--accent)}
+
+  /* toasts */
+  #toasts{position:fixed;right:18px;bottom:18px;z-index:80;display:grid;gap:10px;width:min(370px,calc(100vw - 24px));pointer-events:none}
+  .toast{pointer-events:auto;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:16px;box-shadow:0 10px 34px rgba(60,30,20,.22);padding:12px 12px 13px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:0 12px;align-items:start;animation:in .25s ease-out}
+  @keyframes in{from{transform:translateY(12px);opacity:0}}
+  .toast b{font:700 15px/1.3 var(--display)}.toast p{margin:1px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}.toast .quip{color:var(--ink);margin-top:5px;font-size:14px}
+  .toast .x{border:0;background:none;width:28px;height:28px;border-radius:8px;color:var(--muted);font-size:18px;line-height:1}
+
+  /* controller */
+  #padbar{display:none}
+  body.pad #padbar{display:flex;position:fixed;left:18px;bottom:18px;z-index:70;gap:4px 13px;flex-wrap:wrap;align-items:center;max-width:min(560px,calc(100vw - 430px));background:var(--ink);color:#f4ece4;border-radius:14px;padding:9px 14px;font-size:13px;pointer-events:none}
+  #padbar span{white-space:nowrap}#padbar kbd{font:700 11px var(--text);background:#f4ece4;color:var(--ink);border-radius:6px;padding:1px 6px;margin-right:4px}
+  #padtip{font-weight:700;color:#fff}#padtip:empty{display:none}
+  body.pad :focus{outline:4px solid var(--accent);outline-offset:3px}
+  body.pad .opts input:focus{outline:0}body.pad .opts label:focus-within{outline:4px solid var(--accent);outline-offset:3px}
+  body.pad .row:focus-within,body.pad .ach:focus-within,body.pad .results li:focus-within{background:var(--tint);box-shadow:inset 0 0 0 2px #dfa9b4}
+  body.pad .grade:focus-within{border-color:var(--accent);background:var(--tint)}
+  body.pad .row{min-height:52px;grid-template-columns:32px 1fr}
+  body.pad .row input[type=checkbox]{width:32px;height:32px}body.pad .row input[type=checkbox]:checked::after{left:9.5px;top:4px;width:7px;height:14px}
+  body.pad .track .row:not(:last-child)::before{left:23px;top:44px}
+  body.pad .chip{min-height:38px;padding:7px 15px;font-size:14px}
+  body.pad .pill{min-height:44px;padding:10px 18px;font-size:15px}body.pad .tabs .pill{min-height:46px}
+  body.pad .lnk{min-height:40px;padding:8px 12px;font-size:15px}
+  body.pad .opts label{padding:12px 10px;font-size:14px}
+  body.pad .ach,body.pad .results button.hit{min-height:52px}
+  body.pad .tools select{min-height:44px;font-size:15px}
+
+  @media (max-width:760px){
+    .two{grid-template-columns:minmax(0,1fr)}
+    .score{grid-template-columns:1fr auto;gap:10px 14px;padding:14px 16px}.score .bar{grid-column:1/-1;order:3}
+    .card{padding:16px 14px}.row{padding:11px 4px;gap:12px}.track .row:not(:last-child)::before{left:15px}
+    .row.sub{margin-left:30px}.track .row.sub::after{left:-15px}
+    .row .where{display:block;margin:0}
+    .ach{grid-template-columns:52px 1fr;padding:12px 2px}.ach .side{grid-column:2;text-align:left;white-space:normal}.ach .mini{margin:6px 0 0}
+    .ach .full{grid-column:1/-1}
+    .tools select{margin-left:0}
+    #toasts{right:12px;bottom:12px}.toast .quip{font-size:13px}
+    .backdrop{padding:10px}.modal{max-height:calc(100vh - 20px)}
+    .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    body.pad #padbar{left:0;right:0;bottom:0;max-width:none;border-radius:0;justify-content:center;gap:4px 12px;padding:8px}
+    body.pad #padbar .ex{display:none}
+    body.pad #toasts{bottom:52px}
+    body.pad .track .row:not(:last-child)::before{left:19px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">Star Wars Jedi: Fallen Order / <b>Databank</b></div>
+    <button class="sq" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Star Wars Jedi: Fallen Order">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">Star Wars Jedi: Fallen Order</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<div class="shell">
+<div class="col"><div class="card score"><div class="big"><span id="g">0</span><small> / 1000G</small></div><div class="bar" id="gwrap" role="progressbar" aria-label="Gamerscore" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0"><i id="gbar"></i></div><div class="muted"><strong id="ecount" style="color:var(--ink)">0</strong> of 89 achievements</div></div></div>
+<div class="nav"><div class="col"><div class="tabs" role="tablist" aria-label="Sections"><button type="button" class="pill" role="tab" id="tab-databank" data-act="tab" data-id="databank" aria-controls="main">Databank<span class="n"></span></button><button type="button" class="pill" role="tab" id="tab-holomap" data-act="tab" data-id="holomap" aria-controls="main">Holomap<span class="n"></span></button><button type="button" class="pill" role="tab" id="tab-meditation" data-act="tab" data-id="meditation" aria-controls="main">Meditation<span class="n"></span></button><button type="button" class="pill" role="tab" id="tab-achievements" data-act="tab" data-id="achievements" aria-controls="main">Achievements<span class="n"></span></button></div></div></div>
+<div class="col"><main id="main" role="tabpanel" tabindex="-1"></main></div>
+</div>
+<div id="toasts" role="status" aria-live="polite" aria-label="Achievement pop-ups"></div>
+<div id="padbar" aria-hidden="true"><span id="padtip"></span><span><kbd>LB RB</kbd>Sections</span><span><kbd>✚</kbd>Move</span><span><kbd>A</kbd>Tick / choose</span><span class="ex"><kbd>X</kbd>Reveal</span><span><kbd>Y</kbd>Search</span><span class="ex"><kbd>LT RT</kbd>Cards</span><span class="ex"><kbd>☰</kbd>Settings</span><span><kbd>B</kbd>Back</span></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+const ITEMS=[
+{"id": "jfo-story-01", "fam": "story", "name": "The Journey Begins", "safe": "Chapter 1, entry 1", "place": "Bracca", "planet": "Bracca", "chapter": 1, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 1, entry 1.", "done": "You are off Bracca aboard the Mantis.", "warn": "Aiming for the top difficulty grade? Pick it before you start: the grade is the lowest setting you used all the way through."},
+{"id": "jfo-fight-second-sister-bracca", "fam": "fight", "name": "Second Sister: Bracca", "safe": "Story fight", "place": "", "planet": "Bracca", "chapter": 1, "under": "jfo-story-01", "grantBy": "jfo-story-01", "secret": 1, "rule": "side", "hint": "Tick when you win it, or let the mission tick do it.", "done": "You have lasted the duel at the end of the cargo train. The story ends it for you."},
+{"id": "jfo-story-02", "fam": "story", "name": "Rebuilding The Jedi Order", "safe": "Chapter 1, entry 2", "place": "Bogano", "planet": "Bogano", "chapter": 1, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 1, entry 2.", "done": "You have been inside the Ancient Vault on Bogano and heard its message."},
+{"id": "jfo-story-03", "fam": "story", "name": "The Eye Of The Storm", "safe": "Chapter 2, entry 1", "place": "Zeffo", "planet": "Zeffo", "chapter": 2, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 2, entry 1.", "done": "You have crossed Zeffo and entered the first ancient tomb."},
+{"id": "jfo-story-04", "fam": "story", "name": "The Tomb Of Eilram", "safe": "Chapter 2, entry 2", "place": "Zeffo", "planet": "Zeffo", "chapter": 2, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 2, entry 2.", "done": "You have finished the Tomb of Eilram and have your next lead."},
+{"id": "jfo-fight-atst-zeffo", "fam": "fight", "name": "AT-ST: Zeffo", "safe": "Story fight", "place": "", "planet": "Zeffo", "chapter": 2, "under": "jfo-story-04", "grantBy": "jfo-story-06", "secret": 1, "rule": "side", "hint": "Tick when you win it. Missed it? The first Chapter 3 tick fills it in.", "done": "The AT-ST outside the Tomb of Eilram is destroyed."},
+{"id": "jfo-story-05", "fam": "story", "name": "Strangers", "safe": "Chapter 2, entry 3", "place": "Dathomir", "planet": "Dathomir", "chapter": 2, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 2, entry 3.", "done": "On your first visit to Dathomir you have been warned off, fought through and met the Wanderer.", "warn": "This one can land out of order, depending on when you first visit."},
+{"id": "jfo-story-06", "fam": "story", "name": "A Fateful Meeting", "safe": "Chapter 3, entry 1", "place": "Kashyyyk", "planet": "Kashyyyk", "chapter": 3, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 3, entry 1.", "done": "You have hijacked the AT-AT and joined the assault on the refinery."},
+{"id": "jfo-story-07", "fam": "story", "name": "New Allies", "safe": "Chapter 3, entry 2", "place": "Kashyyyk", "planet": "Kashyyyk", "chapter": 3, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 3, entry 2.", "done": "The captive Wookiees are free and you know where to go next."},
+{"id": "jfo-fight-security-droid", "fam": "fight", "name": "Security Droid: Imperial Refinery", "safe": "Story fight", "place": "", "planet": "Kashyyyk", "chapter": 3, "under": "jfo-story-07", "grantBy": "jfo-story-07", "secret": 1, "rule": "side", "hint": "Tick when you win it, or let the mission tick do it.", "done": "The KX-series Security Droid boss in the refinery is scrap."},
+{"id": "jfo-story-08", "fam": "story", "name": "The Second Sister’s Origin", "safe": "Chapter 3, entry 3", "place": "Zeffo", "planet": "Zeffo", "chapter": 3, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 3, entry 3.", "done": "You have fought the Second Sister at the Imperial dig and learned who she is."},
+{"id": "jfo-fight-second-sister-zeffo", "fam": "fight", "name": "Second Sister: Imperial Dig Site", "safe": "Story fight", "place": "", "planet": "Zeffo", "chapter": 3, "under": "jfo-story-08", "grantBy": "jfo-story-08", "secret": 1, "rule": "side", "hint": "Tick when you win it, or let the mission tick do it.", "done": "You have finished the second duel, by the Tomb of Miktrull."},
+{"id": "jfo-story-09", "fam": "story", "name": "The Tomb Of Miktrull", "safe": "Chapter 3, entry 4", "place": "Zeffo", "planet": "Zeffo", "chapter": 3, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 3, entry 4.", "done": "You have escaped the Tomb of Miktrull and the bounty hunter has caught up with you."},
+{"id": "jfo-story-10", "fam": "story", "name": "Fractured Trust", "safe": "Chapter 4, entry 1", "place": "an unplanned stop", "planet": "Ordo Eris", "chapter": 4, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 4, entry 1.", "done": "You have survived the Ordo Eris arena and are back aboard the Mantis."},
+{"id": "jfo-fight-haxion-pit", "fam": "fight", "name": "Haxion Fight Pit", "safe": "Story fight", "place": "", "planet": "Ordo Eris", "chapter": 4, "under": "jfo-story-10", "grantBy": "jfo-story-10", "secret": 1, "rule": "side", "hint": "Tick when you win it, or let the mission tick do it.", "done": "You have beaten every round of the Ordo Eris arena."},
+{"id": "jfo-story-11", "fam": "story", "name": "Diverging Paths", "safe": "Chapter 4, entry 2", "place": "Kashyyyk", "planet": "Kashyyyk", "chapter": 4, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 4, entry 2.", "done": "You have reached Tarfful and been sent to the Origin Tree."},
+{"id": "jfo-story-12", "fam": "story", "name": "Fall of The Ninth Sister", "safe": "Chapter 4, entry 3", "place": "Kashyyyk", "planet": "Kashyyyk", "chapter": 4, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 4, entry 3.", "done": "You have climbed the Origin Tree and beaten the Ninth Sister."},
+{"id": "jfo-fight-ninth-sister", "fam": "fight", "name": "The Ninth Sister", "safe": "Story fight", "place": "", "planet": "Kashyyyk", "chapter": 4, "under": "jfo-story-12", "grantBy": "jfo-story-12", "secret": 1, "rule": "side", "hint": "Tick when you win it, or let the mission tick do it.", "done": "The Ninth Sister is beaten at the top of the Origin Tree."},
+{"id": "jfo-story-13", "fam": "story", "name": "The Swamps Of Dathomir", "safe": "Chapter 5, entry 1", "place": "Dathomir", "planet": "Dathomir", "chapter": 5, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 5, entry 1.", "done": "You have beaten Gorgara and have the Climbing Claws."},
+{"id": "jfo-fight-gorgara", "fam": "fight", "name": "Gorgara", "safe": "Story fight", "place": "", "planet": "Dathomir", "chapter": 5, "under": "jfo-story-13", "grantBy": "jfo-story-13", "secret": 1, "rule": "side", "hint": "Tick when you win it, or let the mission tick do it.", "done": "Gorgara is beaten."},
+{"id": "jfo-story-14", "fam": "story", "name": "Shadow Of The Master", "safe": "Chapter 5, entry 2", "place": "Dathomir", "planet": "Dathomir", "chapter": 5, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 5, entry 2.", "done": "Your lightsaber is broken, you have met Malicos properly and you have retreated to the Mantis."},
+{"id": "jfo-story-15", "fam": "story", "name": "Reforged", "safe": "Chapter 5, entry 3", "place": "somewhere new", "planet": "Ilum", "chapter": 5, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 5, entry 3.", "done": "You have built your new lightsaber in the caves of Ilum."},
+{"id": "jfo-story-16", "fam": "story", "name": "The Escape", "safe": "Chapter 5, entry 4", "place": "the same place", "planet": "Ilum", "chapter": 5, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 5, entry 4.", "done": "You have fought your way back to the Mantis and left Ilum."},
+{"id": "jfo-story-17", "fam": "story", "name": "Laid To Rest", "safe": "Chapter 5, entry 5", "place": "Dathomir", "planet": "Dathomir", "chapter": 5, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 5, entry 5.", "done": "You have faced the shade of Jaro Tapal and entered the Tomb of Kujet."},
+{"id": "jfo-story-18", "fam": "story", "name": "A New Ally", "safe": "Chapter 5, entry 6", "place": "Dathomir", "planet": "Dathomir", "chapter": 5, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 5, entry 6.", "done": "Malicos is beaten and you have the Astrium."},
+{"id": "jfo-fight-malicos", "fam": "fight", "name": "Taron Malicos", "safe": "Story fight", "place": "", "planet": "Dathomir", "chapter": 5, "under": "jfo-story-18", "grantBy": "jfo-story-18", "secret": 1, "rule": "side", "hint": "Tick when you win it, or let the mission tick do it.", "done": "Taron Malicos is beaten."},
+{"id": "jfo-story-19", "fam": "story", "name": "The Lost Holocron", "safe": "Chapter 6, entry 1", "place": "Bogano", "planet": "Bogano", "chapter": 6, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 6, entry 1.", "done": "You have opened the Vault with the Astrium and come out the other side."},
+{"id": "jfo-story-20", "fam": "story", "name": "The Final Battle", "safe": "Chapter 6, entry 2", "place": "the finale", "planet": "Nur", "chapter": 6, "secret": 1, "rule": "story", "hint": "Tick when Databank › Quest shows Chapter 6, entry 2.", "done": "You have got in and out of the Fortress Inquisitorius.", "warn": "Point of no return once you set off. Nothing here is lost for good: you can carry on exploring after the credits."},
+{"id": "jfo-fight-second-sister-nur", "fam": "fight", "name": "Second Sister: Fortress Inquisitorius", "safe": "Story fight", "place": "", "planet": "Nur", "chapter": 6, "under": "jfo-story-20", "grantBy": "jfo-story-20", "secret": 1, "rule": "side", "hint": "Tick when you win it, or let the mission tick do it.", "done": "You have won the final duel."},
+{"id": "jfo-story-21", "fam": "story", "name": "An Uncertain Future", "safe": "Chapter 6, entry 3", "place": "the ending", "planet": "The Mantis", "chapter": 6, "secret": 1, "rule": "story", "hint": "Tick when the credits roll.", "done": "The final scene has played and the credits have rolled."},
+{"id": "jfo-difficulty", "fam": "difficulty", "name": "Story finished on", "safe": "Story finished on", "planet": "", "grades": ["Story Mode", "Jedi Knight", "Jedi Master", "Jedi Grand Master"], "rule": "difficulty", "hint": "The lowest setting you used from start to credits.", "done": "Credits reached without dropping below the chosen difficulty.", "needs": "jfo-story-21"},
+{"id": "jfo-dungeon-venator", "fam": "dungeon", "name": "Venator Wreckage", "safe": "Venator Wreckage", "planet": "Zeffo", "rule": "side", "hint": "Tick when the game says you have explored the crashed Venator.", "done": "The “explored the crashed Venator” notification appears.", "warn": "You cannot finish it on your first trip. Come back late in the story or after the credits."},
+{"id": "jfo-dungeon-broken-wing", "fam": "dungeon", "name": "The Broken Wing", "safe": "The Broken Wing", "planet": "Zeffo", "rule": "side", "hint": "Tick when the flooded section is safe to swim.", "done": "The live cables in the water are cut and you have crossed."},
+{"id": "jfo-beast-oggdo-bogdo", "fam": "beast", "name": "Oggdo Bogdo", "safe": "Oggdo Bogdo", "planet": "Bogano", "rule": "hunt", "hint": "Available as soon as you land. That does not make it a good idea.", "done": "Oggdo Bogdo is dead. One-off fight, no respawn."},
+{"id": "jfo-beast-rabid-jotaz", "fam": "beast", "name": "Rabid Jotaz", "safe": "Rabid Jotaz", "planet": "Zeffo", "rule": "hunt", "hint": "Near the Broken Wing, once you can reach it.", "done": "Rabid Jotaz is dead. One-off fight, no respawn."},
+{"id": "jfo-beast-albino-wyyyschokk", "fam": "beast", "name": "Albino Wyyyschokk", "safe": "Albino Wyyyschokk", "planet": "Kashyyyk", "rule": "hunt", "hint": "Off the main path on Kashyyyk.", "done": "Albino Wyyyschokk is dead. One-off fight, no respawn."},
+{"id": "jfo-beast-nydak-alpha", "fam": "beast", "name": "Nydak Alpha", "safe": "Nydak Alpha", "planet": "Dathomir", "rule": "hunt", "hint": "Off the main path on Dathomir.", "done": "Nydak Alpha is dead. One-off fight, no respawn."},
+{"id": "jfo-bounty-hunter", "fam": "bounty", "name": "Haxion Brood Bounty Hunter", "safe": "Roaming hunter, type one", "planet": "", "revealAfter": "jfo-story-09", "secret": 1, "rule": "sample", "hint": "The one with the jetpack.", "done": "One roaming Haxion Brood Bounty Hunter is beaten."},
+{"id": "jfo-bounty-commando", "fam": "bounty", "name": "Haxion Brood Commando", "safe": "Roaming hunter, type two", "planet": "", "revealAfter": "jfo-story-09", "secret": 1, "rule": "sample", "hint": "The heavily armed one.", "done": "One roaming Haxion Brood Commando is beaten."},
+{"id": "jfo-bounty-droid", "fam": "bounty", "name": "Haxion Brood Bounty Droid", "safe": "Roaming hunter, type three", "planet": "", "revealAfter": "jfo-story-09", "secret": 1, "rule": "sample", "hint": "The big metal one. Often brings a friend.", "done": "One roaming Haxion Brood Bounty Droid is beaten."},
+{"id": "jfo-njplus", "fam": "njplus", "name": "Start New Journey+", "safe": "Start New Journey+", "planet": "", "rule": "sample", "hint": "Tick when you are off Bracca for the second time.", "done": "New Journey+ started and Bracca cleared again.", "warn": "Mop up beasts, hunters and the wreck on your first save before you start this."},
+{"id": "jfo-challenge-kashyyyk", "fam": "challenge", "name": "Kashyyyk", "safe": "Challenge 1", "planet": "", "waves": 5, "revealAfter": "jfo-story-21", "secret": 1, "rule": "side", "grades": ["Cleared", "No healing", "No damage"], "hint": "5 waves", "done": "Star rating shown on the challenge menu."},
+{"id": "jfo-challenge-tomb-of-eilram", "fam": "challenge", "name": "Tomb of Eilram", "safe": "Challenge 2", "planet": "", "waves": 5, "revealAfter": "jfo-story-21", "secret": 1, "rule": "side", "grades": ["Cleared", "No healing", "No damage"], "hint": "5 waves", "done": "Star rating shown on the challenge menu."},
+{"id": "jfo-challenge-bogano", "fam": "challenge", "name": "Bogano", "safe": "Challenge 3", "planet": "", "waves": 5, "revealAfter": "jfo-story-21", "secret": 1, "rule": "side", "grades": ["Cleared", "No healing", "No damage"], "hint": "5 waves", "done": "Star rating shown on the challenge menu."},
+{"id": "jfo-challenge-bracca", "fam": "challenge", "name": "Bracca", "safe": "Challenge 4", "planet": "", "waves": 10, "revealAfter": "jfo-story-21", "secret": 1, "rule": "side", "grades": ["Cleared", "No healing", "No damage"], "hint": "10 waves", "done": "Star rating shown on the challenge menu."},
+{"id": "jfo-challenge-tomb-of-miktrull", "fam": "challenge", "name": "Tomb of Miktrull", "safe": "Challenge 5", "planet": "", "waves": 4, "revealAfter": "jfo-story-21", "secret": 1, "rule": "side", "grades": ["Cleared", "No healing", "No damage"], "hint": "4 waves", "done": "Star rating shown on the challenge menu."},
+{"id": "jfo-challenge-venator-crash", "fam": "challenge", "name": "Venator Crash", "safe": "Challenge 6", "planet": "", "waves": 5, "revealAfter": "jfo-story-21", "secret": 1, "rule": "side", "grades": ["Cleared", "No healing", "No damage"], "hint": "5 waves", "done": "Star rating shown on the challenge menu."},
+{"id": "jfo-challenge-ilum", "fam": "challenge", "name": "Ilum", "safe": "Challenge 7", "planet": "", "waves": 4, "revealAfter": "jfo-story-21", "secret": 1, "rule": "side", "grades": ["Cleared", "No healing", "No damage"], "hint": "4 waves", "done": "Star rating shown on the challenge menu."},
+{"id": "jfo-challenge-tomb-of-kujet", "fam": "challenge", "name": "Tomb of Kujet", "safe": "Challenge 8", "planet": "", "waves": 5, "revealAfter": "jfo-story-21", "secret": 1, "rule": "side", "grades": ["Cleared", "No healing", "No damage"], "hint": "5 waves", "done": "Star rating shown on the challenge menu."},
+{"id": "jfo-challenge-meditation-arena", "fam": "challenge", "name": "Meditation Arena", "safe": "Challenge 9", "planet": "", "waves": 10, "revealAfter": "jfo-story-21", "secret": 1, "rule": "side", "grades": ["Cleared", "No healing", "No damage"], "hint": "10 waves", "done": "Star rating shown on the challenge menu."},
+{"id": "jfo-challenge-wyyyschokk-den", "fam": "challenge", "name": "Wyyyschokk Den", "safe": "Challenge 10", "planet": "", "waves": 5, "revealAfter": "jfo-story-21", "secret": 1, "rule": "side", "grades": ["Cleared", "No healing", "No damage"], "hint": "5 waves", "done": "Star rating shown on the challenge menu."},
+{"id": "jfo-challenge-fortress-inquisitorius", "fam": "challenge", "name": "Fortress Inquisitorius", "safe": "Challenge 11", "planet": "", "waves": 4, "revealAfter": "jfo-story-21", "secret": 1, "rule": "side", "grades": ["Cleared", "No healing", "No damage"], "hint": "4 waves", "done": "Star rating shown on the challenge menu."},
+{"id": "jfo-challenge-shadowlands", "fam": "challenge", "name": "Shadowlands", "safe": "Challenge 12", "planet": "", "waves": 1, "revealAfter": "jfo-story-21", "secret": 1, "rule": "side", "grades": ["Cleared", "No healing", "No damage"], "hint": "1 wave", "done": "Star rating shown on the challenge menu."},
+{"id": "jfo-grid-custom", "fam": "grid", "name": "Win a fight you built yourself", "safe": "Win a fight you built yourself", "planet": "", "rule": "sample", "hint": "Any location, any size, any difficulty.", "done": "Win a fight you built yourself in the Battle Grid."},
+{"id": "jfo-grid-jaro", "fam": "grid", "name": "Beat Fallen Master Jaro Tapal", "safe": "Beat the first exclusive opponent", "planet": "", "rule": "sample", "hint": "Only available in the Battle Grid.", "done": "Beat Fallen Master Jaro Tapal in the Battle Grid.", "revealAfter": "jfo-story-21", "secret": 1},
+{"id": "jfo-grid-inquisitor-cal", "fam": "grid", "name": "Beat Inquisitor Cal", "safe": "Beat the second exclusive opponent", "planet": "", "rule": "sample", "hint": "Pick him for a fight of your own.", "done": "Beat Inquisitor Cal in the Battle Grid.", "revealAfter": "jfo-story-21", "secret": 1}
+];
+const ACHIEVEMENTS=[
+{"id": "jfo-ach-0001", "title": "Scrap of Hope", "desc": "Complete “The Journey Begins”", "points": 8, "cat": "Chapter 1", "tier": "story", "toast": "Five years of keeping your head down, undone in one afternoon. Strong start.", "need": {"all": ["jfo-story-01"]}, "secret": 1, "safeDesc": "Complete Chapter 1, Entry 1"},
+{"id": "jfo-ach-0002", "title": "Droid Meets Boy", "desc": "Complete “Rebuilding The Jedi Order”", "points": 12, "cat": "Chapter 1", "tier": "story", "toast": "You’ve been adopted by a small droid. The paperwork is minimal and the opinions are constant.", "need": {"all": ["jfo-story-02"]}, "secret": 1, "safeDesc": "Complete Chapter 1, Entry 2"},
+{"id": "jfo-ach-0003", "title": "Opening Crawl", "desc": "Complete Every Mission in Chapter 1", "points": 12, "cat": "Chapter 1", "tier": "story", "toast": "Chapter one, done. The yellow text can stop scrolling now.", "need": {"all": ["jfo-story-01", "jfo-story-02"]}},
+{"id": "jfo-ach-0004", "title": "Blowing a Gale", "desc": "Complete “The Eye Of The Storm”", "points": 14, "cat": "Chapter 2", "tier": "story", "toast": "Lovely spot, this. Bit breezy. Bring a coat and a laser sword.", "need": {"all": ["jfo-story-03"]}, "secret": 1, "safeDesc": "Complete Chapter 2, Entry 1"},
+{"id": "jfo-ach-0005", "title": "Push Comes to Shove", "desc": "Complete “The Tomb Of Eilram”", "points": 17, "cat": "Chapter 2", "tier": "story", "toast": "You gave it a good shove and it moved. Physics, but make it spiritual.", "need": {"all": ["jfo-story-04"]}, "secret": 1, "safeDesc": "Complete Chapter 2, Entry 2"},
+{"id": "jfo-ach-0006", "title": "Not From Round Here", "desc": "Complete “Strangers”", "points": 8, "cat": "Chapter 2", "tier": "story", "toast": "Told to clear off, then less politely told to clear off. You’ve had worse welcomes in country pubs.", "need": {"all": ["jfo-story-05"]}, "secret": 1, "safeDesc": "Complete Chapter 2, Entry 3"},
+{"id": "jfo-ach-0007", "title": "Tombs and Tribulations", "desc": "Complete Every Mission in Chapter 2", "points": 18, "cat": "Chapter 2", "tier": "story", "toast": "Broke into a grave, annoyed the locals, left with homework. Proper archaeology.", "need": {"all": ["jfo-story-03", "jfo-story-04", "jfo-story-05"]}},
+{"id": "jfo-ach-0008", "title": "Joyrider", "desc": "Complete “A Fateful Meeting”", "points": 12, "cat": "Chapter 3", "tier": "story", "toast": "Nicked the biggest vehicle on the planet and didn’t even adjust the mirrors.", "need": {"all": ["jfo-story-06"]}, "secret": 1, "safeDesc": "Complete Chapter 3, Entry 1"},
+{"id": "jfo-ach-0009", "title": "Fur and Away", "desc": "Complete “New Allies”", "points": 13, "cat": "Chapter 3", "tier": "story", "toast": "Free the lot of them, I say. Someone’s going to need a very large brush.", "need": {"all": ["jfo-story-07"]}, "secret": 1, "safeDesc": "Complete Chapter 3, Entry 2"},
+{"id": "jfo-ach-0010", "title": "Awkward Reunion", "desc": "Complete “The Second Sister’s Origin”", "points": 14, "cat": "Chapter 3", "tier": "story", "toast": "Well. That’s the staff Christmas party ruined.", "need": {"all": ["jfo-story-08"]}, "secret": 1, "safeDesc": "Complete Chapter 3, Entry 3"},
+{"id": "jfo-ach-0011", "title": "Pull the Other One", "desc": "Complete “The Tomb Of Miktrull”", "points": 18, "cat": "Chapter 3", "tier": "story", "toast": "First pushing, now pulling. You’ve officially mastered doors.", "need": {"all": ["jfo-story-09"]}, "secret": 1, "safeDesc": "Complete Chapter 3, Entry 4"},
+{"id": "jfo-ach-0012", "title": "Wookiee Mistake", "desc": "Complete Every Mission in Chapter 3", "points": 24, "cat": "Chapter 3", "tier": "story", "toast": "You trusted the quiet bit at the end, didn’t you? Rookie. Wookiee. Whatever.", "need": {"all": ["jfo-story-06", "jfo-story-07", "jfo-story-08", "jfo-story-09"]}},
+{"id": "jfo-ach-0013", "title": "House Always Wins", "desc": "Complete “Fractured Trust”", "points": 12, "cat": "Chapter 4", "tier": "story", "toast": "Locked up and made to perform for strangers. Basically regional theatre.", "need": {"all": ["jfo-story-10"]}, "secret": 1, "safeDesc": "Complete Chapter 4, Entry 1"},
+{"id": "jfo-ach-0014", "title": "Wookiee Directions", "desc": "Complete “Diverging Paths”", "points": 12, "cat": "Chapter 4", "tier": "story", "toast": "“Climb the enormous tree.” Not exactly sat nav, but you can’t say it’s unclear.", "need": {"all": ["jfo-story-11"]}, "secret": 1, "safeDesc": "Complete Chapter 4, Entry 2"},
+{"id": "jfo-ach-0015", "title": "Branch Manager", "desc": "Complete “Fall of The Ninth Sister”", "points": 20, "cat": "Chapter 4", "tier": "story", "toast": "Top of the tree, in every sense. Shame about the welcome when you got there.", "need": {"all": ["jfo-story-12"]}, "secret": 1, "safeDesc": "Complete Chapter 4, Entry 3"},
+{"id": "jfo-ach-0016", "title": "Out on a Limb", "desc": "Complete Every Mission in Chapter 4", "points": 22, "cat": "Chapter 4", "tier": "story", "toast": "That’s a long way up for someone with no rope and questionable friends.", "need": {"all": ["jfo-story-10", "jfo-story-11", "jfo-story-12"]}},
+{"id": "jfo-ach-0017", "title": "Bog Standard", "desc": "Complete “The Swamps Of Dathomir”", "points": 17, "cat": "Chapter 5", "tier": "story", "toast": "Mud, the undead and something enormous. The tourist board has its work cut out.", "need": {"all": ["jfo-story-13"]}, "secret": 1, "safeDesc": "Complete Chapter 5, Entry 1"},
+{"id": "jfo-ach-0018", "title": "Short Circuit", "desc": "Complete “Shadow Of The Master”", "points": 12, "cat": "Chapter 5", "tier": "story", "toast": "Nothing says rock bottom like broken kit and a chatty bloke in a ruin.", "need": {"all": ["jfo-story-14"]}, "secret": 1, "safeDesc": "Complete Chapter 5, Entry 2"},
+{"id": "jfo-ach-0019", "title": "Some Assembly Required", "desc": "Complete “Reforged”", "points": 12, "cat": "Chapter 5", "tier": "story", "toast": "Built it yourself, no instructions, no leftover screws. IKEA is furious.", "need": {"all": ["jfo-story-15"]}, "secret": 1, "safeDesc": "Complete Chapter 5, Entry 3"},
+{"id": "jfo-ach-0020", "title": "Cold Shoulder", "desc": "Complete “The Escape”", "points": 8, "cat": "Chapter 5", "tier": "story", "toast": "Everybody out. Mind the ice, and the several hundred people shooting at you.", "need": {"all": ["jfo-story-16"]}, "secret": 1, "safeDesc": "Complete Chapter 5, Entry 4"},
+{"id": "jfo-ach-0021", "title": "Closure, of Sorts", "desc": "Complete “Laid To Rest”", "points": 10, "cat": "Chapter 5", "tier": "story", "toast": "Faced your past and didn’t swing at it. Cheaper than therapy, too.", "need": {"all": ["jfo-story-17"]}, "secret": 1, "safeDesc": "Complete Chapter 5, Entry 5"},
+{"id": "jfo-ach-0022", "title": "Plus One", "desc": "Complete “A New Ally”", "points": 18, "cat": "Chapter 5", "tier": "story", "toast": "Turned down a terrible job offer and left with better company.", "need": {"all": ["jfo-story-18"]}, "secret": 1, "safeDesc": "Complete Chapter 5, Entry 6"},
+{"id": "jfo-ach-0023", "title": "Grave Concerns", "desc": "Complete All Three Zeffo Tombs", "points": 25, "cat": "Chapter 5", "tier": "story", "toast": "Three tombs, three break-ins, no respect for the dead. Time Team would be appalled. And jealous.", "need": {"all": ["jfo-story-04", "jfo-story-09", "jfo-story-17", "jfo-story-18"]}, "secret": 1, "safeDesc": "Finish a Set of Three Story Locations"},
+{"id": "jfo-ach-0024", "title": "Witching Hour", "desc": "Complete Every Mission in Chapter 5", "points": 34, "cat": "Chapter 5", "tier": "story", "toast": "Swamps, ice, ghosts and a proper row. You need a sit down and a biscuit.", "need": {"all": ["jfo-story-13", "jfo-story-14", "jfo-story-15", "jfo-story-16", "jfo-story-17", "jfo-story-18"]}},
+{"id": "jfo-ach-0025", "title": "Vault Face", "desc": "Complete “The Lost Holocron”", "points": 10, "cat": "Chapter 6", "tier": "story", "toast": "Finally got the door open. It went about as well as everything else has.", "need": {"all": ["jfo-story-19"]}, "secret": 1, "safeDesc": "Complete Chapter 6, Entry 1"},
+{"id": "jfo-ach-0026", "title": "Breaking and Entering", "desc": "Complete “The Final Battle”", "points": 18, "cat": "Chapter 6", "tier": "story", "toast": "You walked into the worst building in the galaxy on purpose. Mad. Brilliant, but mad.", "need": {"all": ["jfo-story-20"]}, "secret": 1, "safeDesc": "Complete Chapter 6, Entry 2"},
+{"id": "jfo-ach-0027", "title": "Fallen, Then Got Up", "desc": "Complete the Story of Star Wars Jedi: Fallen Order", "points": 100, "cat": "Chapter 6", "tier": "story", "toast": "That’s the lot, scrapyard to credits. You did the hard thing, the right thing and roughly nine hundred wall runs. Put the kettle on.", "need": {"all": ["jfo-story-01", "jfo-story-02", "jfo-story-03", "jfo-story-04", "jfo-story-05", "jfo-story-06", "jfo-story-07", "jfo-story-08", "jfo-story-09", "jfo-story-10", "jfo-story-11", "jfo-story-12", "jfo-story-13", "jfo-story-14", "jfo-story-15", "jfo-story-16", "jfo-story-17", "jfo-story-18", "jfo-story-19", "jfo-story-20", "jfo-story-21"]}},
+{"id": "jfo-ach-0028", "title": "Train Strain", "desc": "Survive the Second Sister on Bracca", "points": 5, "cat": "Story Fights", "tier": "side", "toast": "You didn’t win. You didn’t die, either. We’re calling that a draw.", "need": {"all": ["jfo-fight-second-sister-bracca"]}, "secret": 1, "safeDesc": "Win the Story Fight in Chapter 1 (Entry 1)"},
+{"id": "jfo-ach-0029", "title": "Chicken Run", "desc": "Destroy the AT-ST on Zeffo", "points": 7, "cat": "Story Fights", "tier": "side", "toast": "It’s a chicken with cannons. Correction: it was a chicken with cannons.", "need": {"all": ["jfo-fight-atst-zeffo"]}, "secret": 1, "safeDesc": "Win the Story Fight in Chapter 2 (Entry 2)"},
+{"id": "jfo-ach-0030", "title": "Droid Rage", "desc": "Destroy the Security Droid in the Imperial Refinery", "points": 7, "cat": "Story Fights", "tier": "side", "toast": "Twice your height and no sense of humour. Now it’s mostly spares.", "need": {"all": ["jfo-fight-security-droid"]}, "secret": 1, "safeDesc": "Win the Story Fight in Chapter 3 (Entry 2)"},
+{"id": "jfo-ach-0031", "title": "Sister Act", "desc": "Finish the Duel With the Second Sister on Zeffo", "points": 7, "cat": "Story Fights", "tier": "side", "toast": "Round two. Talks more than last time, hits exactly as hard.", "need": {"all": ["jfo-fight-second-sister-zeffo"]}, "secret": 1, "safeDesc": "Win the Story Fight in Chapter 3 (Entry 3)"},
+{"id": "jfo-ach-0032", "title": "Pit Stop", "desc": "Win the Haxion Fight Pit", "points": 7, "cat": "Story Fights", "tier": "side", "toast": "The crowd loved you. The crowd also had money on the other lot.", "need": {"all": ["jfo-fight-haxion-pit"]}, "secret": 1, "safeDesc": "Win the Story Fight in Chapter 4 (Entry 1)"},
+{"id": "jfo-ach-0033", "title": "Timber", "desc": "Defeat the Ninth Sister", "points": 9, "cat": "Story Fights", "tier": "side", "toast": "The bigger they are, the longer the drop. And that was a very long drop.", "need": {"all": ["jfo-fight-ninth-sister"]}, "secret": 1, "safeDesc": "Win the Story Fight in Chapter 4 (Entry 3)"},
+{"id": "jfo-ach-0034", "title": "Batting Average", "desc": "Defeat Gorgara", "points": 8, "cat": "Story Fights", "tier": "side", "toast": "Absolutely massive bat. You flew it like a stroppy hang glider.", "need": {"all": ["jfo-fight-gorgara"]}, "secret": 1, "safeDesc": "Win the Story Fight in Chapter 5 (Entry 1)"},
+{"id": "jfo-ach-0035", "title": "No Means No", "desc": "Defeat Taron Malicos", "points": 10, "cat": "Story Fights", "tier": "side", "toast": "All that time alone to work on himself and he spent it on his biceps.", "need": {"all": ["jfo-fight-malicos"]}, "secret": 1, "safeDesc": "Win the Story Fight in Chapter 5 (Entry 6)"},
+{"id": "jfo-ach-0036", "title": "Third Degree", "desc": "Win the Final Duel With the Second Sister", "points": 10, "cat": "Story Fights", "tier": "side", "toast": "Best of three, and you took the one that counted.", "need": {"all": ["jfo-fight-second-sister-nur"]}, "secret": 1, "safeDesc": "Win the Story Fight in Chapter 6 (Entry 2)"},
+{"id": "jfo-ach-0037", "title": "Hat-Trick Duel", "desc": "Finish All Three Duels With the Second Sister", "points": 8, "cat": "Story Fights", "tier": "side", "toast": "Same opponent, three venues. That’s not a grudge, that’s a tour.", "need": {"all": ["jfo-fight-second-sister-bracca", "jfo-fight-second-sister-zeffo", "jfo-fight-second-sister-nur"]}, "secret": 1, "safeDesc": "Finish a Set of Three Story Fights"},
+{"id": "jfo-ach-0038", "title": "Card Subject to Change", "desc": "Win Every Story Fight", "points": 10, "cat": "Story Fights", "tier": "side", "toast": "Every big name on the bill, sorted. Somebody get this lad a belt.", "need": {"all": ["jfo-fight-second-sister-bracca", "jfo-fight-atst-zeffo", "jfo-fight-security-droid", "jfo-fight-second-sister-zeffo", "jfo-fight-haxion-pit", "jfo-fight-ninth-sister", "jfo-fight-gorgara", "jfo-fight-malicos", "jfo-fight-second-sister-nur"]}},
+{"id": "jfo-ach-0039", "title": "Once Upon a Time", "desc": "Finish the Story on Story Mode or Higher", "points": 8, "cat": "Difficulty", "tier": "side", "toast": "You came for the plot and you got the plot. No notes.", "need": {"all": ["jfo-story-21"], "rate": [["jfo-difficulty", 1]]}},
+{"id": "jfo-ach-0040", "title": "Good Knight", "desc": "Finish the Story on Jedi Knight or Higher", "points": 12, "cat": "Difficulty", "tier": "side", "toast": "The way it was meant to be played, says the box. Arise, and mind your head.", "need": {"all": ["jfo-story-21"], "rate": [["jfo-difficulty", 2]]}},
+{"id": "jfo-ach-0041", "title": "Master Stroke", "desc": "Finish the Story on Jedi Master or Higher", "points": 20, "cat": "Difficulty", "tier": "side", "toast": "Parry window the width of a crisp and you still got through it. Show-off.", "need": {"all": ["jfo-story-21"], "rate": [["jfo-difficulty", 3]]}},
+{"id": "jfo-ach-0042", "title": "Grand Designs", "desc": "Finish the Story on Jedi Grand Master", "points": 35, "cat": "Difficulty", "tier": "side", "toast": "Over budget, behind schedule and several breakdowns along the way. But look at it. Magnificent.", "need": {"all": ["jfo-story-21"], "rate": [["jfo-difficulty", 4]]}},
+{"id": "jfo-ach-0043", "title": "Ship Happens", "desc": "Explore the Venator Wreckage", "points": 16, "cat": "Holomap", "tier": "side", "toast": "A whole crashed warship and you checked every deck. The insurers have questions.", "need": {"all": ["jfo-dungeon-venator"]}},
+{"id": "jfo-ach-0044", "title": "Wing and a Prayer", "desc": "Make the Flooded Broken Wing Safe to Cross", "points": 8, "cat": "Holomap", "tier": "side", "toast": "Water, live cables and you, stood in it. Your old science teacher is weeping.", "need": {"all": ["jfo-dungeon-broken-wing"]}},
+{"id": "jfo-ach-0045", "title": "Bog Off", "desc": "Complete Every Mission, Fight and Find on Bogano", "points": 7, "cat": "Holomap", "tier": "side", "toast": "Bogano: done, dusted, still damp.", "need": {"all": ["jfo-story-02", "jfo-story-19", "jfo-beast-oggdo-bogdo"]}},
+{"id": "jfo-ach-0046", "title": "Zeffo Complaints", "desc": "Complete Every Mission, Fight and Find on Zeffo", "points": 13, "cat": "Holomap", "tier": "side", "toast": "Every tomb, wreck and angry goat accounted for. The wind sends its regards.", "need": {"all": ["jfo-story-03", "jfo-story-04", "jfo-fight-atst-zeffo", "jfo-story-08", "jfo-fight-second-sister-zeffo", "jfo-story-09", "jfo-dungeon-venator", "jfo-dungeon-broken-wing", "jfo-beast-rabid-jotaz"]}},
+{"id": "jfo-ach-0047", "title": "Kashyyyk in Hand", "desc": "Complete Every Mission, Fight and Find on Kashyyyk", "points": 11, "cat": "Holomap", "tier": "side", "toast": "Three Ys in the name and you’ve answered all of them.", "need": {"all": ["jfo-story-06", "jfo-story-07", "jfo-fight-security-droid", "jfo-story-11", "jfo-story-12", "jfo-fight-ninth-sister", "jfo-beast-albino-wyyyschokk"]}},
+{"id": "jfo-ach-0048", "title": "Dathomir the Merrier", "desc": "Complete Every Mission, Fight and Find on Dathomir", "points": 14, "cat": "Holomap", "tier": "side", "toast": "One star. Hostile staff, terrible lighting, would not stay again. Well done, though.", "need": {"all": ["jfo-story-05", "jfo-story-13", "jfo-fight-gorgara", "jfo-story-14", "jfo-story-17", "jfo-story-18", "jfo-fight-malicos", "jfo-beast-nydak-alpha"]}},
+{"id": "jfo-ach-0049", "title": "Canopy Scrap", "desc": "Clear the Kashyyyk Challenge", "points": 2, "cat": "Combat Challenges", "tier": "side", "toast": "Fire, beetles and spiders. It’s like camping, but with better kit.", "need": {"rate": [["jfo-challenge-kashyyyk", 1]]}, "secret": 1, "safeDesc": "Clear Challenge 1", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0050", "title": "Not a Hair Out of Place", "desc": "Clear the Kashyyyk Challenge Without Taking Damage", "points": 4, "cat": "Combat Challenges", "tier": "side", "toast": "Surrounded by flamethrowers and not so much as a singed eyebrow.", "need": {"rate": [["jfo-challenge-kashyyyk", 3]]}, "secret": 1, "safeDesc": "Clear Challenge 1 Without Taking Damage", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0051", "title": "Tomb It May Concern", "desc": "Clear the Tomb of Eilram Challenge", "points": 2, "cat": "Combat Challenges", "tier": "side", "toast": "Noise complaint filed by the residents, who are dead.", "need": {"rate": [["jfo-challenge-tomb-of-eilram", 1]]}, "secret": 1, "safeDesc": "Clear Challenge 2", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0052", "title": "Rest in One Piece", "desc": "Clear the Tomb of Eilram Challenge Without Taking Damage", "points": 4, "cat": "Combat Challenges", "tier": "side", "toast": "Everyone else in there came to a sticky end. You came to a tidy one.", "need": {"rate": [["jfo-challenge-tomb-of-eilram", 3]]}, "secret": 1, "safeDesc": "Clear Challenge 2 Without Taking Damage", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0053", "title": "Bog Roll Call", "desc": "Clear the Bogano Challenge", "points": 3, "cat": "Combat Challenges", "tier": "side", "toast": "Everything that lives in the bog, present and very much correct.", "need": {"rate": [["jfo-challenge-bogano", 1]]}, "secret": 1, "safeDesc": "Clear Challenge 3", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0054", "title": "Squeaky Clean", "desc": "Clear the Bogano Challenge Without Taking Damage", "points": 5, "cat": "Combat Challenges", "tier": "side", "toast": "In a swamp. Without a scratch. Frankly, that’s just rude.", "need": {"rate": [["jfo-challenge-bogano", 3]]}, "secret": 1, "safeDesc": "Clear Challenge 3 Without Taking Damage", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0055", "title": "Scrapyard Challenge", "desc": "Clear the Bracca Challenge", "points": 4, "cat": "Combat Challenges", "tier": "side", "toast": "Ten rounds in a junkyard. Where’s the bloke with the clipboard and the leather coat?", "need": {"rate": [["jfo-challenge-bracca", 1]]}, "secret": 1, "safeDesc": "Clear Challenge 4", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0056", "title": "Mint Condition", "desc": "Clear the Bracca Challenge Without Taking Damage", "points": 8, "cat": "Combat Challenges", "tier": "side", "toast": "Ten waves and still in the original packaging. Collectors will weep.", "need": {"rate": [["jfo-challenge-bracca", 3]]}, "secret": 1, "safeDesc": "Clear Challenge 4 Without Taking Damage", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0057", "title": "Hired Goons", "desc": "Clear the Tomb of Miktrull Challenge", "points": 3, "cat": "Combat Challenges", "tier": "side", "toast": "They were being paid by the hour. Shame it only took you minutes.", "need": {"rate": [["jfo-challenge-tomb-of-miktrull", 1]]}, "secret": 1, "safeDesc": "Clear Challenge 5", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0058", "title": "Credit Where It’s Due", "desc": "Clear the Tomb of Miktrull Challenge Without Taking Damage", "points": 5, "cat": "Combat Challenges", "tier": "side", "toast": "Three professionals, one amateur, no bruises. Ask for a refund, lads.", "need": {"rate": [["jfo-challenge-tomb-of-miktrull", 3]]}, "secret": 1, "safeDesc": "Clear Challenge 5 Without Taking Damage", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0059", "title": "Crash Course", "desc": "Clear the Venator Crash Challenge", "points": 3, "cat": "Combat Challenges", "tier": "side", "toast": "Fighting on a wreck, surrounded by wrecks, leaving more wrecks.", "need": {"rate": [["jfo-challenge-venator-crash", 1]]}, "secret": 1, "safeDesc": "Clear Challenge 6", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0060", "title": "No Claims Bonus", "desc": "Clear the Venator Crash Challenge Without Taking Damage", "points": 5, "cat": "Combat Challenges", "tier": "side", "toast": "Not a mark on you. The insurers finally have some good news.", "need": {"rate": [["jfo-challenge-venator-crash", 3]]}, "secret": 1, "safeDesc": "Clear Challenge 6 Without Taking Damage", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0061", "title": "Ice Breaker", "desc": "Clear the Ilum Challenge", "points": 3, "cat": "Combat Challenges", "tier": "side", "toast": "You broke the ice, then the droid, then the walker. Great party.", "need": {"rate": [["jfo-challenge-ilum", 1]]}, "secret": 1, "safeDesc": "Clear Challenge 7", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0062", "title": "Cool as You Like", "desc": "Clear the Ilum Challenge Without Taking Damage", "points": 5, "cat": "Combat Challenges", "tier": "side", "toast": "Didn’t even break a sweat. In fairness, it would have frozen.", "need": {"rate": [["jfo-challenge-ilum", 3]]}, "secret": 1, "safeDesc": "Clear Challenge 7 Without Taking Damage", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0063", "title": "Pair of Beasts", "desc": "Clear the Tomb of Kujet Challenge", "points": 3, "cat": "Combat Challenges", "tier": "side", "toast": "Two of them. At once. Whoever designed that wants a word with themselves.", "need": {"rate": [["jfo-challenge-tomb-of-kujet", 1]]}, "secret": 1, "safeDesc": "Clear Challenge 8", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0064", "title": "Can’t Touch This", "desc": "Clear the Tomb of Kujet Challenge Without Taking Damage", "points": 5, "cat": "Combat Challenges", "tier": "side", "toast": "All those claws and not one of them got a look in. Hammer time.", "need": {"rate": [["jfo-challenge-tomb-of-kujet", 3]]}, "secret": 1, "safeDesc": "Clear Challenge 8 Without Taking Damage", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0065", "title": "Inner Peace, Outer Violence", "desc": "Clear the Meditation Arena Challenge", "points": 4, "cat": "Combat Challenges", "tier": "side", "toast": "Ten waves of meditation. Most people just use an app.", "need": {"rate": [["jfo-challenge-meditation-arena", 1]]}, "secret": 1, "safeDesc": "Clear Challenge 9", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0066", "title": "Zen Garden", "desc": "Clear the Meditation Arena Challenge Without Taking Damage", "points": 8, "cat": "Combat Challenges", "tier": "side", "toast": "Untouched through all of that. The gravel’s still raked and everything.", "need": {"rate": [["jfo-challenge-meditation-arena", 3]]}, "secret": 1, "safeDesc": "Clear Challenge 9 Without Taking Damage", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0067", "title": "Beast Mode", "desc": "Clear the Wyyyschokk Den Challenge", "points": 4, "cat": "Combat Challenges", "tier": "side", "toast": "All your favourite animals in one room. Attenborough would’ve left.", "need": {"rate": [["jfo-challenge-wyyyschokk-den", 1]]}, "secret": 1, "safeDesc": "Clear Challenge 10", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0068", "title": "Herding Cats", "desc": "Clear the Wyyyschokk Den Challenge Without Taking Damage", "points": 7, "cat": "Combat Challenges", "tier": "side", "toast": "Four enormous beasts and none of them laid a paw on you. Witchcraft.", "need": {"rate": [["jfo-challenge-wyyyschokk-den", 3]]}, "secret": 1, "safeDesc": "Clear Challenge 10 Without Taking Damage", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0069", "title": "Own Worst Enemy", "desc": "Clear the Fortress Inquisitorius Challenge", "points": 3, "cat": "Combat Challenges", "tier": "side", "toast": "You beat yourself up about it, as usual. Literally, this time.", "need": {"rate": [["jfo-challenge-fortress-inquisitorius", 1]]}, "secret": 1, "safeDesc": "Clear Challenge 11", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0070", "title": "Best Self", "desc": "Clear the Fortress Inquisitorius Challenge Without Taking Damage", "points": 5, "cat": "Combat Challenges", "tier": "side", "toast": "Therapists charge a fortune for that and you did it without a scratch.", "need": {"rate": [["jfo-challenge-fortress-inquisitorius", 3]]}, "secret": 1, "safeDesc": "Clear Challenge 11 Without Taking Damage", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0071", "title": "Family Reunion", "desc": "Clear the Shadowlands Challenge", "points": 2, "cat": "Combat Challenges", "tier": "side", "toast": "Two of them, one of you, no buffet. Still better than most Christmases.", "need": {"rate": [["jfo-challenge-shadowlands", 1]]}, "secret": 1, "safeDesc": "Clear Challenge 12", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0072", "title": "Twisted Sisters", "desc": "Clear the Shadowlands Challenge Without Taking Damage", "points": 5, "cat": "Combat Challenges", "tier": "side", "toast": "Double trouble, zero damage. They’re not gonna take it. Well, they did.", "need": {"rate": [["jfo-challenge-shadowlands", 3]]}, "secret": 1, "safeDesc": "Clear Challenge 12 Without Taking Damage", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0073", "title": "Rising Star", "desc": "Earn 12 Stars Across the Combat Challenges", "points": 10, "cat": "Combat Challenges", "tier": "side", "toast": "Twelve stars and the game gives you new paint for the droid. He’ll be unbearable.", "need": {"sum": {"ids": ["jfo-challenge-kashyyyk", "jfo-challenge-tomb-of-eilram", "jfo-challenge-bogano", "jfo-challenge-bracca", "jfo-challenge-tomb-of-miktrull", "jfo-challenge-venator-crash", "jfo-challenge-ilum", "jfo-challenge-tomb-of-kujet", "jfo-challenge-meditation-arena", "jfo-challenge-wyyyschokk-den", "jfo-challenge-fortress-inquisitorius", "jfo-challenge-shadowlands"], "n": 12}}},
+{"id": "jfo-ach-0074", "title": "The Dirty Dozen", "desc": "Clear All 12 Combat Challenges", "points": 14, "cat": "Combat Challenges", "tier": "side", "toast": "All twelve, done. For relaxing meditation, that was quite loud.", "need": {"rate": [["jfo-challenge-kashyyyk", 1], ["jfo-challenge-tomb-of-eilram", 1], ["jfo-challenge-bogano", 1], ["jfo-challenge-bracca", 1], ["jfo-challenge-tomb-of-miktrull", 1], ["jfo-challenge-venator-crash", 1], ["jfo-challenge-ilum", 1], ["jfo-challenge-tomb-of-kujet", 1], ["jfo-challenge-meditation-arena", 1], ["jfo-challenge-wyyyschokk-den", 1], ["jfo-challenge-fortress-inquisitorius", 1], ["jfo-challenge-shadowlands", 1]]}},
+{"id": "jfo-ach-0075", "title": "Doctor Not Required", "desc": "Earn Two Stars on All 12 Combat Challenges", "points": 16, "cat": "Combat Challenges", "tier": "side", "toast": "Not one plaster between the twelve of them. The droid feels a bit surplus.", "need": {"rate": [["jfo-challenge-kashyyyk", 2], ["jfo-challenge-tomb-of-eilram", 2], ["jfo-challenge-bogano", 2], ["jfo-challenge-bracca", 2], ["jfo-challenge-tomb-of-miktrull", 2], ["jfo-challenge-venator-crash", 2], ["jfo-challenge-ilum", 2], ["jfo-challenge-tomb-of-kujet", 2], ["jfo-challenge-meditation-arena", 2], ["jfo-challenge-wyyyschokk-den", 2], ["jfo-challenge-fortress-inquisitorius", 2], ["jfo-challenge-shadowlands", 2]]}},
+{"id": "jfo-ach-0076", "title": "Constellation Prize", "desc": "Earn Three Stars on All 12 Combat Challenges", "points": 26, "cat": "Combat Challenges", "tier": "side", "toast": "Thirty-six stars, no scratches. That’s not skill, that’s a cry for help. Bloody well played.", "need": {"rate": [["jfo-challenge-kashyyyk", 3], ["jfo-challenge-tomb-of-eilram", 3], ["jfo-challenge-bogano", 3], ["jfo-challenge-bracca", 3], ["jfo-challenge-tomb-of-miktrull", 3], ["jfo-challenge-venator-crash", 3], ["jfo-challenge-ilum", 3], ["jfo-challenge-tomb-of-kujet", 3], ["jfo-challenge-meditation-arena", 3], ["jfo-challenge-wyyyschokk-den", 3], ["jfo-challenge-fortress-inquisitorius", 3], ["jfo-challenge-shadowlands", 3]]}},
+{"id": "jfo-ach-0077", "title": "Frog in Your Throat", "desc": "Defeat Oggdo Bogdo", "points": 8, "cat": "Hunts", "tier": "repeat", "toast": "It’s a frog. A frog did that to you. How many times? No, don’t tell me.", "need": {"all": ["jfo-beast-oggdo-bogdo"]}},
+{"id": "jfo-ach-0078", "title": "Rabid Response", "desc": "Defeat the Rabid Jotaz", "points": 8, "cat": "Hunts", "tier": "repeat", "toast": "Big, furry and furious, and now just big and furry.", "need": {"all": ["jfo-beast-rabid-jotaz"]}},
+{"id": "jfo-ach-0079", "title": "Arachnophobe’s Revenge", "desc": "Defeat the Albino Wyyyschokk", "points": 8, "cat": "Hunts", "tier": "repeat", "toast": "You could have used a glass and a bit of card. A very large glass.", "need": {"all": ["jfo-beast-albino-wyyyschokk"]}},
+{"id": "jfo-ach-0080", "title": "Alpha Mauled", "desc": "Defeat the Nydak Alpha", "points": 9, "cat": "Hunts", "tier": "repeat", "toast": "Called itself the alpha. There’s always one.", "need": {"all": ["jfo-beast-nydak-alpha"]}},
+{"id": "jfo-ach-0081", "title": "Fantastic Beasts, Briefly", "desc": "Defeat All Four Legendary Beasts", "points": 18, "cat": "Hunts", "tier": "repeat", "toast": "One of a kind, all four of them. Were. Were one of a kind.", "need": {"all": ["jfo-beast-oggdo-bogdo", "jfo-beast-rabid-jotaz", "jfo-beast-albino-wyyyschokk", "jfo-beast-nydak-alpha"]}},
+{"id": "jfo-ach-0082", "title": "Jet Lag", "desc": "Defeat a Haxion Brood Bounty Hunter", "points": 6, "cat": "Hunts", "tier": "repeat", "toast": "Jetpack, blaster, big reputation. Gravity won in the end. It usually does.", "need": {"all": ["jfo-bounty-hunter"]}, "secret": 1, "safeDesc": "Defeat Roaming Hunter Type One", "revealAfter": "jfo-story-09"},
+{"id": "jfo-ach-0083", "title": "Going Commando", "desc": "Defeat a Haxion Brood Commando", "points": 6, "cat": "Hunts", "tier": "repeat", "toast": "Turned up overdressed and left underdone.", "need": {"all": ["jfo-bounty-commando"]}, "secret": 1, "safeDesc": "Defeat Roaming Hunter Type Two", "revealAfter": "jfo-story-09"},
+{"id": "jfo-ach-0084", "title": "The Droid You’re Looking For", "desc": "Defeat a Haxion Brood Bounty Droid", "points": 6, "cat": "Hunts", "tier": "repeat", "toast": "You didn’t even wave your hand. You just hit it a lot.", "need": {"all": ["jfo-bounty-droid"]}, "secret": 1, "safeDesc": "Defeat Roaming Hunter Type Three", "revealAfter": "jfo-story-09"},
+{"id": "jfo-ach-0085", "title": "Return to Sender", "desc": "Defeat Every Type of Haxion Brood Hunter", "points": 9, "cat": "Hunts", "tier": "repeat", "toast": "One of each, sent back in instalments. Somebody’s losing their deposit.", "need": {"all": ["jfo-bounty-hunter", "jfo-bounty-commando", "jfo-bounty-droid"]}, "secret": 1, "safeDesc": "Defeat Every Type of Roaming Hunter", "revealAfter": "jfo-story-09"},
+{"id": "jfo-ach-0086", "title": "Here We Go Again", "desc": "Start New Journey+ and Escape Bracca", "points": 6, "cat": "Meditation", "tier": "repeat", "toast": "Same train, same rain, better trousers.", "need": {"all": ["jfo-njplus"]}},
+{"id": "jfo-ach-0087", "title": "Off the Grid", "desc": "Win a Battle Grid Fight You Built", "points": 4, "cat": "Meditation", "tier": "repeat", "toast": "You picked the fight, the place and the guest list. At least you can’t blame the organiser.", "need": {"all": ["jfo-grid-custom"]}},
+{"id": "jfo-ach-0088", "title": "Old Master, New Bruises", "desc": "Defeat Fallen Master Jaro Tapal in the Battle Grid", "points": 6, "cat": "Meditation", "tier": "repeat", "toast": "The pupil has become the headache.", "need": {"all": ["jfo-grid-jaro"]}, "secret": 1, "safeDesc": "Defeat the First Exclusive Battle Grid Opponent", "revealAfter": "jfo-story-21"},
+{"id": "jfo-ach-0089", "title": "Red Mirror", "desc": "Defeat Inquisitor Cal in the Battle Grid", "points": 6, "cat": "Meditation", "tier": "repeat", "toast": "Same hair, worse attitude. You could be a before-and-after advert.", "need": {"all": ["jfo-grid-inquisitor-cal"]}, "secret": 1, "safeDesc": "Defeat the Second Exclusive Battle Grid Opponent", "revealAfter": "jfo-story-21"}
+];
+const SOURCES=[["Game-Maps", "https://game-maps.com/SWJFO/Chapters.asp"], ["Jedi: Fallen Order Wiki", "https://starwarsjedifallenorder.fandom.com/wiki/Combat_Challenges"], ["EA / Respawn", "https://www.ea.com/games/starwars/jedi/news/free-content-update"], ["HundoPath", "https://hundopath.com/games/star-wars-jedi-fallen-order/guide/new-journey"], ["Gameranx", "https://gameranx.com/features/id/187566/article/star-wars-jedi-fallen-order-how-to-find-all-mysterious-creature-minibosses-legendary-beasts-guide/"], ["HyperX", "https://blog.hyperx.com/article/8949/mysterious-creature-locations-in-star-wars-jedi-fallen-order"], ["Gameranx", "https://gameranx.com/features/id/187807/article/star-wars-jedi-fallen-order-dont-miss-these-two-secret-areas-visiting-alderaan-places-guide/"], ["TrueAchievements walkthrough", "https://www.trueachievements.com/game/Star-Wars-Jedi-Fallen-Order/walkthrough/12"], ["TrophiesHunter", "https://trophieshunter.com/games/star-wars-jedi-fallen-order-xbox/achievements/scum-and-villainy"], ["Simple Gamer", "https://www.simplegamer.co.uk/star-wars-jedi-fallen-order-bosses/"], ["Gamepressure", "https://www.gamepressure.com/star-wars-jedi-fallen-order/list-of-duels-with-bosses/zfcd3e"], ["Gamepressure", "https://www.gamepressure.com/star-wars-jedi-fallen-order/list-of-all-missions/z8cda0"], ["Steam discussion", "https://steamcommunity.com/app/1172380/discussions/0/1657817111841978107"], ["Steam guide", "https://steamcommunity.com/sharedfiles/filedetails/?id=2975130371"], ["9Puz", "https://9puz.com/2380-star-wars-jedi-fallen-order-walkthrough/"], ["TrueAchievements comment", "https://www.trueachievements.com/viewcomment.aspx?commentid=1314650"], ["Steam guide (PC)", "https://steamcommunity.com/sharedfiles/filedetails/?id=2853959679"]];
+"use strict";
+/* ---------- state ---------- */
+const KEY="jfo-tracker-v1", CODE="jfo", TOTAL=1000;
+const FIRST="jfo-story-01", LAST="jfo-story-21";
+const VIEWS=[["databank","Databank"],["holomap","Holomap"],["meditation","Meditation"],["achievements","Achievements"]];
+const IT=Object.fromEntries(ITEMS.map(i=>[i.id,i])), AC=Object.fromEntries(ACHIEVEMENTS.map(a=>[a.id,a]));
+const blank=()=>({game:CODE,version:1,ticks:{},auto:{},ratings:{},revealed:{},earned:{},resume:null,notify:window.MediaDashboardGuide?.popups!==false,settings:{revealAll:false}});
+const isObj=o=>o&&typeof o==="object"&&!Array.isArray(o);
+let memory=null, note="";
+function readStore(){try{return localStorage.getItem(KEY)}catch(e){return memory}}
+function writeStore(){const s=JSON.stringify(S);memory=s;try{localStorage.setItem(KEY,s)}catch(e){}}
+function goodDate(s){return typeof s==="string"&&!isNaN(Date.parse(s))}
+/* Accepts older or partial saves: missing fields get defaults, unknown IDs are counted and skipped. */
+function normalise(raw){
+  const s=blank(); let skipped=0; const now=new Date().toISOString();
+  if(isObj(raw.ticks))for(const[k,v]of Object.entries(raw.ticks)){if(IT[k]&&!IT[k].grades){if(v)s.ticks[k]=goodDate(v)?v:now}else skipped++}
+  if(isObj(raw.ratings))for(const[k,v]of Object.entries(raw.ratings)){if(IT[k]&&IT[k].grades){const n=Math.floor(Number(v));if(n>0)s.ratings[k]=Math.min(n,IT[k].grades.length)}else skipped++}
+  if(isObj(raw.auto))for(const[k,v]of Object.entries(raw.auto))if(s.ticks[k]&&IT[v])s.auto[k]=v;
+  if(isObj(raw.revealed))for(const k of Object.keys(raw.revealed))if(IT[k]||AC[k])s.revealed[k]=true;
+  if(isObj(raw.earned))for(const[k,v]of Object.entries(raw.earned)){if(AC[k]){if(goodDate(v))s.earned[k]=v}else skipped++}
+  if(isObj(raw.resume)&&IT[raw.resume.id])s.resume={id:raw.resume.id};
+  const no=raw.notify??(isObj(raw.settings)?raw.settings.toasts:null);if(typeof no==="boolean")s.notify=no; // kept under settings before
+  if(isObj(raw.settings)){if(raw.settings.revealAll===true)s.settings.revealAll=true}
+  return{state:s,skipped};
+}
+let S=blank();
+try{const r=readStore();if(r)S=normalise(JSON.parse(r)).state}catch(e){}
+
+/* ---------- scoring ---------- */
+const rate=(id,s=S)=>s.ratings[id]||0;
+function progress(a,s=S){
+  const n=a.need;
+  if(n.sum){const v=n.sum.ids.reduce((t,i)=>t+rate(i,s),0);return[Math.min(v,n.sum.n),n.sum.n]}
+  let d=0,t=0;
+  for(const i of n.all||[]){t++;if(s.ticks[i])d++}
+  for(const[i,g]of n.rate||[]){t++;if(rate(i,s)>=g)d++}
+  return[d,t];
+}
+const met=(a,s=S)=>{const[d,t]=progress(a,s);return d>=t};
+const members=a=>[...new Set([...(a.need.all||[]),...(a.need.rate||[]).map(r=>r[0]),...(a.need.sum?a.need.sum.ids:[])])];
+const FEEDS={};for(const a of ACHIEVEMENTS)for(const m of members(a))(FEEDS[m]=FEEDS[m]||[]).push(a.id);
+const GRANTS={};for(const i of ITEMS)if(i.grantBy)(GRANTS[i.grantBy]=GRANTS[i.grantBy]||[]).push(i.id);
+const earnedG=()=>ACHIEVEMENTS.reduce((t,a)=>t+(S.earned[a.id]?a.points:0),0);
+const logged=(id,s=S)=>IT[id].grades?rate(id,s)>0:!!s.ticks[id];
+function units(){let c=0,t=0;for(const i of ITEMS){if(i.grades){c+=rate(i.id);t+=i.grades.length}else{c+=S.ticks[i.id]?1:0;t++}}return{completed:c,total:t}}
+function recompute(){
+  const now=new Date().toISOString(),fresh=[];
+  for(const a of ACHIEVEMENTS){const ok=met(a);
+    if(ok&&!S.earned[a.id]){S.earned[a.id]=now;fresh.push(a)}
+    else if(!ok&&S.earned[a.id]){delete S.earned[a.id];dropToast(a.id)}}
+  return fresh;
+}
+function payload(){
+  return{earned:earnedG(),total:TOTAL,objectives:units(),
+    achievements:ACHIEVEMENTS.filter(a=>S.earned[a.id]).map(a=>({id:a.id,title:a.title+" - "+a.desc,points:a.points,earnedAt:S.earned[a.id]}))};
+}
+function publish(){const p=payload();
+  try{localStorage.setItem("gamerscore",JSON.stringify(p))}catch(e){}
+  try{window.MediaDashboardGamerscore?.publish(p)}catch(e){}
+}
+/* A tick, applied to any state object (also used to preview what the next tick would unlock). */
+function applyTick(s,id,on,at){
+  if(on){ if(!s.ticks[id])s.ticks[id]=at; delete s.auto[id];
+    for(const g of GRANTS[id]||[])if(!s.ticks[g]){s.ticks[g]=at;s.auto[g]=id} }
+  else{ delete s.ticks[id];delete s.auto[id];
+    for(const g of GRANTS[id]||[])if(s.auto[g]===id){delete s.ticks[g];delete s.auto[g]} }
+}
+function commit(silent){const fresh=recompute();writeStore();publish();render();if(!silent)fresh.forEach(toast);return fresh}
+function setTick(id,on){applyTick(S,id,on,new Date().toISOString());if(on)S.resume={id};commit()}
+function setRate(id,n){if(n)S.ratings[id]=n;else delete S.ratings[id];if(n)S.resume={id};commit()}
+function nextUnlocks(i){
+  const s={ticks:{...S.ticks},auto:{...S.auto},ratings:{...S.ratings}};
+  if(i.grades){if(rate(i.id)>=i.grades.length)return[];s.ratings[i.id]=rate(i.id)+1}
+  else{if(S.ticks[i.id])return[];applyTick(s,i.id,true,"x")}
+  return ACHIEVEMENTS.filter(a=>!S.earned[a.id]&&met(a,s));
+}
+
+/* ---------- spoiler safety ---------- */
+const shown=i=>!i.secret||S.settings.revealAll||S.revealed[i.id]||logged(i.id)||(i.revealAfter&&!!S.ticks[i.revealAfter]);
+const nameOf=i=>shown(i)?i.name:i.safe;
+function achShown(a){
+  if(!a.secret||S.earned[a.id]||S.settings.revealAll||S.revealed[a.id])return true;
+  if(a.revealAfter&&S.ticks[a.revealAfter])return true;
+  const m=members(a);return m.length===1&&shown(IT[m[0]]);
+}
+const achTitle=a=>achShown(a)?a.title:"Secret Achievement", achDesc=a=>achShown(a)?a.desc:a.safeDesc;
+
+/* ---------- small helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const day=iso=>new Date(iso).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const viewOf=i=>["story","fight","difficulty"].includes(i.fam)?"databank":["dungeon","beast","bounty"].includes(i.fam)?"holomap":"meditation";
+const count=l=>[l.filter(i=>logged(i.id)).length,l.length];
+const G=p=>p+"G";
+
+/* ---------- rows ---------- */
+const open=new Set();
+function feedList(i){
+  return`<ul class="feeds">${FEEDS[i.id].map(k=>{const a=AC[k],[d,t]=progress(a);
+    return`<li><div><b>${esc(achTitle(a))} · ${G(a.points)}</b><span class="muted">${esc(achDesc(a))} · ${S.earned[k]?"earned "+day(S.earned[k]):d+" of "+t}</span></div><button type="button" class="lnk" data-act="goach" data-id="${k}" data-fk="go-${i.id}-${k}" aria-label="Open ${esc(achTitle(a))}">Open</button></li>`}).join("")}</ul>`;
+}
+function feet(i){
+  const n=nextUnlocks(i),g=n.reduce((t,a)=>t+a.points,0),o=open.has(i.id);
+  const txt=n.length?`Next tick unlocks ${n.length} · ${G(g)}`:`Counts towards ${FEEDS[i.id].length}`;
+  return`<div class="feet"><button type="button" class="chip${n.length?" hot":""}" data-act="feeds" data-id="${i.id}" data-fk="f-${i.id}" aria-expanded="${o}">${txt}</button>${
+    !shown(i)?`<button type="button" class="chip" data-act="reveal" data-reveal data-id="${i.id}" data-fk="r-${i.id}">Reveal</button>`:""}</div>${o?feedList(i):""}`;
+}
+function row(i){
+  const on=!!S.ticks[i.id],sh=shown(i),sub=i.fam==="fight";
+  const where=i.fam==="story"?(sh?i.planet:i.place):"";
+  const text=sh&&i.secret&&i.fam!=="bounty"&&i.fam!=="grid"?i.done:i.hint;
+  return`<div class="row${on?" on":""}${sub?" sub":""}" data-item="${i.id}"><input type="checkbox" id="c-${i.id}" data-act="tick" data-id="${i.id}" data-fk="c-${i.id}"${on?" checked":""}><div>
+    <label for="c-${i.id}">${esc(nameOf(i))}</label>${where?`<span class="where">${esc(where)}</span>`:""}
+    <p>${esc(text)}${on&&S.auto[i.id]?" Ticked by its mission.":""}</p>${i.warn&&!on?`<p class="warn">${esc(i.warn)}</p>`:""}${feet(i)}</div></div>`;
+}
+function picker(i,extra=""){
+  const r=rate(i.id),star=i.fam==="challenge",dis=i.needs&&!S.ticks[i.needs];
+  const opt=(n,l)=>`<label class="${n?"":"none "}${n===r?"cur":n&&n<r?"lit":""}"><input type="radio" name="g-${i.id}" value="${n}" data-act="rate" data-id="${i.id}" data-fk="g-${i.id}-${n}"${n===r?" checked":""}>${star?`<span aria-hidden="true">${n?"★".repeat(n):"–"}</span>`:""}${esc(l)}</label>`;
+  return`<fieldset class="grade" data-item="${i.id}"${dis?" disabled":""}><legend>${esc(nameOf(i))}<span class="where">${esc(i.hint)}</span></legend>${extra}
+    <div class="opts${star?"":" diff"}">${opt(0,"Not yet")}${i.grades.map((l,k)=>opt(k+1,l)).join("")}</div>${dis?"":feet(i)}</fieldset>`;
+}
+let asking=null;
+function markAll(gid,list){
+  const left=list.filter(i=>!S.ticks[i.id]).length;
+  if(!left)return`<span class="pill solid" style="line-height:20px">Complete</span>`;
+  return asking===gid?`<span class="small">Tick the ${left} left?</span><button type="button" class="pill solid" data-act="allyes" data-id="${gid}" data-fk="all-${gid}">Yes, tick ${left}</button><button type="button" class="pill" data-act="allno" data-fk="no-${gid}">No</button>`
+    :`<button type="button" class="pill" data-act="all" data-id="${gid}" data-fk="all-${gid}">Tick all</button>`;
+}
+const chapterItems=c=>ITEMS.filter(i=>i.chapter===c);
+function ring(d,t){const c=2*Math.PI*22;return`<svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="27" cy="27" r="22" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="${d?"round":"butt"}" stroke-dasharray="${c*d/t} ${c}" transform="rotate(-90 27 27)"/><text x="27" y="31.5" text-anchor="middle">${d}/${t}</text></svg>`}
+
+/* ---------- views ---------- */
+const V={
+  databank(){
+    const cs=[1,2,3,4,5,6];
+    return`<div class="stack"><nav class="jump card-head" style="margin:0" aria-label="Chapters"><span class="muted small">Chapter</span>${cs.map(c=>{const[d,t]=count(chapterItems(c));return`<button type="button" class="pill${d===t?" done":""}" data-act="chap" data-id="${c}" data-fk="j-${c}" aria-label="Go to chapter ${c}, ${d} of ${t} done">${c}</button>`}).join("")}</nav>
+    ${cs.map(c=>{const l=chapterItems(c),[d,t]=count(l);return`<section class="card" id="chapter-${c}" aria-label="Chapter ${c}"><div class="card-head"><h2>Chapter ${c}</h2><span class="muted">${d} of ${t}</span><span class="sp"></span>${markAll("ch"+c,l)}</div><div class="track">${l.map(row).join("")}</div></section>`}).join("")}
+    <section aria-label="Difficulty">${picker(IT["jfo-difficulty"],`<p class="muted small" style="margin:4px 0 0">${S.ticks[LAST]?"A harder finish counts for the easier ones too.":"Opens when you tick the end of the story. A harder finish counts for the easier ones too."}</p>`)}</section></div>`},
+  holomap(){
+    const pl=["Bogano","Zeffo","Kashyyyk","Dathomir"];
+    const b=ITEMS.filter(i=>i.fam==="bounty");
+    return`<div class="two map">${pl.map(p=>{
+      const all=ITEMS.filter(i=>i.planet===p),[d,t]=count(all),st=all.filter(i=>i.fam==="story"||i.fam==="fight"),[sd,stt]=count(st),opt=all.filter(i=>!st.includes(i));
+      return`<section class="card${opt.length>1?" tall":""}" aria-label="${p}"><div class="plan-head">${ring(d,t)}<div><h2 style="font-size:20px">${p}</h2><button type="button" class="lnk" style="margin-left:-6px" data-act="planet" data-id="${p}" data-fk="p-${p}">Story here: ${sd} of ${stt}</button></div></div>${opt.map(row).join("")}</section>`}).join("")}
+      <section class="card" aria-label="Roaming hunters"><div class="card-head"><h2>Roaming hunters</h2><span class="muted">${count(b).join(" of ")}</span></div><p class="muted" style="margin:0 0 4px">They start turning up at random from the end of Chapter 3. Beat one of each type, wherever it finds you.</p>${b.map(row).join("")}</section></div>`},
+  meditation(){
+    const c=ITEMS.filter(i=>i.fam==="challenge"),s=c.reduce((t,i)=>t+rate(i.id),0),g=ITEMS.filter(i=>i.fam==="grid");
+    return`<div class="stack"><section class="card" aria-label="New Journey+"><div class="card-head"><h2>New Journey+</h2></div><p class="muted" style="margin:0 0 4px">Meditation Training only opens on a New Journey+ save. You go in with the abilities you have at the time, so get some back first.</p>${row(IT["jfo-njplus"])}</section>
+    <section class="card" aria-label="Star count"><div class="card-head" style="margin-bottom:8px"><h2>Combat Challenges</h2><span class="sp"></span><strong>${s} of 36 stars</strong></div><div class="bar" role="img" aria-label="${s} of 36 stars"><i style="width:${s/36*100}%"></i></div><p class="muted small" style="margin:8px 0 0">One star for clearing it, two without healing, three without taking damage. The game’s own reward lands at 12.</p></section>
+    <div class="two">${c.map(i=>picker(i)).join("")}</div>
+    <section class="card" aria-label="Battle Grid"><div class="card-head"><h2>Battle Grid</h2><span class="muted">${count(g).join(" of ")}</span></div><p class="muted" style="margin:0 0 4px">Build your own scrap. A taste is enough.</p>${g.map(row).join("")}</section></div>`},
+  achievements(){
+    const f=UI.filter,ok=a=>f==="all"||(f==="earned")===!!S.earned[a.id];
+    let l=ACHIEVEMENTS.filter(ok);const e=Object.keys(S.earned).length;
+    const btn=(k,t)=>`<button type="button" class="pill" data-act="filter" data-id="${k}" data-fk="fl-${k}" aria-pressed="${f===k}">${t}</button>`;
+    let body;
+    if(UI.sort==="list")body=[...new Set(l.map(a=>a.cat))].map(c=>{const all=ACHIEVEMENTS.filter(a=>a.cat===c),x=l.filter(a=>a.cat===c);
+      return`<section class="card" aria-label="${c}"><div class="card-head"><h2>${c}</h2><span class="muted">${all.filter(a=>S.earned[a.id]).length} of ${all.length}</span><span class="sp"></span><span class="muted">${G(all.reduce((t,a)=>t+(S.earned[a.id]?a.points:0),0))} of ${G(all.reduce((t,a)=>t+a.points,0))}</span></div>${x.map(achRow).join("")}</section>`}).join("");
+    else{l=l.slice().sort(UI.sort==="points"?(a,b)=>b.points-a.points:(a,b)=>(S.earned[b.id]||"").localeCompare(S.earned[a.id]||""));body=l.length?`<section class="card" aria-label="Sorted achievements">${l.map(achRow).join("")}</section>`:""}
+    return`<div class="stack"><div class="tools">${btn("all","All "+ACHIEVEMENTS.length)}${btn("earned","Earned "+e)}${btn("unearned","Unearned "+(ACHIEVEMENTS.length-e))}<select aria-label="Sort achievements" data-act="sort" data-fk="sort">${[["list","List order"],["points","Most points"],["recent","Recently earned"]].map(([k,t])=>`<option value="${k}"${UI.sort===k?" selected":""}>${t}</option>`).join("")}</select></div>${body||`<p class="card muted" style="margin:0">Nothing earned yet. Tick your first mission in the Databank and one will land here.</p>`}</div>`}
+};
+function achRow(a){
+  const at=S.earned[a.id],[d,t]=progress(a),o=open.has(a.id),sh=achShown(a);
+  return`<div class="ach${at?" on":""}" data-item="${a.id}"><span class="badge">${G(a.points)}</span><div><h3>${esc(achTitle(a))}</h3><p>${esc(achDesc(a))}</p>${at?`<p class="quip">${esc(a.toast)}</p>`:""}
+    <div class="feet"><button type="button" class="chip" data-act="mem" data-id="${a.id}" data-fk="m-${a.id}" aria-expanded="${o}">What counts</button>${sh?"":`<button type="button" class="chip" data-act="reveal" data-reveal data-id="${a.id}" data-fk="r-${a.id}">Reveal</button>`}</div></div>
+    <div class="side">${at?"Earned "+day(at):`${d} of ${t}<div class="bar mini"><i style="width:${d/t*100}%"></i></div>`}</div>
+    ${o?`<ul class="feeds full">${members(a).map(k=>{const i=IT[k],need=(a.need.rate||[]).find(r=>r[0]===k),done=i.grades?(need?rate(k)>=need[1]:rate(k)>0):logged(k);
+      const st=i.grades?(need?`${done?"Done":"Needs"}: ${i.grades[need[1]-1].toLowerCase()}`:`${rate(k)} stars`):done?"Logged":"Not logged";
+      return`<li><div><b>${esc(nameOf(i))}</b><span class="muted">${esc(st)}</span></div><button type="button" class="lnk" data-act="goitem" data-id="${k}" data-fk="gi-${a.id}-${k}" aria-label="Go to ${esc(nameOf(i))}">Go to</button></li>`}).join("")}</ul>`:""}</div>`;
+}
+
+/* ---------- render and navigation ---------- */
+const UI={view:"databank",filter:"all",sort:"list",query:""};
+const main=$("main"),nav=$(".nav"),crumb=$(".crumb b");
+function render(){
+  const a=document.activeElement,fk=a&&a.dataset?a.dataset.fk:null,y=scrollY;
+  main.innerHTML=V[UI.view]();
+  const g=earnedG(),e=Object.keys(S.earned).length;
+  $("#g").textContent=g;$("#gbar").style.width=g/TOTAL*100+"%";$("#gwrap").setAttribute("aria-valuenow",g);$("#ecount").textContent=e;
+  const n={databank:ITEMS.filter(i=>viewOf(i)==="databank"),holomap:ITEMS.filter(i=>viewOf(i)==="holomap"),meditation:ITEMS.filter(i=>viewOf(i)==="meditation")};
+  $$("[role=tab]").forEach(b=>{const k=b.dataset.id,c=k==="achievements"?[e,ACHIEVEMENTS.length]:count(n[k]);
+    b.setAttribute("aria-selected",k===UI.view);b.tabIndex=k===UI.view?0:-1;$(".n",b).textContent=c.join("/")});
+  crumb.textContent=VIEWS.find(v=>v[0]===UI.view)[1];main.setAttribute("aria-labelledby","tab-"+UI.view);
+  if(fk){const b=$(`[data-fk="${fk}"]`,main);if(b&&b!==document.activeElement)b.focus({preventScroll:true})}
+  if(Math.abs(scrollY-y)>1)scrollTo(0,y);
+}
+const snap=()=>({view:UI.view,filter:UI.filter,sort:UI.sort,query:UI.query,y:scrollY});
+const hist=(fn,s)=>{try{history[fn](s,"")}catch(e){}};
+const dockAt=()=>Math.max(0,Math.round(main.getBoundingClientRect().top+scrollY-nav.getBoundingClientRect().bottom));
+function navigate(v){
+  if(v===UI.view){render();return}
+  hist("replaceState",snap());
+  const d=dockAt(),docked=scrollY>0&&scrollY>=d-2;
+  asking=null;UI.view=v;render();if(docked)scrollTo(0,d);
+  hist("pushState",snap());
+  const t=$("#tab-"+v),r=t.parentElement;r.scrollLeft=t.offsetLeft-r.offsetLeft-20;
+}
+addEventListener("popstate",e=>{const s=e.state;if(!isObj(s)||!V[s.view])return;
+  if(modalOpen)closeModal(true);
+  Object.assign(UI,{view:s.view,filter:s.filter||"all",sort:s.sort||"list",query:s.query||""});render();scrollTo(0,s.y||0)});
+function focusItem(id){
+  const el=$(`[data-item="${id}"]`,main);if(!el)return;
+  const top=nav.offsetHeight+65,r=el.getBoundingClientRect();
+  scrollTo(0,scrollY+r.top-top-Math.max(16,(innerHeight-top-r.height)/3));
+  const f=$("input:checked[type=radio],input[type=checkbox],button",el)||el;f.focus({preventScroll:true});
+  el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1700);
+}
+function goItem(id){navigate(viewOf(IT[id]));focusItem(id)}
+function goAch(id){if(UI.view!=="achievements")navigate("achievements");if(UI.filter!=="all"||!$(`[data-item="${id}"]`,main)){UI.filter="all";render()}focusItem(id)}
+const resume=()=>goItem(S.resume?S.resume.id:FIRST);
+
+/* ---------- toasts ---------- */
+const box=$("#toasts"),queue=[],live=new Map();
+const room=()=>innerHeight<560?1:innerWidth<=760?2:3;
+function toast(a){if(!S.notify)return;queue.push(a);pump()}
+function pump(){
+  while(queue.length&&live.size<room()){
+    const a=queue.shift(),el=document.createElement("div");el.className="toast";el.dataset.ach=a.id;
+    el.innerHTML=`<span class="badge">${G(a.points)}</span><div><b>${esc(a.title)}</b><p>${esc(a.desc)}</p><p class="quip">${esc(a.toast)}</p></div><button type="button" class="x" aria-label="Dismiss ${esc(a.title)}" tabindex="-1">×</button>`;
+    $(".x",el).onclick=()=>dropToast(a.id);box.append(el);
+    live.set(a.id,{el,t:setTimeout(()=>dropToast(a.id),15000)});
+  }
+  keepClear();
+}
+function dropToast(id){const q=queue.findIndex(a=>a.id===id);if(q>=0)queue.splice(q,1);
+  const l=live.get(id);if(l){clearTimeout(l.t);l.el.remove();live.delete(id);pump()}}
+/* If a toast lands on the control in use, move the page just enough to uncover it. */
+function keepClear(){
+  const a=document.activeElement;if(!live.size||modalOpen||!a||!main.contains(a))return;
+  const c=(a.type==="radio"?a.closest("label"):a).getBoundingClientRect(),b=box.getBoundingClientRect();
+  if(c.right>b.left&&c.left<b.right&&c.bottom>b.top-8&&c.top<b.bottom){
+    const max=c.top-nav.getBoundingClientRect().bottom-10;scrollBy(0,Math.max(0,Math.min(c.bottom-b.top+14,max)))}
+}
+
+/* ---------- modals ---------- */
+let modalOpen=null,back=null;
+function openModal(title,html,after){
+  if(modalOpen)closeModal(true);
+  back={el:document.activeElement,fk:document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.fk:null,y:scrollY};
+  const w=document.createElement("div");w.className="backdrop";
+  w.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><header><h2 id="mt">${title}</h2><button type="button" class="pill" data-act="close">Close</button></header><div class="bd">${html}</div></div>`;
+  w.addEventListener("mousedown",e=>{if(e.target===w)closeModal()});
+  document.body.append(w);modalOpen=w.firstElementChild;$$("body>header,body>.hero,body>.shell").forEach(x=>x.inert=true);
+  after&&after(modalOpen);
+}
+function closeModal(stay){
+  if(artDlg.open){artDlg.close();return}
+  if(!modalOpen)return;modalOpen.parentElement.remove();modalOpen=null;$$("body>header,body>.hero,body>.shell").forEach(x=>x.inert=false);
+  if(stay!==true&&back){const el=back.el&&back.el.isConnected&&back.el!==document.body?back.el:back.fk?$(`[data-fk="${back.fk}"]`):null;if(el)el.focus({preventScroll:true});scrollTo(0,back.y)}
+}
+function openSearch(){
+  openModal("Search",`<input class="field" type="search" id="q" placeholder="Missions, places, challenges, achievements" aria-label="Search" autocomplete="off"><ul class="results" id="hits"></ul>`,m=>{
+    const q=$("#q",m),h=$("#hits",m);
+    const run=()=>{UI.query=q.value;const w=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if(!w.length){h.innerHTML=`<li class="muted small" style="border:0;padding:4px 8px">Hidden story names stay hidden here too. Try “chapter 3” or “Zeffo”.</li>`;return}
+      const hit=t=>w.every(x=>t.toLowerCase().includes(x));
+      const a=ITEMS.map(i=>{const pl=i.fam==="story"?(shown(i)?i.planet:i.place):i.secret&&!shown(i)?"":i.planet;
+        const sub=(i.chapter?`Chapter ${i.chapter}`:VIEWS.find(v=>v[0]===viewOf(i))[1])+(pl?" · "+pl:"");return{act:"goitem",id:i.id,t:nameOf(i),s:sub+(logged(i.id)?" · logged":"")}})
+        .concat(ACHIEVEMENTS.map(x=>({act:"goach",id:x.id,t:achTitle(x),s:`Achievement · ${achDesc(x)} · ${G(x.points)}${S.earned[x.id]?" · earned":""}`}))).filter(x=>hit(x.t+" "+x.s));
+      h.innerHTML=a.length?a.map(x=>`<li><button type="button" class="hit" data-act="${x.act}" data-id="${x.id}"><b>${esc(x.t)}</b><span class="muted small">${esc(x.s)}</span></button></li>`).join(""):`<li class="muted" style="border:0;padding:4px 8px">No matches.</li>`};
+    q.value=UI.query;q.oninput=run;run();q.focus({preventScroll:true});q.select()});
+}
+function fixList(m){
+  const q=$("#fixq",m).value.trim().toLowerCase(),l=ITEMS.filter(i=>logged(i.id)&&nameOf(i).toLowerCase().includes(q));
+  $("#fixes",m).innerHTML=l.length?l.map(i=>`<li class="fix"><div><b>${esc(nameOf(i))}</b><span class="muted small">${i.grades?esc(i.grades[rate(i.id)-1]):"Logged "+day(S.ticks[i.id])}</span></div><button type="button" class="pill" data-act="undo" data-id="${i.id}" aria-label="Remove ${esc(nameOf(i))}">Remove</button></li>`).join(""):`<li class="muted small" style="border:0">${q?"No logged entry matches.":"Nothing logged yet."}</li>`;
+}
+function openSettings(){
+  openModal("Settings &amp; corrections",`
+  <section class="card"><h3>Preferences</h3><label class="switch"><input type="checkbox" data-act="opt" data-id="toasts"${S.notify?" checked":""}>Show a pop-up when an achievement unlocks</label><label class="switch" style="margin-top:8px"><input type="checkbox" data-act="opt" data-id="revealAll"${S.settings.revealAll?" checked":""}>Show all story names (spoilers)</label></section>
+  <section class="card"><h3>Corrections</h3><p class="muted small" style="margin:0 0 8px">Remove something logged by mistake. Its achievements go with it.</p><input class="field" type="search" id="fixq" placeholder="Find a logged entry" aria-label="Find a logged entry"><ul class="results" id="fixes"></ul></section>
+  <section class="card"><h3>Backup</h3><p class="muted small" style="margin:0">Export before you replace this file. Import takes a backup file or pasted text.</p><div class="acts"><button type="button" class="pill solid" data-act="export">Export backup</button><button type="button" class="pill" data-act="pickfile">Import file</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+    <textarea class="field" id="json" aria-label="Backup text" placeholder="Or paste backup text here" style="margin-top:10px"></textarea><div class="acts"><button type="button" class="pill" data-act="importtext">Import pasted text</button></div><p class="msg" id="iomsg" role="status"></p></section>
+  <section class="card"><h3>Start over</h3><p class="muted small" style="margin:0">Clears every tick, grade and achievement.</p><div class="acts" id="resetbox"><button type="button" class="pill" data-act="reset">Reset tracker</button></div></section>
+  <section class="card"><h3>Hero art</h3><p class="muted small" style="margin:0">Your own wallpaper and logo at the top of the page.</p><div class="acts"><button type="button" class="pill" data-art-open data-art-label>${artLabel()}</button></div></section>
+  <section class="card"><h3>About</h3><p class="small" style="margin:0 0 8px">Star Wars Jedi: Fallen Order on PC, with the free May 2020 update (New Journey+, Combat Challenges, Battle Grid). The game has no story DLC; the paid extras are cosmetics and are left out. Researched 23 December 2026. Custom achievements, not official ones.</p><p class="small" style="margin:0 0 8px">Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. No DLC needed. Custom achievements, ticked off by hand. Built for a controller too.</p><p class="small muted" style="margin:0">Sources: ${SOURCES.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(", ")}. Source pages contain spoilers.</p></section>`,m=>{
+    $("#fixq",m).oninput=()=>fixList(m);fixList(m);$("#file",m).onchange=e=>{const f=e.target.files[0];if(f)f.text().then(importText)};$("[data-act=close]",m).focus({preventScroll:true})});
+}
+function exportText(){return JSON.stringify({...S,exportedAt:new Date().toISOString()},null,1)}
+function say(t){const m=$("#iomsg");if(m)m.textContent=t}
+function importText(txt){
+  let o;try{o=JSON.parse(txt)}catch(e){say("That isn’t valid JSON, so nothing was changed.");return false}
+  if(!isObj(o)||o.game!==CODE){say("That backup belongs to a different game, so nothing was changed.");return false}
+  const r=normalise(o);S=r.state;queue.length=0;[...live.keys()].forEach(dropToast);commit(true);
+  if(modalOpen&&$("#fixes",modalOpen)){fixList(modalOpen);$("[data-id=toasts]",modalOpen).checked=S.notify;$("[data-id=revealAll]",modalOpen).checked=S.settings.revealAll}
+  say(`Backup imported: ${Object.keys(S.earned).length} achievements, ${earnedG()}G.${r.skipped?` Skipped ${r.skipped} unknown ID${r.skipped>1?"s":""}.`:""}`);return true;
+}
+
+/* ---------- actions ---------- */
+const DO={
+  close:()=>closeModal(),
+  tab:id=>navigate(id),
+  feeds:id=>{open.has(id)?open.delete(id):open.add(id);render()},
+  mem:id=>{open.has(id)?open.delete(id):open.add(id);render()},
+  reveal:id=>{S.revealed[id]=true;writeStore();const u=$(`[data-item="${id}"]`,main);render();const f=$(`[data-item="${id}"]`,main);if(u&&f&&!f.contains(document.activeElement)){const t=$("input:checked[type=radio],input[type=checkbox],button",f);t&&t.focus({preventScroll:true})}},
+  goach:id=>{if(modalOpen)closeModal(true);goAch(id)},
+  goitem:id=>{if(modalOpen)closeModal(true);goItem(id)},
+  chap:id=>{const el=$("#chapter-"+id),t=nav.getBoundingClientRect().bottom-nav.getBoundingClientRect().top+65;scrollTo(0,el.getBoundingClientRect().top+scrollY-t-10);const f=$("input:not(:checked)",el)||$("input",el);f.focus({preventScroll:true})},
+  planet:id=>{const l=ITEMS.filter(i=>i.planet===id&&i.fam==="story");goItem((l.find(i=>!S.ticks[i.id])||l[0]).id)},
+  all:id=>{asking=id;render()}, allno:()=>{const g=asking;asking=null;render();const b=$(`[data-fk="all-${g}"]`);b&&b.focus({preventScroll:true})},
+  allyes:id=>{const at=new Date().toISOString(),l=chapterItems(+id.slice(2));asking=null;l.filter(i=>!S.ticks[i.id]).forEach(i=>applyTick(S,i.id,true,at));S.resume={id:l.filter(i=>i.fam==="story").pop().id};commit();
+    if(!main.contains(document.activeElement)){const f=$("#chapter-"+id.slice(2)+" input");f&&f.focus({preventScroll:true})}},
+  filter:id=>{UI.filter=id;render()},
+  undo:id=>{IT[id].grades?setRate(id,0):setTick(id,false);fixList(modalOpen);const n=$("#fixes button",modalOpen)||$("#fixq",modalOpen);n.focus()},
+  export:()=>{const t=exportText();$("#json",modalOpen).value=t;try{const u=URL.createObjectURL(new Blob([t],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="jfo-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){}say("Backup exported. The same text is in the box, in case the download is blocked.")},
+  pickfile:()=>$("#file",modalOpen).click(),
+  importtext:()=>importText($("#json",modalOpen).value),
+  reset:()=>{const b=$("#resetbox");b.innerHTML=`<span class="small" style="align-self:center">Wipe everything? This can’t be undone.</span><button type="button" class="pill solid" data-act="resetyes">Yes, reset</button><button type="button" class="pill" data-act="resetno">Keep it</button>`;$("[data-act=resetno]",b).focus()},
+  resetno:()=>{const b=$("#resetbox");b.innerHTML=`<button type="button" class="pill" data-act="reset">Reset tracker</button>`;b.firstChild.focus()},
+  resetyes:()=>{const k=S.settings,no=S.notify;S=blank();S.settings=k;S.notify=no;open.clear();queue.length=0;[...live.keys()].forEach(dropToast);commit(true);DO.resetno();fixList(modalOpen);say("")}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(b&&DO[b.dataset.act])DO[b.dataset.act](b.dataset.id)});
+document.addEventListener("change",e=>{const t=e.target,a=t.dataset.act;
+  if(a==="tick")setTick(t.dataset.id,t.checked);
+  else if(a==="rate")setRate(t.dataset.id,+t.value);
+  else if(a==="sort"){UI.sort=t.value;render()}
+  else if(a==="opt"){if(t.dataset.id==="toasts")S.notify=t.checked;else S.settings[t.dataset.id]=t.checked;writeStore();if(t.dataset.id==="toasts"&&!t.checked){queue.length=0;[...live.keys()].forEach(dropToast)}render()}});
+document.addEventListener("keydown",e=>{
+  if(artDlg.open)return;
+  if(modalOpen){
+    if(e.key==="Escape"){e.preventDefault();closeModal()}
+    if(e.key==="Tab"){const f=$$("button,input:not([hidden]),textarea,a[href]",modalOpen).filter(x=>x.offsetParent),i=f.indexOf(document.activeElement);
+      if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}}
+    return}
+  if(e.target.getAttribute&&e.target.getAttribute("role")==="tab"&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){
+    e.preventDefault();const i=VIEWS.findIndex(v=>v[0]===UI.view),n=VIEWS[(i+(e.key==="ArrowRight"?1:3))%4][0];navigate(n);$("#tab-"+n).focus({preventScroll:true})}
+});
+const [btnMenu,btnSearch]=$$(".topbar .sq"),btnResume=$(".topbar .resume");
+btnMenu.onclick=openSettings;btnSearch.onclick=openSearch;btnResume.onclick=resume;
+addEventListener("scroll",()=>nav.classList.toggle("stuck",nav.getBoundingClientRect().top<=66),{passive:true});
+try{history.scrollRestoration="manual"}catch(e){}
+
+/* first load: silent */
+recompute();writeStore();render();publish();hist("replaceState",snap());
+
+function createGuidePad(cfg) {
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const vis = el => el && el.offsetParent !== null && !el.disabled && !el.closest("[hidden]");
+  const scope = () => cfg.modal() || cfg.content();
+  const unitOf = el => el.closest(cfg.units) || el;
+  const box = el => el.getBoundingClientRect();
+  const overlapX = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const overlapY = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  // A graded picker is one stop: land on its checked option.
+  const target = el => el.type === "radio" ? (el.closest("fieldset")?.querySelector("input:checked") || el) : el;
+
+  function padMode(on) { document.body.classList.toggle("pad", on); }
+  let tipTimer = 0;
+  function tip(text) {
+    if (!cfg.hintTip) return;
+    cfg.hintTip.textContent = text; clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => (cfg.hintTip.textContent = ""), 1800);
+  }
+
+  // ---- scrolling: only when the focused row would be out of sight, only by as much as it takes
+  function keepInView(el) {
+    const r = box(unitOf(el));
+    const modal = cfg.modal();
+    if (modal) { el.scrollIntoView({block: "nearest"}); return; }
+    const h = cfg.header && cfg.header();
+    const top = (h ? box(h).bottom : 0) + 8;
+    const bar = cfg.hintBar;
+    const bottom = innerHeight - (bar && bar.offsetHeight ? bar.offsetHeight + 20 : 0) - 8;
+    if (r.top < top) window.scrollBy(0, r.top - top);
+    else if (r.bottom > bottom) window.scrollBy(0, Math.min(r.bottom - bottom, r.top - top));
+  }
+  function go(el, stay) {
+    if (!el) return false;
+    padMode(true);
+    el.focus({preventScroll: true});
+    if (!stay) keepInView(el);
+    return true;
+  }
+  const current = () => { const a = document.activeElement; return a && a !== document.body && scope().contains(a) ? a : null; };
+
+  // ---- stops: one per unit (row, grade picker, card head, achievement, search result), in reading order
+  function units() {
+    const seen = new Map();
+    for (const el of $$('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])', scope()).filter(vis)) {
+      if (el.type === "radio" && !el.checked) continue;
+      const u = unitOf(el);
+      if (!seen.has(u)) seen.set(u, el);
+    }
+    return [...seen.entries()];
+  }
+
+  // Up/down follow the column you're in (cards side by side stay in their column) and never jump back up the page.
+  function vertical(d) {
+    const list = units(); if (!list.length) return false;
+    const a = current();
+    if (!a) {
+      const first = list.find(([u]) => box(u).top >= 0 && box(u).bottom <= innerHeight) || list[0];
+      return go(target(first[1]));
+    }
+    const cu = unitOf(a), cr = box(cu);
+    let best = null, bestGap = Infinity;
+    for (const [u, ctrl] of list) {
+      if (u === cu || u.contains(a)) continue;
+      const r = box(u);
+      if (overlapX(r, cr) < Math.min(r.width, cr.width) * 0.3) continue;   // another column
+      const gap = d > 0 ? r.top - cr.bottom : cr.top - r.bottom;
+      if (gap < -4) continue;                                             // not in the direction pressed
+      if (gap < bestGap) { bestGap = gap; best = ctrl; }
+    }
+    if (!best) { // end of the column: carry on in reading order, but never back up the page
+      const i = list.findIndex(([x]) => x === cu || x.contains(a));
+      for (let k = i + d; k >= 0 && k < list.length; k += d) {
+        const r = box(list[k][0]);
+        if (d > 0 ? r.top >= cr.top : r.top <= cr.top) { best = list[k][1]; break; }
+      }
+    }
+    return best ? go(target(best)) : false;
+  }
+  // Left/right move along a row (its award chips, Reveal, a picker's grades), then across to the card beside it.
+  function horizontal(d) {
+    const a = current(); if (!a) return vertical(1);
+    const u = unitOf(a);
+    const inUnit = $$("button, input, select, a[href]", u).filter(vis);
+    const n = inUnit[inUnit.indexOf(a) + d];
+    if (n) return go(n);
+    const cr = box(u); let best = null, bestD = Infinity;
+    for (const [v, ctrl] of units()) {
+      if (v === u) continue;
+      const r = box(v);
+      if (d > 0 ? r.left < cr.right - 4 : r.right > cr.left + 4) continue;
+      if (overlapY(r, cr) <= 0 && Math.abs(r.top - cr.top) > 200) continue;
+      const dist = Math.abs(r.top - cr.top) + Math.abs(d > 0 ? r.left - cr.right : cr.left - r.right) * 0.5;
+      if (dist < bestD) { bestD = dist; best = ctrl; }
+    }
+    return best ? go(target(best)) : false;
+  }
+  function card(d) {
+    const cards = $$(cfg.cards).filter(vis);
+    const a = current(); const i = a ? cards.findIndex(c => c.contains(a)) : -1;
+    const c = cards[Math.max(0, Math.min(cards.length - 1, i + d))]; if (!c) return false;
+    const f = $$("input[type=checkbox], input[type=radio]:checked, button, a[href]", c).filter(vis)[0];
+    return f ? go(target(f)) : (keepInView(c), true);
+  }
+  // LB/RB never scroll: at the top nothing moves; scrolled past the hero, the header stays put and the
+  // section changes underneath it. Returns the new section's name (the overlay shows it).
+  function tab(d) {
+    if (cfg.modal()) return false;
+    const views = cfg.views(), i = views.findIndex(v => v.key === cfg.currentView());
+    const n = views[(i + d + views.length) % views.length];
+    const h = cfg.header && cfg.header(), main = cfg.content();
+    const headerBottom = h ? box(h).bottom : 0;
+    const dockAt = main ? Math.max(0, Math.round(box(main).top + scrollY - headerBottom)) : 0;
+    const docked = scrollY > 0 && scrollY >= dockAt - 2;
+    cfg.navigate(n.key);
+    if (docked) window.scrollTo({top: dockAt});
+    tip(n.name);
+    if (!current()) {
+      const first = units().find(([u]) => { const r = box(u); return r.top >= 0 && r.bottom <= innerHeight; });
+      if (first) go(target(first[1]), true);
+    }
+    padMode(true);
+    return n.name;
+  }
+  function press() {
+    const a = current(); if (!a) return vertical(1);
+    padMode(true);
+    if (a.matches("select")) { a.selectedIndex = (a.selectedIndex + 1) % a.options.length; a.dispatchEvent(new Event("change", {bubbles: true})); return true; }
+    a.click(); return true;
+  }
+  function back() {
+    if (cfg.modal()) { cfg.closeModal(); return true; }
+    if (history.state && history.length > 1) { history.back(); return true; }
+    return false;
+  }
+  function reveal() {
+    const a = current(); const r = a && unitOf(a).querySelector(cfg.reveal);
+    if (r) { r.click(); return true; }
+    return false;
+  }
+
+  // ---- the command set (the overlay calls these by name)
+  function cmd(name, arg) {
+    switch (name) {
+      case "tab": return tab(arg);                 // LB = -1, RB = +1
+      case "up": return vertical(-1);
+      case "down": return vertical(1);
+      case "left": return horizontal(-1);
+      case "right": return horizontal(1);
+      case "a": return press();
+      case "b": return back();                     // browser only; in the overlay B means "close"
+      case "close": if (cfg.modal()) { cfg.closeModal(); return true; } return false;  // false → the overlay closes itself
+      case "x": return reveal();
+      case "y": if (!cfg.modal()) { cfg.openSearch(); padMode(true); } return true;
+      case "menu": if (!cfg.modal()) { cfg.openSettings(); padMode(true); } else cfg.closeModal(); return true;
+      case "view": if (!cfg.modal()) cfg.resume(); return true;
+      case "card": return card(arg);               // LT = -1, RT = +1
+      case "scroll": window.scrollBy({top: arg}); return true;
+    }
+    return false;
+  }
+
+  // ---- browser Gamepad API (stands down when the Gamerscore Overlay app is driving)
+  const BTN = {0: "a", 1: "b", 2: "x", 3: "y", 4: "lb", 5: "rb", 6: "lt", 7: "rt", 8: "view", 9: "menu", 12: "up", 13: "down", 14: "left", 15: "right"};
+  const REPEAT = new Set(["up", "down", "left", "right"]);
+  let prev = {}, nextAt = {}, raf = 0;
+  function fire(nm) {
+    if (nm === "lb") return cmd("tab", -1);
+    if (nm === "rb") return cmd("tab", 1);
+    if (nm === "lt") return cmd("card", -1);
+    if (nm === "rt") return cmd("card", 1);
+    return cmd(nm);
+  }
+  function poll() {
+    raf = 0;
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    if (!pads.length) { prev = {}; return; }
+    raf = requestAnimationFrame(poll);
+    if (window.__GSO_PAD__ || !document.hasFocus()) { prev = {}; return; }
+    const g = pads[0], now = performance.now(), cur = {}, ax = g.axes || [];
+    for (const [i, nm] of Object.entries(BTN)) cur[nm] = !!(g.buttons[i] && g.buttons[i].pressed);
+    if ((ax[1] || 0) < -0.6) cur.up = true;
+    if ((ax[1] || 0) > 0.6) cur.down = true;
+    if ((ax[0] || 0) < -0.6) cur.left = true;
+    if ((ax[0] || 0) > 0.6) cur.right = true;
+    for (const [nm, down] of Object.entries(cur)) {
+      if (down && !prev[nm]) { nextAt[nm] = now + 380; fire(nm); }                       // press
+      else if (down && REPEAT.has(nm) && now >= nextAt[nm]) { nextAt[nm] = now + 110; fire(nm); } // hold to repeat
+    }
+    const ry = ax[3] || 0;
+    if (Math.abs(ry) > 0.25) window.scrollBy({top: ry * 18});                            // right stick scrolls
+    prev = cur;
+  }
+  addEventListener("gamepadconnected", () => { padMode(true); if (!raf) raf = requestAnimationFrame(poll); });
+  addEventListener("mousedown", () => padMode(false), true);                             // the mouse switches back
+  if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) raf = requestAnimationFrame(poll);
+
+  return {cmd, tip};
+}
+
+
+/* ---------- controller ---------- */
+const Pad=createGuidePad({
+  views:()=>VIEWS.map(([key,name])=>({key,name})),
+  currentView:()=>UI.view,
+  navigate,
+  openSearch:()=>btnSearch.click(),
+  openSettings:()=>btnMenu.click(),
+  resume:()=>btnResume.click(),
+  modal:()=>modalOpen,
+  closeModal:()=>closeModal(),
+  content:()=>main,
+  header:()=>nav,
+  units:".row, fieldset.grade, .ach, .results li, .card-head, .plan-head, .tools, .acts, .switch",
+  cards:"main .card, main fieldset.grade",
+  reveal:"[data-reveal]",
+  hintBar:document.getElementById("padbar"),
+  hintTip:document.getElementById("padtip"),
+});
+window.GuidePad={cmd:(name,arg)=>Pad.cmd(name,arg),version:1};
+</script>
+</body>
+</html>

@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en" data-code="swsq" data-game="Star Wars: Squadrons" data-file="swsq-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Wars: Squadrons — achievement tracker</title>
+<meta name="guide-platform" content="PC">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Custom">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="Yes">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:12px 20px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+/* ---- Tracker (designed for Squadrons; header, hero and palette above are the locked Stage 1 file) ---- */
+:root{--gold:#b9770e;--gold-soft:#fbefd9;--rep:#a8441c;--rep-soft:#fbe9df;--imp:#3d4a54;--imp-soft:#e9ebea;--accent-soft:#f8e8ec;--tab:58px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button{color:inherit}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h2,h3{font-family:var(--display);line-height:1.25}
+.nav{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid var(--line)}
+.nav-row{display:flex;align-items:center;gap:16px;min-height:var(--tab)}
+.tabs{display:flex;gap:6px;flex:none}
+.tab{border:1px solid transparent;background:none;border-radius:999px;padding:7px 14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{background:var(--card);border-color:var(--line)}
+.tab[aria-selected=true]{background:var(--accent);color:#fff}
+.score{margin-left:auto;display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);white-space:nowrap}
+.score b{color:var(--ink);font-size:15px}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.score .meter{width:110px}
+main{max-width:1040px;margin:0 auto;padding:20px 20px 120px;min-height:calc(100vh - 124px)}
+main:focus{outline:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-bottom:14px;scroll-margin-top:136px}
+.pad-in{padding:18px 20px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13.5px;cursor:pointer}
+.btn:hover{border-color:#d9c8b8}
+.btn.on,.btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.warn{color:var(--accent);border-color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.bar .push{margin-left:auto}
+/* next up */
+.next{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding:16px 20px}
+.next h2{font-size:19px}
+.next .btn{grid-row:1/3;grid-column:2}
+/* mission cards */
+.card-head{display:flex;align-items:center;gap:14px;width:100%;padding:12px 18px;border:0;background:none;text-align:left;cursor:pointer;border-radius:17px}
+.card-head:hover{background:#fdf8f1}
+.ring{flex:none;width:52px;height:52px}
+.ring text{font:700 17px var(--display);fill:var(--ink);text-anchor:middle}
+.ring .t{stroke:#e6d9cb}.ring .g{stroke:var(--gold)}.ring .p{stroke:var(--accent)}
+.ch-main{flex:1;min-width:0}
+.ch-main h3{font-size:17px;overflow-wrap:anywhere}
+.ch-sub{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px;color:var(--muted);margin-top:2px}
+.side{font-size:12px;font-weight:700;padding:1px 9px;border-radius:99px}
+.side.nr{background:var(--rep-soft);color:var(--rep)}.side.em{background:var(--imp-soft);color:var(--imp)}
+.ch-r{text-align:right;font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ch-r b{display:block;color:var(--ink);font-size:14px}
+.chev{flex:none;width:16px;height:16px;color:var(--muted);transition:transform .15s}
+[aria-expanded=true] .chev{transform:rotate(180deg)}
+.body{border-top:1px solid var(--line);padding:4px 0 8px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0}
+.grade{padding:12px 20px 14px;border-bottom:1px solid var(--line)}
+.grade legend{font-weight:600;float:left;width:100%;margin-bottom:8px}
+.grade legend .small{font-weight:400}
+.grade legend+*{clear:both}
+.opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.opt{position:relative}
+.opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opt span{display:block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--page);font-size:13.5px;font-weight:600}
+.opt input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt input[value="0"]:checked+span{background:var(--ink);border-color:var(--ink)}
+.opt input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);margin:0;cursor:pointer}
+.row label{cursor:pointer;min-width:0}
+.row label b{font-weight:600}
+.row label small{display:block;font-size:13px;color:var(--muted)}
+.row .acts{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap;max-width:500px}
+.row.m{grid-template-columns:auto auto 1fr auto}.row.f{grid-template-columns:auto 1fr auto}
+.auto{grid-template-columns:20px 1fr auto}
+.auto .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);margin:0 2px}
+.auto.got .dot{background:var(--gold);border-color:var(--gold)}
+.chip{border:1px solid var(--line);background:var(--page);border-radius:8px;padding:3px 9px;font-size:12.5px;cursor:pointer;color:var(--muted);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip:hover{border-color:#d9c8b8;color:var(--ink)}
+.chip.hot{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.chip.done{background:var(--gold-soft);border-color:#ecd6ac;color:#7d4f05}
+.plat{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--muted)}
+.plat[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.note{margin:10px 20px;padding:10px 14px;border-radius:12px;background:var(--gold-soft);display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:13.5px}
+.foot{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px 8px}
+/* record */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat{padding:14px 16px;margin:0}
+.stat b{font:700 22px/1.2 var(--display);display:block;font-variant-numeric:tabular-nums}
+.stat .meter{margin-top:8px}
+.grid{width:100%;border-collapse:collapse}
+.grid th{font-size:12.5px;font-weight:600;color:var(--muted);text-align:center;padding:10px 4px}
+.grid th:first-child{text-align:left;padding-left:20px}
+.grid td{border-top:1px solid var(--line);text-align:center;padding:5px 4px}
+.grid tbody th{border-top:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600}
+.grid tbody th small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.cell{border:1px solid transparent;background:none;border-radius:10px;padding:4px;cursor:pointer;min-width:74px;font-size:12px;font-weight:600;color:var(--muted)}
+.cell:hover{border-color:var(--line);background:var(--page)}
+.cell svg{display:block;width:26px;height:26px;margin:0 auto 1px}
+.cell.l1{color:#7d4f05}.cell.l2{color:var(--accent)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:12px 20px;border-top:1px solid var(--line)}
+/* achievements */
+.sum{display:grid;grid-template-columns:auto 1fr;gap:6px 24px;align-items:center}
+.sum b.big{font:700 34px/1 var(--display);font-variant-numeric:tabular-nums}
+.sum .meter{height:12px}
+.cat{font-size:18px;margin:22px 2px 10px;display:flex;justify-content:space-between;align-items:baseline}
+.ach{display:grid;grid-template-columns:52px 1fr auto;gap:4px 14px;padding:12px 18px;border-bottom:1px solid var(--line);align-items:center;scroll-margin-top:136px}
+.ach:last-child{border-bottom:0}
+.pts{width:48px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--page);border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ach.got .pts{background:var(--accent);border-color:var(--accent);color:#fff}
+.ach h3{font-size:15.5px}
+.ach p{font-size:13.5px;color:var(--muted)}
+.ach .quip{color:var(--ink);margin-top:3px}
+.ach .meter{max-width:240px;height:5px;margin-top:6px}
+.ach .when{font-size:12.5px;color:var(--muted);text-align:right;white-space:nowrap}
+.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%,40%{background:var(--accent-soft)}100%{background:transparent}}
+/* modal */
+.dim{position:fixed;inset:0;z-index:50;background:rgba(31,42,46,.5);display:grid;place-items:center;padding:20px}
+.modal{background:var(--card);border-radius:20px;width:min(640px,100%);max-height:min(760px,calc(100vh - 40px));display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(30,15,5,.3)}
+.m-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.m-head h2{font-size:19px}
+.m-body{overflow:auto;padding:18px 20px;overscroll-behavior:contain}
+.m-body h3{font-size:15.5px;margin:20px 0 8px}.m-body h3:first-child{margin-top:0}
+.field{width:100%;border:1px solid var(--line);background:var(--page);border-radius:12px;padding:10px 14px;color:var(--ink)}
+.results{list-style:none;margin:12px 0 0;padding:0}
+.results li{border-bottom:1px solid var(--line)}
+.results li:last-child{border:0}
+.res{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;text-align:left;border:0;background:none;padding:10px 8px;border-radius:10px;cursor:pointer}
+.res:hover{background:var(--page)}
+.res small{display:block;color:var(--muted);font-size:13px}
+.res .tag{flex:none;font-size:12.5px;color:var(--muted)}
+.msg{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:var(--gold-soft);font-size:13.5px}
+.msg.bad{background:var(--accent-soft);color:var(--accent)}
+.sw{display:flex;align-items:center;gap:10px}
+.sw input{width:20px;height:20px;accent-color:var(--accent)}
+.src{padding-left:18px;margin:6px 0;font-size:13px}.src a{color:var(--accent)}
+/* toasts */
+#toasts{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;gap:10px;width:min(350px,calc(100vw - 32px));pointer-events:none}
+.toast{pointer-events:auto;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;box-shadow:0 10px 30px rgba(30,15,5,.3);animation:up .25s ease-out}
+.toast .p{grid-row:1/4;align-self:center;background:var(--accent);border-radius:10px;padding:8px 9px;font-weight:700}
+.toast b{font-family:var(--display)}
+.toast .d{grid-column:2/4;font-size:12.5px;color:#cdd4d6}
+.toast .q{grid-column:2/4;font-size:13.5px}
+.toast button{border:0;background:none;color:#cdd4d6;cursor:pointer;font-size:18px;line-height:1;padding:0 2px}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+/* controller layout */
+#padbar{display:none}
+body.pad #padbar{display:flex;position:fixed;left:20px;bottom:16px;z-index:55;flex-wrap:wrap;gap:4px 14px;max-width:calc(100vw - 410px);background:var(--ink);color:#fff;border-radius:14px;padding:9px 14px;font-size:13px;align-items:center;box-shadow:0 8px 24px rgba(30,15,5,.25)}
+#padbar span{white-space:nowrap}
+#padbar kbd{font:700 12px var(--text);background:rgba(255,255,255,.16);border-radius:6px;padding:1px 6px;margin-right:4px}
+#padtip:not(:empty){background:var(--accent);border-radius:8px;padding:1px 10px;font-weight:700}
+body.pad :focus{outline:4px solid var(--accent);outline-offset:3px}
+body.pad main:focus{outline:none}
+body.pad .row:focus-within,body.pad .grade:focus-within,body.pad .ach:focus-within,body.pad .results li:focus-within,body.pad tr:focus-within,body.pad .bar:focus-within,body.pad .next:focus-within{background:var(--accent-soft);box-shadow:inset 5px 0 0 var(--accent)}
+body.pad .bar:focus-within,body.pad .next:focus-within{border-radius:14px}
+body.pad .card:focus-within{border-color:var(--accent)}
+body.pad .card-head:focus{outline-offset:-4px;background:var(--accent-soft)}
+body.pad .opt input:focus{outline:none}
+body.pad .opt input:focus+span{outline:4px solid var(--accent);outline-offset:3px}
+body.pad .row{min-height:58px;padding-top:12px;padding-bottom:12px}
+body.pad .row input[type=checkbox],body.pad .sw input{width:28px;height:28px}
+body.pad .auto{grid-template-columns:28px 1fr auto}
+body.pad .chip,body.pad .plat{font-size:14px;padding:8px 13px}
+body.pad .opt span,body.pad .btn{padding:10px 18px;font-size:15px}
+body.pad .tab{padding:10px 18px;font-size:16px}
+body.pad .row .acts{max-width:640px}
+body.pad .res{min-height:52px}
+body.pad .bar{padding:8px}
+/* narrow */
+@media (max-width:900px){.score .meter{display:none}}
+@media (max-width:760px){
+  .nav-row{gap:8px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+  .tabs{width:100%;justify-content:space-between;gap:2px}.tab .lg{display:none}.tab,body.pad .tab{padding:7px 11px;font-size:13.5px}
+  .score{width:100%;margin:0;justify-content:space-between}.score .meter{display:block;flex:1;width:auto}
+  .card,.ach{scroll-margin-top:170px}
+  main{padding-top:14px}
+  .card-head{padding:12px 14px;gap:12px}.ch-r{display:none}
+  .row{grid-template-columns:auto 1fr;padding:12px 14px}.row.f{grid-template-columns:auto 1fr}.row.m{grid-template-columns:auto 1fr auto}.row.m label{order:1}.row.m .plat{order:2}.row.m .acts{order:3}.auto,body.pad .auto{grid-template-columns:20px 1fr}
+  .row .acts{grid-column:1/-1;justify-content:flex-start;margin-top:6px}.row .acts,body.pad .row .acts{max-width:none}
+  .grade{padding:12px 14px}.note,.foot{margin-left:0;margin-right:0;padding-left:14px;padding-right:14px;border-radius:0}
+  .tiles{grid-template-columns:1fr 1fr}
+  .grid th:first-child{padding-left:12px}.grid tbody th{font-size:13px}.grid tbody th small{display:none}.cell{min-width:0;padding:4px 2px;font-size:11px;width:100%}.cell svg{width:22px;height:22px}.grid th{font-size:11px;padding:8px 1px}.grid td{padding:4px 1px}
+  .ach{grid-template-columns:48px 1fr;padding:12px 14px}.ach .when{grid-column:2;text-align:left}
+  .next{grid-template-columns:1fr}.next .btn{grid-row:auto;grid-column:1;justify-self:start;margin-top:8px}
+  .bar .push{margin-left:0}
+  #toasts{right:16px;bottom:16px}
+  body.pad #padbar{left:0;right:0;bottom:0;max-width:none;border-radius:0;justify-content:center;gap:4px 10px;padding:8px 6px;font-size:12px}
+  #padbar .xtra{display:none}
+  body.pad #toasts{bottom:64px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .art-dlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:16px}
+  .art-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-top h2{margin:0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:12px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-prev{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#171012;touch-action:none}
+  .art-prev.can-drag{cursor:grab}
+  .art-prev canvas{position:absolute;inset:0;width:100%;height:100%}
+  .art-prev .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .art-prev .lg{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:44%;height:56.7%;pointer-events:none;
+    object-fit:contain;object-position:left center}
+  .art-prev .phone{position:absolute;top:0;bottom:0;right:0;width:43.75%;border-left:2px dashed rgba(255,255,255,.55);pointer-events:none}
+  .art-prev .phone::after{content:"Phones see this part";position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;
+    text-shadow:0 1px 3px #000}
+  .art-ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input{width:100%;min-height:28px;accent-color:var(--accent)}
+  .art-ctl+.art-row{margin-top:14px}
+  .art-row{display:flex;flex-wrap:wrap;gap:10px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .art-in{padding:16px}
+    .art-picks{grid-template-columns:1fr}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" id="btn-menu" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">Star Wars: Squadrons / <b id="crumb-view">Campaign</b></div>
+    <button class="sq" type="button" id="btn-search" aria-label="Search" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" id="btn-resume" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Star Wars: Squadrons">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo">
+    <span class="hero-name">Star Wars: Squadrons</span>
+  </div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+<nav class="nav" aria-label="Sections"><div class="wrap nav-row"><div class="tabs" role="tablist"><button type="button" class="tab" role="tab" id="tab-campaign" data-view="campaign" aria-controls="main" aria-selected="false" aria-label="Campaign">Campaign</button><button type="button" class="tab" role="tab" id="tab-solo" data-view="solo" aria-controls="main" aria-selected="false" aria-label="Solo Battles"><span class="lg">Solo </span>Battles</button><button type="button" class="tab" role="tab" id="tab-record" data-view="record" aria-controls="main" aria-selected="false" aria-label="Service Record"><span class="lg">Service </span>Record</button><button type="button" class="tab" role="tab" id="tab-achievements" data-view="achievements" aria-controls="main" aria-selected="false" aria-label="Achievements">Achievements</button></div>
+<div class="score"><span><b id="g-now">0</b> / 1000 G</span><span class="meter"><i id="g-meter"></i></span><span id="g-count"></span></div></div></nav>
+<main id="main" role="tabpanel"></main>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="padbar" aria-hidden="true"><span id="padtip"></span><span><kbd>LB</kbd><kbd>RB</kbd>Sections</span><span><kbd>✚</kbd>Move</span><span><kbd>A</kbd>Tick / choose</span><span class="xtra"><kbd>X</kbd>Reveal</span><span><kbd>Y</kbd>Search</span><span class="xtra"><kbd>LT</kbd><kbd>RT</kbd>Cards</span><span class="xtra"><kbd>☰</kbd>Settings</span><span><kbd>B</kbd>Back</span></div>
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Import art</h2><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-prev" id="art-prev"><canvas width="1000" height="300" aria-label="Preview of the hero" role="img"></canvas>
+      <div class="shade"></div><img class="lg" alt="" hidden><div class="phone" hidden></div></div>
+    <div id="art-tools" hidden>
+      <div class="art-ctl">
+        <label for="art-x">Left and right</label><input id="art-x" type="range" min="0" max="1000">
+        <label for="art-y">Up and down</label><input id="art-y" type="range" min="0" max="1000">
+        <label for="art-z">Zoom</label><input id="art-z" type="range" min="0" max="1000">
+      </div>
+      <div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button>
+        <button class="art-btn" type="button" data-art="reset">Reset position</button></div>
+    </div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev");
+  const cv = prev.querySelector("canvas"), lg = prev.querySelector(".lg"), msgEl = $("art-msg");
+  let art = {};                                  // art = what the page has; draft state is below
+  let img = null, tiny = null, pos = null, auto = null, logo = null, busy = false;
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v));
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  function show(a) {
+    art = a;
+    const wall = hero.querySelector(".hero-art"), box = hero.querySelector(".hero-logo");
+    wall.style.backgroundImage = a.wall ? `url("${a.wall}")` : "";
+    hero.classList.toggle("has-wall", !!a.wall);
+    const el = document.createElement(a.logo ? "img" : "span");
+    if (a.logo) { el.src = a.logo; el.alt = GAME; } else { el.className = "hero-name"; el.textContent = GAME; }
+    box.replaceChildren(el);
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function read(file) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, 4000 / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  const limits = z => {
+    const w = img.width * z, h = img.height * z;
+    return {w, h, x0: W - w, x1: Math.max(0, W - w) + 700, y0: H - h, y1: 0};
+  };
+  const zMin = () => H / img.height, zMax = () => 3 * Math.max(W / img.width, H / img.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  function setPos(p) {
+    p.z = clamp(p.z, zMin(), zMax());
+    const l = limits(p.z);
+    pos = {z: p.z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip};
+    const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+    $("art-x").value = at(pos.x, l.x0, l.x1); $("art-y").value = at(pos.y, l.y1, l.y0);
+    $("art-z").value = at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax()));
+    draw(cv);
+  }
+  function start(flip) {
+    const z = Math.max(zMin(), Math.min(W / img.width, 1.5 * zMin()));
+    const f = flip ? 1 - auto.fx : auto.fx;
+    setPos({z, x: W * .78 - f * img.width * z, y: H / 2 - auto.fy * img.height * z, flip});
+  }
+  function draw(c) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore();
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      put(g, tiny, x);                                                               // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      const s = g.createLinearGradient(0, 0, x + fade, 0);
+      s.addColorStop(0, "rgba(6,5,6,.6)"); s.addColorStop(1, "rgba(6,5,6,0)");
+      g.fillStyle = s; g.fillRect(0, 0, x + fade, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- dialog
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  function paint() {
+    $("art-tools").hidden = !img; prev.querySelector(".phone").hidden = !img; prev.classList.toggle("can-drag", !!img);
+    lg.hidden = !logo; if (logo) lg.src = logo;
+    dlg.querySelector('[data-art="embed"]').disabled = busy || !(img || logo);
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo);
+    if (!img) {
+      const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (art.wall) { const i = new Image(); i.onload = () => { if (!img) g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = art.wall; }
+    }
+  }
+  function open() {
+    img = tiny = pos = null; logo = art.logo || null; busy = false;
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    say("Pick either one, or both. You can come back and change them at any time.");
+    paint(); if (!dlg.open) dlg.showModal();
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file);
+      if (kind === "wall") {
+        const a = measure(c), t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+        img = c; tiny = t; auto = a; paint(); start(false);
+        say("Drag the picture so the subject sits on the right, clear of the logo.");
+      } else {
+        const r = trimLogo(c); logo = r.url; paint();
+        say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Logo trimmed and centred.");
+      }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy || !(img || logo)) return;
+    busy = true; paint();
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (img) { const c = canvas(W, H); draw(c); a.wall = c.toDataURL("image/jpeg", .82); } else if (art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    busy = false; paint();
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const {x, z} = pos; setPos({...pos, flip: !pos.flip, x: W * 1.56 - x - img.width * z}); }  // keeps the subject near 78%
+    else if (act === "reset") start(false);
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  $("art-x").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, x: l.x0 + (l.x1 - l.x0) * e.target.value / 1000}); });
+  $("art-y").addEventListener("input", e => { const l = limits(pos.z); setPos({...pos, y: l.y1 + (l.y0 - l.y1) * e.target.value / 1000}); });
+  $("art-z").addEventListener("input", e => {     // zoom about the point 78% across, where the subject sits
+    const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * e.target.value / 1000), r = z / pos.z;
+    setPos({...pos, z, x: W * .78 - (W * .78 - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r});
+  });
+  let grab = null;
+  prev.addEventListener("pointerdown", e => { if (img) { grab = {x: e.clientX, y: e.clientY, p: pos}; try { prev.setPointerCapture(e.pointerId); } catch {} } });
+  prev.addEventListener("pointermove", e => {
+    if (!grab || !img) return;
+    const k = W / prev.clientWidth;
+    setPos({...pos, x: grab.p.x + (e.clientX - grab.x) * k, y: grab.p.y + (e.clientY - grab.y) * k});
+  });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => (grab = null));
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
+artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
+const MISSIONS=[
+{"key": "p1", "n": 0, "id": "swsq-mission-p1", "side": "em", "name": "Lord Vader's Command", "craft": "TIE Fighter"},
+{"key": "p2", "n": 0, "id": "swsq-mission-p2", "side": "nr", "name": "A Call to Rebellion", "craft": "X-wing"},
+{"key": "1", "n": 1, "id": "swsq-mission-01", "side": "nr", "name": "Form the Vanguard", "craft": "X-wing", "mins": 16, "medals": [{"id": "swsq-medal-01-defense-breaker", "name": "Defense Breaker", "todo": "Destroy all the TIEs before the Imperial jammers"}, {"id": "swsq-medal-01-loyal-recruit", "name": "Loyal Recruit", "todo": "Destroy the jammers before the cruiser, which calls in reinforcements"}], "feat": {"id": "swsq-feat-together-vanguard", "name": "Together, Vanguard", "todo": "Destroy the cruiser at Cavas without backup: kill it before the jammers. Needs a separate run from Loyal Recruit"}},
+{"key": "2", "n": 2, "id": "swsq-mission-02", "side": "nr", "name": "The Skies of Yavin", "craft": "X-wing", "mins": 13, "medals": [{"id": "swsq-medal-02-trusty-wingmate", "name": "Trusty Wingmate", "todo": "Save Frisk from the TIEs on his tail"}, {"id": "swsq-medal-02-intelligence-operative", "name": "Intelligence Operative", "todo": "Find the Victorum's breach point on the first scan"}]},
+{"key": "3", "n": 3, "id": "swsq-mission-03", "side": "nr", "name": "Through Enemy Lines", "craft": "A-wing", "mins": 15, "medals": [{"id": "swsq-medal-03-not-even-close", "name": "Not Even Close", "todo": "Get the Victorum away with at least 30% hull"}, {"id": "swsq-medal-03-raider-wrecker", "name": "Raider Wrecker", "todo": "Destroy every Imperial Raider during the Victorum's escape"}]},
+{"key": "4", "n": 4, "id": "swsq-mission-04", "side": "em", "name": "Secrets and Spies", "craft": "", "mins": 13, "medals": [{"id": "swsq-medal-04-collateral-damage", "name": "Collateral Damage", "todo": "Destroy the New Republic GR-75s before any escape"}, {"id": "swsq-medal-04-thin-the-herd", "name": "Thin the Herd", "todo": "Destroy all remaining fighters before the Gladius arrives"}]},
+{"key": "5", "n": 5, "id": "swsq-mission-05", "side": "em", "name": "The Trail from Desevro", "craft": "TIE Reaper", "mins": 14, "medals": [{"id": "swsq-medal-05-marksman", "name": "Marksman", "todo": "Let no missile damage the GR-75s"}, {"id": "swsq-medal-05-ionizer", "name": "Ionizer", "todo": "Disable every GR-75 transport"}]},
+{"key": "6", "n": 6, "id": "swsq-mission-06", "side": "nr", "name": "Signal to Noise", "craft": "Y-wing", "mins": 11, "medals": [{"id": "swsq-medal-06-corvette-protector", "name": "Corvette Protector", "todo": "Save the friendly corvette"}, {"id": "swsq-medal-06-reinforcements-denied", "name": "Reinforcements Denied", "todo": "Destroy the communication dishes"}]},
+{"key": "7", "n": 7, "id": "swsq-mission-07", "side": "nr", "name": "Into the Abyss", "craft": "X-wing, Y-wing or A-wing", "mins": 13, "medals": [{"id": "swsq-medal-07-abyssal-protector", "name": "Abyssal Protector", "todo": "Shoot down three missiles fired by the Overseer"}, {"id": "swsq-medal-07-fully-escorted", "name": "Fully Escorted", "todo": "Protect every GR-75 transport"}]},
+{"key": "8", "n": 8, "id": "swsq-mission-08", "side": "em", "name": "Fractured Alliance", "craft": "TIE Interceptor", "mins": 17, "medals": [{"id": "swsq-medal-08-toothless", "name": "Toothless", "todo": "Destroy all of the Nebulon-B's turrets first"}, {"id": "swsq-medal-08-depot-defender", "name": "Depot Defender", "todo": "Keep all three control towers standing"}]},
+{"key": "9", "n": 9, "id": "swsq-mission-09", "side": "em", "name": "Chaos at Mon Cala", "craft": "TIE Fighter, Interceptor or Reaper", "mins": 13, "medals": [{"id": "swsq-medal-09-no-mercy", "name": "No Mercy", "todo": "Destroy the medical frigate"}, {"id": "swsq-medal-09-no-cargo", "name": "No Cargo", "todo": "Destroy every cargo ship"}], "feat": {"id": "swsq-feat-flames-over-mon-cala", "name": "Flames Over Mon Cala", "todo": "Destroy every fuel pod at Mon Cala. Ignore the call to move on until the last one goes"}},
+{"key": "10", "n": 10, "id": "swsq-mission-10", "side": "em", "name": "Terisa's Vengeance", "craft": "TIE Bomber", "mins": 13, "medals": [{"id": "swsq-medal-10-imperial-march", "name": "Imperial March", "todo": "Destroy all of the Nadiri Dockyards' hangars"}, {"id": "swsq-medal-10-no-survivors", "name": "No Survivors", "todo": "Destroy every GR-75 evacuee"}]},
+{"key": "11", "n": 11, "id": "swsq-mission-11", "side": "em", "name": "Nowhere to Stand", "craft": "TIE Bomber or Reaper", "mins": 17, "medals": [{"id": "swsq-medal-11-capital-destruction", "name": "Capital Destruction", "todo": "Destroy two capital ships within 15 seconds"}, {"id": "swsq-medal-11-core-knowledge", "name": "Core Knowledge", "todo": "Scan every active core"}], "feat": {"id": "swsq-feat-baited", "name": "Baited", "todo": "Destroy a New Republic fighter by detonating a core near Sissubo"}},
+{"key": "12", "n": 12, "id": "swsq-mission-12", "side": "nr", "name": "Rally the New Republic", "craft": "U-wing", "mins": 16, "medals": [{"id": "swsq-medal-12-comsat-savior", "name": "Comsat Savior", "todo": "Lose no comsats"}, {"id": "swsq-medal-12-loud-and-clear", "name": "Loud and Clear", "todo": "Destroy the jammer in under a minute"}]},
+{"key": "13", "n": 13, "id": "swsq-mission-13", "side": "em", "name": "Fire in the Heart", "craft": "TIE Fighter, Bomber or Interceptor", "mins": 18, "medals": [{"id": "swsq-medal-13-vengeance", "name": "Vengeance", "todo": "Shoot down the traitor with at least 50% hull left"}, {"id": "swsq-medal-13-thread-the-needle", "name": "Thread the Needle", "todo": "Reach the Starhawk's core within 40 seconds without taking damage"}], "auto": "Servant of the Empire"},
+{"key": "14", "n": 14, "id": "swsq-mission-14", "side": "nr", "name": "Last Flight of the Starhawk", "craft": "X-wing, Y-wing, A-wing or U-wing", "mins": 18, "medals": [{"id": "swsq-medal-14-scorching-escape", "name": "Scorching Escape", "todo": "Hold maximum speed throughout the Galitan escape"}, {"id": "swsq-medal-14-piece-by-piece", "name": "Piece by Piece", "todo": "Destroy two flagship subsystems"}], "auto": "For the Good of the Galaxy"}
+];
+const SOLO=[
+ {
+  "key": "fleet",
+  "name": "Fleet Battles, Solo vs AI",
+  "blurb": "Bots on both sides, no online needed. One good match can tick several of these.",
+  "items": [
+   {
+    "id": "swsq-fleet-tutorial",
+    "name": "Fleet Battles tutorial",
+    "todo": "Finish it, from the Multiplayer & Training menu"
+   },
+   {
+    "id": "swsq-fleet-new-republic",
+    "name": "Win as the New Republic",
+    "todo": "Destroy the Star Destroyer in a Solo vs AI match"
+   },
+   {
+    "id": "swsq-fleet-empire",
+    "name": "Win as the Empire",
+    "todo": "Destroy the MC75 in a Solo vs AI match"
+   },
+   {
+    "id": "swsq-fleet-harder-ai",
+    "name": "Win on the harder AI setting",
+    "todo": "Pick the higher of the two AI difficulties"
+   },
+   {
+    "id": "swsq-fleet-final-blow",
+    "name": "Land the final blow",
+    "todo": "Finish the enemy flagship yourself"
+   },
+   {
+    "id": "swsq-fleet-stomped",
+    "name": "Win with the fleet intact",
+    "todo": "Your flagship and both capital ships survive. The game calls it Stomped"
+   }
+  ]
+ },
+ {
+  "key": "update",
+  "name": "Free updates",
+  "blurb": "What Updates 3.0 and 4.0 added, each tried once in a solo Fleet Battle.",
+  "items": [
+   {
+    "id": "swsq-update-fostar-haven",
+    "name": "Win on Fostar Haven",
+    "todo": "The map added by Update 3.0. If Solo vs AI will not deal it, set up a custom Solo vs AI match"
+   },
+   {
+    "id": "swsq-update-b-wing",
+    "name": "Win flying the B-wing",
+    "todo": "New Republic bomber added by Update 4.0"
+   },
+   {
+    "id": "swsq-update-tie-defender",
+    "name": "Win flying the TIE Defender",
+    "todo": "Imperial fighter added by Update 4.0"
+   }
+  ]
+ },
+ {
+  "key": "practice",
+  "name": "Practice",
+  "blurb": "Quick goes from the pause menu. A taste, not a checklist.",
+  "items": [
+   {
+    "id": "swsq-practice-course",
+    "name": "Finish the timed obstacle course",
+    "todo": "Start it from the pause menu in Practice"
+   },
+   {
+    "id": "swsq-practice-squadron",
+    "name": "Clear a spawned enemy squadron",
+    "todo": "Any of the four squadrons, either side"
+   },
+   {
+    "id": "swsq-practice-flagship",
+    "name": "Destroy a spawned flagship",
+    "todo": "A Star Destroyer or an MC75, on Pilot difficulty or higher"
+   }
+  ]
+ }
+];
+/* Every achievement, written out in full. toast = victory line. req = [logged ID, lowest level needed]. */
+const ACHIEVEMENTS=[
+{"id": "swsq-ach-0001", "title": "Orders Are Orders", "desc": "Complete Prologue I: Lord Vader's Command", "points": 10, "toast": "The boss gave an order and you got on with it. Nobody got throttled, which counts as a lovely first day.", "cat": "Story", "secret": "p1", "req": [["swsq-mission-p1", 1]]},
+{"id": "swsq-ach-0002", "title": "Answering the Call", "desc": "Complete Prologue II: A Call to Rebellion", "points": 10, "toast": "Same war, nicer helmets. The pay's worse but at least the tea's warm.", "cat": "Story", "secret": "p2", "req": [["swsq-mission-p2", 1]]},
+{"id": "swsq-ach-0003", "title": "Haven't We Met?", "desc": "Complete Both Prologue Missions", "points": 12, "toast": "You've flown for both sides before lunch. HR would like a word.", "cat": "Story", "req": [["swsq-mission-p1", 1], ["swsq-mission-p2", 1]]},
+{"id": "swsq-ach-0004", "title": "Vanguard of Honour", "desc": "Complete Mission 1: Form the Vanguard", "points": 18, "toast": "New squadron, new name, same terrible coffee. You'll fit right in.", "cat": "Story", "secret": "1", "req": [["swsq-mission-01", 1]]},
+{"id": "swsq-ach-0005", "title": "Yavin a Laugh", "desc": "Complete Mission 2: The Skies of Yavin", "points": 18, "toast": "Nobody ever has a quiet day out at Yavin. The local tourist board has given up.", "cat": "Story", "secret": "2", "req": [["swsq-mission-02", 1]]},
+{"id": "swsq-ach-0006", "title": "Mind the Gap", "desc": "Complete Mission 3: Through Enemy Lines", "points": 20, "toast": "Barged to the front of an Imperial queue and straight out the other side. Shocking manners, cracking flying.", "cat": "Story", "secret": "3", "req": [["swsq-mission-03", 1]]},
+{"id": "swsq-ach-0007", "title": "Licence to TIE", "desc": "Complete Mission 4: Secrets and Spies", "points": 20, "toast": "Cloak, dagger and a dirty great pair of solar panels. Subtle as a brick, mate.", "cat": "Story", "secret": "4", "req": [["swsq-mission-04", 1]]},
+{"id": "swsq-ach-0008", "title": "Hot on the Trail", "desc": "Complete Mission 5: The Trail from Desevro", "points": 20, "toast": "You followed the breadcrumbs and made toast. Titan Squadron approves, in its own frosty way.", "cat": "Story", "secret": "5", "req": [["swsq-mission-05", 1]]},
+{"id": "swsq-ach-0009", "title": "Do You Copy?", "desc": "Complete Mission 6: Signal to Noise", "points": 20, "toast": "Somewhere an Imperial comms officer is tapping a dead microphone and going \"hello? HELLO?\"", "cat": "Story", "secret": "6", "req": [["swsq-mission-06", 1]]},
+{"id": "swsq-ach-0010", "title": "Abyss-mal Weather", "desc": "Complete Mission 7: Into the Abyss", "points": 22, "toast": "Murk, lightning and things trying to kill you. So, the M6 in February.", "cat": "Story", "secret": "7", "req": [["swsq-mission-07", 1]]},
+{"id": "swsq-ach-0011", "title": "It's Complicated", "desc": "Complete Mission 8: Fractured Alliance", "points": 22, "toast": "Alliances, eh? All hugs and speeches until someone turns up with laser cannons.", "cat": "Story", "secret": "8", "req": [["swsq-mission-08", 1]]},
+{"id": "swsq-ach-0012", "title": "Calamari Fritti", "desc": "Complete Mission 9: Chaos at Mon Cala", "points": 22, "toast": "You came, you saw, you ruined the view. One star, would strafe again.", "cat": "Story", "secret": "9", "req": [["swsq-mission-09", 1]]},
+{"id": "swsq-ach-0013", "title": "Hell Hath No Fury", "desc": "Complete Mission 10: Terisa's Vengeance", "points": 22, "toast": "Note to self: never borrow Terisa's stapler.", "cat": "Story", "secret": "10", "req": [["swsq-mission-10", 1]]},
+{"id": "swsq-ach-0014", "title": "Standing Room None", "desc": "Complete Mission 11: Nowhere to Stand", "points": 24, "toast": "Nowhere to stand, so you sat down and flew. Problem solved.", "cat": "Story", "secret": "11", "req": [["swsq-mission-11", 1]]},
+{"id": "swsq-ach-0015", "title": "Rally Good Show", "desc": "Complete Mission 12: Rally the New Republic", "points": 24, "toast": "Getting that lot to turn up is harder than the actual shooting. Lovely work, organiser.", "cat": "Story", "secret": "12", "req": [["swsq-mission-12", 1]]},
+{"id": "swsq-ach-0016", "title": "Straight to the Heart", "desc": "Complete Mission 13: Fire in the Heart", "points": 28, "toast": "Right in the ticker. Cold, precise and a bit rude. The Empire's rather proud of you.", "cat": "Story", "secret": "13", "req": [["swsq-mission-13", 1]]},
+{"id": "swsq-ach-0017", "title": "One Last Flight", "desc": "Complete Mission 14: Last Flight of the Starhawk", "points": 28, "toast": "And you didn't even scratch the paint. Well. You did. Quite a lot, actually.", "cat": "Story", "secret": "14", "req": [["swsq-mission-14", 1]]},
+{"id": "swsq-ach-0018", "title": "Company Man", "desc": "Complete Every Imperial Campaign Mission", "points": 25, "toast": "Every order followed, every form filed in triplicate. The Empire thanks you by expecting the same again tomorrow.", "cat": "Story", "req": [["swsq-mission-p1", 1], ["swsq-mission-04", 1], ["swsq-mission-05", 1], ["swsq-mission-08", 1], ["swsq-mission-09", 1], ["swsq-mission-10", 1], ["swsq-mission-11", 1], ["swsq-mission-13", 1]]},
+{"id": "swsq-ach-0019", "title": "Rebel With a Cause", "desc": "Complete Every New Republic Campaign Mission", "points": 25, "toast": "Scruffy, stubborn and somehow still alive. The New Republic's finest, God help it.", "cat": "Story", "req": [["swsq-mission-p2", 1], ["swsq-mission-01", 1], ["swsq-mission-02", 1], ["swsq-mission-03", 1], ["swsq-mission-06", 1], ["swsq-mission-07", 1], ["swsq-mission-12", 1], ["swsq-mission-14", 1]]},
+{"id": "swsq-ach-0020", "title": "Both Sides of the War", "desc": "Complete the Campaign and Roll the Credits", "points": 100, "toast": "You won the war. And lost it. And won it again. Stick the kettle on and let the credits roll, you absolute weapon.", "cat": "Story", "req": [["swsq-mission-p1", 1], ["swsq-mission-p2", 1], ["swsq-mission-01", 1], ["swsq-mission-02", 1], ["swsq-mission-03", 1], ["swsq-mission-04", 1], ["swsq-mission-05", 1], ["swsq-mission-06", 1], ["swsq-mission-07", 1], ["swsq-mission-08", 1], ["swsq-mission-09", 1], ["swsq-mission-10", 1], ["swsq-mission-11", 1], ["swsq-mission-12", 1], ["swsq-mission-13", 1], ["swsq-mission-14", 1]]},
+{"id": "swsq-ach-0021", "title": "TIE Breaker", "desc": "Earn the Defense Breaker Medal on Mission 1", "points": 4, "toast": "Escorts first, then the noisy boxes they were guarding. Textbook. Smug, but textbook.", "cat": "Mission Medals", "secret": "1", "req": [["swsq-medal-01-defense-breaker", 1]]},
+{"id": "swsq-ach-0022", "title": "Phone a Friend", "desc": "Earn the Loyal Recruit Medal on Mission 1", "points": 3, "toast": "Jammers gone, line's open and the cavalry actually picked up. Unlike your mates on moving day.", "cat": "Mission Medals", "secret": "1", "req": [["swsq-medal-01-loyal-recruit", 1]]},
+{"id": "swsq-ach-0023", "title": "Who Needs Backup?", "desc": "Destroy the Cruiser at Cavas Without Backup", "points": 6, "toast": "You left the phone off the hook and did the cruiser yourself. Brave. Daft. Mostly daft.", "cat": "Mission Medals", "secret": "1", "req": [["swsq-feat-together-vanguard", 1]]},
+{"id": "swsq-ach-0024", "title": "Frisk Assessment", "desc": "Earn the Trusty Wingmate Medal on Mission 2", "points": 3, "toast": "You got those TIEs off Frisk's backside. He'll claim he had it under control. He did not.", "cat": "Mission Medals", "secret": "2", "req": [["swsq-medal-02-trusty-wingmate", 1]]},
+{"id": "swsq-ach-0025", "title": "First Time Lucky", "desc": "Earn the Intelligence Operative Medal on Mission 2", "points": 4, "toast": "Found it on the very first scan. Everyone's calling it skill. We'll let them.", "cat": "Mission Medals", "secret": "2", "req": [["swsq-medal-02-intelligence-operative", 1]]},
+{"id": "swsq-ach-0026", "title": "Barely a Scratch", "desc": "Earn the Not Even Close Medal on Mission 3", "points": 5, "toast": "Thirty per cent hull is showroom condition round here. Bit of T-Cut, good as new.", "cat": "Mission Medals", "secret": "3", "req": [["swsq-medal-03-not-even-close", 1]]},
+{"id": "swsq-ach-0027", "title": "Raiders of the Lost Cause", "desc": "Earn the Raider Wrecker Medal on Mission 3", "points": 4, "toast": "They came to ruin your exit and became the scenery.", "cat": "Mission Medals", "secret": "3", "req": [["swsq-medal-03-raider-wrecker", 1]]},
+{"id": "swsq-ach-0028", "title": "Service Suspended", "desc": "Earn the Collateral Damage Medal on Mission 4", "points": 4, "toast": "No transports running today, owing to you. The replacement bus is also on fire.", "cat": "Mission Medals", "secret": "4", "req": [["swsq-medal-04-collateral-damage", 1]]},
+{"id": "swsq-ach-0029", "title": "Table for One", "desc": "Earn the Thin the Herd Medal on Mission 4", "points": 4, "toast": "Cleared the room before your guest arrived. Impeccable hosting, if slightly murdery.", "cat": "Mission Medals", "secret": "4", "req": [["swsq-medal-04-thin-the-herd", 1]]},
+{"id": "swsq-ach-0030", "title": "Not on My Watch", "desc": "Earn the Marksman Medal on Mission 5", "points": 5, "toast": "Swatting missiles out of the sky like a pensioner with a rolled-up newspaper. Beautiful.", "cat": "Mission Medals", "secret": "5", "req": [["swsq-medal-05-marksman", 1]]},
+{"id": "swsq-ach-0031", "title": "Ion Maiden", "desc": "Earn the Ionizer Medal on Mission 5", "points": 4, "toast": "Every transport zapped, drifting and deeply embarrassed. Turn it up.", "cat": "Mission Medals", "secret": "5", "req": [["swsq-medal-05-ionizer", 1]]},
+{"id": "swsq-ach-0032", "title": "Corvette Enthusiast", "desc": "Earn the Corvette Protector Medal on Mission 6", "points": 5, "toast": "You saved the corvette. Most people having a midlife crisis just buy one.", "cat": "Mission Medals", "secret": "6", "req": [["swsq-medal-06-corvette-protector", 1]]},
+{"id": "swsq-ach-0033", "title": "A Dish Served Cold", "desc": "Earn the Reinforcements Denied Medal on Mission 6", "points": 3, "toast": "No dishes, no reinforcements, no telly either. They'll be gutted about the football.", "cat": "Mission Medals", "secret": "6", "req": [["swsq-medal-06-reinforcements-denied", 1]]},
+{"id": "swsq-ach-0034", "title": "Overseer, Overruled", "desc": "Earn the Abyssal Protector Medal on Mission 7", "points": 4, "toast": "Three missiles, three very expensive puffs of smoke. Someone's accountant is weeping.", "cat": "Mission Medals", "secret": "7", "req": [["swsq-medal-07-abyssal-protector", 1]]},
+{"id": "swsq-ach-0035", "title": "Keep Convoy and Carry On", "desc": "Earn the Fully Escorted Medal on Mission 7", "points": 4, "toast": "Every transport through in one piece. Mother duck energy, but heavily armed.", "cat": "Mission Medals", "secret": "7", "req": [["swsq-medal-07-fully-escorted", 1]]},
+{"id": "swsq-ach-0036", "title": "Gums the Word", "desc": "Earn the Toothless Medal on Mission 8", "points": 4, "toast": "Not a turret left on it. All mouth, no teeth, and now not much mouth.", "cat": "Mission Medals", "secret": "8", "req": [["swsq-medal-08-toothless", 1]]},
+{"id": "swsq-ach-0037", "title": "Tower Block", "desc": "Earn the Depot Defender Medal on Mission 8", "points": 4, "toast": "Three towers up, three towers still up. Dull for the enemy, glorious for you.", "cat": "Mission Medals", "secret": "8", "req": [["swsq-medal-08-depot-defender", 1]]},
+{"id": "swsq-ach-0038", "title": "Do Some Harm", "desc": "Earn the No Mercy Medal on Mission 9", "points": 4, "toast": "You blew up a hospital ship and they gave you a medal. Says plenty about the people handing out medals.", "cat": "Mission Medals", "secret": "9", "req": [["swsq-medal-09-no-mercy", 1]]},
+{"id": "swsq-ach-0039", "title": "Nothing to Declare", "desc": "Earn the No Cargo Medal on Mission 9", "points": 4, "toast": "Every last cargo ship gone. Customs has never had a quieter afternoon.", "cat": "Mission Medals", "secret": "9", "req": [["swsq-medal-09-no-cargo", 1]]},
+{"id": "swsq-ach-0040", "title": "Smoke on the Water", "desc": "Destroy Every Fuel Pod at Mon Cala", "points": 6, "toast": "They told you to move on. You did not move on. Somewhere a safety officer is screaming into a cushion.", "cat": "Mission Medals", "secret": "9", "req": [["swsq-feat-flames-over-mon-cala", 1]]},
+{"id": "swsq-ach-0041", "title": "Hangar Management", "desc": "Earn the Imperial March Medal on Mission 10", "points": 4, "toast": "Every hangar flattened. Have you tried counting to ten? Talking to someone?", "cat": "Mission Medals", "secret": "10", "req": [["swsq-medal-10-imperial-march", 1]]},
+{"id": "swsq-ach-0042", "title": "Missed the Last Bus", "desc": "Earn the No Survivors Medal on Mission 10", "points": 4, "toast": "Not one of them got away. Ruthless. We're a bit worried about you, if we're honest.", "cat": "Mission Medals", "secret": "10", "req": [["swsq-medal-10-no-survivors", 1]]},
+{"id": "swsq-ach-0043", "title": "Buy One, Get One", "desc": "Earn the Capital Destruction Medal on Mission 11", "points": 5, "toast": "Two capital ships inside fifteen seconds. That's somebody's entire annual budget in one sneeze.", "cat": "Mission Medals", "secret": "11", "req": [["swsq-medal-11-capital-destruction", 1]]},
+{"id": "swsq-ach-0044", "title": "Core Curriculum", "desc": "Earn the Core Knowledge Medal on Mission 11", "points": 3, "toast": "Every core scanned and marked. Gold star. Don't lick them.", "cat": "Mission Medals", "secret": "11", "req": [["swsq-medal-11-core-knowledge", 1]]},
+{"id": "swsq-ach-0045", "title": "Core Blimey", "desc": "Destroy a New Republic Fighter With a Core Near Sissubo", "points": 6, "toast": "Lured them in, lit the fuse and looked away like an action hero.", "cat": "Mission Medals", "secret": "11", "req": [["swsq-feat-baited", 1]]},
+{"id": "swsq-ach-0046", "title": "Full Bars", "desc": "Earn the Comsat Savior Medal on Mission 12", "points": 4, "toast": "Every satellite intact. You've done more for coverage than any phone company alive.", "cat": "Mission Medals", "secret": "12", "req": [["swsq-medal-12-comsat-savior", 1]]},
+{"id": "swsq-ach-0047", "title": "Jam Today", "desc": "Earn the Loud and Clear Medal on Mission 12", "points": 3, "toast": "One jammer, spread thinly in under a minute. No toast required.", "cat": "Mission Medals", "secret": "12", "req": [["swsq-medal-12-loud-and-clear", 1]]},
+{"id": "swsq-ach-0048", "title": "Leaving Do", "desc": "Earn the Vengeance Medal on Mission 13", "points": 4, "toast": "Personal, petty and over with half your hull to spare. No card, no whip-round, no cake.", "cat": "Mission Medals", "secret": "13", "req": [["swsq-medal-13-vengeance", 1]]},
+{"id": "swsq-ach-0049", "title": "A Stitch in Time", "desc": "Earn the Thread the Needle Medal on Mission 13", "points": 5, "toast": "Forty seconds, no scratches, through a gap your nan wouldn't park in. Filthy flying.", "cat": "Mission Medals", "secret": "13", "req": [["swsq-medal-13-thread-the-needle", 1]]},
+{"id": "swsq-ach-0050", "title": "Foot to the Floor", "desc": "Earn the Scorching Escape Medal on Mission 14", "points": 4, "toast": "Flat out the whole way with your eyebrows smoking. Brakes are for other people.", "cat": "Mission Medals", "secret": "14", "req": [["swsq-medal-14-scorching-escape", 1]]},
+{"id": "swsq-ach-0051", "title": "Some Disassembly Required", "desc": "Earn the Piece by Piece Medal on Mission 14", "points": 4, "toast": "Two subsystems off and no screws left over. Flat-pack in reverse.", "cat": "Mission Medals", "secret": "14", "req": [["swsq-medal-14-piece-by-piece", 1]]},
+{"id": "swsq-ach-0052", "title": "Kettle's Still Warm", "desc": "Earn the Efficiency Medal on Mission 1 in 16 Minutes or Less", "points": 2, "toast": "Done and dusted in sixteen. Your tea hasn't even gone cold.", "cat": "Clock and Survival", "req": [["swsq-medal-01-efficiency", 1]]},
+{"id": "swsq-ach-0053", "title": "Still in One Piece", "desc": "Earn the Enduring Service Medal on Mission 1 Without Dying", "points": 2, "toast": "Same ship you left with. Your insurance company sends its love.", "cat": "Clock and Survival", "req": [["swsq-medal-01-enduring-service", 1]]},
+{"id": "swsq-ach-0054", "title": "Unlucky for Them", "desc": "Earn the Efficiency Medal on Mission 2 in 13 Minutes or Less", "points": 2, "toast": "Thirteen minutes. Unlucky for some, and today it was them.", "cat": "Clock and Survival", "req": [["swsq-medal-02-efficiency", 1]]},
+{"id": "swsq-ach-0055", "title": "Not Today, Thank You", "desc": "Earn the Enduring Service Medal on Mission 2 Without Dying", "points": 2, "toast": "Death rang the doorbell and you hid behind the sofa. Worked a treat.", "cat": "Clock and Survival", "req": [["swsq-medal-02-enduring-service", 1]]},
+{"id": "swsq-ach-0056", "title": "Quarter of an Hour of Power", "desc": "Earn the Efficiency Medal on Mission 3 in 15 Minutes or Less", "points": 2, "toast": "Fifteen minutes flat. The pizza place would have you on a moped tomorrow.", "cat": "Clock and Survival", "req": [["swsq-medal-03-efficiency", 1]]},
+{"id": "swsq-ach-0057", "title": "Nine Lives, None Spent", "desc": "Earn the Enduring Service Medal on Mission 3 Without Dying", "points": 2, "toast": "Not one life lost. Cats everywhere are taking notes.", "cat": "Clock and Survival", "req": [["swsq-medal-03-enduring-service", 1]]},
+{"id": "swsq-ach-0058", "title": "In-and-Out Job", "desc": "Earn the Efficiency Medal on Mission 4 in 13 Minutes or Less", "points": 2, "toast": "Thirteen minutes, in and out, no fingerprints. Some scorch marks.", "cat": "Clock and Survival", "req": [["swsq-medal-04-efficiency", 1]]},
+{"id": "swsq-ach-0059", "title": "Paper Plane, Iron Pilot", "desc": "Earn the Enduring Service Medal on Mission 4 Without Dying", "points": 2, "toast": "Most TIEs have no shields. You have no manners. It evens out.", "cat": "Clock and Survival", "req": [["swsq-medal-04-enduring-service", 1]]},
+{"id": "swsq-ach-0060", "title": "Quick March", "desc": "Earn the Efficiency Medal on Mission 5 in 14 Minutes or Less", "points": 2, "toast": "Fourteen minutes. The Empire docks wages for dawdling, so call it self-defence.", "cat": "Clock and Survival", "req": [["swsq-medal-05-efficiency", 1]]},
+{"id": "swsq-ach-0061", "title": "Health and Safety", "desc": "Earn the Enduring Service Medal on Mission 5 Without Dying", "points": 2, "toast": "Zero accidents in the workplace. Somebody update the sign.", "cat": "Clock and Survival", "req": [["swsq-medal-05-enduring-service", 1]]},
+{"id": "swsq-ach-0062", "title": "Eleven-Minute Warning", "desc": "Earn the Efficiency Medal on Mission 6 in 11 Minutes or Less", "points": 2, "toast": "Eleven minutes in what is basically a flying shopping trolley. Take the wobble out and that's art.", "cat": "Clock and Survival", "req": [["swsq-medal-06-efficiency", 1]]},
+{"id": "swsq-ach-0063", "title": "Touch Wood", "desc": "Earn the Enduring Service Medal on Mission 6 Without Dying", "points": 2, "toast": "Survived the lot in a cockpit held together by hope. Don't jinx it.", "cat": "Clock and Survival", "req": [["swsq-medal-06-enduring-service", 1]]},
+{"id": "swsq-ach-0064", "title": "No Time for Sightseeing", "desc": "Earn the Efficiency Medal on Mission 7 in 13 Minutes or Less", "points": 2, "toast": "Thirteen minutes, and you didn't stop at the gift shop once.", "cat": "Clock and Survival", "req": [["swsq-medal-07-efficiency", 1]]},
+{"id": "swsq-ach-0065", "title": "Hard to Kill", "desc": "Earn the Enduring Service Medal on Mission 7 Without Dying", "points": 2, "toast": "They tried. Bless them, they really tried.", "cat": "Clock and Survival", "req": [["swsq-medal-07-enduring-service", 1]]},
+{"id": "swsq-ach-0066", "title": "Chop Chop", "desc": "Earn the Efficiency Medal on Mission 8 in 17 Minutes or Less", "points": 2, "toast": "Seventeen minutes. You've waited longer for a plumber to ring back.", "cat": "Clock and Survival", "req": [["swsq-medal-08-efficiency", 1]]},
+{"id": "swsq-ach-0067", "title": "Rude Health", "desc": "Earn the Enduring Service Medal on Mission 8 Without Dying", "points": 2, "toast": "Dodged everything, apologised for nothing.", "cat": "Clock and Survival", "req": [["swsq-medal-08-enduring-service", 1]]},
+{"id": "swsq-ach-0068", "title": "Flying Visit", "desc": "Earn the Efficiency Medal on Mission 9 in 13 Minutes or Less", "points": 2, "toast": "Thirteen minutes. Barely time to say hello, never mind sorry.", "cat": "Clock and Survival", "req": [["swsq-medal-09-efficiency", 1]]},
+{"id": "swsq-ach-0069", "title": "Float Like a Butterfly", "desc": "Earn the Enduring Service Medal on Mission 9 Without Dying", "points": 2, "toast": "Not a death in sight. Not yours, anyway. Plenty of other people's.", "cat": "Clock and Survival", "req": [["swsq-medal-09-enduring-service", 1]]},
+{"id": "swsq-ach-0070", "title": "Lunch Break Hero", "desc": "Earn the Efficiency Medal on Mission 10 in 13 Minutes or Less", "points": 2, "toast": "Thirteen minutes, and still time for a meal deal.", "cat": "Clock and Survival", "req": [["swsq-medal-10-efficiency", 1]]},
+{"id": "swsq-ach-0071", "title": "Mind the Lamp", "desc": "Earn the Enduring Service Medal on Mission 10 Without Dying", "points": 2, "toast": "Like carrying a sofa through a minefield, and you didn't even chip the skirting.", "cat": "Clock and Survival", "req": [["swsq-medal-10-enduring-service", 1]]},
+{"id": "swsq-ach-0072", "title": "Clock Blocked", "desc": "Earn the Efficiency Medal on Mission 11 in 17 Minutes or Less", "points": 2, "toast": "Seventeen minutes and none of it spent faffing. Personal growth, that.", "cat": "Clock and Survival", "req": [["swsq-medal-11-efficiency", 1]]},
+{"id": "swsq-ach-0073", "title": "Stayin' Alive", "desc": "Earn the Enduring Service Medal on Mission 11 Without Dying", "points": 2, "toast": "Disco isn't dead and neither are you.", "cat": "Clock and Survival", "req": [["swsq-medal-11-enduring-service", 1]]},
+{"id": "swsq-ach-0074", "title": "Express Delivery", "desc": "Earn the Efficiency Medal on Mission 12 in 16 Minutes or Less", "points": 2, "toast": "Sixteen minutes, door to door. And no \"sorry we missed you\" card.", "cat": "Clock and Survival", "req": [["swsq-medal-12-efficiency", 1]]},
+{"id": "swsq-ach-0075", "title": "One Careful Owner", "desc": "Earn the Enduring Service Medal on Mission 12 Without Dying", "points": 2, "toast": "No bumps, no scrapes, full service history. Top whack on Auto Trader.", "cat": "Clock and Survival", "req": [["swsq-medal-12-enduring-service", 1]]},
+{"id": "swsq-ach-0076", "title": "Beat the Buzzer", "desc": "Earn the Efficiency Medal on Mission 13 in 18 Minutes or Less", "points": 2, "toast": "Eighteen minutes. Your watch would like a lie down.", "cat": "Clock and Survival", "req": [["swsq-medal-13-efficiency", 1]]},
+{"id": "swsq-ach-0077", "title": "Cockroach Energy", "desc": "Earn the Enduring Service Medal on Mission 13 Without Dying", "points": 2, "toast": "Nothing shifts you. Take it as a compliment, it's the only one going.", "cat": "Clock and Survival", "req": [["swsq-medal-13-enduring-service", 1]]},
+{"id": "swsq-ach-0078", "title": "Last Orders", "desc": "Earn the Efficiency Medal on Mission 14 in 18 Minutes or Less", "points": 2, "toast": "Eighteen minutes. Glass down, coat on, gone before the landlord rang the bell.", "cat": "Clock and Survival", "req": [["swsq-medal-14-efficiency", 1]]},
+{"id": "swsq-ach-0079", "title": "Unsinkable", "desc": "Earn the Enduring Service Medal on Mission 14 Without Dying", "points": 2, "toast": "Every last one of them had a go, and here you are. Pint?", "cat": "Clock and Survival", "req": [["swsq-medal-14-enduring-service", 1]]},
+{"id": "swsq-ach-0080", "title": "Chest Candy", "desc": "Earn Every Medal on Mission 1", "points": 4, "toast": "The whole rack. You'll need a bigger jacket.", "cat": "Full Sets", "req": [["swsq-mission-01", 1], ["swsq-medal-01-efficiency", 1], ["swsq-medal-01-enduring-service", 1], ["swsq-medal-01-defense-breaker", 1], ["swsq-medal-01-loyal-recruit", 1]]},
+{"id": "swsq-ach-0081", "title": "Top of the Class", "desc": "Earn Every Medal on Mission 2", "points": 4, "toast": "Full marks. The rest of the squadron's pretending not to care.", "cat": "Full Sets", "req": [["swsq-mission-02", 1], ["swsq-medal-02-efficiency", 1], ["swsq-medal-02-enduring-service", 1], ["swsq-medal-02-trusty-wingmate", 1], ["swsq-medal-02-intelligence-operative", 1]]},
+{"id": "swsq-ach-0082", "title": "Full House", "desc": "Earn Every Medal on Mission 3", "points": 4, "toast": "The complete set. The dealer's checking your sleeves.", "cat": "Full Sets", "req": [["swsq-mission-03", 1], ["swsq-medal-03-efficiency", 1], ["swsq-medal-03-enduring-service", 1], ["swsq-medal-03-not-even-close", 1], ["swsq-medal-03-raider-wrecker", 1]]},
+{"id": "swsq-ach-0083", "title": "Nothing Left on the Table", "desc": "Earn Every Medal on Mission 4", "points": 4, "toast": "Every medal nicked. You even had the cutlery.", "cat": "Full Sets", "req": [["swsq-mission-04", 1], ["swsq-medal-04-efficiency", 1], ["swsq-medal-04-enduring-service", 1], ["swsq-medal-04-collateral-damage", 1], ["swsq-medal-04-thin-the-herd", 1]]},
+{"id": "swsq-ach-0084", "title": "Employee of the Month", "desc": "Earn Every Medal on Mission 5", "points": 4, "toast": "Your reward is a photo in the corridor and slightly more work.", "cat": "Full Sets", "req": [["swsq-mission-05", 1], ["swsq-medal-05-efficiency", 1], ["swsq-medal-05-enduring-service", 1], ["swsq-medal-05-marksman", 1], ["swsq-medal-05-ionizer", 1]]},
+{"id": "swsq-ach-0085", "title": "Five-Star Review", "desc": "Earn Every Medal on Mission 6", "points": 4, "toast": "Arrived on time, destroyed everything, polite throughout. Would recommend.", "cat": "Full Sets", "req": [["swsq-mission-06", 1], ["swsq-medal-06-efficiency", 1], ["swsq-medal-06-enduring-service", 1], ["swsq-medal-06-corvette-protector", 1], ["swsq-medal-06-reinforcements-denied", 1]]},
+{"id": "swsq-ach-0086", "title": "Handful of Metal", "desc": "Earn Every Medal on Mission 7", "points": 4, "toast": "You clank when you walk now. Stealth is off the table.", "cat": "Full Sets", "req": [["swsq-mission-07", 1], ["swsq-medal-07-efficiency", 1], ["swsq-medal-07-enduring-service", 1], ["swsq-medal-07-abyssal-protector", 1], ["swsq-medal-07-fully-escorted", 1]]},
+{"id": "swsq-ach-0087", "title": "Pin Cushion", "desc": "Earn Every Medal on Mission 8", "points": 4, "toast": "There's more brass than uniform at this point.", "cat": "Full Sets", "req": [["swsq-mission-08", 1], ["swsq-medal-08-efficiency", 1], ["swsq-medal-08-enduring-service", 1], ["swsq-medal-08-toothless", 1], ["swsq-medal-08-depot-defender", 1]]},
+{"id": "swsq-ach-0088", "title": "Magpie", "desc": "Earn Every Medal on Mission 9", "points": 4, "toast": "If it's shiny, you've had it.", "cat": "Full Sets", "req": [["swsq-mission-09", 1], ["swsq-medal-09-efficiency", 1], ["swsq-medal-09-enduring-service", 1], ["swsq-medal-09-no-mercy", 1], ["swsq-medal-09-no-cargo", 1]]},
+{"id": "swsq-ach-0089", "title": "The Full Monty", "desc": "Earn Every Medal on Mission 10", "points": 4, "toast": "The lot, and you kept your hat on.", "cat": "Full Sets", "req": [["swsq-mission-10", 1], ["swsq-medal-10-efficiency", 1], ["swsq-medal-10-enduring-service", 1], ["swsq-medal-10-imperial-march", 1], ["swsq-medal-10-no-survivors", 1]]},
+{"id": "swsq-ach-0090", "title": "Clean Sweep", "desc": "Earn Every Medal on Mission 11", "points": 4, "toast": "Not one medal left behind. Somebody get this pilot a cabinet.", "cat": "Full Sets", "req": [["swsq-mission-11", 1], ["swsq-medal-11-efficiency", 1], ["swsq-medal-11-enduring-service", 1], ["swsq-medal-11-capital-destruction", 1], ["swsq-medal-11-core-knowledge", 1]]},
+{"id": "swsq-ach-0091", "title": "Completionist's Itch", "desc": "Earn Every Medal on Mission 12", "points": 4, "toast": "Scratched. Enjoy the peace. It lasts about four minutes.", "cat": "Full Sets", "req": [["swsq-mission-12", 1], ["swsq-medal-12-efficiency", 1], ["swsq-medal-12-enduring-service", 1], ["swsq-medal-12-comsat-savior", 1], ["swsq-medal-12-loud-and-clear", 1]]},
+{"id": "swsq-ach-0092", "title": "Lit Up Like a Christmas Tree", "desc": "Earn Every Medal on Mission 13", "points": 4, "toast": "Lights, baubles, the lot. Someone stick a star on top.", "cat": "Full Sets", "req": [["swsq-mission-13", 1], ["swsq-medal-13-efficiency", 1], ["swsq-medal-13-enduring-service", 1], ["swsq-medal-13-vengeance", 1], ["swsq-medal-13-thread-the-needle", 1], ["swsq-mission-p1", 1], ["swsq-mission-04", 1], ["swsq-mission-05", 1], ["swsq-mission-08", 1], ["swsq-mission-09", 1], ["swsq-mission-10", 1], ["swsq-mission-11", 1]]},
+{"id": "swsq-ach-0093", "title": "Nothing Left to Prove", "desc": "Earn Every Medal on Mission 14", "points": 4, "toast": "Every medal going. You could stop now. You won't, but you could.", "cat": "Full Sets", "req": [["swsq-mission-14", 1], ["swsq-medal-14-efficiency", 1], ["swsq-medal-14-enduring-service", 1], ["swsq-medal-14-scorching-escape", 1], ["swsq-medal-14-piece-by-piece", 1], ["swsq-mission-p2", 1], ["swsq-mission-01", 1], ["swsq-mission-02", 1], ["swsq-mission-03", 1], ["swsq-mission-06", 1], ["swsq-mission-07", 1], ["swsq-mission-12", 1]]},
+{"id": "swsq-ach-0094", "title": "Bling Commander", "desc": "Earn Every Story Medal on Any Difficulty", "points": 30, "toast": "Every medal in the campaign. You clank, you gleam and airport security hates you.", "cat": "Full Sets", "req": [["swsq-mission-01", 1], ["swsq-medal-01-efficiency", 1], ["swsq-medal-01-enduring-service", 1], ["swsq-medal-01-defense-breaker", 1], ["swsq-medal-01-loyal-recruit", 1], ["swsq-mission-02", 1], ["swsq-medal-02-efficiency", 1], ["swsq-medal-02-enduring-service", 1], ["swsq-medal-02-trusty-wingmate", 1], ["swsq-medal-02-intelligence-operative", 1], ["swsq-mission-03", 1], ["swsq-medal-03-efficiency", 1], ["swsq-medal-03-enduring-service", 1], ["swsq-medal-03-not-even-close", 1], ["swsq-medal-03-raider-wrecker", 1], ["swsq-mission-04", 1], ["swsq-medal-04-efficiency", 1], ["swsq-medal-04-enduring-service", 1], ["swsq-medal-04-collateral-damage", 1], ["swsq-medal-04-thin-the-herd", 1], ["swsq-mission-05", 1], ["swsq-medal-05-efficiency", 1], ["swsq-medal-05-enduring-service", 1], ["swsq-medal-05-marksman", 1], ["swsq-medal-05-ionizer", 1], ["swsq-mission-06", 1], ["swsq-medal-06-efficiency", 1], ["swsq-medal-06-enduring-service", 1], ["swsq-medal-06-corvette-protector", 1], ["swsq-medal-06-reinforcements-denied", 1], ["swsq-mission-07", 1], ["swsq-medal-07-efficiency", 1], ["swsq-medal-07-enduring-service", 1], ["swsq-medal-07-abyssal-protector", 1], ["swsq-medal-07-fully-escorted", 1], ["swsq-mission-08", 1], ["swsq-medal-08-efficiency", 1], ["swsq-medal-08-enduring-service", 1], ["swsq-medal-08-toothless", 1], ["swsq-medal-08-depot-defender", 1], ["swsq-mission-09", 1], ["swsq-medal-09-efficiency", 1], ["swsq-medal-09-enduring-service", 1], ["swsq-medal-09-no-mercy", 1], ["swsq-medal-09-no-cargo", 1], ["swsq-mission-10", 1], ["swsq-medal-10-efficiency", 1], ["swsq-medal-10-enduring-service", 1], ["swsq-medal-10-imperial-march", 1], ["swsq-medal-10-no-survivors", 1], ["swsq-mission-11", 1], ["swsq-medal-11-efficiency", 1], ["swsq-medal-11-enduring-service", 1], ["swsq-medal-11-capital-destruction", 1], ["swsq-medal-11-core-knowledge", 1], ["swsq-mission-12", 1], ["swsq-medal-12-efficiency", 1], ["swsq-medal-12-enduring-service", 1], ["swsq-medal-12-comsat-savior", 1], ["swsq-medal-12-loud-and-clear", 1], ["swsq-mission-13", 1], ["swsq-medal-13-efficiency", 1], ["swsq-medal-13-enduring-service", 1], ["swsq-medal-13-vengeance", 1], ["swsq-medal-13-thread-the-needle", 1], ["swsq-mission-p1", 1], ["swsq-mission-14", 1], ["swsq-medal-14-efficiency", 1], ["swsq-medal-14-enduring-service", 1], ["swsq-medal-14-scorching-escape", 1], ["swsq-medal-14-piece-by-piece", 1], ["swsq-mission-p2", 1]]},
+{"id": "swsq-ach-0095", "title": "Pilot's Licence", "desc": "Complete Missions 1 to 14 on Pilot Difficulty or Higher", "points": 12, "toast": "Signed, stamped and legally allowed near a starfighter. Photo's awful, mind.", "cat": "Difficulty", "req": [["swsq-mission-01", 2], ["swsq-mission-02", 2], ["swsq-mission-03", 2], ["swsq-mission-04", 2], ["swsq-mission-05", 2], ["swsq-mission-06", 2], ["swsq-mission-07", 2], ["swsq-mission-08", 2], ["swsq-mission-09", 2], ["swsq-mission-10", 2], ["swsq-mission-11", 2], ["swsq-mission-12", 2], ["swsq-mission-13", 2], ["swsq-mission-14", 2]]},
+{"id": "swsq-ach-0096", "title": "Old Hand", "desc": "Complete Missions 1 to 14 on Veteran Difficulty or Higher", "points": 24, "toast": "You've got the thousand-yard stare and the knees to match.", "cat": "Difficulty", "req": [["swsq-mission-01", 3], ["swsq-mission-02", 3], ["swsq-mission-03", 3], ["swsq-mission-04", 3], ["swsq-mission-05", 3], ["swsq-mission-06", 3], ["swsq-mission-07", 3], ["swsq-mission-08", 3], ["swsq-mission-09", 3], ["swsq-mission-10", 3], ["swsq-mission-11", 3], ["swsq-mission-12", 3], ["swsq-mission-13", 3], ["swsq-mission-14", 3]]},
+{"id": "swsq-ach-0097", "title": "Ace Up Both Sleeves", "desc": "Complete Missions 1 to 14 on Ace Difficulty", "points": 40, "toast": "Every mission on the hardest setting there is. Somebody, somewhere, is furious about it.", "cat": "Difficulty", "req": [["swsq-mission-01", 4], ["swsq-mission-02", 4], ["swsq-mission-03", 4], ["swsq-mission-04", 4], ["swsq-mission-05", 4], ["swsq-mission-06", 4], ["swsq-mission-07", 4], ["swsq-mission-08", 4], ["swsq-mission-09", 4], ["swsq-mission-10", 4], ["swsq-mission-11", 4], ["swsq-mission-12", 4], ["swsq-mission-13", 4], ["swsq-mission-14", 4]]},
+{"id": "swsq-ach-0098", "title": "Ace Ventured", "desc": "Complete Mission 1 on Ace Difficulty", "points": 3, "toast": "Hardest setting, first hurdle. You mad, magnificent sod.", "cat": "Difficulty", "req": [["swsq-mission-01", 4]]},
+{"id": "swsq-ach-0099", "title": "Platinum Plated", "desc": "Earn Every Medal on Mission 1 in Platinum", "points": 5, "toast": "All of them, on the top setting. That's not a medal rack, that's a dowry.", "cat": "Difficulty", "req": [["swsq-mission-01", 4], ["swsq-medal-01-efficiency", 2], ["swsq-medal-01-enduring-service", 2], ["swsq-medal-01-defense-breaker", 2], ["swsq-medal-01-loyal-recruit", 2]]},
+{"id": "swsq-ach-0100", "title": "Ace in the Hole", "desc": "Complete Mission 2 on Ace Difficulty", "points": 3, "toast": "They turned the difficulty up. You turned up anyway.", "cat": "Difficulty", "req": [["swsq-mission-02", 4]]},
+{"id": "swsq-ach-0101", "title": "Precious Metal", "desc": "Earn Every Medal on Mission 2 in Platinum", "points": 5, "toast": "Worth more than the ship. Definitely worth more than the last ship.", "cat": "Difficulty", "req": [["swsq-mission-02", 4], ["swsq-medal-02-efficiency", 2], ["swsq-medal-02-enduring-service", 2], ["swsq-medal-02-trusty-wingmate", 2], ["swsq-medal-02-intelligence-operative", 2]]},
+{"id": "swsq-ach-0102", "title": "Pain Enthusiast", "desc": "Complete Mission 3 on Ace Difficulty", "points": 3, "toast": "There's an easier setting, you know. Of course you know.", "cat": "Difficulty", "req": [["swsq-mission-03", 4]]},
+{"id": "swsq-ach-0103", "title": "Gone Platinum", "desc": "Earn Every Medal on Mission 3 in Platinum", "points": 5, "toast": "The difficult third album, and it still went platinum.", "cat": "Difficulty", "req": [["swsq-mission-03", 4], ["swsq-medal-03-efficiency", 2], ["swsq-medal-03-enduring-service", 2], ["swsq-medal-03-not-even-close", 2], ["swsq-medal-03-raider-wrecker", 2]]},
+{"id": "swsq-ach-0104", "title": "Card Sharp", "desc": "Complete Mission 4 on Ace Difficulty", "points": 3, "toast": "Up the sleeve, onto the table, out the airlock.", "cat": "Difficulty", "req": [["swsq-mission-04", 4]]},
+{"id": "swsq-ach-0105", "title": "Loaded", "desc": "Earn Every Medal on Mission 4 in Platinum", "points": 5, "toast": "Melt this lot down and you could buy a small moon. An actual moon.", "cat": "Difficulty", "req": [["swsq-mission-04", 4], ["swsq-medal-04-efficiency", 2], ["swsq-medal-04-enduring-service", 2], ["swsq-medal-04-collateral-damage", 2], ["swsq-medal-04-thin-the-herd", 2]]},
+{"id": "swsq-ach-0106", "title": "Glutton for Punishment", "desc": "Complete Mission 5 on Ace Difficulty", "points": 3, "toast": "Seconds? Really? Go on, then.", "cat": "Difficulty", "req": [["swsq-mission-05", 4]]},
+{"id": "swsq-ach-0107", "title": "Platinum Blond", "desc": "Earn Every Medal on Mission 5 in Platinum", "points": 5, "toast": "All over, and the roots aren't even showing.", "cat": "Difficulty", "req": [["swsq-mission-05", 4], ["swsq-medal-05-efficiency", 2], ["swsq-medal-05-enduring-service", 2], ["swsq-medal-05-marksman", 2], ["swsq-medal-05-ionizer", 2]]},
+{"id": "swsq-ach-0108", "title": "Hard as Nails", "desc": "Complete Mission 6 on Ace Difficulty", "points": 3, "toast": "And about as comfortable to sit on.", "cat": "Difficulty", "req": [["swsq-mission-06", 4]]},
+{"id": "swsq-ach-0109", "title": "Shiny Happy Pilot", "desc": "Earn Every Medal on Mission 6 in Platinum", "points": 5, "toast": "Wear sunglasses when you open that drawer.", "cat": "Difficulty", "req": [["swsq-mission-06", 4], ["swsq-medal-06-efficiency", 2], ["swsq-medal-06-enduring-service", 2], ["swsq-medal-06-corvette-protector", 2], ["swsq-medal-06-reinforcements-denied", 2]]},
+{"id": "swsq-ach-0110", "title": "Nerves of Durasteel", "desc": "Complete Mission 7 on Ace Difficulty", "points": 3, "toast": "Your hands have stopped shaking. Mostly.", "cat": "Difficulty", "req": [["swsq-mission-07", 4]]},
+{"id": "swsq-ach-0111", "title": "Worth Its Weight", "desc": "Earn Every Medal on Mission 7 in Platinum", "points": 5, "toast": "Do not fall in the sea with that lot on.", "cat": "Difficulty", "req": [["swsq-mission-07", 4], ["swsq-medal-07-efficiency", 2], ["swsq-medal-07-enduring-service", 2], ["swsq-medal-07-abyssal-protector", 2], ["swsq-medal-07-fully-escorted", 2]]},
+{"id": "swsq-ach-0112", "title": "Sweaty Palms", "desc": "Complete Mission 8 on Ace Difficulty", "points": 3, "toast": "Give the controller a wipe, there's a love.", "cat": "Difficulty", "req": [["swsq-mission-08", 4]]},
+{"id": "swsq-ach-0113", "title": "Show-Off", "desc": "Earn Every Medal on Mission 8 in Platinum", "points": 5, "toast": "Yes, all right, we saw.", "cat": "Difficulty", "req": [["swsq-mission-08", 4], ["swsq-medal-08-efficiency", 2], ["swsq-medal-08-enduring-service", 2], ["swsq-medal-08-toothless", 2], ["swsq-medal-08-depot-defender", 2]]},
+{"id": "swsq-ach-0114", "title": "Above Your Pay Grade", "desc": "Complete Mission 9 on Ace Difficulty", "points": 3, "toast": "And yet here you are, doing it anyway, for no extra pay.", "cat": "Difficulty", "req": [["swsq-mission-09", 4]]},
+{"id": "swsq-ach-0115", "title": "Polish Required", "desc": "Earn Every Medal on Mission 9 in Platinum", "points": 5, "toast": "A rack of platinum and one tired little cloth.", "cat": "Difficulty", "req": [["swsq-mission-09", 4], ["swsq-medal-09-efficiency", 2], ["swsq-medal-09-enduring-service", 2], ["swsq-medal-09-no-mercy", 2], ["swsq-medal-09-no-cargo", 2]]},
+{"id": "swsq-ach-0116", "title": "Heavy Metal", "desc": "Complete Mission 10 on Ace Difficulty", "points": 3, "toast": "Built like a skip, flown like a dream.", "cat": "Difficulty", "req": [["swsq-mission-10", 4]]},
+{"id": "swsq-ach-0117", "title": "Heavy Is the Chest", "desc": "Earn Every Medal on Mission 10 in Platinum", "points": 5, "toast": "You now bank left when you walk.", "cat": "Difficulty", "req": [["swsq-mission-10", 4], ["swsq-medal-10-efficiency", 2], ["swsq-medal-10-enduring-service", 2], ["swsq-medal-10-imperial-march", 2], ["swsq-medal-10-no-survivors", 2]]},
+{"id": "swsq-ach-0118", "title": "Stiff Upper Lip", "desc": "Complete Mission 11 on Ace Difficulty", "points": 3, "toast": "Everything on fire, expression unchanged. Very British.", "cat": "Difficulty", "req": [["swsq-mission-11", 4]]},
+{"id": "swsq-ach-0119", "title": "Element Seventy-Eight", "desc": "Earn Every Medal on Mission 11 in Platinum", "points": 5, "toast": "That's platinum. We looked it up so you wouldn't have to.", "cat": "Difficulty", "req": [["swsq-mission-11", 4], ["swsq-medal-11-efficiency", 2], ["swsq-medal-11-enduring-service", 2], ["swsq-medal-11-capital-destruction", 2], ["swsq-medal-11-core-knowledge", 2]]},
+{"id": "swsq-ach-0120", "title": "Unsung Hero", "desc": "Complete Mission 12 on Ace Difficulty", "points": 3, "toast": "Consider this a small, slightly flat song.", "cat": "Difficulty", "req": [["swsq-mission-12", 4]]},
+{"id": "swsq-ach-0121", "title": "Grotesquely Overqualified", "desc": "Earn Every Medal on Mission 12 in Platinum", "points": 5, "toast": "This mission has nothing left to teach you. It's frightened of you.", "cat": "Difficulty", "req": [["swsq-mission-12", 4], ["swsq-medal-12-efficiency", 2], ["swsq-medal-12-enduring-service", 2], ["swsq-medal-12-comsat-savior", 2], ["swsq-medal-12-loud-and-clear", 2]]},
+{"id": "swsq-ach-0122", "title": "Cold Blooded", "desc": "Complete Mission 13 on Ace Difficulty", "points": 3, "toast": "Heart rate: eleven. Somebody check you're real.", "cat": "Difficulty", "req": [["swsq-mission-13", 4]]},
+{"id": "swsq-ach-0123", "title": "Unreasonable Standards", "desc": "Earn Every Medal on Mission 13 in Platinum", "points": 5, "toast": "Normal people were happy several medals ago.", "cat": "Difficulty", "req": [["swsq-mission-13", 4], ["swsq-medal-13-efficiency", 2], ["swsq-medal-13-enduring-service", 2], ["swsq-medal-13-vengeance", 2], ["swsq-medal-13-thread-the-needle", 2], ["swsq-mission-p1", 1], ["swsq-mission-04", 1], ["swsq-mission-05", 1], ["swsq-mission-08", 1], ["swsq-mission-09", 1], ["swsq-mission-10", 1], ["swsq-mission-11", 1]]},
+{"id": "swsq-ach-0124", "title": "Ace of Aces", "desc": "Complete Mission 14 on Ace Difficulty", "points": 3, "toast": "Last one, top difficulty, still sat there. Stand up. Take a bow. Sit down again, you look peaky.", "cat": "Difficulty", "req": [["swsq-mission-14", 4]]},
+{"id": "swsq-ach-0125", "title": "Absolute State of You", "desc": "Earn Every Medal on Mission 14 in Platinum", "points": 5, "toast": "Platinum, top to bottom, to the very end. Go outside. The sky's the blue one.", "cat": "Difficulty", "req": [["swsq-mission-14", 4], ["swsq-medal-14-efficiency", 2], ["swsq-medal-14-enduring-service", 2], ["swsq-medal-14-scorching-escape", 2], ["swsq-medal-14-piece-by-piece", 2], ["swsq-mission-p2", 1], ["swsq-mission-01", 1], ["swsq-mission-02", 1], ["swsq-mission-03", 1], ["swsq-mission-06", 1], ["swsq-mission-07", 1], ["swsq-mission-12", 1]]},
+{"id": "swsq-ach-0126", "title": "Pay Attention at the Back", "desc": "Finish the Fleet Battles Tutorial", "points": 3, "toast": "You sat through the induction. Fire exits are here, here and through that hull breach.", "cat": "Solo Battles", "req": [["swsq-fleet-tutorial", 1]]},
+{"id": "swsq-ach-0127", "title": "Up the Republic", "desc": "Win a Solo Fleet Battle as the New Republic", "points": 5, "toast": "One Star Destroyer, previously. Democracy: now with torpedoes.", "cat": "Solo Battles", "req": [["swsq-fleet-new-republic", 1]]},
+{"id": "swsq-ach-0128", "title": "Home Fleet Advantage", "desc": "Win a Solo Fleet Battle as the Empire", "points": 5, "toast": "Their flagship's in bits and your boots are still shiny. Somebody nodded at you. Treasure it.", "cat": "Solo Battles", "req": [["swsq-fleet-empire", 1]]},
+{"id": "swsq-ach-0129", "title": "Gloves Off", "desc": "Win a Solo Fleet Battle on the Harder AI Setting", "points": 6, "toast": "Proper bots, proper scrap. They'll be writing a very terse log entry about you.", "cat": "Solo Battles", "req": [["swsq-fleet-harder-ai", 1]]},
+{"id": "swsq-ach-0130", "title": "Glory Hunter", "desc": "Land the Final Blow on an Enemy Flagship in a Solo Fleet Battle", "points": 5, "toast": "Everyone else did the hard yards and you nicked the glory. Shameless. Perfect timing.", "cat": "Solo Battles", "req": [["swsq-fleet-final-blow", 1]]},
+{"id": "swsq-ach-0131", "title": "Home in Time for Supper", "desc": "Win a Solo Fleet Battle With Your Flagship and Both Capital Ships Intact", "points": 7, "toast": "Whole fleet back without a dent. That wasn't a battle, it was a telling-off.", "cat": "Solo Battles", "req": [["swsq-fleet-stomped", 1]]},
+{"id": "swsq-ach-0132", "title": "Haven Sent", "desc": "Win a Solo Fleet Battle on Fostar Haven", "points": 4, "toast": "Same old neighbourhood, considerably more debris. You never did like those windows.", "cat": "Solo Battles", "req": [["swsq-update-fostar-haven", 1]]},
+{"id": "swsq-ach-0133", "title": "B-Side", "desc": "Win a Solo Fleet Battle Flying the B-wing", "points": 4, "toast": "It hits like a lorry and nobody can explain why it looks like that. Love it.", "cat": "Solo Battles", "req": [["swsq-update-b-wing", 1]]},
+{"id": "swsq-ach-0134", "title": "The Best Form of Defence", "desc": "Win a Solo Fleet Battle Flying the TIE Defender", "points": 4, "toast": "A TIE with shields. Every other TIE pilot is absolutely livid.", "cat": "Solo Battles", "req": [["swsq-update-tie-defender", 1]]},
+{"id": "swsq-ach-0135", "title": "Jumping Through Hoops", "desc": "Finish the Timed Obstacle Course in Practice", "points": 3, "toast": "Round the bends, through the gaps, only one or two new bits of wreckage. Yours.", "cat": "Solo Battles", "req": [["swsq-practice-course", 1]]},
+{"id": "swsq-ach-0136", "title": "Clay Pigeons", "desc": "Clear a Spawned Enemy Squadron in Practice", "points": 2, "toast": "You ordered a squadron and sent it back in pieces. No refunds.", "cat": "Solo Battles", "req": [["swsq-practice-squadron", 1]]},
+{"id": "swsq-ach-0137", "title": "Big Game Hunter", "desc": "Destroy a Spawned Flagship in Practice", "points": 2, "toast": "You summoned a flagship purely to blow it up. Therapy's dearer, to be fair.", "cat": "Solo Battles", "req": [["swsq-practice-flagship", 1]]}
+];
+const SOURCES=[
+ [
+  "Stevivor, Medals guide: all requirements detailed",
+  "https://stevivor.com/guides/star-wars-squadrons-medals-guide-all-requirements-detailed/"
+ ],
+ [
+  "Gosunoob, Medals List Guide",
+  "https://www.gosunoob.com/star-wars-squadrons/medals-list-guide-fully-decorated-trophy/"
+ ],
+ [
+  "StrategyWiki, mission pages",
+  "https://strategywiki.org/wiki/Star_Wars:_Squadrons"
+ ],
+ [
+  "StrategyWiki, Achievements and trophies",
+  "https://strategywiki.org/wiki/Star_Wars:_Squadrons/Achievements_and_trophies"
+ ],
+ [
+  "StrategyWiki, Modes",
+  "https://strategywiki.org/wiki/Star_Wars:_Squadrons/Modes"
+ ],
+ [
+  "NamuWiki, Squadrons story and main pages (English)",
+  "https://en.namu.wiki/w/%EC%8A%A4%ED%83%80%EC%9B%8C%EC%A6%88:%20%EC%8A%A4%EC%BF%BC%EB%93%9C%EB%A1%A0/%EC%8A%A4%ED%86%A0%EB%A6%AC"
+ ],
+ [
+  "Nairb, Platinum Ace Medal Tip Guide (speedrun.com)",
+  "https://www.speedrun.com/squadrons/guides/ma4ry"
+ ],
+ [
+  "Ace playlist, YouTube",
+  "https://www.youtube.com/playlist?list=PLs7E38yneQUy2aTpLKKKUeY3hxa1KbqfA"
+ ],
+ [
+  "PSNProfiles trophy guide",
+  "https://psnprofiles.com/guide/11309-star-wars-squadrons-trophy-guide"
+ ],
+ [
+  "Steam news, Update 3.0 and 4.0 notes",
+  "https://store.steampowered.com/news/?appgroupname=STAR+WARS%E2%84%A2%3A+Squadrons&appids=1222730&feed=steam_community_announcements"
+ ],
+ [
+  "Guide: The Secret Achievements (Steam)",
+  "https://steamcommunity.com/sharedfiles/filedetails/?id=2248181854"
+ ],
+ [
+  "EA Forums, campaign not counted as complete",
+  "https://forums.ea.com/discussions/star-wars-games-discussion-en/star-wars-squadrons-saying-i-did-not-complete-campaign/10648548"
+ ],
+ [
+  "PSNProfiles forum, Ace by mission select",
+  "https://forum.psnprofiles.com/topic/96210-anyone-confirm-if-i-can-select-mission-on-ace-difficulty-to-get-the-trophy/"
+ ],
+ [
+  "Twinfinite, mission list and length",
+  "https://twinfinite.net/guides/star-wars-squadrons-how-long-all-missions/"
+ ],
+ [
+  "UploadVR, free DLC announcement",
+  "https://www.uploadvr.com/star-wars-squadrons-free-dlc-map-ships/"
+ ]
+];
+"use strict";
+const KEY="swsq-tracker-v1", GAME="swsq", TOTAL=1000;
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- members, derived from the two literal tables above ---------- */
+const GRADES=["Not flown","Story Mode","Pilot","Veteran","Ace"];
+const FACTION={nr:"New Republic",em:"Empire"};
+const mByKey=Object.fromEntries(MISSIONS.map(m=>[m.key,m]));
+const ITEMS=[], byId={};
+function add(o){ITEMS.push(o);byId[o.id]=o;}
+for(const m of MISSIONS){
+  add({id:m.id,m:m.key,kind:"mission",max:m.n?4:1,name:m.name});
+  if(!m.n)continue;
+  const p=String(m.n).padStart(2,"0");
+  add({id:`swsq-medal-${p}-efficiency`,m:m.key,kind:"medal",max:2,name:"Efficiency Medal",todo:`Finish in ${m.mins} minutes or less`,open:true,whole:true});
+  add({id:`swsq-medal-${p}-enduring-service`,m:m.key,kind:"medal",max:2,name:"Enduring Service Medal",todo:"Finish without dying",open:true,whole:true});
+  m.medals.forEach((x,i)=>add({id:x.id,m:m.key,kind:"medal",max:2,name:x.name,todo:x.todo,slot:i+1}));
+  if(m.feat)add({id:m.feat.id,m:m.key,kind:"feat",max:1,name:m.feat.name,todo:m.feat.todo});
+}
+for(const g of SOLO)for(const x of g.items)add({id:x.id,kind:"solo",max:1,name:x.name,todo:x.todo,group:g.name,open:true});
+const FEEDS={};
+for(const a of ACHIEVEMENTS)for(const [id] of a.req)(FEEDS[id]=FEEDS[id]||[]).push(a);
+const achById=Object.fromEntries(ACHIEVEMENTS.map(a=>[a.id,a]));
+const NUMBERED=MISSIONS.filter(m=>m.n);
+
+/* ---------- state ---------- */
+const blank=()=>({v:1,game:GAME,items:{},reveal:{},resume:null,earned:{},notify:window.MediaDashboardGuide?.popups!==false,note:null});
+let memory=null;
+const store={get(){try{return localStorage.getItem(KEY)}catch(e){return memory}},set(v){memory=v;try{localStorage.setItem(KEY,v)}catch(e){}}};
+function clean(raw){ // keeps only what this tracker knows, reports the rest
+  const s=blank();let skipped=0;
+  for(const [k,v] of Object.entries(raw.items||{})){const it=byId[k];const n=Math.floor(Number(v));if(!it||!(n>0)){if(!it)skipped++;continue}s.items[k]=Math.min(n,it.max)}
+  for(const k of Object.keys(raw.reveal||{}))if(mByKey[k]&&raw.reveal[k])s.reveal[k]=true;
+  for(const [k,v] of Object.entries(raw.earned||{})){if(!achById[k]){skipped++;continue}if(typeof v==="string"&&!isNaN(Date.parse(v)))s.earned[k]=v}
+  if(raw.resume&&byId[raw.resume])s.resume=raw.resume;
+  if(typeof raw.notify==="boolean")s.notify=raw.notify;
+  return {s,skipped};
+}
+let S=blank();
+try{const t=store.get();if(t){const r=JSON.parse(t);if(r&&r.game===GAME)S=clean(r).s}}catch(e){}
+const save=()=>store.set(JSON.stringify(S));
+const lvl=id=>S.items[id]||0;
+const known=k=>!!(S.reveal[k]||lvl(mByKey[k].id));
+
+/* ---------- scoring ---------- */
+const ok=(a,over)=>a.req.every(([id,n])=>((over&&id in over)?over[id]:lvl(id))>=n);
+const progress=a=>[a.req.filter(([id,n])=>lvl(id)>=n).length,a.req.length];
+function recompute(){
+  const now=new Date().toISOString(), fresh=[];
+  for(const a of ACHIEVEMENTS){
+    if(ok(a)){if(!S.earned[a.id]){S.earned[a.id]=now;fresh.push(a)}}
+    else delete S.earned[a.id];
+  }
+  return fresh;
+}
+const earnedList=()=>ACHIEVEMENTS.filter(a=>S.earned[a.id]);
+const points=()=>earnedList().reduce((t,a)=>t+a.points,0);
+function snapshot(){
+  return {earned:points(),total:TOTAL,
+    objectives:{completed:ITEMS.filter(i=>lvl(i.id)).length,total:ITEMS.length},
+    achievements:earnedList().map(a=>({id:a.id,title:a.title+" - "+a.desc,points:a.points,earnedAt:S.earned[a.id]}))};
+}
+function publish(){
+  const p=snapshot();
+  try{localStorage.setItem("gamerscore",JSON.stringify(p))}catch(e){}
+  try{window.MediaDashboardGamerscore?.publish(p)}catch(e){}
+}
+function commit(quiet){const fresh=recompute();save();publish();if(!quiet&&S.notify)fresh.forEach(toast);render();return fresh}
+
+/* ---------- logging ---------- */
+function put(id,n){if(n>0)S.items[id]=Math.min(n,byId[id].max);else delete S.items[id]}
+function log(id,n){
+  const it=byId[id],was=lvl(id);
+  put(id,n);
+  if(n>was){
+    S.resume=id;
+    // Efficiency and Enduring Service are only given for finishing the mission, so they log the finish too (once).
+    if(it.whole){const mid=mByKey[it.m].id,need=n===2?4:1;if(lvl(mid)<need)put(mid,need)}
+    if(it.kind==="mission"&&!was&&mByKey[it.m].n)S.note=it.m;
+  }else if(it.kind==="mission"&&!n&&S.note===it.m)S.note=null;
+  commit();
+}
+
+/* ---------- spoiler-safe names ---------- */
+const missionTitle=m=>m.n?(known(m.key)?`Mission ${m.n}: ${m.name}`:`Mission ${m.n}`):(known(m.key)?`Prologue ${m.key==="p1"?"I":"II"}: ${m.name}`:`Prologue ${m.key==="p1"?"I":"II"}`);
+function itemName(it){
+  if(it.kind==="solo")return it.name;
+  const m=mByKey[it.m];
+  if(it.kind==="mission")return missionTitle(m);
+  if(it.open||known(it.m))return it.name;
+  return it.kind==="feat"?"Hidden feat":`Mission medal ${it.slot}`;
+}
+const itemWhere=it=>it.kind==="solo"?it.group:it.kind==="mission"?FACTION[mByKey[it.m].side]+" · story":missionTitle(mByKey[it.m]);
+function achText(a){
+  const k=a.secret;
+  if(!k||S.earned[a.id]||known(k))return {title:a.title,desc:a.desc,hid:false};
+  const m=mByKey[k],label=missionTitle(m);
+  return {title:"Secret achievement",desc:a.cat==="Story"?`Complete ${label}`:`Hidden until you finish or reveal ${label}`,hid:true};
+}
+
+/* ---------- views ---------- */
+const VIEWS=[["campaign","Campaign"],["solo","Solo Battles"],["record","Service Record"],["achievements","Achievements"]];
+const fresh0=()=>{const n=MISSIONS.find(m=>!lvl(m.id));return n?[n.n?n.key:"prologue"]:[]};
+let U={view:"campaign",side:"all",open:fresh0(),af:"all",as:"list"};
+const ARC=(i,n,cls)=>{const g=.16,a0=-Math.PI/2+(i+g/2)*2*Math.PI/n,a1=-Math.PI/2+(i+1-g/2)*2*Math.PI/n,p=a=>`${(26+22*Math.cos(a)).toFixed(2)} ${(26+22*Math.sin(a)).toFixed(2)}`;return `<path class="${cls}" d="M${p(a0)}A22 22 0 0 1 ${p(a1)}" fill="none" stroke-width="5"/>`};
+const ring=(levels,label)=>`<svg class="ring" viewBox="0 0 52 52" aria-hidden="true">${levels.map((l,i)=>ARC(i,levels.length,["t","g","p"][l])).join("")}<text x="26" y="32">${label}</text></svg>`;
+const CHEV='<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>';
+const side=s=>`<span class="side ${s}">${FACTION[s]}</span>`;
+const missionItems=m=>ITEMS.filter(i=>i.m===m.key);
+const medalLevels=m=>{const c=lvl(m.id);return [c===4?2:c?1:0,...missionItems(m).filter(i=>i.kind==="medal").map(i=>lvl(i.id))]};
+const autoGot=m=>m.auto&&MISSIONS.filter(x=>x.side===m.side).every(x=>lvl(x.id));
+
+function chips(id,next){ // nearest awards first; the ones this very tick would unlock are marked
+  const list=(FEEDS[id]||[]);
+  const scored=list.map(a=>{const [d,t]=progress(a);const got=!!S.earned[a.id];const hot=!got&&next!=null&&ok(a,{[id]:next});return {a,d,t,got,hot,r:got?3:hot?0:1-d/t}})
+    .sort((x,y)=>x.r-y.r||x.t-y.t);
+  const shown=scored.slice(0,2);
+  return shown.map(({a,d,t,got,hot})=>{const x=achText(a);const s=x.hid?"Secret":x.title;return `<button type="button" class="chip${got?" done":hot?" hot":""}" data-k="chip:${id}:${a.id}" data-ach="${a.id}" aria-label="${esc(s)}, ${a.points}G, ${got?"earned":hot?"next tick unlocks it":d+" of "+t}">${got?"✓ ":""}${esc(s)} · ${got?a.points+"G":hot?a.points+"G next tick":d+"/"+t}</button>`}).join("")
+    +(list.length>2?`<button type="button" class="chip" data-k="more:${id}" data-feeds="${id}">All ${list.length}</button>`:"");
+}
+function tickRow(it){
+  const l=lvl(it.id),name=itemName(it),hid=it.kind!=="solo"&&!it.open&&!known(it.m);
+  const todo=hid?`Reveal the mission to see what it asks`:it.todo||"";
+  const plat=it.max===2?`<button type="button" class="plat" data-k="plat:${it.id}" data-plat="${it.id}" aria-pressed="${l===2}" aria-label="${esc(name)} in Platinum, earned on Ace">Platinum</button>`:"";
+  return `<div class="row${it.max===2?" m":it.kind==="feat"?" f":""}" data-row="${it.id}"><input type="checkbox" id="c-${it.id}" data-k="tick:${it.id}" data-tick="${it.id}"${l?" checked":""}>${plat}<label for="c-${it.id}"><b>${esc(name)}</b><small>${esc(todo)}</small></label><div class="acts">${chips(it.id,l?(it.max===2&&l===1?2:null):1)}</div></div>`;
+}
+function missionCard(m){
+  const open=U.open.includes(m.key),c=lvl(m.id),lv=medalLevels(m),got=lv.filter(Boolean).length,k=known(m.key);
+  const all=missionItems(m).filter(i=>i.kind==="medal");
+  let h=`<section class="card" data-card="${m.key}"><button type="button" class="card-head" data-k="head:${m.key}" data-toggle="${m.key}" aria-expanded="${open}">${ring(lv,m.n)}<span class="ch-main"><h3>${esc(missionTitle(m))}</h3><span class="ch-sub">${side(m.side)}${k&&m.craft?`<span>${esc(m.craft)}</span>`:""}</span></span><span class="ch-r"><b>${c?GRADES[c]:"Not flown"}</b>${got} of 5 medals</span>${CHEV}</button>`;
+  h+=`<div class="body"${open?"":" hidden"}>`;
+  h+=`<fieldset class="grade" data-row="${m.id}"><legend>Mission Complete <span class="muted small">hardest difficulty you have finished it on</span></legend><div class="opts">${GRADES.map((g,i)=>`<span class="opt"><input type="radio" name="g-${m.key}" id="g-${m.key}-${i}" value="${i}" data-k="grade:${m.id}:${i}" data-grade="${m.id}"${c===i?" checked":""} aria-label="${g}"><span>${g}</span></span>`).join("")}${k?"":`<button type="button" class="btn" data-k="rev:${m.key}" data-reveal="${m.key}">Reveal name and medals</button>`}${chips(m.id,c<4?c+1:null)}</div></fieldset>`;
+  if(S.note===m.key)h+=`<div class="note"><span>Mission logged. Anything else from the same debrief? Tick it below.</span><button type="button" class="btn" data-k="note:${m.key}" data-note="1">Dismiss</button></div>`;
+  h+=missionItems(m).filter(i=>i.kind!=="mission").map(tickRow).join("");
+  if(m.auto){const n=MISSIONS.filter(x=>x.side===m.side),d=n.filter(x=>lvl(x.id)).length,g=autoGot(m);h+=`<div class="row auto${g?" got":""}"><span class="dot"></span><span><b>${esc(m.auto)}</b><small class="muted small" style="display:block">Logs itself once every ${FACTION[m.side]} mission is complete</small></span><span class="small muted">${g?"Earned":d+" of "+n.length}</span></div>`}
+  if(all.some(i=>!lvl(i.id)))h+=`<div class="foot"><button type="button" class="btn" data-k="all:${m.key}" data-all="${m.key}">Mark all four medals earned</button></div>`;
+  return h+`</div></section>`;
+}
+function prologueCard(){
+  const ps=MISSIONS.filter(m=>!m.n),open=U.open.includes("prologue"),d=ps.filter(m=>lvl(m.id)).length;
+  let h=`<section class="card" data-card="prologue"><button type="button" class="card-head" data-k="head:prologue" data-toggle="prologue" aria-expanded="${open}">${ring(ps.map(m=>lvl(m.id)?1:0),"P")}<span class="ch-main"><h3>Prologue</h3><span class="ch-sub">${side("em")}${side("nr")}</span></span><span class="ch-r"><b>${d} of 2</b>no medals here</span>${CHEV}</button><div class="body"${open?"":" hidden"}>`;
+  h+=ps.map(m=>{const l=lvl(m.id),k=known(m.key);return `<div class="row" data-row="${m.id}"><input type="checkbox" id="c-${m.id}" data-k="tick:${m.id}" data-tick="${m.id}"${l?" checked":""}><label for="c-${m.id}"><b>${esc(missionTitle(m))}</b><small>${FACTION[m.side]}${k?" · "+esc(m.craft):""}</small></label><div class="acts">${k?"":`<button type="button" class="chip" data-k="rev:${m.key}" data-reveal="${m.key}">Reveal name</button>`}${chips(m.id,l?null:1)}</div></div>`}).join("");
+  return h+`</div></section>`;
+}
+function vCampaign(){
+  const next=MISSIONS.find(m=>!lvl(m.id));
+  const close=ACHIEVEMENTS.filter(a=>!S.earned[a.id]).map(a=>[a,...progress(a)]).filter(x=>x[2]>1&&x[2]-x[1]===1).length;
+  let h=`<h1 class="sr">Campaign</h1><section class="card next">`;
+  h+=next?`<h2>Next: ${esc(missionTitle(next))}</h2><p class="muted small">${FACTION[next.side]}${next.n?` · Efficiency under ${next.mins} minutes`:""}${close?` · ${close} award${close>1?"s":""} one tick away`:""}</p><button type="button" class="btn pri" data-k="goto-next" data-go="${next.id}">Go to it</button>`
+    :`<h2>Campaign complete</h2><p class="muted small">Replay any mission for medals and Ace.${close?` ${close} award${close>1?"s":""} one tick away.`:""}</p><button type="button" class="btn pri" data-k="goto-rec" data-nav="record">Open Service Record</button>`;
+  h+=`</section><div class="bar"><div role="group" aria-label="Side" style="display:contents">${[["all","All missions"],["nr","New Republic"],["em","Empire"]].map(([k,n])=>`<button type="button" class="btn" data-k="side:${k}" data-side="${k}" aria-pressed="${U.side===k}">${n}</button>`).join("")}</div><button type="button" class="btn push" data-k="expand" data-expand="1">${U.open.length>1?"Close all":"Open all"}</button><button type="button" class="btn" data-k="bulk" data-bulk="1">Log a past playthrough</button></div>`;
+  h+=prologueCard()+NUMBERED.filter(m=>U.side==="all"||m.side===U.side).map(missionCard).join("");
+  return h;
+}
+function vSolo(){
+  return `<h1 class="sr">Solo Battles</h1>`+SOLO.map(g=>{const d=g.items.filter(x=>lvl(x.id)).length;return `<section class="card" data-card="${g.key}"><div class="pad-in" style="padding-bottom:12px;display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-bottom:1px solid var(--line)"><div><h2 style="font-size:18px">${g.name}</h2><p class="muted small">${g.blurb}</p></div><span class="small muted" style="white-space:nowrap">${d} of ${g.items.length}</span></div>${g.items.map(x=>tickRow(byId[x.id])).join("")}</section>`}).join("");
+}
+const MEDAL=l=>`<svg viewBox="0 0 26 26" aria-hidden="true">${l?`<path d="M8 2h4l2 8h-4zM18 2h-4l-2 8h4z" fill="${l===2?"#7c2039":"#d9a24a"}"/><circle cx="13" cy="16.500" r="7.500" fill="${l===2?"#a3304f":"#b9770e"}"/>${l===2?'<path d="m13 12 1.400 2.900 3.200.4-2.300 2.200.6 3.200-2.900-1.600-2.900 1.600.6-3.200-2.300-2.200 3.200-.4z" fill="#fff"/>':'<circle cx="13" cy="16.500" r="4.200" fill="none" stroke="#fff" stroke-width="1.400"/>'}`:'<circle cx="13" cy="16.500" r="7" fill="none" stroke="#dccdbd" stroke-width="1.500" stroke-dasharray="3 2.500"/>'}</svg>`;
+function vRecord(){
+  const diff=[1,2,3,4].map(g=>NUMBERED.filter(m=>lvl(m.id)>=g).length);
+  let h=`<h1 class="sr">Service Record</h1><div class="tiles">${diff.map((d,i)=>`<div class="card stat"><span class="small muted">${GRADES[i+1]}${i<3?" or higher":""}</span><b>${d} / 14</b><div class="meter"><i style="width:${d/14*100}%"></i></div></div>`).join("")}</div>`;
+  const cols=["Complete","Efficiency","Enduring","Medal 1","Medal 2"];
+  h+=`<section class="card"><table class="grid"><thead><tr><th scope="col">Mission</th>${cols.map(c=>`<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>`;
+  for(const m of NUMBERED){
+    const its=missionItems(m).filter(i=>i.kind==="mission"||i.kind==="medal"),lv=medalLevels(m);
+    h+=`<tr class="rec"><th scope="row">${esc(m.n)}<small>${known(m.key)?esc(m.name):FACTION[m.side]}</small></th>${its.map((it,i)=>{const word=i===0&&lvl(m.id)?GRADES[lvl(m.id)].replace(" Mode",""):["Open","Earned","Platinum"][lv[i]];return `<td><button type="button" class="cell l${lv[i]}" data-k="cell:${it.id}" data-go="${it.id}" aria-label="Mission ${m.n}, ${i===0?"Mission Complete":esc(itemName(it))}: ${word}">${MEDAL(lv[i])}${word}</button></td>`}).join("")}</tr>`;
+  }
+  const n=NUMBERED.flatMap(medalLevels),au=NUMBERED.filter(autoGot).length;
+  return h+`</tbody></table><div class="key"><span>${n.filter(Boolean).length+au} of 72 medals</span><span>${n.filter(x=>x===2).length} of 70 in Platinum</span><span>Two more log themselves as you finish each side's story</span></div></section>`;
+}
+const fmt=iso=>{const d=new Date(iso);return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+function achRow(a){
+  const x=achText(a),got=S.earned[a.id],[d,t]=progress(a);
+  return `<article class="ach${got?" got":""}" data-achrow="${a.id}"><span class="pts">${a.points}G</span><div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>${got?`<p class="quip">${esc(a.toast)}</p>`:t>1?`<div class="meter"><i style="width:${d/t*100}%"></i></div>`:""}</div><div class="when">${got?fmt(got):t>1?`${d} of ${t}`:"Not yet"}<br><button type="button" class="chip" style="margin-top:4px" data-k="need:${a.id}" data-need="${a.id}" aria-label="What counts towards ${esc(x.title)}">What counts</button></div></article>`;
+}
+function vAch(){
+  const e=earnedList(),g=points();
+  let list=ACHIEVEMENTS.filter(a=>U.af==="all"||(U.af==="earned")===!!S.earned[a.id]);
+  let h=`<h1 class="sr">Achievements</h1><section class="card pad-in sum"><b class="big">${g} G</b><div><div class="meter"><i style="width:${g/TOTAL*100}%"></i></div><p class="small muted" style="margin-top:6px">${g} of ${TOTAL} G · ${e.length} of ${ACHIEVEMENTS.length} achievements</p></div></section>`;
+  h+=`<div class="bar">${[["all","All"],["earned","Earned"],["unearned","Unearned"]].map(([k,n])=>`<button type="button" class="btn" data-k="af:${k}" data-af="${k}" aria-pressed="${U.af===k}">${n}</button>`).join("")}<span class="small muted push">Sort</span>${[["list","List order"],["points","Points"],["recent","Recent"]].map(([k,n])=>`<button type="button" class="btn" data-k="as:${k}" data-as="${k}" aria-pressed="${U.as===k}">${n}</button>`).join("")}</div>`;
+  if(!list.length)return h+`<section class="card pad-in muted">${U.af==="earned"?"Nothing earned yet. Tick your first mission and this fills up.":"Nothing left. All 1000G earned."}</section>`;
+  if(U.as==="list"){
+    for(const c of [...new Set(ACHIEVEMENTS.map(a=>a.cat))]){
+      const l=list.filter(a=>a.cat===c);if(!l.length)continue;const all=ACHIEVEMENTS.filter(a=>a.cat===c);
+      h+=`<h2 class="cat">${c}<span class="small muted">${all.filter(a=>S.earned[a.id]).length} of ${all.length} · ${all.reduce((t,a)=>t+a.points,0)}G</span></h2><section class="card">${l.map(achRow).join("")}</section>`;
+    }
+  }else{
+    list=[...list].sort(U.as==="points"?(a,b)=>b.points-a.points:(a,b)=>(Date.parse(S.earned[b.id])||0)-(Date.parse(S.earned[a.id])||0));
+    h+=`<section class="card">${list.map(achRow).join("")}</section>`;
+  }
+  return h;
+}
+const main=$("main");
+function render(){
+  const a=document.activeElement,k=a&&main.contains(a)?a.dataset.k:null;
+  const y=scrollY;
+  main.innerHTML={campaign:vCampaign,solo:vSolo,record:vRecord,achievements:vAch}[U.view]();
+  main.setAttribute("aria-labelledby","tab-"+U.view);
+  $("#crumb-view").textContent=VIEWS.find(v=>v[0]===U.view)[1];
+  $$(".tab").forEach(t=>{const on=t.dataset.view===U.view;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1});
+  const g=points();$("#g-now").textContent=g;$("#g-meter").style.width=g/TOTAL*100+"%";$("#g-count").textContent=`${earnedList().length} of ${ACHIEVEMENTS.length}`;
+  if(k){let t=main.querySelector(`[data-k="${CSS.escape(k)}"]`);
+    if(!t){const id=k.split(":")[1];t=main.querySelector(`[data-tick="${CSS.escape(id)}"],[data-grade="${CSS.escape(id)}"]:checked,[data-k="head:${CSS.escape(id)}"]`)}
+    if(t)t.focus({preventScroll:true})}
+  if(scrollY!==y)window.scrollTo(0,y);
+}
+
+/* ---------- navigation and history (every history call may be blocked when embedded) ---------- */
+const hist={ok:true,push(s){try{history.pushState(s,"")}catch(e){this.ok=false}},rep(s){try{history.replaceState(s,"")}catch(e){this.ok=false}}};
+const here=()=>({swsq:1,U:JSON.parse(JSON.stringify(U)),y:scrollY,f:document.activeElement?.dataset?.k||null});
+const mark=()=>hist.rep(here());
+function navigate(view){if(view===U.view)return;mark();U={...U,view};render();hist.push(here())}
+// Tabs keep the page where it is; once the hero is scrolled away the new section starts just under the bars.
+function switchTab(view){const n=$(".nav"),dock=Math.max(0,Math.round(main.getBoundingClientRect().top+scrollY-n.getBoundingClientRect().bottom)),stuck=scrollY>=dock-2&&scrollY>0;navigate(view);if(stuck){window.scrollTo(0,dock);mark()}}
+addEventListener("popstate",e=>{const s=e.state;if(!s||!s.swsq)return;if(modalOpen)closeModal(true);$("#padtip").textContent="";U=s.U;render();window.scrollTo(0,s.y);const t=s.f&&document.querySelector(`[data-k="${CSS.escape(s.f)}"]`);if(t)t.focus({preventScroll:true})});
+let sT=0;addEventListener("scroll",()=>{clearTimeout(sT);sT=setTimeout(()=>{if(!modalOpen)mark()},200)},{passive:true});
+function reach(el){ // bring a jumped-to row into view under the sticky bars
+  if(!el)return;const r=el.getBoundingClientRect(),top=$(".nav").getBoundingClientRect().height+$(".topbar").getBoundingClientRect().height+12;
+  if(r.top<top||r.bottom>innerHeight-90)window.scrollBy(0,r.top-top-70);
+  el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1700);
+}
+function gotoItem(id){
+  const it=byId[id];mark();
+  U={...U,open:[...U.open]};
+  if(it.kind==="solo")U.view="solo";
+  else{U.view="campaign";const m=mByKey[it.m];if(U.side!=="all"&&U.side!==m.side)U.side="all";const c=m.n?m.key:"prologue";if(!U.open.includes(c))U.open.push(c)}
+  render();
+  const row=main.querySelector(`[data-row="${id}"]`);reach(row);
+  (row.querySelector("input:checked")||row.querySelector("input")).focus({preventScroll:true});
+  hist.push(here());
+}
+function gotoAch(id){
+  mark();U={...U,view:"achievements",af:"all",as:"list"};render();
+  const row=main.querySelector(`[data-achrow="${id}"]`);reach(row);row.querySelector("button").focus({preventScroll:true});hist.push(here());
+}
+function resume(){gotoItem(S.resume||MISSIONS[0].id)}
+
+/* ---------- modals ---------- */
+let modalOpen=null,back0=null;
+function openModal(title,html){
+  if(modalOpen)closeModal(true);else back0={el:document.activeElement,k:document.activeElement?.dataset?.k,y:scrollY};
+  const d=document.createElement("div");d.className="dim";
+  d.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t"><div class="m-head"><h2 id="m-t">${esc(title)}</h2><button type="button" class="btn" data-close="1">Close</button></div><div class="m-body">${html}</div></div>`;
+  document.body.append(d);modalOpen=d;$$("body>header,body>.hero,body>.nav,body>main").forEach(e=>e.inert=true);
+  d.addEventListener("mousedown",e=>{if(e.target===d)closeModal()});
+  (d.querySelector("[data-first]")||d.querySelector("button")).focus();
+  return d;
+}
+function closeModal(silent){
+  if(artDlg.open){artDlg.close();return}
+  if(!modalOpen)return;modalOpen.remove();modalOpen=null;$$("body>header,body>.hero,body>.nav,body>main").forEach(e=>e.inert=false);
+  if(silent===true)return;
+  window.scrollTo(0,back0.y);
+  const t=back0.el&&document.contains(back0.el)?back0.el:back0.k&&document.querySelector(`[data-k="${CSS.escape(back0.k)}"]`);
+  if(t&&t!==document.body)t.focus({preventScroll:true});
+}
+const itemRes=(id,tag)=>{const it=byId[id];return `<li><button type="button" class="res" data-jump="${id}"><span>${esc(itemName(it))}<small>${esc(itemWhere(it))}</small></span><span class="tag">${tag??(lvl(id)?"Logged":"To do")}</span></button></li>`};
+const achRes=a=>{const x=achText(a);return `<li><button type="button" class="res" data-jumpach="${a.id}"><span>${esc(x.title)}<small>${esc(x.desc)}</small></span><span class="tag">${a.points}G${S.earned[a.id]?" ✓":""}</span></button></li>`};
+function openSearch(){
+  const d=openModal("Search",`<label class="sr" for="q">Search missions, medals, battles and achievements</label><input id="q" class="field" type="search" autocomplete="off" data-first="1" placeholder="Try mission 5, medal, flagship or ace"><p id="q-n" class="small muted" style="margin-top:10px" aria-live="polite"></p><ul class="results" id="q-r"></ul>`);
+  const q=$("#q",d),run=()=>{
+    const w=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),hit=s=>{const t=s.toLowerCase();return w.every(x=>/^\d+$/.test(x)?new RegExp("(^|\\D)"+x+"(\\D|$)").test(t):t.includes(x))};
+    const its=ITEMS.filter(i=>w.length?hit([itemName(i),itemWhere(i),i.kind!=="solo"?FACTION[mByKey[i.m].side]:"solo battle",i.open||(i.m&&known(i.m))?i.todo||"":""].join(" ")):i.kind==="mission"||i.kind==="solo");
+    const as=w.length?ACHIEVEMENTS.filter(a=>{const x=achText(a);return hit(x.title+" "+x.desc)}):[];
+    $("#q-n",d).textContent=w.length?(its.length+as.length?`${its.length} to log, ${as.length} achievements`:"Nothing matches. Hidden mission names stay out of search until revealed."):"Every mission and battle";
+    $("#q-r",d).innerHTML=its.map(i=>itemRes(i.id)).join("")+as.map(achRes).join("");
+  };
+  q.addEventListener("input",run);q.addEventListener("keydown",e=>{if(e.key==="Enter"){const f=$(".res",d);if(f)f.click()}});run();
+}
+function openFeeds(id){const l=FEEDS[id];openModal(itemName(byId[id]),`<p class="small muted">Counts towards ${l.length} achievements.</p><ul class="results">${[...l].sort((a,b)=>!!S.earned[a.id]-!!S.earned[b.id]).map(a=>{const x=achText(a),[d,t]=progress(a);return `<li><button type="button" class="res" data-jumpach="${a.id}"><span>${esc(x.title)}<small>${esc(x.desc)}</small></span><span class="tag">${S.earned[a.id]?"✓ ":d+" of "+t+" · "}${a.points}G</span></button></li>`}).join("")}</ul>`)}
+function openNeed(id){const a=achById[id],x=achText(a),[d,t]=progress(a);
+  const word=n=>n[1]===4?"on Ace":n[1]===3?"on Veteran or higher":n[1]===2?(byId[n[0]].kind==="medal"?"in Platinum":"on Pilot or higher"):"";
+  openModal(x.title,`<p>${esc(x.desc)}</p><p class="small muted" style="margin-top:4px">${a.points}G · ${S.earned[id]?"earned "+fmt(S.earned[id]):d+" of "+t+" done"}</p><ul class="results">${a.req.map(n=>itemRes(n[0],(lvl(n[0])>=n[1]?"✓ ":"")+(word(n)||(lvl(n[0])>=n[1]?"Done":"To do")))).join("")}</ul>`)}
+function confirmBox(title,text,yes,fn){const d=openModal(title,`<p>${text}</p><div class="bar" style="margin:18px 0 0"><button type="button" class="btn pri" data-first="1" id="yes">${yes}</button><button type="button" class="btn" data-close="1">Cancel</button></div>`);$("#yes",d).onclick=()=>{closeModal();fn()}}
+function openBulk(){
+  const d=openModal("Log a past playthrough",`<p>Pick the difficulty you finished on. Both prologues and all 14 missions are logged at that level. Anything already logged higher stays as it is, and medals are left for you to tick.</p><div class="bar" style="margin:18px 0 0">${GRADES.slice(1).map((g,i)=>`<button type="button" class="btn" ${i?"":'data-first="1"'} data-b="${i+1}">${g}</button>`).join("")}</div>`);
+  $$("[data-b]",d).forEach(b=>b.onclick=()=>{const g=+b.dataset.b;closeModal();for(const m of MISSIONS)put(m.id,Math.max(lvl(m.id),m.n?g:1));S.resume=MISSIONS.at(-1).id;S.note=null;commit()});
+}
+function openSettings(msg,bad){
+  const d=openModal("Settings & corrections",`${msg?`<p class="msg${bad?" bad":""}" role="status">${esc(msg)}</p>`:""}
+  <h3>Notifications</h3><label class="sw"><input type="checkbox" id="s-n" data-first="1"${S.notify?" checked":""}> Show a pop-up when an achievement unlocks</label>
+  <h3>Corrections</h3><p class="small muted">Undo anything logged by mistake. Awards that depended on it go too, and come back with a new date if you log it again.</p><input class="field" id="s-q" type="search" autocomplete="off" aria-label="Search what you have logged" placeholder="Search what you have logged" style="margin-top:8px"><ul class="results" id="s-r"></ul>
+  <h3>Backup</h3><div class="bar" style="margin:0"><button type="button" class="btn" id="s-e">Export progress</button><button type="button" class="btn" id="s-i">Import progress</button><input type="file" id="s-f" accept=".json,application/json" hidden></div><p id="s-m" role="status"></p>
+  <h3>Start again</h3><button type="button" class="btn warn" id="s-x">Reset everything</button>
+  <h3>Hero art</h3><p class="small muted">Your own wallpaper and logo at the top of the page.</p><div class="bar" style="margin:8px 0 0"><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button></div>
+  <h3>About</h3><p class="small">Star Wars: Squadrons on PC, version 4.0 or later. The two free updates, with Fostar Haven, the B-wing and the TIE Defender, are the only add-on content; there is no paid DLC. 137 custom achievements worth 1000G. Fan-made, for personal use. Researched 23 December 2026.</p><p class="small">Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. No DLC needed. Custom achievements, ticked off by hand. Built for a controller too.</p><ul class="src">${SOURCES.map(s=>`<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join("")}</ul>`);
+  $("#s-n",d).onchange=e=>{S.notify=e.target.checked;save()};
+  const q=$("#s-q",d),run=()=>{const w=q.value.trim().toLowerCase(),l=ITEMS.filter(i=>lvl(i.id)&&(itemName(i)+" "+itemWhere(i)).toLowerCase().includes(w));
+    $("#s-r",d).innerHTML=l.length?l.map(i=>`<li><button type="button" class="res" data-undo="${i.id}"><span>${esc(itemName(i))}<small>${esc(itemWhere(i))}</small></span><span class="tag">Undo</span></button></li>`).join(""):`<li class="small muted" style="padding:10px 0">${w?"Nothing logged matches that.":"Nothing logged yet."}</li>`;
+    $$("[data-undo]",d).forEach(b=>b.onclick=()=>{const i=$$("[data-undo]",d).indexOf(b);put(b.dataset.undo,0);commit(true);run();($$("[data-undo]",d)[i]||$$("[data-undo]",d)[i-1]||q).focus()})};
+  q.oninput=run;run();
+  $("#s-e",d).onclick=()=>{const b=new Blob([exportText()],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="swsq-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);say(d,"Progress exported.")};
+  $("#s-i",d).onclick=()=>$("#s-f",d).click();
+  $("#s-f",d).onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=importText(await f.text());say(d,r.msg,!r.ok);if(r.ok)run()};
+  $("#s-x",d).onclick=()=>confirmBox("Reset everything?","This clears every tick, medal and award for Star Wars: Squadrons in this browser. Export first if you might want it back.","Reset everything",()=>{const n=S.notify;S=blank();S.notify=n;U.open=["prologue"];commit(true);window.scrollTo(0,0)});
+}
+const say=(d,t,bad)=>{const m=$("#s-m",d);m.className="msg"+(bad?" bad":"");m.textContent=t};
+const exportText=()=>JSON.stringify({...S,exportedAt:new Date().toISOString()},null,1);
+function importText(t){
+  let r;try{r=JSON.parse(t)}catch(e){return {ok:false,msg:"That file is not valid JSON, so nothing was changed."}}
+  if(!r||typeof r!=="object"||r.game!==GAME||typeof r.items!=="object"||!r.items)return {ok:false,msg:"That is not a Star Wars: Squadrons export, so nothing was changed."};
+  const c=clean(r);S=c.s;commit(true);
+  return {ok:true,msg:"Progress imported."+(c.skipped?` Skipped ${c.skipped} unknown ID${c.skipped>1?"s":""}.`:"")};
+}
+
+/* ---------- toasts: 15 seconds each, three at a time, the rest wait their turn ---------- */
+const tq=[],TOAST_MS=window.__TOAST_MS||15000;let live=0;
+function toast(a){tq.push(a);pump()}
+function pump(){
+  const cap=innerWidth<=760?2:3;
+  while(live<cap&&tq.length){
+    const a=tq.shift();live++;
+    const e=document.createElement("div");e.className="toast";e.dataset.id=a.id;
+    e.innerHTML=`<span class="p">${a.points}G</span><b>${esc(a.title)}</b><button type="button" tabindex="-1" aria-label="Dismiss">×</button><span class="d">${esc(a.desc)}</span><span class="q">${esc(a.toast)}</span>`;
+    let gone=false;const end=()=>{if(gone)return;gone=true;e.remove();live--;pump()};
+    $("button",e).onclick=end;$("button",e).onmousedown=ev=>ev.preventDefault();setTimeout(end,TOAST_MS);
+    $("#toasts").append(e);
+  }
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const D=b.dataset;
+  if(D.close)return closeModal();
+  if(D.view)return switchTab(D.view);
+  if(D.nav)return switchTab(D.nav);
+  if(D.toggle){const k=D.toggle;U.open=U.open.includes(k)?U.open.filter(x=>x!==k):[...U.open,k];render();return mark()}
+  if(D.reveal){S.reveal[D.reveal]=true;save();return render()}
+  if(D.plat)return log(D.plat,lvl(D.plat)===2?1:2);
+  if(D.ach)return gotoAch(D.ach);
+  if(D.feeds)return openFeeds(D.feeds);
+  if(D.need)return openNeed(D.need);
+  if(D.jump){const id=D.jump;closeModal();return gotoItem(id)}
+  if(D.jumpach){const id=D.jumpach;closeModal();return gotoAch(id)}
+  if(D.go)return gotoItem(D.go);
+  if(D.note){S.note=null;save();return render()}
+  if(D.side){U.side=D.side;render();return mark()}
+  if(D.expand){U.open=U.open.length>1?[]:["prologue",...NUMBERED.map(m=>m.key)];render();return mark()}
+  if(D.bulk)return openBulk();
+  if(D.af){U.af=D.af;render();return mark()}
+  if(D.as){U.as=D.as;render();return mark()}
+  if(D.all){const m=mByKey[D.all],l=missionItems(m).filter(i=>i.kind==="medal"&&!lvl(i.id));
+    return confirmBox(`Mark every medal on Mission ${m.n}?`,`This ticks the ${l.length} still open${lvl(m.id)?"":" and logs the mission as complete on Story Mode"}. Platinum stays as it is.`,"Mark them",()=>{if(!lvl(m.id))put(m.id,1);l.forEach(i=>put(i.id,1));S.resume=l.at(-1).id;S.note=null;commit()})}
+});
+document.addEventListener("change",e=>{const D=e.target.dataset;if(D.tick)log(D.tick,e.target.checked?1:0);if(D.grade)log(D.grade,+e.target.value)});
+document.addEventListener("keydown",e=>{
+  if(artDlg.open)return;
+  if(e.key==="Escape"&&modalOpen){e.preventDefault();return closeModal()}
+  if(e.key==="Tab"&&modalOpen){const f=$$('button,input:not([hidden]),a[href]',modalOpen).filter(x=>x.offsetParent&&x.tabIndex>=0);if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}return}
+  const a=e.target;
+  if(a.type==="radio"&&a.dataset.grade&&/^Arrow/.test(e.key)){ // arrows look, Space or Enter chooses, so passing over a grade never logs it
+    e.preventDefault();const r=$$("input[type=radio]",a.closest("fieldset")),n=r[r.indexOf(a)+(/Right|Down/.test(e.key)?1:-1)];if(n)n.focus()}
+  if(e.key==="Enter"&&(a.type==="radio"||a.type==="checkbox")&&main.contains(a)){e.preventDefault();a.click()}
+  if(a.classList?.contains("tab")&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();const i=VIEWS.findIndex(v=>v[0]===U.view),n=VIEWS[(i+(e.key==="ArrowRight"?1:-1)+VIEWS.length)%VIEWS.length][0];switchTab(n);$("#tab-"+n).focus({preventScroll:true})}
+});
+$("#btn-menu").onclick=()=>openSettings();$("#btn-search").onclick=()=>openSearch();$("#btn-resume").onclick=()=>resume();
+
+/* ---------- controller ---------- */
+/* controller-reference.js — Guide Builder V5.1.1 (controller builds only)
+ *
+ * A working, game-independent controller layer for a tracker. Copy it into the tracker's single script
+ * (trackers are self-contained) and give it an adapter that names your tracker's own pieces. Restyle and
+ * rename freely; keep the behaviour, the GuidePad interface and the __GSO_PAD__ rule. It contains no styling:
+ * the pad layout (body.pad) is styled by each tracker in its own design. The selectors below are examples.
+ *
+ * Two drivers, one set of commands:
+ *   1. The browser's Gamepad API (Edge, Xbox Game Bar, any browser), polled here.
+ *   2. The Gamerscore Overlay app, which drives the controller itself and calls window.GuidePad.cmd(name, arg).
+ *      It sets window.__GSO_PAD__ = true in every frame first, and then this file stops polling, so each
+ *      press is handled exactly once.
+ *
+ * Usage (after the tracker's own code has defined its views, navigation and modals):
+ *
+ *   const Pad = createGuidePad({
+ *     views: () => VIEWS.map(([key, name]) => ({key, name})),   // sections in tab order
+ *     currentView: () => S.view,
+ *     navigate: key => navigate(key),                           // switch section (must not smooth-scroll)
+ *     openSearch: () => btnSearch.click(),
+ *     openSettings: () => btnMenu.click(),
+ *     resume: () => btnResume.click(),
+ *     modal: () => modalOpen,                                   // the open modal element, or null
+ *     closeModal: () => closeModal(),
+ *     content: () => document.querySelector("main"),           // what up/down/left/right move through
+ *     header: () => document.querySelector(".nav"),            // the lowest sticky header element
+ *     units: ".row, fieldset.grade, .ach, .tile, .results li, .card-head",  // one stop per row/card head/etc.
+ *     cards: "main .card, main fieldset.grade",                // what LT/RT jump between
+ *     reveal: "[data-reveal]",                                 // the Reveal button inside a row, if any
+ *     hintBar: document.getElementById("padbar"),              // optional; shown while a pad is in use
+ *     hintTip: document.getElementById("padtip"),              // optional; briefly names the new section
+ *   });
+ *   window.GuidePad = {cmd: (name, arg) => Pad.cmd(name, arg), version: 1};
+ */
+function createGuidePad(cfg) {
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const vis = el => el && el.offsetParent !== null && !el.disabled && !el.closest("[hidden]");
+  const scope = () => cfg.modal() || cfg.content();
+  const unitOf = el => el.closest(cfg.units) || el;
+  const box = el => el.getBoundingClientRect();
+  const overlapX = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const overlapY = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  // A graded picker is one stop: land on its checked option.
+  const target = el => el.type === "radio" ? (el.closest("fieldset")?.querySelector("input:checked") || el) : el;
+
+  function padMode(on) { document.body.classList.toggle("pad", on); }
+  let tipTimer = 0;
+  function tip(text) {
+    if (!cfg.hintTip) return;
+    cfg.hintTip.textContent = text; clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => (cfg.hintTip.textContent = ""), 1800);
+  }
+
+  // ---- scrolling: only when the focused row would be out of sight, only by as much as it takes
+  function keepInView(el) {
+    const r = box(unitOf(el));
+    const modal = cfg.modal();
+    if (modal) { el.scrollIntoView({block: "nearest"}); return; }
+    const h = cfg.header && cfg.header();
+    const top = (h ? box(h).bottom : 0) + 8;
+    const bar = cfg.hintBar;
+    const bottom = innerHeight - (bar && bar.offsetParent !== null ? bar.offsetHeight + 20 : 0) - 8;
+    if (r.top < top) window.scrollBy(0, r.top - top);
+    else if (r.bottom > bottom) window.scrollBy(0, Math.min(r.bottom - bottom, r.top - top));
+  }
+  function go(el, stay) {
+    if (!el) return false;
+    padMode(true);
+    el.focus({preventScroll: true});
+    if (!stay) keepInView(el);
+    return true;
+  }
+  const current = () => { const a = document.activeElement; return a && a !== document.body && scope().contains(a) ? a : null; };
+
+  // ---- stops: one per unit (row, grade picker, card head, achievement, search result), in reading order
+  function units() {
+    const seen = new Map();
+    for (const el of $$('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])', scope()).filter(vis)) {
+      if (el.type === "radio" && !el.checked) continue;
+      const u = unitOf(el);
+      if (!seen.has(u)) seen.set(u, el);
+    }
+    return [...seen.entries()];
+  }
+
+  // Up/down follow the column you're in (cards side by side stay in their column) and never jump back up the page.
+  function vertical(d) {
+    const list = units(); if (!list.length) return false;
+    const a = current();
+    if (!a) {
+      const first = list.find(([u]) => box(u).top >= 0 && box(u).bottom <= innerHeight) || list[0];
+      return go(target(first[1]));
+    }
+    const cu = unitOf(a), cr = box(cu);
+    let best = null, bestGap = Infinity;
+    for (const [u, ctrl] of list) {
+      if (u === cu || u.contains(a)) continue;
+      const r = box(u);
+      if (overlapX(r, cr) < Math.min(r.width, cr.width) * 0.3) continue;   // another column
+      const gap = d > 0 ? r.top - cr.bottom : cr.top - r.bottom;
+      if (gap < -4) continue;                                             // not in the direction pressed
+      if (gap < bestGap) { bestGap = gap; best = ctrl; }
+    }
+    if (!best) { // end of the column: carry on in reading order, but never back up the page
+      const i = list.findIndex(([x]) => x === cu || x.contains(a));
+      for (let k = i + d; k >= 0 && k < list.length; k += d) {
+        const r = box(list[k][0]);
+        if (d > 0 ? r.top >= cr.top : r.top <= cr.top) { best = list[k][1]; break; }
+      }
+    }
+    return best ? go(target(best)) : false;
+  }
+  // Left/right move along a row (its award chips, Reveal, a picker's grades), then across to the card beside it.
+  function horizontal(d) {
+    const a = current(); if (!a) return vertical(1);
+    const u = unitOf(a);
+    const inUnit = $$("button, input, select, a[href]", u).filter(vis);
+    const n = inUnit[inUnit.indexOf(a) + d];
+    if (n) return go(n);
+    const cr = box(u); let best = null, bestD = Infinity;
+    for (const [v, ctrl] of units()) {
+      if (v === u) continue;
+      const r = box(v);
+      if (d > 0 ? r.left < cr.right - 4 : r.right > cr.left + 4) continue;
+      if (overlapY(r, cr) <= 0 && Math.abs(r.top - cr.top) > 200) continue;
+      const dist = Math.abs(r.top - cr.top) + Math.abs(d > 0 ? r.left - cr.right : cr.left - r.right) * 0.5;
+      if (dist < bestD) { bestD = dist; best = ctrl; }
+    }
+    return best ? go(target(best)) : false;
+  }
+  function card(d) {
+    const cards = $$(cfg.cards).filter(vis);
+    const a = current(); const i = a ? cards.findIndex(c => c.contains(a)) : -1;
+    const c = cards[Math.max(0, Math.min(cards.length - 1, i + d))]; if (!c) return false;
+    const f = $$("input[type=checkbox], input[type=radio]:checked, button, a[href]", c).filter(vis)[0];
+    return f ? go(target(f)) : (keepInView(c), true);
+  }
+  // LB/RB never scroll: at the top nothing moves; scrolled past the hero, the header stays put and the
+  // section changes underneath it. Returns the new section's name (the overlay shows it).
+  function tab(d) {
+    if (cfg.modal()) return false;
+    const views = cfg.views(), i = views.findIndex(v => v.key === cfg.currentView());
+    const n = views[(i + d + views.length) % views.length];
+    const h = cfg.header && cfg.header(), main = cfg.content();
+    const headerBottom = h ? box(h).bottom : 0;
+    const dockAt = main ? Math.max(0, Math.round(box(main).top + scrollY - headerBottom)) : 0;
+    const docked = scrollY > 0 && scrollY >= dockAt - 2;
+    cfg.navigate(n.key);
+    if (docked) window.scrollTo({top: dockAt});
+    tip(n.name);
+    if (!current()) {
+      const first = units().find(([u]) => { const r = box(u); return r.top >= 0 && r.bottom <= innerHeight; });
+      if (first) go(target(first[1]), true);
+    }
+    padMode(true);
+    return n.name;
+  }
+  function press() {
+    const a = current(); if (!a) return vertical(1);
+    padMode(true);
+    if (a.matches("select")) { a.selectedIndex = (a.selectedIndex + 1) % a.options.length; a.dispatchEvent(new Event("change", {bubbles: true})); return true; }
+    a.click(); return true;
+  }
+  function back() {
+    if (cfg.modal()) { cfg.closeModal(); return true; }
+    if (history.state && history.length > 1) { history.back(); return true; }
+    return false;
+  }
+  function reveal() {
+    const a = current(); const r = a && (unitOf(a).querySelector(cfg.reveal) || (!a.closest(".card")?.querySelector(".row " + cfg.reveal) && a.closest(".card")?.querySelector(cfg.reveal)));
+    if (r) { r.click(); return true; }
+    return false;
+  }
+
+  // ---- the command set (the overlay calls these by name)
+  function cmd(name, arg) {
+    switch (name) {
+      case "tab": return tab(arg);                 // LB = -1, RB = +1
+      case "up": return vertical(-1);
+      case "down": return vertical(1);
+      case "left": return horizontal(-1);
+      case "right": return horizontal(1);
+      case "a": return press();
+      case "b": return back();                     // browser only; in the overlay B means "close"
+      case "close": if (cfg.modal()) { cfg.closeModal(); return true; } return false;  // false → the overlay closes itself
+      case "x": return reveal();
+      case "y": if (!cfg.modal()) { cfg.openSearch(); padMode(true); } return true;
+      case "menu": if (!cfg.modal()) { cfg.openSettings(); padMode(true); } else cfg.closeModal(); return true;
+      case "view": if (!cfg.modal()) cfg.resume(); return true;
+      case "card": return card(arg);               // LT = -1, RT = +1
+      case "scroll": window.scrollBy({top: arg}); return true;
+    }
+    return false;
+  }
+
+  // ---- browser Gamepad API (stands down when the Gamerscore Overlay app is driving)
+  const BTN = {0: "a", 1: "b", 2: "x", 3: "y", 4: "lb", 5: "rb", 6: "lt", 7: "rt", 8: "view", 9: "menu", 12: "up", 13: "down", 14: "left", 15: "right"};
+  const REPEAT = new Set(["up", "down", "left", "right"]);
+  let prev = {}, nextAt = {}, raf = 0;
+  function fire(nm) {
+    if (nm === "lb") return cmd("tab", -1);
+    if (nm === "rb") return cmd("tab", 1);
+    if (nm === "lt") return cmd("card", -1);
+    if (nm === "rt") return cmd("card", 1);
+    return cmd(nm);
+  }
+  function poll() {
+    raf = 0;
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    if (!pads.length) { prev = {}; return; }
+    raf = requestAnimationFrame(poll);
+    if (window.__GSO_PAD__ || !document.hasFocus()) { prev = {}; return; }
+    const g = pads[0], now = performance.now(), cur = {}, ax = g.axes || [];
+    for (const [i, nm] of Object.entries(BTN)) cur[nm] = !!(g.buttons[i] && g.buttons[i].pressed);
+    if ((ax[1] || 0) < -0.6) cur.up = true;
+    if ((ax[1] || 0) > 0.6) cur.down = true;
+    if ((ax[0] || 0) < -0.6) cur.left = true;
+    if ((ax[0] || 0) > 0.6) cur.right = true;
+    for (const [nm, down] of Object.entries(cur)) {
+      if (down && !prev[nm]) { nextAt[nm] = now + 380; fire(nm); }                       // press
+      else if (down && REPEAT.has(nm) && now >= nextAt[nm]) { nextAt[nm] = now + 110; fire(nm); } // hold to repeat
+    }
+    const ry = ax[3] || 0;
+    if (Math.abs(ry) > 0.25) window.scrollBy({top: ry * 18});                            // right stick scrolls
+    prev = cur;
+  }
+  addEventListener("gamepadconnected", () => { padMode(true); if (!raf) raf = requestAnimationFrame(poll); });
+  addEventListener("mousedown", () => padMode(false), true);                             // the mouse switches back
+  if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) raf = requestAnimationFrame(poll);
+
+  return {cmd, tip};
+}
+
+const Pad=createGuidePad({
+  views:()=>VIEWS.map(([key,name])=>({key,name})),currentView:()=>U.view,navigate,
+  openSearch,openSettings:()=>openSettings(),resume,
+  modal:()=>modalOpen,closeModal:()=>closeModal(),
+  content:()=>main,header:()=>$(".nav"),
+  units:".row, fieldset.grade, .ach, .rec, .results li, .card-head, .bar, .next, .note, .foot, .sw, .m-head, .src li",
+  cards:"main .card",reveal:"[data-reveal]",
+  hintBar:$("#padbar"),hintTip:$("#padtip")});
+window.GuidePad={cmd:(name,arg)=>Pad.cmd(name,arg),version:1};
+
+/* ---------- start ---------- */
+try{history.scrollRestoration="manual"}catch(e){}
+commit(true);
+hist.rep(here());
+</script>
+</body>
+</html>
