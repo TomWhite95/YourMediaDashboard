@@ -23,7 +23,7 @@ function guideSettings(){
  if(!guideInfo){loadGuideInfo();return '<p class="small muted">Loading…</p>'}
  if(guideInfo.error)return `<p class="field-error">${H(guideInfo.error)}</p>`;
  const c=state.profile.guide||guideInfo.choice;
- return `<form id="guide-form"><p>Used for every guide you make from now on. Finished guides stay as they are.</p><p class="tick-title">What goes in</p>${guideCards('type',guideInfo.types,c.type)}<p class="tick-title">How it sounds</p>${guideCards('voice',guideInfo.voices,c.voice)}<div class="field-error" role="alert"></div><button class="button button-primary" type="submit">Save guide style</button> <button type="button" class="button button-outline" data-to="make">Make a guide</button></form>`;
+ return `<form id="guide-form"><p>Used for every guide you make from now on. Finished guides stay as they are.</p><p class="tick-title">What goes in</p>${guideCards('type',guideInfo.types,c.type)}<p class="tick-title">How it sounds</p>${guideCards('voice',guideInfo.voices,c.voice)}<div class="field-error" role="alert"></div><button class="button button-primary" type="submit">Save guide style</button> <button type="button" class="button button-outline" data-to="guides">Make a guide</button></form>`;
 }
 
 // ------------------------------------------------------------------ make a guide
@@ -140,7 +140,7 @@ async function reloadItems(){takeItems(await api('/items'));impLast=undefined}
 function toolsClick(e){
  const hit=s=>e.target.closest(s);let b;
  if(b=hit('[data-samples]')){busyButton(b,()=>changeSamples(b.dataset.samples));return true}
- if(b=hit('[data-make-guide]')){makeFor(Number(b.dataset.makeGuide));return true}
+ if(b=hit('[data-make-guide]')){addWalkthrough(Number(b.dataset.makeGuide));return true}
  if(hit('#ai-change')){readMake();make.changing=true;render();loadAiApps();return true}
  if(b=hit('[data-ai]')){busyButton(b,async()=>{guideInfo.ai=(await api('/guides/app',{method:'POST',body:JSON.stringify({id:b.dataset.ai})})).ai;readMake();make.changing=false;render()});return true}
  if(b=hit('#ai-program')){busyButton(b,async()=>{toast('Choose your AI in the Windows window that just opened');const r=await api('/guides/program',{method:'POST',body:'{}'});if(r.ai){guideInfo.ai=r.ai;readMake();make.changing=false;render()}});return true}

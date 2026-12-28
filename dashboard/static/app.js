@@ -441,7 +441,7 @@ function gamingIdentity(){
  </section>`;
 }
 function library(type){const list=totals(type),done=list.filter(isCompleted).length;let count=list.reduce((x,i)=>x+(isCompleted(i)?Number(i.attrs.length)||0:0),0);
- return `${heading('My '+names[type],`Your personal ${isOwn(type)?names[type].toLowerCase():type==='shows'?'TV':type.slice(0,-1)} collection. Add new entries, edit existing records and follow your progress.`, '— '+(isOwn(type)?'MINE':type==='games'?'PLAY':type==='books'?'READ':'WATCH')+' / COLLECT —',`<div class="heading-actions">${type==='games'?'<button class="button button-outline" data-to="make">✦ Make a guide</button>':''}${type==='games'?'<button class="button button-outline" data-to="steam">Add from Steam</button>':''}${isOwn(type)?ownHeadTools(type):`<button class="button button-outline" data-to="import">Import a list</button><button type="button" class="button button-outline" data-sev-open="${type}">Add several</button>`}<button class="button button-primary" data-add="${type}">＋ Add ${H(singular[type])}</button></div>`)}
+ return `${heading('My '+names[type],`Your personal ${isOwn(type)?names[type].toLowerCase():type==='shows'?'TV':type.slice(0,-1)} collection. Add new entries, edit existing records and follow your progress.`, '— '+(isOwn(type)?'MINE':type==='games'?'PLAY':type==='books'?'READ':'WATCH')+' / COLLECT —',`<div class="heading-actions">${type==='games'?'<button class="button button-outline" data-to="guides">✦ Make a guide</button>':''}${type==='games'?'<button class="button button-outline" data-to="steam">Add from Steam</button>':''}${isOwn(type)?ownHeadTools(type):`<button class="button button-outline" data-to="import">Import a list</button><button type="button" class="button button-outline" data-sev-open="${type}">Add several</button>`}<button class="button button-primary" data-add="${type}">＋ Add ${H(singular[type])}</button></div>`)}
  ${isOwn(type)?ownNote():''}
  ${sampleBanner(type)}${libraryTabs(type)}
  ${['calendar','unwatched'].includes(state.libTab)?libTabBody(type):`${state.libTab==='all'&&type==='games'&&feature('achievements')?gamingIdentity()+'<div id="friends-games-slot">'+friendLeaderboard()+'</div>':''}
@@ -684,7 +684,7 @@ $('#modal-root').addEventListener('click',e=>{
  if(e.target.closest('[data-close]')){closeModal();return}
  const kind=e.target.closest('[data-new-type]');if(kind){editItem(null,kind.dataset.newType);return}
  const ed=e.target.closest('[data-edit]');if(ed){editItem(+ed.dataset.edit);return}
- const guide=e.target.closest('[data-make-guide]');if(guide){closeModal();makeFor(+guide.dataset.makeGuide);return}
+ const guide=e.target.closest('[data-make-guide]');if(guide){addWalkthrough(+guide.dataset.makeGuide);return}
  const hide=e.target.closest('[data-private]');if(hide){setPrivate(+hide.dataset.private,hide);return}
  const del=e.target.closest('[data-delete]');if(del)removeItem(+del.dataset.delete);
 });
