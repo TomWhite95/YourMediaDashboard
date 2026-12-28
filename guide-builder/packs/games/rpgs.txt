@@ -1,0 +1,482 @@
+== The Elder Scrolls V: Skyrim
+also: Skyrim
+on: PC, Xbox 360, PS3, PS4, Xbox One, Switch
+year: 2011
+kind: rpg | openworld
+hero: the Dragonborn
+bosses: Mirmulnir | Alduin !
+powers: Unrelenting Force | Whirlwind Sprint | Become Ethereal
+enemies: draugr | bandits | giants | dragons | mudcrabs
+collect: dragon priest mask/dragon priest masks | Stone of Barenziah/Stones of Barenziah x24 | skill book/skill books
+friends: Lydia | Serana | Paarthurnax
+places: Whiterun | Solitude | Riften | Windhelm | Markarth | Falkreath | Dawnstar | Winterhold | Morthal
+goal: You're Finally Awake :: Escape Helgen
+goal: First Words :: Kill your first dragon and absorb its soul
+goal: High Hrothgar on Foot :: Climb the seven thousand steps
+goal: Choosing Sides, or Not :: Settle the civil war, or refuse to
+goal: Sovngarde :: Defeat Alduin
+dare: c1 Space Programme :: Get hit by a giant
+dare: s1 Bucket List :: Put a bucket on a shopkeeper's head
+dare: s1 Sworn to Carry Your Burdens :: Fill Lydia's pockets until she complains
+dare: s2 Cheese Wheels :: Make a big pile of cheese somewhere it doesn't belong
+dare: c2 FUS :: Shout somebody off a mountain
+dare: s2 Joined Everything :: Lead two guilds at once
+dare: s1 Never Should Have Come Here :: Go for a walk with no quest, and come back with six
+
+== The Elder Scrolls IV: Oblivion
+also: Oblivion, Oblivion Remastered
+on: PC, Xbox 360, PS3, PS5, Xbox Series
+year: 2006
+kind: rpg | openworld
+hero: the Hero of Kvatch
+bosses: Mankar Camoran | Mehrunes Dagon !
+enemies: goblins | Dremora | minotaurs
+collect: Nirnroot/Nirnroot | Ayleid statue/Ayleid statues x10
+friends: Martin Septim | Jauffre | the Adoring Fan
+places: the Imperial City | Kvatch | Bruma | Cheydinhal | Skingrad | Leyawiin | Bravil | Anvil | Chorrol
+goal: Out of the Sewers :: Leave the prison
+goal: Kvatch Stands :: Close the first Oblivion gate
+goal: Paradise :: Beat Mankar Camoran
+goal: Light the Dragonfires :: Finish the main quest
+dare: s1 Stop Right There :: Get arrested for something tiny
+dare: s2 Grand Champion :: Win the Arena
+dare: s1 By Azura! :: Take the Adoring Fan somewhere very high
+dare: s2 Whodunnit? :: Finish the Dark Brotherhood's house party
+dare: s1 I Saw a Mudcrab :: Listen to two strangers have a conversation
+
+== The Elder Scrolls III: Morrowind
+also: Morrowind
+on: PC, Xbox
+year: 2002
+kind: rpg | openworld
+hero: the Nerevarine
+bosses: Dagoth Ur !
+enemies: cliff racers | Ash Ghouls | kwama
+friends: Caius Cosades | Vivec
+places: Seyda Neen | Balmora | Ald'ruhn | Vivec City | Sadrith Mora | Tel Mora
+goal: Off the Boat :: Leave Seyda Neen
+goal: Caius Has Some Work for You :: Report to Caius Cosades
+goal: Prophecy, Technically :: Be named Nerevarine
+goal: Red Mountain :: Defeat Dagoth Ur
+dare: c1 Falling Wizard :: Find Tarhiel, and learn from his mistake
+dare: s1 Follow the Signposts :: Reach a new town using only the directions you're given
+dare: c2 Not the Cliff Racers :: Get across Red Mountain without being bothered by one
+dare: s1 Public Transport :: Go everywhere for a day by silt strider
+
+== Fallout
+on: PC
+year: 1997
+kind: rpg
+hero: the Vault Dweller
+bosses: the Lieutenant | the Master !
+enemies: radscorpions | super mutants | raiders | deathclaws
+friends: Ian | Tycho | Dogmeat | Katja
+places: Shady Sands | Junktown | the Hub | Necropolis | the Boneyard | the Glow | the Cathedral
+goal: Out Into the Light :: Leave Vault 13
+goal: Water, Water :: Bring back the water chip
+goal: Turn Them Off :: Destroy the mutant vats
+goal: Unity :: Stop the Master
+dare: c2 Debate Club :: Talk the Master out of it
+dare: s1 Good Boy, Dogmeat :: Keep Dogmeat alive to the end
+dare: s1 Below the Belt :: Aim somewhere rude
+
+== Fallout 2
+on: PC
+year: 1998
+kind: rpg
+hero: the Chosen One
+bosses: Frank Horrigan !
+enemies: geckos | radscorpions | Enclave soldiers | deathclaws
+friends: Sulik | Vic | Cassidy | Marcus | Goris
+places: Arroyo | Klamath | the Den | Modoc | Vault City | Gecko | Broken Hills | New Reno | Redding | NCR | San Francisco | Navarro
+goal: Temple of Trials :: Leave Arroyo
+goal: Own Wheels :: Get the Highwayman
+goal: Home of the First Vault :: Find the G.E.C.K.
+goal: All Aboard :: Get the tanker moving
+goal: Horrigan Has Entered the Chat :: Beat Frank Horrigan
+dare: c2 Low Standards :: Finish a quest by saying exactly the right thing
+dare: s2 New Reno Nights :: Make friends with one family by upsetting another
+dare: s1 It's a Plant Thing :: Play chess with a scorpion
+
+== Fallout 3
+on: PC, Xbox 360, PS3
+year: 2008
+kind: rpg | openworld | shooter
+hero: the Lone Wanderer
+bosses: Colonel Autumn !
+weapons: Fat Man | laser rifle | Rock-It Launcher | hunting rifle
+powers: V.A.T.S.
+enemies: super mutants | ghouls | raiders | radroaches | deathclaws
+collect: Vault-Tec bobblehead/Vault-Tec bobbleheads x20
+friends: Dogmeat | Fawkes | Three Dog
+places: Megaton | Rivet City | Tenpenny Tower | Underworld | the Citadel
+goal: Growing Up Fast :: Leave Vault 101
+goal: Galaxy News :: Meet Three Dog
+goal: Dad's Home :: Find your father
+goal: Project Purity :: Finish the main quest
+dare: s1 Rock-It Science :: Kill something with a teddy bear
+dare: s1 To Nuke or Not to Nuke :: Decide what happens to Megaton
+dare: s1 Say Hello to the Neighbours :: Visit every shop in Rivet City
+dare: c2 Oasis :: Find the greenest place in the Wasteland without help
+
+== Fallout: New Vegas
+also: Fallout New Vegas, New Vegas
+on: PC, Xbox 360, PS3
+year: 2010
+kind: rpg | openworld | shooter
+hero: the Courier
+bosses: Legate Lanius | General Oliver
+weapons: varmint rifle | Anti-Materiel Rifle | That Gun | dynamite
+powers: V.A.T.S.
+enemies: Cazadores | Fiends | deathclaws | Powder Gangers
+collect: snow globe/snow globes
+friends: Boone | Veronica | Raul | Lily | Arcade Gannon | Cass | ED-E | Rex
+places: Goodsprings | Primm | Novac | Boulder City | the Strip | Freeside | Jacobstown | Hoover Dam
+goal: Ain't That a Kick :: Get up and leave Goodsprings
+goal: The Man in the Checkered Suit :: Catch up with Benny
+goal: The House Always Wins, Usually :: Decide who to back
+goal: Second Battle :: Settle things at Hoover Dam
+dare: c2 Walked North :: Go straight from Goodsprings to New Vegas, past the deathclaws
+dare: s1 Banned From the Tables :: Win until a casino asks you to stop
+dare: c2 Speech 100 :: Talk your way out of the last fight
+dare: s1 No-bark, No Problem :: Hear everything No-bark Noonan has to say
+
+== Mass Effect
+on: PC, Xbox 360, PS3
+year: 2007
+kind: rpg | shooter
+part: mission
+hero: Shepard
+levels: Eden Prime | The Citadel | Therum | Feros | Noveria | Virmire | Ilos | Race Against Time
+bosses: Matriarch Benezia @5 | Saren @8!
+enemies: geth | krogan | thresher maws
+friends: Garrus | Wrex | Tali | Liara | Kaidan | Ashley
+collect: Prothean data disc/Prothean data discs | medallion/medallions
+places: the Normandy | the Presidium
+dare: s1 Elevator Music :: Listen to a whole conversation in a lift
+dare: c2 Talk Wrex Down :: Get off Virmire with Wrex still on your side
+dare: c1 I Should Go :: Drive the Mako up something it shouldn't climb
+dare: s1 We'll Bang, OK? :: Get to know somebody on the crew very well
+dare: c2 Words Will Do :: Win the last argument with Saren
+
+== Mass Effect 2
+on: PC, Xbox 360, PS3
+year: 2010
+kind: rpg | shooter
+hero: Shepard
+bosses: The Human-Reaper !
+enemies: Collectors | the Blood Pack | Harbinger
+friends: Garrus | Tali | Mordin | Jack | Grunt | Thane | Samara | Miranda | Jacob | Legion
+places: Omega | Illium | the Citadel | Tuchanka | the Normandy SR-2
+goal: Rise and Shine :: Escape the Lazarus station
+goal: Freedom's Progress :: Meet the Illusive Man, and take the job
+goal: Horizon :: Face the Collectors for the first time
+goal: Reaper IFF :: Board the dead Reaper
+goal: Suicide Mission :: Go through the Omega 4 Relay, and come back
+dare: c3 No One Left Behind :: Bring every single person home
+dare: s1 Scientist Salarian :: Get Mordin to sing
+dare: s1 My Favourite Store :: Endorse every shop on the Citadel
+dare: s1 Calibrations :: Interrupt Garrus while he's busy
+dare: s1 Who Fed the Fish? :: Keep your fish alive
+
+== Dragon Age: Origins
+on: PC, Xbox 360, PS3
+year: 2009
+kind: rpg
+hero: the Warden
+bosses: Flemeth | the Broodmother | the High Dragon | the Archdemon !
+enemies: darkspawn | ogres | revenants
+friends: Alistair | Morrigan | Leliana | Sten | Oghren | Zevran | Wynne | Dog
+places: Ostagar | Lothering | Redcliffe | the Circle Tower | the Brecilian Forest | Orzammar | Denerim
+goal: Origin Story :: Finish your opening
+goal: The Joining :: Survive Ostagar
+goal: Treaties :: Win over all your allies
+goal: Landsmeet :: Settle things with Loghain
+goal: Archdemon Down :: End the Blight
+dare: s1 Cheese and Alistair :: Get Alistair to say something ridiculous
+dare: s1 Swooping Is Bad :: Hear your companions bicker
+dare: c2 Hard Hat :: Beat the ogre in the Tower of Ishal without anyone falling
+dare: s1 Dog Is Best :: Take Dog everywhere for a whole area
+
+== The Witcher 3: Wild Hunt
+also: The Witcher 3, Witcher 3
+on: PC, PS4, Xbox One, Switch
+year: 2015
+kind: rpg | openworld
+hero: Geralt
+bosses: Imlerith | Caranthir | Eredin !
+weapons: silver sword | steel sword | crossbow
+powers: Igni | Quen | Aard | Axii | Yrden
+enemies: drowners | griffins | noonwraiths | nekkers
+collect: Gwent card/Gwent cards | witcher diagram/witcher diagrams
+friends: Ciri | Yennefer | Triss | Dandelion | Zoltan | Vesemir | Roach
+places: White Orchard | Velen | Novigrad | Skellige | Kaer Morhen | Oxenfurt
+goal: The Beast of White Orchard :: Kill the griffin
+goal: Family Matters :: Finish the Bloody Baron's story
+goal: Pyres of Novigrad :: Find out what's going on in Novigrad
+goal: The Isle of Mists :: Find Ciri
+goal: Battle of Kaer Morhen :: Hold the keep
+goal: Something Ends, Something Begins :: Finish the story
+dare: s1 Roach on a Roof :: Find your horse somewhere stupid
+dare: s1 How About a Round of Gwent? :: Ignore something urgent to play cards
+dare: c2 Do Your Homework :: Kill a contract monster using the right oil, potion and sign
+dare: s1 Bath Time :: Relax
+dare: s1 Lebioda's Gift :: Haggle for a better reward until they snap
+
+== Final Fantasy VII
+also: Final Fantasy 7, FF7
+on: PlayStation, PC
+year: 1997
+kind: jrpg
+hero: Cloud
+bosses: Guard Scorpion | Air Buster | Jenova BIRTH | Materia Keeper | Diamond Weapon | Hojo | Sephiroth !
+collect: Materia | Enemy Skill/Enemy Skills x24
+powers: a Limit Break | a summon
+friends: Tifa | Barret | Aerith | Red XIII | Cid | Yuffie | Vincent | Cait Sith
+places: Midgar | Kalm | Junon | Costa del Sol | the Gold Saucer | Cosmo Canyon | Nibelheim | the Forgotten Capital
+goal: There Ain't No Gettin' Offa This Train :: Blow up the first reactor
+goal: The World Is Bigger Than This :: Leave Midgar
+goal: End of Disc One :: Reach the Forgotten Capital
+goal: Planet Saver :: Beat Sephiroth
+dare: s1 Dressed for the Don :: Win Don Corneo's heart
+dare: s2 Golden Feathers :: Breed a gold chocobo
+dare: b3 Knights of the Round :: Get the summon with the longest animation
+dare: c3 Ruby and Emerald :: Beat an optional Weapon
+dare: s1 Date Night :: Go on a date at the Gold Saucer
+
+== Final Fantasy X
+also: Final Fantasy 10, FFX
+on: PS2, PS3, PS4, PC, Switch
+year: 2001
+kind: jrpg
+hero: Tidus
+bosses: Sinspawn Gui | Seymour | Evrae | Seymour Flux | Yunalesca | Braska's Final Aeon !
+powers: an Overdrive | an Aeon
+collect: Al Bhed Primer/Al Bhed Primers x26 | Celestial Weapon/Celestial Weapons
+friends: Yuna | Wakka | Lulu | Auron | Kimahri | Rikku
+places: Besaid | Kilika | Luca | the Mi'ihen Highroad | Guadosalam | Macalania | Bevelle | the Calm Lands | Zanarkand
+goal: Ocean of Trouble :: Leave Zanarkand behind
+goal: Go, Aurochs! :: Get to the final in Luca
+goal: Crash the Wedding :: Interrupt something in Bevelle
+goal: Listen to My Story :: Reach Zanarkand
+goal: This Is Your World Now :: Finish the story
+dare: s1 HA HA HA HA :: Laugh with Yuna
+dare: c2 Lightning Dodger :: Dodge ten bolts in a row on the Thunder Plains ^^ Dodge two hundred
+dare: s2 Blitzball Season :: Win a proper league
+dare: c2 Dance Off :: Beat Seymour on Mount Gagazet without anyone falling
+
+== Final Fantasy VI
+also: Final Fantasy 6, Final Fantasy III (SNES), FF6
+on: SNES, PlayStation, PC
+year: 1994
+kind: jrpg
+hero: Terra
+bosses: Whelk | Ultros | the Phantom Train | Atma Weapon | Kefka !
+collect: esper/espers | Blitz/Blitzes
+friends: Locke | Edgar | Sabin | Celes | Cyan | Shadow | Setzer | Mog | Umaro | Gogo | Relm | Strago | Gau
+places: Narshe | Figaro Castle | South Figaro | Zozo | the Opera House | Vector | Thamasa
+goal: Narshe by Night :: Get Terra out of Narshe
+goal: Opera Floozy :: Finish the opera
+goal: End of the World :: See what Kefka does
+goal: Tower Block :: Climb Kefka's Tower and finish it
+dare: c2 Train Wrestling :: Suplex a train
+dare: c2 I'm Celes :: Get every line of the opera right
+dare: s1 Everyone Lies in Zozo :: Work out who's telling the truth
+dare: s2 The Gang's All Here :: Find everybody again in the second half
+
+== Chrono Trigger
+on: SNES, PlayStation, DS, PC
+year: 1995
+kind: jrpg
+hero: Crono
+bosses: Yakra | Zombor | Masa & Mune | Nizbel | Magus | Azala | Golem | Lavos !
+powers: a Dual Tech | a Triple Tech
+friends: Marle | Lucca | Frog | Robo | Ayla | Magus
+places: the Millennial Fair | Guardia Castle | the End of Time | Zeal | Medina Village
+goal: Fair Day Out :: Fall through the first gate
+goal: Guilty or Not :: Get out of prison
+goal: Magus's Castle :: Face Magus
+goal: Zeal :: See the kingdom in the sky
+goal: Save the Future :: Beat Lavos
+dare: s1 Whose Lunch Was That? :: Find out what the jury saw you do at the fair
+dare: s1 Gato's Metal Joints :: Beat the singing robot
+dare: c2 Backwards in Time :: See an ending other than the usual one
+dare: s1 Drinking Contest :: Out-eat or out-drink somebody
+dare: s2 Four Hundred Years Later :: Leave somebody to do some gardening
+
+== Pokemon Red, Blue and Yellow
+also: Pokemon Red, Pokemon Blue, Pokemon Yellow, Pokémon Red, Pokémon Blue, Pokémon Yellow, Pokemon FireRed, Pokemon LeafGreen
+on: Game Boy
+year: 1996
+kind: creature | jrpg
+hero: your team
+bosses: Brock | Misty | Lt. Surge | Erika | Koga | Sabrina | Blaine | Giovanni | Lorelei | Bruno | Agatha | Lance | your rival !
+collect: species/species x151 | badge/badges x8
+friends: your starter
+enemies: Zubat | Team Rocket
+places: Pallet Town | Viridian Forest | Cerulean City | Lavender Town | Celadon City | Saffron City | Safari Zone | Victory Road
+dare: s1 Shorts Are Comfy and Easy to Wear :: Talk to a youngster about his trousers
+dare: c2 Splash :: Win a fight with a Magikarp
+dare: s1 Spooky Music :: Stay in Lavender Town until you want to leave
+dare: c2 Smell Ya Later :: Beat your rival without losing anyone
+dare: o1 Snooze Button :: Deal with a Snorlax
+
+== Pokemon Gold, Silver and Crystal
+also: Pokemon Gold, Pokemon Silver, Pokemon Crystal, Pokémon Gold, Pokémon Silver, Pokémon Crystal, Pokemon HeartGold, Pokemon SoulSilver
+on: Game Boy Color
+year: 1999
+kind: creature | jrpg
+hero: your team
+bosses: Falkner | Bugsy | Whitney | Morty | Chuck | Jasmine | Pryce | Clair | Will | Koga | Bruno | Karen | Lance | Red !
+collect: species/species x251 | badge/badges x16
+friends: your starter
+enemies: Team Rocket | Zubat
+places: New Bark Town | Goldenrod City | Ecruteak City | Olivine City | the Lake of Rage | Mt. Silver
+dare: c2 Milk Tank :: Beat Whitney on the first try
+dare: s1 Seeing Red :: Catch the red Gyarados
+dare: s1 Hello, It's Joey :: Hear about somebody's Rattata
+dare: s2 Two for One :: Go back to Kanto and see what's changed
+
+== Undertale
+on: PC, PS4, Switch, Xbox One
+year: 2015
+kind: rpg | story
+hero: the human
+bosses: Toriel | Papyrus | Undyne | Mettaton | Asgore | Flowey !
+friends: Sans | Papyrus | Undyne | Alphys | Toriel
+places: the Ruins | Snowdin | Waterfall | Hotland | the CORE
+powers: mercy
+dare: c2 Nobody Has to Get Hurt :: Get through the Ruins without hurting anyone
+dare: s1 Pet the Dog :: Pet a dog more times than is reasonable
+dare: s1 Spaghetti Date :: Go on a date with a skeleton
+dare: s1 Phone a Goat :: Ring Toriel for no reason
+dare: s1 Mind the Puzzle :: Let Papyrus explain it all
+dare: c2 Determined :: Beat somebody on the fifth try or later
+
+== EarthBound
+on: SNES
+year: 1994
+kind: jrpg
+hero: Ness
+bosses: Frank | Titanic Ant | Master Belch | Giygas !
+friends: Paula | Jeff | Poo | Dr. Andonuts | Buzz Buzz
+places: Onett | Twoson | Threed | Winters | Saturn Valley | Fourside | Summers | Scaraba | Magicant
+collect: melody/melodies x8
+goal: Sharks at the Arcade :: Beat Frank
+goal: Eight Melodies :: Finish all eight Your Sanctuary places
+goal: Say a Prayer :: Beat Giygas
+dare: s1 Ring Your Mum :: Cure your homesickness
+dare: s1 Say Fuzzy Pickles :: Have your picture taken
+dare: s1 Stand Behind the Waterfall :: Wait three minutes. Exactly
+dare: c2 Belch :: Beat Master Belch with the right snack
+
+== Persona 5
+also: Persona 5 Royal
+on: PS3, PS4, Switch, PC, Xbox One
+year: 2016
+kind: jrpg | story
+part: Palace
+hero: Joker
+levels: Castle of Lust | Museum of Vanity | Bank of Gluttony | Pyramid of Wrath | Spaceport of Greed | Casino of Envy | Cruiser of Pride
+bosses: Kamoshida @1 | Madarame @2 | Kaneshiro @3 | Okumura @5 | Shido @7
+friends: Morgana | Ryuji | Ann | Yusuke | Makoto | Futaba | Haru | Sojiro
+powers: an All-Out Attack | a Baton Pass
+places: Leblanc | Shibuya | Mementos | Kichijoji
+collect: Will Seed/Will Seeds | Confidant/Confidants
+dare: s1 You're Tired :: Do as the cat says and go to bed
+dare: s1 Big Bang Burger :: Finish the challenge
+dare: c2 In One Night :: Reach a treasure in a single day
+dare: s1 Curry and Coffee :: Make something Sojiro would be proud of
+
+== Persona 4
+also: Persona 4 Golden
+on: PS2, Vita, PC, Switch
+year: 2008
+kind: jrpg | story
+part: dungeon
+hero: Yu
+levels: Yukiko's Castle | Steamy Bathhouse | Marukyu Striptease | Void Quest | Secret Laboratory | Heaven | Magatsu Inaba
+bosses: Shadow Yukiko @1 | Shadow Kanji @2 | Shadow Rise @3 | Shadow Mitsuo @4 | Shadow Naoto @5
+friends: Yosuke | Chie | Yukiko | Kanji | Rise | Naoto | Teddie | Nanako
+places: Junes | the Samegawa Flood Plain | Dojima's house
+collect: Social Link/Social Links
+dare: s1 Every Day's Great at Your Junes :: Sing along with Nanako
+dare: s1 Mystery Food X :: Survive somebody's cooking
+dare: s2 Reach Out to the Truth :: Work out who did it before you're told
+dare: s1 Bear Puns :: Put up with Teddie for a whole dungeon
+
+== Star Wars: Knights of the Old Republic
+also: KOTOR, Knights of the Old Republic
+on: PC, Xbox, mobile, Switch
+year: 2003
+kind: rpg
+part: world
+hero: your Jedi
+levels: Endar Spire | Taris | Dantooine | Tatooine | Kashyyyk | Manaan | Korriban | Leviathan | Unknown World | Star Forge
+bosses: Calo Nord | Darth Bandon | Darth Malak @10!
+weapons: lightsaber
+powers: Force Lightning | Force Persuade
+friends: Bastila | Carth | HK-47 | Mission | Zaalbar | Canderous | Jolee | Juhani | T3-M4
+collect: Star Map/Star Maps x5
+dare: s1 Greetings, Meatbag :: Let HK-47 do the talking
+dare: s1 Pazaak Shark :: Win everything somebody has at cards
+dare: c2 This Isn't the Droid :: Persuade somebody to do something very silly
+dare: s2 Swoop Dreams :: Win a swoop race
+
+== Diablo II
+also: Diablo 2, Diablo II: Resurrected
+on: PC
+year: 2000
+kind: crawler | rpg
+part: act
+hero: your character
+levels: Rogue Encampment | Lut Gholein | Kurast | The Pandemonium Fortress | Harrogath
+bosses: Andariel @1 | Duriel @2 | Mephisto @3 | Diablo @4 | Baal @5!
+collect: rune/runes | set item/set items | unique item/unique items
+enemies: Fallen | Skeletons | Flayers
+friends: Deckard Cain | Charsi
+hard: Nightmare
+places: the Secret Cow Level
+dare: s1 There Is No Cow Level :: Go there
+dare: s1 Stay a While and Listen :: Let Deckard Cain finish
+dare: c2 Small Room, Big Bug :: Beat Duriel without going back to town
+dare: b2 Horadric Cube, Fully Used :: Make something good out of rubbish
+
+== Baldur's Gate 3
+also: Baldurs Gate 3, BG3
+on: PC, PS5, Xbox Series
+year: 2023
+kind: rpg | tactics
+part: act
+hero: your Tav
+levels: The Wilderness | The Shadow-Cursed Lands | Baldur's Gate
+bosses: Auntie Ethel @1 | Ketheric Thorm @2 | Orin @3 | Lord Enver Gortash @3 | Raphael @3 | The Netherbrain @3!
+friends: Astarion | Shadowheart | Gale | Lae'zel | Karlach | Wyll | Halsin | Minthara | Scratch
+enemies: goblins | mind flayers | gnolls
+places: the Emerald Grove | the Goblin Camp | the Underdark | Moonrise Towers | the Elfsong Tavern
+collect: infernal iron
+hard: Tactician
+dare: s1 Good Dog :: Play fetch with Scratch
+dare: s1 Owlbear Cuddles :: Welcome somebody feathery to camp
+dare: c2 Gravity Always Wins :: Push something important off a ledge
+dare: s1 Speak With Everybody :: Have a chat with an animal, then with a corpse
+dare: c2 Barrelmancer :: Win a fight before it starts, using barrels
+dare: c1 Natural One :: Fail something you couldn't possibly fail
+
+== Disco Elysium
+on: PC, PS4, PS5, Switch, Xbox One
+year: 2019
+kind: rpg | story | adventure
+hero: Harry
+friends: Kim Kitsuragi | Cuno | Joyce | Evrart Claire | Klaasje
+places: Martinaise | the Whirling-in-Rags | the Harbour | the Feld building
+collect: Thought/Thoughts
+goal: Get Dressed :: Leave your room, preferably in trousers
+goal: Get Him Down :: Deal with the body
+goal: Tribunal :: Live through the tribunal
+goal: Case Closed :: Find out who did it
+dare: s1 The Tie Knows Best :: Take fashion advice from your tie
+dare: s1 Kim Approves :: Do something Kim quietly admires
+dare: s1 Karaoke Night :: Sing, however badly
+dare: c1 Killed by a Ceiling Light :: Come to harm in a really pathetic way
+dare: s2 The Expression :: Look in a mirror, and work on your face

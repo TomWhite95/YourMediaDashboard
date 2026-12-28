@@ -66,6 +66,7 @@ python tests/test_bulk.py          # Guides for many Steam games at once
 python tests/test_covers.py        # The shape of covers, and searching for the matching ones
 python tests/test_own.py           # Experimental: libraries people make themselves
 python tests/test_noai.py          # Build without AI: reading lists and walkthroughs, 1000 G, and the finished guide
+python tests/test_packs.py         # Deal me a guide: every deck and pack, the dealing, sealed achievements and the fun meter
 python tests/test_ready.py         # ready-made guides, against a stand-in for GitHub
 python tests/test_update.py        # finding a newer version, against a stand-in for GitHub
 python tests/test_phone.py         # the phone link: strangers, codes, linked phones, with a stand-in for Tailscale

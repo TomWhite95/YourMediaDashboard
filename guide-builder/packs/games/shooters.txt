@@ -1,0 +1,411 @@
+== Doom
+also: Doom (1993), The Ultimate Doom
+on: PC
+year: 1993
+kind: shooter
+hero: the Doom Marine
+levels: Hangar | Nuclear Plant | Toxin Refinery | Command Control | Phobos Lab | Central Processing | Computer Station | Phobos Anomaly | Deimos Anomaly | Containment Area | Refinery | Deimos Lab | Command Center | Halls of the Damned | Spawning Vats | Tower of Babel | Hell Keep | Slough of Despair | Pandemonium | House of Pain | Unholy Cathedral | Mt. Erebus | Limbo | Dis
+bosses: The Barons of Hell @8 | The Cyberdemon @16 | The Spider Mastermind @24!
+weapons: shotgun | chaingun | rocket launcher | plasma rifle | BFG 9000 | chainsaw
+enemies: Imps | Pinkies | Cacodemons | Lost Souls
+hard: Ultra-Violence
+collect: secret/secrets
+dare: c2 Berserker :: Punch a Pinky to death
+dare: c2 Family Feud :: Get two kinds of demon to fight each other
+dare: c2 Groovy :: Finish Hangar with nothing but the chainsaw or your fists
+dare: c1 Barrel of Laughs :: Kill something with an exploding barrel
+dare: c3 Pistol Start :: Beat Phobos Anomaly starting with only a pistol
+
+== Doom (2016)
+also: Doom 2016
+on: PC, PS4, Xbox One, Switch
+year: 2016
+kind: shooter
+part: mission
+hero: the Doom Slayer
+levels: The UAC | Resource Operations | Foundry | Argent Facility | Argent Energy Tower | Kadingir Sanctum | Argent Facility (Destroyed) | Advanced Research Complex | Lazarus Labs | Titan's Realm | The Necropolis | VEGA Central Processing | Argent D'Nur
+bosses: Cyberdemon @9 | Hell Guards @11 | Spider Mastermind @13!
+weapons: Super Shotgun | Heavy Assault Rifle | Gauss Cannon | chainsaw | BFG-9000
+enemies: Imps | Hell Knights | Revenants | Mancubuses
+hard: Ultra-Violence
+collect: secret/secrets | collectible doll/collectible dolls | Argent Cell/Argent Cells
+powers: a Glory Kill
+dare: c2 Hands On :: Win a fight with nothing but Glory Kills to keep you alive
+dare: s1 Fist Bump :: Find a doll, and enjoy the moment
+dare: c2 Never Stop :: Clear an arena without ever standing still
+
+== Half-Life
+on: PC
+year: 1998
+kind: shooter
+part: chapter
+hero: Gordon Freeman
+levels: Anomalous Materials = Ruin the Experiment | Unforeseen Consequences | Office Complex | We've Got Hostiles | Blast Pit | Power Up | On a Rail | Apprehension | Residue Processing | Questionable Ethics | Surface Tension | Forget About Freeman! | Lambda Core | Xen | Gonarch's Lair | Interloper | Nihilanth
+bosses: Gonarch @15 | Nihilanth @17!
+weapons: crowbar | shotgun | gauss gun | crossbow | snarks
+enemies: headcrabs | marines | barnacles | bullsquids
+friends: Barney
+dare: s1 Somebody's Lunch :: Ruin a casserole in the microwave
+dare: c2 Crowbar Diplomacy :: Clear a room with only the crowbar
+dare: c2 Shh :: Get past the tentacles in Blast Pit without being heard
+dare: s2 Bring Barney :: Get a guard all the way through somewhere alive
+dare: c2 Ropes Aren't Ropes :: Get past a barnacle without being lifted
+
+== Half-Life 2
+on: PC, Xbox 360
+year: 2004
+kind: shooter
+part: chapter
+hero: Gordon Freeman
+levels: Point Insertion | A Red Letter Day | Route Kanal | Water Hazard | Black Mesa East | We Don't Go to Ravenholm... = We Went to Ravenholm | Highway 17 | Sandtraps | Nova Prospekt | Entanglement | Anticitizen One | Follow Freeman! | Our Benefactors | Dark Energy
+weapons: Gravity Gun | crowbar | crossbow | shotgun | rocket launcher
+enemies: Combine soldiers | headcrabs | antlions | Striders | manhacks
+friends: Alyx | Dog | Father Grigori
+collect: Lambda cache/Lambda caches x45
+dare: s1 Pick Up That Can :: Put the can in the bin. Or don't
+dare: c2 Zombie Chopper :: Get through Ravenholm using only the Gravity Gun
+dare: c2 Keep Off the Sand :: Cross Sandtraps without touching the sand
+dare: s1 Fetch :: Play catch with Dog
+dare: s2 Gnome Home :: Carry something silly for a whole chapter
+
+== Portal
+on: PC, Xbox 360, PS3
+year: 2007
+kind: puzzle | shooter
+hero: Chell
+bosses: GLaDOS !
+weapons: portal gun
+friends: the Weighted Companion Cube
+goal: A Portal in Your Own Hands :: Get the full portal gun
+goal: Euthanised Faster Than Any Other :: Say goodbye to the Companion Cube
+goal: The Cake Is Elsewhere :: Escape at the end of Test Chamber 19
+goal: Still Alive :: Beat GLaDOS
+dare: c2 Terminal Velocity :: Fall for half a minute without landing
+dare: s1 Ratman Was Here :: Find a hidden den behind the walls
+dare: s1 Are You Still There? :: Apologise to a turret
+dare: c2 Fewest Footsteps :: Solve a chamber in as few steps as you can
+
+== Portal 2
+on: PC, Xbox 360, PS3
+year: 2011
+kind: puzzle | shooter
+part: chapter
+hero: Chell
+levels: The Courtesy Call | The Cold Boot | The Return | The Surprise | The Escape | The Fall | The Reunion | The Itch | The Part Where He Kills You = The Part Where He Didn't
+bosses: Wheatley @9!
+weapons: portal gun
+powers: Repulsion Gel | Propulsion Gel | Conversion Gel
+friends: Wheatley | GLaDOS | Cave Johnson
+dare: s1 Say Apple :: Jump instead
+dare: s1 Lemons :: Listen to everything Cave Johnson has to say about lemons
+dare: s2 Party of a Different Kind :: Sit through the turret opera
+dare: n2 Robot Hug :: Hug your partner in co-op
+
+== Halo: Combat Evolved
+also: Halo, Halo CE
+on: Xbox, PC
+year: 2001
+kind: shooter
+part: mission
+hero: the Master Chief
+levels: The Pillar of Autumn | Halo | The Truth and Reconciliation | The Silent Cartographer | Assault on the Control Room | 343 Guilty Spark | The Library = Long Live the Library | Two Betrayals | Keyes | The Maw
+weapons: pistol | plasma pistol | needler | assault rifle | sniper rifle | rocket launcher
+enemies: Elites | Grunts | Hunters | the Flood | Jackals
+friends: Cortana | Sergeant Johnson
+hard: Legendary
+dare: c3 Drive Like You Mean It :: Finish the Warthog run in The Maw with a minute to spare
+dare: c2 Sticky Situation :: Stick a plasma grenade to an Elite
+dare: s1 Grunt Work :: Sneak up on a sleeping Grunt
+dare: s2 The View From Here :: Stand on the beach in The Silent Cartographer and look up
+dare: c2 Hunter Hunted :: Take down a Hunter with one pistol shot
+
+== Halo 2
+on: Xbox, PC
+year: 2004
+kind: shooter
+part: mission
+hero: the Master Chief
+levels: Cairo Station | Outskirts | Metropolis | The Arbiter | The Oracle | Delta Halo | Regret | Sacred Icon | Quarantine Zone | Gravemind | Uprising | High Charity | The Great Journey
+bosses: The Prophet of Regret @7 | Tartarus @13!
+weapons: Battle Rifle | energy sword | SMGs | needler
+enemies: Brutes | Elites | the Flood | Jackal snipers
+friends: Cortana | the Arbiter | Sergeant Johnson
+hard: Legendary
+dare: s1 Return to Sender, Covenant :: Give the Covenant back their bomb
+dare: c2 Grand Theft Ghost :: Hijack a vehicle while it's moving
+dare: c3 Beam Me Up :: Survive Outskirts on Legendary
+
+== Halo 3
+on: Xbox 360, PC
+year: 2007
+kind: shooter
+part: mission
+hero: the Master Chief
+levels: Arrival | Sierra 117 | Crow's Nest | Tsavo Highway | The Storm | Floodgate | The Ark | The Covenant | Cortana | Halo
+weapons: Battle Rifle | energy sword | gravity hammer | Spartan Laser
+enemies: Brutes | the Flood | Scarabs
+friends: the Arbiter | Cortana | Sergeant Johnson
+hard: Legendary
+collect: skull/skulls x13 | terminal/terminals x7
+dare: c3 Both of Them :: Bring down two Scarabs in The Covenant
+dare: c2 Finish This :: Make the final run in Halo without crashing
+dare: s1 Hidden Family :: Find something in Sierra 117 that shouldn't be there
+
+== GoldenEye 007
+also: GoldenEye
+on: Nintendo 64
+year: 1997
+kind: shooter
+part: mission
+hero: Bond
+levels: Dam | Facility | Runway | Surface | Bunker | Silo | Frigate | Statue | Archives | Streets | Depot | Train | Jungle | Control | Caverns | Cradle
+bosses: Trevelyan @16!
+weapons: PP7 | Klobb | RCP-90 | Golden Gun | throwing knives
+enemies: guards
+friends: Natalya
+hard: 00 Agent
+dare: s1 Bungee :: Jump off the Dam
+dare: s2 Occupied :: Surprise somebody in the Facility toilets
+dare: c2 Karate Chop :: Clear a room with nothing but slaps
+dare: c2 Keep Her Alive :: Get Natalya through Control without her being hurt
+dare: n2 Not Oddjob :: Win a multiplayer match, and nobody picks Oddjob
+
+== Duke Nukem 3D
+on: PC
+year: 1996
+kind: shooter
+hero: Duke
+part: episode
+levels: L.A. Meltdown | Lunar Apocalypse | Shrapnel City
+bosses: Battlelord @1 | Overlord @2 | Cycloid Emperor @3!
+weapons: Mighty Boot | shotgun | RPG | Shrinker | pipe bombs | Freezethrower | Devastator
+enemies: Pig Cops | Octabrains | Assault Troopers
+powers: the jetpack | the Holoduke
+collect: secret/secrets
+hard: Damn I'm Good
+dare: s1 Mirror, Mirror :: Admire yourself in a mirror
+dare: s1 Damn, I'm Looking Good :: Use every toilet you find
+dare: c2 Honey, I Shrunk the Pig :: Shrink somebody, then step on them
+dare: c2 Kick Him While He's Frozen :: Freeze an enemy, and give him the boot
+
+== Quake
+on: PC
+year: 1996
+kind: shooter
+part: episode
+levels: Dimension of the Doomed | Realm of Black Magic | Netherworld | The Elder World
+bosses: Chthon @1 | Shub-Niggurath @4!
+weapons: axe | nailgun | Super Shotgun | rocket launcher | Thunderbolt
+enemies: Ogres | Fiends | Shamblers | Scrags
+powers: Quad Damage
+collect: rune/runes x4 | secret/secrets
+hard: Nightmare
+dare: c2 Up, Up and Away :: Get somewhere high with a rocket jump
+dare: c1 Don't Do That :: Fire the Thunderbolt underwater
+dare: c2 Quad Squad :: Kill five things on one Quad Damage
+
+== BioShock
+on: PC, Xbox 360, PS3
+year: 2007
+kind: shooter | immersive
+hero: Jack
+part: area
+levels: Welcome to Rapture | Medical Pavilion | Neptune's Bounty | Arcadia | Farmer's Market | Fort Frolic | Hephaestus | Rapture Central Control | Olympus Heights | Apollo Square | Point Prometheus | Proving Grounds
+bosses: Dr. Steinman @2 | Peach Wilkins @3 | Sander Cohen @6 | Andrew Ryan @8 | Fontaine @12!
+weapons: wrench | Tommy Gun | Chemical Thrower | crossbow | research camera
+powers: Electro Bolt | Incinerate! | Telekinesis | Insect Swarm
+enemies: Splicers | Big Daddies | turrets
+collect: audio diary/audio diaries x122 | Little Sister/Little Sisters
+friends: Atlas | Dr. Tenenbaum
+dare: c2 One, Two :: Shock somebody, then hit them with a wrench
+dare: c2 Would You Kindly Leave :: Take down a Big Daddy without dying
+dare: s2 Critic's Choice :: Finish Sander Cohen's masterpiece
+dare: s1 Angel of Mercy :: Save a Little Sister
+dare: c2 Bee Careful :: Send bees after somebody and watch them run
+
+== BioShock Infinite
+on: PC, Xbox 360, PS3
+year: 2013
+kind: shooter
+hero: Booker
+weapons: Sky-Hook | Hand Cannon | Volley Gun
+powers: Murder of Crows | Possession | Bucking Bronco | Undertow
+enemies: Handymen | Motorized Patriots | Boys of Silence
+friends: Elizabeth
+collect: voxophone/voxophones x80 | telescope or kinetoscope/telescopes and kinetoscopes
+places: Columbia | Battleship Bay | Finkton | Emporia
+goal: Baptism :: Arrive in Columbia
+goal: Bird in a Cage :: Meet Elizabeth
+goal: Fire Sale :: Get through Finkton
+goal: A City, a Lighthouse :: Finish the game
+dare: s1 Heads or Tails? :: Call the coin toss, and be wrong
+dare: s1 Day at the Beach :: Watch Elizabeth dance at Battleship Bay
+dare: c2 Off the Hook :: Knock somebody off Columbia with the Sky-Hook
+dare: s1 Everybody Knows This One :: Play the guitar while Elizabeth sings
+
+== Call of Duty 4: Modern Warfare
+also: Call of Duty 4, COD4
+on: PC, Xbox 360, PS3
+year: 2007
+kind: shooter
+part: mission
+hero: Soap
+levels: F.N.G. | Crew Expendable | The Coup | Blackout | Charlie Don't Surf | The Bog | Hunted | Death From Above | War Pig | Shock and Awe | Aftermath | Safehouse | All Ghillied Up | One Shot, One Kill | Heat | The Sins of the Father | Ultimatum | All In | No Fighting in the War Room | Game Over
+collect: enemy laptop/pieces of enemy intel x30
+friends: Captain Price | Gaz
+hard: Veteran
+weapons: assault rifle | sniper rifle | pistol | knife
+dare: c2 Quickest on the Ship :: Finish the training run in F.N.G. in under twenty seconds
+dare: c2 Fifty Thousand People Used to Live Here :: Get through All Ghillied Up without being seen
+dare: c1 Watermelon :: Practise your knife work on fruit
+dare: c3 Mile High :: Finish the epilogue on the plane
+
+== Titanfall 2
+on: PC, PS4, Xbox One
+year: 2016
+kind: shooter
+part: mission
+hero: Jack Cooper
+levels: The Pilot's Gauntlet | BT-7274 | Blood and Rust | Into the Abyss | Effect and Cause = Yesterday, Today | The Beacon | Trial by Fire | The Ark | The Fold Weapon
+bosses: Kane @3 | Ash @4 | Richter @6 | Viper @8 | Slone @9!
+powers: wall running | the grappling hook | time travel
+friends: BT
+collect: pilot helmet/pilot helmets x46
+dare: s1 Thumbs Up :: Teach BT about sarcasm
+dare: c2 Floor? What Floor? :: Cross a whole room without touching the ground
+dare: c2 Gauntlet Runner :: Get on the leaderboard in the training run
+dare: s1 Trust Me :: Let BT throw you
+
+== Wolfenstein: The New Order
+on: PC, PS4, Xbox One, PS3, Xbox 360
+year: 2014
+kind: shooter | stealth
+hero: B.J. Blazkowicz
+bosses: Deathshead !
+weapons: Laserkraftwerk | throwing knives | twin shotguns
+collect: gold item/gold items | Enigma code/Enigma codes
+friends: Anya | Fergus | Wyatt | Caroline | Max Hass
+goal: 1946 :: Survive the attack on Deathshead's compound
+goal: Wake Up Call :: Leave the asylum
+goal: Next Stop, Berlin :: Finish the train ride
+goal: The Resistance :: Break into Eisenwald Prison
+goal: One Small Step :: Go to the moon and back
+goal: Rest Now :: Finish Deathshead for good
+dare: c2 Quiet Commander :: Clear an area without an alarm being raised
+dare: s1 Everybody Needs a Hobby :: Find something for Max
+dare: c2 One in Each Hand :: Win a fight carrying two of the same enormous gun
+
+== Left 4 Dead 2
+on: PC, Xbox 360
+year: 2009
+kind: shooter | party | horror
+part: campaign
+hero: your survivor
+levels: Dead Center | Dark Carnival | Swamp Fever | Hard Rain | The Parish
+weapons: frying pan | chainsaw | katana | pipe bomb
+enemies: Witches | Tanks | Chargers | Spitters | Jockeys
+friends: Coach | Ellis | Nick | Rochelle
+hard: Expert
+dare: s1 Let Ellis Finish :: Hear a whole story about Keith
+dare: c2 Don't Wake Her :: Sneak past a Witch without startling her
+dare: s2 Guardin' Gnome :: Carry the gnome for a whole chapter
+dare: c2 Dinner Bell :: Take down something big with a frying pan
+dare: c2 Encore! :: Survive the concert in Dark Carnival with everyone alive
+
+== Max Payne
+on: PC, PS2, Xbox
+year: 2001
+kind: thirdperson
+part: part
+hero: Max
+levels: The American Dream | A Cold Day in Hell | A Bit Closer to Heaven
+bosses: Jack Lupino @1 | Nicole Horne @3!
+weapons: Berettas | Ingrams | pump-action shotgun | baseball bat
+powers: Bullet Time
+collect: bottle of painkillers/painkillers
+dare: c2 Three for the Price of One :: Take out three people in one dive
+dare: s1 Lords and Ladies :: Watch some television
+dare: s2 Follow the Blood :: Get through the nightmare without falling off
+dare: c1 Dearest of All My Friends :: Watch a whole fight in slow motion
+
+== Gears of War
+on: Xbox 360, PC
+year: 2006
+kind: thirdperson
+part: act
+hero: Marcus Fenix
+levels: Ashes | Nightfall | Belly of the Beast | The Long Road Home | Desperation
+bosses: Brumak @5 | General RAAM @5!
+weapons: Lancer | Gnasher | Longshot | Hammer of Dawn | Torque Bow
+enemies: Locust | Berserkers | Boomers | Kryll
+friends: Dom | Baird | Cole
+collect: COG Tag/COG Tags x30
+hard: Insane
+dare: c2 Lawnmower :: Take somebody out with the Lancer's chainsaw
+dare: c2 Perfect, Every Time :: Get five active reloads in a row
+dare: s1 Woo! :: Let the Cole Train do the talking
+dare: c2 Bull in a China Shop :: Lead a Berserker into a wall
+
+== Serious Sam: The First Encounter
+on: PC
+year: 2001
+kind: shooter
+hero: Sam
+levels: Hatshepsut | Sand Canyon | Tomb of Ramses | Valley of the Kings | Moon Mountains | Oasis | Dunes | Suburbs | Sewers | Metropolis | Alley of Sphinxes | Karnak | Luxor | Sacred Yards | The Great Pyramid
+bosses: Ugh-Zan III @15!
+weapons: double shotgun | minigun | cannon | rocket launcher | knife
+enemies: Beheaded Kamikazes | Kleer Skeletons | Sirian Werebulls | Gnaar
+collect: secret/secrets
+hard: Serious
+dare: s1 AAAAAAAAH :: Shoot a kamikaze so close that you feel the breeze
+dare: c2 Bowling :: Hit three things with one cannonball
+dare: c2 Backwards Is a Direction :: Win a big fight without going forwards once
+
+== F.E.A.R.
+also: FEAR, First Encounter Assault Recon
+on: PC, Xbox 360, PS3
+year: 2005
+kind: shooter | horror
+hero: the Point Man
+bosses: Paxton Fettel | Alma
+weapons: shotgun | nail gun | Particle Weapon | pistols
+powers: slow motion
+enemies: Replica soldiers
+collect: reflex booster/reflex boosters | health booster/health boosters
+goal: First Encounter :: Finish the first interval
+goal: Origin :: Reach the Origin Facility
+goal: Aftermath :: Finish the game
+dare: c2 No Slow Motion :: Win a firefight at normal speed
+dare: c2 Flying Kick :: Knock somebody out with a kick
+dare: s1 Up the Ladder :: Climb a ladder, and wish you hadn't
+
+== Metro 2033
+on: PC, Xbox 360
+year: 2010
+kind: shooter | horror | survival
+hero: Artyom
+enemies: Nosalises | Librarians | bandits
+weapons: Bastard gun | pneumatic rifle | throwing knives
+collect: military-grade round/military-grade rounds
+friends: Bourbon | Khan | Miller
+goal: Riga :: Leave home
+goal: The Cursed Station :: Get out of the haunted tunnels with Khan
+goal: Front Line :: Cross between two armies
+goal: Quiet, Please :: Get out of the library
+goal: The Tower :: Finish the game
+dare: c2 Stare Them Out :: Get past a Librarian without firing a shot
+dare: c2 Hold Your Breath :: Go outside with barely enough filter
+dare: s1 Penny for the Musician :: Listen to somebody play, right to the end
+
+== Goat Simulator
+on: PC, Xbox One, PS4, mobile
+year: 2014
+kind: sandbox | casual
+hero: the goat
+collect: golden goat trophy/golden goat trophies
+places: Goatville
+dare: s1 Lick It :: Drag something enormous around with your tongue
+dare: c2 Space Goat :: Get higher than any goat should
+dare: s1 Worst Party Guest :: Ruin a garden party
+dare: s2 The Chosen Goat :: Become royalty, or something worse
+dare: s1 It's Not a Bug :: Get stuck in the scenery, and call it art

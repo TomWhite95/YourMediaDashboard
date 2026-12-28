@@ -10,7 +10,7 @@ Rules can be wrong, so every result goes back to the person to check before anyt
 """
 import html, json, re, unicodedata
 
-import guides
+import guides, packs
 from steam import plain, tidy_name
 
 KINDS = {'story': 'Story', 'side': 'Side content', 'challenge': 'Challenges', 'collect': 'Collectibles', 'build': 'Levelling and upgrades', 'online': 'Online'}
@@ -249,6 +249,24 @@ def headings(lines):
     return out
 
 
+def name_below(body):
+    """The name of a level when it's on the line under the number: LEVEL 1, then La Roca."""
+    first = next((x.strip() for x in body if x.strip()), '')
+    ok = first and len(first) <= 45 and len(first.split()) <= 6 and titled(first) and not BULLET.match(first) and not re.search(r'[:.!?]$|\d{2,}|^(?:boss|side|optional|collectible|objective|goal|tip|note|hint|items?|enemies)\b', first, re.I) and not THING.match(first)
+    return first if ok else ''
+
+
+def boss_in(said):
+    """Boss: Le Rauxe. Hit him three times. The groups are what sort of boss it is, and the name."""
+    m = re.match(r'^(mini-?|final |optional )?boss(?: fight| battle)?\s*[:–—-]\s*(.{2,300}?)\.?$', said, re.I)
+    if not m: return None
+    whole = m.group(2).strip(); name = re.split(r'(?<!\bDr)(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bSt)[.!?;,(]|\s[–—-]\s', whole)[0].strip()
+    named = lambda t: titled(re.sub(r'\b(Dr|Mrs?|Ms|St)\.', r'\1', t))
+    if not named(whole) and len(name) >= 2 and named(name): return re.match(rf'^(mini-?|final |optional )?boss.*?[:–—-]\s*({re.escape(name)})', said, re.I)
+    if whole[:1].islower() and len(whole.split()) > 4: return None  # advice, not a name
+    return m if len(whole) <= 60 and '.' not in whole.replace('Dr.', '').replace('Mr.', '').replace('Mrs.', '').replace('St.', '') else None
+
+
 def read_walkthrough(text):
     text = str(text or '')[:2_000_000].replace('\r', '').replace('\t', ' ').replace('\xa0', ' ')
     lines = [re.sub(r'^(.{2,90}?)\s*\[\s*edit(?: source)?\s*(?:\|.*)?\]\s*$', rf'## \1{EDIT}', x) for x in text.split('\n')]; heads = headings(lines)
@@ -278,9 +296,12 @@ def read_walkthrough(text):
         elif mode == 'story' and not step and (guess := next((k for k, p in WORDS if k in ('collect', 'build', 'online') and p.search(title)), '')): holder, mode, under = True, guess, s['look']
         if mode == 'story' and step and (back := BACK.match(title)): last[back.group(1).lower()] = number_of(back.group(2))
         boss = re.match(r'^(?:mini-?|final |optional )?boss(?: fight| battle)?\s*(?:#?\d+)?\s*[:–—-]\s*(.+)$|^(.+?)\s*\((?:mini-?|final |optional )?boss\)$', title, re.I)
+        if (more := boss_in(title)): boss = re.match('(.+)', more.group(2))
+        elif boss and boss.group(1) and boss.group(1)[:1].islower(): continue
         extra = re.match(r'^(?:side[- ]?(?:quest|mission|job)|optional(?: quest| area| boss)?|bonus(?: level| mission)?|secret (?:level|area|mission)|bounty|contract|hunt)\s*(?:#?\d+)?\s*[:–—-]\s*(.+)$', title, re.I)
-        name = (boss and (boss.group(1) or boss.group(2))) or (extra and extra.group(1)) or title
+        name = (boss and next((g for g in boss.groups() if g), '')) or (extra and extra.group(1)) or title
         short = step.group(1).strip() if step and step.group(1) and step.group(1).strip() else name
+        if step and short == title and (under_it := name_below(s['body'])): short = under_it; title = f'{title}, {under_it}'; s['body'] = s['body'][next(n for n, x in enumerate(s['body']) if x.strip() == under_it) + 1:]
         lost = any(LOST.search(x) for x in s['body']); has_text = words(s) > 0
         kind = 'side' if extra else 'story' if boss and mode != 'side' else {'boss': 'side', 'any': ''}.get(mode, mode)
         if not holder and (has_text or step or boss or extra):
@@ -294,7 +315,7 @@ def read_walkthrough(text):
             x = x.strip()
             if not x or len(x) > 400 and not BULLET.match(x): x = x[:400]
             point = BULLET.match(x) or re.match(r'^\d{1,3}[.)]\s+(.+)$', x); said = point.group(1) if point else x
-            if m := re.match(r'^(mini-?|final |optional )?boss(?: fight| battle)?\s*[:–—-]\s*([^.]{2,60})\.?$', said, re.I): add(m.group(2), f'Defeat {m.group(2)}', 'story' if mode == 'story' and (m.group(1) or '').lower() != 'optional ' else 'side', win=(m.group(1) or '').lower() == 'final ')
+            if m := boss_in(said): add(m.group(2), f'Defeat {m.group(2)}', 'story' if mode == 'story' and (m.group(1) or '').lower() != 'optional ' else 'side', win=(m.group(1) or '').lower() == 'final ')
             elif m := re.match(r'^(?:side[- ]?(?:quest|mission)|optional(?: quest| area| boss)?)\s*[:–—-]\s*([^.]{2,110})\.?', said, re.I):
                 bits = re.split(r'\s+[-–—]\s+', m.group(1), maxsplit=1); add(bits[0], bits[1][:1].upper() + bits[1][1:] if len(bits) > 1 else f'Finish {bits[0]}', 'side', missable=lost)
             elif m := re.match(r'^(?:achievement|trophy)(?: unlocked)?\s*[:–—-]\s*(.{2,150})$', said, re.I):
@@ -317,6 +338,36 @@ def read_walkthrough(text):
     if story and not any(r['win'] for r in story): next((r for r in reversed(story) if r.get('sure')), story[-1])['win'] = True
     for r in out: r.pop('sure', None)
     return out
+
+
+def names_in(text):
+    """The names on a page somebody pasted, for the boxes on the page: {'levels', 'bosses', 'collect', 'count', 'part'}."""
+    levels, bosses, collect, part, bare = [], [], [], '', 0
+    for r in read_walkthrough(text):
+        if r['desc'].startswith('Defeat '): bosses.append((r['title'], len(levels), r['win'])); continue
+        if r['kind'] == 'story' and r['desc'].startswith('Complete '):
+            m = re.match(rf'^Complete ({STEP})\b', r['desc'], re.I); part = part or (m.group(1).lower() if m else '')
+            if packs.dull({**r, 'on': True}): bare += 1
+            elif m or not levels or not part: levels.append(r['title'])
+        elif r['kind'] == 'collect' and (m := re.match(rf'^({THINGS})\b', r['title'], re.I)): collect.append(m.group(1).lower())
+        elif r['kind'] == 'collect' and r['parts'] and (m := THING.match(r['parts'][0])): collect.append(m.group(1).lower())
+    many = lambda w: w if w.endswith('s') else re.sub(r'y$', 'ie', w) + 's' if re.search(r'[^aeiou]y$', w) else w + 's'
+    return {'levels': levels, 'bosses': bosses, 'collect': list(dict.fromkeys(many(c) for c in collect))[:4], 'count': bare, 'part': part}
+
+
+def merge_names(form, text):
+    """(the form with what a pasted page adds, what to say about it). A longer list of levels replaces a shorter one; bosses are added."""
+    found = names_in(text); facts = packs.facts_of(form); have = {packs.key(l['name']): l for l in facts['levels']}; same = sum(packs.key(n) in have for n in found['levels'])
+    fresh_levels = len(found['levels']) > len(facts['levels'])
+    levels = [have.get(packs.key(n)) or {'name': n, 'joke': ''} for n in found['levels']] if fresh_levels else facts['levels']
+    known = {packs.key(b['name']): b for b in facts['bosses']}; new = 0
+    for name, at, final in found['bosses']:
+        k = packs.key(name); same += k in known
+        if k not in known: known[k] = {'name': name, 'at': at if fresh_levels or len(levels) == len(found['levels']) else 0, 'final': final and not any(b['final'] for b in known.values())}; new += 1
+        elif not known[k]['at'] and (fresh_levels or len(levels) == len(found['levels'])): known[k]['at'] = at
+    bosses = sorted(known.values(), key=lambda b: b['at'] or 999); mine = {packs.key(c['many']) for c in facts['collect']}
+    facts.update(levels=levels, bosses=bosses, part=found['part'] or facts['part'], collect=facts['collect'] + [{'one': c[:-1], 'many': c, 'n': 0} for c in found['collect'] if packs.key(c) not in mine])
+    return packs.as_form(facts), {'levels': len(levels) if fresh_levels else 0, 'bosses': new, 'same': same, 'count': found['count'] if not levels else 0}
 
 
 # ---------------------------------------------------------------- what goes in, and what each is worth
@@ -393,6 +444,17 @@ def link_steam(rows, official):
     return rows
 
 
+def dealt(r):
+    """What a dare from the deck brings along: which one it is, who and where it's about, and whether it's still sealed."""
+    about = r.get('about') if isinstance(r.get('about'), dict) else {}; about = {k: line(about.get(k), 80) for k in ('level', 'boss', 'hero')}; about = {k: v for k, v in about.items() if v}
+    out = {**({'about': about} if about else {}), **({'dare': r['dare']} if isinstance(r.get('dare'), str) and re.fullmatch(r'[a-z0-9-]{1,30}:[a-z0-9-]{1,60}', r['dare']) else {})}
+    if type(r.get('sealed')) is int and 1 <= r['sealed'] <= 95:
+        out['sealed'] = r['sealed']; spare = r.get('spare') if isinstance(r.get('spare'), dict) else {}
+        if line(spare.get('title'), 90): out['spare'] = {'title': line(spare['title'], 90), 'desc': line(spare.get('desc'), 180)}
+    elif line(r.get('hard'), 180): out['hard'] = line(r['hard'], 180)
+    return out
+
+
 def clean(rows):
     """Rows as they come back from the page, checked."""
     if not isinstance(rows, list) or len(rows) > MOST: raise ValueError(f'A guide can have up to {MOST} achievements.')
@@ -403,7 +465,7 @@ def clean(rows):
         out.append({'id': r['id'] if isinstance(r.get('id'), str) and re.fullmatch(r'[\w.:-]{1,140}', r['id']) else '', 'title': line(r['title'], 90), 'desc': line(r.get('desc'), 180), 'kind': r.get('kind') if r.get('kind') in KINDS else 'side', 'worth': r.get('worth') if r.get('worth') in (1, 2, 3) else 2,
                     'on': r.get('on') is True, 'mine': r.get('mine') is True, 'why': line(r.get('why'), 60), 'parts': [p for p in (line(p, 110) for p in (r.get('parts') if isinstance(r.get('parts'), list) else [])[:200]) if p],
                     'missable': r.get('missable') is True, 'hidden': r.get('hidden') is True, 'win': r.get('win') is True and r.get('kind') == 'story', 'api': str(r.get('api') or '')[:200], 'ref': line(r.get('ref'), 60),
-                    'official': official if type(official) is int and 0 < official <= 2000 else None, 'percent': percent if type(percent) in (int, float) and 0 <= percent <= 100 else None, 'points': 0})
+                    'official': official if type(official) is int and 0 < official <= 2000 else None, 'percent': percent if type(percent) in (int, float) and 0 <= percent <= 100 else None, 'points': 0, **dealt(r)})
     return out
 
 
@@ -458,11 +520,10 @@ def page(game, rows, kind, voice, official=False, appid=0, platform='', code='',
     if not game: raise ValueError('Enter the name of the game.')
     rows = share(rows, kind, official); chosen = [r for r in rows if r['on']]
     if not chosen: raise ValueError('Tick at least one achievement.')
-    code = code_for(game, code); counts, out = {}, []; identify(rows, code)
+    code = code_for(game, code); out = []; identify(rows, code); said = packs.toasts(chosen, voice, game, code, TOASTS[voice])
     for r in chosen:
-        mood = 'win' if r['finish'] else r['kind']; lines = TOASTS[voice][mood]; counts[mood] = counts.get(mood, 0) + 1
-        out.append({'id': r['id'], 'title': r['title'], 'desc': r['desc'], 'points': r['points'], 'kind': r['kind'], 'toast': lines[(counts[mood] - 1) % len(lines)], 'parts': r['parts'],
-                    **{k: r[k] for k in ('missable', 'hidden', 'win', 'ref', 'official', 'percent', 'worth') if r.get(k) and not (k == 'worth' and r[k] == 2)}, **({'api': r['api']} if r['api'] and appid else {})})
+        out.append({'id': r['id'], 'title': r['title'], 'desc': r['desc'], 'points': r['points'], 'kind': r['kind'], 'toast': said[len(out)], 'parts': r['parts'],
+                    **{k: r[k] for k in ('missable', 'hidden', 'win', 'ref', 'official', 'percent', 'worth', 'about', 'dare', 'sealed', 'spare') if r.get(k) and not (k == 'worth' and r[k] == 2)}, **({'api': r['api']} if r['api'] and appid else {})})
     data = {'game': game, 'platform': line(platform, 60), 'type': kind, 'typeName': guides.TYPES[kind][0], 'voice': voice, 'byPoints': bool(official), 'appid': appid, 'kinds': KINDS, 'total': 1000, 'achievements': out, **({'bulk': True} if bulk else {})}
     full = lambda a: f'{a["title"]} - {a["desc"]}' if a['desc'] else a['title']
     linked = [{'api': a['api'], 'id': a['id'], 'title': full(a), 'points': a['points'], 'toast': a['toast']} for a in out if a.get('api')]

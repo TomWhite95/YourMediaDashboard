@@ -25,6 +25,7 @@ jobs:
       - run: python tests/test_lookup.py
       - run: python tests/test_steam.py
       - run: python tests/test_noai.py
+      - run: python tests/test_packs.py
       - run: python tests/test_bulk.py
       - run: python tests/test_covers.py
       - run: python tests/test_own.py

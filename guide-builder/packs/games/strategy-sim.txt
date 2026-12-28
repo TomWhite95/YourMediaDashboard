@@ -1,0 +1,682 @@
+== Age of Empires II
+also: Age of Empires 2, Age of Empires II: Definitive Edition, Age of Empires II: The Age of Kings
+on: PC, PS2, Xbox One, Xbox Series
+year: 1999
+kind: strategy
+part: campaign
+hero: your civilisation
+levels: William Wallace | Joan of Arc | Saladin | Genghis Khan | Barbarossa
+weapons: trebuchet | paladin | mangonel | monk
+enemies: wild boar | wolves
+collect: relic/relics
+hard: Hardest
+friends: your scout
+dare: s1 Wololo :: Convert somebody important
+dare: c2 Town Centre Rush :: Win or lose very quickly, on purpose
+dare: s1 Eleven :: Taunt the computer until it feels bad
+dare: c2 Wonderful :: Win with a Wonder
+dare: c1 Killed by a Boar :: Lose a villager to lunch
+
+== StarCraft
+also: StarCraft: Brood War
+on: PC
+year: 1998
+kind: strategy
+part: episode
+hero: your commander
+levels: Rebel Yell | Overmind | The Fall
+friends: Raynor | Kerrigan | Tassadar | Zeratul | Fenix
+weapons: Siege Tank | Battlecruiser | Carrier | Zergling
+enemies: Zerg | Protoss | Terrans
+bosses: The Overmind @3!
+dare: c2 Zergling Rush :: Win before the other side is ready
+dare: c2 Nuclear Launch Detected :: Land a nuke
+dare: s1 Yes, Commander? :: Click on a unit until it loses its temper
+dare: c2 Additional Pylons :: Get to the very top of your supply limit
+
+== Warcraft III: Reign of Chaos
+also: Warcraft 3, Warcraft III
+on: PC
+year: 2002
+kind: strategy | rpg
+part: campaign
+hero: your hero
+levels: The Scourge of Lordaeron | Path of the Damned | The Invasion of Kalimdor | Eternity's End
+friends: Arthas | Jaina | Thrall | Tyrande | Uther | Cairne
+bosses: Archimonde @4!
+enemies: the Undead | the Burning Legion | creeps
+dare: c2 Frostmourne Hungers :: Take the sword
+dare: s1 Something Need Doing? :: Annoy a peon
+dare: s1 Exploding Sheep :: Keep clicking until something bursts
+dare: c2 Last Stand :: Hold the World Tree until the timer runs out
+
+== Command & Conquer: Red Alert 2
+also: Red Alert 2, Command and Conquer Red Alert 2
+on: PC
+year: 2000
+kind: strategy
+part: campaign
+hero: your commander
+levels: The Allied campaign | The Soviet campaign
+friends: Tanya | Lieutenant Eva | Yuri | Sofia
+weapons: Prism Tank | Kirov Airship | Apocalypse Tank | Tesla Trooper | Chrono Legionnaire
+enemies: conscripts | giant squid
+dare: s1 Kirov Reporting :: Send five of them, slowly
+dare: s1 Attack Dog on a Boat :: Send a dog somewhere it shouldn't be
+dare: c2 Tanya's Day Out :: Destroy a building with one very confident woman
+dare: s1 Landmark Decision :: Blow up something people take photos of
+
+== Command & Conquer
+also: Command and Conquer, Tiberian Dawn
+on: PC, PlayStation, Saturn, Nintendo 64
+year: 1995
+kind: strategy
+part: campaign
+hero: your commander
+levels: The GDI campaign | The Brotherhood of Nod campaign
+bosses: Kane
+weapons: Mammoth Tank | Ion Cannon | Obelisk of Light | engineer
+collect: Tiberium
+dare: c2 Building Sold :: Capture an enemy building with an engineer
+dare: c2 Commando :: Clear a map with one man
+dare: s1 Sandbag Diplomacy :: Wall the enemy in with sandbags
+
+== Sid Meier's Civilization
+also: Civilization V, Civilization VI, Civilization IV, Civ 5, Civ 6, Civilization 5, Civilization 6
+on: PC, Switch, mobile
+kind: grand
+hero: your civilisation
+enemies: barbarians | Gandhi
+friends: a city-state
+collect: wonder/wonders | Great Person/Great People
+hard: Deity
+goal: First Settler :: Found your capital
+goal: Out of the Dark :: Reach a new era before everybody else
+goal: Empire :: Hold six cities at once
+goal: Victory :: Win a game, any way you like
+dare: s1 Our Words Are Backed :: Find out what Gandhi is like when he's cross
+dare: c2 Barbarians at the Gate :: Nearly lose your capital to somebody with a club
+dare: c2 To the Stars :: Win by leaving the planet
+dare: s1 One More Turn, He Said :: Finish a game in one sitting
+
+== XCOM: Enemy Unknown
+also: XCOM, XCOM Enemy Unknown
+on: PC, PS3, Xbox 360, mobile
+year: 2012
+kind: tactics
+hero: your squad
+bosses: the Uber Ethereal !
+enemies: Sectoids | Thin Men | Mutons | Chryssalids | Cyberdiscs
+friends: Dr. Vahlen | Dr. Shen | Central Officer Bradford
+hard: Classic
+collect: Meld canister/alien artefacts
+goal: First Contact :: Finish your first mission
+goal: Live and Kicking :: Capture an alien
+goal: Base Instinct :: Storm the alien base
+goal: Avenger :: Finish the game
+dare: c2 That's XCOM, Baby :: Miss at ninety-five percent or better
+dare: c3 Ironman :: Finish a whole month without going back to a save
+dare: s1 Memorial Wall :: Read the names, and remember them
+dare: c2 Nobody Told the Rookie :: Win a mission with only rookies
+
+== Advance Wars
+on: Game Boy Advance, Switch
+year: 2001
+kind: tactics
+hero: your army
+bosses: Sturm !
+friends: Andy | Max | Sami | Nell
+enemies: Olaf | Grit | Kanbei | Sonja | Eagle | Drake
+weapons: Medium Tank | Bomber | Battleship
+powers: a CO Power
+dare: c2 S for Superb :: Get an S rank on any mission
+dare: c2 Infantry Will Do :: Capture an enemy headquarters without destroying their army
+dare: c2 Fog? What Fog? :: Win in fog without being ambushed
+
+== Fire Emblem: Three Houses
+also: Three Houses
+on: Nintendo Switch
+year: 2019
+kind: tactics | jrpg
+hero: Byleth
+friends: Edelgard | Dimitri | Claude | Bernadetta | Raphael | Hilda | Dedue | Petra | Lysithea
+enemies: the Death Knight | Demonic Beasts
+places: Garreg Mach Monastery | Gronder Field
+collect: lost item/lost items
+hard: Maddening
+goal: Choose a House :: Pick your class, and defend your choice
+goal: White Clouds :: Reach the end of the first half
+goal: Five Years Later :: Meet everyone again
+goal: One Path of Four :: Finish a route
+dare: s1 Perfect Teatime :: Say all the right things over a pot of tea
+dare: s1 Is That Your Glove? :: Return lost property to the wrong person
+dare: c2 Classic, No Rewinds :: Win a chapter without turning back time
+dare: c2 Grand Tournament :: Win a fishing contest
+
+== Theme Hospital
+on: PC, PlayStation
+year: 1997
+kind: management
+hero: you
+levels: Toxicity | Sleepy Hollow | Largeville | Frimpton-on-Sea | Simpleton | Festerville | Greasemere | Longville | Smallbrook | Wrencham | Bridgewater | Croydon-on-Sea
+part: hospital
+enemies: rats | Bloaty Head | Slack Tongue | VIPs
+friends: your handyman
+collect: award/awards
+dare: s1 Patients Are Reminded Not to Die in the Corridors :: Go a month without losing anybody
+dare: s1 Rat Catcher :: Clear out the rats yourself
+dare: c2 Pop! :: Cure ten cases of Bloaty Head
+dare: s1 Hospital Administrator Is Cheating :: Hear that announcement
+
+== RollerCoaster Tycoon
+also: RollerCoaster Tycoon 2, Rollercoaster Tycoon, RollerCoaster Tycoon Classic, OpenRCT2
+on: PC, mobile
+year: 1999
+kind: management | city
+part: park
+hero: you
+levels: Forest Frontiers | Dynamite Dunes | Leafy Lake | Diamond Heights | Evergreen Gardens
+enemies: vandals | puddles of sick
+friends: your handyman
+collect: park award/park awards
+dare: s1 Mr Bones :: Build a ride that goes on far too long
+dare: s1 I Want to Go Home :: Put somebody on a very small island
+dare: c2 Excitement: High :: Build a coaster of your own with an excitement rating over seven
+dare: s1 Daylight Umbrella :: Put up the price of umbrellas when it rains
+dare: c2 No Vomit :: Go a whole year with clean paths
+
+== Zoo Tycoon
+also: Zoo Tycoon: Complete Collection, Zoo Tycoon (2001)
+on: PC
+year: 2001
+kind: management
+hero: you
+friends: your best keeper
+enemies: escaped lions
+collect: species/species
+dare: s1 Somebody Left the Gate Open :: Release something large into the crowd
+dare: s2 Bear Hug :: Make one animal as happy as it can possibly be
+dare: o2 Two by Two :: Have a pair of twelve different animals
+dare: c2 Extinct? :: Look after something that shouldn't exist
+
+== Planet Zoo
+on: PC, PS5, Xbox Series
+year: 2019
+kind: management | sandbox
+hero: you
+friends: your best keeper
+collect: species/species
+enemies: protestors | escaped warthogs
+dare: s1 Warthog Family Tree :: Have far too many warthogs
+dare: s2 Back to the Wild :: Release an animal
+dare: s1 Golden Poo Award :: Clean up an entire habitat
+dare: s2 Room for a Panda :: Build one habitat so good you'd live in it
+
+== The Sims
+also: The Sims 2, The Sims 3, The Sims 4, Sims 4
+on: PC, PS4, Xbox One
+year: 2000
+kind: farming | sandbox
+hero: your Sim
+friends: the neighbours
+enemies: the Social Bunny | the Grim Reaper | a kitchen fire
+goal: Moving In :: Get somebody a home and a job
+goal: Family Matters :: Start a family, or a scandal
+goal: Top of the Ladder :: Reach the top of a career
+dare: s1 Where Did the Ladder Go? :: Go for a swim, and feel guilty
+dare: s1 Woohoo :: You know
+dare: c1 Grilled Cheese :: Set fire to the kitchen making something simple
+dare: s1 Rosebud :: Get suspiciously rich
+dare: s1 Bargain With Death :: Get somebody back
+dare: s2 That's My House :: Build your own home
+
+== Cities: Skylines
+also: Cities Skylines
+on: PC, PS4, Xbox One, Switch
+year: 2015
+kind: city
+hero: you
+enemies: traffic | rubbish | sewage
+friends: Chirper
+collect: Unique Building/Unique Buildings | Monument/Monuments
+goal: Little Hamlet :: Reach your first milestone
+goal: Boom Town :: Become a proper city
+goal: Megalopolis :: Reach the last milestone
+dare: c1 Drinking Water, Technically :: Make everybody ill with one badly placed pipe
+dare: c2 Eighty Percent :: Get your traffic flow to eighty percent
+dare: s1 The Roundabout Will Fix It :: Fix a junction with a roundabout, whether or not it needs one
+dare: s1 Tsunami by Accident :: Do something regrettable with a dam
+
+== SimCity 2000
+also: Sim City 2000
+on: PC, Mac, SNES, PlayStation
+year: 1993
+kind: city
+hero: the Mayor
+enemies: the monster | fires | the transport adviser
+collect: arcology/arcologies
+friends: your advisers
+dare: s1 YOU CAN'T CUT BACK ON FUNDING! :: Cut back on funding
+dare: s1 Llamas :: Find one
+dare: c2 Exodus :: Fill the map with arcologies
+dare: c2 Nuclear Option :: Run a reactor for its whole life without a meltdown
+
+== Stardew Valley
+on: PC, Switch, PS4, Xbox One, mobile
+year: 2016
+kind: farming
+part: season
+hero: your farmer
+levels: Spring | Summer | Fall | Winter
+friends: Abigail | Sebastian | Leah | Haley | Penny | Shane | Linus | Lewis | Robin | Krobus
+enemies: slimes | crows | Pierre's prices
+places: Pelican Town | the Mines | the Skull Cavern | the beach | the Secret Woods | Ginger Island
+collect: bundle/bundles | fish/fish | artefact/artefacts | Stardrop/Stardrops
+powers: an Iridium Sprinkler
+goal: Junimo Friends :: Finish the Community Centre, or give in to Joja
+goal: Year Three :: See what Grandpa thinks
+dare: s1 Mayor Lewis's Lucky Shorts :: Do something unforgivable with them
+dare: c2 Bottom of the Mines :: Reach floor 120
+dare: s1 Passed Out at Two :: Don't make it home
+dare: c2 Legendary Catch :: Land a legendary fish
+dare: s1 Leave Linus Alone :: Be nice to the man in the tent
+
+== Animal Crossing: New Horizons
+also: Animal Crossing
+on: Nintendo Switch
+year: 2020
+kind: farming | casual
+hero: you
+friends: Tom Nook | Isabelle | Blathers | K.K. Slider | Timmy and Tommy | Celeste | Gulliver
+enemies: wasps | tarantulas | your mortgage
+places: the museum | Nook's Cranny | a mystery island
+collect: fossil/fossils x73 | bug/bugs x80 | fish/fish x80 | sea creature/sea creatures x40 | artwork/works of art x43
+goal: Tent Life :: Pitch your tent
+goal: Resident Services :: Get a proper town hall
+goal: Live at the Plaza :: See K.K. Slider perform
+goal: Debt Free :: Pay off your last loan
+dare: s1 Bitterling Again :: Hear the same terrible pun ten times
+dare: c1 Wasp Face :: Get stung twice in one day
+dare: c2 Stalk Market :: Sell your turnips for a profit
+dare: c2 Tarantula! :: Catch one without fainting
+dare: s1 Redd Flag :: Buy a fake
+
+== Minecraft
+on: Everything
+year: 2011
+kind: sandbox | survival
+hero: you
+bosses: the Ender Dragon | the Wither
+enemies: Creepers | Endermen | Zombies | Skeletons | Ghasts | the Warden
+weapons: diamond pickaxe | bow | trident
+powers: an Elytra
+places: the Nether | the End | a village | an ocean monument | an ancient city | a stronghold
+friends: a wolf | a villager
+collect: music disc/music discs | armour trim/armour trims | advancement/advancements
+goal: Punch a Tree :: Get your first wood
+goal: Survive the Night :: Still be there in the morning
+goal: Diamonds! :: Mine your first diamond
+goal: Hot Down There :: Enter the Nether
+goal: Eye Spy :: Find a stronghold
+goal: The End? :: Beat the Ender Dragon
+dare: c1 Aw, Man :: Lose something you built to a Creeper
+dare: s1 Never Dig Straight Down :: Dig straight down
+dare: s1 Pig Rodeo :: Ride a pig somewhere important
+dare: c2 Ghast Tennis :: Send a fireball back
+dare: s2 Dirt Hut to Mansion :: Replace your first house, but keep it
+dare: s1 Good Dog, Very Square :: Tame a wolf
+
+== Terraria
+on: PC, PS4, Xbox One, Switch, mobile
+year: 2011
+kind: sandbox | survival | metroidvania
+hero: you
+bosses: Eye of Cthulhu | Eater of Worlds or Brain of Cthulhu | Queen Bee | Skeletron | Wall of Flesh | The Twins | The Destroyer | Skeletron Prime | Plantera | Golem | Lunatic Cultist | Moon Lord !
+weapons: Zenith | Minishark | Terra Blade
+friends: the Guide | the Nurse | the Merchant | the Angler
+enemies: slimes | goblins | Demon Eyes
+places: the Dungeon | the Underworld | the Jungle | the Corruption | a floating island
+collect: Life Crystal/Life Crystals | pet/pets
+dare: s1 Sorry, Guide :: Feed the Guide to the Wall of Flesh
+dare: c2 Meteor Shower :: Mine a meteorite
+dare: s2 Every Room Taken :: Give twelve people somewhere to live
+dare: s1 Fishing for the Angler :: Do a rude child a favour
+
+== Factorio
+on: PC, Switch
+year: 2020
+kind: sandbox | strategy
+hero: the Engineer
+bosses: the rocket launch
+enemies: Biters | Spitters | your own spaghetti
+powers: a construction robot
+collect: science pack/science packs
+goal: Red Science :: Automate your first science
+goal: Oil Be Back :: Get oil working
+goal: Blue Circuits :: Automate something you've been making by hand
+goal: Lift-Off :: Launch a rocket
+dare: s1 Spaghetti :: Take a picture of the worst corner of your factory
+dare: c1 Hit by a Train :: Your own train
+dare: c2 No More Hand-Crafting :: Go an hour without making anything yourself
+dare: c2 Lazy Bastard, Politely :: Let the machines do all of it
+
+== Subnautica
+on: PC, PS4, Xbox One, Switch
+year: 2018
+kind: survival | openworld | horror
+hero: you
+enemies: Reaper Leviathans | Crashfish | Ghost Leviathans | Stalkers | Bonesharks
+places: the Safe Shallows | the Kelp Forest | the Grassy Plateaus | the Lost River | the Lava Zone | the Aurora | the Floating Island
+collect: blueprint/blueprints | data box/data boxes
+friends: a Cuddlefish
+powers: the Seamoth | the Prawn Suit | the Cyclops
+goal: Aurora Boreal Kaboom :: Watch it happen
+goal: Seamoth :: Get your own wheels, without the wheels
+goal: Not Alone :: Find somebody else's base
+goal: Cured :: Get well
+goal: Homeward :: Leave
+dare: c1 Detecting Multiple Leviathans :: Ignore the warning
+dare: c2 Dead Zone :: Go somewhere far too deep, and come back
+dare: s1 Room With a View, Underwater :: Build a room made mostly of glass
+dare: s1 Hug a Cuddlefish :: Hatch something lovely
+
+== Valheim
+on: PC, Xbox One, Xbox Series
+year: 2021
+kind: survival | sandbox
+hero: your Viking
+bosses: Eikthyr | The Elder | Bonemass | Moder | Yagluth | The Queen !
+enemies: trolls | greydwarves | deathsquitos | fulings | falling trees
+friends: Haldor | Hugin
+places: the Meadows | the Black Forest | the Swamp | the Mountains | the Plains | the Mistlands | the Ocean
+collect: boss trophy/boss trophies
+dare: c1 Timber! :: Be killed by your own tree
+dare: c2 Troll Lumberjack :: Let a troll do your woodcutting
+dare: c1 Deathsquito :: Find out why it's called that
+dare: s2 Longhouse :: Build a proper hall, with a proper fire and a proper chimney
+
+== Don't Starve
+on: PC, PS4, Xbox One, Switch, mobile
+year: 2013
+kind: survival
+hero: Wilson
+bosses: Deerclops | Bearger | Dragonfly
+enemies: Charlie | hounds | Tallbirds | tentacles
+friends: Chester | the pigs
+collect: Thing/Things
+goal: Twenty-One Days :: See winter arrive
+goal: Spring at Last :: Survive a whole winter
+goal: Things, Assembled :: Put the Wooden Thing together
+dare: c1 Who Turned Out the Lights? :: Let the fire go out
+dare: s1 Beard Science :: Grow something useful
+dare: s1 Beefalo Bodyguards :: Hide behind something hairy
+dare: c1 Starved :: Do the one thing it told you not to
+
+== Hades
+on: PC, Switch, PS4, PS5, Xbox One
+year: 2020
+kind: roguelike | brawler
+part: region
+hero: Zagreus
+levels: Tartarus | Asphodel | Elysium | The Temple of Styx
+bosses: The Fury Sisters @1 | The Bone Hydra @2 | Theseus and the Minotaur @3 | Hades @4!
+weapons: Stygius | Varatha | Aegis | Coronacht | Malphon | Exagryph
+powers: a Boon | the dash
+friends: Cerberus | Nyx | Achilles | Dusa | Megaera | Thanatos | Sisyphus | Eurydice | Skelly
+collect: keepsake/keepsakes | prophecy/prophecies | companion/companions
+dare: s1 Good Boy, Good Boy, Good Boy :: Pet all three heads
+dare: c2 There Is No Escape :: Escape
+dare: c2 Champion Heckler :: Beat Theseus while he's still talking
+dare: s2 Nectar for Everybody :: Give ten different people a present
+
+== The Binding of Isaac: Rebirth
+also: The Binding of Isaac, Binding of Isaac
+on: PC, PS4, Switch, Xbox One
+year: 2014
+kind: roguelike | shmup
+hero: Isaac
+bosses: Monstro | Mom | Mom's Heart | Satan | Isaac | ??? !
+weapons: tears | bombs
+friends: Magdalene | Cain | Judas | Eve | Steven
+collect: item/items
+enemies: Horf | Pooters | flies
+dare: c2 Deal With the Devil :: Trade health for something wicked
+dare: c1 The Bomb Was a Bad Idea :: Blow yourself up looking for a secret room
+dare: s1 What Does This Do? :: Pick something up with no idea what it is
+dare: c2 Mum's the Word :: Beat Mom without taking damage from her foot
+
+== Slay the Spire
+on: PC, Switch, PS4, Xbox One, mobile
+year: 2019
+kind: card | roguelike
+part: act
+hero: your character
+levels: The Exordium | The City | The Beyond
+bosses: The Guardian @1 | Hexaghost @1 | The Slime Boss @1 | The Champ @2 | The Automaton @2 | The Collector @2 | The Awakened One @3 | Donu and Deca @3 | The Time Eater @3
+friends: Ironclad | Silent | Defect | Watcher | Neow
+enemies: Gremlin Nob | Lagavulin | Snecko
+collect: relic/relics
+dare: c2 Snecko Eye :: Take it, and accept what happens
+dare: c2 Infinite :: Build a turn that never has to end
+dare: c2 Don't Pick Up Curses :: Win an act without adding a bad card
+dare: c1 One Damage Short :: Lose by the smallest amount possible
+
+== Balatro
+on: PC, PS4, PS5, Xbox One, Switch, mobile
+year: 2024
+kind: card | roguelike
+hero: your deck
+bosses: a Boss Blind
+collect: Joker/Jokers x150 | Tarot card/Tarot cards | deck/decks
+weapons: Joker
+powers: a Planet card
+goal: Small Blind, Big Dreams :: Reach ante four
+goal: Ante Eight :: Win a run
+goal: Royal Treatment :: Win on a harder stake
+dare: c2 Naneinf-ish :: Score more than a million in one hand
+dare: c2 Pair Programming :: Win a run playing mostly pairs
+dare: c2 High Card, Higher Hopes :: Win a blind with a single card
+dare: s1 It Said "Cavendish" :: Lose a banana, and hope
+
+== Spelunky
+also: Spelunky 2, Spelunky HD
+on: PC, Xbox 360, PS4, Switch
+year: 2012
+kind: roguelike | platformer
+part: area
+hero: the Spelunker
+levels: The Mines | The Jungle | The Ice Caves | The Temple
+bosses: Olmec @4!
+weapons: whip | bombs | shotgun
+friends: the damsel | the shopkeeper
+enemies: arrow traps | spiders | the ghost
+collect: journal entry/journal entries | gold
+dare: c1 Terrorist! :: Upset a shopkeeper, and regret it instantly
+dare: s1 Damsel Delivery :: Get somebody safely out of three levels running
+dare: c2 Ghost Hunter :: Stay long enough to meet the ghost, and get out
+dare: c1 That Arrow Trap :: Be killed by the one you'd already seen
+
+== FTL: Faster Than Light
+also: FTL
+on: PC, mobile
+year: 2012
+kind: roguelike | space | strategy
+part: sector
+hero: your crew
+bosses: the Rebel Flagship !
+weapons: Burst Laser | Ion Blast | boarding party
+powers: cloaking
+enemies: Rebels | Pirates | giant alien spiders
+collect: ship/ships x10
+dare: c1 Giant Alien Spiders Are No Joke :: Lose somebody to them
+dare: c2 Open the Doors :: Put out a fire by letting all the air out
+dare: c2 Repo Men :: Win a fight without damaging their ship
+dare: s1 Named After You :: Name the crew after your friends, and break the news gently
+
+== Dead Cells
+on: PC, Switch, PS4, Xbox One, mobile
+year: 2018
+kind: roguelike | metroidvania
+hero: the Prisoner
+bosses: The Concierge | Conjunctivius | The Time Keeper | The Hand of the King !
+places: the Prisoners' Quarters | the Promenade of the Condemned | the Toxic Sewers | the Ramparts | Stilt Village | the Clock Tower | High Peak Castle
+powers: the roll
+collect: blueprint/blueprints | rune/runes | Boss Stem Cell/Boss Stem Cells
+friends: the Collector
+dare: c2 Two Minutes :: Get through the timed door
+dare: c2 Not a Hit in Sixty :: Kill sixty things without being touched
+dare: s1 Frying Pan :: Win with something from a kitchen
+
+== World of Warcraft
+also: WoW, World of Warcraft Classic
+on: PC
+year: 2004
+kind: mmo
+hero: your character
+places: Elwynn Forest | Durotar | the Barrens | Stranglethorn Vale | Orgrimmar | Stormwind | Ironforge
+bosses: Hogger | Edwin VanCleef | Ragnaros | Onyxia
+enemies: murlocs | rare spawns
+collect: mount/mounts | pet/pets
+friends: your guild
+dare: c2 Hogger :: Beat him alone, eventually
+dare: s1 Mrglglrgl :: Be chased by more murlocs than you started with
+dare: n1 LEEEROY :: Charge in before anyone's ready
+dare: s1 The Long Boat :: Take a boat you could have flown over
+
+== Kerbal Space Program
+also: KSP
+on: PC, PS4, Xbox One
+year: 2015
+kind: space | sandbox
+hero: Jebediah
+friends: Jebediah | Bill | Bob | Valentina
+places: Kerbin | the Mun | Minmus | Duna | Eve | Jool
+powers: autostrut
+goal: Up Goer :: Leave the atmosphere
+goal: Round and Round :: Get into orbit
+goal: Mun or Bust :: Land on the Mun
+goal: Home Again, Home Again :: Come back from it
+goal: Red Rover :: Reach Duna
+dare: c1 Check Yo' Staging :: Open the parachute at the worst possible time
+dare: s2 Rescue Mission for the Rescue Mission :: Go and get somebody you left behind
+dare: c1 Rapid Unplanned Disassembly :: Explode on the launch pad
+dare: s1 Flag on the Mun :: Plant one with a rude message
+
+== Elite Dangerous
+also: Elite: Dangerous
+on: PC, PS4, Xbox One
+year: 2014
+kind: space
+hero: the Commander
+friends: your ship
+places: Sol | Sagittarius A* | Beagle Point | Hutton Orbital
+enemies: pirates | Thargoids | the station's mail slot
+goal: Learner Pilot :: Dock without help
+goal: Millionaire :: Earn your first million
+goal: Out There :: Travel a thousand light years from home
+dare: s1 The Hutton Run :: Fly for well over an hour to a very small station
+dare: c1 Speeding Fine :: Bounce off the way in
+dare: c2 Silent Running, Actually :: Smuggle something past a scan
+dare: s2 First Discovered By :: Put your name on something nobody's seen
+
+== Descenders
+on: PC, PS4, PS5, Xbox One, Switch, Xbox Series
+year: 2019
+kind: sports | roguelike
+hero: your rider
+part: world
+levels: Highlands | Forest | Canyon | Peaks
+collect: Rep | item/items
+dare: c2 Backflip, Then Bail :: Do something spectacular, then ruin it
+dare: c2 No Brakes, Descending :: Finish a hill without braking
+dare: c2 Dream Jump :: Land the jump at the end of a world
+dare: s1 Fancy Dress Downhill :: Ride as something ridiculous
+
+== Lemmings
+on: Amiga, PC, everything
+year: 1991
+kind: puzzle | strategy
+part: rating
+hero: you
+levels: Fun | Tricky | Taxing | Mayhem
+powers: a blocker | a bridge builder | a basher | a floater
+friends: one very brave blocker
+collect: lemming/lemmings
+dare: c2 Not One Lemming Lost :: Finish a level with everybody saved
+dare: s1 Oh No! :: Press the button that does what you think it does
+dare: s1 We All Fall Down :: Watch a disaster from start to finish
+dare: s1 His Name Was Gary :: Leave one blocker behind, and say a few words
+
+== The Witness
+on: PC, PS4, Xbox One, mobile
+year: 2016
+kind: puzzle
+part: area
+hero: you
+levels: Glass Factory | Symmetry Island | Quarry | Desert Ruins | Shady Trees | Marsh | Monastery | Keep | Town | Jungle | Bunker | Swamp | Treehouses | The Mountain
+collect: laser/lasers x11 | audio recording/audio recordings | environmental puzzle/environmental puzzles
+dare: s1 Lines Everywhere :: See one in real life after you've stopped playing
+dare: c2 The World Is a Puzzle :: Draw a line on something that isn't a panel
+dare: c2 Grieg :: Try the challenge in the mountain
+dare: s1 Pencil and Squared Paper :: Solve one off the screen
+
+== Baba Is You
+on: PC, Switch, mobile
+year: 2019
+kind: puzzle
+part: area
+hero: Baba
+levels: The Lake | Solitary Island | Temple Ruins | Forest of Fall | Deep Forest | Rocket Trip | Flower Garden | Volcanic Cavern | Mountaintop
+powers: undo
+collect: blossom/blossoms | spore/spores
+friends: Keke
+dare: c2 You Is Win :: Finish a level by becoming the prize
+dare: s1 Baba Is Not You :: Delete yourself by accident
+dare: c2 Rock Is You :: Finish a level as something that isn't Baba
+
+== PowerWash Simulator
+also: Power Wash Simulator
+on: PC, PS4, PS5, Xbox One, Switch
+year: 2022
+kind: jobs | casual
+hero: you
+places: Muckingham
+weapons: washer
+collect: job/jobs
+goal: Van Life :: Clean your own van
+goal: Regular Customer Base :: Finish ten jobs
+goal: Lost City :: Finish the career
+dare: s1 Ding! :: Do something small just for the noise
+dare: c2 No Soap :: Finish a job without using any soap
+dare: s1 Drew Something Rude :: Write a message before you wash it off
+dare: c2 The Last Speck :: Find it without any help
+
+== Euro Truck Simulator 2
+also: ETS2
+on: PC
+year: 2012
+kind: jobs
+hero: you
+places: Calais | Duisburg | Dover | Rotterdam | Prague | Milan
+friends: your truck
+powers: skipping the parking
+enemies: roundabouts | the speed cameras
+goal: First Load :: Deliver something in somebody else's lorry
+goal: My Own Cab :: Buy your first truck
+goal: Boss :: Hire somebody
+dare: c2 Reverse Park, Unaided :: Do the hard parking option in one go
+dare: s1 Drive on the Left :: Cross into Britain, and forget
+dare: s1 Local Radio, Local Potholes :: Listen to a station from the country you're in
+dare: c1 Asleep at the Wheel :: Ignore every yawn
+
+== Ikaruga
+on: Dreamcast, GameCube, Xbox 360, PC, Switch, PS4
+year: 2001
+kind: shmup
+part: chapter
+hero: your ship
+levels: Ideal | Trial | Faith | Reality | Metempsychosis
+powers: switching colour
+dare: c2 Drink It In :: Fly through a wall of bullets of your own colour
+dare: c2 Chain Gang :: Get a chain of ten
+dare: c2 Dot Eater :: Reach a boss without firing a shot

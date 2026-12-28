@@ -1,0 +1,59 @@
+name: Share a game pack
+description: You've listed the levels, bosses and more for a game, so other people can build a guide for it without AI.
+title: "Pack: "
+labels: ["packs-pending"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! A pack is a small text file of names. It lets anyone deal a proper guide for that game. [How to make one](https://github.com/TomWhite95/YourMediaDashboard/blob/main/docs/MAKING-A-GOOD-GUIDE.md#making-a-game-pack).
+
+        Put the game's name in the title above. Your pack starts as **pending**. Once it has been checked, it comes with the next version of the dashboard. Everything here is public.
+  - type: checkboxes
+    id: warning
+    attributes:
+      label: "⚠ Not verified yet"
+      description: This stays on the page as a warning to other people.
+      options:
+        - label: Nobody has checked this pack yet. Anyone who uses it does so at their own risk.
+          required: true
+  - type: textarea
+    id: pack
+    attributes:
+      label: The pack
+      description: Open your pack file, copy all of it, and paste it here.
+      placeholder: |
+        == Claw
+        kind: platformer
+        levels: La Roca | The Battlements
+        bosses: Le Rauxe @2
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: by
+    attributes:
+      label: Made by
+      description: The name you'd like shown with it.
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How did you check the names?
+      options:
+        - I've played it, and checked them in the game
+        - I looked them up
+        - An AI made it, and I've checked every name
+        - An AI made it, and I haven't checked it all
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before you send it
+      options:
+        - label: It only has names in it. I wrote the dares myself, or with an AI, and didn't copy them.
+          required: true
+        - label: It has nothing hateful or private in it.
+          required: true

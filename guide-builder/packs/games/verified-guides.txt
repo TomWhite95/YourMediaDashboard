@@ -1,0 +1,464 @@
+# Games that also have a verified guide. The names here were compared with those guides.
+
+== Middle-earth: Shadow of Mordor
+also: Shadow of Mordor, Middle Earth Shadow of Mordor
+on: PC, PS4, Xbox One, PS3, Xbox 360
+year: 2014
+kind: openworld | stealth | brawler
+hero: Talion
+bosses: The Hammer | The Tower | The Black Hand !
+weapons: Urfael | Acharn | Azkar
+powers: Shadow Strike | Combat Drain | Brand
+enemies: captains | caragors | graugs | ghûls | warchiefs
+friends: Celebrimbor | Ratbag | Hirgon | Torvin | Lithariel | Gollum
+places: Udûn | Núrnen
+collect: artefact/artefacts | Ithildin/Ithildin
+goal: The Spirit of Mordor :: Meet the wraith you're now stuck with
+goal: Friends in Low Places :: Help Ratbag up the ladder
+goal: New Horizons :: Reach Núrnen
+goal: Not Simply Walking :: Finish the story
+dare: s1 Promotion Prospects :: Get killed by a nobody, and watch his career take off
+dare: c2 Held a Grudge :: Settle things with the orc who killed you last time
+dare: c2 Caragor Taxi :: Win a fight without getting off your caragor
+dare: c2 Shaved Head :: Humiliate a captain without killing him
+dare: s2 Office Politics, Orc Edition :: Get one warchief replaced by somebody you control
+
+== Commandos 3: Destination Berlin
+also: Commandos 3
+on: PC, PS2, Xbox
+year: 2003
+kind: tactics | stealth | strategy
+part: campaign
+hero: the squad
+levels: Stalingrad | Central Europe | Normandy
+friends: the Green Beret | the Sniper | the Diver | the Sapper | the Spy | the Thief
+weapons: knife | sniper rifle | bazooka
+powers: a disguise
+dare: c2 Stolen Trousers :: Walk through the middle of a camp in somebody else's uniform
+dare: c2 Snowballs, Not Bullets :: Clear an area without a single gunshot
+dare: s1 Tidy Cupboard :: Hide more than five people in one small space
+dare: c1 Quick Load :: Reload the same ten seconds more times than you'd admit
+
+== LEGO Star Wars: The Complete Saga
+also: LEGO Star Wars, Lego Star Wars The Complete Saga
+on: PC, Wii, Xbox 360, PS3, DS
+year: 2007
+kind: thirdperson | party | casual
+part: episode
+hero: your minifigure
+levels: The Phantom Menace | Attack of the Clones | Revenge of the Sith | A New Hope | The Empire Strikes Back | Return of the Jedi
+collect: minikit/minikits | gold brick/gold bricks x160 | red brick/red bricks | stud/studs
+powers: the Force
+friends: Jar Jar | R2-D2 | Chewbacca | Yoda
+places: the Mos Eisley Cantina
+dare: s1 Cantina Brawl :: Start one, for no reason
+dare: s1 Sorry, Jar Jar :: You know what to do
+dare: c2 True Jedi :: Fill the stud bar on the first go
+dare: s1 Chewie Loses His Temper :: Pull somebody's arms off
+dare: s1 Monster Mash-Up :: Build a character who should never have existed
+
+== 10 Second Ninja
+on: PC
+year: 2014
+kind: platformer | arcade
+hero: the ninja
+collect: star/stars
+weapons: shuriken
+enemies: robots
+dare: c2 Nine Seconds Would Be Nicer :: Shave half a second off a level you've already finished
+dare: c2 Three Throws :: Finish a level without using your sword
+dare: c1 Restart, Restart, Restart :: Try one level thirty times
+
+== Act of War: Direct Action
+also: Act of War
+on: PC
+year: 2005
+kind: strategy
+hero: Task Force Talon
+friends: Jason Richter
+enemies: the Consortium
+weapons: tactical missile
+hard: Hard
+dare: c2 Prisoners of War :: Win using money you made from prisoners
+dare: s1 And... Action! :: Watch a whole cutscene, and enjoy the acting
+dare: c2 Wounded, Not Forgotten :: Get an injured soldier out alive
+
+== Anno 1800
+on: PC, PS5, Xbox Series
+year: 2019
+kind: city | management | strategy
+hero: you
+part: tier
+levels: Farmers | Workers | Artisans | Engineers | Investors
+places: the Old World | the New World | the Arctic | Enbesa
+enemies: pirates | Anne Harlow | strikes
+collect: museum piece/museum pieces | zoo animal/zoo animals
+friends: Archibald Blake | Isabel Sarmento
+goal: World's Fair :: Put on an exhibition
+goal: Overseas :: Settle the New World
+dare: s1 Sausage Supply :: Never let the sausages run out
+dare: c1 Everything Is on Fire :: Lose a street to one small fire
+dare: s1 Read All About It :: Print a newspaper that isn't entirely true
+
+== Arma: Cold War Assault
+also: Arma: Cold War Assault Remastered, Operation Flashpoint, Operation Flashpoint: Cold War Crisis
+on: PC
+year: 2001
+kind: shooter | tactics
+hero: David Armstrong
+friends: Victor Troska | James Gastovski | Robert Hammer | Fowley
+places: Everon | Malden | Kolgujev
+enemies: tanks | helicopters
+bosses: Guba
+dare: c2 Lost in the Woods :: Get back to safety with only a map and a compass
+dare: c1 Two :: Get shot by somebody you never saw
+dare: c2 I Can Drive That :: Steal an enemy vehicle and get home in it
+
+== Assassin's Creed
+also: Assassin's Creed: Director's Cut, Assassin's Creed: Director's Cut Edition, Assassins Creed
+on: PC, PS3, Xbox 360
+year: 2007
+kind: openworld | stealth
+hero: Altaïr
+bosses: Tamir | Garnier de Naplouse | Talal | Abu'l Nuqoud | William of Montferrat | Majd Addin | Jubair | Sibrand | Robert de Sablé | Al Mualim !
+places: Masyaf | Damascus | Acre | Jerusalem | the Kingdom | Arsuf
+collect: flag/flags
+weapons: hidden blade | throwing knives | sword
+powers: blending in
+friends: Malik | Lucy
+dare: s1 Money, Please :: Get out of the way of a very persistent beggar
+dare: c2 Hay There :: Drop from a tower into a cart while being chased
+dare: c2 Holy Orders :: Walk straight past the guards with your head down
+dare: s1 I Do Hope They're Paying You :: Listen to a crier until he annoys you
+
+== Batman: Arkham Knight
+also: Arkham Knight
+on: PC, PS4, Xbox One
+year: 2015
+kind: openworld | stealth | brawler
+hero: Batman
+bosses: the Arkham Knight | Scarecrow !
+weapons: Batarang | Batmobile | Batclaw
+powers: Fear Takedown | Detective Mode
+friends: Oracle | Robin | Nightwing | Catwoman | Alfred | Commissioner Gordon
+places: Bleake Island | Miagani Island | Founders' Island | Panessa Studios | Wayne Tower
+enemies: drones | Riddler
+collect: Riddler trophy/Riddler trophies
+dare: s1 He's Behind You :: Turn round, and find somebody who wasn't there before
+dare: c2 Eject! :: Launch out of the Batmobile and land in a fight
+dare: c2 Three at Once :: Take down three people in one Fear Takedown
+dare: s1 Slap in the Street :: Pay for the parking damage, at least in your head
+
+== Battlefield 1
+on: PC, PS4, Xbox One
+year: 2016
+kind: shooter | online
+part: war story
+hero: you
+levels: Storm of Steel | Through Mud and Blood | Friends in High Places | Avanti Savoia! | The Runner | Nothing is Written
+weapons: bayonet | flamethrower | shovel
+enemies: tanks | the armoured train
+friends: Black Bess | Zara
+collect: field manual/field manuals | Codex entry/Codex entries
+dare: s1 Not Expected to Survive :: Finish the prologue, and read every name
+dare: s1 Pigeon Post :: Be the pigeon
+dare: c2 Shovelled :: Win a fight with a shovel
+
+== Bionic Commando
+on: PC, PS3, Xbox 360
+year: 2009
+kind: thirdperson | platformer
+hero: Nathan Spencer
+bosses: Mohole | Groeder !
+weapons: Tungsten | Bulldog | grenades
+powers: the bionic arm | the Zip Kick
+friends: Super Joe
+places: Ascension City
+collect: collectible/collectibles
+dare: c2 Swing Low :: Cross a whole area without walking
+dare: c2 Fists, Feet and Furniture :: Win a fight by throwing cars at people
+dare: c2 Fall From Grace :: Land from as high as you can
+
+== Bloodstained: Ritual of the Night
+also: Bloodstained
+on: PC, PS4, Xbox One, Switch
+year: 2019
+kind: metroidvania | rpg
+hero: Miriam
+bosses: Vepar | Zangetsu | Craftwork | Andrealphus | Valac | Bathin | Bloodless | Abyssal Guardian | Gebel | Alfred | Orobas | Glutton Train | Doppelganger | Dominique | Bael !
+friends: Johannes | Dominique | Zangetsu
+places: the Galleon Minerva | Arvantville | the Entrance | the Garden of Silence | Dian Cécht Cathedral | the Towers of Twin Dragons | Livre Ex Machina | the Bridge of Evil | the Forbidden Underground Waterway | the Inferno Cave | the Hidden Desert | the Oriental Sorcery Lab | the Den of Behemoths | the Glacial Tomb
+powers: Double Jump | Invert | Dimension Shift
+weapons: Zangetsuto | whip | katana
+collect: shard/shards
+dare: s1 Granny Needs Revenge :: Do something horrible on behalf of a little old lady
+dare: s1 Cooked Everything :: Make a proper meal out of something you killed
+dare: c2 Take Your Hair Seriously :: Beat a boss with ridiculous hair
+dare: s1 Fluffy but Deadly :: Pet something, and be bitten
+
+== Call of Duty: Black Ops II
+also: Call of Duty Black Ops 2, Black Ops 2, Black Ops II
+on: PC, PS3, Xbox 360
+year: 2012
+kind: shooter
+part: mission
+hero: Mason
+levels: Pyrrhic Victory | Celerium | Old Wounds | Time and Fate | Fallen Angel | Karma | Suffer With Me | Achilles' Veil | Odysseus | Cordis Die | Judgment Day
+bosses: Raul Menendez @11!
+friends: Woods | Harper | Farid | Hudson
+weapons: machete | crossbow | sniper rifle
+enemies: drones | horses
+hard: Veteran
+collect: intel/intel x33
+dare: c2 Horseplay :: Win a fight without getting off the horse
+dare: s2 The Best Ending There Is :: Save everybody who can be saved
+dare: c2 No Menu Changes :: Finish a mission with the weapons it gives you
+
+== Heroes of Might and Magic III
+also: Heroes of Might and Magic 3, Heroes of Might and Magic III: Complete, HoMM3, Heroes 3
+on: PC
+year: 1999
+kind: tactics | grand | rpg
+part: campaign
+hero: your hero
+levels: Long Live the Queen | Liberation | Spoils of War | Song for the Father | Dungeons and Devils | Long Live the King | Seeds of Discontent
+friends: Queen Catherine | Gelu | Sandro
+enemies: Black Dragons | Archangels | Archdevils | peasants
+collect: artefact/artefacts
+weapons: Armageddon's Blade
+powers: Town Portal
+places: Erathia
+dare: s1 Just Until Sunday :: Play until the next week begins
+dare: c2 Peasant Uprising :: Win a fight with an enormous pile of the cheapest unit there is
+dare: c2 Fleeing Is a Strategy :: Escape with your hero, and come back angry
+dare: s1 Legs of Legion :: Put together a whole set of something
+
+== Medal of Honor: Allied Assault
+also: Medal of Honor Allied Assault, MOHAA
+on: PC
+year: 2002
+kind: shooter
+part: mission
+hero: Mike Powell
+levels: Lighting the Torch | Scuttling the U-529 | Operation Overlord | Behind Enemy Lines | Day of the Tiger | The Return to Schmerzen
+weapons: M1 Garand | Thompson | sniper rifle
+enemies: snipers | guard dogs
+hard: Hard
+collect: medal/medals
+friends: Manon
+dare: c2 Omaha :: Get off the beach without dying
+dare: c2 Ping! :: Clear a building with only the Garand
+dare: c2 Papers, Please :: Get through the U-boat base without your cover being blown
+dare: c2 Sniper's Last Stand :: Cross the ruined town without taking a hit
+
+== Metro Exodus
+on: PC, PS4, PS5, Xbox One, Xbox Series
+year: 2019
+kind: shooter | survival | horror
+part: chapter
+hero: Artyom
+levels: Moscow | Winter | The Volga | Yamantau | The Caspian | Summer | The Taiga | Autumn | The Dead City
+weapons: Tikhar | Helsing | Bastard | crossbow
+enemies: humanimals | Nosalises | the giant catfish | the Blind Ones
+friends: Anna | Miller | Duke | Damir | Alyosha | Sam | Stepan | Krest
+places: the Aurora
+collect: diary page/diary pages | postcard/postcards
+hard: Ranger Hardcore
+dare: s1 Smoke With the Colonel :: Sit with Miller and say nothing
+dare: s1 All Aboard the Aurora :: Listen to everybody on the train before moving on
+dare: c2 No Hard Feelings :: Get through the Taiga without killing anyone
+dare: s1 Where's the Bear? :: Meet the master of the forest
+
+== Sniper Ghost Warrior Contracts
+also: Sniper: Ghost Warrior Contracts
+on: PC, PS4, Xbox One
+year: 2019
+kind: shooter | stealth
+part: region
+hero: Seeker
+levels: Altai Mountains | Kolchak Harbor | Beketov Valley | Arakcheyev Fortress | Sibirskaya-7 Junction
+weapons: sniper rifle | drone | throwing knives
+enemies: rival snipers | guards
+powers: Mask Mode
+collect: collectible/collectibles
+dare: c2 Two Birds :: Take out two people with one bullet
+dare: c2 Hold Your Breath, Then Let Go :: Hit somebody from further away than you've ever managed
+dare: c2 Not From Up Here :: Finish a contract without using your rifle
+
+== Star Wars Jedi: Fallen Order
+also: Jedi: Fallen Order, Jedi Fallen Order
+on: PC, PS4, PS5, Xbox One, Xbox Series
+year: 2019
+kind: soulslike | metroidvania | thirdperson
+hero: Cal
+bosses: Ninth Sister | Gorgara | Taron Malicos | the Second Sister !
+powers: Force Slow | Force Push | Force Pull | Double Jump
+weapons: lightsaber
+enemies: Purge Troopers | Stormtroopers | Oggdo Bogdo | bounty hunters
+friends: BD-1 | Cere | Greez | Merrin | Saw Gerrera
+places: Bracca | Bogano | Zeffo | Kashyyyk | Dathomir | Ilum
+collect: Life Essence/Life Essences | Force Essence/Force Essences | secret/secrets | plant seed/plant seeds
+hard: Jedi Grand Master
+goal: Union Rules :: Leave Bracca in a hurry
+goal: Bogano :: Open the vault
+goal: Broken and Remade :: Build something important on Ilum
+goal: Vader Was a Bit Much :: Finish the story
+dare: s1 Best Boy :: Say something nice to BD-1
+dare: c1 Oggdo Bogdo Says Hello :: Fall into a hole much too early
+dare: s1 Poncho Collector :: Wear the brightest one you own
+dare: s1 Green Fingers :: Plant everything Greez has room for
+
+== Star Wars: Squadrons
+also: Star Wars Squadrons
+on: PC, PS4, Xbox One
+year: 2020
+kind: space
+hero: your pilot
+friends: Keo | Gunny | Frisk | Grack | Shen | Vonreg | Grey | Lindon Javes | Terisa Kerrill
+weapons: laser cannons | ion bombs
+powers: Dead Drift | power converters
+enemies: TIE fighters | X-wings | Star Destroyers
+collect: medal/medals
+dare: c2 Boost, Drift, Regret :: Turn right round without slowing down
+dare: c2 No Instruments :: Win a fight with the display switched off
+dare: s1 Small Talk Before the War :: Talk to everybody in the hangar
+
+== Suzerain
+on: PC, Switch, mobile
+year: 2020
+kind: story | grand
+part: chapter
+hero: President Rayne
+friends: Petr Vectern | Lucian Galade | Monica | Lileas Graf | Deyr | Symon Holl | Ciara Walda | Gus Manger
+places: Holsord | Sordland | Rumburg | Agnolia | Lachaven | Bergia
+enemies: the Supreme Court | the Old Guard | Rumburg
+collect: decree/decrees
+dare: s1 Family Dinner :: Put your family before the country, once
+dare: c2 Two-Faced :: Promise the same thing to two people who can't both have it
+dare: c2 Balanced Budget, Unbalanced President :: Finish a year without debt
+dare: s2 The Red Phone :: Turn down a very powerful friend
+
+== SWAT 3
+also: SWAT 3: Close Quarters Battle, SWAT 3: Tactical Game of the Year Edition, SWAT 3: Elite Edition
+on: PC
+year: 1999
+kind: shooter | tactics
+hero: the element leader
+weapons: MP5 | shotgun | flashbang | CS gas
+powers: shouting
+enemies: suspects
+friends: your element
+collect: suspect/suspects arrested
+dare: c2 Nobody Shot :: Finish a mission with everybody in handcuffs
+dare: c2 Get Down! :: End a stand-off just by shouting
+dare: c2 By the Book :: Report everything you're supposed to
+
+== The Beast Inside
+on: PC, PS4, Xbox One
+year: 2019
+kind: horror | puzzle | story
+hero: Adam
+friends: Emma | Nicolas
+enemies: the ghosts
+collect: note/notes
+places: the attic | the mine | the inn
+dare: s1 Decoder Ring :: Break a code before you're told how
+dare: s1 It's Only a Diary :: Read it to the very end
+dare: c2 Two Centuries of Screaming :: Finish a chase on the first try
+
+== The Evil Within 2
+also: Evil Within 2
+on: PC, PS4, Xbox One
+year: 2017
+kind: horror | thirdperson | stealth
+hero: Sebastian
+bosses: the Guardian | Obscura | Stefano | Theodore | Myra !
+weapons: Warden Crossbow | handgun | shotgun | knife
+powers: Bottle Break | Ambush
+enemies: the Lost
+friends: Kidman | Sykes | Hoffman | Torres | Lily | Tatiana | O'Neal
+places: Union | the Residential Area | the Business District | the Marrow | the City Hall
+collect: slide/slides | document/documents | locker key/locker keys | mysterious object/mysterious objects
+hard: Nightmare
+dare: s1 Say Cheese, Stefano :: Admire the art, however horrible
+dare: s1 Tatiana Missed You :: Beat your best score in the shooting gallery
+dare: c2 Stay in the Bushes :: Clear a street without being noticed
+dare: s1 Follow the Cat :: Go where the cat goes
+
+== The Witcher
+also: The Witcher: Enhanced Edition, The Witcher 1
+on: PC
+year: 2007
+kind: rpg
+part: chapter
+hero: Geralt
+levels: Prologue | Chapter I | Chapter II | Chapter III | Chapter IV | Chapter V | Epilogue
+bosses: the Beast @2 | the Professor @4 | Azar Javed @5 | Jacques de Aldersberg @7!
+powers: Aard | Igni | Quen | Axii | Yrden
+weapons: silver sword | steel sword
+friends: Triss | Shani | Zoltan | Dandelion | Vesemir | Alvin | Siegfried | Yaevinn
+places: Kaer Morhen | the Outskirts | Vizima | the Swamp | Murky Waters | Old Vizima
+enemies: drowners | barghests | echinopsae | kikimores
+collect: trophy/trophies
+dare: s1 Dice, Then Destiny :: Beat somebody who thinks he can't be beaten at dice
+dare: s1 Fist Full of Teeth :: Win a tavern brawl
+dare: c2 Prepared, for Once :: Beat a monster with the right potion, oil and sign
+dare: s1 One for the Road :: Drink somebody under the table
+
+== The Witcher 2: Assassins of Kings
+also: The Witcher 2, Witcher 2
+on: PC, Xbox 360
+year: 2011
+kind: rpg
+part: chapter
+hero: Geralt
+levels: Prologue | Chapter I | Chapter II | Chapter III | Epilogue
+bosses: the Kayran @2 | the Draug @3 | Saskia the dragon @4 | Letho @2
+powers: Quen | Aard | Igni | Axii | Yrden
+weapons: silver sword | steel sword
+friends: Triss | Roche | Iorveth | Dandelion | Zoltan | Saskia
+places: La Valette Castle | Flotsam | Vergen | Loc Muinne | Henselt's camp
+enemies: endregas | nekkers | trolls | harpies
+dare: s2 The Other Half of the Game :: Pick the side you didn't pick last time
+dare: s1 The Morning After :: Wake up with a tattoo
+dare: s1 Arm Wrestler :: Beat everybody in one place
+dare: c2 Roll With It :: Win a fight against four or more without being hit from behind
+
+== Wreckfest
+on: PC, PS4, PS5, Xbox One, Switch
+year: 2018
+kind: vehicular | racing
+part: championship
+hero: you
+levels: Regional Juniors | National Amateurs | Challengers | Pro Internationals | World Masters
+weapons: school bus
+enemies: combine harvesters | sofas
+collect: car/cars
+places: Bloomfield Speedway | Crash Canyon | Fire Rock Raceway | Hellride
+dare: s1 Sofa So Good :: Race on a sofa
+dare: s1 Lawnmower Massacre :: Win on something meant for grass
+dare: c2 Last Wheel Standing :: Finish a race with fewer wheels than you started with
+dare: c2 Loop the Loop :: Get through the loop on Hellride in one piece
+dare: c2 Head-On :: Survive a hit from somebody coming the other way
+
+== Yakuza 0
+also: Yakuza Zero
+on: PC, PS4, PS3, Xbox One
+year: 2015
+kind: brawler | openworld | rpg
+part: chapter
+hero: Kiryu and Majima
+levels: Bound by Oath | The Real Estate Broker in the Shadows | A Gilded Cage | Proof of Resolve | An Honest Living | The Yakuza Way | A Dark Escape | Tug of War | Ensnared | A Man's Worth | A Murky Riverbed | Den of Desires | Crime and Punishment | Unwavering Bonds | Scattered Light | Proof of Love | Black and White
+bosses: Kuze | Awano | Shibusawa !
+friends: Nishikiyama | Makoto | Tachibana | Oda | Sagawa | Reina | Nugget
+powers: a Heat Action | Beast Style | Breaker Style
+weapons: bicycle | baseball bat
+enemies: Mr. Shakedown | drunks
+places: Kamurocho | Sotenbori | the Cabaret Club Czar | Club Sunshine
+collect: telephone card/telephone cards | substory/substories x100
+dare: s1 Baka Mitai, Sort Of :: Sing something with far too much feeling
+dare: s1 A Chicken Named Nugget :: Win him, and put him in charge of something
+dare: s2 Miracle in Maharaja :: Win a dance-off
+dare: s1 Pocket Circuit Fighter :: Take toy cars much too seriously
+dare: c1 Hello, Mr. Shakedown :: Lose absolutely everything
+dare: c2 Bicycle Repair :: Fix somebody's attitude with a bicycle

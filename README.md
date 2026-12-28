@@ -35,6 +35,7 @@ Achievements, friends, the overlay and the wishlist are all optional.
 |---|---|
 | [Everything it does](docs/USING-IT.md) | Setup, the dashboard, settings, calendar, championships, overlay, wishlist, updating and backups |
 | [Guides and achievements](docs/GUIDES.md) | Ways to get a guide, guide types, which AI to use, and episode guides for TV |
+| [Making a good guide](docs/MAKING-A-GOOD-GUIDE.md) | Tips, writing your own dares, and making a pack for a game |
 | [Connecting friends](docs/CONNECTING-FRIENDS.md) | Linking up, step by step |
 | [Your own address](docs/YOUR-OWN-ADDRESS.md) | Your phone, domains and tunnels, from the beginning |
 | [Privacy and security](docs/PRIVACY.md) | What goes online, and what never does. Steam too |

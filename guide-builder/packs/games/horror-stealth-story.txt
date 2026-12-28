@@ -1,0 +1,494 @@
+== Resident Evil 4
+also: Resident Evil 4 (2005), Resident Evil 4 (2023)
+on: GameCube, PS2, PC, PS4, PS5, Xbox Series
+year: 2005
+kind: horror | thirdperson
+part: area
+hero: Leon
+levels: The Village | The Castle | The Island
+bosses: Del Lago @1 | El Gigante @1 | Chief Mendez @1 | Verdugo @2 | Ramon Salazar @2 | Krauser @3 | Osmund Saddler @3!
+weapons: knife | handgun | shotgun | rifle | rocket launcher
+enemies: Ganados | Regeneradors | Novistadors
+friends: Ashley | Ada | Luis | the Merchant
+collect: treasure/treasures | blue medallion/blue medallions x15
+hard: Professional
+dare: s1 What're Ya Buyin'? :: Spend everything you have in one visit
+dare: c2 Get Down, Mr Kennedy :: Suplex or kick your way out of trouble
+dare: c2 Boat Trip :: Beat Del Lago without falling in
+dare: s1 Free the Dog :: Help a dog, and see if it remembers
+dare: c1 Everybody's Gone to Bingo :: Survive the village until the bell rings
+
+== Resident Evil 2
+also: Resident Evil 2 (1998), Resident Evil 2 (2019)
+on: PlayStation, PC, PS4, Xbox One
+year: 1998
+kind: horror
+part: area
+hero: Leon or Claire
+levels: The Police Station | The Sewers | The Laboratory
+bosses: William Birkin @3!
+weapons: handgun | shotgun | grenade launcher | knife
+enemies: zombies | Lickers | the Tyrant | plants
+friends: Ada | Sherry | Marvin
+collect: file/files
+hard: Hardcore
+dare: c2 Tiptoe :: Walk past a Licker without it noticing
+dare: s1 Footsteps Upstairs :: Hide from the big fella in the hat
+dare: s2 The Other Side :: Play the story again as the other one
+dare: c2 Six Medals, No Bandages :: Open the way out of the station without healing
+
+== Resident Evil
+also: Resident Evil (1996), Resident Evil Remake, Resident Evil HD Remaster
+on: PlayStation, GameCube, PC, PS4, Xbox One
+year: 1996
+kind: horror
+part: area
+hero: Chris or Jill
+levels: The Mansion | The Guardhouse | The Laboratory
+bosses: Yawn @1 | Plant 42 @2 | the Tyrant @3!
+weapons: handgun | shotgun | knife | magnum
+enemies: zombies | Hunters | dogs | crows
+friends: Barry | Rebecca | Wesker
+collect: file/files
+dare: s1 Itchy. Tasty. :: Read somebody's diary
+dare: s1 Down the Corridor :: Walk past those windows
+dare: s1 Jill Sandwich :: Get rescued from a ceiling
+dare: c2 Master of Unlocking :: Go a whole hour without saving
+
+== Resident Evil 7: Biohazard
+also: Resident Evil 7
+on: PC, PS4, Xbox One
+year: 2017
+kind: horror | shooter
+hero: Ethan
+part: area
+levels: The Guest House | The Main House | The Old House | The Testing Area | The Wrecked Ship | The Salt Mine
+bosses: Jack Baker @2 | Marguerite Baker @3 | Eveline @6!
+weapons: axe | handgun | shotgun | flamethrower | chainsaw
+enemies: Molded
+friends: Zoe | Mia
+collect: antique coin/antique coins x18 | Mr. Everywhere/Mr. Everywheres x20
+hard: Madhouse
+dare: c2 Dinner Guest :: Leave the table without finishing your food
+dare: c2 Twenty-One :: Win a very unfair game of cards
+dare: c2 Dad's in the Garage :: Win a chainsaw fight
+
+== Silent Hill 2
+on: PS2, PC, Xbox, PS5
+year: 2001
+kind: horror | story
+hero: James
+part: place
+levels: The Streets | Wood Side Apartments | Blue Creek Apartments | Brookhaven Hospital | The Historical Society | Toluca Prison | The Labyrinth | Lakeview Hotel
+bosses: Pyramid Head @3 | Flesh Lip @4 | Abstract Daddy @7 | Eddie @7 | Mary @8!
+weapons: wooden plank | steel pipe | handgun | shotgun
+enemies: Lying Figures | mannequins | nurses
+friends: Maria | Laura | Angela
+dare: s1 In My Restless Dreams :: Read the letter again
+dare: c1 Where the Sun Don't Shine :: Put your hand somewhere you'd rather not
+dare: s2 The Dog Did It :: See the silliest ending
+dare: c2 Radio Silence :: Get across town without fighting anything
+
+== Amnesia: The Dark Descent
+also: Amnesia
+on: PC, PS4, Xbox One, Switch
+year: 2010
+kind: horror | puzzle
+hero: Daniel
+bosses: Alexander
+enemies: Gatherers | the thing in the water
+collect: tinderbox/tinderboxes | diary page/diary pages
+friends: Agrippa
+places: the Old Archives | the Cellar | the Refinery | the Prison | the Chancel | the Inner Sanctum
+goal: Water Way to Go :: Get through the flooded cellar
+goal: Prison Break :: Get out of the prison
+goal: Orb Weaver :: Finish it, one way or another
+dare: c2 Lights Off :: Cross a dark room without using oil or a tinderbox
+dare: s1 Hello, Cupboard :: Hide in a cupboard for longer than you need to
+dare: c2 Don't Look :: Never look straight at one
+
+== Outlast
+on: PC, PS4, Xbox One, Switch
+year: 2013
+kind: horror | stealth
+hero: Miles
+bosses: Chris Walker | Dr. Trager | the Walrider
+collect: document/documents | note/notes | battery/batteries
+places: the Administration Block | the Prison Block | the Sewer | the Male Ward | the Courtyard | the Female Ward | the Underground Lab
+goal: Front Page :: Get inside Mount Massive
+goal: Little Pig :: Get out of the sewers
+goal: Second Opinion :: Escape from the doctor
+goal: Exposed :: Finish the story
+dare: c2 Under the Bed, Again :: Hide from somebody who's in the same room
+dare: c2 Low Battery :: Get down to your very last battery
+dare: s1 Keep Filming :: Record something you'd rather not see
+
+== Alien: Isolation
+on: PC, PS4, Xbox One, PS3, Xbox 360, Switch
+year: 2014
+kind: horror | stealth
+part: mission
+hero: Amanda Ripley
+enemies: Working Joes | the alien | scared people
+weapons: flamethrower | motion tracker | Molotov | revolver
+friends: Axel | Samuels | Taylor | Waits
+collect: ID tag/ID tags x50 | Nostromo log/Nostromo logs x10
+goal: Welcome to Sevastopol :: Get aboard
+goal: The Quarantine :: Get out of the hospital
+goal: Beacon :: Hear what really happened
+goal: End Transmission :: Finish the story
+dare: c1 Save Point :: Be eaten while saving
+dare: c2 Not a Weapon in Sight :: Finish a mission without hurting anyone or anything
+dare: c2 Let It Handle Them :: Make some noise, and let the alien do the rest
+dare: s1 You're Becoming Hysterical :: Have a chat with a Working Joe
+
+== Dead Space
+on: PC, PS3, Xbox 360, PS5, Xbox Series
+year: 2008
+kind: horror | thirdperson
+part: chapter
+hero: Isaac
+levels: New Arrivals | Intensive Care | Course Correction | Obliteration Imminent | Lethal Devotion | Environmental Hazard | Into the Void | Search and Rescue | Dead on Arrival | End of Days | Alternate Solutions | Dead Space
+bosses: Leviathan @6 | The Hunter @5 | The Slug @8 | The Hive Mind @12!
+weapons: Plasma Cutter | Ripper | Line Gun | Contact Beam
+powers: Stasis | Kinesis
+enemies: Necromorphs | Lurkers | Brutes
+friends: Kendra | Hammond | Nicole
+collect: log/logs | Power Node/Power Nodes
+hard: Impossible
+dare: c2 One Gun :: Finish a chapter with only the Plasma Cutter
+dare: s1 Stomp :: Make absolutely sure it's dead
+dare: c2 Arm's Length :: Kill something with its own arm
+dare: s1 Zero-G Basketball :: Score a few
+
+== Five Nights at Freddy's
+also: FNAF
+on: PC, mobile
+year: 2014
+kind: horror | casual
+part: night
+hero: the night guard
+levels: Night 1 | Night 2 | Night 3 | Night 4 | Night 5 = Pay Day
+enemies: Freddy | Bonnie | Chica | Foxy
+dare: c2 Lights Out at 6 :: Survive a night on your last one percent of power
+dare: s1 Hello? Hello, Hello? :: Listen to the phone, all of it
+dare: c2 Fox in the Corridor :: Shut the door on Foxy just in time
+dare: s1 Boop :: Squeak a certain nose
+
+== Until Dawn
+on: PS4, PS5, PC
+year: 2015
+kind: horror | story
+hero: whoever's still alive
+friends: Sam | Mike | Jessica | Emily | Matt | Ashley | Chris | Josh
+enemies: Wendigos
+collect: totem/totems x30 | clue/clues
+places: the Lodge | the Sanatorium | the Mines | the Cable Car
+goal: Prologue to a Bad Idea :: Finish the first night on the mountain
+goal: Your Move, Doctor :: See Dr. Hill at his worst
+goal: Dawn :: Make it to sunrise
+dare: c3 They All Live :: Get everybody to dawn
+dare: c3 They All... Don't :: Get nobody to dawn
+dare: c2 Don't Move :: Keep perfectly still, every time you're told to
+dare: s1 Wolf at the Door :: Make a friend
+
+== Metal Gear Solid
+on: PlayStation, PC
+year: 1998
+kind: stealth | thirdperson
+hero: Snake
+bosses: Revolver Ocelot | Cyborg Ninja | Psycho Mantis | Sniper Wolf | Vulcan Raven | Metal Gear REX | Liquid Snake !
+weapons: SOCOM | FAMAS | Nikita | PSG1 | Stinger
+powers: the cardboard box
+friends: Otacon | Meryl | Colonel Campbell | Naomi | Mei Ling
+places: Shadow Moses | the Tank Hangar | the Communications Tower | the Snowfield | the Blast Furnace
+collect: dog tag/dog tags
+hard: Extreme
+goal: Dock :: Get into Shadow Moses
+goal: Darpa Chief :: Find the hostages
+goal: Back in the Cold :: Cross the snowfield
+goal: Metal Gear?! :: Stop REX
+dare: c2 Port Two :: Beat Psycho Mantis by moving something
+dare: s1 It's on the Back of the Case :: Find Meryl's frequency
+dare: s1 Box Clever, Snake :: Hide in a cardboard box until somebody's confused
+dare: s1 Huh? Whose Footprints Are These? :: Leave a trail in the snow
+
+== Metal Gear Solid 2: Sons of Liberty
+also: Metal Gear Solid 2, MGS2
+on: PS2, Xbox, PC, PS3
+year: 2001
+kind: stealth | thirdperson
+hero: Raiden
+bosses: Olga Gurlukovich | Fortune | Fatman | Vamp | Metal Gear RAYs | Solidus Snake !
+weapons: M9 | Nikita | Stinger | high-frequency blade
+friends: Pliskin | Otacon | Rosemary | Emma
+collect: dog tag/dog tags
+places: the Tanker | the Big Shell | Arsenal Gear
+goal: The Tanker :: Finish the opening
+goal: Big Shell :: Deal with Fatman's bombs
+goal: Turn the Game Console Off :: Get through Arsenal Gear with your sanity
+goal: Federal Hall :: Finish the story
+dare: s1 Hands Up :: Hold somebody up for their dog tag
+dare: s1 Wet Floor :: Slip on something
+dare: s1 Melons :: Shoot the watermelons in the pantry
+dare: c2 Swimming With Emma :: Get Emma through the water safely
+
+== Metal Gear Solid 3: Snake Eater
+also: Metal Gear Solid 3, MGS3, Metal Gear Solid Delta
+on: PS2, PS3, PS5, PC
+year: 2004
+kind: stealth | thirdperson | survival
+hero: Naked Snake
+bosses: Ocelot | The Pain | The Fear | The End | The Fury | The Sorrow | Colonel Volgin | The Boss !
+weapons: Mk22 | CQC knife | SVD
+powers: camouflage
+friends: EVA | Para-Medic | Major Zero | Sigint
+collect: Kerotan frog/Kerotan frogs x64 | camouflage/camouflages
+goal: Virtuous Mission :: Survive the first jump
+goal: The Cobra Unit :: Get through The End
+goal: Shagohod :: Win the chase
+goal: Debriefing :: Finish the story
+dare: c2 Old Age :: Beat The End without firing a shot at him
+dare: s1 What a Thrill :: Climb the ladder, and appreciate it
+dare: s1 How Does It Taste? :: Eat something nobody should
+dare: s1 Bad Dream :: Save, stop for the night, and come back to somewhere unexpected
+
+== Hitman: Contracts
+also: Hitman Contracts
+on: PC, PS2, Xbox
+year: 2004
+kind: stealth
+part: mission
+hero: Agent 47
+levels: Asylum Aftermath | The Meat King's Party | The Bjarkhov Bomb | Beldingford Manor | Rendezvous in Rotterdam | Deadly Cargo | Traditions of the Trade | Slaying a Dragon | The Wang Fou Incident | The Seafood Massacre | The Lee Hong Assassination | Hunter and Hunted
+weapons: fibre wire | Silverballers | syringe
+powers: a disguise
+dare: c3 Silent Assassin :: Finish any mission with the top rating
+dare: c2 Dressed for the Occasion :: Walk past everyone in the best disguise in the building
+dare: c2 Chef's Special :: Let the food do the work
+
+== Hitman (2016)
+also: Hitman 2016, Hitman World of Assassination, Hitman 3
+on: PC, PS4, Xbox One
+year: 2016
+kind: stealth | immersive
+part: destination
+hero: Agent 47
+levels: Paris | Sapienza | Marrakesh | Bangkok | Colorado | Hokkaido
+weapons: fibre wire | coin | exploding golf ball | fish
+powers: a disguise
+friends: Diana Burnwood
+dare: c3 Silent Assassin, Suit Only :: Finish a mission unseen, in your own clothes
+dare: s1 Coin Collector :: Distract somebody with loose change ten times
+dare: c2 Work of Art :: Get rid of a target without touching them
+dare: s1 On the Catwalk :: Be somebody famous for a minute in Paris
+dare: c2 Something Fishy :: Knock somebody out with a fish
+
+== Tom Clancy's Splinter Cell
+also: Splinter Cell
+on: PC, Xbox, PS2, GameCube
+year: 2002
+kind: stealth
+part: mission
+hero: Sam Fisher
+levels: Police Station | Defense Ministry | Oil Refinery | CIA HQ | Kalinatek | Chinese Embassy | Abattoir | Chinese Embassy 2 | Presidential Palace
+weapons: SC-20K | silenced pistol | sticky camera
+powers: night vision | the split jump
+friends: Lambert | Grim
+dare: c2 Doing the Splits :: Drop on somebody from between two walls
+dare: c2 Not a Trace :: Finish CIA HQ without killing anybody
+dare: s1 Shh, Fisher :: Interrogate somebody who thinks he's funny
+
+== Thief: The Dark Project
+also: Thief, Thief Gold
+on: PC
+year: 1998
+kind: stealth | immersive
+part: mission
+hero: Garrett
+levels: Lord Bafford's Manor | Break from Cragscleft Prison | Down in the Bonehoard | Assassins | The Sword | The Haunted Cathedral | The Lost City | Undercover | Return to the Cathedral | Escape! | Strange Bedfellows | Into the Maw of Chaos
+bosses: the Trickster @12!
+weapons: water arrows | rope arrows | blackjack | moss arrows
+enemies: guards | Burricks | Haunts | Hammerites
+collect: loot
+hard: Expert
+dare: c2 Lights Out, Chaps :: Put out every torch in a room
+dare: s1 Taffer! :: Overhear two guards discussing something ridiculous
+dare: c3 Not a Soul :: Finish Lord Bafford's Manor without being seen or knocking anyone out
+dare: o2 Every Last Coin :: Take all the loot in one mission
+
+== Dishonored
+on: PC, PS3, Xbox 360, PS4, Xbox One
+year: 2012
+kind: stealth | immersive
+part: mission
+hero: Corvo
+levels: Dishonored | High Overseer Campbell | House of Pleasure | The Royal Physician | Lady Boyle's Last Party | Return to the Tower | The Flooded District | The Loyalists | The Light at the End
+bosses: Lord Regent Burrows @6 | Daud @7 | Havelock @9!
+weapons: folding blade | crossbow | spring razor
+powers: Blink | Possession | Bend Time | Devouring Swarm
+enemies: City Watch | Overseers | Weepers | Tallboys
+friends: Emily | Samuel | Piero | the Outsider
+collect: rune/runes | bone charm/bone charms | Sokolov painting/Sokolov paintings
+dare: c3 Clean Hands :: Finish a mission without killing anyone
+dare: s2 Life of the Party :: Sign the guest book at Lady Boyle's
+dare: c2 Shall We Gather for Whiskey? :: Listen to two guards make plans tonight
+dare: c2 Fishy Business :: Swim somewhere as a fish
+dare: c2 Own Medicine :: Let somebody walk into their own trap
+
+== Dishonored 2
+on: PC, PS4, Xbox One
+year: 2016
+kind: stealth | immersive
+part: mission
+hero: Emily or Corvo
+levels: A Long Day in Dunwall | Edge of the World | The Good Doctor | The Clockwork Mansion | The Royal Conservatory | Dust District | A Crack in the Slab | The Grand Palace | Death to the Empress
+bosses: Delilah @9!
+powers: Far Reach | Domino | Doppelgänger | Blink | Possession
+enemies: Clockwork Soldiers | Howlers | witches | bloodflies
+friends: Meagan Foster | Sokolov | the Outsider
+collect: rune/runes | bone charm/bone charms | painting/paintings
+dare: c2 Behind the Walls :: Get through the Clockwork Mansion without the machine knowing
+dare: c2 Jindosh's Riddle :: Solve the lock yourself
+dare: c2 Domino Effect :: Link three people together, and deal with one
+dare: s1 Then and Now :: Change the past, just to see what happens
+
+== Deus Ex
+on: PC, PS2
+year: 2000
+kind: immersive | rpg | stealth
+hero: JC Denton
+bosses: Anna Navarre | Gunther Hermann | Walton Simons | Bob Page !
+weapons: GEP gun | crowbar | dragon's tooth sword | stun prod
+powers: augmentations
+friends: Paul | Jock | Tracer Tong
+places: Liberty Island | Battery Park | Hell's Kitchen | Hong Kong | Paris | Vandenberg | Area 51
+goal: UNATCO :: Finish Liberty Island
+goal: Change of Employer :: Leave UNATCO
+goal: Hong Kong :: Find Tracer Tong
+goal: Area 51 :: Choose the future
+dare: s1 Bathroom Etiquette :: Go in the wrong toilet, and hear about it later
+dare: s1 What a Shame :: Listen to an argument about politics with a barman
+dare: c2 A Bomb! :: Escape something by blowing up the door
+dare: c2 Stay With the Prod :: Get through a mission without killing anyone
+
+== The Secret of Monkey Island
+also: Monkey Island
+on: PC, Amiga
+year: 1990
+kind: adventure
+part: part
+hero: Guybrush
+levels: The Three Trials | The Journey | Under Monkey Island | Guybrush Kicks Butt
+bosses: LeChuck @4!
+friends: Elaine | Stan | the Voodoo Lady | Otis | Herman Toothrot
+places: Mêlée Island | the SCUMM Bar | Monkey Island
+collect: insult/insults
+dare: s1 How Appropriate :: Win a sword fight with nothing but a good comeback
+dare: s1 Rubber Chicken :: Find a use for it
+dare: s1 Look Behind You :: Try it on everyone
+dare: s1 Ten Minutes Underwater :: Test how long Guybrush can hold his breath
+dare: s2 A Used Ship Is Like a Used Car :: Haggle with Stan until you win
+
+== Grim Fandango
+on: PC, PS4, Vita, Switch
+year: 1998
+kind: adventure
+part: year
+hero: Manny
+levels: Year One | Year Two | Year Three | Year Four
+bosses: Hector LeMans @4!
+friends: Glottis | Meche | Salvador
+places: El Marrow | Rubacava | the Petrified Forest | the Edge of the World | the Number Nine station
+dare: s1 Spoken Word :: Recite a poem at the Blue Casket
+dare: s1 My Scythe, I Keep It Next to Where My Heart Used to Be :: Take out your scythe for no reason
+dare: s1 Big Guy :: Hear Glottis sing
+
+== Day of the Tentacle
+on: PC, PS4
+year: 1993
+kind: adventure
+hero: Bernard
+bosses: Purple Tentacle !
+friends: Hoagie | Laverne | Dr. Fred | Green Tentacle
+places: the Mansion, 200 years ago | the Mansion, today | the Mansion, 200 years from now
+goal: The Chron-O-John :: Flush everybody through time
+goal: Plugged In :: Get power to all three time machines
+goal: Purple Reign, Over :: Beat Purple Tentacle
+dare: s1 Founding Fathers :: Change the history of a country for something trivial
+dare: s1 Wait 400 Years :: Solve something by leaving it alone for a very long time
+dare: s1 Best in Show :: Win a contest you've no right to win
+
+== Life Is Strange
+on: PC, PS3, PS4, Xbox 360, Xbox One
+year: 2015
+kind: story | adventure
+part: episode
+hero: Max
+levels: Chrysalis | Out of Time | Chaos Theory | Dark Room | Polarized
+friends: Chloe | Kate | Warren | Joyce
+powers: rewinding time
+places: Arcadia Bay | Blackwell Academy | the Two Whales Diner | the lighthouse | the junkyard
+collect: photo/photos x50
+dare: s1 Go Ape :: Say yes to a film
+dare: s1 Wowser :: Use your powers for something completely petty
+dare: s2 Be There for Kate :: Say the right things when it matters
+dare: s1 Sit Down, Max :: Sit somewhere, and listen to her think
+
+== The Walking Dead
+also: The Walking Dead: Season One, Telltale's The Walking Dead
+on: PC, PS3, Xbox 360, PS4, mobile
+year: 2012
+kind: story | adventure
+part: episode
+hero: Lee
+levels: A New Day | Starved for Help | Long Road Ahead | Around Every Corner | No Time Left
+friends: Clementine | Kenny | Lilly | Carley | Doug | Ben
+dare: s1 Clementine Will Remember That :: Do something you'd want her to copy
+dare: s1 Salt Lick :: Make Larry like you, if you can
+dare: c2 Silence Is an Answer :: Say nothing when somebody demands one
+dare: s1 Keep That Hair Short :: Look after somebody properly
+
+== Phoenix Wright: Ace Attorney
+also: Ace Attorney, Phoenix Wright
+on: DS, PC, PS4, Switch, mobile
+year: 2005
+kind: story | adventure | puzzle
+part: case
+hero: Phoenix
+levels: The First Turnabout | Turnabout Sisters | Turnabout Samurai | Turnabout Goodbyes | Rise from the Ashes
+friends: Maya | Mia | Edgeworth | Gumshoe | Larry
+bosses: Redd White @2 | Manfred von Karma @4 | Damon Gant @5
+dare: c2 Spotless Record :: Finish a trial without a single penalty
+dare: s1 OBJECTION! :: Shout it out loud
+dare: s1 Ladder or Stepladder? :: Settle the argument
+dare: c2 Cross-Examine the Parrot :: Do exactly that
+
+== Firewatch
+on: PC, PS4, Xbox One, Switch
+year: 2016
+kind: story | adventure
+part: day
+hero: Henry
+friends: Delilah
+places: Two Forks Lookout | Jonesy Lake | Thunder Canyon | Cottonwood Creek
+goal: Day One :: Move into your tower
+goal: Keep Calling :: Get to know Delilah
+goal: Fire Over Yonder :: Finish the summer
+dare: s1 Turt Reynolds :: Adopt a turtle
+dare: s1 Out of Film :: Use up the whole disposable camera
+dare: s1 No Comment :: Ignore Delilah, and see what she says
+
+== What Remains of Edith Finch
+also: Edith Finch
+on: PC, PS4, Xbox One, Switch
+year: 2017
+kind: story
+hero: Edith
+friends: Lewis | Molly | Calvin | Barbara | Walter | Sam | Gregory | Gus | Milton
+goal: Molly's Supper :: Finish the first story
+goal: Fish and Daydreams :: Finish Lewis's story
+goal: Family Tree :: Finish the game
+dare: s1 One Hand on the Fish :: Do two jobs at once, badly
+dare: s1 Higher! :: Swing right over the bar
+dare: s1 Read the Walls :: Look at every book in one bedroom

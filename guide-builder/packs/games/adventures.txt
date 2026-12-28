@@ -1,0 +1,394 @@
+== The Legend of Zelda: Ocarina of Time
+also: Ocarina of Time, Zelda Ocarina of Time
+on: Nintendo 64, 3DS
+year: 1998
+kind: thirdperson | puzzle
+part: dungeon
+hero: Link
+levels: Inside the Deku Tree | Dodongo's Cavern | Inside Jabu-Jabu's Belly | Forest Temple | Fire Temple | Water Temple = Boots On, Boots Off | Shadow Temple | Spirit Temple | Ganon's Castle
+bosses: Queen Gohma @1 | King Dodongo @2 | Barinade @3 | Phantom Ganon @4 | Volvagia @5 | Morpha @6 | Bongo Bongo @7 | Twinrova @8 | Ganondorf @9 | Ganon @9!
+weapons: Master Sword | Fairy Bow | Hookshot | Megaton Hammer | Bombchus
+friends: Navi | Saria | Malon | Epona | Sheik
+places: Hyrule Field | Kakariko Village | Kokiri Forest | Lon Lon Ranch | Gerudo Valley | Lake Hylia
+collect: Gold Skulltula/Gold Skulltulas x100 | Piece of Heart/Pieces of Heart x36
+dare: c1 Chicken Dinner :: Hit a cucco until its friends arrive
+dare: s1 Hey! Listen! :: Ignore Navi for a full five minutes
+dare: s2 A Horse of Your Own :: Win Epona
+dare: s2 Biggest Fish in Hyrule :: Catch something worth weighing at the pond
+dare: c2 Dampé's Shadow :: Beat a ghost in a race
+
+== The Legend of Zelda: Majora's Mask
+also: Majora's Mask
+on: Nintendo 64, 3DS
+year: 2000
+kind: thirdperson | puzzle
+part: temple
+hero: Link
+levels: Woodfall Temple | Snowhead Temple | Great Bay Temple | Stone Tower Temple | The Moon
+bosses: Odolwa @1 | Goht @2 | Gyorg @3 | Twinmold @4 | Majora @5!
+collect: mask/masks x24 | Stray Fairy/Stray Fairies | Piece of Heart/Pieces of Heart
+powers: the Deku Mask | the Goron Mask | the Zora Mask | the Bunny Hood
+friends: Tatl | Kafei | Anju | Cremia | Tingle
+places: Clock Town | Romani Ranch | Ikana Canyon | Great Bay
+dare: s3 Anju and Kafei :: Get two people back together with minutes to spare
+dare: s1 Look Up :: Watch the moon from the clock tower on the last night
+dare: c2 They Come at Night :: Defend the ranch
+
+== The Legend of Zelda: The Wind Waker
+also: The Wind Waker, Wind Waker
+on: GameCube, Wii U
+year: 2002
+kind: thirdperson | openworld
+part: dungeon
+hero: Link
+levels: Dragon Roost Cavern | Forbidden Woods | Tower of the Gods | Earth Temple | Wind Temple | Ganon's Tower
+bosses: Gohma @1 | Kalle Demos @2 | Gohdan @3 | Jalhalla @4 | Molgera @5 | Ganondorf @6!
+collect: Triforce Chart/Triforce Charts x8 | Treasure Chart/Treasure Charts | figurine/figurines
+weapons: Master Sword | boomerang | Skull Hammer | Grappling Hook
+friends: the King of Red Lions | Tetra | Medli | Makar | Tingle
+places: Outset Island | Windfall Island | Forsaken Fortress
+dare: s1 Hoy, Small Fry! :: Do a fish a favour
+dare: s1 Pig-Pen :: Annoy a pig until it charges
+dare: s1 Open Sea :: Sail for ten minutes with no destination
+
+== The Legend of Zelda: A Link to the Past
+also: A Link to the Past
+on: SNES, Game Boy Advance
+year: 1991
+kind: thirdperson | puzzle
+part: dungeon
+hero: Link
+levels: Eastern Palace | Desert Palace | Tower of Hera | Hyrule Castle Tower | Palace of Darkness | Swamp Palace | Skull Woods | Thieves' Town | Ice Palace | Misery Mire | Turtle Rock | Ganon's Tower
+bosses: Armos Knights @1 | Lanmolas @2 | Moldorm @3 | Agahnim @4 | Helmasaur King @5 | Arrghus @6 | Mothula @7 | Blind the Thief @8 | Kholdstare @9 | Vitreous @10 | Trinexx @11 | Ganon @12!
+weapons: Master Sword | Hookshot | bug-catching net | Magic Hammer
+collect: Piece of Heart/Pieces of Heart x24
+places: Kakariko Village | the Lost Woods | the Dark World | Death Mountain
+dare: c2 Net Gains :: Send Agahnim's magic back with a bug net
+dare: c1 Moldorm Again :: Get knocked off the edge, and climb all the way back
+dare: s1 Pink Bunny :: Enter the Dark World as a rabbit
+
+== The Legend of Zelda: Breath of the Wild
+also: Breath of the Wild, BOTW
+on: Nintendo Switch, Wii U
+year: 2017
+kind: openworld | thirdperson | survival
+hero: Link
+bosses: Waterblight Ganon | Fireblight Ganon | Thunderblight Ganon | Windblight Ganon | Calamity Ganon !
+powers: Magnesis | Stasis | Cryonis | Remote Bombs | Revali's Gale
+weapons: Master Sword | bow
+enemies: Lynels | Guardians | Hinoxes | Bokoblins
+collect: Korok Seed/Korok Seeds x900 | Shrine/Shrines x120 | Captured Memory/Captured Memories
+friends: Sidon | Riju | Yunobo | Teba | Impa | Hestu
+places: the Great Plateau | Hateno Village | Kakariko Village | Zora's Domain | Goron City | Gerudo Town | Rito Village | Tarrey Town | Eventide Island
+goal: Off the Plateau :: Get the paraglider
+goal: Divine Intervention :: Free all four Divine Beasts
+goal: The Last Memory :: Remember everything
+goal: Calamity Over :: Beat Calamity Ganon
+dare: c2 Return Policy :: Bounce a Guardian's laser back with a pot lid
+dare: c2 Straight to the Castle :: Break into Hyrule Castle much too early
+dare: s1 Wok's This? :: Cook something truly dubious, and eat it
+dare: c2 Snowboard Season :: Shield-surf down a whole mountain
+dare: s2 Son of Son :: Build a town
+dare: s1 Yahaha! :: Find ten Koroks without looking for them
+
+== Tomb Raider
+also: Tomb Raider (1996)
+on: PC, PlayStation, Saturn
+year: 1996
+kind: thirdperson | platformer | puzzle
+hero: Lara
+levels: Caves | City of Vilcabamba | Lost Valley | Tomb of Qualopec | St. Francis' Folly | Colosseum | Palace Midas | The Cistern | Tomb of Tihocan | City of Khamoon | Obelisk of Khamoon | Sanctuary of the Scion | Natla's Mines | Atlantis | The Great Pyramid
+bosses: Pierre @9 | Natla @15!
+weapons: pistols | shotgun | magnums | Uzis
+enemies: wolves | gorillas | crocodiles
+collect: secret/secrets
+dare: c2 Dinosaur? :: Beat the T. rex in Lost Valley with only your pistols
+dare: s1 The Butler Did Nothing :: Look round Lara's house
+dare: c1 Midas Touch :: Climb on the hand
+dare: s1 Swan Dive :: Dive beautifully into something deep
+
+== Tomb Raider II
+also: Tomb Raider 2
+on: PC, PlayStation
+year: 1997
+kind: thirdperson | platformer
+hero: Lara
+levels: The Great Wall | Venice | Bartoli's Hideout | Opera House | Offshore Rig | Diving Area | 40 Fathoms | Wreck of the Maria Doria | Living Quarters | The Deck | Tibetan Foothills | Barkhang Monastery | Catacombs of the Talion | Ice Palace | Temple of Xian | Floating Islands | The Dragon's Lair | Home Sweet Home
+bosses: Marco Bartoli @17!
+weapons: pistols | grenade launcher | harpoon gun | Uzis
+collect: silver, jade or gold dragon/dragons
+friends: Winston
+dare: s1 In You Go, Winston :: Lock the butler in the freezer
+dare: c2 Glass Half Empty :: Cross Venice by boat without wrecking it
+dare: s1 Leave the Monks Alone :: Get through Barkhang Monastery without upsetting anyone
+
+== Uncharted 2: Among Thieves
+also: Uncharted 2
+on: PS3, PS4
+year: 2009
+kind: thirdperson | platformer
+hero: Nathan Drake
+bosses: Lazarević !
+friends: Elena | Chloe | Sully | Tenzin | Harry Flynn
+places: Istanbul | Borneo | Nepal | the train | the Himalayas | Shambhala
+collect: treasure/treasures x101
+hard: Crushing
+goal: Wreck of a Man :: Climb out of the train
+goal: Breaking and Entering :: Rob a museum in Istanbul
+goal: Urban Warfare :: Get across Nepal
+goal: Locomotion :: Reach the front of the train
+goal: Shambhala :: Finish the story
+dare: s1 Marco Polo :: Play in the swimming pool
+dare: s1 Yak Attack :: Pet a yak
+dare: c2 Fists of Drake :: Clear a room without firing a shot
+
+== The Last of Us
+also: The Last of Us Part I
+on: PS3, PS4, PS5, PC
+year: 2013
+kind: thirdperson | stealth | story
+part: season
+hero: Joel
+levels: Summer | Fall | Winter | Spring
+bosses: David @3
+weapons: shiv | bow | shotgun | brick
+enemies: Clickers | Bloaters | Hunters | Runners
+friends: Ellie | Tess | Bill | Henry and Sam
+collect: Firefly pendant/Firefly pendants | comic/comics | artefact/artefacts
+hard: Grounded
+dare: s1 No Pun Intended :: Listen to every joke in Ellie's book
+dare: s1 Giraffe :: Take your time with the giraffes
+dare: c2 Brick, Please :: Win a fight with only a brick
+dare: c2 Don't Make a Sound :: Get past a room of Clickers without waking one
+
+== God of War (2018)
+also: God of War 2018, God of War
+on: PS4, PC
+year: 2018
+kind: thirdperson | brawler
+hero: Kratos
+bosses: The Stranger | Dauði Kaupmaðr | Hræzlyr | Magni and Modi | Baldur ! 
+weapons: Leviathan Axe | Blades of Chaos | Guardian Shield
+powers: Spartan Rage
+friends: Atreus | Mimir | Brok | Sindri | Freya
+places: Midgard | Alfheim | Helheim | Jötunheim | Muspelheim | Niflheim | the Lake of Nine
+collect: Odin's Raven/Odin's Ravens x51 | artefact/artefacts
+hard: Give Me God of War
+goal: A Stranger Calls :: Win the fight outside your own house
+goal: The Mountain, Eventually :: Reach the top
+goal: Back to Hell :: Fetch something from Helheim, twice
+goal: Highest Peak :: Finish the journey
+dare: s1 Boy :: Count how many times he says it in an hour
+dare: s1 Talking Head :: Let Mimir finish a story in the boat
+dare: c3 Nine Sisters :: Beat a Valkyrie
+
+== Shadow of the Colossus
+on: PS2, PS3, PS4
+year: 2005
+kind: thirdperson
+hero: Wander
+bosses: Valus | Quadratus | Gaius | Phaedra | Avion | Barba | Hydrus | Kuromori | Basaran | Dirge | Celosia | Pelagia | Phalanx | Cenobia | Argus | Malus !
+weapons: Ancient Sword | bow
+friends: Agro | Mono
+collect: white-tailed lizard/white-tailed lizards | fruit/fruit
+dare: s1 Good Horse :: Give Agro a pat after every fight
+dare: s1 Off the Edge of the World :: Ride until there's no more land
+dare: c2 Hold On Tight :: Finish a colossus without falling off once
+dare: s1 Sorry :: Feel bad about it
+
+== Grand Theft Auto: Vice City
+also: GTA Vice City, Vice City
+on: PC, PS2, Xbox
+year: 2002
+kind: openworld
+hero: Tommy Vercetti
+bosses: Ricardo Diaz | Lance Vance | Sonny Forelli !
+weapons: chainsaw | Python | minigun | katana
+collect: hidden package/hidden packages x100 | rampage/rampages x35 | unique stunt/unique stunts x36
+friends: Ken Rosenberg | Lance Vance | Umberto Robina | Phil Cassidy
+places: Ocean Beach | Starfish Island | Little Havana | the Malibu Club | Downtown | the airport
+goal: An Old Friend :: Get your feet under the desk
+goal: Rub Out :: Take over the mansion
+goal: Say Hello to the Print Works :: Buy a business, and finish its jobs
+goal: Keep Your Friends Close :: Finish the story
+dare: s1 Radio On, Roof Down :: Drive the length of the beach with the radio up
+dare: c2 Demolition Man, Politely :: Finish the RC helicopter mission first try
+dare: s2 Pizza Boy :: Deliver enough pizzas to be tired of pizza
+dare: c1 Shark Bait :: Remember that Tommy can't swim
+
+== Grand Theft Auto: San Andreas
+also: GTA San Andreas, San Andreas
+on: PC, PS2, Xbox
+year: 2004
+kind: openworld
+hero: CJ
+bosses: Big Smoke | Officer Tenpenny !
+weapons: Tec-9 | minigun | flamethrower | spray can
+collect: tag/tags x100 | snapshot/snapshots x50 | horseshoe/horseshoes x50 | oyster/oysters x50
+friends: Sweet | Ryder | Cesar | Kendl | The Truth | Woozie | Catalina
+places: Grove Street | Los Santos | San Fierro | Las Venturas | Mount Chiliad | Area 69 | Angel Pine
+goal: Grove Street, Home :: Start putting the gang back together
+goal: The Green Sabre :: Find out who your friends are
+goal: Wu Zi Mu :: Make a new life in San Fierro
+goal: Black Project :: Steal something you really shouldn't
+goal: End of the Line :: Finish the story
+dare: c2 All We Had to Do :: Follow the train
+dare: s1 A Number 9 :: Eat until CJ regrets it
+dare: s2 Leg Day :: Get properly muscly, or properly fat
+dare: c2 Learning to Fly :: Finish flying school, and say nothing about it
+dare: c2 Chiliad Challenge :: Ride a bike off the mountain, and live
+
+== Red Dead Redemption
+on: PS3, Xbox 360, PS4, Switch
+year: 2010
+kind: openworld
+hero: John Marston
+bosses: Bill Williamson | Javier Escuella | Dutch van der Linde
+weapons: lasso | Cattleman Revolver | Buffalo Rifle | throwing knives
+powers: Dead Eye
+enemies: cougars | bandits
+collect: treasure/treasures | bounty/bounties
+friends: Bonnie MacFarlane | Marshal Johnson | Nigel West Dickens | Landon Ricketts | Uncle
+places: Armadillo | MacFarlane's Ranch | Thieves' Landing | Chuparosa | Blackwater | Tall Trees
+goal: Exodus in America :: Go and ask Bill nicely
+goal: The Assault on Fort Mercer :: Take the fort
+goal: Far Away :: Ride into Mexico, and let the song finish
+goal: Home at Last :: Go home
+goal: Remember My Family :: Finish what was started
+dare: c2 Cougar! :: Survive a cougar
+dare: s1 Five Finger Fillet :: Win without losing any
+dare: s2 Bear Necessities :: Hunt something bigger than your horse
+dare: s1 Liar, Liar :: Win a game of Liar's Dice
+
+== Batman: Arkham Asylum
+also: Arkham Asylum
+on: PC, PS3, Xbox 360
+year: 2009
+kind: thirdperson | stealth | metroidvania
+hero: Batman
+bosses: Bane | Scarecrow | Killer Croc | Poison Ivy | the Joker !
+weapons: Batarang | explosive gel | line launcher
+powers: Detective Mode
+friends: Oracle | Commissioner Gordon
+places: Intensive Treatment | the Medical Facility | Arkham Mansion | the Penitentiary | the Botanical Gardens
+collect: Riddler trophy/Riddler trophies | interview tape/interview tapes
+goal: Welcome to the Madhouse :: Take the Joker to Arkham. What could go wrong?
+goal: Resist the Fear :: Get out of Scarecrow's head
+goal: Venom :: Beat Poison Ivy
+goal: Party's Over :: End the Joker's party
+dare: c2 Hang Around :: String somebody up from a gargoyle
+dare: c2 Never Saw You :: Clear a room of gunmen without being seen
+dare: s1 It Froze! :: Fall for the joke that looks like a broken game
+dare: c2 Flow :: Keep a combo going for twenty hits
+
+== Batman: Arkham City
+also: Arkham City
+on: PC, PS3, Xbox 360
+year: 2011
+kind: thirdperson | openworld | stealth
+hero: Batman
+bosses: Solomon Grundy | Ra's al Ghul | Mr. Freeze | Clayface !
+weapons: Batarang | freeze blast | grapnel gun
+powers: Detective Mode | gliding
+friends: Alfred | Oracle | Catwoman
+places: Park Row | the Bowery | the Steel Mill | Amusement Mile | Wonder City
+collect: Riddler trophy/Riddler trophies
+goal: Welcome to Arkham City :: Get your suit back
+goal: Cold Shoulder :: Beat Mr. Freeze
+goal: Protocol 10 :: Climb Wonder Tower
+goal: Exit Stage Right :: Finish the story
+dare: c2 Eleven Ways :: Beat Mr. Freeze using something new every time
+dare: s1 Crime Alley :: Pay your respects
+dare: s1 Calendar Man :: Have a chat with somebody who knows the date
+dare: c2 No Feet on the Floor :: Cross the city without landing
+
+== Bully
+also: Bully: Scholarship Edition, Canis Canem Edit
+on: PS2, Xbox 360, PC, Wii
+year: 2006
+kind: openworld
+part: chapter
+hero: Jimmy
+levels: Making New Friends and Enemies | Rich Kid Blues | Love Makes the World Go Round | A Healthy Mind in a Healthy Body, and Other Lies | The Fall and Rise of Jimmy Hopkins
+bosses: Russell @1 | Bif @2 | Johnny Vincent @3 | Ted Thompson @4 | Gary @5!
+weapons: slingshot | stink bombs | itching powder | spud gun
+friends: Petey | Zoe | Russell
+places: Bullworth Academy | Old Bullworth Vale | the carnival
+collect: rubber band/rubber bands x75 | garden gnome/garden gnomes x25 | G&G card/G&G cards x40
+dare: s2 Straight As :: Finish every lesson in one subject
+dare: s1 Cannonball :: Put somebody in a bin
+dare: s1 Snow Day :: Win a snowball fight
+dare: c2 Never Been Caught :: Go a whole school day without a detention
+
+== Assassin's Creed II
+also: Assassin's Creed 2
+on: PC, PS3, Xbox 360
+year: 2009
+kind: openworld | stealth
+hero: Ezio
+bosses: Vieri de' Pazzi | Francesco de' Pazzi | Marco Barbarigo | Rodrigo Borgia !
+weapons: hidden blade | smoke bombs | throwing knives | hidden gun
+collect: feather/feathers x100 | Codex page/Codex pages x30 | glyph/glyphs x20
+friends: Leonardo da Vinci | Mario Auditore | Rosa | Antonio
+places: Florence | Monteriggioni | San Gimignano | Forlì | Venice
+goal: Boys Will Be Boys :: Meet the family
+goal: Last Man Standing :: Put on the robes
+goal: The Pazzi Conspiracy :: Save Lorenzo
+goal: Benvenuto a Venezia :: Reach Venice
+goal: In Bocca al Lupo :: Finish the story
+dare: s1 Requiescat in Pace :: Take the biggest leap in Florence
+dare: s1 It's-a Me :: Meet Uncle Mario
+dare: c2 Two at a Time :: Take out two guards at once with both blades
+dare: s1 Hug a Genius :: Say yes when Leonardo wants a hug
+
+== Beyond Good & Evil
+also: Beyond Good and Evil
+on: PC, PS2, Xbox, GameCube, Xbox 360
+year: 2003
+kind: thirdperson | stealth
+hero: Jade
+friends: Pey'j | Double H | Secundo
+weapons: Dai-jo staff
+places: Hillys | Black Isle | the Nutripills Factory | the Slaughterhouse | Selene
+collect: pearl/pearls x88 | animal photo/animal photos x56
+goal: Lighthouse Keeper :: Save the children
+goal: IRIS :: Get your first proper story
+goal: The Truth Comes Out :: Finish your report
+goal: Moonshot :: Finish the game
+dare: s1 Say Cheese, Spider :: Take a picture of something while it's attacking you
+dare: s1 Air Hockey Hustler :: Win at the bar
+dare: s1 Propaganda! :: Listen to the song in the Akuda Bar all the way through
+
+== Red Dead Redemption 2
+on: PS4, Xbox One, PC
+year: 2018
+kind: openworld
+part: chapter
+hero: Arthur
+levels: Colter | Horseshoe Overlook | Clemens Point | Saint Denis | Guarma | Beaver Hollow | Epilogue
+bosses: Micah Bell @7!
+weapons: lasso | bow | Cattleman Revolver | tomahawk
+powers: Dead Eye
+friends: Dutch | John | Hosea | Sadie | Charles | Lenny | Uncle | Jack
+places: Valentine | Rhodes | Strawberry | Annesburg | Blackwater
+collect: cigarette card/cigarette cards x144 | dinosaur bone/dinosaur bones x30 | legendary animal/legendary animals
+dare: s1 LENNY! :: Have a quiet drink in Valentine
+dare: s1 Hey There, Mister :: Say hello to everyone in a whole town
+dare: s1 Goodnight, Horse :: Brush, feed and pat your horse
+dare: s2 The Boy Can Fish :: Take Jack fishing
+dare: s1 Coffee by the Fire :: Drink a whole cup at camp
+
+== Mafia
+also: Mafia: The City of Lost Heaven, Mafia: Definitive Edition
+on: PC, PS4, Xbox One, PS2, Xbox
+year: 2002
+kind: thirdperson | openworld
+part: mission
+hero: Tommy Angelo
+levels: An Offer You Can't Refuse | Running Man | Molotov Party | Ordinary Routine | Fair Play | Sarah | Better Get Used to It | The Whore | The Priest | A Trip to the Country | Omerta | Visiting Rich People | A Great Deal! | Bon Appetit! | Happy Birthday! | You Lucky Bastard! | Creme de la Creme | Election Campaign | Just for Relaxation | Moonlighting | The Death of Art
+bosses: Sergio Morello @17 | Sam @21!
+weapons: Thompson | sawn-off shotgun | baseball bat | molotov
+friends: Paulie | Sam | Don Salieri | Ralph | Vincenzo
+dare: c3 Fair Play, They Said :: Win the race
+dare: c2 Speed Limit :: Drive right across Lost Heaven without breaking the law
+dare: s1 Ralphie's Favourite :: Steal the nicest car you can find

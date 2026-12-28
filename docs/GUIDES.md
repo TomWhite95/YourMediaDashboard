@@ -99,19 +99,24 @@ The dashboard doesn't type into your AI. There is an optional "paste and send fo
 ![Achievements](images/achievements.webp)
 
 ## Build a guide without AI
-No AI, no account, no limits: **Guides → Build one without AI** works everything out on your own PC, with rules and arithmetic.
+No AI needed, no account, no limits: **Guides → Build one without AI** works everything out on your own PC, with rules and arithmetic. It asks Wikipedia about your game only when you press **Look it up** and there's no pack for it.
 
 | Start from | How it works |
 |---|---|
+| **Deal me a guide** | Type the game's name and get dealt a hand of dares to keep, swap or make harder. Over 230 games have a **pack** with their levels, bosses and more. For the rest, it reads Wikipedia, or you add a few names |
 | **Official achievements** | Search **Steam** or **RetroAchievements** with your own free key, and tick the ones you want. **Xbox** has no search that apps like this may use, so copy its list from any page and paste it in. PlayStation trophies work the same way |
 | **A walkthrough** | Paste one, and it picks out the chapters, bosses, side quests and collectibles. **It won't get everything right:** it follows headings and doesn't understand the text, and walkthroughs are written by players. English ones with clear headings work best |
 | **Your own ideas** | Write them one by one, or paste a whole list |
 
-You can mix all three. Your guide type decides what gets ticked, with a reason for anything left out, and you can change every name, order and size. Press **Build**: it shares out exactly 1000 G, writes the page, and saves it to your dashboard or your downloads. You can open it again later and change it; your ticks stay, even if you rename things. Only finishing the story gets the 100 G finish: harder runs and speedruns are challenges, and trophies for having all the others are left out.
+**[How to make a good one](MAKING-A-GOOD-GUIDE.md)** has tips, and shows how to make a pack for a game that hasn't got one.
+
+**Sealed achievements** are secret, even from you. They open one at a time as you earn the rest. **The fun meter** says what would make your guide less dull.
+
+You can mix all of these. Your guide type decides what gets ticked, with a reason for anything left out, and you can change every name, order and size. Press **Build**: it shares out exactly 1000 G, writes the page, and saves it to your dashboard or your downloads. You can open it again later and change it; your ticks stay, even if you rename things. Only finishing the story gets the 100 G finish: harder runs and speedruns are challenges, and trophies for having all the others are left out.
 
 With Steam connected, any achievement with the same name as one of Steam's own **ticks itself**. The rest are ticked by hand.
 
-An AI guide is still richer: it researches the game, writes its own descriptions and designs the page around it. This one is quicker, free, and entirely yours.
+No AI runs while you build. The dares and packs that come with it were written beforehand, with an AI's help, and may have mistakes. An AI guide is still richer: it researches the game, writes its own descriptions and designs the page around it. This one is quicker, free, and entirely yours.
 
 ![Build without AI](images/build-without-ai.webp)
 

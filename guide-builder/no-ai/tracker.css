@@ -23,3 +23,6 @@
   .toast{background:#1f1416;color:#f6efe9;border-radius:16px;padding:14px 16px;box-shadow:0 14px 40px rgba(20,10,10,.35);pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.toast b{font-weight:700}.toast span{font-size:13px;color:#d9c9c2}.toast q{quotes:none;font-style:italic;font-size:14px;grid-column:1/-1;margin-top:4px}.toast i{font-style:normal;font-weight:700;color:#ffb9c6}.toast button{position:absolute;opacity:0;pointer-events:none}
   @media (max-width:560px){.guide{padding:0 14px 80px}.pills{width:100%}.pill{flex:1;padding:0 6px}}
   @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+  .item.sealed { border-style: dashed; }
+  .item.sealed .row { cursor: default; }
+  .item.sealed .seal { flex: none; width: 1.4em; text-align: center; font-style: normal; font-size: 1.15em; opacity: .75; }

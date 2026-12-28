@@ -7,18 +7,29 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
   const el = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const full = a => a.desc ? `${a.title} - ${a.desc}` : a.title, num = n => String(Math.round(n * 1000) / 1000);
   const POPUPS = window.MediaDashboardGuide?.popups !== false;   // off to begin with where Your Overlay shows them
-  let S = {done: {}, parts: {}, last: "", notify: POPUPS}, view = "path", show = "all", query = "", shown = new Set();
+  let S = {done: {}, parts: {}, open: {}, swap: {}, last: "", notify: POPUPS}, view = "path", show = "all", query = "", shown = new Set();
 
   // ---- keeping and checking what is ticked
   function tidy(raw) {
-    const out = {done: {}, parts: {}, last: "", notify: typeof raw.notify === "boolean" ? raw.notify : POPUPS}; let skipped = 0;
+    const out = {done: {}, parts: {}, open: {}, swap: {}, last: "", notify: typeof raw.notify === "boolean" ? raw.notify : POPUPS}; let skipped = 0;
     for (const [id, at] of Object.entries(raw.done || {})) { if (BY.has(id) && Number.isFinite(Date.parse(at))) out.done[id] = new Date(at).toISOString(); else skipped++; }
     for (const [id, list] of Object.entries(raw.parts || {})) { const a = BY.get(id); if (a && Array.isArray(list)) out.parts[id] = [...new Set(list.filter(n => Number.isInteger(n) && n >= 0 && n < a.parts.length))]; }
+    for (const k of ["open", "swap"]) for (const id of Object.keys(raw[k] || {})) if (BY.get(id)?.sealed && raw[k][id] === true) out[k][id] = true;
     if (BY.has(raw.last)) out.last = raw.last;
     return [out, skipped];
   }
   try { const raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") S = tidy(raw)[0]; } catch {}
   const locked = id => SteamSync.has.has(id);
+
+  // ---- sealed ones: nobody has read them, not even whoever built this. Each opens once enough of the guide is earned.
+  const FIRST = new Map(A.filter(a => a.sealed).map(a => [a.id, {title: a.title, desc: a.desc}])), shut = a => !!a.sealed && !S.done[a.id] && !S.open[a.id];
+  function faces() { for (const [id, was] of FIRST) { const a = BY.get(id), now = S.swap[id] && a.spare ? a.spare : was; a.title = now.title; a.desc = now.desc || ""; } }
+  function unseal(loud) {
+    for (let more = true; more;) {
+      more = false; const got = A.filter(a => S.done[a.id]).length, waiting = A.filter(shut).sort((x, y) => x.sealed - y.sealed); if (!waiting.length) return;
+      const a = waiting[0]; if (100 * got / A.length >= a.sealed || A.every(x => S.done[x.id] || shut(x))) { S.open[a.id] = true; more = true; if (loud) toast({title: "A sealed achievement has opened", points: a.points, desc: full(a), toast: "No peeking next time."}); }
+    }
+  }
   function publish() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
     const got = A.filter(a => S.done[a.id]);
@@ -38,10 +49,11 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
   function lose(id, parts) { if (locked(id)) return; delete S.done[id]; if (parts) delete S.parts[id]; }
 
   // ---- drawing
-  const matches = a => (show === "all" || (show === "done") === !!S.done[a.id]) && (!query || `${a.title} ${a.hidden && !S.done[a.id] && !shown.has(a.id) ? "" : a.desc} ${a.parts.join(" ")}`.toLowerCase().includes(query));
+  const matches = a => (!shut(a) || !query) && (show === "all" || (show === "done") === !!S.done[a.id]) && (!query || `${a.title} ${a.hidden && !S.done[a.id] && !shown.has(a.id) ? "" : a.desc} ${a.parts.join(" ")}`.toLowerCase().includes(query));
   function item(a) {
     const done = S.done[a.id], veil = a.hidden && !done && !shown.has(a.id), have = S.parts[a.id] || [], id = esc(a.id);
-    const meta = [a.missable && !done ? '<span class="warn">Can be missed</span>' : "", locked(a.id) ? '<span class="own">From Steam</span>' : a.api ? '<span class="own">Steam ticks this one</span>' : "", done ? `<span>${esc(new Date(done).toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"}))}</span>` : "", veil ? `<button class="link" type="button" data-reveal="${id}">Hidden achievement: show it</button>` : ""].filter(Boolean).join("");
+    if (shut(a)) return `<li class="item sealed" id="i-${id}"><div class="row"><i class="seal" aria-hidden="true">✦</i><span><b>Sealed achievement</b><em>Opens when you’ve earned ${a.sealed}% of this guide.</em></span><span class="g">${num(a.points)} G</span></div><div class="meta"><button class="link" type="button" data-unseal="${id}">Can’t wait? Open it now</button></div></li>`;
+    const meta = [a.sealed ? '<span class="own">Was sealed</span>' : "", a.sealed && a.spare && !done && !S.swap[a.id] ? `<button class="link" type="button" data-swap="${id}">Can’t be done in this game? Swap it</button>` : "", a.missable && !done ? '<span class="warn">Can be missed</span>' : "", locked(a.id) ? '<span class="own">From Steam</span>' : a.api ? '<span class="own">Steam ticks this one</span>' : "", done ? `<span>${esc(new Date(done).toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"}))}</span>` : "", veil ? `<button class="link" type="button" data-reveal="${id}">Hidden achievement: show it</button>` : ""].filter(Boolean).join("");
     return `<li class="item ${done ? "done" : ""}" id="i-${id}"><label class="row"><input type="checkbox" data-id="${id}" ${done ? "checked" : ""} ${locked(a.id) ? "disabled" : ""}><span><b>${veil ? "Hidden achievement" : esc(a.title)}</b>${veil || !a.desc ? "" : `<em>${esc(a.desc)}</em>`}</span><span class="g">${num(a.points)} G</span></label>${meta ? `<div class="meta">${meta}</div>` : ""}${
       a.parts.length ? `<details class="sub" data-open="${id}" ${have.length && !done || opened.has(a.id) ? "open" : ""}><summary>${have.length} of ${a.parts.length}</summary><ul class="parts">${a.parts.map((p, n) => `<li><label><input type="checkbox" data-part="${id}" data-n="${n}" ${have.includes(n) ? "checked" : ""} ${locked(a.id) ? "disabled" : ""}><span>${esc(p)}</span></label></li>`).join("")}</ul></details>` : ""}</li>`;
   }
@@ -55,7 +67,7 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
     document.querySelector(".crumb").innerHTML = `${esc(GUIDE_DATA.game)} / <b>${view === "path" ? "Path" : "By kind"}</b>`;
     if (back) document.querySelector(back)?.focus({preventScroll: true});
   }
-  const after = () => { publish(); draw(); };
+  const after = () => { unseal(true); publish(); draw(); };
   function go(id) { const box = el("i-" + id); if (!box) return; box.scrollIntoView({block: "center"}); box.classList.add("found"); setTimeout(() => box.classList.remove("found"), 1600); box.querySelector("input")?.focus({preventScroll: true}); }
 
   // ---- pop-ups: up to three at once, each for its full time
@@ -80,7 +92,7 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
       t.files[0].text().then(text => {
         let raw; try { raw = JSON.parse(text); } catch { throw Error("That file isn’t a progress file."); }
         if (!raw || raw.code !== KEY || !raw.state) throw Error("That file belongs to another guide.");
-        const [state, skipped] = tidy(raw.state); S = state; for (const id of SteamSync.has) earn(id); after(); say(`Progress brought back.${skipped ? ` ${skipped} ticks no longer exist in this guide.` : ""}`);
+        const [state, skipped] = tidy(raw.state); S = state; faces(); for (const id of SteamSync.has) earn(id); after(); say(`Progress brought back.${skipped ? ` ${skipped} ticks no longer exist in this guide.` : ""}`);
       }).catch(err => say(err.message)); t.value = "";
     }
   });
@@ -89,10 +101,12 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
     const hit = s => e.target.closest(s); let b;
     if (b = hit("[data-view]")) { view = b.dataset.view; document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-selected", x === b)); draw(); }
     else if (b = hit("[data-show]")) { show = b.dataset.show; document.querySelectorAll("[data-show]").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); }
+    else if (b = hit("[data-unseal]")) { S.open[b.dataset.unseal] = true; publish(); draw(); go(b.dataset.unseal); }
+    else if (b = hit("[data-swap]")) { S.swap[b.dataset.swap] = true; faces(); publish(); draw(); go(b.dataset.swap); }
     else if (b = hit("[data-reveal]")) { shown.add(b.dataset.reveal); draw(); }
     else if (hit('[aria-label="Settings and corrections"]')) { say(""); const n = set.querySelector('[data-set="notify"]'); n.textContent = S.notify ? "On" : "Off"; n.setAttribute("aria-pressed", S.notify); const art = HeroArt.state(); el("set-art").textContent = art.wall || art.logo ? "Change art" : "Import art"; set.showModal(); }
     else if (hit('[aria-label="Search"]')) { el("find").focus(); el("find").scrollIntoView({block: "center"}); }
-    else if (hit(".resume")) { if (show !== "all" || query) { show = "all"; query = el("find").value = ""; document.querySelectorAll("[data-show]").forEach(x => x.setAttribute("aria-pressed", x.dataset.show === "all")); draw(); } go(S.last || (A.find(a => !S.done[a.id]) || A[0]).id); }
+    else if (hit(".resume")) { if (show !== "all" || query) { show = "all"; query = el("find").value = ""; document.querySelectorAll("[data-show]").forEach(x => x.setAttribute("aria-pressed", x.dataset.show === "all")); draw(); } go(S.last || (A.find(a => !S.done[a.id] && !shut(a)) || A[0]).id); }
     else if (hit("[data-art-open]") && set.open) set.close();
     else if (b = hit("[data-set]")) {
       const act = b.dataset.set;
@@ -100,13 +114,13 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
       else if (act === "notify") { S.notify = !S.notify; b.textContent = S.notify ? "On" : "Off"; b.setAttribute("aria-pressed", S.notify); publish(); }
       else if (act === "import") el("set-file").click();
       else if (act === "export") { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([JSON.stringify({code: KEY, state: S}, null, 1)], {type: "application/json"})); a.href = u; a.download = KEY + "-progress.json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); say("Saved to your downloads."); }
-      else if (act === "reset" && confirm("Clear every tick in this guide?")) { S.done = {}; S.parts = {}; S.last = ""; for (const id of SteamSync.has) earn(id); after(); say(SteamSync.has.size ? "Cleared. What Steam has unlocked stays." : "Cleared."); }
+      else if (act === "reset" && confirm("Clear every tick in this guide?")) { S.done = {}; S.parts = {}; S.open = {}; S.swap = {}; S.last = ""; faces(); for (const id of SteamSync.has) earn(id); after(); say(SteamSync.has.size ? "Cleared. What Steam has unlocked stays." : "Cleared."); }
     }
   });
   document.addEventListener("toggle", e => { const id = e.target.dataset?.open; if (id) e.target.open ? opened.add(id) : opened.delete(id); }, true);
   el("find").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); draw(); });
   el("about").textContent = `${GUIDE_DATA.typeName} guide, built without AI in Your Media Dashboard.`;
 
-  publish(); draw();
+  faces(); unseal(false); publish(); draw();
   SteamSync.start((id, at, fresh) => { if (!BY.has(id)) return; const had = !!S.done[id]; if (at) delete S.done[id]; earn(id, at, fresh && !had); after(); });
 })();

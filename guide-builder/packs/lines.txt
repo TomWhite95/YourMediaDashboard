@@ -1,0 +1,475 @@
+# What pops up when something is earned. One line each. No guide uses the same one twice until it runs out.
+# {boss}, {level}, {hero} and {game} are filled in. A line with one of those is only used where it's known.
+
+== creators-vision story
+Plot successfully advanced. Nobody tell the villain.
+Onwards. There’s probably a door that needs a key.
+That’s that bit done. Kettle on?
+The story thanks you for finally turning up.
+{level}: done, dusted, and slightly on fire.
+Well, {level} won’t be asking you back.
+You came, you saw, you mostly pressed the right buttons.
+{hero} would thank you, but there’s no time.
+Another bit of plot, safely delivered.
+{level} is behind you. Don’t look back. It’s a mess.
+Right then. What’s next?
+Progress! Actual, measurable progress.
+And they said you’d never leave {level}.
+One step closer to the credits, and to bed.
+The plot thickens. Give it a stir.
+You’ve earned a sit-down. You’re already sitting down.
+That went about as well as could be expected.
+{level} has been crossed off with a big, smug pen.
+Nobody died. Well. Nobody important.
+Things are happening. Look busy.
+If anyone asks, you meant to do it like that.
+{hero} lives to grumble another day.
+A lesser player would have wandered off by now.
+Next stop: somewhere worse, probably.
+You can’t say {game} isn’t eventful.
+Chapter closed. Mind your fingers.
+There’s your story. Now wash your hands.
+Goodbye, {level}. We won’t write.
+Look at you, following instructions.
+That’s the easy bit over. Probably.
+Somebody ought to be paying you for this.
+Halfway to somewhere, and that’s what counts.
+The narrator is quietly impressed.
+Still standing. Still smug. Carry on.
+
+== creators-vision boss
+{boss} has left the building. In several pieces.
+Somebody tell {boss}’s mum.
+{boss} will not be needing that parking space.
+All that health, and for what?
+Well, {boss} started it.
+{boss} had a family, you know. Probably.
+Big, scary, and now horizontal.
+That’ll teach {boss} to monologue.
+You make it look easy. It wasn’t. We saw.
+{boss}: nil. You: one. Attempts: let’s not.
+{hero} one, {boss} nil.
+The bigger they are, the longer the health bar.
+{boss} would like to speak to your manager.
+And that’s why you don’t stand in the middle of the room.
+Cancel {boss}’s dinner reservation.
+Your heart rate may now return to normal.
+{boss} has been taken care of. Tastefully.
+You can stop holding your breath now.
+
+== creators-vision side
+A complete stranger is now slightly happier.
+The world was ending, but this seemed important.
+Side-tracked, magnificently.
+Nobody asked you to. Well, one person did.
+The main quest is tapping its foot.
+Time well wasted.
+A detour with ideas above its station.
+You could have been saving the world. This was better.
+Entirely optional. Entirely worth it.
+That’s one for the scrapbook.
+Nobody will ever know. Except you. And this pop-up.
+You absolute tourist.
+Lovely. Pointless, but lovely.
+Somewhere, a developer is delighted you noticed.
+The scenic route strikes again.
+{game} has bigger problems. You have better priorities.
+Small, silly and properly satisfying.
+That’s going straight on your CV.
+Well, somebody had to.
+A little treat, for no reason at all.
+You’ve been told to hurry. You have not hurried.
+Curiosity killed nobody today.
+It’s the little things. And also this.
+Gloriously unnecessary.
+Put that one in the diary.
+Go on, admit it. You enjoyed that.
+Off the beaten track, and slightly muddy.
+Your priorities are a mess, and we love it.
+
+== creators-vision challenge
+Showing off, are we? Quite right.
+Your thumbs would like a word.
+Unreasonable. Well played.
+There was an easier way. Good for you.
+That was either skill or luck. Say skill.
+Somebody should have been filming that.
+Honestly, who asked you to be this good?
+Your controller has asked for a day off.
+Rude, frankly. Do it again.
+You did it the hard way, on purpose, and it worked.
+Sweaty palms, clean conscience.
+That shouldn’t have worked. Tell everyone it was planned.
+Ooh, get you.
+Not bad. For a human.
+A round of applause from the empty room.
+We’re not saying it was reckless. We’re thinking it.
+Skill. Pure, slightly panicky skill.
+Take a bow. Mind the furniture.
+{hero} didn’t know you had it in you. Nor did we.
+They said it couldn’t be done. Nobody said that, but still.
+Textbook. If the textbook was on fire.
+Smug mode: activated.
+Your mum would be proud, and a bit confused.
+Outrageous behaviour. Full marks.
+The difficulty curve would like an apology.
+Save that one for the pub.
+A worse player would have given up. A better one would have gone to bed.
+Well, now you’re just being difficult.
+That’s the sort of thing people get statues for.
+Nailed it. Eventually.
+Do that again and we’ll have to call someone.
+Look at that. Not even sweating. Well, a bit.
+
+== creators-vision collect
+More clutter for the hoard.
+You looked behind every last crate, didn’t you?
+It belongs in a museum. Or your pockets.
+Finders keepers. That’s the law.
+Another thing you’ll never use and never drop.
+How are you still able to walk?
+Shiny. Mine. Next.
+Somebody’s going to miss that.
+Your pockets are a health and safety issue.
+Found it! It was in the last place you looked.
+The dragon sends its compliments on your hoard.
+You can’t take it with you. You clearly can, though.
+Every single one? Are you all right?
+A tidy person would be horrified. Good.
+Ooh, that’ll look nice on the shelf.
+One of these days you’ll have to dust all this.
+No corner unlooked-in.
+It wasn’t lost. It was waiting.
+That’s the lot. Now where will you put it?
+Sticky fingers, spotless record.
+Hidden by an expert. Found by a bigger one.
+Your bag is mostly this now.
+
+== creators-vision build
+Numbers went up. Lovely.
+All that grinding, and not a coffee in sight.
+Slightly less rubbish than before.
+Look who’s been doing their homework.
+Stronger, faster, still can’t find the exit.
+You’re not overpowered. You’re just well prepared.
+Bigger numbers. Bigger grin.
+An investment in your own smugness.
+Upgraded. Do you feel different? You look different.
+The old you would be terrified.
+Everything’s better with more points in it.
+That’s practically cheating. Carry on.
+Somebody’s been eating their vegetables.
+Now go and find something to hit with it.
+Power! Unlimited pow— well, a bit more.
+Worth every penny, whatever a penny is round here.
+
+== creators-vision online
+Other people. Who knew?
+Teamwork, or something that looked like it.
+You were nice to strangers on the internet. Frame this.
+And nobody shouted. A modern miracle.
+Some of them might even have been adults.
+Friends made: several. Friends kept: we’ll see.
+You didn’t carry them. You walked beside them, heroically.
+Say “good game” and leave before it goes wrong.
+A stranger somewhere thinks you’re brilliant.
+Log off now, while you’re ahead.
+
+== creators-vision win
+Roll credits. You may now go outside, if it’s still there.
+That’s {game} finished. What are you going to do with your hands?
+And they all lived happily ever after. Except {boss}.
+The end. No, really. Put it down.
+You finished a game. An actual, entire game. Tell people.
+{hero} can finally have a lie-in.
+
+== creators-vision sealed
+Surprise! And you did it anyway.
+You didn’t see that one coming. Neither did your thumbs.
+It was in an envelope and everything.
+Blind date with a dare. You got a second one.
+Past you hid that. Present you smashed it.
+A mystery no more.
+
+== neutral story
+That part of the story is behind you.
+One more chapter done, and the road carries on.
+The story moves forward from here.
+Another turning point passed.
+{level} is finished. On to what comes next.
+A good place to pause, if you need one.
+You’ve seen {level} through to the end.
+Steady progress. Nicely done.
+The next part is waiting when you’re ready.
+{hero} is a little closer to the end of this.
+That’s {level} complete.
+A clear step forward.
+Things have changed since you started. So have you.
+Another part of {game} that you know from the inside.
+You kept going, and here you are.
+One less thing between you and the ending.
+That was worth the time it took.
+You’ll remember {level}.
+The way ahead is open.
+The story has more to tell.
+A chapter to look back on.
+Well played. There’s more to come.
+You got there in your own time.
+That’s another piece of the whole.
+
+== neutral boss
+{boss} is beaten, and the way is clear.
+You learned how {boss} fights, and it showed.
+That was a real test, and you passed it.
+{boss} won’t trouble you again.
+Take a breath. You’ve earned it.
+Patience and timing did the work there.
+However many tries it took, that one counts.
+{boss} fought hard. You fought better.
+A difficult fight, finished.
+The hardest part of {level} is over.
+You stayed calm when it mattered.
+That’s {boss} dealt with.
+
+== neutral side
+A detour worth taking.
+Off the main road, and glad of it.
+That one is settled.
+A small story of its own, finished.
+Not everything has to be about the main story.
+You noticed something most people would miss.
+A quiet moment, well spent.
+It didn’t have to be done. You did it anyway.
+There’s more to {game} than the way through it.
+Someone’s day is a little better.
+Worth stopping for.
+A nice thing to have done.
+You took your time, and it paid off.
+Small, and good.
+One for the memory.
+A bit of the world you’d otherwise have missed.
+You made this one your own.
+Exploring has its own rewards.
+That was just for you.
+The long way round has its charms.
+
+== neutral challenge
+That took some doing.
+Not many get this one at the first try.
+Careful work, and it shows.
+You set yourself a harder task, and did it.
+That was tougher than it needed to be, which was the point.
+Real skill, plainly shown.
+You can be proud of that one.
+Practice pays.
+A demanding way to do it, and you managed.
+Good nerve, good timing.
+You’re better at this than when you began.
+That one deserves to be remembered.
+A fair test, fairly won.
+You didn’t take the easy way.
+That’s the sort of thing you tell people about.
+Precise from start to finish.
+Hard-earned, and all the better for it.
+You kept your head.
+Few people would have tried that.
+Well judged and well done.
+{hero} has never looked so capable.
+It took focus, and you had it.
+
+== neutral collect
+Found, and on the shelf where it belongs.
+Nothing left to find there.
+That was worth looking round for.
+A sharp eye, and a full pocket.
+Another one safely gathered in.
+The collection grows.
+Well hidden, and well found.
+You checked everywhere, and it paid off.
+Every piece accounted for.
+Someone put that there hoping you’d look.
+Complete, and nicely so.
+Thorough work.
+That gap in the collection is filled.
+You don’t miss much.
+Tucked away, but not from you.
+
+== neutral build
+A little stronger than you were.
+Time well spent.
+It all adds up.
+You’re ready for something harder now.
+The effort is starting to show.
+A solid improvement.
+What used to be difficult won’t be any more.
+Better prepared than before.
+Small gains, added together.
+That will make a difference.
+You’ve come a long way.
+A useful thing to have.
+
+== neutral online
+Good company makes the difference.
+That one took more than one of you.
+Better together.
+You were a good person to have on the team.
+Well played, all of you.
+Someone will be glad they met you today.
+A good match, played well.
+Friendly rivals are the best kind.
+
+== neutral win
+And that is the end of the road. Take a moment before you put it down.
+That’s {game} finished. Thank you for seeing it through.
+The last page turned. It was a good one.
+You reached the end, and it was worth the journey.
+
+== neutral sealed
+You didn’t know what this was, and you did it all the same.
+A surprise, handled well.
+That one was waiting for you.
+Opened, read, and done.
+
+== epic story
+Another page is written, and it cannot be unwritten.
+The road behind you closes. The road ahead darkens.
+So the tale turns, by your hand.
+What was foretold draws nearer.
+{level} has fallen into memory, and memory into legend.
+The bells ring out over {level}.
+None shall say that {hero} turned back.
+The wheel of fate grinds on, and you are its axle.
+Let the chroniclers sharpen their quills.
+Beyond {level}, the dark gathers. Go to meet it.
+The dawn finds you still standing.
+Mark well this hour. The bards will ask about it.
+{level} stands silent. Your work here is done.
+One gate closes behind you. A greater one looms.
+The old world ends here. The new one bears your footprints.
+Onward, though the night be long.
+Fortune favours you, for now.
+{hero} walks on, and the earth remembers.
+A name is made in moments such as this.
+The storm has not yet broken. It waits for you.
+Destiny shifts in its sleep.
+All that was lost in {level} shall be sung of.
+
+== epic boss
+{boss} is no more. Let silence fall.
+So ends {boss}, and so ends an age.
+The mighty {boss} lies broken at your feet.
+You faced {boss}, and it was not you who fell.
+Where {boss} stood, there is only dust.
+Even {boss} knew fear, at the last.
+A terror passes from the world.
+Let word go out: {boss} is slain.
+The ground still trembles. You do not.
+Steel, fury, and at last, victory.
+No crown, no claw, no curse could save {boss}.
+Raise your weapon. The field is yours.
+
+== epic side
+Even in the darkest hour, you answered the call.
+Small deeds are also remembered.
+They will speak of this by the fireside.
+A humble task, nobly done.
+The great wars are won by such kindnesses.
+Not every legend is written in blood.
+The road less travelled has known your tread.
+A quiet honour, and no less an honour.
+Let no plea go unheard while you draw breath.
+Even heroes must pause to behold the world they defend.
+A lantern lit in a dark land.
+The people whisper your name with hope.
+You turned aside from glory, and found it anyway.
+Such moments are what the world is saved for.
+The old stones bear witness.
+
+== epic challenge
+Where others fell, you stood.
+Let the doubters be silent.
+Forged in fire, and unbroken.
+This was no feat for mortal hands. And yet.
+The heavens leaned closer to watch.
+They will not believe it. Tell them regardless.
+Against all reason, against all odds.
+You chose the harder path, and it bowed to you.
+A trial fit for the ancients, and you have passed it.
+Pain was the price. You paid it, and kept the change.
+Your enemies will learn to dread your name.
+Such mastery was thought lost to the ages.
+Stone would have cracked. Iron would have bent.
+{hero} rises above the reach of common legend.
+Let this be carved where all may see.
+The impossible yields to those who will not.
+Not luck. Never luck. Will.
+Glory, and glory again.
+You dared, and the world blinked.
+
+== epic collect
+What was lost to the ages is found.
+Not one relic escapes your gaze.
+The past gives up its secrets.
+From dust and shadow, treasure.
+The vaults grow heavy with your triumphs.
+Kings have searched for less, and found nothing.
+Hidden since the elder days, and now in your keeping.
+The long hunt ends.
+Every shard, every fragment, made whole.
+Time buried it. You did not permit it to rest.
+Lay it among the others, and be still.
+
+== epic build
+Your strength grows, and the world takes note.
+Steel upon steel, day upon day.
+The apprentice is no more.
+Power stirs beneath your skin.
+Let those who knew you before now kneel.
+The forge has done its work.
+You were a spark. You are a blaze.
+Something ancient wakes within you.
+Sharpen the blade. Greater foes await.
+
+== epic online
+Together you were more than an army.
+No legend is made alone.
+Shoulder to shoulder, unto the last.
+Strangers at dawn, comrades by dusk.
+The banner still flies, for many hands held it.
+Rival and friend alike shall drink to this day.
+
+== epic win
+It is finished. Let the songs begin.
+The last light falls upon {hero}, and it does not fade.
+So ends the tale of {game}. So begins the legend.
+Lay down your arms. The long night is over.
+
+== epic sealed
+The seal was broken, and you did not falter.
+Fate hid its hand. You called it.
+What was written in secret is now done in the open.
+The envelope held a trial. The trial held no fear.
+
+# How achievements for beating a boss are named, when the pack has no name of its own.
+== creators-vision title-boss
+{boss}: Handled
+So Long, {boss}
+{boss} Has Left the Building
+A Bad Day for {boss}
+Ta-ra, {boss}
+{boss} Would Like a Rematch
+Sorry About That, {boss}
+Well, That’s {boss} Told
+Not Today, {boss}
+{boss}, Meet Floor
+
+== neutral title-boss
+{boss}
+
+== epic title-boss
+The Fall of {boss}
+{boss}, Vanquished
+The Last Stand of {boss}
+Doom of {boss}
+{boss} Falls Silent
+The Breaking of {boss}

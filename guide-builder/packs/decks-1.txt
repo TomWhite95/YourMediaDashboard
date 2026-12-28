@@ -1,0 +1,345 @@
+# Decks of dares for "Deal me a guide". How to write them: docs/MAKING-A-GOOD-GUIDE.md
+# == id | Name | words that mean this genre, in Wikidata and Wikipedia | what to say when a game has no names for it
+# kind + size, Title :: What to do ^^ A harder version (optional)
+# kinds: s side, c challenge, o collectible, b levelling, n online. sizes: 1 small, 2 normal, 3 big
+
+== any | Any game | | level=a level or mission; boss=a boss; power=your best ability
+c1 Left-Handed Compliment :: Win something while using a control you normally ignore
+c3 No Second Chances :: Play for a whole hour without reloading or restarting ^^ Make it two hours
+c1 Stubborn :: Beat something on the tenth try or later
+c2 Beginner's Luck :: Beat something difficult on the first try
+s1 Say Cheese :: Take a screenshot of {hero} looking heroic
+s1 The Ridiculous Photo :: Take a screenshot at the worst possible moment
+s1 Critic :: Say out loud what you'd change about {level}
+s2 Show and Tell :: Show somebody else your favourite bit
+s1 Theme Tune :: Find a piece of music you'd listen to outside the game
+s1 Signature Look :: Change how something looks, purely because you like it
+s2 Second Opinion :: Let somebody else play for ten minutes, and don't touch the controls
+o3 The Full Set :: Find every one of something, whatever you choose to count
+b2 Glow-Up :: Look back at where you started, and be clearly better now
+c1 Backseat Driver :: Follow somebody else's instructions for five minutes, without arguing
+
+# For games where you walk about as somebody. Never dealt for sports, puzzles, strategy and so on.
+== world | Anywhere you can explore | | level=a level or mission; boss=a boss; power=your best ability
+c2 Clean Sheet :: Finish {level} without dying ^^ Finish three in a row without dying
+c2 Old Habits :: Go back to the first part of the game and do it better than last time
+c1 Read the Manual :: Play for ten minutes without opening a menu
+c2 One Sitting :: Finish two parts of the game without taking a break in between
+c2 Close Shave :: Survive something with almost nothing left
+c2 The Long Way Round :: Take the slowest route through {level}, and see all of it
+s1 Tourist :: Stop somewhere pretty and take a screenshot ^^ Take five, each somewhere different
+s1 Pull Up a Chair :: Stand still for a full minute and just listen
+s1 Who Wrote This? :: Read something in the game that most people would skip
+s2 Nosy Neighbour :: Go somewhere the game didn't ask you to
+s1 Off the Map :: Reach the furthest edge you're allowed to stand on
+s1 Press Everything :: Find something you can interact with that does nothing useful
+s2 Local Legend :: Give a nameless character a name and a life story
+s1 Unscheduled Break :: Ignore something urgent for five minutes
+s2 Curtain Call :: Watch the credits to the very end
+o2 Magpie :: Pick up everything in {level} ^^ Do it in three different places
+o1 What's Behind There? :: Find something hidden without looking it up
+o2 Completionist's Itch :: Go back for something you know you missed
+b1 All Dressed Up :: Use the best thing you own for something that doesn't deserve it
+b2 Waste Not :: Use up something you've been saving since the beginning
+c2 Hands Off :: Get through {level} without using {power}
+c2 {boss}, Take Two :: Beat {boss} a second time, faster
+
+== platformer | Platformer | platform game, platformer, platform video game, jump and run, side-scroll, run and gun platform | level=a level; boss=a boss
+c2 Feline Grace :: Finish {level} without dying ^^ Finish it without taking a hit
+c3 Untouchable :: Finish {level} without taking a single hit
+c2 Hold the Gun :: Beat {boss} without using your {weapon}
+c2 Pacifist, Mostly :: Reach the end of {level} without hurting any {enemy} ^^ Do it in three levels
+c2 Express Delivery :: Finish {level} without stopping for anything ^^ Beat your own best time by ten seconds
+c1 Leap of Faith :: Jump somewhere without knowing what's below, and live
+c2 The Floor Is Lava :: Cross part of {level} touching the ground as little as you can
+c2 Two for One :: Knock out two {enemy} with one attack ^^ Make it three
+c3 Marathon :: Finish three levels in a row on the lives you started with
+c1 Wrong Way :: Go left at the start of a level, just to see
+c2 Precision Engineering :: Get past the nastiest jump in {level} on the first try
+c2 Bouncing Off the Walls :: Get through a room without standing still once
+c1 Mind the Gap :: Clear the widest gap you can find
+c3 Boss Rush :: Beat {boss} without losing a life ^^ Beat it without taking a hit
+c2 Butterfingers :: Finish {level} after dropping something you really needed
+o2 Pockets Full :: Find all the {collect} in {level} ^^ Find them all in three levels
+o3 Hoarder :: Find every {collect_one} in the game
+o1 Suspicious Wall :: Find a secret area without looking it up
+o2 One That Got Away :: Go back to an early level for something you couldn't reach
+o2 Sticky Paws :: Finish {level} with more {collect} than you've ever had
+s1 Sightseeing :: Reach the highest point in {level}
+s1 Scenic Route :: Find a path through {level} that you hadn't seen before
+s1 Villain's Point of View :: Watch {enemy} go about their day without being spotted
+s2 Teach a Friend :: Talk somebody else through {level} without touching the controls
+b1 New Trick :: Use {power} for something it wasn't meant for
+b2 Extra Life Insurance :: Build up more lives, or health, than you'll ever need
+b2 Fully Equipped :: Have every move or ability in the game
+
+== shooter | First-person shooter | first-person shooter, FPS, shooter game, shooter video game, tactical shooter | level=a level; weapon=main weapon
+c2 Pea Shooter :: Finish a fight with only your weakest weapon ^^ Finish {level} that way
+c2 Bring a Knife :: Win a gunfight without firing a gun
+c2 One Tool for the Job :: Finish {level} using only the {weapon}
+c2 Vegetarian Option :: Finish {level} without using the {weapon}
+c2 Make It Count :: Clear a room without missing a shot
+c3 Lone Wolf :: Finish {level} without dying ^^ Do it on {hard}
+c2 No Medicine :: Finish {level} without picking up any health
+c2 Return to Sender :: Hurt {enemy} with their own explosive, or their own weapon
+c1 Collateral Damage :: Take out two or more {enemy} with one shot or blast ^^ Make it four
+c2 Never Look Back :: Get through {level} without ever going back on yourself
+c2 Wild West :: Beat {enemy} one at a time, waiting for each to shoot first
+c1 Last Bullet :: Win a fight with an empty magazine and nothing in your pockets
+c2 Stay in Character :: Finish {level} without sprinting ^^ Without sprinting or crouching
+c3 Hard as Nails :: Finish {level} on {hard}
+c2 Boss Material :: Beat {boss} without using cover
+c2 Speed Reading :: Get from one end of {level} to the other in under half your first time
+s1 Interior Designer :: Break everything breakable in one room
+s1 Moment of Peace :: Holster your weapon and walk through somewhere you've already cleared
+s1 Small Talk :: Listen to a conversation to the end before starting trouble
+s1 Physics Teacher :: Build something silly out of whatever's lying around
+o1 Hidden Stash :: Find a secret area without looking it up ^^ Find every secret in {level}
+o2 Paper Trail :: Read or hear every log, note or message in {level}
+o2 Gun Collector :: Hold every weapon in the game at least once
+o2 Spring Clean :: Pick up everything there is in {level}
+b1 Teacher's Pet :: Fully upgrade one weapon
+b2 Unlikely Favourite :: Use a weapon you don't like until you do
+n2 Good Sport :: Finish an online match without saying anything rude
+
+== thirdperson | Action-adventure | action-adventure, action adventure, third-person shooter, action game, action video game | level=a chapter
+c2 Stylish :: Win a fight without repeating the same attack twice
+c2 Fists of Fury :: Win a fight without using any {weapon}
+c2 Unbroken :: Finish {level} without dying ^^ Finish it without being hurt
+c2 Cliffhanger :: Climb somewhere high without a single slip
+c2 Improvise :: Beat {enemy} using something lying around
+c2 Nothing Personal :: Get past {enemy} without fighting them
+c3 Giant Slayer :: Beat {boss} without healing ^^ Beat {boss} without being hit
+c2 Quick Thinking :: Get every button prompt right in one scene
+c1 Dramatic Entrance :: Start a fight by jumping into the middle of it
+c2 One Against Many :: Win a fight against five or more at once ^^ Do it without being hurt
+c2 Blockbuster :: Get through a chase on the first try
+c1 The Slow Walk :: Walk away from something exploding, without looking back
+c3 The Hard Way :: Finish {level} on {hard}
+c2 Leave It to Me :: Win a fight without any help from {friend}
+s1 Postcard Home :: Take a screenshot from the best view in {level}
+s1 Best Friends :: Listen to everything {friend} has to say in one place
+s1 Wrong Turn :: Go the opposite way to where you're told, and find something
+s2 Good Deed :: Finish something optional that only helps somebody else
+s1 Fashion First :: Wear the outfit that looks best, not the one that works best
+o2 Light Fingers :: Find all the {collect} in {level}
+o3 Museum Quality :: Find every {collect_one} in the game
+o1 Eagle Eyes :: Find something hidden the first time you walk past it
+o1 Bookworm :: Read every note in {level}
+b1 Muscle Memory :: Learn a new move, and use it to win a fight
+b2 Maxed Out :: Fully upgrade something you use all the time
+b2 Jack of All Trades :: Use every weapon or tool you own in one session
+
+== openworld | Open world | open world, sandbox action, open-world, nonlinear gameplay | level=an area
+c2 Pedestrian :: Cross the whole map without a vehicle or fast travel
+c2 Outlaw for an Hour :: Cause trouble, then get away without being caught ^^ Get away from the very worst of it
+c1 Bad Parking :: Leave a vehicle somewhere it should never be
+c2 Law-Abiding Citizen :: Go fifteen minutes without breaking a single law
+c2 Stunt Double :: Fall from somewhere very high, and walk away
+c2 Pack Light :: Do a whole mission with only what you're carrying at the start
+c2 Taxi for One :: Get across the map using only other people's vehicles
+c2 The Direct Route :: Walk in a straight line for five minutes, whatever's in the way
+c3 Rush Hour :: Finish a mission in under half the time you're given
+c2 Wanted :: Take on {enemy} in the worst possible place
+s1 King of the World :: Stand on the highest point you can reach
+s1 Sunset and Chill :: Watch a whole sunset or sunrise without doing anything else
+s1 People Watching :: Follow a stranger until they get where they're going
+s1 Local Radio :: Listen to one station, or one song, to the very end
+s2 Day Off :: Spend a whole in-game day doing nothing useful
+s2 Off-Season :: Visit {place} with no reason to be there
+s2 Every Corner :: Set foot in every region of the map
+s1 Animal Lover :: Get close to an animal without hurting it or being eaten
+s2 Regular Customer :: Have a favourite shop, and actually use it
+s2 Somebody Has To :: Do three side jobs in a row, with no story in between
+o2 Treasure Map :: Find ten {collect} without looking up where they are ^^ Find twenty-five
+o3 Not One Left :: Find every {collect_one} on the map
+o1 X Marks the Spot :: Find something good that wasn't marked on the map
+o2 Garage Sale :: Own something you'd be embarrassed to be seen in
+b2 Property Ladder :: Own a home, or the nearest thing to one
+b2 Rolling in It :: Have more money than there is anything to buy
+b1 Fully Licensed :: Get good at a vehicle you're terrible with
+
+== rpg | Role-playing game | role-playing, RPG, action role-playing, western role-playing | level=a quest; boss=a big enemy; hard=a harder setting
+c2 Silver Tongue :: Talk your way out of a fight ^^ Do it with somebody important
+c2 Underdressed :: Win a real fight wearing nothing useful
+c2 Underdog :: Beat something that's clearly too strong for you
+c2 Purist :: Play for an hour using only one kind of attack
+c2 Glass Cannon :: Win a fight with your health nearly gone from the start
+c3 No Potions, No Problem :: Beat {boss} without healing
+c2 A Fair Fight :: Beat {enemy} without any help from {friend}
+c2 Live With It :: Make a big choice and don't reload, whatever happens ^^ Do it for the rest of the game
+c1 Awkward Silence :: Pick the rudest answer there is, once
+c2 Saint :: Go three quests without a single bad deed
+c2 Light Fingered :: Steal something valuable without being caught
+s1 Hello, Everyone :: Talk to every person in one town
+s2 Somebody Else's Problem :: Finish a side quest you nearly ignored
+s2 Loose Ends :: Clear every quest in one area before moving on
+s1 Home Decorator :: Leave something sentimental in a place you'll come back to
+s1 Bookshelf :: Read a whole in-game book ^^ Read five
+s1 Drinks Are on Me :: Visit every inn or tavern you pass in one evening
+s2 Friends First :: Find out something personal about {friend}
+s2 True Love, Probably :: Take a relationship as far as it goes
+s1 Lost on Purpose :: Follow a road with no quest at the end of it
+o2 The Collector :: Find a full set of something
+o1 Just in Case :: Carry something useless for the whole game, and get it home
+o2 One of a Kind :: Own something there's only one of
+b2 Specialist :: Take one skill as high as it goes
+b2 Handmade :: Make your own gear, and win a proper fight with it
+b1 Bigger Numbers :: Double the damage you started the day with
+b3 Legend :: Reach the highest level you think is reasonable, then one more
+
+== jrpg | Japanese RPG | Japanese role-playing, JRPG, turn-based role-playing, monster-taming | level=a dungeon; boss=a boss
+c2 Change of Line-up :: Win a boss fight with the party you never use
+c2 No Items, Please :: Beat {boss} without using a single item ^^ Without items or healing magic
+c2 Slowpoke :: Win a fight in which everyone on the other side goes first
+c2 Overkill :: Finish off something tiny with your biggest attack
+c2 Bad Odds :: Win with only one party member left standing
+c2 Colour Coded :: Win a fight using nothing but the enemy's weakness
+c2 Nobody Faints :: Get through {level} without anyone being knocked out
+c1 Run Away! :: Run from five fights in a row
+c3 Under-Levelled :: Beat {boss} at a lower level than you're meant to be
+c3 One-Turn Wonder :: Beat a boss in a single round
+s1 Hit Every Pot :: Search every house in one town, manners be damned
+s1 The Village Idiot :: Talk to somebody until they start repeating themselves
+s2 Side Tracked :: Do something optional right before the end of the world
+s1 Inn Regular :: Stay at every inn you come across
+s2 Minigame Champion :: Get properly good at a minigame ^^ Beat its best score or toughest opponent
+s2 Team Bonding :: See an optional scene with {friend}
+s1 Hum Along :: Stay in a battle just to hear the music loop
+s1 The World Is Ending, But :: Spend twenty minutes fishing, racing, gambling or playing cards
+o2 Chest Inspector :: Open every treasure chest in {level}
+o2 Catalogue :: Fill a page of the bestiary, or the nearest thing to one ^^ Fill the whole thing
+o3 The Legendary One :: Find somebody's ultimate weapon
+b2 Grindstone :: Gain five levels in one session
+b2 Master of One :: Learn every skill one character can have
+b1 Shopping Spree :: Buy the whole party new gear at once
+b2 Star Pupil :: Take your weakest character and make them the strongest
+b3 Superboss :: Beat something the story never asked you to fight
+
+== soulslike | Soulslike | soulslike, souls-like, soulsborne | level=an area; boss=a boss; collect=souls
+c2 Third Time Lucky :: Beat {boss} in three tries or fewer ^^ Beat it first time
+c2 Drink Responsibly :: Beat {boss} without healing
+c2 No Calling for Help :: Beat {boss} alone, with nobody summoned
+c2 Shield Down :: Beat {boss} without blocking
+c2 Roll Up :: Get past {enemy} using nothing but good dodging
+c3 Naked Ambition :: Beat {boss} with no armour on
+c2 Patience Is a Weapon :: Clear {level} without running once
+c2 The Dash :: Run from one checkpoint to the next without fighting anything
+c1 Humbled :: Lose to something small and silly
+c2 Got It All Back :: Recover everything you dropped, from somewhere horrible
+c2 The Perfect Answer :: Parry or counter {enemy} three times in a row
+c2 Wrong Weapon :: Beat {boss} with something you've barely upgraded
+c3 Level Headed :: Beat a boss without having levelled up since the last one
+s1 Praise the View :: Stop and look at where you've come from
+s1 Kind Stranger :: Follow what one character is up to, right to the end
+s1 It's a Trap :: Fall for an obvious trap, exactly once
+s2 Shortcut! :: Open a shortcut back to somewhere you'd forgotten
+s2 Wrong Order :: Go somewhere far too early, and get out with something good
+o2 Lore Keeper :: Read ten item descriptions and work out one thing nobody told you
+o2 Every Last Corner :: Find every item in {level}
+o1 Fashion Victim :: Put together a full outfit purely for looks
+b2 Favourite Child :: Upgrade one weapon as far as it goes
+b2 A New Me :: Win a boss fight with a completely different build
+b1 Banked :: Spend everything you're carrying before you can lose it
+n2 Jolly Good Company :: Help a stranger beat a boss
+
+== metroidvania | Metroidvania | metroidvania | level=an area
+c2 I Could Have Sworn :: Find your way back to somewhere without checking the map
+c2 Too Soon :: Reach somewhere before you were probably meant to
+c2 Light Load :: Beat {boss} with half your upgrades switched off
+c2 Leave No Mark :: Cross {level} without being hit ^^ Cross it without hitting anything either
+c2 {boss}, Again :: Beat {boss} without healing
+c1 Dead End :: Go all the way down a path, and find you can't get through yet
+c2 Straight Through :: Get from one side of the map to the other without stopping to fight
+c3 Bare Minimum :: Beat a boss with fewer health upgrades than you could have
+c2 Air Miles :: Cross a big room without touching the floor
+o2 Fill in the Blanks :: Uncover every room in {level}
+o3 Hundred and Something Percent :: Uncover the whole map
+o1 Bonk :: Find a secret by hitting a wall that looked wrong
+o2 Now I Can Reach It :: Use a new ability to get something you saw hours ago
+o2 Shiny Things :: Find all the {collect} in {level}
+o3 Every Last One :: Find every {collect_one} in the game
+s1 Home Sweet Save Room :: Rest somewhere with nice music, for a whole loop of it
+s1 Who Lived Here? :: Work out what used to happen in {level}
+s2 Odd Jobs :: Finish something for a character who didn't really need it
+s1 Landmark :: Pick a favourite room, and take its picture
+b1 Upgrade Day :: Get a new ability, and use it three different ways straight away
+b2 Mix and Match :: Win a fight with a set-up you'd never normally use
+b2 Nothing Left to Learn :: Have every ability in the game
+
+== roguelike | Roguelike | roguelike, roguelite, rogue-lite, rogue-like | level=a floor; boss=a boss; collect=items
+c2 One More Go :: Start another run straight after losing one, five times in a row
+c2 Bad Hand :: Win a fight with a build that makes no sense
+c3 Against All Odds :: Finish a run you'd given up on
+c2 No Shopping :: Beat the first boss without buying anything ^^ Go a whole run without buying anything
+c2 Pristine :: Clear {level} without being hit ^^ Beat {boss} without being hit
+c2 Greed :: Take a risk you didn't need to, and get away with it
+c1 Greed, Part Two :: Take a risk you didn't need to, and don't
+c2 Lucky Dip :: Pick every upgrade without reading it
+c2 Speed Dating :: Reach {boss} in half your usual time
+c3 Streak :: Win two runs in a row ^^ Win three
+c2 The Underdog :: Win a run with the character or weapon you're worst at
+c2 Say No :: Turn down the best thing you're offered all run
+c1 Instant Regret :: Lose within two minutes of starting
+c2 By a Thread :: Beat {boss} on your last scrap of health
+s1 Last Words :: Name what killed you, and swear revenge
+s2 Revenge :: Beat the thing that killed you last time
+s1 Window Shopper :: Leave a shop with nothing
+o2 New to Me :: Find three things you've never seen before in one run
+o3 The Encyclopaedia :: Find half of everything there is to find ^^ Find all of it
+o1 Shiny and Pointless :: Carry something useless to the very end
+b2 Broken :: Build something so strong it stops being fair
+b2 Long-Term Investment :: Buy every permanent upgrade there is
+b1 Synergy :: Find two things that work together far too well
+b2 Main Character :: Win with every starting character ^^ Win with each of them twice
+
+== stealth | Stealth | stealth, stealth game, stealth video game | level=a mission
+c3 Ghost :: Finish {level} without being seen ^^ Without being seen or touching anybody
+c2 Nobody Gets Hurt :: Finish {level} without hurting anyone
+c2 Just a Breeze :: Pass within arm's reach of {enemy} without being noticed
+c2 Plan B :: Get spotted, and still finish {level} without starting again
+c2 Lights Out :: Move through {level} without ever stepping into the light
+c2 Borrowed Clothes :: Get somewhere you shouldn't be by looking like you belong
+c2 No Gadgets :: Finish {level} without using {power}
+c1 Over Here! :: Distract {enemy} with the silliest thing you can find
+c2 Tidy Worker :: Leave {level} exactly as you found it
+c3 In and Out :: Finish {level} in under ten minutes, unseen
+c2 The Accident :: Deal with your target so that it looks like bad luck
+c2 Patience :: Wait in one hiding place for three whole minutes
+c2 Pickpocket :: Take something from somebody who's awake
+c2 One Shot :: Finish {level} using your {weapon} no more than once
+s1 Fly on the Wall :: Listen to a conversation right to the end without being caught
+s1 Best Seat in the House :: Find the hiding place with the best view
+s2 Back Door :: Find a second way into somewhere you've already been
+s1 Prankster :: Move something that will confuse {enemy} later
+s2 The Scenic Heist :: Visit every room in {level} before finishing it
+o2 Finders Keepers :: Take everything worth taking from {level}
+o2 Eavesdropper :: Find every note, tape or message in {level}
+b1 Right Tool :: Use a gadget you'd forgotten you had
+b2 Kitted Out :: Own every gadget there is
+
+== horror | Horror | survival horror, horror, psychological horror | level=an area; enemy=whatever's out there
+c2 Not Today :: Get away from something without fighting it
+c2 Nerves of Steel :: Finish {level} without pausing the game
+c2 Save the Bullets :: Finish {level} without using the {weapon}
+c2 No Bandages :: Finish {level} without healing
+c2 Headphones On :: Play an hour with headphones on and the lights off
+c1 I'm Not Scared :: Walk slowly towards the noise
+c2 Conga Line :: Get past {enemy} without disturbing any of them
+c3 Never Again :: Finish {level} without dying ^^ Do it on {hard}
+c2 {boss}, Alone in the Dark :: Beat {boss} on the first try
+c2 One Save :: Go a whole session using one save, or none
+c2 Empty Pockets :: Reach a safe room with nothing left at all
+c1 Turn Around :: Look behind you when you really don't want to
+s1 Safe and Sound :: Sit in a safe room until the music makes you feel better
+s1 Told You So :: Guess exactly what's behind a door, and be right
+s1 Who Goes First? :: Make somebody else open the door
+s2 The Whole Story :: Read every note in {level} and work out what happened
+s1 Admire the Wallpaper :: Take a screenshot of the most horrible room
+s2 Hold My Hand :: Play for an hour with somebody next to you
+o2 Leave Nothing :: Pick up everything in {level}
+o2 Bits and Pieces :: Find all the {collect} in {level}
+o1 Under the Bed :: Look somewhere you'd rather not, and find something useful
+b1 Tidy Bag :: Organise everything you're carrying until it's perfect
+b2 Prepared for Anything :: Have more supplies than you've ever had
+b2 Finally :: Get the weapon that makes things fair

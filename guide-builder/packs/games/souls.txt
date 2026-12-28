@@ -1,0 +1,153 @@
+== Dark Souls
+also: Dark Souls Remastered
+on: PC, PS3, Xbox 360, PS4, Xbox One, Switch
+year: 2011
+kind: soulslike | rpg
+hero: the Chosen Undead
+bosses: Asylum Demon | Taurus Demon | Bell Gargoyles | Capra Demon | Gaping Dragon | Chaos Witch Quelaag | Iron Golem | Ornstein and Smough | Great Grey Wolf Sif | Seath the Scaleless | the Four Kings | Pinwheel | Gravelord Nito | the Bed of Chaos | Gwyn, Lord of Cinder !
+enemies: Black Knights | mimics | skeletons | Silver Knights
+friends: Solaire | Siegmeyer | Andre | Big Hat Logan | Patches
+places: Firelink Shrine | Undead Burg | the Depths | Blighttown | Sen's Fortress | Anor Londo | Darkroot Garden | the Catacombs | New Londo Ruins | Ash Lake
+collect: Estus Shard/Estus Shards | ring/rings
+dare: s1 Praise the Sun :: Stand with Solaire and look at it
+dare: c2 Kick Me :: Trust Patches
+dare: c2 Two of You? Fine :: Beat Ornstein and Smough alone
+dare: c1 That's Not a Chest :: Get eaten by a chest
+dare: c2 Downhill From Here :: Get to the bottom of Blighttown in one go
+dare: s1 Good Boy, Sif :: Feel terrible about Sif
+
+== Dark Souls III
+also: Dark Souls 3
+on: PC, PS4, Xbox One
+year: 2016
+kind: soulslike | rpg
+hero: the Ashen One
+bosses: Iudex Gundyr | Vordt of the Boreal Valley | the Curse-Rotted Greatwood | the Crystal Sage | the Abyss Watchers | the Deacons of the Deep | High Lord Wolnir | Pontiff Sulyvahn | Yhorm the Giant | Aldrich, Devourer of Gods | Dancer of the Boreal Valley | Dragonslayer Armour | Lothric, Younger Prince | the Nameless King | the Soul of Cinder !
+friends: Siegward | the Fire Keeper | Greirat | Patches | Unbreakable Patches
+places: Firelink Shrine | the High Wall of Lothric | the Undead Settlement | the Cathedral of the Deep | Irithyll | Lothric Castle | Archdragon Peak
+collect: Estus Shard/Estus Shards | ring/rings
+dare: s1 Soup's On :: Have lunch with Siegward
+dare: c2 Dance Partner :: Beat the Dancer without healing
+dare: c2 Bird Trade :: Swap something with a crow you can't see
+
+== Bloodborne
+on: PS4
+year: 2015
+kind: soulslike | horror
+hero: the Hunter
+bosses: the Cleric Beast | Father Gascoigne | the Blood-starved Beast | Vicar Amelia | the Witch of Hemwick | Shadow of Yharnam | Rom, the Vacuous Spider | the One Reborn | Micolash | Mergo's Wet Nurse | Gehrman, the First Hunter !
+weapons: Saw Cleaver | Kirkhammer | Ludwig's Holy Blade | Hunter Pistol
+friends: the Doll | Gehrman | Eileen the Crow | Gilbert
+places: Central Yharnam | Cathedral Ward | Old Yharnam | Hemwick Charnel Lane | the Forbidden Woods | Byrgenwerth | Yahar'gul | Cainhurst | the Nightmare of Mensis
+collect: Blood Gem/Blood Gems | Caryll Rune/Caryll Runes
+powers: a visceral attack
+dare: c2 Music Box :: Use something small and sad against Father Gascoigne
+dare: s1 Curtsey :: Bow to the Doll
+dare: c2 Guns Are for Interrupting :: Land three visceral attacks in one fight
+dare: s1 What's in the Bag? :: Get kidnapped
+
+== Demon's Souls
+on: PS3, PS5
+year: 2009
+kind: soulslike | rpg
+hero: the Slayer of Demons
+part: archstone
+levels: Boletarian Palace | Stonefang Tunnel | Tower of Latria | Shrine of Storms | Valley of Defilement
+bosses: Phalanx @1 | Tower Knight @1 | Penetrator @1 | False King Allant @1 | Armor Spider @2 | Flamelurker @2 | Dragon God @2 | Fool's Idol @3 | Maneater @3 | Old Monk @3 | Adjudicator @4 | Old Hero @4 | Storm King @4 | Leechmonger @5 | Dirty Colossus @5 | Maiden Astraea @5
+friends: the Maiden in Black | Stockpile Thomas | Patches | Ostrava
+places: the Nexus
+dare: s1 Umbasa :: Say a prayer
+dare: c2 Ding Dong :: Kill the lady with the bell before she sees you
+dare: s2 Poor Ostrava :: Rescue Ostrava every time he needs it
+
+== Elden Ring
+on: PC, PS4, PS5, Xbox One, Xbox Series
+year: 2022
+kind: soulslike | openworld | rpg
+hero: the Tarnished
+bosses: Margit, the Fell Omen | Godrick the Grafted | Red Wolf of Radagon | Rennala, Queen of the Full Moon | Starscourge Radahn | Morgott, the Omen King | the Fire Giant | the Godskin Duo | Maliketh, the Black Blade | Sir Gideon Ofnir | Godfrey, First Elden Lord | Radagon and the Elden Beast !
+enemies: Runebears | Tree Sentinels | Crucible Knights | giant crabs | lobsters
+friends: Melina | Torrent | Ranni | Blaidd | Alexander | Boc | Roderika | Patches
+places: Limgrave | the Weeping Peninsula | Stormveil Castle | Liurnia | Caelid | Altus Plateau | Leyndell | Mt. Gelmir | the Mountaintops of the Giants | Siofra River
+collect: Great Rune/Great Runes | Golden Seed/Golden Seeds | Sacred Tear/Sacred Tears | Talisman/Talismans
+dare: c2 First Impressions :: Beat the Tree Sentinel before going anywhere else
+dare: s1 Pot Friend :: Get Alexander unstuck
+dare: c1 Trapped Chest Holiday :: Get sent somewhere awful by a treasure chest
+dare: s1 Hug :: Get a cuddle from Fia
+dare: c2 Festival Goer :: Take on Radahn with all the friends you can summon
+dare: s1 Try Finger :: Believe a message you shouldn't
+
+== Sekiro: Shadows Die Twice
+also: Sekiro
+on: PC, PS4, Xbox One
+year: 2019
+kind: soulslike | stealth
+hero: Wolf
+bosses: Gyoubu Oniwa | Lady Butterfly | Genichiro Ashina | the Folding Screen Monkeys | the Guardian Ape | the Headless Ape | the Corrupted Monk | Great Shinobi Owl | the Divine Dragon | the Demon of Hatred | Isshin, the Sword Saint !
+weapons: katana | shurikens | firecrackers | axe
+powers: the Mikiri Counter | resurrection
+friends: Kuro | the Sculptor | Emma | Anayama
+places: the Dilapidated Temple | Ashina Outskirts | Hirata Estate | Ashina Castle | Senpou Temple | the Sunken Valley | Fountainhead Palace
+collect: Prayer Bead/Prayer Beads x40 | Gourd Seed/Gourd Seeds
+dare: c2 Hesitation Is Defeat :: Beat somebody without ever backing away
+dare: c1 It Wasn't Dead :: Be surprised by an ape
+dare: c2 Robert! :: Beat the Armored Warrior the only sensible way
+dare: s1 Sake With Friends :: Share a drink with somebody
+
+== Lies of P
+on: PC, PS4, PS5, Xbox One, Xbox Series
+year: 2023
+kind: soulslike
+hero: P
+bosses: Parade Master | Scrapped Watchman | King's Flame, Fuoco | Fallen Archbishop Andreus | King of Puppets | Champion Victor | Green Monster of the Swamp | Laxasia the Complete | Simon Manus | Nameless Puppet !
+friends: Gemini | Sophia | Geppetto | Antonia | Venigni
+places: Hotel Krat | Krat Central Station | Elysion Boulevard
+powers: a Fable Art | the Legion Arm
+collect: record/records | Quartz
+dare: s1 Tell a Lie :: Tell a kind lie when the truth would hurt
+dare: s1 Needle Drop :: Listen to a whole record at the hotel
+dare: c2 Perfect Guard :: Break a boss's weapon
+
+== Castlevania: Symphony of the Night
+also: Symphony of the Night
+on: PlayStation, Xbox 360, PS4
+year: 1997
+kind: metroidvania | rpg
+hero: Alucard
+bosses: Slogra and Gaibon | Doppelganger | Minotaur and Werewolf | Hippogryph | Orlox | Granfaloon | Richter Belmont | Galamoth | Shaft | Dracula !
+powers: Mist Form | Wolf Form | Bat Form
+weapons: Alucard Sword | Crissaegrim | Shield Rod
+collect: relic/relics | familiar/familiars
+places: the Marble Gallery | the Long Library | the Clock Tower | the Royal Chapel | the Colosseum | the Inverted Castle
+dare: s1 A Miserable Pile of Secrets :: Listen to the opening argument, and join in
+dare: c2 Upside Down :: Find the other half of the game
+dare: s1 Library Card :: Annoy the librarian from underneath
+dare: c2 Lost Everything to Death :: Win a fight without your best gear
+
+== Super Metroid
+on: SNES
+year: 1994
+kind: metroidvania
+hero: Samus
+bosses: Kraid | Spore Spawn | Crocomire | Phantoon | Botwoon | Draygon | Ridley | Mother Brain !
+powers: the Morph Ball | the Grappling Beam | the Speed Booster | the Space Jump | the Screw Attack
+weapons: Ice Beam | Super Missiles | Power Bombs
+collect: Missile Tank/Missile Tanks | Energy Tank/Energy Tanks x14
+places: Crateria | Brinstar | Norfair | Wrecked Ship | Maridia | Tourian
+dare: s2 Save the Animals :: Let some friends out before you leave
+dare: c2 Wall to Wall :: Climb somewhere using only wall jumps
+dare: c2 Fish Out of Water :: Beat Crocomire without being touched
+
+== Metroid Dread
+on: Nintendo Switch
+year: 2021
+kind: metroidvania
+hero: Samus
+bosses: Corpius | Kraid | Drogyga | Experiment No. Z-57 | Escue | Golzuna | Raven Beak !
+enemies: E.M.M.I. robots
+powers: the Phantom Cloak | the Flash Shift | the Spin Boost | the Shinespark
+friends: ADAM
+places: Artaria | Cataris | Dairon | Burenia | Ghavoran | Elun | Ferenia | Hanubia | Itorash
+collect: Missile Tank/Missile Tanks | Energy Tank/Energy Tanks
+dare: c2 Not Today, Robot :: Counter an E.M.M.I. when it catches you
+dare: c2 Holding Your Breath :: Get through an E.M.M.I. zone without being spotted

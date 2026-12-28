@@ -14,7 +14,7 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import artwork, bulk, clubs, covers, episodes, guidein, guides, importer, layout, lookup, noai, ownlibs, releases, retro, samples, several, sharing, shelf, steam, theme, updates
+import artwork, bulk, clubs, covers, episodes, guidein, guides, importer, layout, lookup, noai,packs, ownlibs, releases, retro, samples, several, sharing, shelf, steam, theme, updates
 import phone as phone_link
 from launcher import Launcher, open_manager
 VERSION='4.1.0'
@@ -2457,7 +2457,8 @@ class App(BaseHTTPRequestHandler):
   return found
  def build_routes(self,part,method,q):
   """Build without AI. Everything happens here, by rules; see noai.py."""
-  if part=='' and method=='GET':self.result({'steam':steam.ready(),'retro':bool(retro.key()),'kinds':noai.KINDS,'types':[{'id':k,'name':v[0],'text':v[1]} for k,v in guides.TYPES.items()],'voices':[{'id':k,'name':guides.VOICES[k][0],'text':guides.VOICES[k][1]} for k in noai.VOICES],'choice':PROFILE.get()['guide'],'built':self.built_here()});return True
+  if part=='' and method=='GET':self.result({'steam':steam.ready(),'retro':bool(retro.key()),'kinds':noai.KINDS,'types':[{'id':k,'name':v[0],'text':v[1]} for k,v in guides.TYPES.items()],'voices':[{'id':k,'name':guides.VOICES[k][0],'text':guides.VOICES[k][1]} for k in noai.VOICES],'choice':PROFILE.get()['guide'],'built':self.built_here(),
+   'genres':[{'id':k,'name':v['name']} for k,v in packs.decks().items() if k not in packs.HOUSE],'packs':packs.titles()});return True
   if part=='retro/key' and method=='POST':retro.save_key(self.parse_body(2000).get('key'));self.result({'retro':True});return True
   if part=='retro/key' and method=='DELETE':retro.forget();self.result({'retro':False});return True
   if part=='retro/consoles' and method=='GET':self.result({'consoles':retro.consoles()});return True
@@ -2487,6 +2488,35 @@ class App(BaseHTTPRequestHandler):
    rows=(noai.read_walkthrough if d.get('what')=='walkthrough' else noai.read_list)(d.get('text'))
    if not rows:raise ValueError('No chapters, missions or quests could be found. It needs headings, such as “Chapter 1: The Harbour” on a line of its own. Add a few and try again.' if d.get('what')=='walkthrough' else 'No achievements could be found in that. Put each one on its own line, such as “First Light - Finish chapter one”.')
    out={'game':'','platform':'','appid':0,'rows':rows}
+  elif part=='facts':
+   # What the game has in it: a pack if there is one, or what Wikipedia says. Either way it goes back to the person to check.
+   if isinstance(d.get('pack'),str):
+    raw=next(packs.blocks(d['pack']),None)
+    if not raw or not any(raw.get(k) for k in ('levels','bosses','goal','dare','kind')):raise ValueError('That isn’t a game pack. It’s a text file that starts with == and the name of the game.')
+    self.result({'found':'file','form':packs.as_form(packs.facts_of({**raw,'goals':raw['goal'],'dares':raw['dare']}))});return True
+   name=noai.line(d.get('game'),150)
+   if not name:raise ValueError('Type the game’s name first.')
+   raw=packs.find(name)
+   if raw:self.result({'found':'pack','form':packs.as_form(packs.facts_of({**raw,'goals':raw['goal'],'dares':raw['dare']}))});return True
+   try:found=packs.from_wikipedia(name)
+   except ValueError as e:self.result({'found':'','why':str(e)});return True
+   self.result({'found':'wikipedia',**found} if found else {'found':''});return True
+  elif part=='facts/read':
+   form,said=noai.merge_names(d.get('facts'),d.get('text'))
+   if not any(said.values()):raise ValueError('No level or boss names could be found in that. It looks for headings such as “Level 1: La Roca” and lines such as “Boss: Le Rauxe”. You can type them into the boxes instead.')
+   self.result({'form':form,**said});return True
+  elif part=='pack':
+   self.result({'text':packs.as_pack(packs.facts_of(d.get('facts')),(PROFILE.get().get('gamertag') or '') if d.get('signed') is True else ''),'file':packs.slug(d.get('game'))+'-pack.txt'});return True
+  elif part=='deal':
+   facts=packs.facts_of(d.get('facts'));facts['title']=facts['title'] or noai.line(d.get('game'),150);seed=d['seed'] if type(d.get('seed')) is int else 0
+   used=[u for u in (d.get('used') if isinstance(d.get('used'),list) else [])[:3000] if isinstance(u,str)];many=d['n'] if type(d.get('n')) is int and 1<=d['n']<=24 else 8
+   out={'game':'','platform':facts['platform'],'appid':0,'rows':[],'cards':[],'used':[]}
+   if d.get('what')=='sealed':out['rows'],out['used']=packs.sealed(facts,kind,min(many,packs.SEALS),used,seed)
+   else:
+    if d.get('what')=='start':out['rows']=packs.spine(facts,d.get('voice'),seed,d['count'] if type(d.get('count')) is int and 0<d['count']<=120 else 0)
+    out['cards'],out['used']=packs.deal(facts,kind,many,used,seed,online)
+    if not out['cards']:raise ValueError('That’s the whole deck. Choose another kind of game to get more.')
+  elif part=='spice':out={'rows':packs.spice(noai.clean(d.get('rows')))}
   elif part=='sort':out={'rows':noai.clean(d.get('rows'))}
   elif part=='match':
    # Names that are the same as one of Steam's own achievements for this game tick themselves.
@@ -2501,9 +2531,9 @@ class App(BaseHTTPRequestHandler):
   elif part=='make':
    self.result(noai.page(d.get('game'),noai.clean(d.get('rows')),kind,d.get('voice'),d.get('byPoints') is True,d['appid'] if type(d.get('appid')) is int and 0<d['appid']<2**32 else 0,d.get('platform'),d.get('code')));return True
   else:return False
-  if part not in ('sort','match') or d.get('resort') is True:noai.sort(out['rows'],kind,online)
+  if part not in ('sort','match','spice') or d.get('resort') is True:noai.sort(out['rows'],kind,online)
   noai.identify(out['rows'],noai.code_for(d.get('game') or out.get('game'),d.get('code')))
-  noai.share(out['rows'],kind,d.get('byPoints') is True);self.result(out);return True
+  noai.share(out['rows'],kind,d.get('byPoints') is True);out['check']=packs.check(out['rows']);self.result(out);return True
  def bulk_routes(self,part,method):
   """One guide for each Steam game in the library, by the same rules; see bulk.py."""
   if part=='job' and method=='GET':self.result(guide_job());return True

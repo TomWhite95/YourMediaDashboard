@@ -1,0 +1,449 @@
+# Game packs: names for the builder to work with. How to write one: docs/MAKING-A-GOOD-GUIDE.md
+
+== Claw
+also: Captain Claw
+on: PC
+year: 1997
+kind: platformer
+hero: Captain Claw
+levels: La Roca = Jailbreak | The Battlements | The Footpath | The Dark Woods | The Township | El Puerto del Lobo | The Docks | The Shipyards | Pirates' Cove | The Cliffs | The Caverns | The Undersea Caves | Tiger Island | The Temple = Nine Lives
+bosses: Le Rauxe @2 | Katherine @4 | Wolvington @6 | Gabriel @8 | Marrow @10 | Aquatis @12 | Red Tail @13 | Omar @14!
+collect: gem/gems x9 | treasure/treasures
+weapons: pistol | sword | dynamite | magic claw
+powers: catnip
+enemies: Cocker Spaniard guards | pirates
+dare: c2 Paws Off :: Beat Le Rauxe without firing your pistol
+dare: c2 Eight Lives Left :: Finish The Battlements without dying
+dare: c2 High as a Kite :: Win a fight while you're full of catnip
+dare: c2 Cat Among the Pigeons :: Throw one guard into another
+dare: s1 Landing on Your Feet :: Drop from somewhere high in The Cliffs, and live
+dare: c2 Curiosity :: Find a hidden stash of treasure without looking it up
+
+== Super Mario 64
+on: Nintendo 64
+year: 1996
+kind: platformer
+part: course
+hero: Mario
+levels: Bob-omb Battlefield | Whomp's Fortress | Jolly Roger Bay | Cool, Cool Mountain | Big Boo's Haunt | Hazy Maze Cave | Lethal Lava Land | Shifting Sand Land | Dire, Dire Docks | Snowman's Land | Wet-Dry World | Tall, Tall Mountain | Tiny-Huge Island | Tick Tock Clock | Rainbow Ride
+bosses: King Bob-omb @1 | Whomp King @2 | Big Boo @5 | Eyerok @8 | Wiggler @13 | Bowser !
+collect: Power Star/Power Stars x120 | red coin/red coins
+powers: the long jump | the Wing Cap | the Metal Cap | the Vanish Cap
+enemies: Goombas | Bob-ombs
+places: Princess Peach's Castle
+dare: s1 It Lives in the Piano :: Get chased by the piano in Big Boo's Haunt
+dare: c2 Royal Pain :: Beat King Bob-omb on your first try
+dare: s1 That's Not Your Baby :: Take the wrong penguin to the mother in Cool, Cool Mountain
+dare: c2 Slide Rule :: Beat the big penguin in a race
+
+== Super Mario Sunshine
+on: GameCube
+year: 2002
+kind: platformer
+part: area
+hero: Mario
+levels: Bianco Hills | Ricco Harbor | Gelato Beach | Pinna Park | Sirena Beach | Noki Bay | Pianta Village | Corona Mountain
+bosses: Petey Piranha @1 | Gooper Blooper @2 | Bowser @8!
+collect: Shine Sprite/Shine Sprites x120 | blue coin/blue coins x240
+powers: the hover nozzle | the rocket nozzle | the turbo nozzle
+places: Delfino Plaza
+friends: F.L.U.D.D.
+dare: c2 Dry Spell :: Finish something in Bianco Hills without using F.L.U.D.D.
+dare: s1 Community Service :: Clean every bit of graffiti off one building
+
+== Super Mario Galaxy
+on: Wii
+year: 2007
+kind: platformer
+part: galaxy
+hero: Mario
+levels: Good Egg Galaxy | Honeyhive Galaxy | Space Junk Galaxy | Battlerock Galaxy | Beach Bowl Galaxy | Ghostly Galaxy | Gusty Garden Galaxy | Freezeflame Galaxy | Dusty Dune Galaxy | Gold Leaf Galaxy | Sea Slide Galaxy | Toy Time Galaxy | Deep Dark Galaxy | Dreadnought Galaxy | Melty Molten Galaxy
+bosses: Dino Piranha @1 | King Kaliente @4 | Bouldergeist @6 | Bowser !
+collect: Power Star/Power Stars x120 | Star Bit/Star Bits
+powers: the spin | the Bee Suit
+friends: Rosalina
+places: the Comet Observatory
+dare: s1 Head in the Clouds :: Run all the way round a planet without stopping
+dare: s1 Story Time :: Listen to a chapter of Rosalina's storybook
+
+== Super Mario Odyssey
+on: Nintendo Switch
+year: 2017
+kind: platformer | openworld
+part: kingdom
+hero: Mario
+levels: Cap Kingdom | Cascade Kingdom | Sand Kingdom | Lake Kingdom | Wooded Kingdom | Lost Kingdom | Metro Kingdom | Snow Kingdom | Seaside Kingdom | Luncheon Kingdom | Bowser's Kingdom | Moon Kingdom
+bosses: Bowser @12!
+collect: Power Moon/Power Moons | purple coin/purple coins
+powers: Cappy
+friends: Cappy | Pauline
+dare: s1 Best Dressed :: Match your outfit to the kingdom you're in
+dare: s2 T-Rex in a Hat :: Take over the biggest creature you can find
+dare: c2 Hundred Skips :: Turn a skipping rope in Metro Kingdom until your hands hurt
+
+== Super Mario World
+on: SNES
+year: 1990
+kind: platformer
+part: world
+hero: Mario
+levels: Yoshi's Island | Donut Plains | Vanilla Dome | Cookie Mountain | Forest of Illusion | Chocolate Island | Valley of Bowser
+bosses: Iggy Koopa @1 | Morton Koopa Jr. @2 | Lemmy Koopa @3 | Ludwig von Koopa @4 | Roy Koopa @5 | Wendy O. Koopa @6 | Larry Koopa @7 | Bowser @7!
+collect: Dragon Coin/Dragon Coins | secret exit/secret exits
+powers: the cape | Yoshi | the spin jump
+friends: Yoshi
+places: Star Road
+dare: c2 Sorry, Yoshi :: Jump off Yoshi over a gap to save yourself, and feel awful
+dare: c2 Caped Crusader :: Fly from the start of a level to the end
+
+== Super Mario Bros.
+on: NES
+year: 1985
+kind: platformer
+part: world
+hero: Mario
+levels: World 1 | World 2 | World 3 | World 4 | World 5 | World 6 | World 7 | World 8
+bosses: Bowser @8!
+collect: coin/coins
+powers: the Fire Flower | the Starman
+enemies: Hammer Brothers | Goombas
+dare: c2 Top of the Pole :: Land on the very top of a flagpole
+dare: c2 Not in This Castle :: Reach World 8 without using a warp
+dare: c2 Hammer Time :: Get past two Hammer Brothers without a power-up
+
+== Crash Bandicoot
+on: PlayStation
+year: 1996
+kind: platformer
+hero: Crash
+levels: N. Sanity Beach = Sand in Your Shorts | Jungle Rollers | The Great Gate | Boulders = Run Towards the Camera | Upstream | Rolling Stones | Hog Wild | Native Fortress | Up the Creek | The Lost City | Temple Ruins | Road to Nowhere | Boulder Dash | Sunset Vista | Heavy Machinery | Cortex Power | Generator Room | Toxic Waste | The High Road | Slippery Climb | Lights Out | Jaws of Darkness | Castle Machinery | The Lab | The Great Hall
+bosses: Papu Papu @5 | Ripper Roo @9 | Koala Kong @14 | Pinstripe Potoroo @18 | N. Brio @23 | Dr. Neo Cortex @24!
+collect: gem/gems x26 | crate/crates | Wumpa Fruit
+powers: the spin | Aku Aku
+dare: c3 The Bridge :: Finish The High Road without walking on the ropes ^^ Do it without dying
+dare: c2 Ride the Hog :: Finish Hog Wild on the first go
+dare: c3 Stormy Weather :: Finish Slippery Climb without losing a life
+dare: o2 Box Clever :: Break every crate in Boulders
+
+== Crash Bandicoot 2: Cortex Strikes Back
+also: Crash 2, Crash Bandicoot 2
+on: PlayStation
+year: 1997
+kind: platformer
+hero: Crash
+levels: Turtle Woods | Snow Go | Hang Eight | The Pits | Crash Dash | Snow Biz | Air Crash | Bear It | Crash Crush | The Eel Deal | Plant Food | Sewer or Later | Bear Down | Road to Ruin | Un-Bearable | Hangin' Out | Diggin' It | Cold Hard Crash | Ruination | Bee-Having | Piston It Away | Rock It | Night Fight | Pack Attack | Spaced Out
+bosses: Ripper Roo @5 | Komodo Brothers @10 | Tiny Tiger @15 | N. Gin @20 | Dr. Neo Cortex @25!
+collect: crystal/crystals x25 | gem/gems
+powers: the slide | the body slam
+friends: Polar | Coco
+dare: s1 One-Up Bear :: Jump on Polar's head until he's had enough
+dare: c2 Bear With Me :: Finish Bear It without falling off
+
+== Spyro the Dragon
+on: PlayStation
+year: 1998
+kind: platformer
+part: homeworld
+hero: Spyro
+levels: Artisans | Peace Keepers | Magic Crafters | Beast Makers | Dream Weavers | Gnasty's World
+bosses: Toasty @1 | Doctor Shemp @2 | Blowhard @3 | Metalhead @4 | Jacques @5 | Gnasty Gnorc @6!
+collect: dragon/dragons x80 | dragon egg/dragon eggs x12 | gem/gems
+powers: the glide | the charge
+enemies: Gnorcs | egg thieves
+friends: Sparx
+dare: c2 Stop, Thief! :: Catch an egg thief on the first chase
+dare: s1 Mutton Dressed as Lamb :: Torch every sheep in one level
+dare: c2 Tree Tops, Eventually :: Reach the furthest platform in Tree Tops
+
+== Sonic the Hedgehog
+on: Mega Drive
+year: 1991
+kind: platformer
+part: zone
+hero: Sonic
+levels: Green Hill Zone | Marble Zone | Spring Yard Zone | Labyrinth Zone = Glug | Star Light Zone | Scrap Brain Zone | Final Zone
+bosses: Dr. Robotnik @7!
+collect: Chaos Emerald/Chaos Emeralds x6 | ring/rings
+powers: the spin attack
+dare: c2 Just Keep Breathing :: Finish an act of Labyrinth Zone without drowning
+dare: c2 A Hundred Rings :: Finish an act with a hundred rings
+dare: s1 Tapping His Foot :: Leave Sonic waiting until he gets annoyed
+dare: c2 Ringless :: Finish an act of Green Hill Zone without picking up a single ring
+
+== Sonic the Hedgehog 2
+also: Sonic 2
+on: Mega Drive
+year: 1992
+kind: platformer
+part: zone
+hero: Sonic
+levels: Emerald Hill Zone | Chemical Plant Zone | Aquatic Ruin Zone | Casino Night Zone | Hill Top Zone | Mystic Cave Zone | Oil Ocean Zone | Metropolis Zone | Sky Chase Zone | Wing Fortress Zone | Death Egg Zone
+bosses: Mecha Sonic @11 | Dr. Robotnik @11!
+collect: Chaos Emerald/Chaos Emeralds x7 | ring/rings
+powers: the spin dash
+friends: Tails
+dare: c3 No Rings, No Mercy :: Beat Death Egg Zone
+dare: c2 Purple Water :: Finish Chemical Plant Zone without drowning
+dare: s1 The House Always Wins :: Play the slots in Casino Night Zone until you're up
+dare: s1 Sorry, Tails :: Let Tails take the hit
+
+== Donkey Kong Country
+on: SNES
+year: 1994
+kind: platformer
+part: world
+hero: Donkey Kong
+levels: Kongo Jungle | Monkey Mines | Vine Valley | Gorilla Glacier | Kremkroc Industries, Inc. | Chimp Caverns
+bosses: Very Gnawty @1 | Necky @2 | Queen B. @3 | Really Gnawty @4 | Dumb Drum @5 | Master Necky Snr. @6 | King K. Rool !
+collect: KONG letter/KONG letters | bonus room/bonus rooms | banana/bananas
+powers: the roll
+friends: Diddy Kong | Rambi | Enguarde
+dare: c3 Off the Rails :: Finish Mine Cart Carnage without dying
+dare: s1 Not the End :: Fall for the fake credits
+dare: o2 Every Banana :: Find every bonus room in Kongo Jungle
+
+== Donkey Kong Country 2: Diddy's Kong Quest
+also: Donkey Kong Country 2, DKC2
+on: SNES
+year: 1995
+kind: platformer
+part: world
+hero: Diddy Kong
+levels: Gangplank Galleon | Crocodile Cauldron | Krem Quay | Krazy Kremland | Gloomy Gulch | K. Rool's Keep | The Flying Krock
+bosses: Krow @1 | Kleever @2 | Kudgel @3 | King Zing @4 | Kreepy Krow @5 | Kaptain K. Rool @7!
+collect: DK Coin/DK Coins x40 | Kremcoin/Kremcoins x75
+powers: Dixie's hair spin
+friends: Dixie Kong | Squawks
+dare: c3 Bramble On :: Finish a bramble level without touching a single thorn
+dare: c2 Hair We Go :: Cross a long gap using only Dixie's hair
+
+== Banjo-Kazooie
+on: Nintendo 64
+year: 1998
+kind: platformer
+part: world
+hero: Banjo
+levels: Mumbo's Mountain | Treasure Trove Cove | Clanker's Cavern | Bubblegloop Swamp | Freezeezy Peak | Gobi's Valley | Mad Monster Mansion | Rusty Bucket Bay | Click Clock Wood
+bosses: Gruntilda !
+collect: Jiggy/Jiggies x100 | Jinjo/Jinjos x45 | Musical Note/Musical Notes x900
+powers: the Talon Trot | Wonderwing | the Shock Spring Jump
+friends: Kazooie | Mumbo Jumbo | Bottles
+places: Gruntilda's Lair
+dare: s1 Talk to the Bird :: Let Kazooie insult somebody
+dare: c2 Engine Trouble :: Survive the engine room in Rusty Bucket Bay on the first try
+dare: s2 Four Seasons :: See Click Clock Wood in every season
+dare: c2 Quiz Night :: Get through Grunty's quiz without losing a life
+dare: s1 Toilet Humour :: Climb into Loggo
+
+== Rayman Legends
+on: PC, PS3, PS4, Switch, Wii U, Xbox 360, Xbox One
+year: 2013
+kind: platformer | party
+part: world
+hero: Rayman
+levels: Teensies in Trouble | Toad Story | Fiesta de los Muertos | 20,000 Lums Under the Sea | Olympus Maximus
+collect: Teensy/Teensies x700 | Lum/Lums
+friends: Globox | Murfy | Barbara
+dare: c2 Castle Rock, Note for Note :: Finish Castle Rock without dying
+dare: s1 Slap Happy :: Slap a friend into a pit
+dare: c2 Eight-Bit Headache :: Finish the 8-bit version of a music level
+
+== Celeste
+on: PC, Switch, PS4, Xbox One
+year: 2018
+kind: platformer
+part: chapter
+hero: Madeline
+levels: Forsaken City | Old Site | Celestial Resort | Golden Ridge | Mirror Temple | Reflection | The Summit
+collect: strawberry/strawberries x175 | crystal heart/crystal hearts | B-Side cassette/B-Side cassettes
+powers: the dash
+friends: Theo | Granny | Oshiro
+dare: c2 Strawberry Fields :: Get every strawberry in Forsaken City
+dare: s1 Count the Deaths :: Look at your death count, and be proud of it
+dare: c3 Flip the Tape :: Finish a B-Side
+dare: s1 Breathe :: Take a proper break when it gets too much
+
+== Hollow Knight
+on: PC, Switch, PS4, Xbox One
+year: 2017
+kind: metroidvania | soulslike
+hero: the Knight
+bosses: False Knight | Hornet | Mantis Lords | Soul Master | Dung Defender | Broken Vessel | Crystal Guardian | Uumuu | Watcher Knights | Traitor Lord | The Collector | The Hollow Knight !
+collect: grub/grubs x46 | charm/charms x40 | mask shard/mask shards
+powers: the Mothwing Cloak | the Mantis Claw | the Crystal Heart | Monarch Wings
+weapons: nail | Vengeful Spirit
+places: Forgotten Crossroads | Greenpath | Fungal Wastes | City of Tears | Crystal Peak | Royal Waterways | Deepnest | Queen's Gardens | Ancient Basin | Kingdom's Edge
+friends: Quirrel | Cornifer | Iselda | Zote | Cloth
+dare: c2 Respect the Mantis :: Beat the Mantis Lords without healing
+dare: s1 Hum a Few Bars :: Find Cornifer by following his humming
+dare: s1 Bench Mark :: Sit on a bench with Quirrel
+dare: c2 Zote's Fan Club :: Save Zote, and regret it
+dare: s1 Rainy Day :: Stand still in the City of Tears and listen to the rain
+dare: c2 Deepnest, No Lamp :: Go into Deepnest much too early
+
+== Cuphead
+on: PC, Xbox One, Switch, PS4
+year: 2017
+kind: platformer | shmup
+hero: Cuphead
+bosses: The Root Pack | Goopy Le Grande | Ribby and Croaks | Hilda Berg | Cagney Carnation | Baroness Von Bon Bon | Beppi the Clown | Djimmi the Great | Grim Matchstick | Wally Warbles | Rumor Honeybottoms | Captain Brineybeard | Sally Stageplay | Werner Werman | Dr. Kahl's Robot | Cala Maria | Phantom Express | King Dice | The Devil !
+collect: coin/coins x40 | soul contract/soul contracts
+powers: the parry | a super art
+weapons: Peashooter | Spread | Chaser | Lobber
+friends: Mugman
+places: Inkwell Isle
+dare: c2 Pink Is Good :: Parry five things in one fight
+dare: c2 So Close :: See how near you were on the progress bar, and win the next go
+dare: c3 A Swell Battle :: Get an A or better on any boss
+dare: c2 Pacifist Run and Gun :: Finish a run-and-gun level without killing anything
+
+== Shovel Knight
+on: PC, 3DS, Wii U, Switch, PS4, Xbox One
+year: 2014
+kind: platformer
+hero: Shovel Knight
+bosses: Black Knight | King Knight | Specter Knight | Plague Knight | Treasure Knight | Mole Knight | Tinker Knight | Polar Knight | Propeller Knight | The Enchantress !
+collect: music sheet/music sheets x46 | relic/relics
+weapons: shovel | Flare Wand | Phase Locket
+friends: the Troupple King | Shield Knight
+dare: c2 Checkpoint? What Checkpoint? :: Smash a checkpoint for treasure, and don't die
+dare: s1 Troupple in Paradise :: Watch the Troupple King dance
+dare: c2 Dig Deep :: Bounce off five enemies in a row without landing
+
+== Super Meat Boy
+on: PC, Xbox 360, PS4, Switch
+year: 2010
+kind: platformer
+part: world
+hero: Meat Boy
+levels: The Forest | The Hospital | The Salt Factory | Hell | The Rapture | The End
+bosses: Lil' Slugger @1 | C.H.A.D. @2 | Brownie @3 | Little Horn @4 | Larries Lament @5 | Dr. Fetus @6!
+collect: bandage/bandages x100 | warp zone/warp zones
+friends: Bandage Girl
+dare: c2 All at Once Now :: Watch the replay of a level with more than fifty of you in it
+dare: c2 Grade A Meat :: Get an A+ on ten levels in The Forest
+
+== Ori and the Blind Forest
+on: PC, Xbox One, Switch
+year: 2015
+kind: metroidvania | platformer
+hero: Ori
+bosses: Kuro
+collect: energy cell/energy cells | life cell/life cells
+powers: Bash | the double jump | Charge Jump | Kuro's Feather
+friends: Sein | Naru | Gumo
+places: Sunken Glades | Hollow Grove | Moon Grotto | Ginso Tree | Thornfelt Swamp | Misty Woods | Forlorn Ruins | Sorrow Pass | Mount Horu
+goal: Water in the Tree :: Escape the Ginso Tree
+goal: Cold Comfort :: Restore the winds in the Forlorn Ruins
+goal: Light Again :: Finish Mount Horu
+dare: c3 Don't Look Down :: Escape the Ginso Tree on the first try
+dare: c2 Return Address :: Beat an enemy using nothing but its own shots
+
+== Psychonauts
+on: PC, Xbox, PS2
+year: 2005
+kind: platformer
+part: mind
+hero: Raz
+levels: Basic Braining | Shooting Gallery | Milla's Dance Party | Brain Tumbler Experiment | Lungfishopolis | The Milkman Conspiracy | Gloria's Theater | Waterloo World | Black Velvetopia | Meat Circus
+collect: figment/figments | emotional baggage | memory vault/memory vaults
+powers: Levitation | Pyrokinesis | Telekinesis | Clairvoyance | Invisibility
+friends: Lili | Sasha Nein | Milla Vodello | Ford Cruller
+places: Whispering Rock
+dare: s1 I Am the Milkman :: Look at yourself through somebody else's eyes in The Milkman Conspiracy
+dare: s2 Camp Gossip :: Eavesdrop on every camper you can find
+dare: c3 Meat and Potatoes :: Finish Meat Circus without losing a brain
+dare: s1 Goggalor :: Knock over a building in Lungfishopolis
+
+== Limbo
+on: PC, Xbox 360, PS3
+year: 2010
+kind: platformer | puzzle
+hero: the boy
+collect: hidden egg/hidden eggs
+enemies: the spider
+goal: Eight Legs, Then Fewer :: Get the better of the spider
+goal: Sign of the Times :: Cross the giant hotel sign
+goal: Out the Other Side :: Finish the game
+dare: c3 Five or Fewer :: Finish the game with no more than five deaths
+dare: s1 Nasty Way to Go :: Die in a way that makes you wince
+
+== Braid
+on: PC, Xbox 360, PS3
+year: 2008
+kind: puzzle | platformer
+part: world
+hero: Tim
+levels: World 2: Time and Forgiveness | World 3: Time and Mystery | World 4: Time and Place | World 5: Time and Decision | World 6: Hesitance | World 1
+collect: puzzle piece/puzzle pieces x60
+powers: rewinding time
+dare: s2 Another Castle :: Read every book in one world
+dare: c2 No Rewind :: Get from one end of a level to the other without rewinding
+
+== Jak and Daxter: The Precursor Legacy
+also: Jak and Daxter
+on: PS2
+year: 2001
+kind: platformer | thirdperson
+hero: Jak
+bosses: Klaww | Gol and Maia !
+collect: Power Cell/Power Cells x101 | Precursor Orb/Precursor Orbs x2000 | Scout Fly/Scout Flies x112
+powers: Blue Eco | Yellow Eco | Red Eco
+friends: Daxter | Keira | Samos
+places: Geyser Rock | Sandover Village | Sentinel Beach | Forbidden Jungle | Misty Island | Rock Village | Precursor Basin | Boggy Swamp | Lost Precursor City | Snowy Mountain | Spider Cave | Lava Tube | Gol and Maia's Citadel
+goal: Back on the Rock :: Finish Geyser Rock
+goal: Heavy Lifting :: Beat Klaww
+goal: Lava Lamp :: Get through the Lava Tube
+dare: s1 Told You So, Says Daxter :: Die, and listen to Daxter complain about it
+dare: c2 Hot Seat :: Cross Fire Canyon without overheating
+
+== Ratchet & Clank
+also: Ratchet and Clank
+on: PS2
+year: 2002
+kind: thirdperson | platformer
+hero: Ratchet
+bosses: Chairman Drek !
+collect: Gold Bolt/Gold Bolts x40 | Skill Point/Skill Points
+weapons: OmniWrench | Suck Cannon | Morph-o-Ray | R.Y.N.O. | Bomb Glove
+friends: Clank | Captain Qwark
+places: Veldin | Novalis | Kerwan | Eudora | Rilgar | Blarg Station | Batalia | Pokitaru | Oltanis
+goal: Meet Clank :: Leave Veldin with a new friend
+goal: Hero Worship :: Find out what Captain Qwark is really like
+goal: Home Again :: Beat Chairman Drek on Veldin
+dare: c2 Bird Is the Word :: Turn a whole room of enemies into chickens
+dare: b3 Expensive Taste :: Buy the R.Y.N.O.
+dare: c2 Wrench Work :: Clear an area with only the OmniWrench
+
+== Sly Cooper and the Thievius Raccoonus
+also: Sly Raccoon, Sly Cooper
+on: PS2
+year: 2002
+kind: platformer | stealth
+part: episode
+hero: Sly
+levels: Tide of Terror | Sunset Snake Eyes | Vicious Voodoo | Fire in the Sky | The Cold Heart of Hate
+bosses: Raleigh @1 | Muggshot @2 | Mz. Ruby @3 | The Panda King @4 | Clockwerk @5!
+collect: clue bottle/clue bottles | vault/vaults
+powers: the rail slide
+friends: Bentley | Murray | Carmelita Fox
+dare: c2 Calling Card :: Get through a level without setting off a single alarm
+dare: s1 Dear Carmelita :: Get chased by Inspector Fox and enjoy it
+
+== Oddworld: Abe's Oddysee
+also: Abe's Oddysee
+on: PlayStation, PC
+year: 1997
+kind: platformer | puzzle | stealth
+hero: Abe
+collect: Mudokon/Mudokons x99
+powers: chanting | possession
+enemies: Sligs | Scrabs | Paramites
+friends: Elum
+places: RuptureFarms | the Stockyards | Monsaic Lines | Paramonia | Scrabania
+goal: Out of RuptureFarms :: Escape the factory
+goal: Never Work With Animals :: Finish both temples
+goal: Shut It Down :: Go back to RuptureFarms and finish the job
+dare: s1 Excuse Me :: Fart at somebody who deserves it
+dare: c2 Puppet on a String :: Possess a Slig and make him do your dirty work
+dare: o3 Leave No Mudokon Behind :: Rescue all 99

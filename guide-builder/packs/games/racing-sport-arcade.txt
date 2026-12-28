@@ -1,0 +1,384 @@
+== Mario Kart 8 Deluxe
+also: Mario Kart 8
+on: Nintendo Switch, Wii U
+year: 2017
+kind: racing | party
+part: cup
+hero: your racer
+levels: Mushroom Cup | Flower Cup | Star Cup | Special Cup | Shell Cup | Banana Cup | Leaf Cup | Lightning Cup
+weapons: red shell | blue shell | banana
+places: Rainbow Road | Mount Wario | Baby Park | Electrodrome
+collect: gold trophy/gold trophies | coin/coins
+hard: 200cc
+dare: c2 Blue Shell, Red Mist :: Win after being hit by a blue shell on the last lap
+dare: c2 Super Horn, Super Timing :: Destroy a blue shell before it reaches you
+dare: c2 No Smart Steering :: Get round Rainbow Road without falling off
+dare: s1 Luigi's Stare :: Watch the replay, in slow motion
+dare: c2 Three Stars :: Win every race in a cup
+
+== Mario Kart 64
+on: Nintendo 64
+year: 1996
+kind: racing | party
+part: cup
+hero: your racer
+levels: Mushroom Cup | Flower Cup | Star Cup | Special Cup
+weapons: red shell | blue shell | banana
+places: Rainbow Road | Wario Stadium | Block Fort | Toad's Turnpike
+collect: gold trophy/gold trophies
+hard: 150cc
+dare: c2 Over the Wall :: Hop somewhere the designers never meant you to
+dare: n2 Block Fort Forever :: Win a battle with one balloon left
+dare: c2 Cow? Moo :: Win at Moo Moo Farm without hitting a mole
+
+== Need for Speed: Underground 2
+also: NFSU2, Need for Speed Underground 2
+on: PC, PS2, Xbox, GameCube
+year: 2004
+kind: racing | openworld
+hero: you
+friends: Rachel
+places: Bayview | the airport | Beacon Hill | Jackson Heights | Coal Harbor
+bosses: Caleb Reese !
+collect: hidden shop/hidden shops | magazine cover/magazine covers
+goal: First Set of Keys :: Pick your first car
+goal: Hills and Hairpins :: Open up a new part of Bayview
+goal: Fall of the Wraiths :: Beat Caleb
+dare: s1 Tasteful Restraint :: Leave a car looking completely standard
+dare: s1 No Restraint Whatsoever :: Fit neon, spinners and a silly spoiler to the same car
+dare: c2 Hill Drifter :: Win a downhill drift without touching a wall
+
+== Need for Speed: Most Wanted (2005)
+also: Need for Speed Most Wanted, NFS Most Wanted
+on: PC, PS2, Xbox, Xbox 360, GameCube
+year: 2005
+kind: racing | openworld
+hero: you
+bosses: Sonny | Taz | Vic | Izzy | Big Lou | Baron | Earl | Jewels | Kaze | Ming | Webster | JV | Ronnie | Bull | Razor !
+enemies: Sergeant Cross | the police
+friends: Mia
+places: Rosewood | Camden | Rockport
+collect: Blacklist pink slip/Blacklist pink slips
+dare: c2 Doughnut Break :: End a chase by dropping something large on the police
+dare: c2 Heat Five :: Escape at heat level five
+dare: s1 Welcome Back :: Get your car back
+
+== Burnout 3: Takedown
+also: Burnout 3
+on: PS2, Xbox
+year: 2004
+kind: racing | vehicular
+hero: you
+enemies: your rivals | buses
+collect: signature takedown/signature takedowns | crash headline/crash headlines
+powers: Aftertouch | boost
+dare: c2 From Beyond the Grave :: Take somebody out after you've crashed
+dare: c2 Traffic Report :: Cause a million dollars of damage at one junction
+dare: c2 Bus Pass :: Shove a rival into a bus
+dare: c2 Never Lift :: Finish a lap without letting go of boost
+
+== Forza Horizon 4
+on: Xbox One, PC, PS5
+year: 2018
+kind: racing | openworld
+part: season
+hero: you
+levels: Summer | Autumn | Winter | Spring
+places: Edinburgh | Bamburgh | the Lake District | Ambleside | Glenfinnan
+collect: barn find/barn finds x15 | fast travel board/fast travel boards | XP board/XP boards | car/cars
+dare: s1 Four Seasons in One Garage :: Drive the same car in all four seasons
+dare: s1 Mind the Sheep :: Drive through a village without wrecking somebody's wall
+dare: c2 Beat the Train :: Race the Flying Scotsman
+dare: s1 A Nice Little Runner :: Take the slowest car you own to the top of a hill
+
+== Project Gotham Racing 2
+also: PGR2, PGR 2
+on: Xbox, PC
+year: 2003
+kind: racing
+part: car class
+hero: you
+levels: Compact Sports | Sports Convertible | Coupe | Sport Utility | Pacific Muscle | Roadster | Classics | Sports Coupe | American Muscle | Super Car | Grand Touring | Track Specials | Extreme | Ultimate
+places: Edinburgh | Florence | Moscow | Washington DC | Hong Kong | Barcelona | Stockholm | Yokohama | Sydney | Chicago | the Nürburgring
+powers: a Kudos combo
+collect: medal/medals | Kudos token/Kudos tokens
+hard: Platinum
+dare: c2 Style Over Speed :: Win on Kudos without caring about the time
+dare: s1 Geometry Lesson, Extra Credit :: Find the arcade machine in the garage, and lose an hour to it
+dare: c2 Cobbles :: Get round Edinburgh without touching a wall
+dare: s1 Radio Local :: Drive a city listening to its own station
+
+== Crazy Taxi
+on: Dreamcast, arcade, PS2, GameCube, PC
+year: 1999
+kind: arcade | racing
+hero: Axel
+friends: Axel | B.D. Joe | Gena | Gus
+collect: tip/tips
+powers: the Crazy Dash | the Crazy Drift
+dare: c2 Are You Ready? :: Earn a Class S licence
+dare: s1 To the Pizza Place :: Take somebody a very short distance in a very long way
+dare: c2 Wrong Way Up the Freeway :: Deliver somebody by driving into traffic
+dare: c2 Crazy Through! :: Keep a combo going with one passenger the whole way
+
+== TrackMania Nations Forever
+also: Trackmania, TrackMania
+on: PC
+year: 2008
+kind: racing | arcade
+part: series
+hero: you
+levels: White series | Green series | Blue series | Red series | Black series
+collect: author medal/author medals | gold medal/gold medals
+dare: c2 One More Go. No, Really :: Restart one track fifty times
+dare: c2 Thousandth :: Beat your own time by less than a tenth
+dare: s1 Press Forward :: Watch a track finish itself
+
+== FIFA
+also: EA Sports FC, FIFA 23, EA Sports FC 24, FC 24, FC 25
+on: PC, PlayStation, Xbox, Switch
+kind: sports
+hero: your team
+weapons: finesse shot
+friends: your keeper
+dare: c2 From the Halfway Line :: Score from your own half
+dare: c2 Keeper's Up :: Score with your goalkeeper
+dare: c2 Panenka :: Chip a penalty straight down the middle
+dare: s1 Lower League Romance :: Manage a club nobody's heard of
+dare: c2 Head, Volley, Head :: Score one of each in the same match
+
+== Football Manager
+also: Championship Manager, Football Manager 2024
+on: PC, mobile
+kind: sports | management
+hero: your team
+bosses: the board
+friends: your assistant manager
+dare: c3 Pub Team to the Top :: Take a tiny club up a division ^^ All the way to the top
+dare: s1 Suit On for the Final :: Dress up for a big match
+dare: s1 Regen of the Century :: Get far too attached to a player who doesn't exist
+dare: c2 Deadline Day :: Sign somebody in the last hour of the window
+dare: c1 Lost the Dressing Room :: Say completely the wrong thing at half-time
+
+== Tony Hawk's Pro Skater 2
+also: Tony Hawks Pro Skater 2, THPS2
+on: PlayStation, Dreamcast, PC, Nintendo 64
+year: 2000
+kind: sports | arcade
+part: level
+hero: your skater
+levels: Hangar | School II | Marseille | NY City | Venice Beach | Skatestreet | Philadelphia | Bullring
+collect: S-K-A-T-E letter/S-K-A-T-E letters | secret tape/secret tapes | cash icon/cash icons
+powers: a special move | the manual
+dare: c2 SKATE in One :: Collect all five letters in one combo
+dare: c2 Sick Score :: Beat a hundred thousand in one combo
+dare: s1 Ollie the Magic Bum :: Bother somebody five times
+dare: c2 Two Minutes of Peace :: Finish a whole run without falling off
+
+== Rocket League
+on: PC, PS4, Xbox One, Switch
+year: 2015
+kind: sports | online | vehicular
+hero: your car
+friends: your team-mates
+dare: n2 What a Save! :: Make a save on the line
+dare: n2 Aerial Display :: Score without touching the ground
+dare: n2 Zero Seconds :: Score after the clock has run out
+dare: n2 Own Goal of the Season :: Score one, and say sorry
+dare: n1 Nice Shot! :: Mean it
+
+== Wii Sports
+on: Wii
+year: 2006
+kind: sports | party | casual
+hero: your Mii
+levels: Tennis | Baseball | Bowling | Golf | Boxing
+part: sport
+bosses: Matt
+dare: c2 Turkey :: Bowl three strikes in a row
+dare: s1 Wrong Way :: Throw the ball at the crowd behind you
+dare: c2 Hole in One :: Get one, by any means
+dare: s1 Sitting Down :: Win at tennis from the sofa
+dare: b3 Pro :: Reach a skill level of a thousand
+
+== Street Fighter II
+also: Street Fighter 2, Super Street Fighter II, Street Fighter II Turbo
+on: Arcade, SNES, Mega Drive
+year: 1991
+kind: fighting
+hero: your fighter
+bosses: Balrog | Vega | Sagat | M. Bison !
+friends: Ryu | Ken | Chun-Li | Guile | Blanka | Dhalsim | Zangief | E. Honda
+powers: the Hadoken | the Shoryuken | the Sonic Boom
+dare: c2 Go Home and Be a Family Man :: Win with Guile and his theme playing
+dare: c2 Two Fireballs Meet :: Cancel out somebody's fireball with your own
+dare: s1 That Poor Car :: Destroy it in the bonus stage
+dare: c2 Spinning Piledriver :: Land one with Zangief in a real fight
+
+== Mortal Kombat
+also: Mortal Kombat (1992)
+on: Arcade, Mega Drive, SNES
+year: 1992
+kind: fighting
+hero: your fighter
+bosses: Goro | Shang Tsung !
+friends: Scorpion | Sub-Zero | Liu Kang | Raiden | Johnny Cage | Sonya | Kano
+dare: c2 Finish Him :: Get a fatality right
+dare: s1 Get Over Here :: Win a round with Scorpion's spear
+dare: c2 Four Arms, No Problem :: Beat Goro on the first try
+dare: c2 Hello, Reptile :: Meet somebody at the bottom of the pit
+
+== Tekken 3
+on: PlayStation, Arcade
+year: 1997
+kind: fighting
+hero: your fighter
+bosses: Ogre | True Ogre !
+friends: Jin | Eddy | Yoshimitsu | King | Paul | Law | Nina | Hwoarang | Xiaoyu
+collect: character ending/character endings
+dare: s1 Just Kick :: Win with Eddy by pressing only the kick buttons
+dare: c2 Gon With the Wind :: Win as the tiny dinosaur
+dare: s1 Beach Ball :: Play Tekken Ball
+dare: c2 Ten-Hit Wonder :: Land a whole ten-hit combo
+
+== Super Smash Bros. Ultimate
+also: Smash Bros, Super Smash Bros
+on: Nintendo Switch
+year: 2018
+kind: fighting | party
+hero: your fighter
+bosses: Master Hand | Crazy Hand | Galeem | Dharkon !
+collect: fighter/fighters | spirit/spirits
+powers: a Final Smash
+friends: Mario | Kirby | Pikachu | Samus | Link | Villager
+dare: c2 No Items, Final Destination :: Win a completely fair fight
+dare: c2 All Items, No Dignity :: Win a completely unfair one
+dare: s1 Well-Known in the Animal Kingdom :: Win as something that isn't human
+dare: c2 World of Light :: Be the only one left
+
+== Pac-Man
+also: Pacman
+on: Arcade, everything
+year: 1980
+kind: arcade
+hero: Pac-Man
+enemies: Blinky | Pinky | Inky | Clyde | ghosts
+powers: a Power Pellet
+collect: fruit/fruit
+dare: c2 Four Course Meal :: Eat all four ghosts on one Power Pellet
+dare: c2 Your Greens :: Clear a maze and get both pieces of fruit
+dare: c2 Vegetarian Ghosts :: Clear a maze without eating a ghost
+dare: s1 Tunnel Vision :: Escape through the side tunnel at the last second
+
+== Tetris
+on: Everything
+year: 1985
+kind: puzzle | arcade
+hero: you
+collect: line/lines
+weapons: long one
+dare: c2 Tetris! :: Clear four lines at once ^^ Do it twice in a row
+dare: c2 No Long Ones :: Clear twenty lines without using a long one
+dare: s1 It Finally Came :: Wait far too long for the right piece
+dare: c2 Speed Demon :: Survive a minute at the fastest level you've ever reached
+dare: c2 Clean Slate :: Leave the board completely empty
+
+== Space Invaders
+on: Arcade, everything
+year: 1978
+kind: shmup | arcade
+hero: your cannon
+enemies: invaders | the mystery ship
+part: wave
+dare: c2 Last One's the Fastest :: Hit the final invader on the first shot
+dare: c2 Mystery Prize :: Hit the mystery ship ^^ Hit three in one game
+dare: c2 No Shelter :: Clear a wave without hiding
+dare: c2 Column by Column :: Take out a whole column before touching another
+
+== Guitar Hero II
+also: Guitar Hero, Guitar Hero 2, Guitar Hero III, Guitar Hero III: Legends of Rock
+on: PS2, Xbox 360, PS3, Wii
+year: 2006
+kind: rhythm
+hero: your guitarist
+powers: Star Power
+hard: Expert
+dare: c2 Five Stars :: Get five stars on a song you couldn't finish at first
+dare: s1 Behind the Head :: Play a song with the guitar somewhere it shouldn't be
+dare: c2 YYZ and Beyond :: Finish an instrumental
+dare: s1 Free Bird! :: Shout for it
+
+== Beat Saber
+on: PC VR, PS4, Quest
+year: 2018
+kind: rhythm
+hero: you
+hard: Expert+
+dare: c2 Full Combo :: Finish a song without missing a block
+dare: s1 Furniture 1, You 0 :: Move the coffee table before it's too late
+dare: c2 One Sabre :: Finish a song with one hand
+dare: s1 Look at Yourself :: Let somebody film you
+
+== PaRappa the Rapper
+on: PlayStation, PSP, PS4
+year: 1996
+kind: rhythm
+part: stage
+hero: PaRappa
+levels: Chop Chop Master Onion's Rap | Instructor Mooselini's Rap | Prince Fleaswallow's Rap | Cheap Cheap the Cooking Chicken's Rap | All Master's Rap | MC King Kong Mushi & PaRappa's Rap
+friends: Sunny Funny | PJ Berri | Katy Kat
+dare: c2 U Rappin' Cool :: Go freestyle, and get away with it
+dare: s1 I Gotta Believe! :: Say it out loud before something difficult
+dare: s1 In the Bathroom Queue :: Win a rap battle for the toilet
+
+== Overcooked! 2
+also: Overcooked 2, Overcooked
+on: PC, Switch, PS4, Xbox One
+year: 2018
+kind: party
+part: world
+hero: your kitchen
+levels: World 1 | World 2 | World 3 | World 4 | World 5 | World 6
+friends: the other chefs
+collect: star/stars
+enemies: the Unbread
+dare: c2 Nothing Burned :: Finish a level without setting fire to anything
+dare: c2 Head Chef :: Get three stars with somebody who can't cook
+dare: s1 Raccoon in a Wheelchair :: Pick the best chef
+dare: c1 Who's Washing Up? :: Lose a level because of dirty plates
+
+== Among Us
+on: PC, mobile, Switch
+year: 2018
+kind: party | online
+hero: your crewmate
+enemies: the impostor
+places: The Skeld | MIRA HQ | Polus | The Airship | electrical
+dare: n2 Third Impostor :: Win as the impostor without anyone suspecting you
+dare: n1 It Wasn't Me :: Get thrown out when it genuinely wasn't you
+dare: n2 Do Your Tasks :: Finish every task as a crewmate
+dare: n1 Red Sus :: Accuse somebody with no evidence, and be right
+
+== Fall Guys
+on: PC, PS4, PS5, Switch, Xbox
+year: 2020
+kind: party | online
+hero: your bean
+collect: crown/crowns
+dare: n2 Crown :: Win one ^^ Win two in a day
+dare: n1 Hugged to Death :: Grab somebody at a terrible moment
+dare: n2 Tail as Old as Time :: Finish with a tail after stealing it in the last second
+dare: n1 Costume Drama :: Look completely ridiculous, and qualify
+
+== Rock Band 3
+also: Rock Band
+on: Xbox 360, PS3, Wii
+year: 2010
+kind: rhythm | party
+hero: your band
+powers: Overdrive
+hard: Expert
+dare: c2 Save the Drummer :: Bring a band member back
+dare: s2 Swap! :: Play the same song on every instrument
+dare: c2 Full Band, Full Stars :: Get five stars with everybody playing
+dare: s1 Karaoke Night, Rocker :: Sing something you don't know

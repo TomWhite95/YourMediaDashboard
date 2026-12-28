@@ -1,0 +1,367 @@
+== survival | Survival | survival game, survival video game, survival | level=a night; boss=the worst thing out there; collect=supplies
+c2 First Night :: Survive your first night ^^ Survive your first week
+c2 Homebody :: Go a whole day without leaving your base
+c2 Nomad :: Go three days without a base
+c2 Butterfly Net :: Go a whole day without killing anything
+c2 Hungry for More :: Get down to your very last scrap of food, and survive
+c2 Storm Chaser :: Stay out in the worst weather there is
+c2 From Nothing :: Die, and get back everything you had
+c3 Apex Predator :: Beat {boss} ^^ Beat it with home-made weapons only
+c2 Wrong Season :: Do something at the worst possible time of year
+c2 Dark Horse :: Explore somewhere pitch black with no light
+c2 No Recipes :: Make something new without looking it up
+s1 View From the Porch :: Build somewhere to sit and look at the scenery
+s2 Room With a View :: Build a house that's nicer than it needs to be
+s1 Pet Project :: Look after an animal
+s2 Expedition :: Travel so far from home that you're not sure how to get back
+s1 Farewell, Tree :: Accidentally destroy something you built
+s2 Garden Path :: Join two places together with a proper path
+o2 One of Everything :: Collect every common material there is
+o2 Rare Find :: Find something you've never seen before
+o3 Full Larder :: Store enough food to last a month
+b1 Better Tools :: Replace every tool you own with a better one
+b2 Self-Sufficient :: Never have to go looking for food again
+b2 Fort :: Build something that can stand up to a real attack
+b2 Workshop :: Build every workbench or station available to you
+b3 Overbuilt :: Make something enormous that nobody needs
+n2 Good Neighbours :: Build something together with somebody else
+
+== racing | Racing | racing, racing video game, kart racing, driving, sim racing | level=a track; boss=a rival; collect=cars; weapon=best car; place=a new track; enemy=the other drivers
+c2 Photo Finish :: Win a race by less than a second ^^ Win by less than a tenth
+c2 Spotless :: Win a race without touching another car ^^ Without touching a wall either
+c2 From the Back :: Win after starting last
+c2 Lantern Rouge :: Fall to last place, and still win
+c2 No Brakes :: Finish a lap of {level} without braking
+c3 Perfect Ten :: Win ten races in a row
+c2 Slow and Steady :: Win with the slowest car you're allowed to use
+c2 Track Expert :: Beat your own best time at {level} by a full second ^^ Make it two
+c2 Sideways :: Take every corner of {level} in a slide
+c2 Bumper to Bumper :: Follow another car for a whole lap without passing it
+c1 Wrong Side of the Road :: Drive a whole lap backwards
+c2 No Helping Hands :: Win with every driving aid switched off
+c2 Behind the Wheel :: Win a race from the cockpit or bonnet view
+c2 Lead From the Front :: Lead every lap of a race
+c2 One Lap Wonder :: Set your best time on the very first lap
+c3 Ironman :: Finish the longest race in the game
+c1 Beautiful Disaster :: Finish a race in a car that's barely a car any more
+s1 Sunday Driver :: Do a gentle lap just to look at the scenery
+s1 Fresh Paint :: Give a car a new colour, and be proud of it
+s1 Number One Fan :: Pick a favourite car for no good reason
+s2 World Tour :: Race at every track in the game
+o2 Collector's Garage :: Own ten cars ^^ Own twenty-five
+o3 Every Last Set of Keys :: Own every car there is
+o1 The Shed :: Own something slow, ugly and wonderful
+b1 Under the Bonnet :: Tune a car until it feels like yours
+b2 Sleeper :: Turn a rubbish car into a winner
+b2 Loyal :: Do ten races in the same car
+n2 Clean Racing :: Finish an online race without causing a crash
+
+== sports | Sports | sports, sports video game, football, basketball, golf, tennis, skateboarding, snowboarding, wrestling | level=a match; boss=your toughest rival; collect=trophies; friend=a team-mate
+c2 Comeback :: Win after being well behind ^^ Win after being behind with a minute left
+c2 Shut Out :: Win without letting the other side score
+c2 Dead Heat :: Win in the final seconds
+c2 Thrashing :: Win by a ridiculous margin
+c2 Fair Play :: Win without a single foul or penalty
+c2 Underdogs :: Win with the worst team or player in the game ^^ Win something important with them
+c2 Team Player :: Set up every score for somebody else
+c3 Unbeaten :: Win ten in a row
+c2 Show-Off :: Score with something unnecessarily fancy
+c2 Rookie Season :: Finish a whole season or tournament ^^ Win it
+c2 Hard Knock :: Win on {hard}
+c1 Own Goal :: Do something you'd be on the news for
+c2 Fresh Legs :: Win using only your substitutes
+s1 Home Crowd :: Win at your home ground
+s1 New Kit :: Change what everyone's wearing
+s1 That's Me :: Put yourself in the game
+s1 Commentator :: Do your own commentary for a whole match
+s2 Family Fortunes :: Beat somebody you live with
+s1 Instant Replay :: Watch your best moment back three times
+o2 Silverware :: Win every trophy in one competition
+o3 Cabinet Full :: Win everything there is to win
+b2 Youth Academy :: Turn a nobody into a star
+b2 Dream Team :: Build a team with no weak spots
+b1 Extra Training :: Practise one move until you can't get it wrong
+n2 Good Game :: Win an online match, and say well played
+
+== fighting | Fighting | fighting game, fighting video game, versus fighting | level=a fight; boss=the final boss; hero=your fighter; friend=your main
+c2 Flawless :: Win a round without being hit ^^ Win a whole match that way
+c2 Main Event :: Beat {boss} without losing a round
+c2 Random Select :: Win with a character picked at random ^^ Win three in a row that way
+c2 Feet Only :: Win a round using only kicks
+c2 Nothing Fancy :: Win a match without a single special move
+c2 The Worm Turns :: Win a match after losing the first round
+c2 Time's Up :: Win a round because the clock ran out
+c2 Counterpuncher :: Win a round without attacking first
+c3 One Credit :: Finish the arcade mode without losing a match ^^ Do it on {hard}
+c2 Same Again :: Beat somebody with their own character
+c2 Down to the Last Pixel :: Win with almost no health left
+c2 Finishing School :: End a match with your flashiest move
+c1 Button Masher :: Win a round with your eyes shut
+c2 Sweep the Leg :: Knock somebody down five times in one round
+c3 Combo Meal :: Land your longest combo ever in a real fight
+s1 Learn Their Name :: Find out why {hero} is fighting
+s2 Everyone Gets a Go :: Play a match with every character
+s1 Dress Code :: Win in a costume you'd never wear outside
+s2 Living Room Champion :: Beat somebody sitting next to you
+o2 The Whole Cast :: Unlock everyone
+o2 Happy Endings :: See three characters' endings ^^ See them all
+b2 Specialist Subject :: Learn every move one character has
+b1 Homework :: Spend fifteen minutes in training mode
+b2 Second Language :: Get good with somebody completely different from your usual
+n2 Respect :: Lose online, and ask for a rematch
+
+== brawler | Beat 'em up and hack and slash | beat 'em up, hack and slash, brawler, character action, musou | level=a stage
+c2 Bare Hands :: Clear {level} without picking up a {weapon}
+c2 Crowd Control :: Fight eight or more at once, and win
+c2 Style Points :: Get the best rank there is for a fight ^^ Get it for the whole of {level}
+c2 Bring a Friend :: Finish {level} with somebody else playing
+c2 Not a Scratch :: Get through a whole fight without being hit
+c2 Human Skittles :: Knock over a group by throwing somebody at them
+c3 One Coin :: Finish the game without continuing
+c2 Juggler :: Keep somebody in the air for five hits ^^ Keep them up for ten
+c2 No Specials :: Beat {boss} without using {power}
+c2 {boss} Goes Down :: Beat {boss} without losing a life
+c2 Thousand Cuts :: Reach the biggest combo you've ever had
+c2 Speed Bump :: Beat a boss in under a minute
+c2 Variety Act :: Use every weapon you own in a single fight
+c1 Friendly Fire :: Hit the person you're supposed to be helping
+s1 Dinner's in the Bin :: Eat something you found on the floor
+s1 Property Damage :: Break everything breakable in {level}
+s1 Dramatic Pose :: Win, and stand there looking brilliant
+s2 Somebody New :: Finish {level} as somebody you've never played
+o2 All the Bits :: Find all the {collect} in {level}
+o2 Wardrobe :: Unlock three outfits or characters
+b1 New Toy :: Buy a move and use it ten times straight away
+b2 Walking Armoury :: Own every weapon in the game
+b2 Black Belt :: Learn every move one character has
+
+== strategy | Real-time strategy | real-time strategy, RTS, tower defense, strategy game, strategy video game | level=a mission; boss=the enemy commander; enemy=the enemy army; weapon=strongest unit; friend=an ally; collect=resources
+c2 Tiny Army :: Win {level} with fewer than twenty units ^^ Fewer than ten
+c2 Lightning War :: Win {level} in under fifteen minutes
+c2 The Wall :: Win {level} without your base being touched
+c2 One Kind of Soldier :: Win using only one kind of fighting unit
+c2 No Man Left Behind :: Win {level} without losing a single unit
+c2 Come and Get It :: Win a battle entirely by defending
+c2 Back From the Brink :: Win after losing most of your base
+c2 Pincer Movement :: Attack from two sides at the same moment
+c2 No Toys :: Win {level} without building your {weapon}
+c3 Two Against One :: Beat two opponents at once ^^ Beat three
+c2 Bottleneck :: Hold a narrow place against far too many of them
+c2 Economic Victory :: End {level} with more {collect} than you could ever spend
+c2 The Long Game :: Let them build everything, then win anyway
+c3 Tough Crowd :: Win {level} on {hard}
+c1 Whoops :: Lose something important because you were looking somewhere else
+s1 Sir, Yes Sir :: Keep clicking a unit until it gets annoyed
+s1 Lone Survivor :: Keep one ordinary unit alive for a whole mission, and give it a name
+s1 Town Planner :: Lay out a base that's actually pretty
+s2 Tourist Trap :: Explore every inch of the map before attacking
+s2 Other Side of the Story :: Play as the side you like least
+o2 No Stone Unturned :: Finish every optional objective in {level}
+b2 Top of the Tree :: Research everything there is to research
+b1 Hotkeys :: Play a whole mission without clicking a build button
+b2 Veteran :: Take one unit to the highest rank it can have
+n2 Handshake :: Win a match against a real person
+
+== tactics | Turn-based tactics | turn-based tactics, tactical role-playing, turn-based strategy, wargame | level=a mission; weapon=best soldier; boss=the enemy leader; friend=your favourite soldier
+c2 Everybody Comes Home :: Finish {level} without losing anybody ^^ Do it three missions in a row
+c2 One in a Hundred :: Win a fight with a shot that should have missed
+c2 Ninety-Five Percent :: Miss something you couldn't possibly miss
+c2 Skeleton Crew :: Finish {level} with fewer people than you're allowed
+c2 First to Move :: Win a fight before the other side gets a turn
+c2 The Bench :: Finish {level} without your {weapon}
+c2 Live With the Dice :: Finish {level} without reloading ^^ Go a whole campaign that way
+c2 Checkmate :: Beat {boss} while everyone else is still standing
+c2 High Ground :: Win a fight without ever giving up the best position
+c2 Bait :: Tempt them into a trap, and spring it
+c3 Permanent Marker :: Lose somebody you like, and carry on
+c2 Under the Limit :: Finish {level} with turns to spare
+c2 Close Quarters :: Win a fight without any long-range attacks
+c3 Cold Sweat :: Win {level} on {hard}
+s1 Named and Shamed :: Name a soldier after somebody you know
+s1 Letters Home :: Read everything there is to know about one of your people
+s2 Odd Couple :: Get two people who don't belong together to win a fight
+s1 Uniform Inspection :: Give the whole squad a look
+o2 Bonus Round :: Finish every extra objective in {level}
+b2 Raised From a Pup :: Take a new recruit all the way to the top
+b2 Fully Staffed :: Have an expert of every kind
+b1 Second String :: Give your worst soldier the best kit
+
+== grand | Grand strategy and 4X | grand strategy, 4X, government simulation, political simulation | level=a war; boss=your biggest rival; enemy=your neighbours; place=a distant land; friend=an ally; collect=wonders
+c2 David :: Beat somebody twice your size ^^ Start as the smallest there is and do it
+c2 Peace in Our Time :: Go fifty turns, or years, without a war ^^ Go a whole game
+c2 Culture Vulture :: Win without conquering anybody
+c2 One City Wonder :: Stay tiny and still matter
+c2 Et Tu? :: Betray an ally at the perfect moment
+c2 Best of Enemies :: Turn somebody who hates you into a friend
+c2 Bankrupt :: Run completely out of money, and recover
+c2 Border Dispute :: Win a war without losing a single city
+c2 Underestimated :: Win a war everybody said you'd lose
+c3 World Domination :: Win, by any means you like ^^ Win on {hard}
+c2 Two Fronts :: Fight two wars at once and win both
+c2 The Quiet Life :: Go ten turns pressing nothing but the button for the next one
+s1 One More Turn :: Still be playing an hour after you said you'd stop
+s1 Rename Everything :: Give your cities better names
+s2 Petty :: Start something over an insult
+s2 Alternate History :: Make something happen that never did
+s1 Family Tree :: Get attached to somebody, and see them get old
+s2 Explorer :: Reveal the whole map
+o2 Wonderful :: Build three {collect} ^^ Build seven in one game
+o2 Souvenirs :: Hold land on every continent
+b2 Golden Age :: Lead everybody else in one thing for a whole era
+b2 Rocket Scientist :: Be two steps ahead of everybody in technology
+b1 Good Roads :: Join every city you own together
+n2 Diplomat :: Finish a game with real people, still friends
+
+== city | City builder | city-building, city builder, construction and management | level=a map; boss=a disaster; enemy=traffic; place=an awkward bit of land; collect=landmarks; friend=your citizens
+c2 In the Black :: Go a year without losing money ^^ Go ten
+c2 Ghost Town :: Lose half your people, and win them back
+c2 No Traffic :: Have a rush hour with no jams at all
+c2 Act of God :: Come through {boss} with the city still standing
+c2 No Loans :: Reach your first big milestone without borrowing anything
+c2 Nowhere to Build :: Make something work on {place}
+c2 Everybody's Happy :: Get happiness as high as it goes
+c2 Green and Pleasant :: Run a whole city on clean power
+c2 Tiny Town :: Build somewhere lovely with fewer than a thousand people
+c3 Megacity :: Reach the biggest population you ever have
+c2 One Way Only :: Build a whole district with only one-way roads
+c2 Car-Free :: Build a neighbourhood nobody can drive in
+c1 Who Planned This? :: Build a junction so bad you have to look away
+s1 Street Names :: Name five streets after people you know
+s1 Bird's Eye View :: Watch your city go about its day for five minutes
+s2 Old Town :: Leave one corner exactly as it was at the start
+s1 Follow That Citizen :: Follow one person home
+s2 Seaside Special :: Build somewhere you'd go on holiday
+s2 Themed :: Give one district a look of its own
+o2 Postcards :: Build three {collect} ^^ Build all of them
+o1 Park Life :: Put a park within reach of everybody
+b2 All Aboard :: Move more people by public transport than by car
+b2 Education, Education, Education :: Give everybody a school place
+b2 Self-Contained :: Make everything your city needs
+b1 Tidy Up :: Fix the first mistake you ever made here
+
+== management | Tycoon and management | business simulation, management simulation, tycoon, theme park, zoo, hospital, transport simulation | level=a scenario; boss=a rival; collect=attractions; friend=your best member of staff; enemy=complaints; place=an empty corner
+c2 Profit! :: Make a profit every month for a year
+c2 No Loans, Thanks :: Pay back everything you owe
+c2 Staff Night Out :: Keep every member of staff happy at once
+c2 Five Stars :: Get the best rating there is ^^ Keep it for a whole year
+c2 The Cheap Seats :: Succeed while charging less than you should
+c2 Daylight Robbery :: Charge a ridiculous price for something, and get it
+c2 Crisis Management :: Recover from something going horribly wrong
+c2 Everything's Fine :: Go a whole month with no breakdowns, escapes or emergencies
+c2 Skeleton Staff :: Run the place with half the people you need
+c3 Empire :: Finish {level} with twice what you were asked for
+c2 No Do-Overs :: Finish {level} without restarting it
+c1 Health and Safety :: Build something you'd never go on yourself
+s1 Employee of the Month :: Name somebody after a person you know
+s1 Walk the Floor :: Look round the whole place from ground level
+s2 Themed Area :: Give one corner a theme and stick to it
+s1 The Difficult Customer :: Find your unhappiest visitor and cheer them up
+s1 Hidden Joke :: Name something so that only your friends would laugh
+s2 Pride of Place :: Build one thing that's just for show
+o2 One of Each :: Have one of every kind of {collect_one} ^^ Have every one there is
+o2 Prize Winner :: Win an award
+b2 Expansion :: Double the size of the place
+b2 Well Trained :: Train somebody as far as they can go
+b1 Refurb :: Replace the oldest thing you've got
+b2 Household Name :: Be better known than {boss}
+
+== farming | Farming and life sim | farming, life simulation, farm life, dating sim, social simulation, farm | level=a season; boss=the hardest month; collect=fish; friend=a neighbour; enemy=weeds; place=the beach; power=the sprinkler
+c2 Early Bird :: Finish every job before noon
+c2 Late Bloomer :: Plant something at the very last moment, and still harvest it
+c2 Not a Weed in Sight :: Clear your whole plot
+c2 Living Off the Land :: Go a whole season without buying anything
+c2 Bumper Crop :: Harvest a hundred things in one day
+c2 Penny Pincher :: Get down to nothing, and earn it all back
+c2 Big One :: Catch the hardest {collect_one} there is
+c2 Day of Rest :: Do nothing at all for one whole day
+c2 Monoculture :: Grow only one thing for a whole season
+s1 Good Morning, Everyone :: Say hello to everybody in one day
+s1 Happy Birthday :: Give somebody a present they really love ^^ Never miss a birthday for a year
+s2 Best Friends Forever :: Get as close to {friend} as you can
+s2 Wedding Bells :: Settle down with somebody
+s1 Bad Present :: Give somebody something terrible, on purpose
+s1 Interior Design :: Make your home somewhere you'd actually live
+s1 Sit by the Water :: Go to {place} just to look at it
+s2 Life of the Party :: Turn up to every festival in a year
+s1 Names Matter :: Give every animal a proper name
+s2 Path to Everywhere :: Lay a path from your front door to everything
+o2 Gone Fishing :: Catch ten kinds of {collect} ^^ Catch every kind
+o2 In Season :: Grow one of everything a season has to offer
+o3 The Museum Thanks You :: Finish a whole collection
+b2 Bigger and Better :: Upgrade your home as far as it goes
+b2 Automatic :: Set things up so the farm nearly runs itself
+b1 New Tools :: Upgrade a tool you use every day
+b3 Millionaire :: Earn a million of whatever you spend
+
+== puzzle | Puzzle | puzzle, puzzle game, puzzle video game, tile-matching, logic | level=a puzzle; boss=the last puzzle; collect=stars; enemy=dead ends; place=a new area; power=the undo button; weapon=hint button
+c2 No Hints :: Solve {level} without a hint ^^ Solve ten in a row without one
+c2 First Try :: Solve something at the very first attempt
+c2 Eureka :: Leave a puzzle alone, come back, and solve it straight away
+c2 No Undo :: Solve {level} without using {power}
+c2 Elegant :: Solve {level} in the fewest moves you can ^^ Match the best there is
+c2 Against the Clock :: Solve something in half the time it took before
+c2 The Wall of Shame :: Finally finish the one you've been avoiding
+c3 In One Go :: Solve ten puzzles without leaving the game
+c2 That Can't Be Right :: Find a solution nobody intended
+c1 Overthinking It :: Spend ages on something with an obvious answer
+c2 Think Backwards :: Solve something by starting from the end
+c2 On Paper :: Solve something with a pen and paper
+c3 Last of the Lot :: Solve {boss}
+s1 Rubber Duck :: Explain a puzzle out loud, and solve it while you're talking
+s1 Two Heads :: Solve one with somebody else
+s1 Fiddler :: Do something pointless, just to see what happens
+s1 Smug :: Watch somebody else try one you've already solved, and say nothing
+s2 Teacher :: Teach somebody how it works without giving anything away
+o2 Gold Standard :: Get a perfect score on {level} ^^ Do it on ten
+o3 Perfectionist :: Get everything, everywhere
+o1 Extra Credit :: Solve one you didn't have to
+b1 Now I Get It :: Learn a trick, and use it three times
+b2 In Your Sleep :: Do an early puzzle without thinking at all
+
+== adventure | Point-and-click adventure | point-and-click, graphic adventure, adventure game, adventure video game, escape room, hidden object | level=a chapter; boss=the villain; collect=objects; friend=your companion; enemy=anyone in your way; place=somewhere new; weapon=inventory
+c2 No Walkthrough :: Finish {level} without looking anything up ^^ Finish the whole game that way
+c2 Moon Logic :: Solve something that makes no sense at all
+c1 Try It on Everything :: Use one object on every single thing in a room
+c2 Straight to the Point :: Solve something the moment you see it
+c2 Good Listener :: Hear everything one person has to say
+c2 Put It Together :: Combine two things that turn out to be useful
+c1 That Doesn't Work :: Hear the same refusal ten times
+c2 Detective :: Work out who's lying before the game tells you
+c2 From Memory :: Finish {level} again without getting stuck
+s1 Look at the Curtains :: Look at everything in one room, however dull
+s1 Rude Answer :: Pick the funniest thing to say, every time, in one conversation
+s1 Captain Obvious :: Ask {friend} for help when you already know
+s2 Every Last Word :: Use up every line somebody has
+s1 Pixel Hunt :: Find something tiny you'd walked past
+s1 Screenshot for the Fridge :: Save the best-looking screen in the game
+s2 Read All About It :: Read every sign, book and letter in {level}
+s1 In the Wrong Hands :: Give somebody something they really don't want
+o2 Deep Pockets :: Carry more {collect} than anybody reasonably could
+o2 Easter Egg Hunt :: Spot a joke hidden in the background ^^ Spot five
+c2 Try to Lose :: See what happens when you get it badly wrong
+s2 Another Ending :: See something most people would miss
+c1 Leave No Door :: Try every door in one place
+
+== story | Story and choices | interactive fiction, visual novel, narrative, interactive movie, episodic, walking simulator, interactive drama | level=a chapter; boss=the hardest choice; collect=mementos; friend=somebody you care about; enemy=silence; place=the quietest place; power=the skip button
+c2 No Take-Backs :: Live with every choice for a whole chapter ^^ Live with every choice to the end
+c2 Gut Feeling :: Make every choice within two seconds
+c2 Say Nothing :: Stay silent when you're asked something important
+c2 Honest to a Fault :: Tell the truth for a whole chapter, however much it hurts
+c2 Not What I'd Do :: Play a chapter as somebody completely unlike you
+c2 Kept My Word :: Make a promise and keep it
+c1 Liar :: Get caught in a lie
+c2 Didn't See That Coming :: Guess the twist, and be wrong
+c2 Called It :: Guess the twist, and be right
+s1 Take It All In :: Stand in {place} until you've noticed five things
+s1 Something in My Eye :: Get properly upset, and admit it
+s1 Snooping :: Look through somebody's things
+s2 The Other Path :: Go back and see what would have happened
+s1 Favourite Line :: Write down a line you liked
+s1 Side With Them :: Defend somebody nobody else would
+s1 Turn the Page :: Read something from beginning to end without skipping
+s2 Talk About It :: Discuss an ending with somebody else
+s1 Lights Down, Volume Up :: Play a whole chapter as if it's a film
+o2 Every Little Thing :: Find all the {collect} in {level}
+o1 Photo Album :: Take a picture that sums up {level}
+o2 All the Endings :: See a second ending ^^ See them all
+c3 One Sitting, One Story :: Finish {level} without stopping
