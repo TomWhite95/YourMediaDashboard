@@ -2,7 +2,7 @@
 
 An automatic guide ticks itself while you play, by reading your game's save. It needs version 5.0 or newer of the dashboard. **This is experimental, so download a backup first.** [How it works, and how to turn it on](GUIDES.md#guides-that-tick-themselves-experimental).
 
-**[See all the automatic guides](https://github.com/TomWhite95/YourMediaDashboard/issues?q=is%3Aissue+label%3Aguides-automatic)**
+**[See all the automatic guides](https://github.com/TomWhite95/YourMediaDashboard/issues?q=is%3Aissue+label%3Aguide-automatic)**
 
 ## Before you get one
 
@@ -23,7 +23,10 @@ Each guide's page has a table that says how far to trust it. Check two things fi
 ## For whoever adds one
 
 1. Paste this at the end of the guide's page, and fill it in.
-2. Add the label `guides-automatic`. **Keep `guide` and `guide-verified` on it too.** Without `guide`, it's no longer in the dashboard's list. Without `guide-verified`, the dashboard won't let it read a save.
+2. Add the label `guide-automatic`. A guide can have more than one label, and an automatic one has all three:
+   - `guide` puts it in the dashboard's list.
+   - `guide-verified` means the project's owner has checked it. Without it, the dashboard won't let it read a save.
+   - `guide-automatic` puts it in the list of automatic guides.
 3. Add a line for it to the table on the [main guides page](https://github.com/TomWhite95/YourMediaDashboard/issues/1).
 
 ```
