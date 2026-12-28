@@ -184,17 +184,38 @@ Your whole dashboard, at home and out of the house. Nothing to install on your p
 Only devices that scanned a code get in. Anyone else who finds the address sees "This device isn't linked": no name, no login page. Lost a phone? Remove it on the same page. Your PC has to be on and awake. More, and other ways to do it: [Your dashboard on your phone](YOUR-OWN-ADDRESS.md#your-dashboard-on-your-phone).
 
 ## Your Overlay
-Your dashboard and guides on top of any borderless or windowed game, with pop-ups when you or a friend unlocks something. Friends' only come while you're in a game yourself, by the same rule as the score badge. The others wait up to two hours for your next game. You can switch that off in its settings.
+Your dashboard and guides on top of any borderless or windowed game, with pop-ups when you or a friend unlocks something. Friends' only come while you're in a game yourself, by the same rule as the G bar. The others wait up to two hours for your next game. You can switch that off in its settings.
 
 | Shortcut | Controller | Does |
 |---|---|---|
 | Ctrl + Shift + G | View + Menu | Shows or hides the overlay |
 | Ctrl + Shift + X | View + B | Dismisses the pop-ups on screen |
-| Ctrl + Shift + B | View + RB | Shows or hides the score badge |
+| Ctrl + Shift + B | View + RB | Brings out the G bar, or puts it away |
 
-The first time you play a full-screen game, a small card offers to set the overlay up: try the shortcut, choose where pop-ups go, and pick a guide. There is no password to type: it opens the dashboard on your own PC by itself. After that it stays out of the way until you call it.
+The first time you play a full-screen game, a small card offers to set the overlay up: try the shortcut, choose where pop-ups go and what the G bar does, and pick a guide. There is no password to type: it opens the dashboard on your own PC by itself. After that it stays out of the way until you call it.
 
-**It learns your games.** When a new full-screen program starts, a card asks **New game just started?** Pick its walkthrough, and it's opened by itself every time you play from then on. If it recognises the game, it suggests the right one. Not a game? Press **It's not a game**, and it never asks in that program again. No answer? It goes away after a minute, and asks the next time. Browsers, Netflix, YouTube and other video apps are left alone from the start: no question, no badge and no pausing. Play games in one of them? Choose **Treat it as a game**. Change, forget or switch off any of it under **Games and walkthroughs** in the overlay's settings, where you can also have the overlay open by itself when a game starts. It only looks at the program's file name and window title, and they stay on your PC.
+**The G bar** shows your score in the guide you're following. It starts tucked under the bottom of the screen, with only a thin lip showing. Point at the lip and press the arrow to bring it out, and press the arrow again to put it back. If a game hides the mouse, use the shortcut above.
+
+**When you unlock something**, the pop-up shows for 8 seconds. Several at once come one at a time, with the others stacked behind. Then the bar comes out, shows your old score, counts up to the new one, and tucks itself away again. Friends pop up at the top left, with a see-through background. The words stay solid.
+
+**All of it is yours to change** in the overlay's settings:
+
+| Setting | Choices |
+|---|---|
+| The bar | Tucked away, on screen while you play, always on screen, hidden until you earn something, or off |
+| When it's tucked away | Comes out by itself to count up, or only when you bring it out |
+| After counting up | Stays for 2 to 30 seconds |
+| Where | Six places for the bar, your pop-ups and your friends' pop-ups. A bar that isn't tucked away can also be dragged anywhere |
+| Your pop-ups | One at a time, or up to three at once. For 3 to 60 seconds |
+| The bar and your pop-ups in the same place | Take turns, or sit next to each other |
+| Friends' pop-ups | See-through from 0 to 90%. For 3 to 30 seconds |
+| Distance from the edge | 0 to 60 pixels |
+
+**Show a test pop-up** plays the whole thing, and doesn't change your score. If Windows is set not to animate, everything swaps without moving.
+
+**Used the overlay before 4.1?** It looks the way you had it. Press **Use the new layout** in the overlay's settings to switch, and **Go back to how I had it** to undo that.
+
+**It learns your games.** When a new full-screen program starts, a card asks **New game just started?** Pick its walkthrough, and it's opened by itself every time you play from then on. If it recognises the game, it suggests the right one. Not a game? Press **It's not a game**, and it never asks in that program again. No answer? It goes away after a minute, and asks the next time. Browsers, Netflix, YouTube and other video apps are left alone from the start: no question, no G bar and no pausing. Play games in one of them? Choose **Treat it as a game**. Change, forget or switch off any of it under **Games and walkthroughs** in the overlay's settings, where you can also have the overlay open by itself when a game starts. It only looks at the program's file name and window title, and they stay on your PC.
 
 **Emulators and collections.** PCSX2, Dolphin, RetroArch, xemu, Halo: The Master Chief Collection and names such as `game.exe` or `javaw.exe` play more than one game, so there the window title decides which walkthrough opens. Start another game in the same program, and the overlay follows. If the title doesn't say which game it is, as in RetroArch, it asks, with the ones you've linked to that program first. For any other program, press **Add another** in the overlay's settings. You can also have a program ask every time, or always open the same one. Links you already had stay.
 

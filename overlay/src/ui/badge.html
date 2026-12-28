@@ -10,7 +10,7 @@
   body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink)}
   .card{position:absolute;inset:6px;border-radius:22px;display:flex;align-items:center;gap:12px;padding:0 12px 0 18px;
     background:linear-gradient(135deg,rgba(32,26,30,.92),rgba(16,19,23,.9));
-    border:1px solid rgba(255,255,255,.09);box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden}
+    border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden}
   .card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:linear-gradient(var(--accent2),var(--accent))}
   .card::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.12) 45%,transparent 60%);transform:translateX(-110%);pointer-events:none}
   .card.shine::after{animation:shine 1.4s ease}
@@ -45,9 +45,27 @@
   .open.on .btn{background:rgba(255,255,255,.14);box-shadow:none}
   .open small{font-size:10px;color:var(--muted)}
   .open:focus-visible .btn{outline:2px solid #fff;outline-offset:2px}
+  body{transition:opacity 0ms ease}
+  /* Tucked under the bottom of the screen. The window ends at the edge, so whatever slides below it is gone. */
+  #slide{position:absolute;inset:0}
+  body.dock #slide{transition:transform var(--ms,0ms) cubic-bezier(.3,.7,.2,1)}
+  body.dock .card{inset:auto 6px var(--gap) 6px;height:92px;box-sizing:border-box}
+  body.dock.lip #slide{transform:translateY(calc(92px + var(--gap) - var(--lip)))} body.dock.gone #slide{transform:translateY(calc(130px + var(--gap)))}
+  body.dock.lip .card{border-top-color:rgba(224,88,126,.75)}
+  body.dock .grip{display:none}
+  .arrow{display:none;position:absolute;left:50%;bottom:calc(var(--gap) + 92px);width:64px;height:28px;margin-left:-32px;border:1px solid rgba(255,255,255,.14);border-bottom:0;border-radius:14px 14px 0 0;padding:0;
+    background:rgba(24,22,26,.95);color:var(--ink);cursor:pointer;place-items:center;opacity:0;pointer-events:none;transition:opacity .15s,background .15s}
+  body.dock .arrow{display:grid} body.hover .arrow{opacity:1;pointer-events:auto} .arrow:hover{background:var(--accent)}
+  .arrow svg{transition:transform .2s} body.out .arrow svg{transform:rotate(180deg)}
+  body.still .arrow,body.still .arrow svg{transition:none}
+  /* Windows is set not to animate */
+  body.still .card::after,body.still .card.pulse .ring{animation:none}body.still .ring .fg{transition:none}
+  body.still .delta.on{animation:hold 3.2s steps(1) forwards}@keyframes hold{0%,99%{opacity:1;transform:translateY(-6px)}100%{opacity:0}}
 </style>
 </head>
 <body>
+<div id="slide">
+<button class="arrow" id="arrow" type="button" title="Bring the G bar out" aria-label="Bring the G bar out"><svg width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 10 3l7 6.5"/></svg></button>
 <div class="card" id="card">
   <div class="grip" id="grip" title="Drag to move · double-click to put it back in its corner" aria-hidden="true">
     <svg width="6" height="16" viewBox="0 0 6 16" fill="rgba(244,239,233,.75)"><circle cx="1.5" cy="2" r="1.3"/><circle cx="4.5" cy="2" r="1.3"/><circle cx="1.5" cy="8" r="1.3"/><circle cx="4.5" cy="8" r="1.3"/><circle cx="1.5" cy="14" r="1.3"/><circle cx="4.5" cy="14" r="1.3"/></svg>
@@ -68,6 +86,7 @@
     <span class="btn" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/><path d="M7 6.5h.01M10 6.5h.01"/></svg></span>
     <small id="openLbl">Open</small>
   </button>
+</div>
 </div>
 <script src="badge.js"></script>
 </body>

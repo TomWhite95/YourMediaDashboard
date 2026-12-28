@@ -41,6 +41,7 @@ jobs:
       - run: python tests/test_look.py
       - run: python tests/test_overlay.py
       - run: node tests/overlay_setup.mjs
+      - run: node tests/overlay_turns.mjs
       - run: node tests/overlay_games.mjs
       - run: node tests/overlay_titles.mjs
       - run: node tests/guide_popups.mjs

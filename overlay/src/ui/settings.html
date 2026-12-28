@@ -44,24 +44,32 @@
 <div class="bar"><button type="button" class="primary" id="done">Done</button></div>
 <main>
   <h1>Settings</h1>
-  <p class="lede">A G badge and a see-through window onto your own guide website, over any game.</p>
+  <p class="lede">A G bar and a see-through window onto your own guide website, over any game.</p>
 
   <section aria-labelledby="h-site">
     <h2 id="h-site">Your website</h2>
     <label class="f" for="url">Dashboard or guides address</label>
     <div class="row"><input type="url" id="url" placeholder="https://your-domain.example/dashboard" autocomplete="off"><button class="primary" id="saveUrl" type="button">Save &amp; load</button></div>
-    <p class="hint">Opened inside the overlay. The badge shows the score of whichever guide you last opened or ticked there.</p>
+    <p class="hint">Opened inside the overlay. The G bar shows the score of whichever guide you last opened or ticked there.</p>
     <p class="msg" id="urlMsg" role="status"></p>
   </section>
 
+  <section aria-labelledby="h-layout" id="layoutBox">
+    <h2 id="h-layout">New layout</h2>
+    <p style="margin:0 0 10px" id="layoutText">The G bar sits under the bottom of the screen with only its lip showing. Your pop-ups come one at a time, just above it, and then the bar comes out to count up. Friends’ pop-ups are at the top left, half see-through.</p>
+    <div class="row"><button type="button" class="primary" id="layoutNew">Use the new layout</button><button type="button" id="layoutOld">Go back to how I had it</button></div>
+    <p class="msg" id="layoutMsg" role="status"></p>
+  </section>
+
   <section aria-labelledby="h-badge">
-    <h2 id="h-badge">G badge</h2>
-    <div class="chk"><input type="checkbox" id="badgeVisible"><label for="badgeVisible">Show the badge on screen</label></div>
-    <label class="f" for="gameName">Game name on the badge <span id="gameFor" style="font-weight:400;color:var(--muted)"></span></label>
+    <h2 id="h-badge">G bar</h2>
+    <div class="chk"><input type="checkbox" id="badgeVisible"><label for="badgeVisible">Use the G bar</label></div>
+    <label class="f" for="gameName">Game name on the bar <span id="gameFor" style="font-weight:400;color:var(--muted)"></span></label>
     <div class="row"><input type="text" id="gameName" placeholder="Picked automatically" style="flex:1"><button type="button" id="gameNameSave">Save name</button><button type="button" id="gameNameAuto">Automatic</button></div>
     <p class="msg" id="nameMsg" role="status"></p>
     <label class="f" for="badgeAutoHide">When to show it</label>
     <select id="badgeAutoHide">
+      <option value="earned">Only when I earn something</option>
       <option value="fullscreen">Only while a game (or other full-screen app) is in front</option>
       <option value="games">Only while one of my games is in front</option>
       <option value="always">Always</option>
@@ -71,11 +79,21 @@
       <textarea id="gameList" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit" placeholder="ShadowOfMordor.exe"></textarea>
       <p class="hint">Recently seen full-screen apps (click to add): <span id="seen"></span></p>
     </div>
-    <p class="hint" id="fgHint">It also shows whenever the overlay is open. The badge hotkey shows it on demand, even outside a game.</p>
+    <p class="hint" id="fgHint">It also shows whenever the overlay is open. The G bar shortcut shows it on demand, even outside a game.</p>
     <label class="f" for="badgeCorner">Position</label>
-    <div class="row"><select id="badgeCorner"><option value="top-right">Top right</option><option value="top-left">Top left</option><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option><option value="custom" disabled>Where I dragged it</option></select>
+    <div class="row"><select id="badgeCorner"><option value="bottom-centre">Bottom centre</option><option value="top-right">Top right</option><option value="top-centre">Top centre</option><option value="top-left">Top left</option><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option><option value="custom" disabled>Where I dragged it</option></select>
     <button type="button" id="badgeReset">Reset position</button></div>
-    <p class="hint">To move it anywhere, hover the badge and drag the grip on its left edge. It snaps to screen edges; double-click the grip to send it back to its corner.</p>
+    <p class="hint">To move it anywhere while it isn’t tucked away, hover the bar and drag the grip on its left edge. It snaps to screen edges; double-click the grip to send it back to its corner.</p>
+    <div class="chk"><input type="checkbox" id="badgeDock"><label for="badgeDock">Tuck it under the bottom of the screen</label></div>
+    <p class="hint" style="margin-top:0">Only a thin lip shows. Move the mouse over it and press the arrow to bring the bar out, and again to put it back. The G bar shortcut does the same.</p>
+    <div class="chk"><input type="checkbox" id="barComes"><label for="barComes">Bring it out by itself for a moment, to count up when I earn something</label></div>
+    <label class="f" for="barSeconds">After counting up, it stays for: <span id="barSecondsVal"></span> seconds</label>
+    <input type="range" id="barSeconds" min="2" max="30" step="1">
+    <label class="f" for="edge">Distance from the edge: <span id="edgeVal"></span> pixels</label>
+    <input type="range" id="edge" min="0" max="60" step="1">
+    <p class="hint" style="margin-top:0">For the bar and all pop-ups. In a full-screen game they use the whole screen. At the desktop they stay above the taskbar.</p>
+    <div class="chk"><input type="checkbox" id="takeTurns"><label for="takeTurns">Take turns with my pop-ups when they share a spot</label></div>
+    <p class="hint" style="margin-top:0" id="turnsHint"></p>
   </section>
 
   <section aria-labelledby="h-games">
@@ -89,7 +107,7 @@
     <label class="f">Not games: never asks there</label>
     <div id="gameNever"></div>
     <label class="f">Left alone from the start</label>
-    <p class="hint" style="margin-top:0">Browsers, Netflix, YouTube and other video apps: no question, no badge and no pausing while they're full screen.</p>
+    <p class="hint" style="margin-top:0">Browsers, Netflix, YouTube and other video apps: no question, no G bar and no pausing while they're full screen.</p>
     <div id="gameAllowed"></div>
     <details><summary>Play games in one of them?</summary><div class="row"><select id="allowPick" aria-label="Program"></select><button type="button" id="allowAdd">Treat it as a game</button></div></details>
     <p class="hint">Only the program's file name and window title are looked at. They stay on this PC.</p>
@@ -103,10 +121,11 @@
       <option value="top-right">Top right</option><option value="top-centre">Top centre</option><option value="top-left">Top left</option>
       <option value="bottom-right">Bottom right</option><option value="bottom-centre">Bottom centre</option><option value="bottom-left">Bottom left</option>
     </select><button type="button" id="toastTest">Show a test pop-up</button></div>
+    <div class="chk"><input type="checkbox" id="toastMany"><label for="toastMany">Show up to three at once</label></div>
     <div class="chk"><input type="checkbox" id="toastHold"><label for="toastHold">Hold them while the overlay is open, and pop them when I'm back in the game</label></div>
     <label class="f" for="toastSeconds">Stays for: <span id="toastSecondsVal"></span> seconds</label>
     <input type="range" id="toastSeconds" min="3" max="60" step="1">
-    <p class="hint">Separate from the G badge (if they share a corner, the pop-ups sit just below it). They never take focus or block clicks. Press the × on a card to dismiss it, or use the shortcut to clear them all. Up to three show at once; more wait their turn.</p>
+    <p class="hint">They never take focus or block clicks. Press the × on a card to dismiss it, or use the shortcut to clear them all. <span id="manyHint"></span></p>
   </section>
 
   <section aria-labelledby="h-friend">
@@ -122,6 +141,9 @@
     </select><button type="button" id="friendTest">Show a test pop-up</button><button type="button" id="friendCheck">Check now</button></div>
     <label class="f" for="friendSeconds">Stays for: <span id="friendSecondsVal"></span> seconds</label>
     <input type="range" id="friendSeconds" min="3" max="30" step="1">
+    <label class="f" for="friendClear">See-through amount: <span id="friendClearVal"></span>%</label>
+    <input type="range" id="friendClear" min="0" max="90" step="5">
+    <p class="hint" style="margin-top:0">Only the background. Words and pictures stay solid.</p>
     <p class="hint">Covers every friend linked on your dashboard, checked every 15 seconds while the overlay is running. Unlocks from the last two hours that you missed while the overlay was off still pop up. These wait while the overlay is open, like your own.</p>
   </section>
 
@@ -154,7 +176,7 @@
     <div class="row"><input type="text" class="key" id="keyHotkey" readonly><button type="button" data-clear="keyHotkey">Clear</button></div>
     <label class="f" for="dismissHotkey">Dismiss pop-ups</label>
     <div class="row"><input type="text" class="key" id="dismissHotkey" readonly><button type="button" data-clear="dismissHotkey">Clear</button></div>
-    <label class="f" for="badgeHotkey">Show / hide G badge</label>
+    <label class="f" for="badgeHotkey">Bring out / put away the G bar</label>
     <div class="row"><input type="text" class="key" id="badgeHotkey" readonly><button type="button" data-clear="badgeHotkey">Clear</button></div>
     <p class="hint">Click a box and press the keys. Backspace clears it.</p>
     <p class="msg" id="keyMsg" role="status"></p>
@@ -167,7 +189,7 @@
     <p class="hint" style="margin-top:0">LB/RB switch sections · D-pad or left stick moves · A ticks/presses · B closes · right stick scrolls · LT/RT page up/down. Hold View to use your combos without navigating.</p>
     <label class="f">Show / hide overlay</label>
     <div class="row"><span class="combo" id="combo"></span><button type="button" id="record" data-target="padCombo">Record new combo</button></div>
-    <label class="f">Show / hide G badge</label>
+    <label class="f">Bring out / put away the G bar</label>
     <div class="row"><span class="combo" id="combo2"></span><button type="button" id="record2" data-target="badgePadCombo">Record new combo</button></div>
     <label class="f">Dismiss pop-ups</label>
     <div class="row"><span class="combo" id="combo3"></span><button type="button" id="record3" data-target="dismissPadCombo">Record new combo</button></div>
@@ -178,15 +200,15 @@
   </section>
 
   <section aria-labelledby="h-maint">
-    <h2 id="h-maint">If the badge gets confused</h2>
-    <div class="row"><button type="button" id="clearBadge">Clear badge</button><button type="button" id="clearCache">Clear cache &amp; reload</button></div>
-    <p class="hint"><b>Clear badge</b> forgets the current game; the guide that's open is picked up again within a second. <b>Clear cache &amp; reload</b> empties the overlay's web cache and reloads your site. Your sign-in and guide progress are kept.</p>
+    <h2 id="h-maint">If the G bar gets confused</h2>
+    <div class="row"><button type="button" id="clearBadge">Clear G bar</button><button type="button" id="clearCache">Clear cache &amp; reload</button></div>
+    <p class="hint"><b>Clear G bar</b> forgets the current game; the guide that's open is picked up again within a second. <b>Clear cache &amp; reload</b> empties the overlay's web cache and reloads your site. Your sign-in and guide progress are kept.</p>
     <p class="msg" id="maintMsg" role="status"></p>
   </section>
 
   <section aria-labelledby="h-diag">
     <h2 id="h-diag">Score detection</h2>
-    <p class="hint" style="margin-top:0">Open a guide in the overlay, then check what the overlay can see. If the badge isn't updating, copy the report and send it over.</p>
+    <p class="hint" style="margin-top:0">Open a guide in the overlay, then check what the overlay can see. If the G bar isn't updating, copy the report and send it over.</p>
     <div class="row" style="margin-top:8px"><button type="button" id="diag">Check the open page</button><button type="button" id="diagCopy" disabled>Copy report</button></div>
     <pre id="diagOut" style="white-space:pre-wrap;font:12px/1.4 Consolas,monospace;background:#f6efe6;border-radius:10px;padding:10px;margin:10px 0 0;max-height:260px;overflow:auto;display:none"></pre>
   </section>

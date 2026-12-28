@@ -53,21 +53,42 @@ function friendCard(t) {
   c.append(av, b, closer(t), life(t));
   return c;
 }
+// Up to two edges behind the card, and how many are still to come.
+const peeks = [el('div', 'peek'), el('div', 'peek two')];
+let behind = [0, true];
+function stacked(n, up) {
+  behind = [n, up]; const [c] = shown.values();
+  const chip = c && c.querySelector('.more');
+  if (c && n) { if (chip) chip.textContent = `+${n} more`; else c.append(el('span', 'more', `+${n} more`)); } else if (chip) chip.remove();
+  peeks.forEach((p, i) => {
+    if (!c || n <= i) return p.remove();
+    p.style.left = p.style.right = 10 * (i + 1) + 'px'; p.style.zIndex = 1 - i;
+    p.style.top = (up ? c.offsetTop - 8 * (i + 1) : c.offsetTop + c.offsetHeight - 44 + 8 * (i + 1)) + 'px';
+    if (!p.isConnected) stack.append(p);
+  });
+}
+new ResizeObserver(() => stacked(...behind)).observe(stack);
+new MutationObserver(m => { if (behind[0] && m.some(x => x.target.classList && x.target.classList.contains('body'))) stacked(...behind); }).observe(stack, { childList: true, subtree: true });
 window.gso.on('toasts', d => {
-  document.body.className = d.corner.replace('top-', 'top ').replace('bottom-', 'bottom ') + (KIND === 'friend' ? ' friend' : '');
+  document.body.className = d.corner.replace('top-', 'top ').replace('bottom-', 'bottom ') + (KIND === 'friend' ? ' friend' : '') + (d.clear > 0 ? ' clear' : '') + (d.still ? ' still' : '');
+  document.body.style.setProperty('--solid', 1 - (d.clear || 0));
   if (d.play) play(d.play, d.volume); // Settings → "Play"
-  const want = new Set(d.items.map(t => t.uid));
+  const want = new Set(d.items.map(t => t.uid)), swap = d.items.length > 0 && 'more' in d;
+  let left = false;
+  // All of them make way for the next: they fade where they are, and the next ones are already there.
+  const all = swap && [...shown.keys()].every(uid => !want.has(uid)); if (all) for (const node of shown.values()) node.dataset.top = node.offsetTop;
   for (const [uid, node] of shown) if (!want.has(uid)) {
-    shown.delete(uid); node.classList.add('out'); setTimeout(() => node.remove(), 360);
+    shown.delete(uid); if (all) { node.style.top = node.dataset.top + 'px'; node.classList.add('leaving'); left = true; } node.classList.add('out'); setTimeout(() => node.remove(), d.still ? 0 : 300);
   }
   // A victory line that arrived after the card went up: slide it in.
   for (const t of d.items) { const node = shown.get(t.uid); if (node && t.quote && !node.querySelector('.q')) {
     const q = el('div', 'q late', t.quote), g = node.querySelector('.g'); node.querySelector('.body').insertBefore(q, g || null); } }
   let ring = null;
   for (const t of d.items) if (!shown.has(t.uid)) {
-    const c = t.kind === 'friend' ? friendCard(t) : card(t); shown.set(t.uid, c);
+    const c = t.kind === 'friend' ? friendCard(t) : card(t); shown.set(t.uid, c); if (left) c.classList.add('next');
     if (d.corner.startsWith('bottom')) stack.prepend(c); else stack.append(c);
     if (t.sound && !ring) ring = t.sound;
   }
   if (ring) play(ring, d.volume);
+  stacked(d.items.length === 1 ? d.more || 0 : 0, d.corner.startsWith('bottom'));
 });

@@ -5,12 +5,12 @@ const comboText = c => (c && c.length) ? c.map(b => LABELS[b] || b).join(' + ') 
 const pretty = a => a ? a.replace(/Control/g, 'Ctrl').replace(/Super/g, 'Win') : '';
 async function save(patch, msgEl) {
   const r = await window.gso.invoke('set-config', patch);
-  C = r.cfg;
+  C = r.cfg; layout(r.newLayout);
   if (msgEl) { msgEl.className = 'msg ' + (r.ok ? 'ok' : 'err'); msgEl.textContent = r.ok ? 'Saved.' : r.errors.join(' '); }
   return r;
 }
 function fill(d) {
-  C = d.cfg; LABELS = d.padLabels;
+  C = d.cfg; LABELS = d.padLabels; layout(d.newLayout);
   $('url').value = C.url || '';
   $('badgeVisible').checked = C.badgeVisible;
   $('badgeCorner').value = C.badgePos ? 'custom' : C.badgeCorner;
@@ -23,6 +23,8 @@ function fill(d) {
   $('toastSeconds').value = C.toastSeconds || 15; $('toastSecondsVal').textContent = C.toastSeconds || 15;
   $('friendEnabled').checked = C.friendEnabled !== false; $('friendInGame').checked = C.friendInGame !== false; $('friendCorner').value = C.friendCorner || 'top-left';
   $('friendSeconds').value = C.friendSeconds || 8; $('friendSecondsVal').textContent = C.friendSeconds || 8;
+  $('edge').value = $('edgeVal').textContent = C.edge < 0 ? 14 : C.edge;
+  const clear = Math.round((C.friendClear || 0) * 100); $('friendClear').value = clear; $('friendClearVal').textContent = clear;
   $('soundMine').checked = C.soundMine !== false; $('soundFriend').checked = C.soundFriend !== false;
   const vol = Math.round((C.soundVolume == null ? 0.6 : C.soundVolume) * 100); $('soundVolume').value = vol; $('soundVolumeVal').textContent = vol;
   $('freezeExclude').value = (C.freezeExclude || []).join('\n');
@@ -76,6 +78,28 @@ $('friendInGame').onchange = e => save({ friendInGame: e.target.checked });
 $('friendCorner').onchange = e => save({ friendCorner: e.target.value });
 $('friendSeconds').oninput = e => { $('friendSecondsVal').textContent = e.target.value; };
 $('friendSeconds').onchange = e => save({ friendSeconds: +e.target.value });
+$('edge').oninput = e => { $('edgeVal').textContent = e.target.value; };
+$('edge').onchange = e => save({ edge: +e.target.value });
+$('friendClear').oninput = e => { $('friendClearVal').textContent = e.target.value; };
+$('friendClear').onchange = e => save({ friendClear: e.target.value / 100 });
+$('badgeDock').onchange = e => save({ badgeDock: e.target.checked }).then(() => { $('badgeCorner').value = C.badgeCorner; });
+$('barComes').onchange = e => save({ barComes: e.target.checked });
+$('toastMany').onchange = e => save({ toastMany: e.target.checked });
+$('barSeconds').oninput = e => { $('barSecondsVal').textContent = e.target.value; };
+$('barSeconds').onchange = e => save({ barSeconds: +e.target.value });
+$('takeTurns').onchange = e => save({ takeTurns: e.target.checked });
+// The new layout, and what the words say about the way it works now.
+function layout(isNew) {
+  $('layoutBox').hidden = isNew && !C.layoutBefore; $('layoutNew').hidden = !!isNew; $('layoutOld').hidden = !C.layoutBefore;
+  const only = C.badgeAutoHide === 'earned', dock = !!C.badgeDock && !only && !C.badgePos && C.badgeCorner.startsWith('bottom'), turns = only || dock || C.takeTurns;
+  $('badgeDock').checked = dock; $('barComes').checked = C.barComes; $('barComes').disabled = !dock; $('toastMany').checked = C.toastMany; $('barSeconds').value = $('barSecondsVal').textContent = C.barSeconds; $('badgeAutoHide').value = C.badgeAutoHide;
+  $('takeTurns').checked = turns; $('takeTurns').disabled = only || dock;
+  $('turnsHint').textContent = turns ? 'The bar makes way for the pop-up, then shows your old score and counts up. In a spot of its own, it stays where it is.' : 'Off: pop-ups sit next to the bar.';
+  $('manyHint').textContent = C.toastMany ? 'Any more wait their turn.' : 'They come one at a time, with the others stacked behind.';
+  $('fgHint').textContent = only ? 'It comes after your pop-ups. The G bar shortcut shows or hides it at any time.' : dock ? 'It also shows whenever the overlay is open.' : 'It also shows whenever the overlay is open. The G bar shortcut shows or hides it at any time, even outside a game.';
+}
+const useLayout = on => async () => { await window.gso.invoke('new-layout', on); fill(await window.gso.invoke('get-config')); $('layoutMsg').className = 'msg ok'; $('layoutMsg').textContent = on ? 'Done. Press “Show a test pop-up” to see it.' : 'Done. It’s as you had it.'; };
+$('layoutNew').onclick = useLayout(true); $('layoutOld').onclick = useLayout(false);
 $('friendTest').onclick = () => window.gso.invoke('friend-test');
 $('friendCheck').onclick = async () => { $('friendStatus').textContent = 'Checking…'; friendText(await window.gso.invoke('friend-check')); };
 $('soundMine').onchange = e => save({ soundMine: e.target.checked });

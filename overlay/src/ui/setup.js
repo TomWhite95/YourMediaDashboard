@@ -7,6 +7,9 @@ const combo = c => (c || []).map(b => labels[b] || b).join(' + ');
 const say = (text, how) => { const e = $('say'); if (e) { e.textContent = text; e.className = 'say ' + (how || ''); } };
 const set = async patch => { C = (await call('set-config', patch)).cfg; };
 
+const BAR = { dock: { badgeVisible: true, badgeAutoHide: 'fullscreen', badgeDock: true }, stay: { badgeVisible: true, badgeAutoHide: 'fullscreen', badgeDock: false }, earned: { badgeVisible: true, badgeAutoHide: 'earned', badgeDock: false } };
+const barWay = () => C.badgeAutoHide === 'earned' ? 'earned' : C.badgeDock ? 'dock' : 'stay';
+
 const pages = [
   { title: 'Open and close it', html: () => `<p class="lede">The same press shows the overlay and hides it again.</p>
       <div class="box"><h2>Keyboard</h2><div class="big"><kbd>${pretty(C.keyHotkey) || 'Not set'}</kbd></div></div>
@@ -15,13 +18,17 @@ const pages = [
   { title: 'Pop-ups when you earn something', html: () => `<p class="lede">Tick something off in a guide, and the achievement pops up over your game.</p>
       <div class="box"><h2>Where should they appear?</h2><div class="big"><select id="where" aria-label="Where pop-ups appear">${[['top-right', 'Top right'], ['top-centre', 'Top centre'], ['top-left', 'Top left'], ['bottom-right', 'Bottom right'], ['bottom-centre', 'Bottom centre'], ['bottom-left', 'Bottom left']].map(([v, l]) => `<option value="${v}" ${C.toastCorner === v ? 'selected' : ''}>${l}</option>`).join('')}</select><button id="test">Show me one</button></div><p style="margin-top:10px">To dismiss one, press its ×${C.dismissHotkey ? `, or <b>${pretty(C.dismissHotkey)}</b>` : ''}.</p></div>
       <label class="choice"><input type="checkbox" id="sound" ${C.soundMine !== false ? 'checked' : ''}><span><b>Play a short sound</b><span>A little ta-da when one of yours pops.</span></span></label>`,
-    ready() { $('where').onchange = e => set({ toastCorner: e.target.value }); $('test').onclick = () => call('toast-test'); $('sound').onchange = e => set({ soundMine: e.target.checked }); } },
+    ready() { $('where').onchange = e => set(C.takeTurns && !C.badgeDock && C.toastCorner === C.badgeCorner ? { toastCorner: e.target.value, badgeCorner: e.target.value } : { toastCorner: e.target.value }); $('test').onclick = () => call('toast-test'); $('sound').onchange = e => set({ soundMine: e.target.checked }); } },
+  { title: 'Your G bar', html: () => `<p class="lede">It shows your score in the guide you’re following.</p>
+      ${[['dock', 'Tucked away', 'Only a thin lip at the bottom of the screen. Point at it and press the arrow to bring the bar out. It also comes out for a moment when you earn something.'], ['stay', 'On screen while I play', 'Always there during a game. It makes way for your pop-ups.'], ['earned', 'Hidden until I earn something', 'It comes after the pop-up, counts up, and leaves again.']].map(([v, l, d]) => `<label class="choice"><input type="radio" name="bar" value="${v}" ${v === barWay() ? 'checked' : ''}><span><b>${l}</b><span>${d}</span></span></label>`).join('')}
+      <p style="margin-top:12px">${C.badgeHotkey ? `<b>${pretty(C.badgeHotkey)}</b> brings it out or puts it away at any time.` : ''} More choices are in Settings.</p>`,
+    ready() { document.querySelectorAll('[name=bar]').forEach(r => r.onchange = e => set(BAR[e.target.value])); } },
   { title: 'Should your game pause?', html: () => `<p class="lede">While the overlay is open, a controller still reaches the game behind it. Pausing stops that.</p>
       <label class="choice"><input type="radio" name="freeze" value="" ${C.freezeGame ? '' : 'checked'}><span><b>Leave my game running</b><span>The safe choice.</span></span></label>
       <label class="choice"><input type="radio" name="freeze" value="1" ${C.freezeGame ? 'checked' : ''}><span><b>Pause it while the overlay is open</b><span>Single-player games only. Never use it with online games or anti-cheat: you could be disconnected or banned.</span></span></label>`,
     ready() { document.querySelectorAll('[name=freeze]').forEach(r => r.onchange = e => set({ freezeGame: !!e.target.value })); } },
   { title: 'Pick a guide, and play', html: () => `<p class="lede">That’s everything. From now on it stays out of your way until you call it.</p>
-      <div class="box"><ol><li>Open the overlay with <b>${pretty(C.keyHotkey) || combo(C.padCombo)}</b>.</li><li>Start a game, and it asks which walkthrough goes with it. Or choose your game and press <b>Open walkthrough</b>. No guide yet? <b>Guides</b> is in the menu.</li><li>The <b>G</b> badge shows its score while you play.</li></ol></div>
+      <div class="box"><ol><li>Open the overlay with <b>${pretty(C.keyHotkey) || combo(C.padCombo)}</b>.</li><li>Start a game, and it asks which walkthrough goes with it. Or choose your game and press <b>Open walkthrough</b>. No guide yet? <b>Guides</b> is in the menu.</li><li>The <b>G bar</b> shows its score while you play.</li></ol></div>
       <div class="box"><h2>Changed your mind about something?</h2><p>Press <b>Settings</b> at the top of the overlay. To turn the overlay off completely, use Settings in your dashboard.</p></div><p class="say bad" id="say" role="status"></p>`,
     ready() { call('signed-in').then(a => { if (step === pages.length - 1) say({ offline: 'Your dashboard isn’t answering. Open it from the Start menu, then come back.', new: 'Your dashboard needs a password first. Press “Open my dashboard” to choose one.', no: 'The overlay couldn’t open your dashboard by itself. Restart Your Media Dashboard from the Start menu.', nosite: 'The overlay doesn’t know your dashboard’s address. Add it in Settings.' }[a] || '', a === 'yes' ? '' : 'bad'); }); $('next').textContent = 'Open my dashboard'; $('back').textContent = 'Just let me play'; } }
 ];

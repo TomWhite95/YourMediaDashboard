@@ -4,8 +4,50 @@ const C = 2 * Math.PI * 27;
 const nf = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 3 });
 let lastDeltaAt = 0, lastEarned = null;
 
+// ---- counting up from the old score to the new one, when the main process says it's time
+let running = null, countedAt = 0;
+function numbers(L) {
+  const pct = Math.max(0, Math.min(1, L.earned / L.total));
+  $('earned').textContent = nf.format(L.earned);
+  $('pct').textContent = (L.earned > 0 && pct < 0.01) ? '<1%' : Math.floor(pct * 100) + '%';
+  $('arc').style.strokeDashoffset = (C * (1 - pct)).toFixed(2);
+}
+const doneText = (n, L) => `${nf.format(n)}/${nf.format(L.objTotal)} done`;
+function countUp(a, b) {
+  const start = performance.now(), whole = Number.isInteger(a.earned) && Number.isInteger(b.earned);
+  const run = running = { to: b.earned };
+  $('arc').style.transition = 'none';
+  const frame = t => {
+    if (running !== run) return;
+    const k = Math.min(1, (t - start) / 900), e = 1 - (1 - k) ** 3, v = a.earned + (b.earned - a.earned) * e;
+    numbers({ ...b, earned: k === 1 ? b.earned : whole ? Math.round(v) : Math.round(v * 10) / 10 });
+    if (b.completed != null && a.completed != null && $('sub').firstChild) $('sub').firstChild.textContent = doneText(Math.round(a.completed + (b.completed - a.completed) * e), b);
+    if (k < 1) requestAnimationFrame(frame); else { running = null; $('arc').style.transition = ''; }
+  };
+  requestAnimationFrame(frame);
+}
+let shown = null;
+$('delta').addEventListener('animationend', () => $('delta').classList.remove('on')); // the “+2 G” belongs to one count only
+const arrow = $('arrow'), B = document.body;
+arrow.addEventListener('mouseenter', () => window.gso.invoke('badge-hover', true));
+arrow.addEventListener('mouseleave', () => window.gso.invoke('badge-hover', false));
+arrow.addEventListener('click', () => window.gso.invoke('bar-out', !B.classList.contains('out')));
+window.gso.on('bar', d => {
+  if ('hover' in d) { B.classList.toggle('hover', d.hover); return; }
+  if ('dock' in d) {
+    B.classList.toggle('dock', !!d.dock); for (const m of ['lip', 'out', 'gone']) B.classList.toggle(m, d.dock === m);
+    B.style.setProperty('--gap', d.gap + 'px'); B.style.setProperty('--lip', d.lip + 'px'); B.style.setProperty('--ms', (d.ms || 0) + 'ms');
+    B.style.transitionDuration = '0ms'; B.style.opacity = 1;
+    arrow.title = d.dock === 'out' ? 'Tuck the G bar away' : 'Bring the G bar out'; arrow.setAttribute('aria-label', arrow.title);
+    if (d.dock === 'gone') $('delta').classList.remove('on');
+    return;
+  }
+  if (!d.on && !d.ms) $('delta').classList.remove('on'); document.body.style.transitionDuration = (d.ms || 0) + 'ms'; document.body.style.opacity = d.on ? 1 : 0; });
 function render(s) {
-  const L = s.last;
+  const L = s.last; document.body.classList.toggle('still', !!s.still);
+  if (s.count && s.count.at !== countedAt) { countedAt = s.count.at; s.delta = s.count.plus ? { at: s.count.at, amount: s.count.plus } : null; if (L && shown && s.count.animate && shown.href === L.href) countUp(shown, L); }
+  if (running && !(L && L.earned === running.to)) { running = null; $('arc').style.transition = ''; }
+  shown = L;
   const open = $('open');
   open.classList.toggle('on', !!s.overlayVisible);
   $('openLbl').textContent = s.overlayVisible ? 'Hide' : 'Open';
@@ -18,24 +60,24 @@ function render(s) {
     $('pct').textContent = '–'; $('arc').style.strokeDashoffset = C;
     return;
   }
-  const pct = Math.max(0, Math.min(1, L.earned / L.total));
+  if (running) return plusFor(s);
   $('game').textContent = L.title;
-  $('earned').textContent = nf.format(L.earned);
-  $('total').textContent = '/ ' + nf.format(L.total);
-  $('pct').textContent = (L.earned > 0 && pct < 0.01) ? '<1%' : Math.floor(pct * 100) + '%';
-  $('arc').style.strokeDashoffset = (C * (1 - pct)).toFixed(2);
+  numbers(L); $('total').textContent = '/ ' + nf.format(L.total);
   const bits = [];
-  if (L.completed != null && L.objTotal) bits.push(`${nf.format(L.completed)}/${nf.format(L.objTotal)} done`);
+  if (L.completed != null && L.objTotal) bits.push(doneText(L.completed, L));
   const sub = $('sub'); sub.textContent = bits.join(' · ');
   if (L.latest) { if (bits.length) sub.append(' · '); const em = document.createElement('em'); em.textContent = '★ ' + L.latest.title; sub.append(em); }
   if (!bits.length && !L.latest) sub.textContent = 'No awards yet: go get some';
+  plusFor(s);
+  lastEarned = L.earned;
+}
+function plusFor(s) {
   if (s.delta && s.delta.at !== lastDeltaAt) {
     lastDeltaAt = s.delta.at;
     const d = $('delta'); d.textContent = '+' + nf.format(s.delta.amount) + ' G';
     d.classList.remove('on'); void d.offsetWidth; d.classList.add('on');
     const c = $('card'); c.classList.remove('shine', 'pulse'); void c.offsetWidth; c.classList.add('shine', 'pulse');
   }
-  lastEarned = L.earned;
 }
 const open = $('open');
 open.addEventListener('mouseenter', () => window.gso.invoke('badge-hover', true));

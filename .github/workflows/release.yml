@@ -37,6 +37,7 @@ jobs:
       - run: python tests/test_several.py
       - run: python tests/test_episodes.py
       - run: python tests/test_version3.py
+      - run: node tests/overlay_turns.mjs
       - run: node tests/overlay_games.mjs
       - run: node tests/overlay_titles.mjs
       - run: node tests/guide_popups.mjs

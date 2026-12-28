@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, WebContentsView, globalShortcut, ipcMain, Tray, Menu, screen, shell, nativeImage, nativeTheme, session } = require('electron');
+const { app, BrowserWindow, WebContentsView, globalShortcut, ipcMain, Tray, Menu, screen, shell, nativeImage, nativeTheme, session, systemPreferences } = require('electron');
 const { createFriends } = require('./friends');
 const { createSteam } = require('./steam');
 const path = require('path');
@@ -17,6 +17,7 @@ if (process.env.GSO_KOFFI_CHECK === '1') { // packaging self-check: can the cont
   process.exit(0);
 }
 // Settings live in their own folder, so this never mixes with another overlay on the same PC.
+const { keepOld, switchLayout, isNew, meets, createTurns } = require('./turns.js');
 app.setPath('userData', process.env.GSO_USERDATA || path.join(app.getPath('appData'), 'Your Media Dashboard Overlay'));
 // --quit asks the copy that is running to close (see second-instance below); this one never opens.
 if (!TEST && (!app.requestSingleInstanceLock() || process.argv.includes('--quit'))) app.exit(0);
@@ -28,16 +29,21 @@ const DEFAULTS = {
   solidOnHover: true,            // overlay turns almost solid while the mouse is over it
   hoverOpacity: 0.95,
   badgeVisible: true,
-  badgeCorner: 'top-right',      // top-left | top-right | bottom-left | bottom-right
+  badgeCorner: 'bottom-centre',  // the same choices as toastCorner
   badgePos: null,                // {x, y} once you drag the badge somewhere; null = use the corner
   keyHotkey: 'Control+Shift+G',  // show / hide overlay
   dismissHotkey: 'Control+Shift+X', // clear the pop-ups on screen
   dismissPadCombo: ['BACK', 'B'],   // View + B: the same
   padEnabled: true,
   padCombo: ['BACK', 'START'],   // View + Menu: show / hide overlay
-  badgeHotkey: 'Control+Shift+B',// show / hide the G badge
-  badgePadCombo: ['BACK', 'RB'], // View + RB: show / hide the G badge
-  badgeAutoHide: 'fullscreen',   // always | fullscreen (a game or full-screen app is in front) | games (only listed games)
+  badgeHotkey: 'Control+Shift+B',// show / hide the G bar
+  badgePadCombo: ['BACK', 'RB'], // View + RB: show / hide the G bar
+  badgeAutoHide: 'fullscreen',     // earned (only when I earn something) | always | fullscreen (a game or full-screen app is in front) | games (only listed games)
+  badgeDock: true,               // the G bar sits under the bottom of the screen, with only a lip showing, until you bring it out
+  badgeTucked: true,             // where it is now: under the edge, or out
+  barComes: true,                // it comes out by itself to count up after an achievement
+  barSeconds: 4,                 // how long it stays then, after it has counted
+  takeTurns: true,               // the G bar and my pop-ups take turns when they share a spot. Off: pop-ups sit next to it
   gameList: [],                  // exe names for "games" mode, e.g. shadowofmordor.exe
   seenApps: [],                  // full-screen apps seen recently, offered in Settings
   returnFocus: true,             // when the overlay closes, put focus back on the game you were playing
@@ -45,13 +51,15 @@ const DEFAULTS = {
   freezeGame: false,             // pause the game you were in while the overlay is open, so the controller can't reach it
   freezeExclude: [],             // exe names never to pause (online games, anything with anti-cheat)
   toastEnabled: true,            // pop up a card over the game whenever an achievement unlocks
-  toastCorner: 'top-right',      // top-left | top-centre | top-right | bottom-left | bottom-centre | bottom-right
-  toastSeconds: 15,              // how long each pop-up stays
+  toastCorner: 'bottom-centre',  // top-left | top-centre | top-right | bottom-left | bottom-centre | bottom-right
+  toastSeconds: 8,               // how long each pop-up stays
+  toastMany: false,              // up to three of my pop-ups at once. Off: one at a time, with the rest stacked behind it
   toastHold: true,               // unlocks while you're in the overlay wait, and pop once you're back in the game
   friendEnabled: true,           // pop up your friend's unlocks (from your dashboard's Friends link)
   friendCorner: 'top-left',      // same choices as toastCorner
   friendSeconds: 8,              // how long each friend pop-up stays
-  friendInGame: true,            // only while a game is in front of you, like the G badge. The rest wait for your next game
+  friendClear: 0.5,              // how see-through the background of friends' pop-ups is. 0 = solid
+  friendInGame: true,            // only while a game is in front of you, like the G bar. The rest wait for your next game
   friendPollSeconds: 15,         // how often to ask your dashboard for news
   soundMine: true,               // short "ta-da" when one of your achievements pops
   soundFriend: true,             // a different, softer sound for your friend's
@@ -66,15 +74,21 @@ const DEFAULTS = {
   startWithWindows: false,
   overlayBounds: null,
   last: null,                    // last active guide snapshot, shown at start-up
-  setupDone: false               // the first-time setup has been finished or skipped
+  setupDone: false,              // the first-time setup has been finished or skipped
+  edge: 6,                       // how far the bar and the pop-ups are from the edge of the screen, in pixels. -1 = as before 4.1
+  layout: 0,                     // 1 = kept from before 4.1, 3 = the new layout. Written down at the first start
+  layoutBefore: null             // what "Use the new layout" replaced, to go back to
 };
 let cfg = { ...DEFAULTS };
 const cfgPath = () => path.join(app.getPath('userData'), 'config.json');
 function loadCfg() {
-  let saved = null;
-  try { saved = JSON.parse(fs.readFileSync(cfgPath(), 'utf8')); } catch (e) {}
-  cfg = { ...DEFAULTS, ...saved, setupDone: (TEST && !process.env.GSO_FIRST) || firstTime.alreadyUsed(saved) };
+  let saved = null, unreadable = false;
+  try { saved = JSON.parse(fs.readFileSync(cfgPath(), 'utf8')); } catch (e) { unreadable = fs.existsSync(cfgPath()); }
+  // The defaults changed in 4.1. Anyone who already used the overlay keeps what they had, also where their file never said it.
+  const kept = keepOld(saved && typeof saved === 'object' ? saved : null, unreadable);
+  cfg = { ...DEFAULTS, ...saved, ...kept, setupDone: (TEST && !process.env.GSO_FIRST) || firstTime.alreadyUsed(saved) };
   Object.assign(cfg, games.tidy(cfg));
+  if (kept.layout) writeCfg();
 }
 function writeCfg() {
   try { fs.mkdirSync(app.getPath('userData'), { recursive: true }); fs.writeFileSync(cfgPath(), JSON.stringify(cfg, null, 2)); } catch (e) {}
@@ -103,11 +117,14 @@ const state = () => ({
 });
 function pushState() {
   const s = state();
-  for (const w of [badge, overlay]) if (w && !w.isDestroyed()) w.webContents.send('gso:state', s);
+  if (badge && !badge.isDestroyed()) badge.webContents.send('gso:state', { ...s, ...barScore() });
+  if (overlay && !overlay.isDestroyed()) overlay.webContents.send('gso:state', s);
   toSettings('state', s);
   if (tray) tray.setToolTip(s.last ? `${s.last.title}: ${fmt(s.last.earned)} / ${fmt(s.last.total)} G` : 'Your Overlay');
 }
 const fmt = n => (Math.round(n * 1000) / 1000).toLocaleString('en-GB');
+// Windows, Settings, Accessibility, Animation effects.
+const still = () => { if (TEST && global.__still !== undefined) return global.__still; try { return systemPreferences.getAnimationSettings().prefersReducedMotion; } catch (e) { return false; } };
 
 // ------------------------------------------------------------------ badge
 const BADGE_W = 340, BADGE_H = 104;
@@ -115,13 +132,14 @@ function createBadge() {
   badge = new BrowserWindow({
     width: BADGE_W, height: BADGE_H, frame: false, transparent: true, resizable: false, movable: false,
     alwaysOnTop: true, skipTaskbar: true, focusable: false, hasShadow: false, show: false, fullscreenable: false,
-    webPreferences: { preload: path.join(__dirname, 'preload-ui.js'), contextIsolation: true, sandbox: true }
+    webPreferences: { preload: path.join(__dirname, 'preload-ui.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false }
   });
   uiSenders.add(badge.webContents.id);
   badge.setAlwaysOnTop(true, 'screen-saver');
   badge.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   badge.setIgnoreMouseEvents(true, { forward: true });
   badge.loadFile(path.join(__dirname, 'ui', 'badge.html'));
+  badge.webContents.on('did-finish-load', () => { badgeReady = true; dockMode = null; if (dockOn()) showDock(); }); // from here on it hears where it belongs
   badge.once('ready-to-show', () => { placeBadge(); updateBadgeVisibility(); pushState(); });
 }
 // ------------------------------------------------------------------ achievement pop-ups
@@ -156,11 +174,24 @@ function makePopWin(kind) {
   return w;
 }
 function createToastWin() { toastWin = makePopWin('mine'); friendWin = makePopWin('friend'); }
+function cornerBox(c, h) {
+  const d = area(), m = popGap();
+  return { x: c.endsWith('right') ? d.x + d.width - TOAST_W - m : c.endsWith('left') ? d.x + m : Math.round(d.x + (d.width - TOAST_W) / 2), y: c.startsWith('bottom') ? d.y + d.height - h - m : d.y + m, width: TOAST_W, height: h };
+}
+function placeInTurns() {
+  const mine = cornerBox(spot('toastCorner'), mineH()), theirs = cornerBox(spot('friendCorner'), FRIEND_H), bottom = spot('friendCorner').startsWith('bottom');
+  if (toastWin && !toastWin.isDestroyed()) toastWin.setBounds(mine);
+  // Friends keep clear of the bar, also while it is away, and of my own pop-up.
+  const past = r => { theirs.y = bottom ? Math.min(theirs.y, r.y - FRIEND_H + 4) : Math.max(theirs.y, r.y + r.height - 4); };
+  if (cfg.badgeVisible && meets(theirs, barBox())) past(barBox());
+  if (spot('friendCorner') === spot('toastCorner')) past(mine);
+  if (friendWin && !friendWin.isDestroyed()) friendWin.setBounds(theirs);
+}
 function popBounds(c, h) {
-  const d = screen.getPrimaryDisplay().workArea, PAD = 8;
-  let x = c.endsWith('right') ? d.x + d.width - TOAST_W - MARGIN + PAD : c.endsWith('left') ? d.x + MARGIN - PAD : Math.round(d.x + (d.width - TOAST_W) / 2);
-  let y = c.startsWith('bottom') ? d.y + d.height - h - MARGIN + PAD : d.y + MARGIN - PAD;
-  // Keep clear of the G badge if it's in the way.
+  const d = area(), m = popGap();
+  let x = c.endsWith('right') ? d.x + d.width - TOAST_W - m : c.endsWith('left') ? d.x + m : Math.round(d.x + (d.width - TOAST_W) / 2);
+  let y = c.startsWith('bottom') ? d.y + d.height - h - m : d.y + m;
+  // Keep clear of the G bar if it's in the way.
   if (badge && !badge.isDestroyed() && badge.isVisible()) {
     const b = badge.getBounds();
     if (x < b.x + b.width && x + TOAST_W > b.x && y < b.y + b.height && y + h > b.y)
@@ -169,6 +200,7 @@ function popBounds(c, h) {
   return { x, y, width: TOAST_W, height: h };
 }
 function placeToasts() {
+  if (turnsOn()) return placeInTurns();
   if (toastWin && !toastWin.isDestroyed()) toastWin.setBounds(popBounds(cfg.toastCorner, TOAST_H));
   if (friendWin && !friendWin.isDestroyed()) {
     const r = popBounds(cfg.friendCorner, FRIEND_H);
@@ -179,7 +211,7 @@ function placeToasts() {
 }
 function showPopWin(w, items, corner, extra) {
   if (!w || w.isDestroyed()) return;
-  w.webContents.send('gso:toasts', { corner, items, volume: cfg.soundVolume, ...(extra || {}) });
+  w.webContents.send('gso:toasts', { corner, items, volume: cfg.soundVolume, still: still(), ...(extra || {}) });
   if (items.length) {
     if (!w.isVisible()) { placeToasts(); w.showInactive(); }
     w.setAlwaysOnTop(true, 'screen-saver', 2); w.moveTop();
@@ -188,13 +220,18 @@ function showPopWin(w, items, corner, extra) {
 // One card (its ×), or everything on screen and waiting (the shortcut).
 function dismissPopups(kind, uid) {
   const keep = t => uid !== undefined && t.uid !== uid;
-  if (kind !== 'friend') { toastLive = toastLive.filter(keep); if (uid === undefined) toastQueue = []; sendToasts(); }
+  if (kind !== 'friend' && turnsOn()) {
+    if (uid === undefined) { toastQueue = []; turns.drop(); }
+    else if (toastLive.length > 1) { toastLive = toastLive.filter(keep); sendToasts(); }          // the others that came with it stay
+    else if (!toastLive.some(keep)) turns.drop(turns.live ? turns.live.uid : uid);
+  }
+  else if (kind !== 'friend') { toastLive = toastLive.filter(keep); if (uid === undefined) toastQueue = []; sendToasts(); }
   if (kind !== 'mine') { friendLive = friendLive.filter(keep); if (uid === undefined) friendQueue = []; sendFriendToasts(); }
   for (const w of [toastWin, friendWin]) if (w && !w.isDestroyed()) w.setIgnoreMouseEvents(true, { forward: true });
   pushState(); toastTick();
 }
-function sendToasts() { showPopWin(toastWin, toastLive, cfg.toastCorner); }
-function sendFriendToasts() { showPopWin(friendWin, friendLive, cfg.friendCorner, { kind: 'friend' }); }
+function sendToasts() { toastMore = behind(); showPopWin(toastWin, toastLive, cfg.toastCorner, { more: toastMore }); }
+function sendFriendToasts() { showPopWin(friendWin, friendLive, cfg.friendCorner, { kind: 'friend', clear: cfg.friendClear }); }
 // While you're using the overlay (and the game is paused behind it), new unlocks wait. They pop when you
 // close it, just after the game is back, each with its full time on screen.
 let popupsReleaseAt = 0;
@@ -202,15 +239,23 @@ function popupsHeld() {
   return !!(cfg.toastHold && overlay && !overlay.isDestroyed() && (overlay.isVisible() || hiding));
 }
 function releasePopups(delay) { popupsReleaseAt = Date.now() + delay; setTimeout(toastTick, delay + 10); }
+const popupsWait = () => popupsHeld() || Date.now() < popupsReleaseAt;
 function toastTick() {
+  if (quitting) return;
   const now = Date.now();
   const hold = popupsHeld() || now < popupsReleaseAt;
+  if (turnsOn()) {
+    const waiting = toastQueue.length; turns.kick(); friendTick(hold); if (dockOn()) showDock(true);
+    if (toastLive.length && behind() !== toastMore) sendToasts();
+    if (toastQueue.length !== waiting || (hold && waiting && !toastHeldShown)) { toastHeldShown = hold && toastQueue.length > 0; pushState(); }
+    return;
+  }
   const before = toastLive.length;
   toastLive = toastLive.filter(t => t.until > now);
-  let changed = toastLive.length !== before;
+  let changed = toastLive.length !== before || (toastLive.length > 0 && behind() !== toastMore);
   const heldBefore = toastQueue.length;
   let rang = false;
-  while (toastLive.length < 3 && toastQueue.length) {
+  while (toastLive.length < (cfg.toastMany ? 3 : 1) && toastQueue.length) {
     const i = hold ? toastQueue.findIndex(t => t.bypass) : 0;
     if (i < 0) break;
     const t = toastQueue.splice(i, 1)[0];
@@ -296,6 +341,13 @@ async function fillLines() {
 }
 function testToast() {
   const g = cfg.last ? cfg.last.title : 'Your game';
+  if (turnsOn()) { // the whole sequence. The score is made up from the real one, which stays as it is
+    const a = cfg.last && cfg.last.total >= cfg.last.earned + 2 ? cfg.last : { ...(cfg.last || { title: g, href: '', objTotal: 40, completed: 9 }), earned: cfg.last ? Math.max(0, cfg.last.total - 2) : 240, total: cfg.last ? cfg.last.total : 1000 };
+    const more = a.completed != null && a.objTotal && a.completed < a.objTotal ? 1 : 0;
+    toastQueue = toastQueue.filter(t => !t.test);
+    toastQueue.push({ uid: ++toastUid, bypass: true, id: 'test', title: 'Pop-up check', desc: 'This is how an unlock will look over your game.', game: g, points: 2, quote: 'Next, the G bar counts up. Your real score doesn’t change.', test: { from: a, to: { ...a, earned: Math.round((a.earned + 2) * 1000) / 1000, completed: a.completed == null ? null : a.completed + more, latest: { title: 'Pop-up check', points: 2 } } } });
+    return toastTick();
+  }
   toastQueue.push({ uid: ++toastUid, bypass: true, id: 'test', title: 'Pop-up check', desc: 'This is how an unlock will look over your game.', game: g, points: 20, quote: 'Move it under Settings → Achievement pop-ups.' });
   toastTick();
 }
@@ -340,20 +392,97 @@ function startFriends() {
 }
 
 const MARGIN = 14, SNAP = 24;
+// A full-screen game covers the taskbar, so there the edge is the screen's own. Otherwise things stay above the taskbar.
+const oldEdge = () => cfg.edge < 0, inFull = () => !oldEdge() && !!(fgState && fgState.fullscreen);
+const area = d => { d = d || screen.getPrimaryDisplay(); const w = TEST && global.__taskbar ? { ...d.bounds, height: d.bounds.height - global.__taskbar } : d.workArea; return inFull() ? d.bounds : w; };
+const barGap = () => oldEdge() ? MARGIN : cfg.edge - 6;  // the window is 6 px bigger than the bar on every side
+const popGap = () => oldEdge() ? MARGIN - 8 : cfg.edge - 8; // and 8 px bigger than a pop-up
+// ------------------------------------------------------------------ the pop-up and the G bar, in turns (the order is in turns.js)
+// Every position is asked for here, so that one day a game can have positions of its own.
+const spot = k => cfg[k];
+const mineH = () => cfg.toastMany ? TOAST_H : 340; // room for three pop-ups, or for one
+let barView = null, barHide = null;
+// Tucked under the bottom of the screen: the window ends where the screen does, and the bar slides down inside it until only a lip is left.
+const LIP = 10, BAR = BADGE_H - 12, ARROW = 30, SLIDE = 280;
+const dockOn = () => !!cfg.badgeDock && cfg.badgeAutoHide !== 'earned' && !spot('badgePos') && spot('badgeCorner').startsWith('bottom');
+const dockGap = () => barGap() + 6;
+let dockMode = 'gone', lipAway = false, barHover = false, badgeReady = false;
+function dockBounds() { const d = area(), h = BAR + ARROW + dockGap(); return { x: cornerPos().x, y: d.y + d.height - h, width: BADGE_W, height: h }; }
+const toBar = d => { if (badge && !badge.isDestroyed()) badge.webContents.send('gso:bar', d); };
+function showDock(quiet) {   // quiet: nothing is going on with a pop-up, as far as the caller knows
+  if (!badge || badge.isDestroyed() || !badgeReady) return;
+  if (turns.barOn || (quiet && ['rest', 'stay', 'bar', 'leave'].includes(turns.step))) lipAway = false;
+  const mode = turns.barOn ? 'out' : badgeShownNow() && !lipAway ? 'lip' : 'gone';
+  if (mode === dockMode) return;
+  dockMode = mode; clearTimeout(barHide); barHide = null;
+  const ms = still() ? 0 : SLIDE, tell = () => toBar({ dock: mode, gap: dockGap(), lip: LIP, ms });
+  if (mode === 'gone') { tell(); hoverBar(false); barHide = setTimeout(() => { if (dockMode === 'gone' && dockOn() && !badge.isDestroyed()) badge.hide(); }, ms ? ms + 40 : 0); return; }
+  if (!badge.isVisible()) { placeBadge(); toBar({ dock: 'gone', gap: dockGap(), lip: LIP, ms: 0 }); badge.showInactive(); badge.setAlwaysOnTop(true, 'screen-saver'); setTimeout(() => { if (dockMode === mode) tell(); }, 30); } else tell();
+  if (overlay && overlay.isVisible()) badge.moveTop();
+}
+// Is the mouse on the bar, or on its lip? Then its arrow shows. Only looked at while there is a bar.
+function hoverBar(on) { if (on !== barHover) { barHover = on; toBar({ hover: on }); if (!on && !drag) badge.setIgnoreMouseEvents(true, { forward: true }); } }
+setInterval(() => {
+  if (!badge || badge.isDestroyed() || !dockOn() || dockMode === 'gone') return barHover && hoverBar(false);
+  const b = dockBounds(), c = cursorPoint(), bottom = b.y + b.height, up = dockMode === 'out' ? BAR + dockGap() + (barHover ? ARROW : 0) : barHover ? LIP + ARROW : LIP + 4;
+  hoverBar(c.x >= b.x + 6 && c.x < b.x + b.width - 6 && c.y >= bottom - up && c.y <= bottom + 2);
+}, 120).unref?.();
+function bringBar(out) {
+  cfg.badgeTucked = !out; if (out) cfg.badgeVisible = true; saveCfg();
+  if (!out && turns.barOn && turns.step !== 'rest') turns.hide();
+  updateBadgeVisibility(); buildTrayMenu(); pushState();
+}
+const turnsOn = () => !!cfg.takeTurns || cfg.badgeAutoHide === 'earned' || dockOn();
+const barBox = () => { const p = spot('badgePos') && onSomeScreen(spot('badgePos')) ? spot('badgePos') : cornerPos(); return { x: p.x, y: p.y, width: BADGE_W, height: BADGE_H }; };
+const barScore = () => !turnsOn() || !barView ? { still: still() } : { last: barView.score, delta: null, count: barView.count, still: still() };
+const turns = createTurns({
+  next() { const i = popupsWait() ? toastQueue.findIndex(t => t.bypass) : 0; if (i < 0 || !toastQueue.length) return null;
+    const t = toastQueue.splice(i, 1)[0]; t.mates = [];                                           // the ones that come up together with it
+    while (cfg.toastMany && !t.note && !t.bypass && t.mates.length < 2 && toastQueue.length && !toastQueue[0].note && !toastQueue[0].bypass) t.mates.push(toastQueue.shift());
+    return t; },
+  waiting: () => toastQueue.length, held: popupsWait, shared: () => meets(cornerBox(spot('toastCorner'), mineH()), barBox()),
+  kept: () => badgeShownNow() && !(dockOn() && cfg.badgeTucked), allowed: () => !!cfg.badgeVisible && (!dockOn() || !cfg.badgeTucked || !!cfg.barComes), still,
+  away() { if (!dockOn()) return false; const was = dockMode === 'lip'; lipAway = true; if (was) showDock(); return was; }, real: () => cfg.last,
+  seconds: t => t.note ? 6 : cfg.toastSeconds,
+  stays: () => cfg.barSeconds,
+  pop(t) { toastLive = t ? [t, ...(t.mates || [])] : []; toastLive.forEach(startPop); sendToasts(); pushState(); },
+  bar: showBar,
+  draw(score, how) { barView = { score, count: how.count || how.plus ? { at: Date.now() + Math.random(), animate: !!how.count, plus: how.plus || 0 } : barView && barView.count }; pushState(); },
+});
+let toastMore = 0;
+const behind = () => (!turnsOn() && cfg.toastMany) || popupsWait() ? 0 : toastQueue.filter(t => !t.note).length;
+function startPop(t) {
+  t.shownAt = Date.now(); t.until = t.shownAt + (t.note ? 6 : cfg.toastSeconds) * 1000; t.sound = !t.note && cfg.soundMine ? 'mine' : null;
+  recentPopups.push(t.log = { title: t.title, victoryLine: t.quote ? t.quoteFrom : 'still looking', at: new Date().toISOString() }); recentPopups = recentPopups.slice(-6);
+}
+// Fades the bar in or out. It never takes focus: showInactive, on a window that can't be focused.
+function showBar(on, ms) {
+  if (!badge || badge.isDestroyed()) return;
+  if (dockOn()) return showDock();
+  clearTimeout(barHide); barHide = null;
+  if (on) {
+    if (!badge.isVisible()) { placeBadge(); badge.webContents.send('gso:bar', { on: false, ms: 0 }); badge.showInactive(); badge.setAlwaysOnTop(true, 'screen-saver'); }
+    if (overlay && overlay.isVisible()) badge.moveTop();
+    setTimeout(() => { if (!badge.isDestroyed()) badge.webContents.send('gso:bar', { on: turns.barOn || !turnsOn(), ms }); }, 20);
+  } else {
+    badge.webContents.send('gso:bar', { on: false, ms });
+    if (!ms) badge.hide(); else barHide = setTimeout(() => { if (!badge.isDestroyed() && !turns.barOn) badge.hide(); }, ms + 40);
+  }
+}
 function cornerPos() {
-  const d = screen.getPrimaryDisplay().workArea;
+  const d = area(), m = barGap(), c = spot('badgeCorner');
   return {
-    x: cfg.badgeCorner.includes('right') ? d.x + d.width - BADGE_W - MARGIN : d.x + MARGIN,
-    y: cfg.badgeCorner.includes('bottom') ? d.y + d.height - BADGE_H - MARGIN : d.y + MARGIN
+    x: c.endsWith('right') ? d.x + d.width - BADGE_W - m : c.endsWith('left') ? d.x + m : Math.round(d.x + (d.width - BADGE_W) / 2),
+    y: c.startsWith('bottom') ? d.y + d.height - BADGE_H - m : d.y + m
   };
 }
-// Keep the badge fully on the monitor it's on, and snap it to edges (14 px in) when it's close.
+// Keep the badge fully on the monitor it's on, and snap it to the edges when it's close.
 function settle(x, y) {
   const disp = screen.getDisplayNearestPoint({ x: Math.round(x + BADGE_W / 2), y: Math.round(y + BADGE_H / 2) });
   const b = disp.bounds;
   x = Math.min(Math.max(x, b.x), b.x + b.width - BADGE_W);
   y = Math.min(Math.max(y, b.y), b.y + b.height - BADGE_H);
-  const L = b.x + MARGIN, R = b.x + b.width - BADGE_W - MARGIN, T = b.y + MARGIN, B = b.y + b.height - BADGE_H - MARGIN;
+  const m = barGap(), L = b.x + m, R = b.x + b.width - BADGE_W - m, T = b.y + m, B = b.y + b.height - BADGE_H - m;
   if (Math.abs(x - L) < SNAP) x = L; else if (Math.abs(x - R) < SNAP) x = R;
   if (Math.abs(y - T) < SNAP) y = T; else if (Math.abs(y - B) < SNAP) y = B;
   return { x: Math.round(x), y: Math.round(y) };
@@ -364,13 +493,15 @@ function onSomeScreen(p) {
 }
 function placeBadge() {
   if (!badge) return;
-  const p = cfg.badgePos && onSomeScreen(cfg.badgePos) ? cfg.badgePos : cornerPos(); // a monitor that's gone falls back to the corner
+  if (dockOn()) return badge.setBounds(dockBounds());
+  const p = spot('badgePos') && onSomeScreen(spot('badgePos')) ? spot('badgePos') : cornerPos(); // a monitor that's gone falls back to the corner
   badge.setBounds({ x: p.x, y: p.y, width: BADGE_W, height: BADGE_H });
 }
 // Dragging: the badge's grip reports press/release; while held, the badge follows the cursor.
 let drag = null;
 const cursorPoint = () => (TEST && global.__fakeCursor) || screen.getCursorScreenPoint();
 function dragStart(ox, oy) {
+  if (dockOn()) return; // under the edge it has no grip
   dragEnd(false);
   badge.setIgnoreMouseEvents(false);
   drag = { ox: +ox || 0, oy: +oy || 0, timer: setInterval(() => {
@@ -387,13 +518,15 @@ function dragEnd(keep = true) {
   cfg.badgePos = p; saveCfg(); buildTrayMenu(); pushState();
   toSettings('state', state());
 }
-function resetBadgePosition() { dragEnd(false); cfg.badgePos = null; saveCfg(); placeBadge(); buildTrayMenu(); pushState(); }
+function resetBadgePosition() { dragEnd(false); const d = dockOn(); cfg.badgePos = null; saveCfg(); placeBadge(); if (dockOn() !== d) startTurns(); buildTrayMenu(); pushState(); }
 // ------------------------------------------------------------------ when the badge shows
 // Shown = your on/off switch AND (overlay open OR "always" OR a game is in front), with a hotkey override
 // for "show it now" outside a game. The override clears when you go in or out of a game.
 let fgCtl = null, fgState = null, override = null, lastAllow = null;
-function autoAllows() {
-  if (overlay && overlay.isVisible()) return true;
+function autoAllows() { return cfg.badgeAutoHide === 'earned' ? false : inPlay(); } // earned: by itself never, only when it's its turn
+function inPlay() {
+  if (cfg.badgeAutoHide === 'earned') return !!(fgState && fgState.fullscreen);
+  if (overlay && !overlay.isDestroyed() && overlay.isVisible()) return true;
   if (cfg.badgeAutoHide === 'always' || !fgCtl || !fgCtl.available) return true; // no detection: just show
   const f = fgState || {};
   if (cfg.gameNever.includes(games.exeName(f.exe)) || (f.fullscreen && firstTime.leftAlone(f.exe, cfg.gameAllowed))) return false; // you said it isn't a game, or it's a browser or a film
@@ -403,24 +536,35 @@ function autoAllows() {
 function badgeShownNow() { return !!cfg.badgeVisible && (override === 'shown' || autoAllows()); }
 function updateBadgeVisibility() {
   if (!badge || badge.isDestroyed()) return;
-  const allow = autoAllows();
+  const allow = inPlay();
   if (lastAllow !== null && allow !== lastAllow) override = null;
   lastAllow = allow;
+  if (turnsOn()) { turns.look(); if (dockOn()) showDock(true); return; }
   const show = badgeShownNow();
   if (show && !badge.isVisible()) { placeBadge(); badge.showInactive(); badge.setAlwaysOnTop(true, 'screen-saver'); }
   else if (!show && badge.isVisible()) badge.hide();
 }
 function setBadgeVisible(v) {
   cfg.badgeVisible = !!v; override = null; saveCfg();
+  if (!v && turnsOn() && turns.barOn) turns.hide();
   updateBadgeVisibility(); buildTrayMenu(); pushState();
 }
 // Hotkey: hide it if it's showing; show it if it's hidden (even outside a game, until you next go in/out of one).
 function toggleBadge() {
+  if (dockOn()) { // out from under the edge, and back
+    if (!badgeShownNow()) { cfg.badgeVisible = true; if (!badgeShownNow()) override = 'shown'; return bringBar(true); }
+    return bringBar(!turns.barOn);
+  }
+  if (turnsOn() && cfg.badgeAutoHide === 'earned') { // it stays switched on, for the next achievement
+    if (turns.barOn || override === 'shown') { override = null; turns.hide(); } else { cfg.badgeVisible = true; override = 'shown'; saveCfg(); updateBadgeVisibility(); }
+    buildTrayMenu(); return pushState();
+  }
   if (badgeShownNow()) { cfg.badgeVisible = false; override = null; }
   else { cfg.badgeVisible = true; override = autoAllows() ? null : 'shown'; }
   saveCfg(); updateBadgeVisibility(); buildTrayMenu(); pushState();
 }
 function onForeground(f) {
+  const wasFull = inFull();
   fgState = { fullscreen: !!f.fullscreen, exe: f.exe || '', pid: f.pid || 0, title: f.title || '' };
   noticeGame();
   if (f.fullscreen && f.exe && !['desktop', 'explorer.exe'].includes(f.exe)) {
@@ -429,6 +573,7 @@ function onForeground(f) {
   }
   if (firstTime.shouldOffer({ done: cfg.setupDone, later: setupLater, f, allowed: cfg.gameAllowed })) showCard();
   else if (cardWin && !f.fullscreen) closeCard(); // back at the desktop: it comes back with the next game
+  if (inFull() !== wasFull) { if (!drag) placeBadge(); placeToasts(); }
   updateBadgeVisibility(); pushState();
 }
 const ownPids = () => { try { return [process.pid, ...app.getAppMetrics().map(m => m.pid)]; } catch (e) { return [process.pid]; } };
@@ -438,7 +583,7 @@ function clearBadge() {
   // Also forget the automatic game name for the open guide (a name you typed in Settings is kept).
   if (cfg.last && cfg.names[cfg.last.href] && cfg.names[cfg.last.href].rank < 9) delete cfg.names[cfg.last.href];
   if (cfg.last) nameSources.delete(cfg.last.href);
-  cfg.last = null; delta = null; frameSeen.clear(); prevKeys = new Set(); saveCfg(); pushState();
+  cfg.last = null; delta = null; turns.score(null, null, 0); frameSeen.clear(); prevKeys = new Set(); saveCfg(); pushState();
   setTimeout(scanFrames, 200); // pick the open guide up again straight away
 }
 async function clearCache() {
@@ -590,6 +735,7 @@ async function hideOverlay() {
   if (frozen) { hiding = true; try { await whenPadReleased(1200); } finally { hiding = false; } unfreezeGame('closed'); }
   if (overlay.isDestroyed() || !overlay.isVisible()) return;
   lastFocusReturn = returnFocusToGame(); // switch to the game first, then hide, so Windows doesn't pick another window
+  if (toastQueue.length || turns.due) releasePopups(450);
   overlay.hide(); closeSettings(); updateBadgeVisibility(); pushState();
   if (toastQueue.length) releasePopups(450); // the game is back first, then they pop
 }
@@ -666,7 +812,7 @@ async function scanFrames() {
       const prev = frameSeen.get(key);
       frameSeen.set(key, { sig });
       keysNow.add(key);
-      const reappeared = !prevKeys.has(key);
+      const reappeared = !prevKeys.has(key), news = !!prev && !reappeared && (!Array.isArray((r.p || {}).achievements) || achSeen.has(key));
       const p = r.p || {};
       const name = resolveName(key, [
         { src: 'payload', rank: 6, value: typeof (p.game || p.gameTitle || p.gameName) === 'string' ? (p.game || p.gameTitle || p.gameName) : '' },
@@ -676,8 +822,8 @@ async function scanFrames() {
         { src: 'page', rank: 1, value: topTitle }
       ], p);
       if (Array.isArray(p.achievements)) detectUnlocks(key, p.achievements, name, toastTexts);
-      if (!prev || prev.sig !== sig || (reappeared && (!cfg.last || cfg.last.href !== key))) setActive({ ...r, href: key, title: name });
-      else if (cfg.last && cfg.last.href === key && cfg.last.title !== name) { cfg.last.title = name; saveCfg(); pushState(); }
+      if (!prev || prev.sig !== sig || (reappeared && (!cfg.last || cfg.last.href !== key))) setActive({ ...r, href: key, title: name, news });
+      else if (cfg.last && cfg.last.href === key && cfg.last.title !== name) { cfg.last.title = name; if (barView && barView.score && barView.score.href === key) barView.score.title = name; saveCfg(); pushState(); }
     }
     prevKeys = keysNow;
     lastToastTexts = toastTexts;
@@ -729,7 +875,7 @@ function renameCurrent(name) {
   const key = cfg.last.href, n = String(name || '').trim().slice(0, 80);
   if (n) cfg.names[key] = { name: n, rank: 9, src: 'manual' };
   else { delete cfg.names[key]; nameSources.delete(key); }
-  cfg.last.title = n || cleanTitle('', key);
+  cfg.last.title = n || cleanTitle('', key); if (barView && barView.score && barView.score.href === key) barView.score.title = cfg.last.title;
   clearTimeout(saveTimer); writeCfg(); pushState();
   if (!n) { frameSeen.delete(key); setTimeout(scanFrames, 100); }
 }
@@ -808,6 +954,7 @@ function setActive(r) {
     seenAt: new Date().toISOString()
   };
   delta = gained > 0 ? { amount: gained, at: Date.now() } : null;
+  if (turnsOn()) { turns.score(cfg.last, before, r.news ? gained : 0); toastTick(); }
   saveCfg(); pushState();
 }
 
@@ -823,7 +970,7 @@ function registerHotkeys() {
   };
   reg(cfg.keyHotkey, toggleOverlay, 'Show/hide overlay');
   reg(cfg.dismissHotkey, () => dismissPopups(), 'Dismiss pop-ups');
-  reg(cfg.badgeHotkey, toggleBadge, 'Show/hide G badge');
+  reg(cfg.badgeHotkey, toggleBadge, 'Bring out or put away the G bar');
   return hotkeyErrors;
 }
 let padStatus = { available: false, error: null, connected: [] };
@@ -1102,9 +1249,9 @@ function buildTrayMenu() {
   if (!tray) return;
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: `Show / hide overlay\t${cfg.keyHotkey || ''}`, click: toggleOverlay },
-    { label: 'Show G badge', type: 'checkbox', checked: cfg.badgeVisible, click: m => setBadgeVisible(m.checked) },
-    { label: 'Reset badge position', enabled: !!cfg.badgePos, click: resetBadgePosition },
-    { label: 'Clear badge (forget current game)', click: clearBadge },
+    { label: 'Show the G bar', type: 'checkbox', checked: cfg.badgeVisible, click: m => setBadgeVisible(m.checked) },
+    { label: 'Put the G bar back in its corner', enabled: !!cfg.badgePos, click: resetBadgePosition },
+    { label: 'Clear the G bar (forget current game)', click: clearBadge },
     { label: 'Clear cache & reload', click: () => clearCache() },
     { type: 'separator' },
     { label: 'Settings…', click: openSettings },
@@ -1150,7 +1297,7 @@ handle('nav', a => {
   else if (a === 'home' && cfg.url) wc.loadURL(cfg.url);
 });
 handle('set-opacity', v => { cfg.opacity = Math.max(0.1, Math.min(1, +v || DEFAULTS.opacity)); applyOpacity(cfg.opacity); saveCfg(); pushState(); });
-handle('get-config', () => ({ cfg: { ...cfg, last: undefined }, fgAvailable: !!(fgCtl && fgCtl.available), fgError: fgCtl && fgCtl.error, padStatus, hotkeyErrors, defaults: DEFAULTS, padLabels: pad.LABELS, platform: process.platform }));
+handle('get-config', () => ({ newLayout: isNew(cfg), cfg: { ...cfg, last: undefined }, fgAvailable: !!(fgCtl && fgCtl.available), fgError: fgCtl && fgCtl.error, padStatus, hotkeyErrors, defaults: DEFAULTS, padLabels: pad.LABELS, platform: process.platform }));
 handle('set-config', patch => setConfigImpl(patch));
 function setConfigImpl(patch) {
   const errors = [];
@@ -1166,7 +1313,7 @@ function setConfigImpl(patch) {
   if ('padCombo' in p) p.padCombo = (p.padCombo || []).filter(b => pad.BUTTONS[b]);
   if ('dismissPadCombo' in p) p.dismissPadCombo = (p.dismissPadCombo || []).filter(b => pad.BUTTONS[b]);
   if ('badgePadCombo' in p) p.badgePadCombo = (p.badgePadCombo || []).filter(b => pad.BUTTONS[b]);
-  if ('badgeAutoHide' in p && !['always', 'fullscreen', 'games'].includes(p.badgeAutoHide)) delete p.badgeAutoHide;
+  if ('badgeAutoHide' in p && !['earned', 'always', 'fullscreen', 'games'].includes(p.badgeAutoHide)) delete p.badgeAutoHide;
   if ('gameList' in p) p.gameList = [...new Set((Array.isArray(p.gameList) ? p.gameList : String(p.gameList).split(/[\n,;]+/))
     .map(x => String(x).trim().toLowerCase().split(/[\\/]/).pop()).filter(Boolean).map(x => x.endsWith('.exe') ? x : x + '.exe'))].slice(0, 100);
   delete p.seenApps; delete p.names; delete p.gameLinks; delete p.gameNever; delete p.gameAllowed; // those have their own buttons
@@ -1176,9 +1323,22 @@ function setConfigImpl(patch) {
     .map(x => String(x).trim().toLowerCase().split(/[\\/]/).pop()).filter(Boolean).map(x => x.endsWith('.exe') ? x : x + '.exe'))].slice(0, 100);
   if ('freezeGame' in p) { p.freezeGame = !!p.freezeGame; if (!p.freezeGame) unfreezeGame('turned off'); }
   if ('gameName' in p) { renameCurrent(p.gameName); delete p.gameName; }
-  if ('badgeCorner' in p && !['top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(p.badgeCorner)) delete p.badgeCorner;
+  if ('badgeCorner' in p && !TOAST_CORNERS.includes(p.badgeCorner)) delete p.badgeCorner;
+  for (const k of ['badgeDock', 'badgeTucked', 'barComes']) if (k in p) p[k] = !!p[k];
+  const docked = dockOn();
+  if (p.badgeDock) { // it needs the bottom of the screen, and a bar that is there
+    const c = p.badgeCorner || cfg.badgeCorner; p.badgeCorner = c.replace('top-', 'bottom-'); p.takeTurns = true; p.badgeTucked = true;
+    if ((p.badgeAutoHide || cfg.badgeAutoHide) === 'earned') p.badgeAutoHide = 'fullscreen';
+  } else if (p.badgeCorner && p.badgeCorner.startsWith('top')) p.badgeDock = false;
+  if ('takeTurns' in p) p.takeTurns = !!p.takeTurns;
+  if ('friendClear' in p) { const n = +p.friendClear; if (Number.isFinite(n)) p.friendClear = Math.min(0.9, Math.max(0, n)); else delete p.friendClear; }
+  if ('edge' in p) { const n = Math.round(+p.edge); if (Number.isFinite(n)) p.edge = Math.min(60, Math.max(0, n)); else delete p.edge; }
+  delete p.layout; delete p.layoutBefore;
+  const wasTurns = turnsOn();
   if ('toastCorner' in p && !TOAST_CORNERS.includes(p.toastCorner)) delete p.toastCorner;
   if ('toastSeconds' in p) { const n = Math.round(+p.toastSeconds); if (Number.isFinite(n)) p.toastSeconds = Math.min(60, Math.max(3, n)); else delete p.toastSeconds; }
+  if ('barSeconds' in p) { const n = Math.round(+p.barSeconds); if (Number.isFinite(n)) p.barSeconds = Math.min(30, Math.max(2, n)); else delete p.barSeconds; }
+  if ('toastMany' in p) p.toastMany = !!p.toastMany;
   if ('toastEnabled' in p) p.toastEnabled = !!p.toastEnabled;
   if ('toastHold' in p) { p.toastHold = !!p.toastHold; setTimeout(toastTick, 0); }
   if ('friendCorner' in p && !TOAST_CORNERS.includes(p.friendCorner)) delete p.friendCorner;
@@ -1191,16 +1351,42 @@ function setConfigImpl(patch) {
   if ('keyHotkey' in p || 'dismissHotkey' in p || 'badgeHotkey' in p) errors.push(...registerHotkeys());
   if ('freezeExclude' in p && frozen && cfg.freezeExclude.includes(frozen.exe)) unfreezeGame('excluded');
   if ('badgeAutoHide' in p || 'gameList' in p) { override = null; updateBadgeVisibility(); }
+  if ('edge' in p) { placeBadge(); placeToasts(); if (dockOn()) { dockMode = null; showDock(); } }
   if ('badgeCorner' in p) { cfg.badgePos = null; placeBadge(); } // picking a corner replaces a dragged position
+  if (turnsOn() !== wasTurns || dockOn() !== docked) startTurns();
   if ('toastCorner' in p || 'badgeCorner' in p || 'friendCorner' in p) { placeToasts(); if (toastLive.length) sendToasts(); if (friendLive.length) sendFriendToasts(); }
   if ('friendEnabled' in p && !cfg.friendEnabled) { friendLive = []; friendQueue = []; sendFriendToasts(); }
   if (friends && ('friendEnabled' in p || 'friendPollSeconds' in p || 'url' in patch)) { if ('url' in patch) { friends.forgetAvatars(); } friends.restart(); }
-  if ('toastEnabled' in p && !cfg.toastEnabled) { toastLive = []; toastQueue = []; sendToasts(); }
+  if ('toastEnabled' in p && !cfg.toastEnabled) { toastQueue = []; if (turnsOn()) turns.drop(); else { toastLive = []; sendToasts(); } }
+  if ('toastMany' in p) placeToasts();
+  if ('friendClear' in p && friendLive.length) sendFriendToasts();
   if ('badgeVisible' in p) setBadgeVisible(!!cfg.badgeVisible);
   if (overlay && overlay.isVisible() && ('opacity' in p)) applyOpacity(cfg.opacity);
   saveCfg(); buildTrayMenu(); pushState();
-  return { ok: !errors.length, errors, cfg: { ...cfg, last: undefined } };
+  return { ok: !errors.length, errors, newLayout: isNew(cfg), cfg: { ...cfg, last: undefined } };
 }
+// The new layout in one press, and back to exactly what was there.
+function useLayout(on) {
+  if (on ? isNew(cfg) : !cfg.layoutBefore) return { cfg: { ...cfg, last: undefined } };
+  Object.assign(cfg, switchLayout(cfg, on)); override = null; clearTimeout(saveTimer); writeCfg();
+  toastQueue = toastQueue.filter(t => !t.test); startTurns(); placeBadge(); placeToasts(); updateBadgeVisibility(); buildTrayMenu(); pushState();
+  return { cfg: { ...cfg, last: undefined } };
+}
+// Going from the one way to the other: whatever is on screen goes, and the bar is where the settings say.
+let barWasDocked = false;
+function startTurns() {
+  if (toastLive.length) { toastLive = []; sendToasts(); }
+  barView = { score: cfg.last, count: null }; clearTimeout(barHide); lipAway = false; dockMode = 'gone'; hoverBar(false);
+  if (dockOn() || barWasDocked) { if (badge && !badge.isDestroyed()) badge.hide(); } // it starts again from nothing, in its new place
+  barWasDocked = dockOn(); placeBadge(); toBar({ dock: dockOn() ? 'gone' : null, gap: dockGap(), lip: LIP, ms: 0 });
+  turns.start(!!(badge && badge.isVisible()));
+  if (dockOn()) return updateBadgeVisibility();
+  toBar({ on: badge.isVisible(), ms: 0 });
+  if (!turnsOn()) { clearTimeout(barHide); badge.webContents.send('gso:bar', { on: true, ms: 0 }); }
+  updateBadgeVisibility();
+}
+handle('bar-out', out => bringBar(!!out));
+handle('new-layout', on => useLayout(on !== false));
 handle('record-combo', async () => { try { return { combo: await padCtl.record(10000) }; } catch (e) { return { error: e.message }; } });
 handle('badge-toggle', () => toggleBadge());
 handle('clear-badge', () => clearBadge());
@@ -1236,6 +1422,11 @@ function startTestServer() {
         if (q.get('front') === 'game') global.__fakeFront = { h: 'HWND-GAME', pid: 99999, exe: q.get('exe') || 'game.exe', fullscreen: q.get('gfull') !== '0' };
         if (q.has('full')) onForeground({ fullscreen: q.get('full') === '1', exe: q.get('exe') || '', title: q.get('title') || '', pid: +q.get('pid') || 0 });
       }
+      if (u.pathname === '/taskbar') { global.__taskbar = +q.get('v'); placeBadge(); placeToasts(); }
+      if (u.pathname === '/cursor') global.__fakeCursor = q.has('x') ? { x: +q.get('x'), y: +q.get('y') } : null;
+      if (u.pathname === '/still') global.__still = q.get('v') === '1';
+      if (u.pathname === '/new-layout') out.set = useLayout(q.get('v') !== '0');
+      if (u.pathname === '/friend-news') friendNews([{ who: q.get('who') || 'Sam', title: q.get('title') || 'Night Owl', desc: 'Finish a level after midnight', game: 'Paper Comets', points: 15 }]);
       if (u.pathname === '/toggle-badge') toggleBadge();
       if (u.pathname === '/blur') overlay.blur();
       if (u.pathname === '/pad') {
@@ -1265,6 +1456,8 @@ function startTestServer() {
       if (u.pathname === '/quit') { quitting = true; setTimeout(() => app.quit(), 50); }
       out.state = state(); out.setup = { done: cfg.setupDone, card: !!cardWin, open: !!(setupWin && !setupWin.isDestroyed()), showing: !!(setupWin && !setupWin.isDestroyed() && setupWin.isVisible()), access, settings: !!settingsView };
       out.games = { ask: !!askWin, pick: !!pickWin, now: nowGame && { exe: nowGame.exe, settled: nowGame.settled, guess: nowGame.guess && nowGame.guess.title, key: nowGame.key, handled: nowGame.handled }, links: cfg.gameLinks, never: cfg.gameNever, allowed: cfg.gameAllowed, page: site.webContents.getURL() };
+      out.dock = { on: dockOn(), mode: dockMode, hover: barHover, tucked: cfg.badgeTucked, bounds: badge.getBounds(), more: toastMore };
+      out.turn = { on: turnsOn(), step: turns.step, due: turns.due, bar: turns.barOn, drawn: turns.drawn && turns.drawn.earned, overlayFocused: overlay.isFocused(), focused: !!BrowserWindow.getFocusedWindow() };
       out.badgeBounds = badge.getBounds(); out.badgeVisible = badge.isVisible(); out.overlayBounds = overlay.getBounds();
       out.opacity = currentOpacity; out.cfgOpacity = cfg.opacity; out.hotkeyErrors = hotkeyErrors; out.padStatus = padStatus;
       out.overlayFocusable = overlay.isFocusable(); out.focusCalls = global.__focusCalls || []; out.returnTo = returnTo; out.lastFocusReturn = lastFocusReturn; out.dragging = !!drag; out.badgePos = cfg.badgePos; out.badgeWinVisible = badge.isVisible(); out.cfgBadgeVisible = cfg.badgeVisible; out.seenApps = cfg.seenApps; out.gameList = cfg.gameList;
@@ -1286,7 +1479,7 @@ app.on('before-quit', () => { quitting = true; clearTimeout(saveTimer); writeCfg
 app.on('will-quit', () => { safetyResume(); globalShortcut.unregisterAll(); if (padCtl) padCtl.stop(); });
 
 app.whenReady().then(() => {
-  loadCfg();
+  loadCfg(); barView = { score: cfg.last, count: null }; turns.start(false); barWasDocked = dockOn();
   if (process.platform === 'win32') app.setAppUserModelId('app.yourmediadashboard.overlay');
   createBadge();
   createToastWin();
