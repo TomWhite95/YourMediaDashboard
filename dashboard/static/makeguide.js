@@ -71,7 +71,7 @@ function goStep(n){readMake();make.step=n;render();const s=$('.wiz-step.open');i
 // ------------------------------------------------------------------ 1. the game
 function stepGame(){
  const games=totals('games').map(i=>i.title).sort((a,b)=>a.localeCompare(b));
- return `<div class="make-row"><div class="form-field"><label for="make-game">Game</label><input id="make-game" name="game" maxlength="150" list="make-games" value="${H(make.game)}" placeholder="Start typing" autocomplete="off"><datalist id="make-games">${games.map(g=>`<option value="${H(g)}">`).join('')}</datalist></div>
+ return `<div class="make-row"><div class="form-field"><label for="make-game">Game</label>${combo('make-game','name="game" maxlength="150" placeholder="Start typing"',make.game,[['Your games',games]])}</div>
   <div class="form-field"><label for="make-platform">Platform</label><input id="make-platform" name="platform" maxlength="60" value="${H(make.platform)}" placeholder="PC, PS5, Switch…" autocomplete="off"></div></div>
   <p class="tick-title">DLC and expansions</p><div class="where-tabs" role="radiogroup" aria-label="DLC and expansions">${[['base','Leave them out'],['with','Include them'],['only','Only an expansion']].map(([k,l])=>`<label><input type="radio" name="scope" value="${k}" ${make.scope===k?'checked':''}><span>${l}</span></label>`).join('')}</div>
   ${make.scope==='base'?'':`<div class="form-field dlc-name"><label for="make-dlc">${make.scope==='only'?'Which expansion?':'Which ones do you have?'}</label><input id="make-dlc" name="dlc" maxlength="300" value="${H(make.dlc)}" placeholder="${make.scope==='only'?'Spearhead':'Their names, or leave it blank for all of them'}" autocomplete="off"></div>`}`;

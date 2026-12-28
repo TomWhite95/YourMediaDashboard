@@ -225,5 +225,12 @@ class Pages(unittest.TestCase):
         html = d.raw(f'/walkthrough/{self.id}')[0].decode(); self.assertIn('"plain": true', html); self.assertNotIn('Racers.exe', html)           # it only offers to read a save
         with self.assertRaises(Exception): d.api(at, {'do': 'choose'})
 
+    def test_game_box_opens_its_own_list(self):
+        """The browser's own suggestion list hides everything once a game is filled in, so its arrow did nothing: combo.js draws the list instead."""
+        static = Path(__file__).resolve().parents[1] / 'dashboard' / 'static'
+        for page in ('makeguide.js', 'build.js'):
+            text = (static / page).read_text(encoding='utf-8'); self.assertNotIn('<datalist', text); self.assertIn("combo('", text)
+        self.assertIn('/static/combo.js', (static / 'index.html').read_text(encoding='utf-8'))
+
 
 if __name__ == '__main__': unittest.main(verbosity=2)
