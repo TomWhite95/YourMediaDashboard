@@ -19,11 +19,23 @@ The installer appears in `build/`, next to its SHA-256 fingerprint.
 Change `VERSION` and push. When the tests are green, either draft a new release on GitHub with a matching tag (`v` and the version) and publish it, or push the tag yourself:
 
 ```
-git tag v4.2.0
-git push origin v4.2.0
+git tag v5.0.0
+git push origin v5.0.0
 ```
 
 [The release workflow](../.github/workflows/release.yml) runs the tests, and builds the installer on Windows, which takes a few minutes. It attaches the installer to the release you published, or to a new **draft** if there isn't one yet. Try a draft, then publish it.
+
+## The borderless helper
+
+`overlay/src/helper` holds four small Windows files. They're kept in the project so that nobody needs a C compiler to build the installer. Three are made from [`overlay/helper/helper.c`](../overlay/helper/helper.c). To make those yourself, with MinGW-w64 13:
+
+```
+overlay/helper/build.sh
+```
+
+The same compiler gives the same files, byte for byte.
+
+The fourth, `ddraw-32.dll`, is [cnc-ddraw](https://github.com/FunkyFr3sh/cnc-ddraw) by FunkyFr3sh, built with `make` from commit `279a057`. One line is added, a name that lets the overlay recognise its own file: `__declspec(dllexport) const char YourOverlayHelper[] = "YourOverlayBorderlessHelper cnc-ddraw";`. `ddraw.ini` is what it writes by itself, set to a borderless window.
 
 ## How the installer works
 
@@ -67,12 +79,16 @@ python tests/test_bulk.py          # Guides for many Steam games at once
 python tests/test_covers.py        # The shape of covers, and searching for the matching ones
 python tests/test_own.py           # Experimental: libraries people make themselves
 python tests/test_noai.py          # Build without AI: reading lists and walkthroughs, 1000 G, and the finished guide
+python tests/test_play.py          # guides that tick themselves: what is read, and what never leaves the PC
+python tests/test_saves.py         # finding saves, leaving anti-cheat games alone, undo and pausing
 python tests/test_packs.py         # Deal me a guide: every deck and pack, the dealing, sealed achievements and the fun meter
 python tests/test_ready.py         # ready-made guides, against a stand-in for GitHub
 python tests/test_update.py        # finding a newer version, against a stand-in for GitHub
 python tests/test_phone.py         # the phone link: strangers, codes, linked phones, with a stand-in for Tailscale
 python tests/test_several.py       # adding several titles or seasons at once, against a stand-in for TVmaze
-node tests/overlay_turns.mjs        # the pop-ups and the G bar: whose turn it is, and nobody's old layout changes
+node tests/overlay_turns.mjs        # the pop-ups and the G bar: whose turn it is, and moving over to the new layout
+node tests/overlay_borderless.mjs   # old games in full screen: what is touched, and what isn't
+(cd installer && go test ./...)     # uninstalling takes the borderless helper out
 node tests/overlay_games.mjs        # which walkthrough goes with which program
 node tests/overlay_titles.mjs       # emulators and collections: chosen by window title
 node tests/guide_popups.mjs         # a guide's own pop-ups, with and without the overlay

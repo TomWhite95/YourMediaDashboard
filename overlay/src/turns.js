@@ -3,19 +3,20 @@
 // Only the order of things lives here. Windows, sounds and settings are main.js's, so this can be tested on its own.
 
 // ------------------------------------------------------------------ the layout
-// NEW is what a new install starts with. OLD is how it looked before there was a choice: anyone who already used the overlay keeps it.
+// NEW is what everyone starts with. OLD is how it looked before 4.1. Since 5.0, whoever still had that is moved over once, and can go back.
+// Whoever chose for themselves in 4.1 (layout 3) keeps their choice.
 const NEW = { badgeAutoHide: 'fullscreen', badgeDock: true, barComes: true, badgeCorner: 'bottom-centre', badgePos: null, toastCorner: 'bottom-centre', toastSeconds: 8, toastMany: false, friendCorner: 'top-left', friendSeconds: 8, friendClear: 0.5, takeTurns: true, edge: 6 };
 const OLD = { badgeAutoHide: 'fullscreen', badgeDock: false, barComes: true, badgeCorner: 'top-right', badgePos: null, toastCorner: 'top-right', toastSeconds: 15, toastMany: true, friendCorner: 'top-left', friendSeconds: 8, friendClear: 0, takeTurns: false, edge: -1 };
 const KEYS = Object.keys(NEW);
 // The installer writes a few settings before the first start. A copy that has run writes all of them, and always has these.
 const ranBefore = saved => !!saved && ['badgeVisible', 'badgeCorner', 'opacity', 'overlayBounds', 'last', 'seenApps', 'setupDone'].some(k => k in saved);
-// What to add to a saved file: the old values, written down once, for everything it doesn't say itself. {} when there is nothing to do.
-function keepOld(saved, unreadable) {
-  if (saved && saved.layout) return {};
-  if (!unreadable && !ranBefore(saved)) return { layout: 3 };
-  const out = { layout: 1 };
-  for (const k of KEYS) if (!saved || saved[k] === undefined) out[k] = OLD[k];
-  return out;
+// What to change in a saved file, once. {} when there is nothing to do. layoutNews: say so, the first time.
+function moveOver(saved) {
+  if (saved && saved.layout >= 3) return {};
+  if (!ranBefore(saved)) return { layout: 3 };
+  const had = { ...OLD, badgeVisible: true, ...saved };
+  if (isNew(had)) return { layout: 3 };
+  return { ...switchLayout(had, true), badgeVisible: had.badgeVisible !== false, layoutNews: true }; // a bar you had switched off stays off
 }
 // "Use the new layout", and back again.
 function switchLayout(cfg, on) {
@@ -120,4 +121,4 @@ function createTurns(io, clock = { set: setTimeout, clear: clearTimeout }) {
     get step() { return step; }, get live() { return live; }, get barOn() { return barOn; }, get drawn() { return drawn; }, get due() { return due; },
   };
 }
-module.exports = { NEW, OLD, keepOld, ranBefore, switchLayout, isNew, meets, createTurns, FADE, LOOK, COUNT, STAY };
+module.exports = { NEW, OLD, moveOver, ranBefore, switchLayout, isNew, meets, createTurns, FADE, LOOK, COUNT, STAY };

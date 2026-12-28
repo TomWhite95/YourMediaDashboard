@@ -9,6 +9,9 @@ The installer contains or downloads these. Each keeps its own licence.
 | [Electron](https://www.electronjs.org/) and Chromium | Your Overlay | MIT, BSD and others (`overlay\LICENSE.electron.txt`, `overlay\LICENSES.chromium.html`) |
 | [Tailscale](https://github.com/tailscale/tailscale) and the Go libraries it uses | The phone link | BSD-3-Clause and others (`phone\LICENSES.txt`) |
 | [koffi](https://koffi.dev/) | Controller support in Your Overlay | MIT |
+| [Ultimate Borderless](https://github.com/kevin-courbet/borderless-gaming) | Making a game borderless in Your Overlay: partly based on it | MIT (`overlay/src/BORDERLESS-LICENCE.txt`) |
+| [Are We Anti-Cheat Yet?](https://areweanticheatyet.com/) | The list of games with anti-cheat, which are left alone | MIT (`dashboard/anticheat-licence.txt`) |
+| [cnc-ddraw](https://github.com/FunkyFr3sh/cnc-ddraw) | Making old 2D games borderless in Your Overlay | MIT (`overlay/src/helper/cnc-ddraw-LICENSE.txt`) |
 | [React](https://react.dev/) | Your Wishlist: the page | MIT |
 | [Lucide](https://lucide.dev/) | Your Wishlist: icons | ISC |
 | [Tailwind CSS](https://tailwindcss.com/) | Your Wishlist: styles | MIT |
@@ -16,6 +19,8 @@ The installer contains or downloads these. Each keeps its own licence.
 Price data in Your Wishlist comes from the Steam store, GOG and [Steam Index](https://steamidx.com/), under their own terms.
 
 Artwork you find through the dashboard comes from [Wikipedia](https://en.wikipedia.org/), [TVmaze](https://www.tvmaze.com/), [Open Library](https://openlibrary.org/), [SteamGridDB](https://www.steamgriddb.com/) and [TMDB](https://www.themoviedb.org/), and belongs to the people who made it. None is included here: the sample covers were drawn for this project. Facts come from [Wikipedia](https://en.wikipedia.org/) and [Wikidata](https://www.wikidata.org/). Episode lists and season details come from [TVmaze](https://www.tvmaze.com/), licensed [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/).
+
+Where games keep their saves comes from the [Ludusavi manifest](https://github.com/mtkennerly/ludusavi-manifest) (MIT), which is made from [PCGamingWiki](https://www.pcgamingwiki.com/) (CC BY-NC-SA 3.0). It isn't part of the download: your dashboard fetches it when you use it.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 

@@ -15,7 +15,7 @@ async function changeSamples(action){
 }
 
 // ------------------------------------------------------------------ guide styles
-let guideInfo=null,aiApps=null,make={game:'',platform:'',controller:false,automatic:false,separate:false,type:'',voice:'',ai:'',where:'',online:false,achievements:'custom',steam:null,store:'',dlc:''},makeJob=null,makeTimer=0;
+let guideInfo=null,aiApps=null,make={game:'',platform:'',controller:false,automatic:false,separate:false,type:'',voice:'',ai:'',where:'',online:false,achievements:'custom',steam:null,store:'',dlc:'',site:'steam',own:false,save:false,step:1,scope:'base',upgrade:null,learnt:false,later:false,pickAi:false,sent:false,styleOpen:false,handOpen:false},makeJob=null,makeTimer=0;
 async function loadGuideInfo(){try{guideInfo=await api('/guides')}catch(e){guideInfo={error:e.message}}if(state.page==='make'||state.page==='settings')render()}
 const guideCards=(group,list,picked)=>`<div class="guide-cards" role="radiogroup">${list.map(o=>`<label class="guide-card"><input type="radio" name="${group}" value="${o.id}" ${o.id===picked?'checked':''}><b>${H(o.name)}</b><span>${H(o.text)}</span></label>`).join('')}</div>`;
 const guideName=(list,id)=>list.find(o=>o.id===id)?.name||'';
@@ -29,28 +29,6 @@ function guideSettings(){
 // ------------------------------------------------------------------ make a guide
 const makeStyle=()=>{const c=state.profile.guide||guideInfo.choice;return {type:make.type||c.type,voice:make.voice||c.voice}};
 const ownedGame=title=>state.items.find(i=>i.type==='games'&&i.title.trim().toLowerCase()===String(title).trim().toLowerCase());
-function makePage(){
- const top=heading('Make a guide','Name a game. Your AI builds you a checklist page for it.','✦ — GUIDE BUILDER —','<div class="heading-actions"><button type="button" class="button button-outline" data-to="build">⚒ Build without AI</button></div>');
- if(!guideInfo){loadGuideInfo();return top}
- if(guideInfo.error)return top+`<p class="field-error">${H(guideInfo.error)}</p>`;
- const s=makeStyle(),games=totals('games').map(i=>i.title).sort((a,b)=>a.localeCompare(b));
- return `${top}<form id="make-form" class="make-form">
- <section class="panel make-part"><h2>The game</h2><div class="make-row"><div class="form-field"><label for="make-game">Game</label><input id="make-game" name="game" required maxlength="150" list="make-games" value="${H(make.game)}" placeholder="Start typing" autocomplete="off"><datalist id="make-games">${games.map(g=>`<option value="${H(g)}">`).join('')}</datalist></div>
-  <div class="form-field"><label for="make-platform">Platform</label><input id="make-platform" name="platform" maxlength="60" value="${H(make.platform)}" placeholder="PC, PS5, Switch…" autocomplete="off"></div></div>
-  <label class="tick"><input type="checkbox" name="controller" ${make.controller?'checked':''}><span><b>Controller build.</b> Lets you tick things off with a gamepad in the overlay.</span></label></section>
- <section class="panel make-part"><h2>The guide</h2><p><b>${H(guideName(guideInfo.types,s.type))}</b> guide, <b>${H(guideName(guideInfo.voices,s.voice))}</b> voice.</p>
-  <details ${make.type||make.voice?'open':''}><summary>Use a different style for this one</summary><p class="tick-title">What goes in</p>${guideCards('type',guideInfo.types,s.type)}<p class="tick-title">How it sounds</p>${voicePick('voice',guideInfo.voices,s.voice)}<p class="small muted">To change your usual style, go to <button type="button" class="subtle-link" data-to="settings" data-at="guides">Settings → Guides</button>.</p></details>
-  ${makeAchievements()}</section>
- <section class="panel make-part"><h2>Your AI</h2>${guideInfo.can_open?`<div class="where-tabs" role="radiogroup" aria-label="Where your AI is">${[['web','On the web'],['app','App on this PC']].map(([k,l])=>`<label><input type="radio" name="where" value="${k}" ${makeWhere()===k?'checked':''}><span>${l}</span></label>`).join('')}</div>`:''}
-  ${makeWhere()==='app'?makeApp():`<div class="ai-list" role="radiogroup" aria-label="Which AI">${guideInfo.ais.map(a=>`<label class="guide-card ai-card"><input type="radio" name="ai" value="${a.id}" ${makeKind()===a.id?'checked':''}><b>${H(a.name)} <i class="fit fit-${a.id}">${H(a.fit)}</i></b><span>${H(a.text)}</span></label>`).join('')}</div>`}
-  ${makeKind()==='other'?`<label class="tick"><input type="checkbox" name="separate" ${make.separate?'checked':''}><span>My AI can’t open ZIP files</span></label>`:''}
-  <p class="small muted">Based on each company’s help pages in December 2026, not on a finished guide from each. These things change.</p>
-  <div class="before-you-start"><b>Before you start</b><ul><li>A guide counts towards the usage limits of your own AI plan. Bigger games use a lot more, and may take several chats.</li><li>AI makes mistakes. A guide can miss things or get them wrong, so check anything that looks odd.</li></ul></div>
-  <div class="make-actions"><button class="button button-primary" type="submit" ${makeWhere()==='app'&&!guideInfo.ai||makeJob?.state==='working'?'disabled':''}>${makeWhere()==='app'?`Open ${H(guideInfo.ai?.name||'my AI')}`:makeUrl()?`Open ${H(makeAi().name)}`:'Show me the steps'}</button><button type="button" class="button button-outline" id="make-zip">↓ Download the ZIP</button><button type="button" class="button button-outline" id="make-copy">Copy the message</button></div>
-  <div class="field-error" role="alert"></div><div id="make-status" aria-live="polite">${makeStatus()}</div></section>
- <section class="panel make-part"><h2>When it’s finished</h2><p><b>Leave this page open.</b> Save the file your AI gives you, and it shows up here by itself. You don’t need to open it.</p><div id="guide-waiting">${foundGuides()}</div><p>Got a page of code instead of a file? That’s fine. Press <b>Copy</b> on it, then:</p><div class="make-actions"><button type="button" class="button button-outline" data-guide-paste>Paste the code</button><button type="button" class="button button-outline" data-to="add-guide">Other ways to add it</button></div><p class="small muted">${state.profile.steamgriddb?'It picks up a wallpaper and logo from SteamGridDB when you add it. Press <b>Find art</b> above the guide to choose different ones.':'Press <b>Import art</b> inside the guide for your own pictures. With a free SteamGridDB key in <button type="button" class="subtle-link" data-to-settings="art-keys">Settings</button>, guides pick up artwork by themselves.'}</p></section>
- <section class="panel make-part">${readyMade(true)}</section>${names.shows?`<section class="panel make-part"><h2>Episode guides for TV</h2><p>The same idea for a show: every episode on one page, with dates and descriptions. No AI needed.</p><button type="button" class="button button-outline" data-to="episodes">Make an episode guide</button></section>`:''}</form>`;
-}
 const makeWhere=()=>guideInfo.can_open?(make.where||guideInfo.where):'web';
 const makeKind=()=>makeWhere()==='app'?(guideInfo.ai?.kind||'other'):(make.ai||guideInfo.kind);
 const makeAi=()=>guideInfo.ais.find(a=>a.id===makeKind());
@@ -77,14 +55,13 @@ function makeStatus(){
  const steps=[...(j.state==='web'&&!makeUrl()?['Open your AI and start a new chat.']:[]),add,...(j.prefilled?[]:[`<button type="button" class="button button-outline" id="make-copy-2">Copy the message</button> and paste it into the same box.`]),`Wait until the ${thing} ${looseFiles()?'have':'has'} finished uploading, then press <b>Enter</b>.`];
  return `<div class="make-note good"><b>${j.state==='manual'?H(j.text):j.state==='web'&&!makeUrl()?'Three quick steps':`${name} is opening. ${j.prefilled?'Two':'Three'} quick steps:`}</b><ol class="quick-steps">${steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
 }
-function readMake(){const f=$('#make-form');if(!f)return make;for(const k of ['game','platform'])make[k]=f[k].value;if(f.achievements)make.achievements=f.achievements.value;if(f.store)make.store=f.store.value;if(f.dlc)make.dlc=f.dlc.value;for(const k of ['controller','automatic','separate','online'])if(f[k])make[k]=f[k].checked;return make}
-const steamChoice=()=>make.achievements==='steam'&&feature('achievements')?{achievements:'steam',appid:make.steam?.appid||'',dlc:make.dlc.trim()}:{achievements:'custom',appid:'',dlc:''};
-const makeBody=()=>JSON.stringify({...make,...makeStyle(),...steamChoice(),steam:null,store:'',ai:makeKind(),automatic:make.automatic,separate:looseFiles()});
+function readMake(){const f=$('#make-form');if(!f)return make;for(const k of ['game','platform','dlc','achievements','store','scope'])if(f[k])make[k]=f[k].value;if(f.save){make.save=f.save.length?f.save.value==='1':f.save.checked;make.later=f.save.length?f.save.value==='later':false}for(const [k,q] of [['styleOpen','.wiz-style'],['handOpen','.wiz-hand']])if($(q))make[k]=$(q).open;for(const k of ['controller','automatic','separate','online'])if(f[k])make[k]=f[k].checked;return make}
+const makeBody=()=>JSON.stringify({...make,...makeStyle(),...makeChoice(),steam:null,store:'',ai:makeKind(),automatic:make.automatic,separate:looseFiles()});
 const loadAiAppsIfNeeded=()=>{if(guideInfo?.can_open&&makeWhere()==='app'&&(!guideInfo.ai||make.changing))loadAiApps()};
 async function loadAiApps(){if(aiApps!==null||!guideInfo?.can_open)return;try{aiApps=(await api('/guides/apps')).apps}catch{aiApps=[]}if(state.page==='make'){readMake();render()}}
 function watchJob(){clearTimeout(makeTimer);makeTimer=setTimeout(async()=>{try{makeJob=await api('/guides/job')}catch{return watchJob()}
  const box=$('#make-status');if(box)box.innerHTML=makeStatus();if(makeJob.state==='working')watchJob();else{const b=$('#make-form [type=submit]');if(b)b.disabled=false}},600)}
-function makeFor(id){const i=state.items.find(x=>x.id===id);if(i)Object.assign(make,{game:i.title,platform:i.attrs.platform||'',steam:null,store:'',dlc:''});if(make.achievements==='steam')setTimeout(findSteamGame);makeJob=makeJob?.state==='working'?makeJob:null;navigate('make')}
+function makeFor(id){const i=state.items.find(x=>x.id===id);if(i)Object.assign(make,{game:i.title,platform:i.attrs.platform||'',steam:null,store:'',dlc:'',scope:'base',step:1,upgrade:null,sent:false,later:false,platformMine:false});forgetGame(i.title);if(officialFrom()==='steam')setTimeout(findSteamGame);makeJob=makeJob?.state==='working'?makeJob:null;navigate('make')}
 
 // ------------------------------------------------------------------ import
 let importError='',imp=null,impTimer=0,impRun=0,impLast;
@@ -145,7 +122,7 @@ function toolsClick(e){
  if(b=hit('[data-ai]')){busyButton(b,async()=>{guideInfo.ai=(await api('/guides/app',{method:'POST',body:JSON.stringify({id:b.dataset.ai})})).ai;readMake();make.changing=false;render()});return true}
  if(b=hit('#ai-program')){busyButton(b,async()=>{toast('Choose your AI in the Windows window that just opened');const r=await api('/guides/program',{method:'POST',body:'{}'});if(r.ai){guideInfo.ai=r.ai;readMake();make.changing=false;render()}});return true}
  if(b=hit('[data-clip]')){busyButton(b,async()=>{await api('/guides/clipboard',{method:'POST',body:JSON.stringify({what:b.dataset.clip})});toast(b.dataset.clip==='files'?'Guide builder copied. Paste it in your AI.':'Message copied')});return true}
- if(hit('#make-zip')){readMake();const no=makeProblem();if(no){toast(no,true);return true}window.location.href='/api/guide-builder?'+new URLSearchParams({...makeStyle(),ai:makeKind(),controller:make.controller?'1':'',online:make.online?'1':'',...steamChoice()});return true}
+ if(hit('#make-zip')){readMake();const no=makeProblem();if(no){toast(no,true);return true}window.location.href='/api/guide-builder?'+new URLSearchParams({...makeStyle(),ai:makeKind(),controller:make.controller?'1':'',online:make.online?'1':'',...makeChoice(),own:makeChoice().own?'1':''});return true}
  if(b=hit('#make-copy')||hit('#make-copy-2')){readMake();busyButton(b,async()=>{const m=(await api('/guides/message',{method:'POST',body:makeBody()})).message;await copyText(m);toast('Message copied')});return true}
  if(hit('#import-close')){imp=null;render();return true}
  if(hit('#import-more')){imp.more=true;render();return true}
@@ -163,8 +140,8 @@ document.addEventListener('change',e=>{
   readMake();if(['type','voice','ai','where'].includes(t.name)){
    make[t.name]=t.value;makeJob=makeJob?.state==='working'?makeJob:null;render();
    if(t.name==='ai'||t.name==='where')api('/profile',{method:'POST',body:JSON.stringify(t.name==='ai'?{guide_ai:t.value}:{guide_where:t.value})}).catch(()=>{});
-  }else if(t.name==='separate')render();else if(t.name==='achievements'||t.name==='store'){render();findSteamGame()}
-  if(t.name==='game'){make.dlc='';if($('#make-dlc'))$('#make-dlc').value='';const owned=ownedGame(t.value);if(owned?.attrs.platform&&!make.platform){make.platform=owned.attrs.platform;$('#make-platform').value=make.platform}if(make.achievements==='steam'){make.store='';findSteamGame()}}return}
+  }else if(t.name==='separate')render();else if(t.name==='achievements'||t.name==='store'){render();if(officialFrom()==='steam')findSteamGame()}
+  if(t.name==='game'){make.dlc='';if($('#make-dlc'))$('#make-dlc').value='';fillPlatform(true);forgetGame(t.value);if(officialFrom()==='steam'){make.store='';findSteamGame()}else if($('#make-extra'))drawExtra()}return}
  if(!imp||!t.closest('#content'))return;
  if(t.dataset.sheetOn!==undefined)imp.sheets[t.dataset.sheetOn].include=t.checked;
  else if(t.dataset.sheetType!==undefined)imp.sheets[t.dataset.sheetType].type=t.value||null;
@@ -177,7 +154,9 @@ for(const kind of ['dragover','dragleave','drop'])document.addEventListener(kind
 const toolsSubmit={
  'guide-form':async form=>{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({guide:{type:form.type.value,voice:form.voice.value}})}));make.type=make.voice='';toast('Guide style saved');render()},
  'make-form':async()=>{
+  if(make.step<makeSteps().length){$('[data-wiz=next]')?.click();return}
   readMake();const no=makeProblem();if(no)throw Error(no);const show=()=>{$('#make-status').innerHTML=makeStatus();$('#make-status').scrollIntoView({block:'nearest',behavior:'smooth'})};
+  make.sent=true;$('#make-after').hidden=false;
   if(makeWhere()==='app'){makeJob=await api('/guides/start',{method:'POST',body:makeBody()});show();watchJob();return}
   // Opened first, while the browser still counts this as your click.
   if(makeUrl())window.open(makeUrl(),'_blank','noopener');

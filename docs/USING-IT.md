@@ -211,6 +211,7 @@ Your dashboard and guides on top of any borderless or windowed game, with pop-up
 | Ctrl + Shift + G | View + Menu | Shows or hides the overlay |
 | Ctrl + Shift + X | View + B | Dismisses the pop-ups on screen |
 | Ctrl + Shift + B | View + RB | Brings out the G bar, or puts it away |
+| Ctrl + Shift + J | View + LB | Makes an old game borderless, or puts it back. Only once you've [switched that on](#old-games-in-full-screen-experimental) |
 
 The first time you play a full-screen game, a small card offers to set the overlay up: try the shortcut, choose where pop-ups go and what the G bar does, and pick a guide. There is no password to type: it opens the dashboard on your own PC by itself. After that it stays out of the way until you call it.
 
@@ -233,11 +234,25 @@ The first time you play a full-screen game, a small card offers to set the overl
 
 **Show a test pop-up** plays the whole thing, and doesn't change your score. If Windows is set not to animate, everything swaps without moving.
 
-**Used the overlay before 4.1?** It looks the way you had it. Press **Use the new layout** in the overlay's settings to switch, and **Go back to how I had it** to undo that.
+**Used the overlay before 4.1?** Version 5.0 moves you to this layout, once, and tells you so. **Go back to how I had it**, in the overlay's settings, undoes it. If you'd switched the G bar off, it stays off. Anything you changed yourself since 4.1 stays too.
 
-**It learns your games.** When a new full-screen program starts, a card asks **New game just started?** Pick its walkthrough, and it's opened by itself every time you play from then on. If it recognises the game, it suggests the right one. Not a game? Press **It's not a game**, and it never asks in that program again. No answer? It goes away after a minute, and asks the next time. Browsers, Netflix, YouTube and other video apps are left alone from the start: no question, no G bar and no pausing. Play games in one of them? Choose **Treat it as a game**. Change, forget or switch off any of it under **Games and walkthroughs** in the overlay's settings, where you can also have the overlay open by itself when a game starts. It only looks at the program's file name and window title, and they stay on your PC.
+**Playing in a window?** The bar, pop-ups and questions stay inside the game's window and follow it, for games that have a walkthrough or sit in a Steam, GOG, Epic or similar games folder.
+
+**It learns your games.** When a new full-screen program starts, a card asks **New game just started?** Pick its walkthrough, and it's opened by itself every time you play from then on. If it recognises the game, it suggests the right one. Not a game? Press **It's not a game**, and it never asks in that program again. No answer? It goes away after a minute, and asks the next time. If the game keeps the mouse to itself, the card tells you which keys to press instead. With a controller: D-pad or stick to move, A to choose, B to go back. Browsers, Netflix, YouTube and other video apps are left alone from the start: no question, no G bar and no pausing. Play games in one of them? Choose **Treat it as a game**. Change, forget or switch off any of it under **Games and walkthroughs** in the overlay's settings, where you can also have the overlay open by itself when a game starts. It only looks at the program's file name and window title, and they stay on your PC.
 
 **Emulators and collections.** PCSX2, Dolphin, RetroArch, xemu, Halo: The Master Chief Collection and names such as `game.exe` or `javaw.exe` play more than one game, so there the window title decides which walkthrough opens. Start another game in the same program, and the overlay follows. If the title doesn't say which game it is, as in RetroArch, it asks, with the ones you've linked to that program first. For any other program, press **Add another** in the overlay's settings. You can also have a program ask every time, or always open the same one. Links you already had stay.
+
+### Old games in full screen (experimental)
+Some old games hold the whole screen for themselves, so nothing can show over them. Your overlay can put them in a borderless window that fills your screen instead. **It's off until you switch it on**: in the overlay's settings, under **Old games in full screen**, tick **Let me make games borderless**. It's new and may have bugs.
+
+1. In the game, hold **View + LB**, or press **Ctrl + Shift + J**. The overlay also tells you when a game needs it.
+2. The game is asked to leave full screen, and its window is sized to your screen. The same buttons put it back, and next time it happens by itself.
+3. Many old games can't be asked. Those get a **helper**: one small file next to the game, `d3d9.dll` or `d3d8.dll`, or for 2D games `ddraw.dll` with its settings in `ddraw.ini`. You feel one long buzz. Quit the game and start it again, and it opens borderless from then on.
+
+- The helper is only added after the overlay has told you about it. **Take out**, in the same settings, removes it when the game has closed. Uninstalling removes it too.
+- Windows may ask for permission if the game sits in a guarded folder. The files aren't signed, so an antivirus program may object. [How they're made](BUILDING.md#the-borderless-helper).
+- It works for DirectX 8 and 9 games, roughly 2001 to 2010, and for 2D games from the nineties. Set early 3D games to windowed in their own options.
+- Games with anti-cheat are left alone, and so is a mod that's already in that place. Use it for games you play offline or in single player.
 
 **No double pop-ups.** While you have the overlay, a guide's own pop-ups start switched off. Without it, they start switched on. The switch is in each guide's settings, and once you've used it, it stays the way you left it.
 

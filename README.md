@@ -18,6 +18,7 @@ You need Windows 10 or 11 (64-bit).
 
 - **Collects everything.** Covers, details and running times fill themselves in. Import a spreadsheet, your Steam library, or a whole list at once.
 - **Turns games into guides.** A checklist for one game, with 1000 G of achievements. Find one someone made, make one with your AI, or [build one without AI](docs/GUIDES.md#build-a-guide-without-ai).
+- **Ticks itself (experimental).** Follow Steam or RetroAchievements, or let a guide [read your game's save](docs/GUIDES.md#guides-that-tick-themselves-experimental). It's new and may have bugs.
 - **Shows what you're in the middle of, and what's next.** Your home page has everything on the go, in the order you like. A calendar shows new episodes and release dates.
 - **Keeps track of your shows.** An [episode guide](docs/GUIDES.md#episode-guides-for-tv) lists every episode with its date and a short description. Tick them off as you go.
 - **Links you with friends.** Press **Make a code** and send it. Compare scores and browse each other's collections. You choose what each one sees.

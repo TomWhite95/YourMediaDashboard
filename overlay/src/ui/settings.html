@@ -55,7 +55,7 @@
   </section>
 
   <section aria-labelledby="h-layout" id="layoutBox">
-    <h2 id="h-layout">New layout</h2>
+    <h2 id="h-layout">The layout</h2>
     <p style="margin:0 0 10px" id="layoutText">The G bar sits under the bottom of the screen with only its lip showing. Your pop-ups come one at a time, just above it, and then the bar comes out to count up. Friends’ pop-ups are at the top left, half see-through.</p>
     <div class="row"><button type="button" class="primary" id="layoutNew">Use the new layout</button><button type="button" id="layoutOld">Go back to how I had it</button></div>
     <p class="msg" id="layoutMsg" role="status"></p>
@@ -170,6 +170,19 @@
     <p class="hint">Drag the overlay by its top bar and resize it from the edges; it remembers where you put it.</p>
   </section>
 
+  <section aria-labelledby="h-border">
+    <h2 id="h-border">Old games in full screen · ⚠ Experimental</h2>
+    <p class="hint" style="margin-top:0">Some games hold the whole screen for themselves, so nothing can be shown over them. Borderless makes them fill the screen without that. It’s new and may have bugs. Use it for games you play offline or in single player.</p>
+    <div class="chk"><input type="checkbox" id="borderlessOn"><label for="borderlessOn">Let me make games borderless, with View + LB or Ctrl + Shift + J</label></div>
+    <div class="chk"><input type="checkbox" id="borderlessAsk"><label for="borderlessAsk">Tell me when a game holds the whole screen</label></div>
+    <div class="chk"><input type="checkbox" id="borderlessBuzz"><label for="borderlessBuzz">Rumble the controller too, because the game may hide the message</label></div>
+    <div class="chk"><input type="checkbox" id="borderlessRemember"><label for="borderlessRemember">Do it by itself next time, for games I’ve done it with</label></div>
+    <label class="f">By itself</label><div id="borderlessGames"></div>
+    <label class="f">With the helper</label><div id="borderlessHelpers"></div>
+    <label class="f">Left alone</label><div id="borderlessNever"></div>
+    <p class="hint">The game is asked with Alt + Enter first, and then its window is sized to your screen. Many old games don’t know Alt + Enter. For those there’s a helper: one or two small files next to the game (d3d9.dll, d3d8.dll, or ddraw.dll with ddraw.ini) that make it start borderless. It’s only added after you press the buttons a second time, and Take out removes it. Games with anti-cheat are left alone.</p>
+  </section>
+
   <section aria-labelledby="h-keys">
     <h2 id="h-keys">Keyboard shortcuts</h2>
     <label class="f" for="keyHotkey">Show / hide overlay</label>
@@ -178,6 +191,8 @@
     <div class="row"><input type="text" class="key" id="dismissHotkey" readonly><button type="button" data-clear="dismissHotkey">Clear</button></div>
     <label class="f" for="badgeHotkey">Bring out / put away the G bar</label>
     <div class="row"><input type="text" class="key" id="badgeHotkey" readonly><button type="button" data-clear="badgeHotkey">Clear</button></div>
+    <label class="f" for="borderlessHotkey">Make a game borderless, or put it back</label>
+    <div class="row"><input type="text" class="key" id="borderlessHotkey" readonly><button type="button" data-clear="borderlessHotkey">Clear</button></div>
     <p class="hint">Click a box and press the keys. Backspace clears it.</p>
     <p class="msg" id="keyMsg" role="status"></p>
   </section>
@@ -193,6 +208,8 @@
     <div class="row"><span class="combo" id="combo2"></span><button type="button" id="record2" data-target="badgePadCombo">Record new combo</button></div>
     <label class="f">Dismiss pop-ups</label>
     <div class="row"><span class="combo" id="combo3"></span><button type="button" id="record3" data-target="dismissPadCombo">Record new combo</button></div>
+    <label class="f">Make a game borderless, or put it back</label>
+    <div class="row"><span class="combo" id="combo4"></span><button type="button" id="record4" data-target="borderlessPadCombo">Record new combo</button></div>
     <label class="f" for="padHoldMs">Hold for</label>
     <select id="padHoldMs"><option value="0">Instant</option><option value="300">0.3 s</option><option value="500">0.5 s</option><option value="800">0.8 s</option><option value="1200">1.2 s</option></select>
     <p class="msg" id="padMsg" role="status"></p>
