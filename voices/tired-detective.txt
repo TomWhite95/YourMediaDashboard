@@ -1,4 +1,4 @@
-checked: no
+checked: yes
 name: Tired Detective
 short: Weary, dry, and has seen it all before.
 by: Your Media Dashboard

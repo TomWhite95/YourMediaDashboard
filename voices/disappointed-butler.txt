@@ -1,4 +1,4 @@
-checked: no
+checked: yes
 name: Disappointed Butler
 short: Impeccably polite. Deeply unimpressed.
 by: Your Media Dashboard

@@ -1,4 +1,4 @@
-checked: no
+checked: yes
 name: Old Sea Dog
 short: Salty, superstitious, and suspicious of dry land.
 by: Your Media Dashboard

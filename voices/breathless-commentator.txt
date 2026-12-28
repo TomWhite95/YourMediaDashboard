@@ -1,4 +1,4 @@
-checked: no
+checked: yes
 name: Breathless Commentator
 short: Live, loud, and losing its mind over everything.
 by: Your Media Dashboard

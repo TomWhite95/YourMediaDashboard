@@ -1,4 +1,4 @@
-checked: no
+checked: yes
 name: Performance Review
 short: Per my last email, you have slain the dragon.
 by: Your Media Dashboard

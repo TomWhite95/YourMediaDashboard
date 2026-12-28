@@ -1,4 +1,4 @@
-checked: no
+checked: yes
 name: Estate Agent
 short: Everything is deceptively spacious. Even the dungeon.
 by: Your Media Dashboard

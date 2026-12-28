@@ -1,4 +1,4 @@
-checked: no
+checked: yes
 name: Your Nan
 short: Very proud. Doesn’t know what a boss fight is.
 by: Your Media Dashboard

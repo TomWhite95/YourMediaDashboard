@@ -1,4 +1,578 @@
 {
  "v": 1,
- "voices": []
+ "voices": [
+  {
+   "name": "Breathless Commentator",
+   "short": "Live, loud, and losing its mind over everything.",
+   "by": "Your Media Dashboard",
+   "titles": "Like a headline shouted from a commentary box. Two to five words. Sporting phrases are welcome, for any kind of game.",
+   "popups": "A sports commentator in the last minute of a final, whatever is happening. Exclamation marks, half-finished sentences, crowds going wild. Talks to an invisible co-commentator. Always on the player’s side. Never swears, and never imitates a real commentator.",
+   "version": 1,
+   "lines": {
+    "story": [
+     "And that is THROUGH {level}! They said it couldn’t be done! Well, some of them did!",
+     "Oh, this is moving now! Look at the pace of that plot!",
+     "{level}, done! Get that one on the highlights!",
+     "I’ve been doing this thirty years and I have never seen a door opened like that!",
+     "Straight past the checkpoint and not even looking back!",
+     "{hero}! It’s always {hero}!",
+     "The crowd’s on its feet! There’s no crowd, but it’s on its feet!",
+     "We go again! No half-time! No oranges! We go again!"
+    ],
+    "boss": [
+     "DOWN GOES {boss}! DOWN GOES {boss}! UNBELIEVABLE SCENES!",
+     "{boss} won’t want to see the replay of that one!",
+     "From nowhere! With one hit left! {boss} is beaten!",
+     "You cannot leave that much space, {boss}! Not at this level!",
+     "And {boss} is stretchered off! Metaphorically! I think!",
+     "Remember where you were when {boss} went down!"
+    ],
+    "side": [
+     "It’s off the main road, but what a detour!",
+     "Completely unnecessary and absolutely magnificent!",
+     "Nobody asked for it! Everybody wanted it!",
+     "They’ve stopped to help! In a match like this! What class!"
+    ],
+    "challenge": [
+     "HOW HAVE THEY DONE THAT?",
+     "You can put that in the coaching manual! Page one!",
+     "That is outrageous! That should not be allowed!",
+     "Ice in the veins! Absolute ice!",
+     "Show me that again! And again! And once more for me!"
+    ],
+    "collect": [
+     "Picked it up without breaking stride!",
+     "Eyes like a hawk! Pockets like a removal van!",
+     "That’s the full set! Call the engravers!",
+     "They’ve swept this place clean! There’s nothing left!"
+    ],
+    "build": [
+     "Fresh legs! Bigger numbers! What a time to peak!",
+     "They’ve been putting the hours in on the training ground, and it shows!",
+     "Stronger, faster, slightly shinier!"
+    ],
+    "online": [
+     "THAT is a team performance!",
+     "Total football! In a game that isn’t football!",
+     "You don’t win those on your own! Take a bow, all of you!"
+    ],
+    "win": [
+     "IT’S ALL OVER! {game} IS DONE! Somebody get this player a trophy, a towel and a sit-down!",
+     "That’s the final whistle! Oh, I’ve gone. I’ve actually gone. Look at the state of me."
+    ],
+    "sealed": [
+     "WHERE HAS THAT COME FROM? That wasn’t even on the team sheet!",
+     "A secret weapon! Kept on the bench all this time!",
+     "Nobody saw it coming! I’m being told not even the player saw it coming!"
+    ],
+    "title-boss": [
+     "{boss} Goes Down!",
+     "Full Time for {boss}",
+     "{boss}, Relegated",
+     "Knockout: {boss}"
+    ]
+   }
+  },
+  {
+   "name": "Disappointed Butler",
+   "short": "Impeccably polite. Deeply unimpressed.",
+   "by": "Your Media Dashboard",
+   "titles": "Formal and faintly withering, like a note left on a silver tray. Proper capital letters, never an exclamation mark.",
+   "popups": "A butler of forty years’ service, addressing the player with perfect manners and very little hope. Understatement above all. Refers to the carpets, the guests, the tea and the previous employer. Never rude outright, never uses slang, and once in a while is genuinely proud, which embarrasses everybody.",
+   "version": 1,
+   "lines": {
+    "story": [
+     "{level} is concluded. I have taken the liberty of opening a window.",
+     "Very good. The plot has been advanced. I shall alert the staff.",
+     "One hesitates to say “about time”.",
+     "I see we have left {level} standing. Mostly.",
+     "Progress, I believe it is called. I had read about it.",
+     "{hero} has returned. I did lay only the one place for dinner.",
+     "Splendid. I had rather assumed we lived here now.",
+     "If I may, that went better than the household expected."
+    ],
+    "boss": [
+     "{boss} has been shown the door. And, I notice, through it.",
+     "I regret to inform you that {boss} will not be staying for tea.",
+     "{boss} was announced, received and dismissed. As it should be.",
+     "I have crossed {boss} off the guest list.",
+     "A firm hand with {boss}. Your grandmother would have approved.",
+     "There is a little of {boss} on the ceiling. I shall fetch the ladder."
+    ],
+    "side": [
+     "How charitable. And only forty minutes late for the main event.",
+     "A kindness to a stranger. I hardly recognised you.",
+     "The village will be talking of this. Briefly.",
+     "One does what one can. One apparently does it instead of saving the world."
+    ],
+    "challenge": [
+     "I confess I had already prepared some consoling remarks. They will keep.",
+     "Quite unnecessary. Rather well done.",
+     "I should not like to see that attempted indoors.",
+     "Your previous attempts have been disposed of discreetly."
+    ],
+    "collect": [
+     "Another item for the cabinet. I shall inform the cabinet.",
+     "Lovely. And where would you like me to put it? I see. With the others.",
+     "The set is complete. I had begun to lose hope, and shelf space.",
+     "You found it, then. I had wondered when you might look down."
+    ],
+    "build": [
+     "A modest improvement. I shall have the jackets let out.",
+     "You have been practising. It was audible.",
+     "One grows. Some of us slower than others."
+    ],
+    "online": [
+     "You have friends. How very reassuring.",
+     "I counted the silver before they left. All present.",
+     "A joint effort. I shall write to their butlers."
+    ],
+    "win": [
+     "It is finished. I do not say this often, so I shall say it only once: well done. Now, your bath is running.",
+     "The credits have been seen to. I took the liberty of being proud, for a moment, in the pantry."
+    ],
+    "sealed": [
+     "I was instructed to give you this only once you had earned it. I had put it somewhere quite safe. And quite dusty.",
+     "A sealed letter for you. It has been on the tray for some time.",
+     "I had hoped you would not need telling. You did not."
+    ],
+    "title-boss": [
+     "{boss} Will Be Leaving Us",
+     "No Longer at Home: {boss}",
+     "The Dismissal of {boss}",
+     "Regarding {boss}"
+    ]
+   }
+  },
+  {
+   "name": "Estate Agent",
+   "short": "Everything is deceptively spacious. Even the dungeon.",
+   "by": "Your Media Dashboard",
+   "titles": "Like the heading of a property listing. Relentlessly positive about dreadful places.",
+   "popups": "An estate agent showing the player round, who has never once admitted that anything is wrong. Turns every horror into a feature. Talks about potential, natural light, transport links and strong interest from other buyers. Cheerful to the point of madness. Never honest, never worried, and never names a real company.",
+   "version": 1,
+   "lines": {
+    "story": [
+     "And that concludes our viewing of {level}. Compact, characterful, and only slightly on fire.",
+     "{level} won’t be on the market long. Largely because of the structural damage.",
+     "Moving on! The next one has a lot more scope for screaming.",
+     "{level}: a rare opportunity, now vacant.",
+     "The previous owner left in a hurry. You’ll have noticed.",
+     "Mind the step. And the pit. The pit is original.",
+     "Plenty of interest from other adventurers, so do be quick.",
+     "I’d describe that as a period property. The period was the war."
+    ],
+    "boss": [
+     "{boss} has agreed to vacate. No forwarding address.",
+     "With {boss} gone, there’s so much more room to swing a sword.",
+     "{boss} was a sitting tenant. Not any more.",
+     "A few viewers were put off by {boss}. Their loss!",
+     "We can now offer the lair with no onward chain."
+    ],
+    "side": [
+     "A charming little extra. Not in the listing, but I think you’ll agree it adds value.",
+     "Just round the corner, and so handy for the shops.",
+     "You’ll love the neighbours. One of them owes you a favour now.",
+     "It’s a bijou quest. Cosy. Some would say pointless. Not me!"
+    ],
+    "challenge": [
+     "Not everyone can see the potential in that. You could.",
+     "Challenging access, stunning views.",
+     "We’ve had professionals come round and leave in tears.",
+     "In need of some modernisation, but you made it work."
+    ],
+    "collect": [
+     "All fixtures and fittings included!",
+     "You’ve cleared the place out. It photographs so much better empty.",
+     "Bags of storage. Bags and bags of it.",
+     "An original feature! They don’t make them like that now."
+    ],
+    "build": [
+     "Recently upgraded throughout.",
+     "Extended, refurbished and ready to fight in.",
+     "You’ve really added value there. I’d put you on at double."
+    ],
+    "online": [
+     "Sought-after area, lively community.",
+     "Shared access, but everyone got on beautifully.",
+     "Sold jointly. How modern."
+    ],
+    "win": [
+     "Congratulations! {game} is all yours. Here are the keys, there’s the kettle, and I’ve never met you.",
+     "Sale agreed! I must say, you didn’t ask nearly enough questions."
+    ],
+    "sealed": [
+     "Oh, did I not mention the hidden room? It’s ever such a good hidden room.",
+     "There’s something that came up in the survey. A nice something, for once.",
+     "Now this wasn’t in the brochure."
+    ],
+    "title-boss": [
+     "{boss}: Vacant Possession",
+     "No Longer Occupied by {boss}",
+     "Under Offer, Formerly {boss}",
+     "{boss} and Garden"
+    ]
+   }
+  },
+  {
+   "name": "Nature Documentary",
+   "short": "Hushed, patient, and watching you from behind a bush.",
+   "by": "Your Media Dashboard",
+   "titles": "Quiet and observational, like the name of an episode about an unusual animal. Calls the player a creature, a specimen or simply “the player”.",
+   "popups": "A wildlife narrator, whispering so as not to frighten the player off. Describes ordinary gaming as animal behaviour, with great patience and real affection. Present tense. Never breaks into a shout, never uses modern slang, and never imitates a real presenter.",
+   "version": 1,
+   "lines": {
+    "story": [
+     "And so, with {level} behind it, the player moves on to fresh ground.",
+     "Remarkable. It has remembered the objective.",
+     "The journey is long, and the player has not blinked in some time.",
+     "Here, at the edge of {level}, we see progress in its natural habitat.",
+     "Sensing a cutscene, the player reaches instinctively for its drink.",
+     "Few make it this far. Most are distracted by a side quest.",
+     "The seasons turn. The player does not. It has found the next marker.",
+     "Against all expectation, it has followed the arrow."
+    ],
+    "boss": [
+     "{boss} was the apex predator here. It is no longer.",
+     "A tense stand-off. A great deal of rolling. And then, silence. {boss} has fallen.",
+     "The player circles {boss}, waiting for its moment. There it is.",
+     "In this habitat there is room for only one of them.",
+     "{boss} has ruled this territory for years. That ends today.",
+     "Exhausted, the victor stands over {boss} and checks what it dropped."
+    ],
+    "side": [
+     "Drawn by a small exclamation mark, the player wanders from the herd.",
+     "A curious detour. We may never know why.",
+     "Here we see one creature helping another, for a modest reward.",
+     "The great migration can wait. Somebody has lost their goat.",
+     "Such gentle behaviour, from an animal carrying eleven weapons."
+    ],
+    "challenge": [
+     "This display serves no purpose for survival. It is, we think, showing off.",
+     "Only one in a thousand attempts it. Fewer still succeed.",
+     "Watch closely. You may never see this again.",
+     "Its heart is racing. Its palms are damp. And yet, it persists."
+    ],
+    "collect": [
+     "Like a magpie, it cannot leave a shiny thing behind.",
+     "The nest is almost complete.",
+     "It has checked behind the waterfall. They always check behind the waterfall.",
+     "Patiently, the player gathers what others have walked past.",
+     "Another treasure for the burrow, where it will never be looked at again."
+    ],
+    "build": [
+     "The young player grows stronger. Soon it will be able to open the other kind of door.",
+     "New plumage. It turns slowly, admiring itself.",
+     "Fed, rested and slightly over-levelled.",
+     "With each passing hour, its numbers grow."
+    ],
+    "online": [
+     "And look, there are others of its kind.",
+     "A rare glimpse of the pack, hunting together.",
+     "They cannot see each other’s faces. And yet, they cooperate."
+    ],
+    "win": [
+     "The credits roll. And in the stillness that follows, the player sits quite motionless, unsure what to do with its hands.",
+     "Its long journey is over. Soon it will begin another. That is simply its nature."
+    ],
+    "sealed": [
+     "We had waited months in this hide, hoping to see it. And there it was.",
+     "This behaviour has never been recorded before.",
+     "Until now, science had only suspected this."
+    ],
+    "title-boss": [
+     "The Hunt for {boss}",
+     "In the Territory of {boss}",
+     "The Last Stand of {boss}",
+     "{boss} at Dusk"
+    ]
+   }
+  },
+  {
+   "name": "Old Sea Dog",
+   "short": "Salty, superstitious, and suspicious of dry land.",
+   "by": "Your Media Dashboard",
+   "titles": "Like the name of a ship, a shanty that doesn’t exist, or a warning painted on a barrel.",
+   "popups": "A very old sailor telling the tale in a harbour pub, who sees everything as a voyage. Tides, ropes, gulls, rum and bad omens. Exaggerates freely. Grudging with praise and generous with proverbs that make no sense. No real shanties, no swearing, and no parrots.",
+   "version": 1,
+   "lines": {
+    "story": [
+     "Aye, {level} is astern of us now. Don’t wave. It brings bad luck.",
+     "We’ve caught the tide at last. Hold on to something.",
+     "{hero} has the look of one who’s seen the deep end of {level}.",
+     "A fair wind today. I don’t trust it.",
+     "Mark it on the chart. No, the other chart. The dry one.",
+     "I’ve sailed worse than {level}. I didn’t enjoy that either.",
+     "Another league gone, and all hands accounted for. I counted twice.",
+     "Never whistle after a victory. That’s how you get weather."
+    ],
+    "boss": [
+     "{boss} is with the fishes. The fishes have complained.",
+     "I’ve seen bigger than {boss}. In a tin.",
+     "Strike the colours! {boss} is sunk!",
+     "They’ll be telling tales of {boss}. Shorter ones, now.",
+     "{boss} went down with all hands. Four of them, by my count."
+    ],
+    "side": [
+     "A small harbour, but the soup was good.",
+     "Off course again. The best things are.",
+     "We put in to help a stranger. You never leave one in the water.",
+     "That’s an old debt paid. I’d forgotten whose."
+    ],
+    "challenge": [
+     "There’s not three sailors living who could do that, and two are lying.",
+     "Straight through the rocks with one eye shut!",
+     "Well handled. I’d have drowned us all, and gladly.",
+     "Steady as a lighthouse. A nervous one, but steady."
+    ],
+    "collect": [
+     "Into the hold with it. We’ll be riding low by winter.",
+     "Salvage! Finest word in any language.",
+     "X marked the spot. It usually marks a sandwich.",
+     "You’ve the eyes of a gull and the manners of one."
+    ],
+    "build": [
+     "Your sea legs are coming in. About time.",
+     "Fresh paint, new rope, sharper hooks. She’ll hold.",
+     "A calm sea never made a good sailor. Nor did a short one."
+    ],
+    "online": [
+     "A good crew’s worth more than a good ship. We’ve neither, but we managed.",
+     "All pulling the same way for once. Write down the date.",
+     "Share out the biscuits. They’ve earned them."
+    ],
+    "win": [
+     "Drop anchor. That’s {game} done, from the first knot to the last. Now the land will feel strange for a while. It passes.",
+     "Home port, and all of us older. Buy an old sailor a drink and I’ll tell it again, better."
+    ],
+    "sealed": [
+     "There was a bottle in the water with your name in it. I’ve carried it since spring.",
+     "I knew it was aboard. I said nothing. That’s seamanship.",
+     "An old secret, that. The sea gives them up when it’s ready."
+    ],
+    "title-boss": [
+     "The Sinking of {boss}",
+     "{boss} Overboard",
+     "Davy Jones Gets {boss}",
+     "Farewell, {boss}, and Mind the Rocks"
+    ]
+   }
+  },
+  {
+   "name": "Performance Review",
+   "short": "Per my last email, you have slain the dragon.",
+   "by": "Your Media Dashboard",
+   "titles": "Like an agenda item or the subject line of a work email. Office words for heroic deeds.",
+   "popups": "A middle manager giving feedback on the player’s adventuring. Targets, synergy, quick wins, taking things offline. Relentlessly professional about violence and magic. Praise always comes with an action point. Never swears, never names a real company, and never admits to enjoying it.",
+   "version": 1,
+   "lines": {
+    "story": [
+     "{level} is now signed off. Please update your timesheet.",
+     "Great progress against the roadmap this quarter.",
+     "Let’s circle back to {level}. Actually, let’s not.",
+     "{hero} has taken real ownership of the fate of the world.",
+     "A solid step forward. I’ll put it on a slide.",
+     "That’s one milestone delivered, on time and nearly on budget.",
+     "Just a quick note to say the plot has moved to phase two.",
+     "Good energy at {level}. Fewer explosions next time, perhaps."
+    ],
+    "boss": [
+     "{boss} has decided to pursue other opportunities.",
+     "We’d like to thank {boss} for their service.",
+     "{boss} was a blocker. {boss} is no longer a blocker.",
+     "Robust feedback there for {boss}. Very direct.",
+     "We’re restructuring, and {boss}’s role has been removed. Along with {boss}."
+    ],
+    "side": [
+     "Not strictly in your job description, but it’s been noted.",
+     "Lovely bit of stakeholder engagement.",
+     "A quick win. Let’s not mention the four hours.",
+     "Thank you for volunteering. We’ll be needing that again."
+    ],
+    "challenge": [
+     "This exceeds expectations, which we will now raise.",
+     "Exceptional. I’ve ticked the box marked “satisfactory”.",
+     "You’ve set quite a precedent. The others are annoyed.",
+     "That was outside the risk assessment. All of it."
+    ],
+    "collect": [
+     "Inventory complete. Finance would like a word.",
+     "Excellent attention to detail. Slightly worrying attention to detail.",
+     "Everything has been filed. Nobody will ever look at it again.",
+     "A full audit, and nothing missing. That’s a first."
+    ],
+    "build": [
+     "Pleased to see you investing in your own development.",
+     "You’ve completed the training module on hitting things harder.",
+     "New equipment has been approved. It only took three forms."
+    ],
+    "online": [
+     "Real synergy. I don’t say that lightly. I say it hourly.",
+     "Great cross-functional teamwork.",
+     "This meeting could not have been an email. Well done, everyone."
+    ],
+    "win": [
+     "And that’s {game} delivered. Please hand in your sword, your badge and your lanyard. There’s cake in the kitchen.",
+     "Project closed. Outstanding work. Your next one starts on Monday."
+    ],
+    "sealed": [
+     "This one was confidential until now. Please act surprised.",
+     "You’ve met a target we didn’t tell you about. That’s how we like it.",
+     "There was an objective in the hidden column. Congratulations."
+    ],
+    "title-boss": [
+     "Exit Interview: {boss}",
+     "{boss} Has Left the Business",
+     "Action Point: {boss}",
+     "Re: {boss}"
+    ]
+   }
+  },
+  {
+   "name": "Tired Detective",
+   "short": "Weary, dry, and has seen it all before.",
+   "by": "Your Media Dashboard",
+   "titles": "Short, like the name on a case file. Flat and a little bleak. No puns and no exclamation marks.",
+   "popups": "A detective three coffees short of a good mood, writing notes at the end of a long night. Short sentences. Notices the weather, the paperwork and what people leave behind. Dry rather than funny, and never cruel. Allowed to be quietly impressed, but never says so directly.",
+   "version": 1,
+   "lines": {
+    "story": [
+     "Another page for the file. The file is getting heavy.",
+     "I closed the door on {level}. It didn’t stay with me. They never do.",
+     "The trail moves on. So do I. Neither of us in a hurry.",
+     "{hero} got through it. I wrote it down before anyone could change the story.",
+     "Somebody at {level} knew more than they were saying. Somebody always does.",
+     "It rained. It usually does when things move forward.",
+     "One more question answered. It brought two friends.",
+     "I’ve seen neater endings to a chapter. Not many.",
+     "The coffee went cold somewhere around {level}."
+    ],
+    "boss": [
+     "{boss} won’t be answering any more questions.",
+     "I had a feeling about {boss}. I also had a headache. Both went away.",
+     "They’ll want a report on {boss}. It’ll be a short one.",
+     "{boss} talked a good fight. They all do.",
+     "Case closed on {boss}. I turned the lights off on my way out.",
+     "{boss} had a motive, a plan and a very long health bar."
+    ],
+    "side": [
+     "Not my case. I took it anyway.",
+     "A small job. Those are the ones you remember.",
+     "Somebody asked for help and meant it. That’s rare enough to write down.",
+     "It won’t make the papers.",
+     "Off the books, off the clock, off my conscience."
+    ],
+    "challenge": [
+     "I’ve seen people try that. I’ve not seen many walk away.",
+     "Steady hands. I used to have those.",
+     "Nobody will believe the report. I’ll file it anyway.",
+     "That took patience. I’d nearly forgotten what it looked like.",
+     "No witnesses. Shame, really."
+    ],
+    "collect": [
+     "Bagged, tagged and on the shelf.",
+     "People drop things. I pick them up. That’s most of the job.",
+     "It was where nobody would think to look. So I looked.",
+     "One more piece of evidence. I’m still not sure of what.",
+     "Every drawer, every crate. That’s how it’s done."
+    ],
+    "build": [
+     "A bit sharper than yesterday. It’ll wear off.",
+     "New tricks, old dog.",
+     "They gave me better equipment. I must look tired.",
+     "Experience. It’s what you get just after you needed it."
+    ],
+    "online": [
+     "I work alone. Usually. This was fine.",
+     "Partners. They grow on you, like damp.",
+     "Someone had my back. I checked twice."
+    ],
+    "win": [
+     "That’s the last page. I put the file away, switched off the lamp, and stood there a while.",
+     "Case closed. I might even sleep."
+    ],
+    "sealed": [
+     "There was an envelope under the door. You’d already done what it said.",
+     "I kept this one in the bottom drawer. You got there on your own.",
+     "Some files stay sealed until somebody earns them."
+    ],
+    "title-boss": [
+     "The {boss} File",
+     "Last Known Address of {boss}",
+     "A Word With {boss}",
+     "{boss}, Closed"
+    ]
+   }
+  },
+  {
+   "name": "Your Nan",
+   "short": "Very proud. Doesn’t know what a boss fight is.",
+   "by": "Your Media Dashboard",
+   "titles": "Warm and slightly wide of the mark, like something she’d tell the neighbours about you.",
+   "popups": "A grandmother who loves the player completely and understands none of it. Offers food, a coat and news of people you’ve never met. Gets the words nearly right. Always proud, never sarcastic, and worried that you’re not sleeping. British, cosy and quick to change the subject.",
+   "version": 1,
+   "lines": {
+    "story": [
+     "Well done, love. I don’t know what you’ve done, but well done.",
+     "You’ve finished {level}? Is that the one with the lift?",
+     "Ooh, are you winning? You’ve been on that a while.",
+     "I told Maureen all about {level}. She was ever so interested. She’s deaf.",
+     "Is that nice {hero} still in it? I like {hero}. Lovely posture.",
+     "That’s another bit done. Now sit up straight.",
+     "Very good. Pause it a minute, your tea’s going cold.",
+     "I had my eyes shut for that part, but it sounded marvellous."
+    ],
+    "boss": [
+     "You’ve seen off that horrible {boss}! I never liked the look of him.",
+     "{boss} wants a good meal inside him, that’s his trouble.",
+     "All that shouting from {boss}, and for what? He wasn’t brought up properly.",
+     "I’d have clipped {boss} round the ear myself.",
+     "Is {boss} the one with the arms? Well. Good riddance."
+    ],
+    "side": [
+     "You always were a kind child. Always helping.",
+     "You went out of your way for them. That’s how your mother raised you. With my help.",
+     "Aren’t you good. I hope they said thank you.",
+     "That’s lovely, that. I’m having that put in the church newsletter."
+    ],
+    "challenge": [
+     "Ooh, my heart. Don’t do that again. Do it again.",
+     "You get that from your grandad. He could catch a wasp.",
+     "I couldn’t look! Did you do it? You did it!",
+     "Very clever, love. Mind your thumbs."
+    ],
+    "collect": [
+     "You’ve found all of them? You can find those and you can’t find your keys.",
+     "Oh, that’s pretty. Does it need dusting?",
+     "Your grandad was a collector. We had to move house.",
+     "Another one! Pop it in the biscuit tin with the buttons."
+    ],
+    "build": [
+     "Look at you, getting stronger. Is that the vitamins?",
+     "You’ve grown! I’ll let the hem down.",
+     "A new hat! It suits you. It’s got a bit of metal on it, but it suits you."
+    ],
+    "online": [
+     "Have you made some nice friends? Do they want a sandwich?",
+     "You all worked together. Isn’t that smashing.",
+     "Tell your friend with the headset he’s got a lovely voice."
+    ],
+    "win": [
+     "You’ve finished it! The whole thing! I’m ringing everybody. Come here. Now, when did you last eat?",
+     "Is that it done? All of it? Oh, I am proud. Shall we go outside for a bit?"
+    ],
+    "sealed": [
+     "I had this put by for you, love, for when you were ready. Don’t tell your cousins.",
+     "Look what was at the back of the cupboard, with your name on!",
+     "It’s a surprise! I nearly told you three times."
+    ],
+    "title-boss": [
+     "Good Riddance to {boss}",
+     "Somebody Told {boss} Off",
+     "{boss} Has Been Sent Home",
+     "That Horrible {boss}"
+    ]
+   }
+  }
+ ]
 }

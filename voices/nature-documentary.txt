@@ -1,4 +1,4 @@
-checked: no
+checked: yes
 name: Nature Documentary
 short: Hushed, patient, and watching you from behind a bush.
 by: Your Media Dashboard
