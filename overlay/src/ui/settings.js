@@ -32,6 +32,7 @@ function fill(d) {
   $('keyHotkey').value = pretty(C.keyHotkey); $('keyHotkey').dataset.acc = C.keyHotkey || '';
   $('dismissHotkey').value = pretty(C.dismissHotkey); $('dismissHotkey').dataset.acc = C.dismissHotkey || '';
   $('badgeHotkey').value = pretty(C.badgeHotkey); $('badgeHotkey').dataset.acc = C.badgeHotkey || '';
+  $('borderlessHotkey').value = pretty(C.borderlessHotkey); $('borderlessHotkey').dataset.acc = C.borderlessHotkey || ''; $('combo4').textContent = comboText(C.borderlessPadCombo); fillBorder();
   $('combo2').textContent = comboText(C.badgePadCombo); $('combo3').textContent = comboText(C.dismissPadCombo);
   $('badgeAutoHide').value = C.badgeAutoHide; $('gameList').value = (C.gameList || []).join('\n');
   $('gamesBox').style.display = C.badgeAutoHide === 'games' ? '' : 'none';
@@ -49,8 +50,8 @@ function fill(d) {
 }
 function padStatus(s) {
   const el = $('padStatus');
-  if (!s || !s.available) { el.textContent = (s && s.error) || 'Controller support is unavailable.'; $('record').disabled = $('record2').disabled = $('record3').disabled = true; return; }
-  $('record').disabled = $('record2').disabled = $('record3').disabled = false;
+  if (!s || !s.available) { el.textContent = (s && s.error) || 'Controller support is unavailable.'; $('record').disabled = $('record2').disabled = $('record3').disabled = $('record4').disabled = true; return; }
+  $('record').disabled = $('record2').disabled = $('record3').disabled = $('record4').disabled = false;
   el.textContent = s.connected.length ? `Controller${s.connected.length > 1 ? 's' : ''} connected: ${s.connected.map(n => 'slot ' + n).join(', ')}.` :
     'No controller detected yet. Xbox and most PC controllers work; PlayStation controllers need Steam Input or DS4Windows.';
 }
@@ -173,7 +174,17 @@ $('badgeAutoHide').onchange = async e => { await save({ badgeAutoHide: e.target.
 $('gameList').addEventListener('change', async e => { await save({ gameList: e.target.value }); $('gameList').value = C.gameList.join('\n'); renderSeen(); });
 $('clearBadge').onclick = async () => { await window.gso.invoke('clear-badge'); $('maintMsg').className = 'msg ok'; $('maintMsg').textContent = 'Badge cleared.'; };
 $('clearCache').onclick = async () => { $('maintMsg').className = 'msg'; $('maintMsg').textContent = 'Clearing…'; await window.gso.invoke('clear-cache'); $('maintMsg').className = 'msg ok'; $('maintMsg').textContent = 'Cache cleared and site reloaded.'; };
-for (const id of ['keyHotkey', 'dismissHotkey', 'badgeHotkey']) {
+const BORDER = ['borderlessOn', 'borderlessAsk', 'borderlessBuzz', 'borderlessRemember'];
+function fillBorder() {
+  for (const k of BORDER) { $(k).checked = !!C[k]; $(k).disabled = k !== 'borderlessOn' && !C.borderlessOn; }
+  const row = (exe, label, id = exe) => { const d = document.createElement('div'), n = document.createElement('b'), b = document.createElement('button'); d.className = 'row'; d.style.cssText = 'justify-content:space-between;margin:4px 0'; n.textContent = exe; b.type = 'button'; b.textContent = label; b.onclick = async () => { Object.assign(C, await window.gso.invoke('border-forget', id)); fillBorder(); }; d.append(n, b); return d; };
+  const none = t => { const p = document.createElement('p'); p.className = 'hint'; p.style.marginTop = '0'; p.textContent = t; return p; }, mine = Object.keys(C.borderlessGames || {}), never = C.borderlessNever || [];
+  const help = Object.keys(C.borderlessHelpers || {}), going = (C.borderlessLeaving || []).length; $('borderlessHelpers').replaceChildren(...(help.length ? help.map(e => row(e, 'Take out')) : [none('None yet.')]), ...(going ? [none('Being taken out as soon as the game has closed.'), row('Game closed, and still here?', 'Take out now', '*')] : []));
+  $('borderlessGames').replaceChildren(...(mine.length ? mine.map(e => row(e, 'Stop')) : [none('None yet.')])); $('borderlessNever').replaceChildren(...(never.length ? never.map(e => row(e, 'Ask again')) : [none('None.')]));
+}
+for (const k of BORDER) $(k).onchange = async e => { await save({ [k]: e.target.checked }); fillBorder(); };
+window.gso.on('borderless', d => { Object.assign(C, d); fillBorder(); });
+for (const id of ['keyHotkey', 'dismissHotkey', 'badgeHotkey', 'borderlessHotkey']) {
   const el = $(id);
   el.addEventListener('keydown', async e => {
     e.preventDefault();
@@ -193,16 +204,16 @@ for (const id of ['keyHotkey', 'dismissHotkey', 'badgeHotkey']) {
 document.querySelectorAll('[data-clear]').forEach(b => b.onclick = async () => {
   const id = b.dataset.clear; $(id).value = ''; $(id).dataset.acc = ''; await save({ [id]: '' }, $('keyMsg'));
 });
-for (const [btnId, labelId] of [['record', 'combo'], ['record2', 'combo2'], ['record3', 'combo3']]) {
+for (const [btnId, labelId] of [['record', 'combo'], ['record2', 'combo2'], ['record3', 'combo3'], ['record4', 'combo4']]) {
   $(btnId).onclick = async () => {
     const target = $(btnId).dataset.target;
     const m = $('padMsg'); m.className = 'msg'; m.textContent = 'Press and hold your combo on the controller, then let go…';
-    $('record').disabled = $('record2').disabled = $('record3').disabled = true;
+    $('record').disabled = $('record2').disabled = $('record3').disabled = $('record4').disabled = true;
     const r = await window.gso.invoke('record-combo');
-    $('record').disabled = $('record2').disabled = $('record3').disabled = false;
+    $('record').disabled = $('record2').disabled = $('record3').disabled = $('record4').disabled = false;
     if (r.error) { m.className = 'msg err'; m.textContent = r.error + '. Try again.'; return; }
-    const other = target === 'padCombo' ? C.badgePadCombo : C.padCombo;
-    if (other && other.length && [...other].sort().join() === [...r.combo].sort().join()) { m.className = 'msg err'; m.textContent = 'That combo is already used for the other action. Pick a different one.'; return; }
+    const same = a => a && a.length && [...a].sort().join() === [...r.combo].sort().join();
+    if (['padCombo', 'badgePadCombo', 'dismissPadCombo', 'borderlessPadCombo'].some(k => k !== target && same(C[k]))) { m.className = 'msg err'; m.textContent = 'That combo is already used for another action. Pick a different one.'; return; }
     await save({ [target]: r.combo }, m);
     $(labelId).textContent = comboText(r.combo);
     m.textContent = 'Saved: ' + comboText(r.combo) + '.';

@@ -17,7 +17,10 @@ call('game-now').then(g => {
     $('pick').textContent = 'Another game'; $('pick').className = '';
   }
 });
+// A game that keeps the mouse: no buttons that can't be pressed.
+window.gso.on('mouse', on => { for (const e of [$('text'), $('linked'), document.querySelector('.row'), document.querySelector('.no'), $('small')]) e.style.display = on ? '' : 'none'; $('nomouse').hidden = on; });
 call('state').then(s => {
   $('keys').textContent = (s.keyHotkey || 'Control+Shift+G').replace(/Control/g, 'Ctrl').replace(/\+/g, ' + ');
-  if (s.padLabel) { const k = document.createElement('kbd'); k.textContent = s.padLabel; $('pad').append(', or hold ', k, ' on a controller'); }
+  $('keys2').textContent = $('keys').textContent;
+  if (s.padLabel) { const k2 = document.createElement('kbd'); k2.textContent = s.padLabel; $('pad2').append(', or hold ', k2, ' on a controller,'); const k = document.createElement('kbd'); k.textContent = s.padLabel; $('pad').append(', or hold ', k, ' on a controller'); }
 });

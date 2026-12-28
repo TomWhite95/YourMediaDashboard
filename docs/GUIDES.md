@@ -27,20 +27,22 @@ You choose what goes in and how it sounds, 20 combinations in all. Pick a defaul
 
 > Sandbox Mode was my wife's idea. She tested the whole thing, ignored the campaign, and was right.
 
-**Custom or Steam achievements?** You choose for each guide.
+**Custom or official achievements?** You choose for each guide.
 
-| | Custom achievements | Copy Steam's achievements |
+| | Custom achievements | Official ones, from Steam or RetroAchievements |
 |---|---|---|
 | **Which ones** | Your AI designs them for the guide | The official ones your guide type would include |
 | **Order, G and pop-ups** | Yes, 1000 G in all | The same |
-| **Ticking off** | **By hand.** A way to do it by itself is in beta testing, and [not public yet](https://github.com/TomWhite95/YourMediaDashboard/issues/51) | **By themselves**, usually within a minute of unlocking. Only the ones in your guide |
-| **Works for** | Any game, any platform | Games you play on Steam, with Steam connected |
+| **Ticking off** | By hand, or [from your save](#guides-that-tick-themselves-experimental) (experimental) | **By themselves**, usually within a minute of unlocking. Only the ones in your guide |
+| **Works for** | Any game, any platform | Games you play on Steam, with Steam connected, or with a RetroAchievements set, with that connected |
 
-With Steam's achievements, your guide type decides which go in:
+**Blended** puts official and custom achievements in one guide, 1000 G in all.
+
+With official achievements, your guide type decides which go in. Or press **Create my own**, and untick the ones you don't want.
 
 - **Completionist** takes every one that can still be earned, including stats, levelling and upgrades.
 - **Main Story Only** and **Curated** take only what a single playthrough can earn. Where one achievement rules out another, such as rival factions or endings, all of the rivals are left out, and your AI tells you which.
-- **DLC** achievements are left out unless you say which DLC you have.
+- **DLC and expansions:** leave them out, include them, or make a guide for only an expansion. You choose for every kind of guide.
 
 You can also **include online achievements**. They're left out unless you tick the box, and not every game has online features.
 
@@ -61,7 +63,7 @@ This is based on each company's help pages in December 2026, not on a finished g
 
 **To make one:**
 
-1. Open **Guides → Make one with my AI**, type the game and your platform, and choose your AI: on the web, or an app on your PC.
+1. Open **Guides → Make one with my AI**. It asks one thing at a time: which game, which achievements, whether it should tick itself, and which AI, on the web or an app on your PC.
 2. Press **Open**. The guide builder is put on your clipboard. Paste it into a new chat, paste the message, and press Enter.
 3. Save the finished guide. Your dashboard finds it and offers to add it. See [Adding a finished guide](#adding-a-finished-guide).
 4. Press **Open walkthrough** and tick things off as you play. With a SteamGridDB key, the guide picks up a wallpaper and logo when you upload it. Press **Find art** to choose others, or **Import art** for your own files. Your AI never sees the key.
@@ -78,6 +80,30 @@ This is based on each company's help pages in December 2026, not on a finished g
 Nothing is final: open it again and every setting is where you left it. Guides you made earlier have it too when you open them in your dashboard.
 
 **Colours and dark mode.** Press **Colours** above a guide to give it its own main colour and background, or light or dark. Until you do, it follows your dashboard.
+
+## Guides that tick themselves (experimental)
+A guide can read your game's save and tick what you've done. **This is experimental, so download a backup first. It's new and may have bugs.** It's for games on this PC that you play offline or in single player.
+
+**A new guide.** In **Make a guide**, choose **Read my save** under **Should it tick itself?**
+
+1. Your dashboard looks for the save. It knows where thousands of games keep theirs. If it isn't found, save in the game and press **I've just saved: find it**, or paste the place yourself. Haven't played yet? Make the guide now, and it finds the save later.
+2. It lists what's in the save, and shows you what your AI will get.
+3. Your AI makes the guide, with a **map** that says which part of the save belongs to which achievement. The map is plain data. Nothing in it can run.
+4. Add the guide and press **Turn on**. You see every match first, and can untick the wrong ones.
+
+**A guide you already have.** Press **Make it read my save**, above the guide.
+
+**What can be read?** Many saves with names in them, including those of Unreal Engine, Unity and RPG Maker, and the settings files of older games. Some games lock their saves, and nothing can read those. Others have no names in them. For those there's **Learn while I play**: tick things by hand while you play, and your dashboard notes what the game wrote each time, for your AI to work out.
+
+**If it gets something wrong:**
+
+- Untick it, and it stays unticked.
+- **Undo** takes back what the save ticked, the last time or everything. What you ticked by hand stays.
+- When a save suddenly looks different, or the game was updated, the guide pauses and asks you first.
+
+**It never touches your game.** It only reads. Games that run with anti-cheat are ruled out, from a public list of over 1,000 games and by what's in the game's folder. That can't be complete, so don't use it for games you play online. [What happens to your save](PRIVACY.md#your-saves).
+
+**RetroAchievements.** Connect it with your username and key in **Make a guide**, and what you unlock in your emulator ticks your guide. Switch the emulator's own pop-ups off if you don't want both.
 
 ## Adding a finished guide
 You never need to open the file, or know what HTML is.

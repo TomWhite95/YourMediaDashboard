@@ -70,7 +70,9 @@ function loadBackend() {
     });
     const STATE = koffi.struct('XINPUT_STATE', { dwPacketNumber: 'uint32', Gamepad: GAMEPAD });
     const getState = lib.func('uint32 __stdcall XInputGetState(uint32 dwUserIndex, _Out_ XINPUT_STATE *pState)');
+    let setState = null; try { koffi.struct('XINPUT_VIBRATION', { l: 'uint16', r: 'uint16' }); setState = lib.func('uint32 __stdcall XInputSetState(uint32 dwUserIndex, _In_ XINPUT_VIBRATION *v)'); } catch (e) { /* no rumble then */ }
     backend = {
+      buzz(i, l, r) { if (setState) setState(i, { l, r }); },
       read(i) {
         const s = {};
         const rc = getState(i, s);
@@ -94,7 +96,7 @@ function start(getBindings, onStatus, onFrame) {
   const be = loadBackend();
   const status = { available: !!be, error: loadError, connected: [] };
   onStatus && onStatus(status);
-  if (!be) return { stop() {}, record() { return Promise.reject(new Error(loadError)); }, status: () => status };
+  if (!be) return { stop() {}, record() { return Promise.reject(new Error(loadError)); }, buzz: async () => {}, status: () => status };
   const connected = [false, false, false, false];
   const dets = [0, 1, 2, 3].map(() => new Map());
   let recorder = null, recResolve = null, lastScan = 0;
@@ -140,6 +142,12 @@ function start(getBindings, onStatus, onFrame) {
         recResolve = resolve;
         setTimeout(() => { if (recResolve === resolve) { recorder = null; recResolve = null; reject(new Error('No buttons pressed')); } }, timeoutMs);
       });
+    },
+    // A short nudge you can feel when nothing can be shown: [milliseconds on, off, on, ...]
+    async buzz(beats) {
+      if (!be.buzz) return; const all = connected.map((c, i) => c ? i : -1).filter(i => i >= 0);
+      for (let n = 0; n < beats.length; n++) { for (const i of all) try { be.buzz(i, n % 2 ? 0 : 22000, n % 2 ? 0 : 30000); } catch (e) {} await new Promise(r => setTimeout(r, beats[n])); }
+      for (const i of all) try { be.buzz(i, 0, 0); } catch (e) {}
     },
     status: () => status
   };

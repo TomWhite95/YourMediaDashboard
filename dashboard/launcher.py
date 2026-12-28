@@ -57,13 +57,27 @@ class Launcher:
         if not app: raise ValueError('That app was not found on this PC.')
         return self.remember({k: app[k] for k in ('id', 'name', 'appid') if k in app})
 
-    def choose_program(self):
+    def ask_program(self, caption, programs=True):
+        """The program somebody picks in a Windows dialog on this PC, or None when they close it."""
         if not WINDOWS: raise ValueError('Choosing a program works on Windows only.')
         if not self.dialog.acquire(blocking=False): raise ValueError('The window for choosing a program is already open. Look behind your browser.')
-        try: path = open_dialog()
+        try: path = open_dialog(caption, programs)
         finally: self.dialog.release()
         if not path: return None
         if not path.lower().endswith('.exe') or not Path(path).is_file(): raise ValueError('Choose a program that ends in .exe.')
+        return path
+
+    def ask_file(self, caption):
+        """Any file somebody picks in a Windows dialog on this PC, or None when they close it."""
+        if not WINDOWS: raise ValueError('Choosing a file works on Windows only.')
+        if not self.dialog.acquire(blocking=False): raise ValueError('The window for choosing a file is already open. Look behind your browser.')
+        try: path = open_dialog(caption, False, True)
+        finally: self.dialog.release()
+        return path if path and Path(path).is_file() else None
+
+    def choose_program(self):
+        path = self.ask_program('Choose your AI app')
+        if not path: return None
         stem = Path(path).stem
         if stem.lower() == 'claude': return self.remember({**CLAUDE[0], 'path': path})
         return self.remember({'id': 'exe', 'name': re.sub(r'[_-]+', ' ', stem)[:60], 'path': path})
@@ -204,16 +218,16 @@ def protocol_known(name):
     return any(ctypes.windll.shlwapi.AssocQueryStringW(0x1000, kind, name, None, None, ctypes.byref(size)) in (0, 1) and size.value > 1 for kind in (1, 21))
 
 
-def open_dialog():
+def open_dialog(caption, programs=True, any_file=False):
     class Ask(ctypes.Structure):
         _fields_ = [('size', w.DWORD), ('owner', w.HWND), ('instance', P), ('filter', P), ('custom', P), ('customSize', w.DWORD), ('filterIndex', w.DWORD), ('file', P), ('fileSize', w.DWORD), ('title', P), ('titleSize', w.DWORD),
                     ('folder', w.LPCWSTR), ('caption', w.LPCWSTR), ('flags', w.DWORD), ('offset', w.WORD), ('extension', w.WORD), ('defaultExtension', w.LPCWSTR), ('data', w.LPARAM), ('hook', P), ('template', P), ('reserved', P), ('reserved2', w.DWORD), ('flags2', w.DWORD)]
-    file, kinds = ctypes.create_unicode_buffer(4096), ctypes.create_unicode_buffer('Programs (*.exe)\0*.exe\0')
+    file, kinds = ctypes.create_unicode_buffer(4096), ctypes.create_unicode_buffer('All files (*.*)\0*.*\0' if any_file else 'Programs (*.exe)\0*.exe\0')
     # An invisible topmost owner keeps the dialog in front of the browser that asked for it.
     owner = user32.CreateWindowExW(0x8 | 0x80, 'STATIC', 'Your Media Dashboard', 0x80000000, 200, 200, 0, 0, None, None, None, None)
     folder = os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Programs')
-    ask = Ask(size=ctypes.sizeof(Ask), owner=owner, filter=ctypes.cast(kinds, P), filterIndex=1, file=ctypes.cast(file, P), fileSize=4096, folder=folder if os.path.isdir(folder) else None,
-              caption='Choose your AI app', flags=0x1000 | 0x800 | 0x8 | 0x4 | 0x80000)  # must exist, keep the working folder, hide read-only
+    ask = Ask(size=ctypes.sizeof(Ask), owner=owner, filter=ctypes.cast(kinds, P), filterIndex=1, file=ctypes.cast(file, P), fileSize=4096, folder=folder if programs and os.path.isdir(folder) else None,
+              caption=caption[:80], flags=0x1000 | 0x800 | 0x8 | 0x4 | 0x80000 | (0x10000000 if any_file else 0))  # must exist, keep the working folder, hide read-only
     to_front(owner)
     try:
         dialog = ctypes.WinDLL('comdlg32').GetOpenFileNameW; dialog.argtypes = [P]; dialog.restype = w.BOOL

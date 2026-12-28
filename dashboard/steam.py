@@ -309,7 +309,7 @@ def match(owned, items, links):
 
 # ---------------------------------------------------------------- guides that follow Steam's own achievements
 
-SLOT = re.compile(rb'<script\b[^>]*\bid=["\']steam-achievements["\'][^>]*>(.*?)</script>', re.S | re.I)
+SLOT = re.compile(rb'<script\b[^>]*\bid=["\'](steam|retro)-achievements["\'][^>]*>(.*?)</script>', re.S | re.I)
 _guides = {}
 
 
@@ -320,17 +320,19 @@ def guide_map(file):
     if _guides.get(str(file), (None,))[0] == stamp: return _guides[str(file)][1]
     value = None
     try:
-        found = SLOT.search(file.read_bytes()); raw = json.loads(found.group(1)) if found else None
+        found = SLOT.search(file.read_bytes()); raw = json.loads(found.group(2)) if found else None; retro = bool(found) and found.group(1).lower() == b'retro'
+        if retro and isinstance(raw, dict): raw['appid'] = raw.get('game')
         if isinstance(raw, dict) and type(raw.get('appid')) is int and 0 < raw['appid'] < 2 ** 32 and isinstance(raw.get('achievements'), list):
             rows, ids, apis = [], set(), set()
             for a in raw['achievements'][:5000]:
                 good = (isinstance(a, dict) and all(isinstance(a.get(k), str) and 0 < len(a[k].strip()) <= n for k, n in (('api', 200), ('id', 140), ('title', 300)))
                         and type(a.get('points')) in (int, float) and 0 <= a['points'] <= 100000 and abs(a['points'] * 1000 - round(a['points'] * 1000)) < 1e-6)
+                if retro and good and not a['api'].isdigit(): continue
                 if good and a['id'] not in ids and a['api'] not in apis:
                     ids.add(a['id']); apis.add(a['api']); rows.append({'api': a['api'], 'id': a['id'], 'title': a['title'].strip(), 'points': a['points'], 'toast': str(a.get('toast') or '')[:400]})
             whole = round(sum(r['points'] for r in rows), 3); total, count = raw.get('total'), raw.get('count')
             # Some guides have achievements of their own next to Steam's, and say how much there is in all.
-            if rows: value = {'appid': raw['appid'], 'achievements': rows, 'total': total if type(total) in (int, float) and whole <= total <= 1000000 else whole, 'count': count if type(count) is int and len(rows) <= count <= 10000 else len(rows)}
+            if rows: value = {'appid': -raw['appid'] if retro else raw['appid'], 'site': 'RetroAchievements' if retro else 'Steam', 'achievements': rows, 'total': total if type(total) in (int, float) and whole <= total <= 1000000 else whole, 'count': count if type(count) is int and len(rows) <= count <= 10000 else len(rows)}
     except (OSError, ValueError): pass
     if len(_guides) > 4000: _guides.clear()
     _guides[str(file)] = (stamp, value); return value

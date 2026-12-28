@@ -23,6 +23,7 @@ function load() {
     const QueryFullProcessImageNameW = kernel32.func('int __stdcall QueryFullProcessImageNameW(void *hProcess, uint32 dwFlags, _Out_ uint16 *lpExeName, _Inout_ uint32 *lpdwSize)');
     const CloseHandle = kernel32.func('int __stdcall CloseHandle(void *hObject)');
     const SetForegroundWindow = user32.func('int __stdcall SetForegroundWindow(GSO_HWND hWnd)');
+    const bringFront = user32.func('int __stdcall SetForegroundWindow(uintptr_t h)');
     const IsWindow = user32.func('int __stdcall IsWindow(GSO_HWND hWnd)');
     const IsIconic = user32.func('int __stdcall IsIconic(GSO_HWND hWnd)');
     const ShowWindow = user32.func('int __stdcall ShowWindow(GSO_HWND hWnd, int nCmdShow)');
@@ -50,6 +51,8 @@ function load() {
       // Freeze / unfreeze a game process while the overlay is open (so controller presses can't reach it).
       suspend(pid) { try { return withProc(pid, NtSuspendProcess); } catch (e) { return false; } },
       resume(pid) { try { return withProc(pid, NtResumeProcess); } catch (e) { return false; } },
+      // One of our own windows, by its number. Windows holds on to a game in front; a tap of Alt lifts that.
+      front(n) { try { if (bringFront(n)) return true; keybd_event(0x12, 0, 0, 0); keybd_event(0x12, 0, 2, 0); return !!bringFront(n); } catch (e) { return false; } },
       // Hand keyboard/mouse focus back to a window (the game) after the overlay closes.
       focus(h) {
         try {
@@ -111,6 +114,7 @@ function start(onChange, ownPids) {
     lastExternal: () => external,
     title: () => cur.h ? a.title(cur.h) : '',
     focusWindow: h => a.focus(h),
+    front: n => a.front(n),
     suspend: pid => a.suspend(pid),
     resume: pid => a.resume(pid)
   };

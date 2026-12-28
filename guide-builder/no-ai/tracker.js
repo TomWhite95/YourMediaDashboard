@@ -19,6 +19,7 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
     return [out, skipped];
   }
   try { const raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") S = tidy(raw)[0]; } catch {}
+  const SITE = GUIDE_DATA.appid < 0 ? "RetroAchievements" : "Steam";
   const locked = id => SteamSync.has.has(id);
 
   // ---- sealed ones: nobody has read them, not even whoever built this. Each opens once enough of the guide is earned.
@@ -53,7 +54,7 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
   function item(a) {
     const done = S.done[a.id], veil = a.hidden && !done && !shown.has(a.id), have = S.parts[a.id] || [], id = esc(a.id);
     if (shut(a)) return `<li class="item sealed" id="i-${id}"><div class="row"><i class="seal" aria-hidden="true">✦</i><span><b>Sealed achievement</b><em>Opens when you’ve earned ${a.sealed}% of this guide.</em></span><span class="g">${num(a.points)} G</span></div><div class="meta"><button class="link" type="button" data-unseal="${id}">Can’t wait? Open it now</button></div></li>`;
-    const meta = [a.sealed ? '<span class="own">Was sealed</span>' : "", a.sealed && a.spare && !done && !S.swap[a.id] ? `<button class="link" type="button" data-swap="${id}">Can’t be done in this game? Swap it</button>` : "", a.missable && !done ? '<span class="warn">Can be missed</span>' : "", locked(a.id) ? '<span class="own">From Steam</span>' : a.api ? '<span class="own">Steam ticks this one</span>' : "", done ? `<span>${esc(new Date(done).toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"}))}</span>` : "", veil ? `<button class="link" type="button" data-reveal="${id}">Hidden achievement: show it</button>` : ""].filter(Boolean).join("");
+    const meta = [a.sealed ? '<span class="own">Was sealed</span>' : "", a.sealed && a.spare && !done && !S.swap[a.id] ? `<button class="link" type="button" data-swap="${id}">Can’t be done in this game? Swap it</button>` : "", a.missable && !done ? '<span class="warn">Can be missed</span>' : "", locked(a.id) ? `<span class="own">From ${SITE}</span>` : a.api ? `<span class="own">${SITE} ticks this one</span>` : "", done ? `<span>${esc(new Date(done).toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"}))}</span>` : "", veil ? `<button class="link" type="button" data-reveal="${id}">Hidden achievement: show it</button>` : ""].filter(Boolean).join("");
     return `<li class="item ${done ? "done" : ""}" id="i-${id}"><label class="row"><input type="checkbox" data-id="${id}" ${done ? "checked" : ""} ${locked(a.id) ? "disabled" : ""}><span><b>${veil ? "Hidden achievement" : esc(a.title)}</b>${veil || !a.desc ? "" : `<em>${esc(a.desc)}</em>`}</span><span class="g">${num(a.points)} G</span></label>${meta ? `<div class="meta">${meta}</div>` : ""}${
       a.parts.length ? `<details class="sub" data-open="${id}" ${have.length && !done || opened.has(a.id) ? "open" : ""}><summary>${have.length} of ${a.parts.length}</summary><ul class="parts">${a.parts.map((p, n) => `<li><label><input type="checkbox" data-part="${id}" data-n="${n}" ${have.includes(n) ? "checked" : ""} ${locked(a.id) ? "disabled" : ""}><span>${esc(p)}</span></label></li>`).join("")}</ul></details>` : ""}</li>`;
   }
@@ -114,7 +115,7 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
       else if (act === "notify") { S.notify = !S.notify; b.textContent = S.notify ? "On" : "Off"; b.setAttribute("aria-pressed", S.notify); publish(); }
       else if (act === "import") el("set-file").click();
       else if (act === "export") { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([JSON.stringify({code: KEY, state: S}, null, 1)], {type: "application/json"})); a.href = u; a.download = KEY + "-progress.json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); say("Saved to your downloads."); }
-      else if (act === "reset" && confirm("Clear every tick in this guide?")) { S.done = {}; S.parts = {}; S.open = {}; S.swap = {}; S.last = ""; faces(); for (const id of SteamSync.has) earn(id); after(); say(SteamSync.has.size ? "Cleared. What Steam has unlocked stays." : "Cleared."); }
+      else if (act === "reset" && confirm("Clear every tick in this guide?")) { S.done = {}; S.parts = {}; S.open = {}; S.swap = {}; S.last = ""; faces(); for (const id of SteamSync.has) earn(id); after(); say(SteamSync.has.size ? `Cleared. What ${SITE} has unlocked stays.` : "Cleared."); }
     }
   });
   document.addEventListener("toggle", e => { const id = e.target.dataset?.open; if (id) e.target.open ? opened.add(id) : opened.delete(id); }, true);

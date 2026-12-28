@@ -20,16 +20,15 @@ call('game-now').then(g => {
   if (g.settings) { $('open').hidden = true; $('close').textContent = 'Cancel'; }
   draw(); const b = $('list').querySelector('button'); (b || $('find')).focus();
 });
-// A controller can do all of it: D-pad or stick moves, A presses, B goes back.
-let held = { a: true, b: true }, wait = 0;
+// A controller can do all of it: D-pad or stick moves, A presses, B goes back. The presses come from the overlay itself, so they
+// arrive while Windows still thinks the game is in front.
 const controls = () => [...document.querySelectorAll('button,input')].filter(e => e.offsetParent && !e.disabled);
-setInterval(() => {
-  if (!document.hasFocus()) { held = { a: true, b: true }; return; }
-  const g = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(Boolean); if (!g) return;
-  const b = i => !!(g.buttons[i] && g.buttons[i].pressed), ax = i => g.axes[i] || 0, now = Date.now();
-  const move = b(13) || b(15) || ax(1) > .6 || ax(0) > .6 ? 1 : b(12) || b(14) || ax(1) < -.6 || ax(0) < -.6 ? -1 : 0;
-  if (move && now > wait) { const list = controls(), at = list.indexOf(document.activeElement), e = list[(at + move + list.length) % list.length]; e.focus(); e.scrollIntoView({ block: 'nearest' }); wait = now + 200; } else if (!move) wait = 0;
-  if (b(0) && !held.a) { const e = document.activeElement; if (e && e.tagName === 'BUTTON') e.click(); }
-  if (b(1) && !held.b) call('game-later');
-  held = { a: b(0), b: b(1) };
-}, 60);
+let at = null;
+const mark = e => { if (at) at.classList.remove('pad'); at = e; e.classList.add('pad'); try { e.focus({ preventScroll: true }); } catch (x) {} e.scrollIntoView({ block: 'nearest' }); };
+window.gso.on('padkey', k => {
+  const list = controls(), now = list.includes(at) ? list.indexOf(at) : list.indexOf(document.activeElement);
+  if (k === 'a') { const e = list[now]; if (e && e.tagName === 'BUTTON') e.click(); return; }
+  const page = k === 'pagedown' || k === 'pageup' ? 8 : 1, dir = k === 'down' || k === 'right' || k === 'pagedown' ? 1 : -1;
+  if (list.length) mark(page > 1 ? list[Math.min(list.length - 1, Math.max(0, now + dir * page))] : list[(now + dir + list.length) % list.length]);
+});
+addEventListener('pointerdown', () => { if (at) { at.classList.remove('pad'); at = null; } }, true);

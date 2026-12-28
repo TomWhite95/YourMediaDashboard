@@ -7,7 +7,7 @@ Nothing is asked until the page is opened, and nothing about the person is sent.
 import json, os, re, threading, time, unicodedata, urllib.error, urllib.request
 from urllib.parse import unquote, urlsplit
 
-import guidein, guides
+import guidein, guides, playsync
 
 REPO = 'TomWhite95/YourMediaDashboard'
 HOME = f'https://github.com/{REPO}/issues/1'
@@ -102,7 +102,8 @@ def understand(issue):
     files += [(f'https://raw.githubusercontent.com/{REPO}/{m.group(1)}/{m.group(2)}', unquote(m.group(2).split('/')[-1])) for m in KEPT.finditer(body) if '..' not in unquote(m.group(2)).split('/')]
     files = [f for kind_ in KINDS for f in files if f[1].lower().endswith('.' + kind_)]
     needs = one('needs', 160); user = issue.get('user') if isinstance(issue.get('user'), dict) else {}
-    return {'n': issue['number'], 'game': (one('game') or game)[:150], 'platform': platform, 'type': kind or pick(guides.TYPES, one('type')), 'voice': pick(guides.VOICES, one('voice')) or one('voice', 60),
+    checked = any(isinstance(l, dict) and str(l.get('name', '')).lower() == 'guide-verified' for l in issue['labels'])  # only the project's owner can add it
+    return {'n': issue['number'], 'verified': checked, 'game': (one('game') or game)[:150], 'platform': platform, 'type': kind or pick(guides.TYPES, one('type')), 'voice': pick(guides.VOICES, one('voice')) or one('voice', 60),
             'by': one('by', 80) or line(user.get('login'), 80), 'needs': '' if re.match(r'(?:no|none|n a)\b', plain(needs)) else needs, 'sources': '' if plain(one('sources')) == 'listed inside the guide' else one('sources', 300), 'score': one('score', 120), 'about': one('about', 300), 'at': str(issue.get('created_at') or '')[:10],
             'file': files[0][0] if files else '', 'name': files[0][1][:200] if files else ''}
 
@@ -126,7 +127,7 @@ def listing(fresh=False):
         return _list['guides']
 
 
-def public(guide): return {**{k: v for k, v in guide.items() if k not in ('file', 'name')}, 'ready': bool(guide['file']), 'url': f'https://github.com/{REPO}/issues/{guide["n"]}'}
+def public(guide): return {**{k: v for k, v in guide.items() if k not in ('file', 'name', 'verified')}, 'ready': bool(guide['file']), 'url': f'https://github.com/{REPO}/issues/{guide["n"]}'}
 
 
 def take(number):
@@ -137,4 +138,5 @@ def take(number):
     raw = fetch(re.sub(r'^https://(?:raw\.githubusercontent|github)\.com', _TEST, guide['file']) if _TEST else guide['file'], guidein.LIMIT)
     out = guidein.read(guide['name'], raw)
     if not out['whole']: raise ValueError('The end of that guide is missing, so it was not added. Its page on GitHub may say more.')
+    playsync.came_from(raw, guide['verified'])  # a map from a guide nobody has checked is not used
     return {**out, 'game': out['game'] or guide['game'], 'by': guide['by']}

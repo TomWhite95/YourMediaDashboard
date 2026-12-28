@@ -8,6 +8,8 @@ const pad = require('./pad');
 const firstTime = require('./setup'), { guideKey } = firstTime;
 const fgMod = require('./foreground');
 const games = require('./games');
+let border = require('./borderless'), helper = require('./helper');
+const keys = require('./keys');
 const { NAV } = require('./nav');
 const { INJECT, STATUS_LINE, DIAG, LOOKUP, cleanTitle, latestAchievement, validPayload } = require('./capture');
 
@@ -17,7 +19,7 @@ if (process.env.GSO_KOFFI_CHECK === '1') { // packaging self-check: can the cont
   process.exit(0);
 }
 // Settings live in their own folder, so this never mixes with another overlay on the same PC.
-const { keepOld, switchLayout, isNew, meets, createTurns } = require('./turns.js');
+const { moveOver, switchLayout, isNew, meets, createTurns } = require('./turns.js');
 app.setPath('userData', process.env.GSO_USERDATA || path.join(app.getPath('appData'), 'Your Media Dashboard Overlay'));
 // --quit asks the copy that is running to close (see second-instance below); this one never opens.
 if (!TEST && (!app.requestSingleInstanceLock() || process.argv.includes('--quit'))) app.exit(0);
@@ -70,24 +72,37 @@ const DEFAULTS = {
   gameAllowed: [],               // browsers and video apps are left alone, except these
   gameNever: [],                 // programs that aren't games: never asked about, and no badge there
   names: {},                     // game name per guide page: { key: { name, rank } }; rank 9 = typed in Settings
+  borderlessOn: false,           // experimental: games that hold the whole screen can be made borderless, so that pop-ups show over them
+  borderlessAsk: true,           // say so when a game does that
+  borderlessRemember: true,      // and do it by itself the next time that game starts
+  borderlessBuzz: true,          // the controller rumbles twice as well: such a game may hide the pop-up that asks
+  borderlessHotkey: 'Control+Shift+J', // only listened for while a game is in front
+  borderlessPadCombo: ['BACK', 'LB'],  // View + LB: the same
+  borderlessGames: {},           // { 'mohaa.exe': true }: these do it by themselves
+  borderlessNever: [],           // and these are never asked about
+  borderlessHelpers: {},         // { 'game.exe': 'D:\\Games\\Old\\d3d9.dll' }: the helper sits next to these
+  helperSaid: [],                // games that were told their helper works
+  borderlessLeaving: [],         // helpers to take out as soon as their game has closed
+  borderlessTold: [],            // games whose question was shown again on the desktop
   padHoldMs: 500,
   startWithWindows: false,
   overlayBounds: null,
   last: null,                    // last active guide snapshot, shown at start-up
   setupDone: false,              // the first-time setup has been finished or skipped
   edge: 6,                       // how far the bar and the pop-ups are from the edge of the screen, in pixels. -1 = as before 4.1
-  layout: 0,                     // 1 = kept from before 4.1, 3 = the new layout. Written down at the first start
+  layout: 0,                     // 1 = kept from before 4.1 (moved over in 5.0), 3 = the new layout, or chosen since
+  layoutNews: false,             // moved over just now: said once
   layoutBefore: null             // what "Use the new layout" replaced, to go back to
 };
 let cfg = { ...DEFAULTS };
 const cfgPath = () => path.join(app.getPath('userData'), 'config.json');
 function loadCfg() {
-  let saved = null, unreadable = false;
-  try { saved = JSON.parse(fs.readFileSync(cfgPath(), 'utf8')); } catch (e) { unreadable = fs.existsSync(cfgPath()); }
-  // The defaults changed in 4.1. Anyone who already used the overlay keeps what they had, also where their file never said it.
-  const kept = keepOld(saved && typeof saved === 'object' ? saved : null, unreadable);
+  let saved = null;
+  try { saved = JSON.parse(fs.readFileSync(cfgPath(), 'utf8')); } catch (e) { /* nothing yet, or it can't be read */ }
+  const kept = moveOver(saved && typeof saved === 'object' ? saved : null);
   cfg = { ...DEFAULTS, ...saved, ...kept, setupDone: (TEST && !process.env.GSO_FIRST) || firstTime.alreadyUsed(saved) };
   Object.assign(cfg, games.tidy(cfg));
+  cfg.borderlessHelpers = Object.fromEntries(Object.entries(cfg.borderlessHelpers || {}).filter(([, file]) => helper.whose(file) === 'ours')); // the game may be gone, or the file
   if (kept.layout) writeCfg();
 }
 function writeCfg() {
@@ -259,8 +274,8 @@ function toastTick() {
     const i = hold ? toastQueue.findIndex(t => t.bypass) : 0;
     if (i < 0) break;
     const t = toastQueue.splice(i, 1)[0];
-    t.shownAt = Date.now(); t.until = t.shownAt + (t.note ? 6 : cfg.toastSeconds) * 1000; toastLive.push(t); changed = true;
-    t.sound = !t.note && !rang && cfg.soundMine ? 'mine' : null; if (!t.note) rang = true;
+    t.shownAt = Date.now(); t.until = t.shownAt + (t.note ? t.stay || 6 : cfg.toastSeconds) * 1000; toastLive.push(t); changed = true;
+    t.sound = t.ring && cfg.soundMine ? t.ring : !t.note && !rang && cfg.soundMine ? 'mine' : null; if (!t.note) rang = true;
     recentPopups.push(t.log = { title: t.title, victoryLine: t.quote ? t.quoteFrom : 'still looking', at: new Date().toISOString() }); recentPopups = recentPopups.slice(-6); }
   if (changed) sendToasts();
   friendTick(hold);
@@ -394,7 +409,29 @@ function startFriends() {
 const MARGIN = 14, SNAP = 24;
 // A full-screen game covers the taskbar, so there the edge is the screen's own. Otherwise things stay above the taskbar.
 const oldEdge = () => cfg.edge < 0, inFull = () => !oldEdge() && !!(fgState && fgState.fullscreen);
-const area = d => { d = d || screen.getPrimaryDisplay(); const w = TEST && global.__taskbar ? { ...d.bounds, height: d.bounds.height - global.__taskbar } : d.workArea; return inFull() ? d.bounds : w; };
+// In a windowed game the edges are the edges of that window. gameBox: the part the game draws in, or null.
+let gameBox = null;
+const MIN_BOX = { width: TOAST_W + 20, height: 360 };
+const touches = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+function boxOf(f) {
+  if (!f || !f.h || f.exe === 'desktop' || !knownGame(f)) return null;
+  let b = border.inside(f.h); if (!b || b.width < 50) return null; if (process.platform === 'win32') b = screen.screenToDipRect(null, b);
+  const d = screen.getDisplayMatching(b).bounds, x = Math.max(b.x, d.x), y = Math.max(b.y, d.y), right = Math.min(b.x + b.width, d.x + d.width), bottom = Math.min(b.y + b.height, d.y + d.height);
+  if (right - x >= d.width - 4 && bottom - y >= d.height - 4 && d.x === screen.getPrimaryDisplay().bounds.x && d.y === screen.getPrimaryDisplay().bounds.y) return null; // the whole screen: as always
+  return right - x < MIN_BOX.width || bottom - y < MIN_BOX.height ? null : { x, y, width: right - x, height: bottom - y };
+}
+function boxTick() {
+  if (!fgCtl || !fgCtl.available || blBusy) return;
+  for (const [w, n] of [[toastWin, toastLive.length], [friendWin, friendLive.length], [askWin, 1]]) if (n && w && !w.isDestroyed() && w.isVisible()) w.moveTop();
+  const f = fgCtl.foreground(); keyFront = !!f && !ownPids().includes(f.pid) && surelyGame(f); if (!f || ownPids().includes(f.pid)) return; // the overlay itself is in front: the game is still where it was
+  const now = boxOf(f), windowed = !f.fullscreen && isPlayed(f) && knownGame(f);
+  if (fgState && games.exeName(fgState.exe) === games.exeName(f.exe) && !!fgState.windowed !== windowed) { fgState.windowed = windowed; noticeGame(); updateBadgeVisibility(); pushState(); }
+  if (JSON.stringify(now) === JSON.stringify(gameBox)) return;
+  gameBox = now; if (!drag) placeBadge(); placeToasts(); if (askWin && !askWin.isDestroyed()) askWin.setBounds(askPlace(askWin.getBounds().height));
+}
+setInterval(() => { try { boxTick(); } catch (e) {} }, 400);
+const playing = f => !!(f && (f.fullscreen || f.windowed));
+const area = d => { if (!d && gameBox) return gameBox; d = d || screen.getPrimaryDisplay(); const w = TEST && global.__taskbar ? { ...d.bounds, height: d.bounds.height - global.__taskbar } : d.workArea; return inFull() ? d.bounds : w; };
 const barGap = () => oldEdge() ? MARGIN : cfg.edge - 6;  // the window is 6 px bigger than the bar on every side
 const popGap = () => oldEdge() ? MARGIN - 8 : cfg.edge - 8; // and 8 px bigger than a pop-up
 // ------------------------------------------------------------------ the pop-up and the G bar, in turns (the order is in turns.js)
@@ -452,7 +489,7 @@ const turns = createTurns({
 let toastMore = 0;
 const behind = () => (!turnsOn() && cfg.toastMany) || popupsWait() ? 0 : toastQueue.filter(t => !t.note).length;
 function startPop(t) {
-  t.shownAt = Date.now(); t.until = t.shownAt + (t.note ? 6 : cfg.toastSeconds) * 1000; t.sound = !t.note && cfg.soundMine ? 'mine' : null;
+  t.shownAt = Date.now(); t.until = t.shownAt + (t.note ? t.stay || 6 : cfg.toastSeconds) * 1000; t.sound = t.ring && cfg.soundMine ? t.ring : !t.note && cfg.soundMine ? 'mine' : null;
   recentPopups.push(t.log = { title: t.title, victoryLine: t.quote ? t.quoteFrom : 'still looking', at: new Date().toISOString() }); recentPopups = recentPopups.slice(-6);
 }
 // Fades the bar in or out. It never takes focus: showInactive, on a window that can't be focused.
@@ -525,13 +562,13 @@ function resetBadgePosition() { dragEnd(false); const d = dockOn(); cfg.badgePos
 let fgCtl = null, fgState = null, override = null, lastAllow = null;
 function autoAllows() { return cfg.badgeAutoHide === 'earned' ? false : inPlay(); } // earned: by itself never, only when it's its turn
 function inPlay() {
-  if (cfg.badgeAutoHide === 'earned') return !!(fgState && fgState.fullscreen);
+  if (cfg.badgeAutoHide === 'earned') return playing(fgState);
   if (overlay && !overlay.isDestroyed() && overlay.isVisible()) return true;
   if (cfg.badgeAutoHide === 'always' || !fgCtl || !fgCtl.available) return true; // no detection: just show
   const f = fgState || {};
   if (cfg.gameNever.includes(games.exeName(f.exe)) || (f.fullscreen && firstTime.leftAlone(f.exe, cfg.gameAllowed))) return false; // you said it isn't a game, or it's a browser or a film
   if (cfg.badgeAutoHide === 'games') return !!f.exe && (cfg.gameList.includes(f.exe) || games.has(cfg.gameLinks, f.exe));
-  return !!f.fullscreen;
+  return playing(f);
 }
 function badgeShownNow() { return !!cfg.badgeVisible && (override === 'shown' || autoAllows()); }
 function updateBadgeVisibility() {
@@ -565,7 +602,7 @@ function toggleBadge() {
 }
 function onForeground(f) {
   const wasFull = inFull();
-  fgState = { fullscreen: !!f.fullscreen, exe: f.exe || '', pid: f.pid || 0, title: f.title || '' };
+  fgState = { fullscreen: !!f.fullscreen, exe: f.exe || '', pid: f.pid || 0, title: f.title || '', windowed: !f.fullscreen && isPlayed(f) && knownGame(f) };
   noticeGame();
   if (f.fullscreen && f.exe && !['desktop', 'explorer.exe'].includes(f.exe)) {
     const seen = [f.exe, ...cfg.seenApps.filter(x => x !== f.exe)].slice(0, 12);
@@ -672,10 +709,10 @@ const frozenPath = () => path.join(app.getPath('userData'), 'frozen.json');
 function freezeCandidate() {
   if (!fgCtl || !fgCtl.suspend || !fgCtl.foreground) return null;
   const cur = fgCtl.foreground();
-  const pick = cur && cur.pid && !ownPids().includes(cur.pid) ? cur : null;
+  const last = fgCtl.lastExternal && fgCtl.lastExternal(), pick = cur && cur.pid && !ownPids().includes(cur.pid) ? cur : cur && cur.pid && last && last.exe && playing(fgState) && fgState.exe === last.exe ? last : null;
   if (!pick || !pick.exe || NEVER_FREEZE.has(pick.exe) || firstTime.leftAlone(pick.exe, cfg.gameAllowed) || cfg.freezeExclude.includes(pick.exe) || cfg.gameNever.includes(pick.exe)) return null;
   // Only something you were playing: full screen, or on your games list.
-  if (!(pick.fullscreen || (fgState && fgState.fullscreen && fgState.exe === pick.exe) || cfg.gameList.includes(pick.exe))) return null;
+  if (!(pick.fullscreen || (playing(fgState) && fgState.exe === pick.exe) || cfg.gameList.includes(pick.exe))) return null;
   return { pid: pick.pid, exe: pick.exe };
 }
 function freezeGame(target) {
@@ -715,6 +752,13 @@ function safetyResume() { try { unfreezeGame('quit'); } catch (e) {} }
 process.on('exit', safetyResume);
 process.on('uncaughtException', e => { safetyResume(); console.error(e); });
 
+// Windows doesn't let a program step in front of a game just like that. Asked before the game is paused: a paused one can't let go.
+function takeFront(w) {
+  if (!fgCtl || !fgCtl.front || !w || w.isDestroyed()) return;
+  const cur = fgCtl.foreground(); if (cur && cur.pid && ownPids().includes(cur.pid)) return;
+  try { fgCtl.front(w.getNativeWindowHandle().readBigUInt64LE(0)); } catch (e) {}
+}
+const picking_ = () => !!pickWin && !pickWin.isDestroyed();
 function showOverlay() {
   askLook();
   if (!overlay) return;
@@ -725,7 +769,7 @@ function showOverlay() {
   updateBadgeVisibility();
   overlay.setAlwaysOnTop(true, 'screen-saver');
   overlay.moveTop();
-  overlay.focus();
+  overlay.focus(); takeFront(overlay);
   if (pendingFreeze) freezeGame(pendingFreeze);
   pushState();
 }
@@ -743,7 +787,7 @@ let lastFocusReturn = null;
 function toggleOverlay() {
   if (setupWin && !setupWin.isDestroyed() && setupWin.isVisible()) { setupWin.webContents.send('gso:pressed', true); return; } // trying the shortcut out during setup
   if (overlay && overlay.isVisible()) return hideOverlay();
-  if (pickWin && !pickWin.isDestroyed()) { pickWin.focus(); return; }
+  if (pickWin && !pickWin.isDestroyed()) { pickWin.focus(); takeFront(pickWin); return; }
   if (askWin) return pickGame(); // the card is up: a keyboard or controller answers it this way
   if (!cfg.setupDone) return openSetup();
   showOverlay();
@@ -758,7 +802,7 @@ setInterval(() => {
 // Re-assert top-most every few seconds; some games push themselves above other windows.
 setInterval(() => {
   for (const w of [badge, overlay]) if (w && !w.isDestroyed() && w.isVisible()) w.setAlwaysOnTop(true, 'screen-saver');
-  if (frozen && (!overlay || overlay.isDestroyed() || !overlay.isVisible()) && !hiding) unfreezeGame('watchdog'); // never leave a game paused
+  if (frozen && (!overlay || overlay.isDestroyed() || !overlay.isVisible()) && !hiding && !picking_()) unfreezeGame('watchdog'); // never leave a game paused
 }, 4000);
 
 // ------------------------------------------------------------------ score capture from your guides
@@ -901,8 +945,18 @@ function navCmd(cmd, arg) {
   }).catch(() => {});
   return navQueue;
 }
+function pickFrame(f) {
+  const B = pad.BUTTONS, m = f.mask, down = m & ~navPrev, T = 20000, send = k => pickWin.webContents.send('gso:padkey', k); navPrev = m;
+  if (m & B.BACK) { navRep.dir = null; return; } // still holding the buttons that opened it
+  if (down & B.B) { laterGame(); return; }
+  if (down & B.A) { send('a'); return; }
+  if (down & (B.LB | B.LT)) send('pageup'); if (down & (B.RB | B.RT)) send('pagedown');
+  const dir = (m & B.DPAD_UP || f.ly > T) ? 'up' : (m & B.DPAD_DOWN || f.ly < -T) ? 'down' : (m & B.DPAD_LEFT || f.lx < -T) ? 'left' : (m & B.DPAD_RIGHT || f.lx > T) ? 'right' : null;
+  if (!dir) navRep.dir = null; else if (navRep.dir !== dir) { navRep = { dir, next: f.now + 380 }; send(dir); } else if (f.now >= navRep.next) { navRep.next = f.now + 130; send(dir); }
+}
 function onPadFrame(f) {
   lastPadFrame = { ...f, seen: Date.now() };
+  if (cfg.padNav && picking_()) return pickFrame(f);
   if (settingsView && cfg.padNav && overlay.isVisible() && (f.mask & ~navPrev & pad.BUTTONS.B) && !(f.mask & pad.BUTTONS.BACK)) { navPrev = f.mask; closeSettings(); return; } // B leaves the settings
   if (!navOn()) { navPrev = f.mask; navRep.dir = null; scrollAcc = 0; return; }
   const B = pad.BUTTONS, m = f.mask, down = m & ~navPrev;
@@ -959,18 +1013,26 @@ function setActive(r) {
 }
 
 // ------------------------------------------------------------------ hotkeys
-let hotkeyErrors = [];
+let hotkeyErrors = [], keyWatch = [], borderWatch = null, keyFront = false;
+// The same shortcuts, for games that keep the keyboard to themselves (keys.js). One that belongs to another program stays that program's.
+const keyDown = () => TEST && global.__keys ? vk => global.__keys.includes(vk) : keys.load() && keys.load().down;
+setInterval(() => {
+  const all = borderWatch ? [...keyWatch, borderWatch] : keyWatch; if (!keyFront) { for (const w of all) w.rest(); return; }
+  const down = keyDown(); if (down) for (const w of all) w.look(down, Date.now());
+}, 25);
 function registerHotkeys() {
-  globalShortcut.unregisterAll();
+  globalShortcut.unregisterAll(); borderKey = null; keyWatch = [];
   hotkeyErrors = [];
   const reg = (acc, fn, name) => {
     if (!acc) return;
-    try { if (!globalShortcut.register(acc, fn)) hotkeyErrors.push(`${name} (${acc}) is already used by another app.`); }
+    const w = new keys.Watch(acc, fn);
+    try { if (globalShortcut.register(acc, () => { w.windows(Date.now()); fn(); })) keyWatch.push(w); else hotkeyErrors.push(`${name} (${acc}) is already used by another app.`); }
     catch (e) { hotkeyErrors.push(`${name} (${acc}) isn't a valid shortcut.`); }
   };
   reg(cfg.keyHotkey, toggleOverlay, 'Show/hide overlay');
   reg(cfg.dismissHotkey, () => dismissPopups(), 'Dismiss pop-ups');
   reg(cfg.badgeHotkey, toggleBadge, 'Bring out or put away the G bar');
+  borderListen();
   return hotkeyErrors;
 }
 let padStatus = { available: false, error: null, connected: [] };
@@ -978,6 +1040,7 @@ function startPad() {
   padCtl = pad.start(() => cfg.padEnabled ? [
     { id: 'overlay', combo: cfg.padCombo, holdMs: cfg.padHoldMs, fire: toggleOverlay },
     { id: 'badge', combo: cfg.badgePadCombo, holdMs: cfg.padHoldMs, fire: toggleBadge },
+    ...(cfg.borderlessOn ? [{ id: 'borderless', combo: cfg.borderlessPadCombo, holdMs: cfg.padHoldMs, fire: () => goBorderless() }] : []),
     { id: 'dismiss', combo: cfg.dismissPadCombo, holdMs: Math.min(cfg.padHoldMs, 200), fire: () => dismissPopups() }
   ] : [], s => {
     padStatus = { ...s };
@@ -985,6 +1048,120 @@ function startPad() {
     pushState();
   }, onPadFrame);
 }
+
+// ------------------------------------------------------------------ games that hold the whole screen
+let borderKey = null, bl = { pid: 0 }, blBusy = false, blLater = null, blFront = false;
+const keysText = acc => String(acc || '').replace(/Control/g, 'Ctrl').replace(/\+/g, ' + ');
+const borderKeys = () => [cfg.padEnabled && pad.label(cfg.borderlessPadCombo), keysText(cfg.borderlessHotkey)].filter(Boolean).join(' or ');
+const borderNote = (title, desc, more = {}) => { toastQueue.push({ uid: ++toastUid, bypass: true, note: 'Full screen', id: 'borderless', title, desc, game: '', points: null, quote: '', stay: 9, born: Date.now(), ...more }); toastTick(); };
+// Browsers and editors use these keys too, so they are only taken while a game is in front.
+function borderListen() {
+  const want = cfg.borderlessOn && blFront && cfg.borderlessHotkey || null; if (want === borderKey) return;
+  if (borderKey) try { globalShortcut.unregister(borderKey); } catch (e) {}
+  borderKey = null; borderWatch = null; if (!want) return;
+  const w = new keys.Watch(want, () => goBorderless());
+  try { if (globalShortcut.register(want, () => { w.windows(Date.now()); goBorderless(); })) { borderKey = want; borderWatch = w; } } catch (e) {}
+}
+const isPlayed = f => { const exe = games.exeName(f && f.exe); return !!exe && firstTime.isGame({ fullscreen: true, exe }, cfg.gameAllowed) && !cfg.gameNever.includes(exe); };
+// Something you play, also when it's in a window: it has a walkthrough, sits in a shop's games folder, or was made borderless before.
+const knownGame = f => { const exe = games.exeName(f && f.exe); return !!exe && (games.has(cfg.gameLinks, exe) || games.has(cfg.borderlessGames, exe) || games.has(cfg.borderlessHelpers, exe) || !!(nowGame && nowGame.exe === exe && nowGame.held) || border.done(f.pid) || border.fromShop(f.pid)); };
+const surelyGame = f => isPlayed(f) && (f.fullscreen || games.has(cfg.borderlessGames, games.exeName(f.exe)) || games.has(cfg.gameLinks, games.exeName(f.exe)) || cfg.seenApps.includes(f.exe) || border.done(f.pid) || border.fromShop(f.pid));
+function borderTick() {
+  if (!fgCtl || !fgCtl.available || blBusy) return;
+  const f = fgCtl.foreground(); if (!f || ownPids().includes(f.pid)) return;
+  blFront = surelyGame(f); borderListen(); if (!cfg.borderlessOn) return;
+  if (!isPlayed(f)) { // back on the desktop: what a game may have hidden is said here, once for each game
+    if (blLater && !frozen) { const l = blLater; blLater = null; if (!cfg.borderlessTold.includes(l.exe)) { cfg.borderlessTold = [...cfg.borderlessTold, l.exe].slice(-200); saveCfg(); borderNote(l.title, l.desc); } }
+    return;
+  }
+  const exe = games.exeName(f.exe);
+  if (f.pid !== bl.pid) bl = { pid: f.pid, exe, since: Date.now(), seen: 0, asked: false };
+  if (!bl.checked && Date.now() - bl.since > 6000 && games.has(cfg.borderlessHelpers, exe) && !cfg.helperSaid.includes(exe)) {
+    const l = border.look(f.h); if (l && l.kind === 'borderless') { bl.checked = true; cfg.helperSaid = [...cfg.helperSaid, exe].slice(-200); saveCfg(); borderNote('It’s borderless now', `The helper works. ${borderKeys()} twice takes it out again.`); return; }
+  }
+  if (bl.asked || Date.now() - bl.since < 3000 || border.done(f.pid) || cfg.borderlessNever.includes(exe)) return;
+  const auto = cfg.borderlessRemember && games.has(cfg.borderlessGames, exe), l = border.look(f.h);
+  if (!l || !(l.kind === 'exclusive' || auto && l.kind === 'windowed')) { bl.seen = 0; return; }
+  if (++bl.seen < 2) return; // twice in a row: games change their window about while they start
+  if (auto) { bl.asked = true; goBorderless(true); return; }
+  if (!cfg.borderlessAsk || Date.now() - bl.since < 8000) return;
+  bl.asked = true; const s = l.screen.usual || l.screen, size = `${s.w} × ${s.h}`;
+  const help = helper.inspect(f.pid, border.guarded); bl.helps = help.ok && !help.there ? f.pid : 0;
+  if (bl.helps) borderNote('Make it borderless?', `Press ${borderKeys()}. If this game won’t let go of the screen, that adds a small file next to it (${helperFile(help)}), and you start the game again. You’ll feel one long buzz then. Only for games you play offline or in single player.`, { ring: 'friend', stay: 16 });
+  else borderNote('Make it borderless?', `This game holds the whole screen, so pop-ups may not show over it. Press ${borderKeys()} to have it fill the screen at ${size} instead.`, { ring: 'friend', stay: 12 });
+  blLater = { exe, title: `Make ${exe.replace(/\.exe$/, '')} borderless?`, desc: `It holds the whole screen, so pop-ups may not show over it. Next time you’re in it, press ${borderKeys()}. ${size}, like your screen.${bl.helps ? ` If it won’t let go, that adds a small file next to the game (${helperFile(help)}). One long buzz means: start the game again.` : ''}` };
+  if (cfg.borderlessBuzz && padCtl) padCtl.buzz([120, 120, 120]);
+}
+setInterval(borderTick, 1000);
+// Moved to the new layout: said once, in words that also help when you don't like it.
+function layoutNews() {
+  if (!cfg.layoutNews) return; cfg.layoutNews = false; saveCfg();
+  borderNote('Your overlay has a new look', `The G bar sits under the bottom of the screen now.${cfg.badgeHotkey ? ` ${keysText(cfg.badgeHotkey)} brings it out.` : ''} Rather have it as it was? Press Go back to how I had it, in the overlay’s settings.`, { note: 'Your Overlay', stay: 14 });
+}
+setTimeout(layoutNews, TEST ? 2500 : 6000);
+const WHY = {
+  locked: ['This game won’t let go of the screen', 'Set it to windowed in its own options, or look up “windowed” for it on PCGamingWiki. Then press the same buttons again.'],
+  older: ['This game won’t let go of the screen', 'It’s an early 3D game, from before Direct3D 8, so the helper can’t do it either. Set it to windowed in its own options, or look up “windowed” for it on PCGamingWiki.'],
+  taken: ['This game has a mod in that place', 'There’s already a file where the helper would go, so it’s left alone. Set the game to windowed in its own options.'],
+  refused: ['The helper wasn’t added', 'Windows, or your antivirus, didn’t allow it. Nothing was changed.'],
+  admin: ['Windows doesn’t allow it', 'This game runs as administrator, and Your Overlay doesn’t. Start the game without that, and try again.'],
+  anticheat: ['Not for this game', 'It has anti-cheat, so its window is left alone.'],
+  gone: ['The game wasn’t in front', 'Go back to it, and press the same buttons again.'], none: ['Borderless didn’t start', '']
+};
+// A game that knows no Alt + Enter gets a helper next to it: one file, only after a second press, and out again the same way.
+let blHelp = null; // { pid, until, do: 'add' | 'remove', info }
+const helperFile = i => i.kind === 'ddraw' ? 'ddraw.dll and ddraw.ini' : i.kind + '.dll';
+function helperKeep() { saveCfg(); toSettings('borderless', { borderlessHelpers: cfg.borderlessHelpers, borderlessLeaving: cfg.borderlessLeaving }); }
+function helperOffer(pid, exe, i) {
+  if (i.there) { blHelp = { pid, exe, do: 'remove', info: i, until: Date.now() + 60000 }; return ['The helper doesn’t work for this game', `Press ${borderKeys()} again to take it out. Then set the game to windowed in its own options.`]; }
+  blHelp = { pid, exe, do: 'add', info: i, until: Date.now() + 3600000 };
+  return ['This one needs a helper', `It can’t be asked to let go. The helper is one small file next to the game, ${helperFile(i)}, that makes it start borderless. Press ${borderKeys()} again to add it. Only for games you play offline or in single player.`];
+}
+async function helperPress(pid) {
+  const o = blHelp; if (!o || o.pid !== pid || Date.now() > o.until) return false; blHelp = null;
+  if (o.do === 'remove') { helperOut(o.exe, o.info.file); borderNote('The helper goes when the game closes', `${borderKeys()} offers it again.`); return true; }
+  const r = await helper.add(o.info);
+  if (r.ok) { cfg.borderlessHelpers[o.exe] = o.info.file; cfg.borderlessLeaving = cfg.borderlessLeaving.filter(x => x !== o.info.file); helperKeep(); blLater = { exe: o.exe + '+', title: 'Now start the game again', desc: 'The helper is in place. From now on it opens borderless.' }; cfg.borderlessTold = cfg.borderlessTold.filter(x => x !== o.exe + '+'); borderNote('Added. Now quit the game and start it again', 'From then on it opens borderless, every time.', { stay: 12, ring: 'friend' }); if (cfg.borderlessBuzz && padCtl) padCtl.buzz([900]); }
+  else borderNote(...(WHY[r.why] || WHY.refused));
+  return true;
+}
+function helperOut(exe, file) { if (file && !cfg.borderlessLeaving.includes(file)) cfg.borderlessLeaving.push(file); delete cfg.borderlessHelpers[exe]; cfg.helperSaid = cfg.helperSaid.filter(x => x !== exe); helperKeep(); helperTick(); }
+let helperBusy = false;
+async function helperTick(ask = null) {
+  if (helperBusy || !cfg.borderlessLeaving.length) return; helperBusy = true;
+  try { const left = []; for (const f of cfg.borderlessLeaving) if (await helper.remove(f, ask) === 'busy') left.push(f); if (left.length !== cfg.borderlessLeaving.length) { cfg.borderlessLeaving = left; helperKeep(); } } catch (e) {} finally { helperBusy = false; }
+}
+setInterval(() => helperTick(), 5000);
+async function goBorderless(byItself = false) {
+  if (blBusy || !cfg.borderlessOn || !fgCtl || !fgCtl.available) return;
+  const f = fgCtl.foreground(); if (!f || !f.h || ownPids().includes(f.pid) || !isPlayed(f)) return;
+  const exe = games.exeName(f.exe); blBusy = true; bl = { ...bl, pid: f.pid, exe, asked: true }; blLater = null;
+  try {
+    if (border.done(f.pid)) { if (byItself) return; delete cfg.borderlessGames[exe]; saveCfg(); await border.undo(f.pid); borderNote('Back to how it was', `${borderKeys()} makes it borderless again.`); return; }
+    if (!byItself && await helperPress(f.pid)) return;
+    const now = border.look(f.h);
+    const has = now && now.kind === 'borderless' && !byItself ? helper.inspect(f.pid, border.guarded) : null;
+    if (has && has.there) { blHelp = { pid: f.pid, exe, do: 'remove', info: has, until: Date.now() + 30000 }; borderNote('It’s borderless, with the helper', `Press ${borderKeys()} again to take the helper out. That counts from the next start.`); return; }
+    if (now && now.kind === 'borderless') { if (!byItself) borderNote('It’s borderless already', 'Pop-ups can show over this game. If you never see any, press Alt + Enter in the game, and then these buttons again.'); return; }
+    // A 2D game changed the screen's own resolution. Changing that back from here would leave a small picture, so it gets the helper at once.
+    const two = now && now.kind === 'exclusive' && !byItself ? helper.inspect(f.pid, border.guarded) : null;
+    const r = two && two.ok && two.kind === 'ddraw' ? { ok: false, why: 'locked' } : await border.force(f.h, f.pid);
+    if (r.ok) {
+      const first = !games.has(cfg.borderlessGames, exe); if (cfg.borderlessRemember && first) { cfg.borderlessGames[exe] = true; cfg.borderlessNever = cfg.borderlessNever.filter(x => x !== exe); saveCfg(); }
+      if (!byItself) borderNote(`Borderless, at ${r.w} × ${r.h}`, `${borderKeys()} again puts it back.${cfg.borderlessRemember && first ? ' It does this by itself from now on.' : ''} Picture too small? Set the game’s own resolution to ${r.w} × ${r.h}.`);
+    } else {
+      const i = r.why === 'locked' ? helper.inspect(f.pid, border.guarded) : null, no = i && !i.ok ? i.why : r.why;
+      if (i && i.ok && !i.there && !byItself && bl.helps === f.pid) { blHelp = { pid: f.pid, exe, do: 'add', info: i, until: Date.now() + 60000 }; await helperPress(f.pid); return; } // the message said so before you pressed
+      const [title, desc] = i && i.ok ? helperOffer(f.pid, exe, i) : WHY[no] || WHY.none; if (r.why === 'anticheat' && !cfg.borderlessNever.includes(exe)) { cfg.borderlessNever.push(exe); saveCfg(); }
+      if (!byItself || r.why === 'locked') { borderNote(title, desc, i && i.ok ? { stay: 14 } : {}); if (cfg.borderlessBuzz && padCtl && !byItself) padCtl.buzz([500]); if ((r.why === 'locked' || r.why === 'admin') && !(i && i.ok)) { blLater = { exe, title, desc }; cfg.borderlessTold = cfg.borderlessTold.filter(x => x !== exe); } }
+    }
+  } catch (e) { borderNote(...WHY.none); }
+  finally { blBusy = false; toSettings('borderless', { borderlessGames: cfg.borderlessGames, borderlessNever: cfg.borderlessNever }); setTimeout(() => { placeBadge(); placeToasts(); }, 300); }
+}
+function borderForget(exe) {
+  if (exe === '*') { helperTick(helper.asWindows); return; }
+  if (games.has(cfg.borderlessHelpers, exe)) { const file = cfg.borderlessHelpers[exe]; helperOut(exe, file); setTimeout(() => helperTick(helper.asWindows), 300); return; }
+  delete cfg.borderlessGames[exe]; cfg.borderlessNever = cfg.borderlessNever.filter(x => x !== exe); cfg.borderlessTold = cfg.borderlessTold.filter(x => x !== exe); saveCfg(); }
 
 // ------------------------------------------------------------------ light or dark, as the dashboard is
 const isDark = () => cfg.look === 'dark' || (cfg.look === 'auto' && nativeTheme.shouldUseDarkColors), paper = () => isDark() ? '#1d1b19' : '#f6f1ea';
@@ -1021,8 +1198,9 @@ function closeSettings() {
 
 // ------------------------------------------------------------------ first-time setup
 // With the first full-screen game, a small card offers it. It never takes the keyboard from the game.
-let setupLater = false, cardTimer = null;
+let setupLater = false, cardTimer = null, cardWait = null;
 function showCard() {
+  if (holdsScreen()) { clearTimeout(cardWait); cardWait = setTimeout(() => { if (firstTime.shouldOffer({ done: cfg.setupDone, later: setupLater, f: fgState, allowed: cfg.gameAllowed })) showCard(); }, 2000); return; }
   if (cardWin || (setupWin && !setupWin.isDestroyed())) return;
   const d = screen.getPrimaryDisplay().workArea, W = 400, H = 248;
   cardWin = new BrowserWindow({
@@ -1071,7 +1249,7 @@ let askWin = null, askTimer = null, pickWin = null, nowGame = null; // nowGame: 
 const titleNow = g => { let t = ''; try { t = (fgCtl && fgCtl.title && fgCtl.title()) || ''; } catch (e) {} return t || g.title || ''; };
 // The title of a program that plays several games. Another game has started when it names something new, and keeps doing so.
 function readTitle(g) {
-  if (!g || !fgState || !fgState.fullscreen || games.exeName(fgState.exe) !== g.exe || !games.shared(cfg, g.exe)) return;
+  if (!g || !playing(fgState) || games.exeName(fgState.exe) !== g.exe || !games.shared(cfg, g.exe)) return;
   const title = titleNow(g), key = games.meaning(g.exe, title).key;
   if (key !== g.key) { g.key = key; g.keyAt = Date.now(); }
   g.title = title;
@@ -1084,30 +1262,37 @@ function readTitle(g) {
   }
 }
 function noticeGame() {
-  if (firstTime.isGame(fgState, cfg.gameAllowed)) {
+  if (firstTime.isGame(fgState, cfg.gameAllowed) || fgState.windowed) {
     const exe = games.exeName(fgState.exe);
     if (!nowGame || nowGame.exe !== exe || (fgState.pid && nowGame.pid && nowGame.pid !== fgState.pid)) { closeAsk(); nowGame = { exe, pid: fgState.pid, title: fgState.title, since: Date.now(), settled: false, tries: 0 }; }
-  } else closeAsk(); // back at the desktop: it returns with the game, unless you've answered
+  } else if (!(nowGame && nowGame.held && games.exeName(fgState.exe) === nowGame.exe)) closeAsk(); // back at the desktop: it returns with the game, unless you've answered
 }
 async function listGames() {
   if (await letIn() !== 'yes') return null;
   const r = await askSite('/api/items?type=games');
   return r.ok ? games.choices((await r.json()).items) : null;
 }
+// Not over a game that holds the whole screen: you couldn't click it. It comes once the game is borderless or in a window.
+const holdsScreen = () => cfg.borderlessOn && (blBusy || exclusiveNow());
+const exclusiveNow = () => { const f = fgCtl && fgCtl.available && fgCtl.foreground(); if (!f || !f.h) return false; let l = null; try { l = border.look(f.h); } catch (e) {} return !!l && l.kind === 'exclusive'; };
+const inFront = g => !!fgState && games.exeName(fgState.exe) === g.exe && (playing(fgState) || !!g.held);
 const inTheWay = () => !!(overlay && overlay.isVisible()) || !!(setupWin && !setupWin.isDestroyed()) || !!cardWin || !!askWin || !!(pickWin && !pickWin.isDestroyed());
 let lookingAt = null;
 async function gameTick() {
   const g = nowGame; readTitle(g);
   // A few seconds' grace: launchers and intro screens come and go.
   if (!g || g.settled || lookingAt || !cfg.setupDone || !cfg.url || inTheWay() || Date.now() - g.since < 3500 || Date.now() < (g.wait || 0)) return;
-  if (!fgState || !fgState.fullscreen || games.exeName(fgState.exe) !== g.exe) return;
+  if (!inFront(g)) return;
+  if (fgState.windowed && !g.held && Date.now() - g.since < 12000) return; // a shop's launchers are windows too, and don't stay
+  if (holdsScreen()) { g.held = true; g.free = 0; return; }
+  if (g.held && (g.free = (g.free || 0) + 1) < 3) return; // it has only just let go: its window is still settling
   const what = games.decide(cfg, { fullscreen: true, exe: g.exe });
   if (what === 'nothing') { g.settled = true; return; }
   lookingAt = g;
   try {
     let list = null; try { list = await listGames(); } catch (e) {}
     if (!list) { g.wait = Date.now() + 8000; if (++g.tries >= 15) g.settled = true; return; } // the dashboard may still be starting
-    if (nowGame !== g || inTheWay() || !fgState.fullscreen || games.exeName(fgState.exe) !== g.exe) return;
+    if (nowGame !== g || inTheWay() || !inFront(g) || holdsScreen()) return;
     g.games = list;
     if (games.refresh(cfg, g.exe, list)) { saveCfg(); gamesChanged(); } // a walkthrough that is gone
     if (what === 'open') {
@@ -1142,10 +1327,11 @@ function openGuide(exe, game, why, title = '') {
 }
 // What the card and the picker say: the likeliest, and what this program is linked to already.
 const askInfo = (exe, list, guess, title) => ({ exe, vague: !games.meaning(exe, title).key, games: list, guess: guess || null, linked: games.linked(cfg, exe).map(l => l.item), several: games.shared(cfg, exe) });
+const askPlace = h => { const d = gameBox || screen.getPrimaryDisplay().workArea; return { x: d.x + d.width - ASK_W - 14, y: d.y + 14, width: ASK_W, height: h }; };
 function showAsk() {
-  const d = screen.getPrimaryDisplay().workArea, more = nowGame ? games.linked(cfg, nowGame.exe).filter(l => !nowGame.guess || l.item !== nowGame.guess.id).slice(0, 3).length : 0, high = ASK_H + (more ? 12 + more * ASK_ROW : 0);
+  const more = nowGame ? games.linked(cfg, nowGame.exe).filter(l => !nowGame.guess || l.item !== nowGame.guess.id).slice(0, 3).length : 0, high = ASK_H + (more ? 12 + more * ASK_ROW : 0);
   askWin = new BrowserWindow({
-    x: d.x + d.width - ASK_W - 14, y: d.y + 14, width: ASK_W, height: high, frame: false, transparent: true, resizable: false, movable: false,
+    ...askPlace(high), frame: false, transparent: true, resizable: false, movable: false,
     alwaysOnTop: true, skipTaskbar: true, focusable: false, hasShadow: false, show: false, fullscreenable: false,
     webPreferences: { preload: path.join(__dirname, 'preload-ui.js'), contextIsolation: true, sandbox: true }
   });
@@ -1154,13 +1340,26 @@ function showAsk() {
   own.loadFile(path.join(__dirname, 'ui', 'ask.html'));
   own.once('ready-to-show', () => { if (!own.isDestroyed()) own.showInactive(); });
   own.on('closed', () => { uiSenders.delete(id); if (askWin === own) askWin = null; });
+  askSince = Date.now(); askMouse = null; own.webContents.on('did-finish-load', () => { askMouse = null; askTick(); });
   clearTimeout(askTimer); askTimer = setTimeout(() => answered(true), 60000); // no answer: it asks again the next time the program starts
 }
+// While it's up: gone if the game takes the screen again (it comes back later), and short if the game keeps the mouse to itself.
+let askSince = 0, askMouse = null;
+function askTick() {
+  if (!askWin || askWin.isDestroyed()) return;
+  if (holdsScreen()) { if (nowGame) { nowGame.held = true; nowGame.free = 0; } closeAsk(); return; }
+  // Can you click it? Not if the game hides the pointer, or keeps it inside a place where this isn't.
+  const kept = border.clip(), here = askWin.getBounds(), mouse = !exclusiveNow() && border.pointer() !== false && (!kept || touches(kept, process.platform === 'win32' ? screen.dipToScreenRect(askWin, here) : here));
+  if (mouse !== askMouse) { askMouse = mouse; askWin.setIgnoreMouseEvents(!mouse); askWin.webContents.send('gso:mouse', mouse); if (!mouse) askSince = Date.now(); }
+  if (!mouse && Date.now() - askSince > 25000) answered(true);
+}
+setInterval(askTick, 1000);
 function closeAsk() { clearTimeout(askTimer); const w = askWin; askWin = null; if (w && !w.isDestroyed()) w.destroy(); }
 function answered(later) { if (nowGame) { nowGame.settled = true; nowGame.handled = nowGame.key; nowGame.later = !!later; } closeAsk(); }
 let picking = null; // { exe, settings, add }: which program the picker is about
 async function pickGame(exe, add) {
   const forSettings = !!exe, about = exe || (nowGame && nowGame.exe); if (!about) return;
+  const behind_ = forSettings ? null : freezeCandidate();
   let list = null; try { list = !forSettings && nowGame.games || await listGames(); } catch (e) {}
   if (!forSettings) { answered(); captureReturnTarget(); }
   if (!list) return;
@@ -1173,15 +1372,22 @@ const running = !forSettings && nowGame, hint = running ? nowGame.guess || (game
   });
   const own = pickWin, id = own.webContents.id; uiSenders.add(id);
   own.setAlwaysOnTop(true, 'screen-saver', 1); own.loadFile(path.join(__dirname, 'ui', 'pick.html'), lookOf());
-  own.once('ready-to-show', () => { if (!own.isDestroyed()) { own.show(); own.focus(); } });
-  own.on('closed', () => { uiSenders.delete(id); if (pickWin === own) { pickWin = null; picking = null; } });
+  if (gameBox) own.setPosition(Math.max(0, Math.round(gameBox.x + (gameBox.width - 540) / 2)), Math.max(0, Math.round(gameBox.y + (gameBox.height - 600) / 2)));
+  own.once('ready-to-show', () => { if (!own.isDestroyed()) { own.show(); own.moveTop(); own.focus(); takeFront(own); if (behind_) { pendingFreeze = behind_; freezeGame(behind_); } } });
+  own.on('closed', () => { uiSenders.delete(id); if (pickWin === own) { pickWin = null; picking = null; } setTimeout(letGo, 0); });
 }
 function closePick(back) {
   const w = pickWin, was = picking; pickWin = null; picking = null;
   if (!w || w.isDestroyed()) return;
-  if (back && was && !was.settings) lastFocusReturn = returnFocusToGame(); // the game first, then the window goes
+  if (back && was && !was.settings) { // the game wakes up once the button is let go, is in front again, and then the window goes
+    w.setOpacity(0); hiding = true;
+    (async () => { try { if (frozen) await whenPadReleased(1200); } finally { hiding = false; } if (!(overlay && overlay.isVisible())) unfreezeGame('answered'); lastFocusReturn = returnFocusToGame(); if (!w.isDestroyed()) w.destroy(); })();
+    return;
+  }
   w.destroy();
 }
+// Nothing of ours is open any more: the game goes on.
+async function letGo() { if (!frozen || hiding || picking_() || (overlay && overlay.isVisible())) return; await whenPadReleased(1200); if (!hiding && !picking_() && !(overlay && overlay.isVisible())) unfreezeGame('answered'); }
 function linkGame(id) {
   const about = picking || (nowGame && { exe: nowGame.exe, games: nowGame.games || [], title: nowGame.title }), game = about && about.games.find(x => x.id === id); if (!game) return false;
   if (about.settings) { games.link(cfg, about.exe, game, { add: about.add }); saveCfg(); gamesChanged(); closePick(false); return true; }
@@ -1281,6 +1487,7 @@ handle('setup-later', () => { setupLater = true; closeCard(); });
 handle('setup-done', how => finishSetup(how));
 handle('signed-in', () => letIn());
 handle('game-now', () => picking || (nowGame ? askInfo(nowGame.exe, nowGame.games || [], nowGame.guess, nowGame.title) : null));
+handle('border-forget', exe => { borderForget(games.exeName(exe)); return { borderlessGames: cfg.borderlessGames, borderlessNever: cfg.borderlessNever, borderlessHelpers: cfg.borderlessHelpers, borderlessLeaving: cfg.borderlessLeaving }; });
 handle('game-pick', (exe, add) => pickGame(typeof exe === 'string' ? games.exeName(exe) : undefined, add === true));
 handle('game-how', (exe, how) => howGame(exe, how));
 handle('game-link', id => linkGame(id));
@@ -1312,6 +1519,9 @@ function setConfigImpl(patch) {
   if ('padHoldMs' in p) p.padHoldMs = Math.max(0, Math.min(3000, parseInt(p.padHoldMs, 10) || 0));
   if ('padCombo' in p) p.padCombo = (p.padCombo || []).filter(b => pad.BUTTONS[b]);
   if ('dismissPadCombo' in p) p.dismissPadCombo = (p.dismissPadCombo || []).filter(b => pad.BUTTONS[b]);
+  if ('borderlessPadCombo' in p) p.borderlessPadCombo = (p.borderlessPadCombo || []).filter(b => pad.BUTTONS[b]);
+  for (const k of ['borderlessOn', 'borderlessAsk', 'borderlessRemember', 'borderlessBuzz']) if (k in p) p[k] = !!p[k];
+  delete p.borderlessGames; delete p.borderlessNever; delete p.borderlessTold; delete p.borderlessHelpers; delete p.borderlessLeaving; delete p.helperSaid;
   if ('badgePadCombo' in p) p.badgePadCombo = (p.badgePadCombo || []).filter(b => pad.BUTTONS[b]);
   if ('badgeAutoHide' in p && !['earned', 'always', 'fullscreen', 'games'].includes(p.badgeAutoHide)) delete p.badgeAutoHide;
   if ('gameList' in p) p.gameList = [...new Set((Array.isArray(p.gameList) ? p.gameList : String(p.gameList).split(/[\n,;]+/))
@@ -1333,7 +1543,7 @@ function setConfigImpl(patch) {
   if ('takeTurns' in p) p.takeTurns = !!p.takeTurns;
   if ('friendClear' in p) { const n = +p.friendClear; if (Number.isFinite(n)) p.friendClear = Math.min(0.9, Math.max(0, n)); else delete p.friendClear; }
   if ('edge' in p) { const n = Math.round(+p.edge); if (Number.isFinite(n)) p.edge = Math.min(60, Math.max(0, n)); else delete p.edge; }
-  delete p.layout; delete p.layoutBefore;
+  delete p.layout; delete p.layoutBefore; delete p.layoutNews;
   const wasTurns = turnsOn();
   if ('toastCorner' in p && !TOAST_CORNERS.includes(p.toastCorner)) delete p.toastCorner;
   if ('toastSeconds' in p) { const n = Math.round(+p.toastSeconds); if (Number.isFinite(n)) p.toastSeconds = Math.min(60, Math.max(3, n)); else delete p.toastSeconds; }
@@ -1349,6 +1559,7 @@ function setConfigImpl(patch) {
   for (const k of Object.keys(p)) if (k in DEFAULTS && !['last', 'overlayBounds', 'badgePos', 'setupDone'].includes(k)) cfg[k] = p[k];
   if ('startWithWindows' in p && process.platform === 'win32') app.setLoginItemSettings({ openAtLogin: !!cfg.startWithWindows, args: ['--background'] });
   if ('keyHotkey' in p || 'dismissHotkey' in p || 'badgeHotkey' in p) errors.push(...registerHotkeys());
+  if ('borderlessHotkey' in p || 'borderlessOn' in p) borderListen();
   if ('freezeExclude' in p && frozen && cfg.freezeExclude.includes(frozen.exe)) unfreezeGame('excluded');
   if ('badgeAutoHide' in p || 'gameList' in p) { override = null; updateBadgeVisibility(); }
   if ('edge' in p) { placeBadge(); placeToasts(); if (dockOn()) { dockMode = null; showDock(); } }
@@ -1422,6 +1633,12 @@ function startTestServer() {
         if (q.get('front') === 'game') global.__fakeFront = { h: 'HWND-GAME', pid: 99999, exe: q.get('exe') || 'game.exe', fullscreen: q.get('gfull') !== '0' };
         if (q.has('full')) onForeground({ fullscreen: q.get('full') === '1', exe: q.get('exe') || '', title: q.get('title') || '', pid: +q.get('pid') || 0 });
       }
+      if (u.pathname === '/border') { // a pretend game window
+        const b = global.__b = global.__b || { done: new Set(), log: [] }; if (q.has('kind')) b.kind = q.get('kind'); if (q.has('why')) b.why = q.get('why'); if (q.has('mouse')) b.mouse = q.get('mouse'); for (const k of ['box', 'clip']) if (q.has(k)) b[k] = q.get(k) ? q.get(k).split(',').map(Number) : null; if (q.has('shop')) b.shop = q.get('shop') === '1';
+        border = { pointer: () => b.mouse !== '0', clip: () => b.clip ? (([x, y, width, height]) => ({ x, y, width, height }))(b.clip) : null, inside: () => b.box ? (([x, y, width, height]) => ({ x, y, width, height }))(b.box) : null, fromShop: () => !!b.shop, done: p => b.done.has(p), look: () => ({ kind: b.kind, screen: { w: 800, h: 600, usual: { w: 2560, h: 1440 } } }), force: async (h, pid) => { b.log.push('force ' + pid); if (b.why) return { ok: false, why: b.why }; b.done.add(pid); b.kind = 'borderless'; return { ok: true, w: 2560, h: 1440 }; }, undo: async pid => { b.log.push('undo ' + pid); b.done.delete(pid); b.kind = 'exclusive'; return true; } };
+        if (q.has('helper')) { const real = require('./helper'), dir = q.get('helper'); helper = dir ? { ...real, inspect: (pid, g) => real.inspect(pid, () => q.get('guard') === '1', { exe: path.join(dir, q.get('prog') || 'g9.exe'), files: (q.get('files') || '').split(',') }), remove: async f => global.__held ? 'busy' : real.remove(f) } : real; global.__held = q.get('held') === '1'; out.held = global.__held; }
+        if (q.get('go')) await goBorderless(); out.border = { log: b.log, key: borderKey, keys: globalShortcut.isRegistered(cfg.borderlessHotkey || 'F24') };
+      }
       if (u.pathname === '/taskbar') { global.__taskbar = +q.get('v'); placeBadge(); placeToasts(); }
       if (u.pathname === '/cursor') global.__fakeCursor = q.has('x') ? { x: +q.get('x'), y: +q.get('y') } : null;
       if (u.pathname === '/still') global.__still = q.get('v') === '1';
@@ -1429,6 +1646,7 @@ function startTestServer() {
       if (u.pathname === '/friend-news') friendNews([{ who: q.get('who') || 'Sam', title: q.get('title') || 'Night Owl', desc: 'Finish a level after midnight', game: 'Paper Comets', points: 15 }]);
       if (u.pathname === '/toggle-badge') toggleBadge();
       if (u.pathname === '/blur') overlay.blur();
+      if (u.pathname === '/keys') global.__keys = (q.get('k') || '').split(',').filter(Boolean).map(Number);
       if (u.pathname === '/pad') {
         const B = pad.BUTTONS; const mask = (q.get('b') || '').split(',').filter(Boolean).reduce((a, k) => a | B[k], 0);
         onPadFrame({ mask, lx: +q.get('lx') || 0, ly: +q.get('ly') || 0, rx: 0, ry: +q.get('ry') || 0, now: q.has('t') ? +q.get('t') : Date.now() });

@@ -1,15 +1,20 @@
-// The pop-up and the G bar taking turns, and that nobody's old layout changes. Run: node tests/overlay_turns.mjs
+// The pop-up and the G bar taking turns, and moving everyone to the new layout once. Run: node tests/overlay_turns.mjs
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {fileURLToPath} from "node:url";
 const src=process.argv[2]||fileURLToPath(new URL("../overlay/src",import.meta.url));
-const {NEW,OLD,keepOld,switchLayout,isNew,meets,createTurns}=createRequire(import.meta.url)(src+"/turns.js");
+const {NEW,OLD,moveOver,switchLayout,isNew,meets,createTurns}=createRequire(import.meta.url)(src+"/turns.js");
 
 // ---- the layout
-const seen=saved=>({...NEW,...saved,...keepOld(saved)});
-for(const saved of [{url:"x",friendEnabled:true},{},null])assert.equal(seen(saved||{}).badgeDock,true);   // new: nothing yet, or only what the installer wrote
-for(const saved of [{opacity:.4},{badgeCorner:"bottom-left",toastSeconds:20},{setupDone:true},{last:{title:"x"}},{seenApps:["a.exe"]}]){const c=seen(saved);for(const k in OLD)assert.deepEqual(c[k],k in saved?saved[k]:OLD[k],k);assert.equal(c.layout,1)}
-assert.deepEqual(keepOld({layout:1,badgeAutoHide:"earned"}),{});assert.deepEqual(keepOld({layout:2}),{});assert.equal(keepOld(null,true).toastSeconds,15);   // done once, and a file that can't be read isn't a new install
+const seen=saved=>({...NEW,...saved,...moveOver(saved)});
+for(const saved of [{url:"x",friendEnabled:true},{},null]){const c=seen(saved||{});assert(isNew(c));assert(!c.layoutNews)}   // new: nothing yet, or only what the installer wrote
+for(const saved of [{opacity:.4},{badgeCorner:"bottom-left",toastSeconds:20},{setupDone:true},{last:{title:"x"}},{...OLD,badgeVisible:true,layout:1},{...OLD,badgeAutoHide:"earned",badgeVisible:true,layout:1}]){   // used before 4.1: moved over, told, and back again
+ const c=seen(saved);assert(isNew(c),JSON.stringify(saved));assert.equal(c.layoutNews,true);assert.equal(c.layout,3);const back={...c,...switchLayout(c,false)};for(const k in OLD)assert.deepEqual(back[k],k in saved?saved[k]:OLD[k],k);
+ assert.deepEqual(moveOver(c),{});assert.deepEqual(moveOver(back),{})}                                                     // once: going back stays that way
+assert.equal(seen({...OLD,badgeVisible:false,layout:1}).badgeVisible,false);                                              // a bar that was off stays off
+assert.deepEqual(moveOver({layout:3,badgeCorner:"top-left",badgeVisible:true}),{});                                       // chosen since 4.1: left alone
+assert.deepEqual(moveOver({...NEW,badgeVisible:true,layout:1}),{layout:3});                                               // had it already: nothing to tell
+for(const k of ["opacity","keyHotkey","padCombo","freezeGame","soundVolume","toastEnabled"])assert(!(k in moveOver({badgeVisible:true,[k]:0})),k); // only the layout
 const mine={...OLD,badgeVisible:false,badgeCorner:"bottom-left",badgePos:{x:4,y:5},layout:1},now={...mine,...switchLayout(mine,true)};assert(isNew(now));assert(!isNew(mine));const back={...now,...switchLayout(now,false)};for(const k in mine)if(k!=="layout")assert.deepEqual(back[k],mine[k],k);
 assert(meets({x:0,y:0,width:10,height:10},{x:9,y:9,width:5,height:5}));assert(!meets({x:0,y:0,width:10,height:10},{x:10,y:0,width:5,height:5}));
 

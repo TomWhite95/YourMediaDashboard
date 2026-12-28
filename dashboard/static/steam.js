@@ -77,25 +77,6 @@ function steamSettings(){
  <label class="tick switch-line"><input type="checkbox" id="steam-hours" role="switch" ${steam.hours?'checked':''}><span><b>Keep hours up to date</b><br>For games you added or matched here, every 15 minutes. Hours you typed yourself stay as they are.</span></label>
  <div class="make-actions"><button type="button" class="button button-primary" data-to="steam">Add games from Steam</button><button type="button" class="button button-outline" id="steam-off">Disconnect</button></div><p class="small muted">Your key is on this PC only, and is sent only to Steam. This app never had your password. Disconnecting deletes the key and your Steam ID from here; to cancel the key itself, use ${ext('https://steamcommunity.com/dev/apikey','Steam’s key page')}.</p>`;
 }
-function makeAchievements(){
- if(!feature('achievements'))return `<label class="tick"><input type="checkbox" name="online" ${make.online?'checked':''}><span><b>Include online content.</b> Not every game has any.</span></label>`;
- if(!steam)loadSteam();
- const on=make.achievements==='steam',g=make.steam;
- return `<p class="tick-title">Achievements</p><div class="guide-cards two" role="radiogroup" aria-label="Achievements"><label class="guide-card"><input type="radio" name="achievements" value="custom" ${on?'':'checked'}><b>Custom achievements</b><span>Your AI designs them for this guide. <strong>You tick them off by hand.</strong> Works for any game.</span></label><label class="guide-card"><input type="radio" name="achievements" value="steam" ${on?'checked':''}><b>Copy Steam’s achievements</b><span>The official ones, put in order and given G to fit your style. <strong>They tick themselves as you play.</strong></span></label></div>
- ${!on?'<p class="small muted">A guide with custom achievements can’t tell what you do in the game, so nothing is ticked unless you tick it.</p>':steam&&!steam.connected?`<div class="make-note"><b>This one needs Steam.</b><p>Connecting is optional. This app never sees your password. <button type="button" class="subtle-link" data-to="steam">Connect Steam</button></p></div>`:`<div class="make-note ${g?.appid?'good':''}">${g?.busy?'<b>Asking Steam…</b>':g?.appid?`<b>${H(g.name||make.game)}: ${fmt(g.count)} ${g.count===1?'achievement':'achievements'} on Steam.</b><p>${{completionist:'<b>Completionist</b> takes every one you can still earn, stats and upgrades included.','main-story':'<b>Main Story Only</b> takes the story ones that fit in a single playthrough. Rival paths and endings are left out.',curated:'<b>Curated</b> takes the best ones that fit in a single playthrough. Rival paths and endings are left out.'}[makeStyle().type]||'Your guide style decides which go in.'} Only the ones in your guide are ticked.</p>`:g?.error?`<b>${H(g.error)}</b>`:!make.game.trim()?'<b>Type the game’s name above first.</b>':'<b>That game isn’t in your Steam library.</b><p>Check the name, or paste the address of its store page below. To tick itself off, the guide needs the Steam version of the game.</p>'}
-  <label class="steam-store" for="make-store">Steam store page <span class="soft">(only if the game above is wrong or missing)</span></label><input id="make-store" name="store" value="${H(make.store)}" placeholder="https://store.steampowered.com/app/620" autocomplete="off" spellcheck="false"></div>
-  <label class="steam-store" for="make-dlc">Which DLC do you have?</label><input id="make-dlc" name="dlc" maxlength="300" value="${H(make.dlc)}" placeholder="Its name, or: all of it" autocomplete="off"><p class="small muted">Leave it blank and achievements from DLC are left out.</p>`}
- <label class="tick"><input type="checkbox" name="online" ${make.online?'checked':''}><span><b>Include online achievements.</b> Co-op, multiplayer and anything else that needs other players. Not every game has online features; if this one doesn’t, nothing changes.</span></label>`;
-}
-let findRun=0;
-async function findSteamGame(){
- if(make.achievements!=='steam'||!steam?.connected||!make.game.trim()&&!make.store.trim()){make.steam=null;return}
- const run=++findRun;make.steam={busy:true};if(state.page==='make'){readMake();render()}
- let found;try{found=await api('/steam/game?'+new URLSearchParams({title:make.game,appid:make.store.trim()}))}catch(e){found={error:e.message}}
- if(run!==findRun)return;make.steam=found;if(state.page==='make'){readMake();render()}
-}
-const makeProblem=()=>make.achievements!=='steam'||!feature('achievements')?'':!steam?.connected?'Connect Steam first, or choose Custom achievements.':make.steam?.busy?'Steam is still answering. Try again in a moment.':make.steam?.appid?'':'Choose the Steam game first, or use Custom achievements.';
-
 // ------------------------------------------------------------------ adding a guide from the home page
 function addWalkthrough(id){
  const i=state.items.find(x=>x.id===id);if(!i)return;const show=i.type==='shows',title=show?'Add an episode guide':'Get a guide',have=`<button type="button" class="way" data-have-guide="${i.id}"><span aria-hidden="true">📄</span><b>I have one</b><small>A file, or code from my AI</small></button>`;

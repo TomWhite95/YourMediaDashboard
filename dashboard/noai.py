@@ -112,7 +112,7 @@ def from_retro(rows):
     for a in sorted(rows, key=lambda a: (a['order'], a['id'])):
         end = ending(a['title'], a['about'])
         kind = 'story' if a['type'] in ('progression', 'win_condition') and end not in ('hard', 'feat') and not total(a['title'], a['about']) else ''
-        out.append(row(a['title'], a['about'], kind, ref=str(a['id']), official=a['points'], missable=a['type'] == 'missable', **({'win': True} if kind and a['type'] == 'win_condition' else {})))
+        out.append(row(a['title'], a['about'], kind, api=str(a['id']), ref=str(a['id']), official=a['points'], missable=a['type'] == 'missable', **({'win': True} if kind and a['type'] == 'win_condition' else {})))
     return out
 
 
@@ -527,7 +527,7 @@ def page(game, rows, kind, voice, official=False, appid=0, platform='', code='',
     data = {'game': game, 'platform': line(platform, 60), 'type': kind, 'typeName': guides.TYPES[kind][0], 'voice': voice, 'byPoints': bool(official), 'appid': appid, 'kinds': KINDS, 'total': 1000, 'achievements': out, **({'bulk': True} if bulk else {})}
     full = lambda a: f'{a["title"]} - {a["desc"]}' if a['desc'] else a['title']
     linked = [{'api': a['api'], 'id': a['id'], 'title': full(a), 'points': a['points'], 'toast': a['toast']} for a in out if a.get('api')]
-    blocks = {'guide-data': data, **({'steam-achievements': {'appid': appid, 'total': 1000, 'count': len(out), 'achievements': linked}} if linked else {})}
+    blocks = {'guide-data': data, **({'steam-achievements' if appid > 0 else 'retro-achievements': {'appid' if appid > 0 else 'game': abs(appid), 'total': 1000, 'count': len(out), 'achievements': linked}} if linked else {})}
     text = guides.wrap('no-ai', 'tracker', game, code, blocks, 'Made with “Build without AI” in Your Media Dashboard.', lambda script: script.replace('/*STEAM*/', guides.STEAM_JS))
     return {'html': text, 'file': f'{code}-tracker.html', 'count': len(out), 'linked': len(linked), 'total': sum(a['points'] for a in out), 'code': code, 'rows': rows}
 

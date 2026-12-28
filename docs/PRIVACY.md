@@ -7,9 +7,19 @@
 - Friends' requests are signed with a secret only the two of you share. Friends see your entries, covers, dates, scores and guides, in the libraries you chose for them and without your private entries. A library you made yourself is only shared once you tick it for that friend. They can copy a guide, without your ticks, unless you switch that off. Notes stay private unless you allow them.
 - **In a championship,** every player who accepted sees the others' name, picture and score, and their achievements with game, points and date, even without being linked. It uses only what you share with whoever made it, so private entries stay out. Leaving takes you off the board.
 - Guides run in a sandbox. They can't read your dashboard or your login, and they can't load anything from other websites or send anything to them. That goes for your friends' guides too. A link in a guide shows you the address and asks before it opens.
-- There is no tracking. It goes online only for prices, for Steam if you connect it, for the list of ready-made guides when you open it, for a game's Wikipedia article when you press **Look it up** in the guide builder and it has no pack, to ask GitHub for the newest version when you open your home page or Settings, once a day for new episodes of shows that have an episode guide, once a day for release dates of what's on your waiting lists (Wikidata, TVmaze, and TMDB if you added a key; only the title is sent, and you can turn it off under the calendar), for Wikipedia, TVmaze and artwork searches when you press the button or upload a guide, for the site you chose when you look something up in a library of your own (only the title is sent), for Tailscale if you use it for your phone or your friends, your friends' dashboards, and a one-time Python download if your installer doesn't include it.
+- There is no tracking. It goes online only for prices, for Steam if you connect it, for the list of ready-made guides when you open it, for a game's Wikipedia article when you press **Look it up** in the guide builder and it has no pack, for two lists from GitHub when you use **Read my save**, once a week at most (where games keep their saves, and which games have anti-cheat; the whole lists come, so nobody learns which game you look up), for RetroAchievements if you connect it, to ask GitHub for the newest version when you open your home page or Settings, once a day for new episodes of shows that have an episode guide, once a day for release dates of what's on your waiting lists (Wikidata, TVmaze, and TMDB if you added a key; only the title is sent, and you can turn it off under the calendar), for Wikipedia, TVmaze and artwork searches when you press the button or upload a guide, for the site you chose when you look something up in a library of your own (only the title is sent), for Tailscale if you use it for your phone or your friends, your friends' dashboards, and a one-time Python download if your installer doesn't include it.
 - **Make one with my AI** can open only the AI app you chose in a Windows dialog or from the apps found on your PC, and only from a browser on that same PC. What you send to your AI is covered by its own terms.
 - Your SteamGridDB and TMDB keys, and a BoardGameGeek token, are left out of backups and never sent back to the browser.
+
+## Your saves
+
+**Read my save** is experimental, and off until you turn it on for a guide.
+
+- It only reads. It never writes to, moves or locks anything of your game's.
+- It works on the PC the game is on, and only from a browser on that PC.
+- A guide gets the ids of what is done, and nothing else. The folder and what is in the save don't go to guides, friends, your phone, logs or backups.
+- Your AI gets a list of what's in the save when you make a guide, and you see that list first. The save itself goes along only if you tick **Give my AI my save**.
+- Games with anti-cheat are ruled out. Use it for games you play offline or in single player. There's no promise that a game's maker is fine with it.
 
 ## Steam and your privacy
 

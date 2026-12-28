@@ -423,6 +423,7 @@ func install(ch Choices, quick bool, report progress) error {
 			}
 		}
 	} else {
+		_ = removeHelpers()
 		_ = os.RemoveAll(filepath.Join(appDir(), "overlay"))
 	}
 	if err := adoptOld(); err != nil {
@@ -640,6 +641,44 @@ func stopEverything() error {
 	return nil
 }
 
+// removeHelpers takes out the small file that Your Overlay may have put next to a game to start it borderless.
+// Only where its settings say, only under those two names, and only if the file is its own. It returns what had to stay.
+func removeHelpers() []string {
+	settings := readMap(filepath.Join(roamingAppData(), "Your Media Dashboard Overlay", "config.json"))
+	var paths, left []string
+	if games, ok := settings["borderlessHelpers"].(map[string]any); ok {
+		for _, path := range games {
+			if text, ok := path.(string); ok {
+				paths = append(paths, text)
+			}
+		}
+	}
+	if waiting, ok := settings["borderlessLeaving"].([]any); ok {
+		for _, path := range waiting {
+			if text, ok := path.(string); ok {
+				paths = append(paths, text)
+			}
+		}
+	}
+	for _, path := range paths {
+		name := strings.ToLower(filepath.Base(path))
+		if info, err := os.Stat(path); !filepath.IsAbs(path) || name != "d3d9.dll" && name != "d3d8.dll" && name != "ddraw.dll" || err != nil || info.IsDir() || info.Size() > 900000 {
+			continue
+		}
+		if contents, err := os.ReadFile(path); err != nil || !bytes.Contains(contents, []byte("YourOverlayBorderlessHelper")) {
+			continue
+		}
+		if os.Remove(path) != nil {
+			left = append(left, path)
+		} else if ini := filepath.Join(filepath.Dir(path), "ddraw.ini"); name == "ddraw.dll" { // its settings go along
+			if contents, err := os.ReadFile(ini); err == nil && bytes.HasPrefix(contents, []byte("; Put here by Your Overlay")) {
+				_ = os.Remove(ini)
+			}
+		}
+	}
+	return left
+}
+
 func uninstall(deleteData bool, report progress) error {
 	report("Closing everything", .15)
 	if err := stopEverything(); err != nil {
@@ -670,6 +709,7 @@ func uninstall(deleteData bool, report progress) error {
 	setAutostart(false)
 	unregisterUninstall()
 	report("Tidying up", .85)
+	left := removeHelpers() // before its settings go
 	_ = os.Remove(overlayRequest())
 	_ = os.Remove(filepath.Join(dataDir(), "steam.json")) // these keys never stay behind, even when the collection does
 	_ = os.Remove(filepath.Join(dataDir(), "retro.json"))
@@ -681,6 +721,9 @@ func uninstall(deleteData bool, report progress) error {
 			}
 		}
 		_ = os.Remove(homeDir()) // only goes if it is empty now
+	}
+	if len(left) > 0 {
+		return fmt.Errorf("Your Media Dashboard is uninstalled. Windows didn’t let one thing go: the file that makes a game borderless. You can delete it yourself: %s", strings.Join(left, ", "))
 	}
 	return nil
 }
