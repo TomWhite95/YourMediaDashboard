@@ -84,6 +84,8 @@ Nothing is final: open it again and every setting is where you left it. Guides y
 ## Guides that tick themselves (experimental)
 A guide can read your game's save and tick what you've done. **This is experimental, so download a backup first. It's new and may have bugs.** It's for games on this PC that you play offline or in single player.
 
+**Get one that's ready.** The [automatic guides](AUTOMATIC-GUIDES.md) say how well they've been tested, for which exact version of the game, and what you still tick by hand.
+
 **A new guide.** In **Make a guide**, choose **Read my save** under **Should it tick itself?**
 
 1. Your dashboard looks for the save. It knows where thousands of games keep theirs. If it isn't found, save in the game and press **I've just saved: find it**, or paste the place yourself. Haven't played yet? Make the guide now, and it finds the save later.

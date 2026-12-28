@@ -36,4 +36,6 @@ Guides to add to your dashboard. The easy way: open **Guides → Find a ready-ma
 | [Wreckfest](wreckfest-tracker.html) | PC, the 2018 game | Offline | Creator's Vision | Yes: Season Pass 1 and Season Pass 2. | Custom | Yes, built in |
 | [Yakuza 0](yakuza-0-tracker.html) | PC (Steam), the 2018 release | Offline | Creator's Vision | No. The DLC only adds items and outfits. | Custom | Yes, built in |
 
+Some guides tick themselves from your game's save. See [Automatic guides](../docs/AUTOMATIC-GUIDES.md).
+
 No artwork is included. Use **Import art** in the guide, or let your dashboard find some. More about guides: [Guides and achievements](../docs/GUIDES.md).
