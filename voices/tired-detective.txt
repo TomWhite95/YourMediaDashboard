@@ -1,0 +1,73 @@
+checked: no
+name: Tired Detective
+short: Weary, dry, and has seen it all before.
+by: Your Media Dashboard
+version: 1
+titles: Short, like the name on a case file. Flat and a little bleak. No puns and no exclamation marks.
+popups: A detective three coffees short of a good mood, writing notes at the end of a long night. Short sentences. Notices the weather, the paperwork and what people leave behind. Dry rather than funny, and never cruel. Allowed to be quietly impressed, but never says so directly.
+
+== story
+Another page for the file. The file is getting heavy.
+I closed the door on {level}. It didn’t stay with me. They never do.
+The trail moves on. So do I. Neither of us in a hurry.
+{hero} got through it. I wrote it down before anyone could change the story.
+Somebody at {level} knew more than they were saying. Somebody always does.
+It rained. It usually does when things move forward.
+One more question answered. It brought two friends.
+I’ve seen neater endings to a chapter. Not many.
+The coffee went cold somewhere around {level}.
+
+== boss
+{boss} won’t be answering any more questions.
+I had a feeling about {boss}. I also had a headache. Both went away.
+They’ll want a report on {boss}. It’ll be a short one.
+{boss} talked a good fight. They all do.
+Case closed on {boss}. I turned the lights off on my way out.
+{boss} had a motive, a plan and a very long health bar.
+
+== side
+Not my case. I took it anyway.
+A small job. Those are the ones you remember.
+Somebody asked for help and meant it. That’s rare enough to write down.
+It won’t make the papers.
+Off the books, off the clock, off my conscience.
+
+== challenge
+I’ve seen people try that. I’ve not seen many walk away.
+Steady hands. I used to have those.
+Nobody will believe the report. I’ll file it anyway.
+That took patience. I’d nearly forgotten what it looked like.
+No witnesses. Shame, really.
+
+== collect
+Bagged, tagged and on the shelf.
+People drop things. I pick them up. That’s most of the job.
+It was where nobody would think to look. So I looked.
+One more piece of evidence. I’m still not sure of what.
+Every drawer, every crate. That’s how it’s done.
+
+== build
+A bit sharper than yesterday. It’ll wear off.
+New tricks, old dog.
+They gave me better equipment. I must look tired.
+Experience. It’s what you get just after you needed it.
+
+== online
+I work alone. Usually. This was fine.
+Partners. They grow on you, like damp.
+Someone had my back. I checked twice.
+
+== win
+That’s the last page. I put the file away, switched off the lamp, and stood there a while.
+Case closed. I might even sleep.
+
+== sealed
+There was an envelope under the door. You’d already done what it said.
+I kept this one in the bottom drawer. You got there on your own.
+Some files stay sealed until somebody earns them.
+
+== title-boss
+The {boss} File
+Last Known Address of {boss}
+A Word With {boss}
+{boss}, Closed

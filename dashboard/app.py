@@ -14,7 +14,7 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import artwork, bulk, clubs, covers, episodes, guidein, guides, importer, layout, lookup, noai,packs, ownlibs, releases, retro, samples, several, sharing, shelf, steam, theme, updates
+import artwork, bulk, clubs, covers, episodes, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, releases, retro, rooms, samples, several, sharing, shelf, steam, theme, updates, voices
 import phone as phone_link
 from launcher import Launcher, open_manager
 VERSION='4.2.0'
@@ -1548,7 +1548,7 @@ def friend_snapshot(friend):
  libraries=libraries_for(friend)
  with db() as c:hidden=set(samples.ids(c))|private_ids(c)  # samples are yours to look at, not part of your collection
  return {'gaming':{**gamers_public_snapshot(DB,PROFILE.display(),on,hidden),'tracks_achievements':on} if 'games' in libraries else {**EMPTY_GAMING,'name':PROFILE.display()},
-         'library':library_snapshot(hidden,libraries),**({'own':made} if (made:=own_snapshot(friend,hidden)) else {}),'avatar_v':profile['avatar'],'copies':profile['share_guides'],'championships':CLUBS.for_friend(friend) if CLUBS else {'v':1,'hosting':[],'answers':{}}}
+         'library':library_snapshot(hidden,libraries),**({'own':made} if (made:=own_snapshot(friend,hidden)) else {}),'avatar_v':profile['avatar'],'copies':profile['share_guides'],'championships':CLUBS.for_friend(friend) if CLUBS else {'v':1,'hosting':[],'answers':{}},'challenges':ROOMS.for_friend(friend) if ROOMS else {'v':1,'hosting':[],'answers':{}}}
 
 def activity(library):
  """What the feed shows of somebody, from every library they share: the latest they finished, and what they're in the middle of."""
@@ -1562,19 +1562,30 @@ def own_figures():
  """My side of a championship: everything that isn't private or a sample."""
  with db() as c:hidden=set(samples.ids(c))|private_ids(c)
  return gamers_public_snapshot(DB,PROFILE.display(),PROFILE.on('achievements'),hidden),library_snapshot(hidden)
-PEERS=CLUBS=None
+def challenge_figures():
+ """What a challenge can count: every library, my own-made ones too, without anything private or a sample. Which parts are sent is decided in rooms.py."""
+ with db() as c:hidden=set(samples.ids(c))|private_ids(c);rows=c.execute('SELECT id,type,title,attrs FROM items').fetchall()
+ out=[]
+ for r in rows:
+  if r['id'] in hidden:continue
+  try:attrs=json.loads(r['attrs'] or '{}')
+  except ValueError:attrs={}
+  out.append({'type':r['type'],'title':r['title'],'status_like':like(str(attrs.get('status') or '')),**{k:str(attrs.get(k) or '') for k in ('completed_date','length','rating')}})
+ return gamers_public_snapshot(DB,PROFILE.display(),PROFILE.on('achievements'),hidden),out
+PEERS=CLUBS=ROOMS=None
 def start_peers():
- global PEERS,CLUBS
+ global PEERS,CLUBS,ROOMS
  PEERS=Peers(DATA,me=lambda:{'name':PROFILE.display(),'gamertag':PROFILE.get()['gamertag']},snapshot=friend_snapshot,
              cover=lambda f,i:None if kept_from(f,i) or not (file:=shared_cover(i)) else file.read_bytes(),guide=lambda f,i,path:None if kept_from(f,i) else shared_guide(i,path),
              avatar=PROFILE.avatar_bytes,copy=lambda f,i:None if kept_from(f,i) else guide_copy(i))
  CLUBS=clubs.Clubs(lambda k:json.loads(setting(k) or '{}'),lambda k,v:set_setting(k,json.dumps(v,ensure_ascii=False)),PEERS,lambda:PROFILE.display(),own_figures)
+ ROOMS=rooms.Rooms(lambda k:json.loads(setting(k) or '{}'),lambda k,v:set_setting(k,json.dumps(v,ensure_ascii=False)),PEERS,lambda:PROFILE.display(),challenge_figures,lambda:[l for l in PROFILE.get()['own'] if not l.get('off')],friends_on=lambda:PROFILE.on('friends'))
  if PROFILE.on('friends'):PEERS.start(PEER_PORT)
 
 PHONE=None
 def start_phone():
  global PHONE
- PHONE=phone_link.Phone(DATA,os.environ.get('MEDIA_PHONE_HELPER',''),title=lambda:PROFILE.owner()+' dashboard',peers=PEERS,friends_on=lambda:PROFILE.on('friends'));PHONE.open_door(App)
+ PHONE=phone_link.Phone(DATA,os.environ.get('MEDIA_PHONE_HELPER',''),title=lambda:PROFILE.owner()+' dashboard',peers=PEERS,friends_on=lambda:PROFILE.on('friends'),look=lambda:{'key':icons.key(PROFILE) or PROFILE.icon('svg').stem,**(PROFILE.get()['theme'] or theme.CREATOR)});PHONE.open_door(App)
 
 def friend_card(friend):
  """What the browser needs to know about one friend. The shared secret never leaves the server."""
@@ -1586,6 +1597,21 @@ def friend_card(friend):
          'url':friend.get('url',''),'last_ok':friend.get('last_ok'),'error':'' if fresh else friend.get('error',''),
          'avatar':f"/api/friends/{friend['id']}/avatar?v={hashlib.sha256((str(snap.get('avatar_v'))+friend['name']).encode()).hexdigest()[:8]}",
          'earned':gaming.get('earned',0),'possible':gaming.get('possible',0),'scored_games':gaming.get('scored_games',0),'tracks_achievements':bool(gaming.get('tracks_achievements'))}
+
+def friends_like(kind):
+ """What linked friends rated 4 stars or more and I haven't got, from what they share with me. For the prompt in "What next?"."""
+ if kind not in ALLOWED_TYPES or not PROFILE.on('friends') or not PEERS:return {'rows':[]}
+ same=lambda t:' '.join(re.findall(r'\w+',str(t).lower()))
+ with db() as c:have={same(r['title']) for r in c.execute('SELECT title FROM items WHERE type=?',(kind,))}
+ best={}
+ for friend in PEERS.friends():
+  for i in (PEERS.snapshot_of(friend['id']) or {}).get('library') or []:
+   if not isinstance(i,dict) or i.get('type')!=kind or not i.get('title'):continue
+   try:stars=float(str(i.get('rating') or '').strip())
+   except ValueError:continue
+   name=same(i['title'])
+   if 4<=stars<=5 and name not in have and (name not in best or stars>best[name]['rating']):best[name]={'title':shelf.line(i['title'],200),'rating':stars if stars%1 else int(stars),'genre':shelf.line(i.get('genre'),120),'creator':shelf.line(i.get('creator'),120) if kind!='shows' else '','year':shelf.line(i.get('year'),4),'who':friend['gamertag'] or friend['name']}
+ return {'rows':sorted(best.values(),key=lambda r:(-r['rating'],r['title'].lower()))[:60]}
 
 def chosen_friend(wanted):
  """The friend picked in the browser, else the first one that has delivered something."""
@@ -1900,6 +1926,19 @@ class App(BaseHTTPRequestHandler):
      else:self.error('Unknown request');return
      self.result({'ok':True,'id':saved,'clubs':CLUBS.all()});return
     self.result({'clubs':CLUBS.all(),'friends':[{k:f[k] for k in ('id','name','avatar','linked','clubs','tracks_achievements')} for f in (friend_card(x) for x in PEERS.friends())]});return
+   if p=='/api/challenges' and method in ('GET','POST'):
+    made=None
+    if method=='POST':
+     d=self.parse_body(400000);do=d.get('do')
+     if do=='save':made=ROOMS.save(d)
+     elif do=='delete':ROOMS.delete(d.get('id'))
+     elif do=='answer':ROOMS.answer(d.get('id'),d.get('yes') is True,d.get('face'),d.get('lib') or '')
+     elif do=='home':ROOMS.home(d.get('id'),d.get('on') is True)
+     elif do=='pick':ROOMS.pick(d.get('id'),d.get('key'),d.get('pick'))
+     elif do=='skip':ROOMS.skip(d.get('id'),d.get('key'))
+     elif do=='write':ROOMS.write(d.get('id'),d.get('key'),d)
+     else:self.error('Unknown request');return
+    self.result({**ROOMS.page(),'id':made});return
    if p=='/api/calendar' and method=='GET':
     self.result({'events':calendar_events(),'checked':int(setting('releases_checked') or 0),'left':release_watcher.left,'stuck':release_watcher.stuck,**PROFILE.get()['calendar']});return
    if p=='/api/calendar' and method=='POST':release_watcher.fresh=True;release_watcher.wake.set();self.result({'ok':True});return
@@ -2095,7 +2134,7 @@ class App(BaseHTTPRequestHandler):
    look=PROFILE.get()['theme'];self.page_bytes(theme.paint(PROFILE.page((STATIC/'index.html').read_text(encoding='utf-8')),look).replace('.css?v=','.css?look='+theme.tag(look)+'&mode='+PROFILE.get()['mode']+'&v=').encode('utf-8'));return
   icon={'/static/favicon.svg':'svg','/favicon.ico':'ico','/static/favicon.ico':'ico','/static/apple-touch-icon.png':'png'}.get(p)
   if icon:
-   file=PROFILE.icon(icon);self.send_file(theme.paint(file.read_text(encoding='utf-8'),PROFILE.get()['theme']).encode() if icon=='svg' else file.read_bytes(),{'svg':'image/svg+xml','ico':'image/x-icon','png':'image/png'}[icon],file.name,attachment=False);return
+   file=icons.file(PROFILE,icon);self.send_file(theme.paint(file.read_text(encoding='utf-8'),PROFILE.get()['theme']).encode() if icon=='svg' else file.read_bytes(),{'svg':'image/svg+xml','ico':'image/x-icon','png':'image/png'}[icon],('favicon.' if icon!='png' else 'icon.')+icon,attachment=False);return
   if not p.startswith('/static/') or '..' in p:self.error('Not found',404);return
   if not self.session() and p not in PAGE_FILES:
    self.error('Please sign in',401);return
@@ -2118,10 +2157,51 @@ class App(BaseHTTPRequestHandler):
    current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','tell_updates','completion','completion_off') if k in data}
    if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
    PROFILE.save(changes)
+   if 'theme' in changes or 'name' in changes:icons.settle(PROFILE,DATA.parent)
    if 'calendar' in changes:release_watcher.wake.set()
    if PROFILE.on('friends') and not before and not PEERS.port:PEERS.start(PEER_PORT)
    if PHONE and PROFILE.on('friends')!=before:PHONE.settle()
    self.result({**PROFILE.public(),**art_keys()});return True
+  if p=='/api/profile/icons' and method=='POST':
+   d=self.parse_body(2*1024*1024)
+   if icons.keep(PROFILE,d.get('key'),d.get('pictures')):icons.settle(PROFILE,DATA.parent)
+   self.result({'icon':PROFILE.public()['icon']});return True
+  if p in ('/api/voices','/api/voices/list','/api/voices/file'):
+   if p=='/api/voices/list' and method=='GET':self.result({'voices':voices.shelf(q.get('fresh',['0'])[0]=='1')});return True
+   if p=='/api/voices/file' and method=='GET':
+    vid=q.get('id',[''])[0];voice=voices.one(vid)
+    if not voice:self.error('That voice isn’t here any more.',404);return True
+    self.send_file(voices.write(voice).encode('utf-8'),'text/plain; charset=utf-8',vid[2:]+'.txt');return True
+   if p!='/api/voices':return False
+   vid=''
+   if method=='POST':
+    d=self.parse_body(400000);do=d.get('do')
+    with LOCK:
+     kept=json.loads(setting('voices') or '{}')
+     if do=='add':
+      wanted=voices.listing().get(d.get('id') if isinstance(d.get('id'),str) else '')
+      if not wanted:raise ValueError('That voice isn’t in the list any more.')
+      kept,vid=voices.add(kept,wanted,'list')
+     elif do=='file':kept,vid=voices.add(kept,voices.parse(str(d.get('text') or '')),'file')
+     elif do=='remove':
+      kept.pop(d.get('id'),None)
+      if PROFILE.get()['guide']['voice']==d.get('id'):PROFILE.save({'guide':{**PROFILE.get()['guide'],'voice':'neutral'}})
+     else:raise ValueError('Unknown request')
+     set_setting('voices',json.dumps(kept,ensure_ascii=False));voices.wear(kept)
+   elif method!='GET':return False
+   self.result({'id':vid,'mine':voices.mine(),'moods':voices.MOODS,'voices':[{'id':k,'name':v[0],'text':v[1]} for k,v in guides.VOICES.items()],'guide':PROFILE.get()['guide']});return True
+  if p=='/api/next/friends' and method=='GET':self.result(friends_like(q.get('type',[''])[0]));return True
+  if p=='/api/next/fill' and method=='POST':
+   d=self.parse_body(20000);queued=0
+   with db() as c:
+    for e in (d.get('items') if isinstance(d.get('items'),list) else [])[:50]:
+     if not isinstance(e,dict) or type(e.get('id')) is not int or not re.fullmatch(r'\d{1,9}|Q\d{1,12}',str(e.get('found') or '')):continue
+     row=c.execute("SELECT attrs FROM items WHERE id=? AND type IN ('games','books','movies','shows')",(e['id'],)).fetchone()
+     if not row:continue
+     attrs=json.loads(row['attrs'] or '{}');season=str(attrs.get('series_number') or '') if attrs.get('scope')=='One season' else ''
+     c.execute('INSERT OR IGNORE INTO to_fill(item_id,found,season) VALUES(?,?,?)',(e['id'],e['found'],int(season) if season.isdigit() else None));queued+=1
+    if queued:c.execute('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',('several_fill',json.dumps({'total':c.execute('SELECT COUNT(*) FROM to_fill').fetchone()[0],'none':0})))
+   several_filler.wake.set();self.result({'queued':queued});return True
   if p=='/api/update' and method=='GET':
    manager=os.environ.get('MEDIA_MANAGER','');self.result({**updates.look(VERSION,q.get('fresh',['0'])[0]=='1'),'here':self.at_this_pc(),'can':bool(manager) and Path(manager).is_file()});return True
   if p=='/api/phone' and method=='GET':self.result(PHONE.status(self.at_this_pc()));return True
@@ -2889,7 +2969,7 @@ if __name__=='__main__':
  initialize()
  if len(sys.argv)>2 and sys.argv[1]=='--backup':  # used by the uninstaller: app.py --backup FILE [wishlist backup]
   write_backup(Path(sys.argv[2]),Path(sys.argv[3]) if len(sys.argv)>3 else None);raise SystemExit(0)
- note_version();first_samples()
+ voices.wear(json.loads(setting('voices') or '{}'));PROFILE.value=None;note_version();first_samples()
  try:
   server=ThreadingHTTPServer((HOST,PORT),App)
  except OSError as e:

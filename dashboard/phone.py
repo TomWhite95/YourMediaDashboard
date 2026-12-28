@@ -34,8 +34,9 @@ def kind_of(agent):
 
 
 class Phone:
-    def __init__(self, data_dir, helper='', browse=webbrowser.open, title=lambda: 'My media', peers=None, friends_on=lambda: True):
+    def __init__(self, data_dir, helper='', browse=webbrowser.open, title=lambda: 'My media', peers=None, friends_on=lambda: True, look=lambda: {'key': 'star', 'back': '#fdf7ed'}):
         self.peers, self.friends_on = peers, friends_on   # the friend link, and whether that part is switched on at all
+        self.look = look   # the icon's name and the colours, for the home screen
         self.dir, self.helper, self.browse, self.title = Path(data_dir) / 'phone', str(helper or ''), browse, title
         self.file = self.dir / 'phone.json'
         self.lock = threading.RLock()
@@ -307,8 +308,8 @@ def guard(phone, handler):
         if path in ('/api/login', '/api/setup', '/api/overlay-login') or path.startswith('/peer/'):
             handler.error('Not found', 404); return False
         if path == '/app.webmanifest':
-            handler.result({'name': phone.title(), 'short_name': 'My media', 'start_url': '/', 'scope': '/', 'display': 'standalone', 'background_color': '#fdf7ed', 'theme_color': '#fdf7ed',
-                            'icons': [{'src': f"/static/apple-touch-icon.png?k={phone.state['icon']}", 'sizes': '180x180', 'type': 'image/png'}, {'src': '/static/favicon.svg', 'sizes': 'any', 'type': 'image/svg+xml'}]})
+            look = phone.look(); handler.result({'name': phone.title(), 'short_name': 'My media', 'start_url': '/', 'scope': '/', 'display': 'standalone', 'background_color': look['back'], 'theme_color': look['back'],
+                            'icons': [{'src': f"/static/apple-touch-icon.png?k={phone.state['icon']}&v={look['key']}", 'sizes': '180x180', 'type': 'image/png'}, {'src': f"/static/favicon.svg?v={look['key']}", 'sizes': 'any', 'type': 'image/svg+xml'}]})
             return False
         return True
     # A guide's own files are asked for from inside a closed-off frame, which never sends cookies. Their addresses carry a signature.

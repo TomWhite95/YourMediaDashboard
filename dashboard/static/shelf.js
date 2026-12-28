@@ -110,7 +110,7 @@ const listPage=()=>Boolean(names[state.page])&&!['calendar','unwatched'].include
 const shownItems=()=>names[state.page]?totals(state.page).filter(i=>state.libTab!=='waiting'||isWaiting(i)):state.page==='search'?state.items:state.page==='categories'&&state.category?state.items.filter(i=>hasCategory(i,state.category)):[];
 
 // ------------------------------------------------------------------ several at once
-const countRow=()=>`<div class="count-row"><span id="result-count" class="small muted"></span><button type="button" class="button button-outline pick-start" id="pick-start">${picks.on?'Stop selecting':'Edit multiple'}</button></div>`;
+const countRow=()=>`<div class="count-row"><span id="result-count" class="small muted"></span>${pickOneButton()}<button type="button" class="button button-outline pick-start" id="pick-start">${picks.on?'Stop selecting':'Edit multiple'}</button></div>`;
 const picks={on:false,set:new Set(),last:null,target:''};
 function stopPicking(){picks.on=false;picks.set.clear();picks.last=null;picks.target='';pickBar()}
 function startPicking(target=''){picks.on=true;picks.target=target;picks.set.clear();picks.last=null}

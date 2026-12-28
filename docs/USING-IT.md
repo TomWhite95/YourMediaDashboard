@@ -1,6 +1,6 @@
 # Everything it does
 
-[Setup](#what-you-choose-during-setup) · [The dashboard](#the-dashboard) · [Current Rotation](#current-rotation) · [Calendar](#calendar-and-watchlist) · [Add several at once](#add-several-at-once) · [Settings](#settings) · [Friends](#friends) · [Championships](#championships) · [On your phone](#on-your-phone) · [Your Overlay](#your-overlay) · [Your Wishlist](#your-wishlist) · [Everyday use](#everyday-use)
+[Setup](#what-you-choose-during-setup) · [The dashboard](#the-dashboard) · [Current Rotation](#current-rotation) · [Calendar](#calendar-and-watchlist) · [What next?](#what-next) · [Add several at once](#add-several-at-once) · [Settings](#settings) · [Friends](#friends) · [Challenges](#challenges) · [On your phone](#on-your-phone) · [Your Overlay](#your-overlay) · [Your Wishlist](#your-wishlist) · [Everyday use](#everyday-use)
 
 Guides and achievements have [a page of their own](GUIDES.md).
 
@@ -96,6 +96,13 @@ Dates are looked up once a day. Under the calendar you can make that twice a day
 
 **Shows** has one more tab: **Unwatched Episodes**. It lists each show you're watching with only its next episode. Tick it, and the one after takes its place.
 
+## What next?
+For when you can't decide.
+
+- **For my mood.** Choose up to three moods, such as **Familiar and cosy** or **Finish what I started**, and it suggests three things you already have, with its reasons. It goes by genre, categories, length, your ratings and how long something has been waiting. Entries with no genre can be looked up from there.
+- **Surprise me.** One at random from your backlog. Every library also has a **Pick one for me** button, which follows the filters you have on.
+- **Something new.** Answer a few questions, and it writes a prompt for your AI, with what you like and what you already have. You see all of it before you copy it, and private entries are left out. Paste the titles you like underneath to add them to your wishlist.
+
 ## Add several at once
 Press **Add several** on any library page, or under **＋ Add entry**. Type or paste titles, one per line, check what was found, and add them all in one press.
 
@@ -167,8 +174,21 @@ The **Friends** page walks you through it until someone is linked. Step by step:
 
 ![A friend's dashboard](images/friends.webp)
 
-## Championships
-Compete with as many linked friends as you like. Press **New championship** and choose a name, a picture, who's in, and what counts: Gamerscore, achievements unlocked or things finished. Then make up the titles: "Lord of the Sofa" for first place, "Rotten Egg" for last. Players can give each other titles too.
+## Challenges
+Clubs, contests and personal challenges, by your own rules. Press **New challenge** and pick a starting point:
+
+- **A challenge for me.** "This year I want to read 10 books." It keeps count, and says whether you're on target. You don't need friends for this one.
+- **Book club, film club, game club.** One of you picks something, everyone reads, watches or plays it, and rates it. Then the next person picks. What the others thought stays hidden until you've finished it too, unless you choose otherwise.
+- **Contests.** Who watches the most films in a month, who finishes the longest game this year, or who gets to five first. They can start again every week, month or year, and keep track of who won each round.
+
+You can change anything: the libraries, what counts, how long it lasts, and the titles for the winner and the loser. Libraries you made yourself work too. Each friend chooses which of their own libraries it matches.
+
+**What counts** is what you've marked as finished, with a finish date. For hours or pages it needs a length too.
+
+**What friends see:** only what counts for that challenge, and only once they accept. That's also the case for a library you don't normally share. Private entries stay out. If whoever made it changes what counts, everyone is asked again. Every player needs version 5.0 or newer.
+
+### Championships in Gamerscore
+Compete with as many linked friends as you like. Press **New challenge → Gamerscore championship** and choose a name, a picture, who's in, and what counts: Gamerscore, achievements unlocked or things finished. Then make up the titles: "Lord of the Sofa" for first place, "Rotten Egg" for last. Players can give each other titles too.
 
 Everyone gets an invitation, and only counts once they accept. The page shows the standings and a breakdown with all players side by side. Tick **Show it on my home page** to have it there, next to your friends.
 

@@ -18,7 +18,7 @@ function lotsPage(){
  if(lotJob?.left)return `${top}<div id="lot-now">${lotNow()}</div>`;
  const free=lotGames(),kept=lots.games.filter(g=>g.guide==='own').length,ours=lots.games.filter(g=>g.guide==='bulk').length;
  return `${top}<div id="lots">${lotResult()}
- <section class="panel make-part"><h2>1. The style</h2><p class="tick-title">What goes in</p>${guideCards('lot-type',lots.types,lotType())}<p class="tick-title">How the pop-ups sound</p>${guideCards('lot-voice',lots.voices,lotVoice())}
+ <section class="panel make-part"><h2>1. The style</h2><p class="tick-title">What goes in</p>${guideCards('lot-type',lots.types,lotType())}<p class="tick-title">How the pop-ups sound</p>${voicePick('lot-voice',lots.voices,lotVoice())}
  <label class="tick"><input type="checkbox" id="lot-art" ${lotView.art?'checked':''}><span><b>Add the wallpaper and logo from Steam.</b> Makes each guide about half a megabyte bigger.</span></label>
  <label class="tick"><input type="checkbox" id="lot-online" ${lotView.online?'checked':''}><span><b>Include online achievements.</b> Not every game has any.</span></label></section>
  <section class="panel make-part"><h2>2. Which games</h2>${kept?`<p>${fmt(kept)} ${kept===1?'game has':'games have'} a guide of your own already. ${kept===1?'That one is':'Those are'} never touched.</p>`:''}

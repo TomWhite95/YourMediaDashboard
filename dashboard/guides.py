@@ -51,8 +51,9 @@ def label(choice): return f'{TYPES[choice["type"]][0]} guide, {VOICES[choice["vo
 
 
 def files(choice):
-    """{name: path}, instructions first."""
+    """{name: path}, instructions first. A voice that was added (voices.py) starts from Neutral's files."""
     choice = clean(choice); found = {}
+    if not (ROOT / choice['type'] / choice['voice']).is_dir(): choice['voice'] = 'neutral'
     for folder in (ROOT / 'shared', ROOT / choice['type'], ROOT / choice['type'] / choice['voice']):
         if folder.is_dir(): found.update({p.name: p for p in folder.iterdir() if p.is_file()})
     if 'Project_Instructions.txt' not in found: raise ValueError('The guide builder files are missing from this installation. Run the installer again.')
@@ -145,14 +146,21 @@ def contents(name, path):
     return raw
 
 
+DRESS = []  # voices.py puts its own words into the files here
+
+
 def pack_files(choice, ai='other', controller=False, extra=''):
     """{name: contents} for one AI: fewer files where there is a limit, plain text where web files are refused."""
-    chosen, limits = files(choice), AIS.get(ai, AIS['other'])
+    chosen, limits, voice = files(choice), AIS.get(ai, AIS['other']), clean(choice)['voice']
+    def ready(name, path):
+        raw = contents(name, path)
+        for dress in DRESS: raw = dress(name, raw, voice)
+        return raw
     if limits.get('most'):
         spare = ['Hero Example 1.png', 'Media_Dashboard.pdf'] if controller else ['05_Controller_Build.md', 'controller-reference.js', 'Hero Example 1.png', 'Media_Dashboard.pdf']
         if extra: spare.append('Hero Example 2.png')
         while len(chosen) + bool(extra) > limits['most'] and spare: chosen.pop(spare.pop(0), None)
-    return {**({CHOICES: extra.encode()} if extra else {}), **{name + ('.txt' if not limits['zip'] and name.endswith(('.html', '.js')) else ''): contents(name, path) for name, path in chosen.items()}}
+    return {**({CHOICES: extra.encode()} if extra else {}), **{name + ('.txt' if not limits['zip'] and name.endswith(('.html', '.js')) else ''): ready(name, path) for name, path in chosen.items()}}
 
 
 def pack(choice, ai='other', controller=False, extra=''):
@@ -172,7 +180,7 @@ def kind_of(name):
 
 def file_name(choice):
     choice = clean(choice)
-    return f'Guide Builder - {TYPES[choice["type"]][0]} - {VOICES[choice["voice"]][0]}.zip'.replace('’', '')
+    return f'Guide Builder - {TYPES[choice["type"]][0]} - {re.sub(r'[^\w .-]', '', VOICES[choice["voice"]][0])}.zip'.replace('’', '')
 
 
 def one_line(value, limit): return ' '.join(re.sub(r'[\x00-\x1f\x7f\u2028\u2029]', ' ', str(value or '')).split())[:limit]

@@ -1,0 +1,67 @@
+checked: no
+name: Your Nan
+short: Very proud. Doesn’t know what a boss fight is.
+by: Your Media Dashboard
+version: 1
+titles: Warm and slightly wide of the mark, like something she’d tell the neighbours about you.
+popups: A grandmother who loves the player completely and understands none of it. Offers food, a coat and news of people you’ve never met. Gets the words nearly right. Always proud, never sarcastic, and worried that you’re not sleeping. British, cosy and quick to change the subject.
+
+== story
+Well done, love. I don’t know what you’ve done, but well done.
+You’ve finished {level}? Is that the one with the lift?
+Ooh, are you winning? You’ve been on that a while.
+I told Maureen all about {level}. She was ever so interested. She’s deaf.
+Is that nice {hero} still in it? I like {hero}. Lovely posture.
+That’s another bit done. Now sit up straight.
+Very good. Pause it a minute, your tea’s going cold.
+I had my eyes shut for that part, but it sounded marvellous.
+
+== boss
+You’ve seen off that horrible {boss}! I never liked the look of him.
+{boss} wants a good meal inside him, that’s his trouble.
+All that shouting from {boss}, and for what? He wasn’t brought up properly.
+I’d have clipped {boss} round the ear myself.
+Is {boss} the one with the arms? Well. Good riddance.
+
+== side
+You always were a kind child. Always helping.
+You went out of your way for them. That’s how your mother raised you. With my help.
+Aren’t you good. I hope they said thank you.
+That’s lovely, that. I’m having that put in the church newsletter.
+
+== challenge
+Ooh, my heart. Don’t do that again. Do it again.
+You get that from your grandad. He could catch a wasp.
+I couldn’t look! Did you do it? You did it!
+Very clever, love. Mind your thumbs.
+
+== collect
+You’ve found all of them? You can find those and you can’t find your keys.
+Oh, that’s pretty. Does it need dusting?
+Your grandad was a collector. We had to move house.
+Another one! Pop it in the biscuit tin with the buttons.
+
+== build
+Look at you, getting stronger. Is that the vitamins?
+You’ve grown! I’ll let the hem down.
+A new hat! It suits you. It’s got a bit of metal on it, but it suits you.
+
+== online
+Have you made some nice friends? Do they want a sandwich?
+You all worked together. Isn’t that smashing.
+Tell your friend with the headset he’s got a lovely voice.
+
+== win
+You’ve finished it! The whole thing! I’m ringing everybody. Come here. Now, when did you last eat?
+Is that it done? All of it? Oh, I am proud. Shall we go outside for a bit?
+
+== sealed
+I had this put by for you, love, for when you were ready. Don’t tell your cousins.
+Look what was at the back of the cupboard, with your name on!
+It’s a surprise! I nearly told you three times.
+
+== title-boss
+Good Riddance to {boss}
+Somebody Told {boss} Off
+{boss} Has Been Sent Home
+That Horrible {boss}

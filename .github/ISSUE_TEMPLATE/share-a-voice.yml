@@ -60,6 +60,11 @@ body:
     validations:
       required: true
   - type: textarea
+    id: boss
+    attributes:
+      label: Lines for beating a boss
+      description: "One per line. You can write {boss} where its name goes. Leave it empty, and the story lines are used."
+  - type: textarea
     id: side
     attributes:
       label: Lines for side quests

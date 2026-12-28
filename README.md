@@ -21,7 +21,8 @@ You need Windows 10 or 11 (64-bit).
 - **Shows what you're in the middle of, and what's next.** Your home page has everything on the go, in the order you like. A calendar shows new episodes and release dates.
 - **Keeps track of your shows.** An [episode guide](docs/GUIDES.md#episode-guides-for-tv) lists every episode with its date and a short description. Tick them off as you go.
 - **Links you with friends.** Press **Make a code** and send it. Compare scores and browse each other's collections. You choose what each one sees.
-- **Settles who's best.** Start a championship with your own name, picture and titles, for as many friends as you like.
+- **Settles who's best.** Start a championship, a book club or a race through your backlogs, with your own rules and titles, for as many friends as you like. Or challenge just yourself.
+- **Decides for you.** Say what you're in the mood for, or let it pick one at random.
 - **Goes with you.** Press **Use it on my phone**, scan the code, and it opens anywhere. Nothing to install on your phone.
 - **Floats over your game.** Your Overlay remembers which walkthrough goes with which game, shows it while you play, and pops up when you or a friend unlocks something.
 - **Watches prices.** Your Wishlist scores Steam and GOG deals against each game's own price history, in your own currency.
@@ -34,6 +35,7 @@ Achievements, friends, the overlay and the wishlist are all optional.
 | | |
 |---|---|
 | [Everything it does](docs/USING-IT.md) | Setup, the dashboard, settings, calendar, championships, overlay, wishlist, updating and backups |
+| [How to make a voice](docs/MAKING-A-VOICE.md) | Write your own pop-up lines, and share them |
 | [Guides and achievements](docs/GUIDES.md) | Ways to get a guide, guide types, which AI to use, and episode guides for TV |
 | [Making a good guide](docs/MAKING-A-GOOD-GUIDE.md) | Tips, writing your own dares, and making a pack for a game |
 | [Connecting friends](docs/CONNECTING-FRIENDS.md) | Linking up, step by step |

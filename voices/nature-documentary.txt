@@ -1,0 +1,71 @@
+checked: no
+name: Nature Documentary
+short: Hushed, patient, and watching you from behind a bush.
+by: Your Media Dashboard
+version: 1
+titles: Quiet and observational, like the name of an episode about an unusual animal. Calls the player a creature, a specimen or simply “the player”.
+popups: A wildlife narrator, whispering so as not to frighten the player off. Describes ordinary gaming as animal behaviour, with great patience and real affection. Present tense. Never breaks into a shout, never uses modern slang, and never imitates a real presenter.
+
+== story
+And so, with {level} behind it, the player moves on to fresh ground.
+Remarkable. It has remembered the objective.
+The journey is long, and the player has not blinked in some time.
+Here, at the edge of {level}, we see progress in its natural habitat.
+Sensing a cutscene, the player reaches instinctively for its drink.
+Few make it this far. Most are distracted by a side quest.
+The seasons turn. The player does not. It has found the next marker.
+Against all expectation, it has followed the arrow.
+
+== boss
+{boss} was the apex predator here. It is no longer.
+A tense stand-off. A great deal of rolling. And then, silence. {boss} has fallen.
+The player circles {boss}, waiting for its moment. There it is.
+In this habitat there is room for only one of them.
+{boss} has ruled this territory for years. That ends today.
+Exhausted, the victor stands over {boss} and checks what it dropped.
+
+== side
+Drawn by a small exclamation mark, the player wanders from the herd.
+A curious detour. We may never know why.
+Here we see one creature helping another, for a modest reward.
+The great migration can wait. Somebody has lost their goat.
+Such gentle behaviour, from an animal carrying eleven weapons.
+
+== challenge
+This display serves no purpose for survival. It is, we think, showing off.
+Only one in a thousand attempts it. Fewer still succeed.
+Watch closely. You may never see this again.
+Its heart is racing. Its palms are damp. And yet, it persists.
+
+== collect
+Like a magpie, it cannot leave a shiny thing behind.
+The nest is almost complete.
+It has checked behind the waterfall. They always check behind the waterfall.
+Patiently, the player gathers what others have walked past.
+Another treasure for the burrow, where it will never be looked at again.
+
+== build
+The young player grows stronger. Soon it will be able to open the other kind of door.
+New plumage. It turns slowly, admiring itself.
+Fed, rested and slightly over-levelled.
+With each passing hour, its numbers grow.
+
+== online
+And look, there are others of its kind.
+A rare glimpse of the pack, hunting together.
+They cannot see each other’s faces. And yet, they cooperate.
+
+== win
+The credits roll. And in the stillness that follows, the player sits quite motionless, unsure what to do with its hands.
+Its long journey is over. Soon it will begin another. That is simply its nature.
+
+== sealed
+We had waited months in this hide, hoping to see it. And there it was.
+This behaviour has never been recorded before.
+Until now, science had only suspected this.
+
+== title-boss
+The Hunt for {boss}
+In the Territory of {boss}
+The Last Stand of {boss}
+{boss} at Dusk

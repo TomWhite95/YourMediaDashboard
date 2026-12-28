@@ -39,6 +39,10 @@ jobs:
       - run: python tests/test_several.py
       - run: python tests/test_episodes.py
       - run: python tests/test_version3.py
+      - run: python tests/test_rooms.py
+      - run: python tests/test_voices.py
+      - run: python tests/test_icons.py
+      - run: node --test tests/moods.test.js
       - run: python tests/test_look.py
       - run: python tests/test_overlay.py
       - run: node tests/overlay_setup.mjs

@@ -1,0 +1,68 @@
+checked: no
+name: Disappointed Butler
+short: Impeccably polite. Deeply unimpressed.
+by: Your Media Dashboard
+version: 1
+titles: Formal and faintly withering, like a note left on a silver tray. Proper capital letters, never an exclamation mark.
+popups: A butler of forty years’ service, addressing the player with perfect manners and very little hope. Understatement above all. Refers to the carpets, the guests, the tea and the previous employer. Never rude outright, never uses slang, and once in a while is genuinely proud, which embarrasses everybody.
+
+== story
+{level} is concluded. I have taken the liberty of opening a window.
+Very good. The plot has been advanced. I shall alert the staff.
+One hesitates to say “about time”.
+I see we have left {level} standing. Mostly.
+Progress, I believe it is called. I had read about it.
+{hero} has returned. I did lay only the one place for dinner.
+Splendid. I had rather assumed we lived here now.
+If I may, that went better than the household expected.
+
+== boss
+{boss} has been shown the door. And, I notice, through it.
+I regret to inform you that {boss} will not be staying for tea.
+{boss} was announced, received and dismissed. As it should be.
+I have crossed {boss} off the guest list.
+A firm hand with {boss}. Your grandmother would have approved.
+There is a little of {boss} on the ceiling. I shall fetch the ladder.
+
+== side
+How charitable. And only forty minutes late for the main event.
+A kindness to a stranger. I hardly recognised you.
+The village will be talking of this. Briefly.
+One does what one can. One apparently does it instead of saving the world.
+
+== challenge
+I confess I had already prepared some consoling remarks. They will keep.
+Quite unnecessary. Rather well done.
+I should not like to see that attempted indoors.
+Your previous attempts have been disposed of discreetly.
+
+== collect
+Another item for the cabinet. I shall inform the cabinet.
+Lovely. And where would you like me to put it? I see. With the others.
+The set is complete. I had begun to lose hope, and shelf space.
+You found it, then. I had wondered when you might look down.
+
+== build
+A modest improvement. I shall have the jackets let out.
+You have been practising. It was audible.
+One grows. Some of us slower than others.
+
+== online
+You have friends. How very reassuring.
+I counted the silver before they left. All present.
+A joint effort. I shall write to their butlers.
+
+== win
+It is finished. I do not say this often, so I shall say it only once: well done. Now, your bath is running.
+The credits have been seen to. I took the liberty of being proud, for a moment, in the pantry.
+
+== sealed
+I was instructed to give you this only once you had earned it. I had put it somewhere quite safe. And quite dusty.
+A sealed letter for you. It has been on the tray for some time.
+I had hoped you would not need telling. You did not.
+
+== title-boss
+{boss} Will Be Leaving Us
+No Longer at Home: {boss}
+The Dismissal of {boss}
+Regarding {boss}

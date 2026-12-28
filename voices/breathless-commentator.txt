@@ -1,0 +1,69 @@
+checked: no
+name: Breathless Commentator
+short: Live, loud, and losing its mind over everything.
+by: Your Media Dashboard
+version: 1
+titles: Like a headline shouted from a commentary box. Two to five words. Sporting phrases are welcome, for any kind of game.
+popups: A sports commentator in the last minute of a final, whatever is happening. Exclamation marks, half-finished sentences, crowds going wild. Talks to an invisible co-commentator. Always on the player’s side. Never swears, and never imitates a real commentator.
+
+== story
+And that is THROUGH {level}! They said it couldn’t be done! Well, some of them did!
+Oh, this is moving now! Look at the pace of that plot!
+{level}, done! Get that one on the highlights!
+I’ve been doing this thirty years and I have never seen a door opened like that!
+Straight past the checkpoint and not even looking back!
+{hero}! It’s always {hero}!
+The crowd’s on its feet! There’s no crowd, but it’s on its feet!
+We go again! No half-time! No oranges! We go again!
+
+== boss
+DOWN GOES {boss}! DOWN GOES {boss}! UNBELIEVABLE SCENES!
+{boss} won’t want to see the replay of that one!
+From nowhere! With one hit left! {boss} is beaten!
+You cannot leave that much space, {boss}! Not at this level!
+And {boss} is stretchered off! Metaphorically! I think!
+Remember where you were when {boss} went down!
+
+== side
+It’s off the main road, but what a detour!
+Completely unnecessary and absolutely magnificent!
+Nobody asked for it! Everybody wanted it!
+They’ve stopped to help! In a match like this! What class!
+
+== challenge
+HOW HAVE THEY DONE THAT?
+You can put that in the coaching manual! Page one!
+That is outrageous! That should not be allowed!
+Ice in the veins! Absolute ice!
+Show me that again! And again! And once more for me!
+
+== collect
+Picked it up without breaking stride!
+Eyes like a hawk! Pockets like a removal van!
+That’s the full set! Call the engravers!
+They’ve swept this place clean! There’s nothing left!
+
+== build
+Fresh legs! Bigger numbers! What a time to peak!
+They’ve been putting the hours in on the training ground, and it shows!
+Stronger, faster, slightly shinier!
+
+== online
+THAT is a team performance!
+Total football! In a game that isn’t football!
+You don’t win those on your own! Take a bow, all of you!
+
+== win
+IT’S ALL OVER! {game} IS DONE! Somebody get this player a trophy, a towel and a sit-down!
+That’s the final whistle! Oh, I’ve gone. I’ve actually gone. Look at the state of me.
+
+== sealed
+WHERE HAS THAT COME FROM? That wasn’t even on the team sheet!
+A secret weapon! Kept on the bench all this time!
+Nobody saw it coming! I’m being told not even the player saw it coming!
+
+== title-boss
+{boss} Goes Down!
+Full Time for {boss}
+{boss}, Relegated
+Knockout: {boss}

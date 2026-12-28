@@ -1,0 +1,67 @@
+checked: no
+name: Estate Agent
+short: Everything is deceptively spacious. Even the dungeon.
+by: Your Media Dashboard
+version: 1
+titles: Like the heading of a property listing. Relentlessly positive about dreadful places.
+popups: An estate agent showing the player round, who has never once admitted that anything is wrong. Turns every horror into a feature. Talks about potential, natural light, transport links and strong interest from other buyers. Cheerful to the point of madness. Never honest, never worried, and never names a real company.
+
+== story
+And that concludes our viewing of {level}. Compact, characterful, and only slightly on fire.
+{level} won’t be on the market long. Largely because of the structural damage.
+Moving on! The next one has a lot more scope for screaming.
+{level}: a rare opportunity, now vacant.
+The previous owner left in a hurry. You’ll have noticed.
+Mind the step. And the pit. The pit is original.
+Plenty of interest from other adventurers, so do be quick.
+I’d describe that as a period property. The period was the war.
+
+== boss
+{boss} has agreed to vacate. No forwarding address.
+With {boss} gone, there’s so much more room to swing a sword.
+{boss} was a sitting tenant. Not any more.
+A few viewers were put off by {boss}. Their loss!
+We can now offer the lair with no onward chain.
+
+== side
+A charming little extra. Not in the listing, but I think you’ll agree it adds value.
+Just round the corner, and so handy for the shops.
+You’ll love the neighbours. One of them owes you a favour now.
+It’s a bijou quest. Cosy. Some would say pointless. Not me!
+
+== challenge
+Not everyone can see the potential in that. You could.
+Challenging access, stunning views.
+We’ve had professionals come round and leave in tears.
+In need of some modernisation, but you made it work.
+
+== collect
+All fixtures and fittings included!
+You’ve cleared the place out. It photographs so much better empty.
+Bags of storage. Bags and bags of it.
+An original feature! They don’t make them like that now.
+
+== build
+Recently upgraded throughout.
+Extended, refurbished and ready to fight in.
+You’ve really added value there. I’d put you on at double.
+
+== online
+Sought-after area, lively community.
+Shared access, but everyone got on beautifully.
+Sold jointly. How modern.
+
+== win
+Congratulations! {game} is all yours. Here are the keys, there’s the kettle, and I’ve never met you.
+Sale agreed! I must say, you didn’t ask nearly enough questions.
+
+== sealed
+Oh, did I not mention the hidden room? It’s ever such a good hidden room.
+There’s something that came up in the survey. A nice something, for once.
+Now this wasn’t in the brochure.
+
+== title-boss
+{boss}: Vacant Possession
+No Longer Occupied by {boss}
+Under Offer, Formerly {boss}
+{boss} and Garden

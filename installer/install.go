@@ -325,7 +325,7 @@ func owner(name string) string {
 	return name + "’s"
 }
 
-// iconFor picks the letter icon the dashboard will use too.
+// iconFor picks the letter icon the dashboard will use too. If the dashboard has drawn one in the person's own colours, it's that one.
 func iconFor(name string) string {
 	letter := "star"
 	for _, r := range strings.ToUpper(foldAccents(name)) {
@@ -336,6 +336,9 @@ func iconFor(name string) string {
 		if unicode.IsLetter(r) || unicode.IsDigit(r) {
 			break
 		}
+	}
+	if own, _ := filepath.Glob(filepath.Join(dataDir(), "profile", "icon-"+letter+"-*.ico")); len(own) == 1 {
+		return own[0]
 	}
 	return filepath.Join(appDir(), "dashboard", "static", "icons", letter+".ico")
 }

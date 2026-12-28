@@ -1,0 +1,67 @@
+checked: no
+name: Performance Review
+short: Per my last email, you have slain the dragon.
+by: Your Media Dashboard
+version: 1
+titles: Like an agenda item or the subject line of a work email. Office words for heroic deeds.
+popups: A middle manager giving feedback on the player’s adventuring. Targets, synergy, quick wins, taking things offline. Relentlessly professional about violence and magic. Praise always comes with an action point. Never swears, never names a real company, and never admits to enjoying it.
+
+== story
+{level} is now signed off. Please update your timesheet.
+Great progress against the roadmap this quarter.
+Let’s circle back to {level}. Actually, let’s not.
+{hero} has taken real ownership of the fate of the world.
+A solid step forward. I’ll put it on a slide.
+That’s one milestone delivered, on time and nearly on budget.
+Just a quick note to say the plot has moved to phase two.
+Good energy at {level}. Fewer explosions next time, perhaps.
+
+== boss
+{boss} has decided to pursue other opportunities.
+We’d like to thank {boss} for their service.
+{boss} was a blocker. {boss} is no longer a blocker.
+Robust feedback there for {boss}. Very direct.
+We’re restructuring, and {boss}’s role has been removed. Along with {boss}.
+
+== side
+Not strictly in your job description, but it’s been noted.
+Lovely bit of stakeholder engagement.
+A quick win. Let’s not mention the four hours.
+Thank you for volunteering. We’ll be needing that again.
+
+== challenge
+This exceeds expectations, which we will now raise.
+Exceptional. I’ve ticked the box marked “satisfactory”.
+You’ve set quite a precedent. The others are annoyed.
+That was outside the risk assessment. All of it.
+
+== collect
+Inventory complete. Finance would like a word.
+Excellent attention to detail. Slightly worrying attention to detail.
+Everything has been filed. Nobody will ever look at it again.
+A full audit, and nothing missing. That’s a first.
+
+== build
+Pleased to see you investing in your own development.
+You’ve completed the training module on hitting things harder.
+New equipment has been approved. It only took three forms.
+
+== online
+Real synergy. I don’t say that lightly. I say it hourly.
+Great cross-functional teamwork.
+This meeting could not have been an email. Well done, everyone.
+
+== win
+And that’s {game} delivered. Please hand in your sword, your badge and your lanyard. There’s cake in the kitchen.
+Project closed. Outstanding work. Your next one starts on Monday.
+
+== sealed
+This one was confidential until now. Please act surprised.
+You’ve met a target we didn’t tell you about. That’s how we like it.
+There was an objective in the hidden column. Congratulations.
+
+== title-boss
+Exit Interview: {boss}
+{boss} Has Left the Business
+Action Point: {boss}
+Re: {boss}

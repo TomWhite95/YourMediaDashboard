@@ -6,7 +6,7 @@ Settings page), so the code itself never needs editing.
 import base64, hashlib, html, json, re, threading, unicodedata
 from pathlib import Path
 
-import covers, guides, layout, ownlibs, shelf, theme
+import covers, guides, icons, layout, ownlibs, shelf, theme
 from peers import image_type
 
 LIBRARIES = ('games', 'books', 'movies', 'shows')
@@ -123,13 +123,13 @@ class Profile:
     def public(self):
         p = self.get()
         return {k: p[k] for k in ('name', 'gamertag', 'libraries', 'features', 'share_notes', 'share_guides', 'ports', 'guide', 'overlay_off', 'theme', 'mode', 'guide_colours', 'statuses', 'status_look', 'category_tones', 'category_icons', 'cards', 'covers', 'own', 'rotation', 'calendar', 'feed', 'tell_updates', 'completion', 'completion_off')} | {'status_sets': shelf.SETS, 'tones': shelf.TONES, 'night_tones': shelf.NIGHT, 'waiting': shelf.WAITING, 'countries': {k: v[0] for k, v in layout.COUNTRIES.items()},
-            'creator': theme.CREATOR, 'display': self.display(), 'owner': self.owner(), 'has_avatar': bool(p['avatar']), 'avatar': '/api/profile/avatar?v=' + (p['avatar'] or hashlib.sha256(self.display().encode()).hexdigest()[:8])}
+            'icon': {'key': icons.key(self), 'ready': icons.ready(self), 'sizes': [*icons.SIZES, icons.PHONE]}, 'creator': theme.CREATOR, 'display': self.display(), 'owner': self.owner(), 'has_avatar': bool(p['avatar']), 'avatar': '/api/profile/avatar?v=' + (p['avatar'] or hashlib.sha256(self.display().encode()).hexdigest()[:8])}
 
     def page(self, source):
         """Fill the {{…}} markers in index.html."""
         games_only = self.get()['libraries'] == ['games']
         kind = 'Games' if games_only else 'Media'
         how = self.get()['mode']
-        values = {'SCHEME': {'light': 'light', 'dark': 'dark'}.get(how, 'light dark'), 'MODE': how, 'OWNER': self.owner(), 'OWNER_UPPER': self.owner().upper(), 'KIND': kind, 'KIND_UPPER': kind.upper(), 'ICON': self.icon('svg').stem,
+        values = {'SCHEME': {'light': 'light', 'dark': 'dark'}.get(how, 'light dark'), 'MODE': how, 'OWNER': self.owner(), 'OWNER_UPPER': self.owner().upper(), 'KIND': kind, 'KIND_UPPER': kind.upper(), 'ICON': icons.key(self) or self.icon('svg').stem,
                   'TAGLINE': 'All your games, walkthroughs and achievements in one place.' if games_only else 'Your world of games, pages and stories, all in one place.'}
         return re.sub(r'\{\{([A-Z_]+)\}\}', lambda m: html.escape(values.get(m.group(1), ''), quote=True), source)

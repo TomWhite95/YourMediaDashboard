@@ -53,6 +53,7 @@ To try the wizard on Linux or macOS, build the program for your system (`go buil
 | `guide-builder/` | The AI instructions: `shared/`, then one folder per type, then one per voice |
 | `dashboard/samples/` | The sample entries, their guides and covers |
 | `guides/` | Ready-made guides. Each has an issue with the label `guide`, which is what the dashboard lists |
+| `voices/` | Voices to choose from. `python tools/voices.py` checks them and writes `list.json`, which is what the dashboard fetches |
 | `installer/` | Setup, control panel and background runner: Go standard library |
 | `phone/` | The phone link: gives your PC an https address through Tailscale. Go, with Tailscale's own library |
 
@@ -78,6 +79,10 @@ node tests/guide_popups.mjs         # a guide's own pop-ups, with and without th
 python tests/test_episodes.py      # episode guides: the list, ticks that last, and what comes next
 python tests/test_sharing.py       # what each friend gets to see, and private entries
 python tests/test_shelf.py         # statuses, categories, editing several at once, dates from Steam, JSON and ZIP
+python tests/test_rooms.py         # clubs, contests and personal challenges, with three linked dashboards
+python tests/test_voices.py        # voices people add, against a stand-in for GitHub
+python tests/test_icons.py         # icons in your own colours, and the shortcuts on a real Windows desktop
+node --test tests/moods.test.js     # What next?: how it chooses, and the prompt it writes
 python tests/test_steam.py         # sign-in, import, undo and self-ticking guides, against a stand-in for Steam
 ```
 

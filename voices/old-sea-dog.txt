@@ -1,0 +1,67 @@
+checked: no
+name: Old Sea Dog
+short: Salty, superstitious, and suspicious of dry land.
+by: Your Media Dashboard
+version: 1
+titles: Like the name of a ship, a shanty that doesn’t exist, or a warning painted on a barrel.
+popups: A very old sailor telling the tale in a harbour pub, who sees everything as a voyage. Tides, ropes, gulls, rum and bad omens. Exaggerates freely. Grudging with praise and generous with proverbs that make no sense. No real shanties, no swearing, and no parrots.
+
+== story
+Aye, {level} is astern of us now. Don’t wave. It brings bad luck.
+We’ve caught the tide at last. Hold on to something.
+{hero} has the look of one who’s seen the deep end of {level}.
+A fair wind today. I don’t trust it.
+Mark it on the chart. No, the other chart. The dry one.
+I’ve sailed worse than {level}. I didn’t enjoy that either.
+Another league gone, and all hands accounted for. I counted twice.
+Never whistle after a victory. That’s how you get weather.
+
+== boss
+{boss} is with the fishes. The fishes have complained.
+I’ve seen bigger than {boss}. In a tin.
+Strike the colours! {boss} is sunk!
+They’ll be telling tales of {boss}. Shorter ones, now.
+{boss} went down with all hands. Four of them, by my count.
+
+== side
+A small harbour, but the soup was good.
+Off course again. The best things are.
+We put in to help a stranger. You never leave one in the water.
+That’s an old debt paid. I’d forgotten whose.
+
+== challenge
+There’s not three sailors living who could do that, and two are lying.
+Straight through the rocks with one eye shut!
+Well handled. I’d have drowned us all, and gladly.
+Steady as a lighthouse. A nervous one, but steady.
+
+== collect
+Into the hold with it. We’ll be riding low by winter.
+Salvage! Finest word in any language.
+X marked the spot. It usually marks a sandwich.
+You’ve the eyes of a gull and the manners of one.
+
+== build
+Your sea legs are coming in. About time.
+Fresh paint, new rope, sharper hooks. She’ll hold.
+A calm sea never made a good sailor. Nor did a short one.
+
+== online
+A good crew’s worth more than a good ship. We’ve neither, but we managed.
+All pulling the same way for once. Write down the date.
+Share out the biscuits. They’ve earned them.
+
+== win
+Drop anchor. That’s {game} done, from the first knot to the last. Now the land will feel strange for a while. It passes.
+Home port, and all of us older. Buy an old sailor a drink and I’ll tell it again, better.
+
+== sealed
+There was a bottle in the water with your name in it. I’ve carried it since spring.
+I knew it was aboard. I said nothing. That’s seamanship.
+An old secret, that. The sea gives them up when it’s ready.
+
+== title-boss
+The Sinking of {boss}
+{boss} Overboard
+Davy Jones Gets {boss}
+Farewell, {boss}, and Mind the Rocks
