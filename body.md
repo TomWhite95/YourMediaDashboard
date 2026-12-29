@@ -148,9 +148,22 @@ Six buttons in a row next to **My Games**, and the games themselves start more t
 - **Two buttons:** What should I play?, and **Add games**. Everything that adds something is inside that one.
 - **Make a guide** goes from here. It's in the sidebar, and on every game.
 - One short line with the numbers, in place of the description.
-- The profile card and the row of totals go, so your games are on the first screen. Gamerscore is on **Achievements**.
-- The search stays out, and the other filters, the order and the view go behind **Filters**.
+- The row of totals goes, so your games are on the first screen.
+- **The profile card and the friends leaderboard fold into one line:** your score, and your place. Press it to see everybody. **Don't show this here** takes it away, and a switch behind **Filters** brings it back. It remembers which you chose.
+- The search and the choice between covers and a list stay out. The other filters, the order and the sizes go behind **Filters**.
+- **Pick one for me** goes: What should I play? has **Surprise me**. **Edit multiple** goes behind **Filters**, as **Select several**.
 - The same for Books, Movies, Shows and libraries of your own, each with its own words.
+
+![The score, opened](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/25-score-open.png)
+
+**The list** is hard to use now: every row is about 150 pixels tall for one line of text, so five games fill a screen.
+
+![The list](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/26-list.png)
+
+- Rows of about 60 pixels, with a small cover, in one panel with thin lines. Not a card for each.
+- The name, one genre, how far you are, and the status. The maker and the other genres are in the game itself.
+- The progress only shows for something you've started. No "0%" and no "Completion" under every one.
+- On a phone, the genre goes and the progress sits under the name.
 
 ![Add games](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/18-add-games.png)
 
