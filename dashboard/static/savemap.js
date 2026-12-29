@@ -16,12 +16,6 @@ const mapNote=o=>o?.note?`<p class="small muted">${H(o.note)}</p>`:'';
 function ownVersion(title,platform=''){
  Object.assign(make,{game:title,platform,platformMine:Boolean(platform),step:1,scope:'base',dlc:'',upgrade:null,sent:false,later:false,save:false,map:true,mapFor:'',achievements:'custom'});forgetGame(title);mapOffer={key:'',is:null};offerFor(title,platform);navigate('make');
 }
-const notMyStyle=(attrs)=>`<div class="ready-own"><span><b>Not your style?</b> Keep the automatic ticking, and make your own guide.</span><button type="button" class="button button-outline" ${attrs}>Make my own version</button></div>`;
-document.addEventListener('click',e=>{
- const b=e.target.closest?.('[data-own-version]');if(!b)return;const g=shared.list?.find(x=>x.n===+b.dataset.ownVersion);if(!g)return;
- busyButton(b,async()=>{const m=mineFor(g),game=m&&m.sure>=2?m.item.title:g.game,platform=m&&m.sure>=2?m.item.attrs.platform||g.platform:g.platform;await mapPost({do:'ready',n:g.n,game});ownVersion(game,platform)});
-});
-
 // ---- after a session, only for games where the owner wants to be asked
 async function loadMapWaiting(){if(!feature('achievements'))return;try{const was=JSON.stringify(mapWaiting);mapWaiting=(await api('/maps/waiting')).games;if(JSON.stringify(mapWaiting)!==was&&state.page==='home'&&$('#modal-root').classList.contains('hidden')){const box=$('#map-banner');if(box)box.innerHTML=mapBanner()}}catch{}}
 const mapBanner=()=>mapWaiting.length&&names.games?`<div class="sample-banner guide-banner" role="status"><div><b>${H(mapWaiting[0].game)}: ${mapWaiting[0].many===1?'1 new thing':`${mapWaiting[0].many} new things`} happened. Know what ${mapWaiting[0].many===1?'it was':'they were'}?</b><span>Pick from a short list, or skip. It takes under a minute, and more ticks itself after that.</span></div><div class="sample-actions"><button type="button" class="button button-primary" data-map-open="${H(mapWaiting[0].game)}">Have a look</button><button type="button" class="subtle-link" data-map-stop="${H(mapWaiting[0].game)}">Don’t ask for this game</button></div></div>`:'';

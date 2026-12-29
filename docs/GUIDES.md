@@ -97,7 +97,7 @@ A guide can read your game's save and tick what you've done. **This is experimen
 
 **What can be read?** Many saves with names in them, including those of Unreal Engine, Unity and RPG Maker, and the settings files of older games. Some games lock their saves, and nothing can read those. Others have no names in them. For those there's **Learn while I play**: tick things by hand while you play, and your dashboard notes what the game wrote each time, for your AI to work out.
 
-**It may be worked out already (experimental).** If somebody has mapped the game, the page chooses **Yes, it's already worked out**. Your AI is told what can tick itself and designs your guide around it, in your own style. It doesn't need your save, and nothing has to be learnt first. **Build without AI** has the same things ready to add. A ready-made guide that ticks itself has a button **Make my own version**, for the same ticking in your own style. [More about save maps](SAVE-MAPS.md).
+**It may be worked out already (experimental).** If somebody has mapped the game, the page chooses **Yes, it's already worked out**. Your AI is told what can tick itself and designs your guide around it, in your own style. It doesn't need your save, and nothing has to be learnt first. **Build without AI** has the same things ready to add. It also works from a guide you like: press **Make my own version**, then **Make a new one with my AI**. [More about save maps](SAVE-MAPS.md).
 
 **It goes on learning (experimental).** Also when your guide ticks itself already. Each time the game saves, your dashboard notes what changed, even in saves where everything moves around. Around everything you tick, or unlock on Steam, it keeps a copy of the save from just before and just after. The longer you play, the more an AI can add to the map later. Press **Learning…** above the guide to see how much it has, to pause it, or to use it for a better map. Nothing is ticked by this alone, and only **Forget what was learnt** deletes it. Would you rather not? **Settings → Guides** has a switch for every game at once.
 
@@ -110,6 +110,22 @@ A guide can read your game's save and tick what you've done. **This is experimen
 **It never touches your game.** It only reads. Games that run with anti-cheat are ruled out, from a public list of over 1,000 games and by what's in the game's folder. That can't be complete, so never use it for a game with anti-cheat, or one where you compete against other people online. [What happens to your save](PRIVACY.md#your-saves).
 
 **RetroAchievements.** Connect it with your username and key in **Make a guide**, and what you unlock in your emulator ticks your guide. We recommend switching the emulator's own pop-ups off, as they say the same. The page shows where, for each emulator. Yours comes a little later than theirs, usually within a minute while your guide is open.
+
+## Make my own version of a guide
+
+Any game guide can be made your own, without AI. Press **Make my own version** above a guide you have, or in the [ready-made list](../../../issues?q=is%3Aissue+label%3Aguide-verified).
+
+1. Untick what you don't want: a whole group, or single things inside it. If the guide says what everything is, there are quick starts such as **Main Story**.
+2. The top of the page keeps count of the achievements, and of how many still tick themselves. It's always 1000 G.
+3. Keep the guide's own lines for the pop-ups, or pick another voice. Then press **Build it**.
+
+- **What needs something you left out goes too.** "Finish every chapter with every minikit" can't be earned without the minikits. The page says which ones went and why, and you can keep them anyway.
+- **Nothing is lost.** What you've earned stays earned. The guide it came from is kept, so **Change it** starts from the whole guide again, with your choices as you left them. You can also go back.
+- **It still ticks itself** if the guide did. You check the matches against your own save before turning it on.
+- **It only uses what's in the guide.** It never makes anything up. If a guide's list can't be read, it says so.
+- **Adding things** works with guides that carry them. When you make a guide with your AI, tick **Keep what's left out in a box** (experimental). What the guide doesn't use then comes along, out of sight, and you can tick it here later.
+
+If you share your version, its maker stays credited in **Settings & corrections**.
 
 ## Adding a finished guide
 You never need to open the file, or know what HTML is.

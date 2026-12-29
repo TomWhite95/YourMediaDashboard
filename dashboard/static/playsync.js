@@ -14,15 +14,8 @@ const PlaySync=(()=>{
   const build=learnt=>{try{localStorage.setItem('make-upgrade',id+(learnt?'!':''))}catch{}location.href='/#make'};
   const unlearn=async()=>{if(now?.waiting!=='locked'&&!confirm('Stop looking for this game’s save?'))return;try{await post({do:'unlearn'});shown='';await look()}catch(e){alert(e.message)}};
   const maps=async body=>{const r=await fetch('/api/maps',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(body)}),d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.error||'That didn’t work. Try again.');return d};
-  // For a guide that ticks itself: the same ticking, in a guide of one's own.
-  let own=null;
-  function style(){
-   if(own||!now?.follows||now.refused||now.ruled)return;own=document.createElement('p');own.id='play-own';own.style.cssText='padding:0 24px 4px;margin:0;font-size:12px;line-height:26px;color:#c2d6ca';
-   const b=$('button','Make my own version',async()=>{b.disabled=true;try{await maps({do:'take',item:id});try{localStorage.setItem('make-own',String(id))}catch{}location.href='/#make'}catch(e){alert(e.message);b.disabled=false}});
-   const t=$('b','Not your style?');own.append(t,' Keep the automatic ticking, and make your own guide. ',b);b.style.cssText='margin-left:4px;border:1px solid #fff6;border-radius:8px;background:none;color:inherit;font:600 12px system-ui;padding:3px 10px;cursor:pointer';line.after(own);
-  }
   function draw(){
-   const s=now;if(!s)return;const key=JSON.stringify([s.on,s.here,s.refused,s.problem,s.read,s.several,s.learning&&{...s.learning,room:0},s.waiting,s.ids?.length,s.paused,s.undo,s.better,s.newer]);if(key===shown)return;shown=key;line.hidden=false;style();
+   const s=now;if(!s)return;const key=JSON.stringify([s.on,s.here,s.refused,s.problem,s.read,s.several,s.learning&&{...s.learning,room:0},s.waiting,s.ids?.length,s.paused,s.undo,s.better,s.newer]);if(key===shown)return;shown=key;line.hidden=false;
    const add=(...x)=>line.replaceChildren(...x.flatMap(y=>[y,' '])),l=s.learning,going=l&&!l.off&&s.learns!==false,about=s.here&&(l||s.on&&s.learns!==false)?[$('button',s.learns===false?'Learning is off…':going?'Learning…':l?'Learning is paused…':'Learn while I play…',lesson)]:[];
    window.AutoTick?.set('save',s.ids||[],s.on);
    if(s.waiting==='locked'&&!l)return add('Found your save, but the game locks it, so nothing can read it. This guide stays ticked by hand.',$('button','OK',unlearn));

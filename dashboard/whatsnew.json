@@ -1,10 +1,18 @@
 [
- {"version": "5.1.0", "date": "2026-12-29", "title": "Any guide can tick itself", "parts": [
+ {"version": "6.0.0", "date": "2026-12-29", "title": "Make any guide your own", "beta": true, "parts": [
+  {"name": "Make my own version", "points": [
+   "Love a guide, but not all of it? Press Make my own version, on any game guide you have or in the ready-made list. Untick the minikits, build it, and it’s yours. Still 1000 G, and no AI.",
+   "Untick whole groups, or open one and pick single things. The top of the page keeps count, and says how many still tick themselves.",
+   "If something can’t be earned without what you left out, it goes too, and the page says why. You can keep it anyway.",
+   "Pick another voice for the pop-ups, or keep the guide’s own lines. Secrets stay secret, and its maker is still credited.",
+   "What you’ve earned stays earned. The guide it came from is kept, so you can change yours again, or go back.",
+   "Making a new guide with your AI? Tick Keep what’s left out in a box, and you can add those things later too. This one is experimental."
+  ]},
   {"name": "Already worked out (experimental)", "points": [
    "Making a guide for a game somebody has mapped? One answer is chosen for you: Yes, it’s already worked out. Your guide ticks itself, in your own style, and your AI doesn’t need your save.",
    "It works without AI too. What can tick itself is ready to add in Build without AI.",
    "The first seven games: Gamble With Your Friends, LEGO Star Wars: The Complete Saga, Medal of Honor: Allied Assault, Middle-earth: Shadow of Mordor, Project Gotham Racing 2, Rome: Total War, and Sniper: Art of Victory.",
-   "Not your style? A guide that ticks itself now has a button: Make my own version. It keeps the automatic ticking.",
+   "A guide you make your own keeps the automatic ticking.",
    "You still check the matches against your own save before anything is ticked. This is experimental, so download a backup first. It’s new and may have bugs."
   ]},
   {"name": "Your playing maps your games (experimental)", "points": [

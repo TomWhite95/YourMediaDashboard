@@ -155,15 +155,15 @@ FACT = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*){0,3}')
 
 
 def rule(r, known):
-    """What an achievement waits for, checked: ('one', fact), ('least', fact, number), or ('some', [facts], how many)."""
+    """What an achievement waits for, checked: ('one', fact), ('least', fact, number), or ('some', [facts], how many, the medal or level each needs)."""
     fact = lambda f: need(isinstance(f, str) and f in known, f'"{str(f)[:80]}" isn’t one of the facts of this map') or f
     if isinstance(r, str): return 'one', fact(r)
     if isinstance(r, list): r = {'all': r}
     need(isinstance(r, dict), 'an achievement points at a fact, a list of facts, or {"fact": …, "least": …}')
     if set(r) == {'fact', 'least'}: need(whole(r['least'], 1, 2 ** 53), '"least" is a whole number from 1'); return 'least', fact(r['fact']), r['least']
     kind = next((k for k in ('all', 'any', 'some') if k in r), ''); many = r.get(kind) if kind else None
-    need(isinstance(many, list) and 0 < len(many) <= 1000 and set(r) <= {kind, 'least'} and (kind == 'some') == ('least' in r), 'use {"all": […]}, {"any": […]} or {"some": […], "least": 3}'); many = list(dict.fromkeys(fact(f) for f in many))
-    need(kind != 'some' or whole(r['least'], 1, len(many)), '"least" is at most how many facts there are'); return 'some', many, len(many) if kind == 'all' else 1 if kind == 'any' else r['least']
+    need(isinstance(many, list) and 0 < len(many) <= 1000 and set(r) <= {kind, 'least', 'level'} and whole(r.get('level', 1), 1, 2 ** 53) and (kind == 'some') == ('least' in r), 'use {"all": […]}, {"any": […]} or {"some": […], "least": 3}'); many = list(dict.fromkeys(fact(f) for f in many))
+    need(kind != 'some' or whole(r['least'], 1, len(many)), '"least" is at most how many facts there are'); return 'some', many, len(many) if kind == 'all' else 1 if kind == 'any' else r['least'], r.get('level', 1)
 
 
 def linked(raw, sources):
@@ -192,7 +192,7 @@ def apply(m, items, dates):
     if m.get('links') is None: return items, dates
     out, when = {}, {}
     for i, r in m['links'].items():
-        have = [f for f in facts_in(r) if items.get(f)]
+        have = [f for f in facts_in(r) if items.get(f, 0) >= (r[3] if r[0] == 'some' else 1)]
         if r[0] == 'one' and have: out[i] = items[r[1]]
         elif r[0] == 'least' and items.get(r[1], 0) >= r[2]: out[i] = 1
         elif r[0] == 'some' and len(have) >= r[2]: out[i] = 1

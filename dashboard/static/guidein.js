@@ -9,7 +9,7 @@ async function readGuide(blob,before=''){
 function addGuideFor(id){inbox={...inbox,item:String(id),card:null,done:null,error:'',before:''};navigate('add-guide');watchGuides()}
 
 // ---- one page for every way to get a guide
-const GUIDE_PAGES=['find-guide','make','build','steam-guides','add-guide','episodes','maps'];
+const GUIDE_PAGES=['find-guide','make','build','steam-guides','add-guide','episodes','maps','remake'];
 function guidesPage(){
  const ways=[['find-guide','⌕','Find a ready-made one','Someone may have made it already. It shows which ones fit the games you have, and which tick themselves. No AI needed.','Start here'],['make','✦','Make one with my AI','Claude, ChatGPT or another AI researches the game and builds it. Uses your own AI plan.',''],['build','⚒','Build one without AI','From an official achievement list, a walkthrough you paste, or your own ideas.',''],['steam-guides','⧉','Make them for all my Steam games','Choose a style once. Every Steam game in your library gets a guide from its own achievements. No AI needed.',''],['add-guide','⤓','Add one I already have','A file, or a page of code from your AI.','']];
  const tv=names.shows?`<button type="button" class="guide-road first" data-to="episodes"><span aria-hidden="true">▣</span><b>Make a TV episode guide</b><small>Every episode of a show with its date and a short description. Shows how far you are, and when the next one is due. No AI needed.</small></button>`:'';

@@ -416,6 +416,8 @@ def share(rows, kind, official=False):
     for r in rows: r['points'] = 0; r['finish'] = False
     if not chosen: return rows
     if official and all(r['official'] for r in chosen): weight = [r['official'] for r in chosen]; last = None
+    elif any(r.get('was') for r in chosen):  # from a finished guide: what each was worth there, shared out anew
+        usual = sum(r.get('was') or 0 for r in chosen) / sum(1 for r in chosen if r.get('was')); weight = [r.get('was') or usual for r in chosen]; last = next((r for r in chosen if r['win']), None) if len(chosen) > 4 else None
     else:
         def size(r):
             rare = r.get('percent'); return TIER[r['kind']] * {1: .5, 2: 1, 3: 2}[r['worth']] * (1 + (.8 * (1 - rare / 100) ** 2 if isinstance(rare, (int, float)) else 0)) * (1 + min(len(r['parts']), 40) / 25)
@@ -522,22 +524,22 @@ def identify(rows, code):
     return rows
 
 
-def page(game, rows, kind, voice, official=False, appid=0, platform='', code='', bulk=False, chart=None):
+def page(game, rows, kind, voice, official=False, appid=0, platform='', code='', bulk=False, chart=None, more=None):
     game = tidy_name(game)[:150]; voice = voice if voice in TOASTS else 'neutral'
     if not game: raise ValueError('Enter the name of the game.')
     rows = share(rows, kind, official); chosen = [r for r in rows if r['on']]
     if not chosen: raise ValueError('Tick at least one achievement.')
     code = code_for(game, code); out = []; identify(rows, code); said = packs.toasts(chosen, voice, game, code, TOASTS[voice])
     for r in chosen:
-        out.append({'id': r['id'], 'title': r['title'], 'desc': r['desc'], 'points': r['points'], 'kind': r['kind'], 'toast': said[len(out)], 'parts': r['parts'],
-                    **{k: r[k] for k in ('missable', 'hidden', 'win', 'ref', 'official', 'percent', 'worth', 'about', 'dare', 'sealed', 'spare', 'fact') if r.get(k) and not (k == 'worth' and r[k] == 2)}, **({'api': r['api']} if r['api'] and appid else {})})
-    data = {'game': game, 'platform': line(platform, 60), 'type': kind, 'typeName': guides.TYPES[kind][0], 'voice': voice, 'byPoints': bool(official), 'appid': appid, 'kinds': KINDS, 'total': 1000, 'achievements': out, **({'bulk': True} if bulk else {})}
+        out.append({'id': r['id'], 'title': r['title'], 'desc': r['desc'], 'points': r['points'], 'kind': r['kind'], 'toast': r['toast'] if r.get('toast') and (more or {}).get('own') else said[len(out)], 'parts': r['parts'],
+                    **{k: r[k] for k in ('missable', 'hidden', 'win', 'ref', 'official', 'percent', 'worth', 'about', 'dare', 'sealed', 'spare', 'fact', 'section', 'label', 'safe', 'safeParts', 'least', 'note', 'made') if r.get(k) and not (k == 'worth' and r[k] == 2)}, **({'api': r['api']} if r['api'] and appid else {})})
+    data = {'game': game, 'platform': line(platform, 60), 'type': kind, 'typeName': guides.TYPES[kind][0], 'voice': voice, 'byPoints': bool(official), 'appid': appid, 'kinds': KINDS, 'total': 1000, 'achievements': out, **({'bulk': True} if bulk else {}), **({'based': more['based']} if more else {})}
     full = lambda a: f'{a["title"]} - {a["desc"]}' if a['desc'] else a['title']
     linked = [{'api': a['api'], 'id': a['id'], 'title': full(a), 'points': a['points'], 'toast': a['toast']} for a in out if a.get('api')]
     blocks = {'guide-data': data, **({'steam-achievements' if appid > 0 else 'retro-achievements': {'appid' if appid > 0 else 'game': abs(appid), 'total': 1000, 'count': len(out), 'achievements': linked}} if linked else {})}
     save = chart and chart({a['id']: a['fact'] for a in out if a.get('fact')}, {a['id']: full(a) for a in out})  # the places in the game's save, for the ones that are known
     if save: blocks['play-sync'] = save
-    text = guides.wrap('no-ai', 'tracker', game, code, blocks, 'Made with “Build without AI” in Your Media Dashboard.', lambda script: script.replace('/*STEAM*/', guides.STEAM_JS).replace('/*SAVE*/', (guides.ROOT / 'save-sync.js').read_text(encoding='utf-8').strip()))
+    text = guides.wrap('no-ai', 'tracker', game, code, blocks, 'Made with “Make my own version” in Your Media Dashboard.' if more else 'Made with “Build without AI” in Your Media Dashboard.', lambda script: script.replace('/*STEAM*/', guides.STEAM_JS).replace('/*SAVE*/', (guides.ROOT / 'save-sync.js').read_text(encoding='utf-8').strip()))
     return {'html': text, 'file': f'{code}-tracker.html', 'count': len(out), 'linked': len(linked), 'saved': len(save['links']) if save else 0, 'total': sum(a['points'] for a in out), 'code': code, 'rows': rows}
 
 
@@ -547,6 +549,7 @@ def reopen(raw):
     try: data = json.loads(found.group(1)) if found else None
     except ValueError: data = None
     if not isinstance(data, dict) or data.get('type') not in guides.TYPES or not isinstance(data.get('achievements'), list): raise ValueError('That guide wasn’t made with Build without AI, so it can’t be opened here.')
+    if data.get('based'): raise ValueError('That one came from a finished guide. Open it, and press Make my own version to change it.')
     kept = re.search(rb'<html\b[^>]*\bdata-code="([a-z0-9-]{1,90})"', raw[:4000])
     return {'code': code_for(data.get('game'), kept.group(1).decode() if kept else ''), 'game': line(data.get('game'), 150), 'platform': line(data.get('platform'), 60), 'type': data['type'], 'voice': data.get('voice') if data.get('voice') in TOASTS else 'neutral', 'byPoints': data.get('byPoints') is True,
             'appid': data.get('appid') if type(data.get('appid')) is int else 0, 'rows': clean([{**a, 'on': True, 'mine': True} for a in data['achievements'] if isinstance(a, dict)])}

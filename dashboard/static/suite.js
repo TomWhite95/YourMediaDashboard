@@ -196,7 +196,7 @@ let update=null;
 function updateSettings(){
  const u=update;if(!u)return '<p class="small muted" role="status">Looking for a newer version…</p>';
  if(u.error)return `<p>${H(u.error)}</p><button type="button" class="button button-outline" data-update-look>Try again</button>`;
- if(!u.newer)return `<p>You have version <b>${H(u.version)}</b>, the newest one.</p><button type="button" class="button button-outline" data-update-look>Check again</button>`;
+ if(!u.newer)return `<p>You have version <b>${H(u.version)} (beta)</b>, the newest one.</p><button type="button" class="button button-outline" data-update-look>Check again</button>`;
  if(!u.ready)return `<p>Version <b>${H(u.latest)}</b> has just come out and is still being built. Look again in a few minutes.</p><button type="button" class="button button-outline" data-update-look>Check again</button>`;
  const news=ext(u.page,'What’s new');
  if(!u.can)return `<p>Version <b>${H(u.latest)}</b> is out. You have ${H(u.version)}. This copy wasn’t installed with the installer, so download it yourself.</p><p class="small">${news}</p>`;

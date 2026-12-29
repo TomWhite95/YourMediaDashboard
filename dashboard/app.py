@@ -14,10 +14,10 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import artwork, bulk, clubs, covers, episodes, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, playsync, releases, retro, rooms, samples, savekit, learn, gamemap, mapping, whereabouts, fairplay, undo, several, sharing, shelf, steam, theme, updates, voices
+import artwork, bulk, clubs, covers, episodes, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, playsync, releases, retro, rooms, samples, savekit, learn, gamemap, mapping, remake, whereabouts, fairplay, undo, several, sharing, shelf, steam, theme, updates, voices
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='5.1.0'
+VERSION='6.0.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -374,6 +374,32 @@ def guide_of(item):
   file=guide_file(row) if row else None
   if not file or not file.is_file():return None
   raw=file.read_bytes();return {'title':row['title'],'platform':json.loads(row['attrs'] or '{}').get('platform') or '','raw':raw,'code':(guide_code(raw) or b'guide').decode('ascii','ignore'),'file':file}
+# ---- "Make my own version": the guide it came from is kept, so that nothing somebody left out is ever lost
+def originals():
+ try:kept=json.loads(setting('originals') or '{}')
+ except ValueError:kept={}
+ return kept if isinstance(kept,dict) else {}
+def original_file(item):
+ one=originals().get(str(item));file=WALKS/one['dir']/one['entry'] if isinstance(one,dict) and re.fullmatch('[a-f0-9]{36}',str(one.get('dir'))) else None
+ return file if file and file.is_file() else None
+def drop_original(item):
+ kept=originals();one=kept.pop(str(item),None)
+ if not one:return
+ set_setting('originals',json.dumps(kept))
+ for x in (one,one.get('before') or {}):
+  if re.fullmatch('[a-f0-9]{36}',str(x.get('dir'))):shutil.rmtree(WALKS/x['dir'],ignore_errors=True)
+def guide_credit(raw):
+ """Who made a guide that came from the ready-made list, as far as that was noted when it was fetched."""
+ try:known=json.loads(setting('guide_by') or '{}')
+ except ValueError:known={}
+ return str(known.get((guide_code(raw) or b'').decode('ascii','ignore')) or '')
+def note_credit(raw,by):
+ code=(guide_code(raw) or b'').decode('ascii','ignore')
+ if not code or not by:return
+ try:known=json.loads(setting('guide_by') or '{}')
+ except ValueError:known={}
+ if known.get(code)!=by:known.pop(code,None);known[code]=str(by)[:60];set_setting('guide_by',json.dumps(dict(list(known.items())[-300:]),ensure_ascii=False))
+
 def waits_for(key):
   with db() as c:rows=c.execute("SELECT * FROM items WHERE type='games' AND walkthrough_dir IS NOT NULL").fetchall()
   return next((r['id'] for r in rows if learn.plain(r['title'])==key and guide_file(r) and guide_file(r).is_file() and playsync.slot(guide_file(r).read_bytes()) is None),None)
@@ -1053,6 +1079,7 @@ def remove_files(rows):
  """The pictures and guides of entries that are gone. Anything another entry still uses stays."""
  for row in rows:
   if re.fullmatch('[a-f0-9]{36}',row['walkthrough_dir'] or ''):shutil.rmtree(WALKS/row['walkthrough_dir'],ignore_errors=True)
+  drop_original(row['id'])
   for picture in {row['cover'],row['hero']}:
    name=Path(picture or 'x').name
    if not re.fullmatch(r'user-[a-f0-9]{32}\.\w+',name):continue
@@ -1888,6 +1915,7 @@ class App(BaseHTTPRequestHandler):
      c.execute('INSERT INTO audit_log(event,item_id) VALUES(?,?)',('walkthrough-upload' if folder else 'walkthrough-remove',item_id))
      updated=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
     if old_dir and re.fullmatch('[a-f0-9]{36}',old_dir):shutil.rmtree(WALKS/old_dir,ignore_errors=True)
+    drop_original(item_id)
     if method=='POST':steam.WAKE.set()
     # A guide with an empty place for artwork can be given some straight away.
     self.result({'item':item_json(updated),'art_wanted':method=='POST' and row['type']=='games' and guide_art(fresh.read_bytes())=={}});return
@@ -2112,7 +2140,7 @@ class App(BaseHTTPRequestHandler):
    find_art=('<button type="button" id="find-art">Find art</button>' if has_place else '')+'<button type="button" id="guide-look">Colours</button>'
    follows=steam.guide_map(guide_file(row)) if row['type']=='games' and PROFILE.on('achievements') else None;live=bool(follows) and watching(follows);site=follows['site'] if follows else '';soon='as you earn them on this PC' if site=='Steam' and steam.public()['here'] else 'usually within a minute'
    if site=='RetroAchievements':retro.nudge(-follows['appid'])
-   chart=playsync.guide_map(guide_file(row)) if row['type']=='games' else None
+   chart=playsync.guide_map(guide_file(row)) if row['type']=='games' else None;mine_own=row['type']=='games' and bool((remake.guidedata.block(guide_file(row).read_bytes(),'guide-data') or {}).get('based'))
    pace=2000 if site=='Steam' else 4000;ticking,whole=(len(follows['achievements']),follows['count']) if follows else (0,0);here=self.at_this_pc() and row['type']=='games' and PROFILE.on('achievements') and not (follows and ticking==whole);others='The line below is about the others.' if chart else 'Tick the others by hand.'
    how='Connect Steam in your dashboard' if site=='Steam' else 'Connect RetroAchievements on the page Make a guide'
    broken='' if chart or row['type']!='games' else playsync.mistake(guide_file(row))
@@ -2123,6 +2151,7 @@ class App(BaseHTTPRequestHandler):
          f'<body><header><div><b>{title}</b> <small class="wide">· saved HTML guide</small></div><nav>{find_art}<a href="/">Back to dashboard</a></nav></header>'
          +(f'<p style="padding:0 24px 4px;margin:0;font-size:12px;color:#c2d6ca">{(f"● Follows {site}: achievements tick themselves, {soon}." if ticking==whole else f"● Follows {site}: {ticking} of its {whole} achievements tick themselves. {others}") if live else f"This guide uses {site} achievements. {how} and they tick themselves. Until then, tick them by hand."}</p>' if follows else '')+
          ('<style>#play-line button{margin-left:4px;border:1px solid #fff6;border-radius:8px;background:none;color:inherit;font:600 12px system-ui;padding:3px 10px;cursor:pointer}#play-line button:hover{background:#ffffff1f}#play-line button:focus-visible{outline:3px solid #9fc4af}</style><p id="play-line" role="status" style="padding:0 24px 4px;margin:0;font-size:12px;line-height:26px;min-height:26px;color:#c2d6ca"></p>' if chart or broken or here else '')+
+         (f'<p id="play-own" style="padding:0 24px 4px;margin:0;font-size:12px;line-height:26px;color:#c2d6ca">{"This is your own version." if mine_own else "<b>Not your style?</b> Untick what you don’t want, and keep the rest."} <button type="button" id="own-version" style="margin-left:4px;border:1px solid #fff6;border-radius:8px;background:none;color:inherit;font:600 12px system-ui;padding:3px 10px;cursor:pointer">{"Change it" if mine_own else "Make my own version"}</button></p><script>document.getElementById("own-version").onclick=()=>{{try{{localStorage.setItem("remake","{item_id}")}}catch{{}}location.href="/#remake"}}</script>' if row['type']=='games' and PROFILE.on('achievements') else '')+
          f'<p id="guide-save" role="status" style="padding:0 24px;margin:0;font-size:12px;color:#c2d6ca">Checking the live progress…</p>'
          '<p id="guide-note" role="status" hidden style="position:fixed;z-index:9;right:22px;bottom:18px;margin:0;padding:14px 18px;border-radius:12px;color:#fff;font-weight:600;max-width:min(420px,80vw);box-shadow:0 8px 30px #0006"></p>'
          f'<iframe id="guide-frame" title="Guide for {title}" sandbox="allow-scripts allow-forms allow-downloads allow-modals" src="{html.escape(src,quote=True)}"></iframe>'
@@ -2294,6 +2323,7 @@ class App(BaseHTTPRequestHandler):
     name,files,_=self.guide_upgrade(lambda k:q.get(k,[''])[0],ai);self.send_file(guides.zipped(files),'application/zip',name);return True
    extra,saves=self.guide_choices(lambda k:q.get(k,[''])[0],ai,controller);self.send_file(guides.pack(choice,ai,controller,extra,saves),'application/zip',guides.file_name(choice));return True
   if p.startswith('/api/guides'):return self.guide_routes(p,method)
+  if p=='/api/remake':self.result(self.remake_routes(method,lambda k:q.get(k,[''])[0]));return True
   if p=='/api/maps' or p.startswith('/api/maps/'):return self.map_routes(p.removeprefix('/api/maps').strip('/'),method,lambda k:q.get(k,[''])[0])
   rev=re.fullmatch(r'/api/episodes/rev/(\d{1,12})',p)
   if rev and method=='GET':self.result({'rev':tick_rev(int(rev.group(1)))});return True
@@ -2697,9 +2727,84 @@ class App(BaseHTTPRequestHandler):
   found=[]
   for row in rows:
    try:
-    if b'id="guide-data"' in guide_file(row).read_bytes():found.append({'id':row['id'],'title':row['title']})
+    raw=guide_file(row).read_bytes()
+    if b'id="guide-data"' in raw and not (remake.guidedata.block(raw,'guide-data') or {}).get('based'):found.append({'id':row['id'],'title':row['title']})
    except OSError:pass
   return found
+ REMADE={}
+ def remake_source(self,item,ready):
+  """(the guide, read; who made it; whether its map may be used; the choices made before; the game's row)."""
+  before={};row=None
+  if ready:
+   listed,raw=sharing.raw_of(int(ready));page=guidein.read(listed['name'],raw)
+   if page['filename'].endswith('.zip'):raise ValueError('That guide has several files, so it can’t be changed here.')
+   raw=base64.b64decode(page['data']);by,trusted=re.sub(r',? with AI$','',listed.get('by') or ''),bool(listed['verified'])
+  else:
+   row=self.game_with_guide(item);file=guide_file(row);raw=file.read_bytes();now=remake.guidedata.block(raw,'guide-data') or {}
+   if isinstance(now.get('based'),dict):before=now['based'];first=original_file(row['id']);raw=first.read_bytes() if first else raw
+   if before and not original_file(row['id']):before={**before,'out':[],'anyway':[],'add':[]}
+   slot=playsync.slot(raw);trusted=not(slot and playsync.refused({'mark':hashlib.sha256(slot).hexdigest()}));by=before.get('by') or guide_credit(raw)
+  key=hashlib.sha256(raw).hexdigest()
+  if key not in self.REMADE:
+   if len(self.REMADE)>5:self.REMADE.clear()
+   self.REMADE[key]=remake.Guide(raw)
+  self.SOURCE=raw;return self.REMADE[key],str(by or ''),trusted,before,row
+ def remake_routes(self,method,get):
+  """Make my own version: what's in a finished guide, what goes when something is left out, and the new guide."""
+  d=self.parse_body(400000) if method=='POST' else {};item,ready=(d.get('item'),d.get('ready')) if d else (get('item'),get('ready'));item,ready=str(item or ''),str(ready or '')
+  if not re.fullmatch(r'\d{1,12}',ready or item):raise ValueError('Choose a guide first.')
+  g,by,trusted,before,row=self.remake_source(item,ready)
+  ids=lambda k:[x for x in (d.get(k) if isinstance(d.get(k),list) else [])[:5000] if isinstance(x,str)]
+  if method=='GET':
+   with db() as c:games=[{'id':r['id'],'title':r['title'],'guide':bool(r['walkthrough_dir'])} for r in c.execute("SELECT id,title,walkthrough_dir FROM items WHERE type='games' ORDER BY title COLLATE NOCASE")]
+   return {**remake.show(g),'by':by,'trusted':trusted,'before':{k:before[k] for k in ('out','anyway','add') if isinstance(before.get(k),list)}|({'voice':before['voice']} if isinstance(before.get('voice'),str) else {}),'item':row['id'] if row else None,'title':row['title'] if row else g.game,'back':'' if not (row and before and original_file(row['id'])) else 'before' if originals()[str(row['id'])].get('before') else 'source','games':games,
+    'voices':[{'id':k,'name':guides.VOICES[k][0],'text':guides.VOICES[k][1]} for k in noai.VOICES]}
+  do=d.get('do')
+  if do=='count':return remake.count(g,ids('out'),ids('anyway'),ids('add'),trusted)
+  if do=='back':
+   if not row or not original_file(row['id']):raise ValueError('The guide it came from isn’t here any more.')
+   return self.remake_put(row,None,g)
+  if do!='build':raise ValueError('Unknown request')
+  to=row
+  if ready or d.get('to') not in (None,'',row and row['id']):
+   with db() as c:to=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(d['to'] if type(d.get('to')) is int else 0,)).fetchone()
+  if d.get('to')=='file':to=None
+  made=remake.build(g,ids('out'),ids('anyway'),ids('add'),str(d.get('voice') or 'own'),row['title'] if row else g.game or (to['title'] if to else ''),json.loads(to['attrs'] or '{}').get('platform') or '' if to else '',by,trusted)
+  if d.get('to')=='file':return made
+  if not to:
+   if d.get('to')!='new':raise ValueError('Choose which game it’s for.')
+   with db() as c:to=c.execute('SELECT * FROM items WHERE id=?',(c.execute("INSERT INTO items(type,title,attrs) VALUES('games',?,?)",(g.game or 'My game',json.dumps({'status':'Backlog'}))).lastrowid,)).fetchone()
+  return {**{k:v for k,v in made.items() if k not in ('html','gone')},**self.remake_put(to,made,g,self.SOURCE if not row or to['id']!=row['id'] else None)}
+ def remake_put(self,row,made,g,source=None):
+  """The new guide in the place of the one it came from, which is kept. What was earned stays earned. made: None to go back."""
+  item=row['id'];file=guide_file(row);old=file.read_bytes() if file and file.is_file() else b'';kept=originals();back=made is None
+  if back:one=kept.pop(str(item));one=one.get('before') or one;folder,entry=one['dir'],one['entry'];fresh=WALKS/folder/entry
+  else:folder,entry=unpack_walkthrough(made['file'],base64.b64encode(made['html'].encode()).decode());fresh=WALKS/folder/entry
+  art=guide_art(old)
+  if art and art.get('savedAt'):
+   try:put_art(fresh,clean_art(art))
+   except (ValueError,OSError):pass
+  with LOCK,db() as c:
+   mine={a['id']:a for a in g.rows};earned=c.execute('SELECT objective_id,earned_at,checked FROM achievement_unlocks WHERE item_id=? AND checked=1',(item,)).fetchall() if old else []
+   state=json.loads(row['guide_state'] or '{}');state=state if isinstance(state,dict) else {}
+   if not back:
+    here={a['id']:a for a in (remake.guidedata.block(made['html'].encode(),'guide-data') or {}).get('achievements') or []};done={r['objective_id']:r['earned_at'] or 'before' for r in earned if r['objective_id'] in here}
+    was=state.get(made['code']+'-tracker-v1')
+    try:was=json.loads(was) if isinstance(was,str) else {}
+    except ValueError:was={}
+    was=was if isinstance(was,dict) else {};state[made['code']+'-tracker-v1']=json.dumps({**was,'done':{**done,**{k:v for k,v in (was.get('done') or {}).items() if k in here}},'parts':{**{i:list(range(len(here[i].get('parts') or []))) for i in done if here[i].get('parts')},**(was.get('parts') or {})}})
+    points=sum(here[i]['points'] for i in done);progress=json.dumps({'mode':'game','core':{'done':len(done),'total':len(here)},'optional':None,'episodes':None,'core_pct':round(100*len(done)/max(1,len(here))),'gamerscore':{'earned':points,'total':1000}}) if done else None
+   else:progress=None
+   c.execute('UPDATE items SET walkthrough_dir=?,walkthrough_entry=?,guide_state=?,guide_progress=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(folder,entry,json.dumps(state,ensure_ascii=False),progress,item));c.execute('INSERT INTO audit_log(event,item_id) VALUES(?,?)',('walkthrough-upload',item));saved=item_json(c.execute('SELECT * FROM items WHERE id=?',(item,)).fetchone())
+  now={'dir':row['walkthrough_dir'],'entry':row['walkthrough_entry']} if row['walkthrough_dir'] else None;had=originals().get(str(item)) or None
+  if not back:
+   if source is not None:  # from the ready-made list: that guide is what it came from, and the one this game had is kept next to it
+    where,page=unpack_walkthrough('guide.html',base64.b64encode(source).decode());kept[str(item)]={'dir':where,'entry':page,**({'before':x} if (x:=(had or {}).get('before') or had or now) else {})}
+   elif not had:kept[str(item)]=now
+  keep={x['dir'] for one in [*kept.values()] for x in (one,one.get('before') or {}) if x.get('dir')}|{folder}
+  for x in (now,had,(had or {}).get('before')):
+   if x and x['dir'] not in keep and re.fullmatch('[a-f0-9]{36}',x['dir']):shutil.rmtree(WALKS/x['dir'],ignore_errors=True)
+  set_setting('originals',json.dumps(kept));playsync.turn_off(item);steam.WAKE.set();return {'item':saved,'moved':len(done) if not back else 0}
  def map_routes(self,part,method,get):
   """One save map for each game: what's in it, what's still missing, and where it came from."""
   if method=='GET':
@@ -2991,12 +3096,12 @@ class App(BaseHTTPRequestHandler):
   files={'Read_My_Save.md':text.encode(),name+('' if limits['zip'] else '.txt'):page.encode(),**saves}
   return f'Read my save - {savekit.words_of(row["title"]) and re.sub(chr(91)+"^A-Za-z0-9 "+chr(93),"",row["title"])[:60] or name}.zip',files,guides.upgrade_message(row['title'],name,ai,ready)
  def guide_text(self,get,online,kind,what,blend,save):
-  if what not in ('steam','retro','blend'):return guides.choices(online,save=save,scope=get('scope') if get('scope') in ('base','with','only') else '',dlc=get('dlc'))
+  if what not in ('steam','retro','blend'):return guides.choices(online,save=save,box=get('box') in (True,'1'),scope=get('scope') if get('scope') in ('base','with','only') else '',dlc=get('dlc'))
   scope=get('scope') if get('scope') in ('base','with','only') else ''
   site='retro' if what=='retro' or blend and get('site')=='retro' else 'steam';by_hand=get('own') in (True,'1');name,rows=self.official_list(site,get('appid'))
   if by_hand:out=set(str(get('leave') or '').split(','));rows=[r for r in rows if r['k'] not in out]
   if not rows:raise ValueError('Tick at least one achievement, or choose Custom achievements.')
-  return guides.choices(online,{'site':'RetroAchievements' if site=='retro' else 'Steam','id':int(get('appid')),'name':name or guides.one_line(get('game'),150),'achievements':rows},kind,get('dlc'),by_hand,blend,save,scope)
+  return guides.choices(online,{'site':'RetroAchievements' if site=='retro' else 'Steam','id':int(get('appid')),'name':name or guides.one_line(get('game'),150),'achievements':rows},kind,get('dlc'),by_hand,blend,save,scope,box=get('box') in (True,'1'))
  def save_routes(self,d):
   """One step of picking the save a new guide should read. Only at this PC, and nothing of it is written down."""
   do,token=d.get('do'),d.get('token')
@@ -3060,7 +3165,7 @@ class App(BaseHTTPRequestHandler):
    listing=lambda source:[{'id':k,'name':v[0],'text':v[1]} for k,v in source.items()]
    self.result({'types':listing(guides.TYPES),'voices':listing(guides.VOICES),'ais':[{'id':k,**{x:v[x] for x in ('name','fit','text','url','zip')}} for k,v in guides.AIS.items()],'choice':PROFILE.get()['guide'],'kind':PROFILE.get()['guide_ai'],'where':PROFILE.get()['guide_where'],'can_open':can_open,'here':self.at_this_pc(),'retro':retro.name() if retro.following() else '','retro_key':bool(retro.key()),'ai':LAUNCHER.public() if can_open else None});return True
   if p=='/api/guides/message' and method=='POST':
-   d=self.parse_body(65536);self.result({'message':(self.guide_upgrade(d.get,d.get('ai'))[2] if d.get('upgrade') else '') or guides.message(guides.called(d.get('game'),d.get('scope'),d.get('dlc')),d.get('platform'),d.get('controller') is True,d.get('separate') is True,d.get('ai'),d.get('online') is True or d.get('achievements') in ('steam','retro','blend') or bool(d.get('save')) or bool(d.get('map')) or bool(d.get('scope')))});return True
+   d=self.parse_body(65536);self.result({'message':(self.guide_upgrade(d.get,d.get('ai'))[2] if d.get('upgrade') else '') or guides.message(guides.called(d.get('game'),d.get('scope'),d.get('dlc')),d.get('platform'),d.get('controller') is True,d.get('separate') is True,d.get('ai'),d.get('online') is True or d.get('achievements') in ('steam','retro','blend') or bool(d.get('save')) or bool(d.get('map')) or bool(d.get('box')) or bool(d.get('scope')))});return True
   if p=='/api/guides/official' and method=='GET':
    q=parse_qs(urlsplit(self.path).query);name,rows=self.official_list(q.get('site',[''])[0],q.get('id',[''])[0]);self.result({'name':name,'rows':[{x:r[x] for x in ('k','name','description','hidden','percent','type') if r.get(x) not in (None,'')} for r in rows]});return True
   # Finished guides coming in.
@@ -3073,7 +3178,10 @@ class App(BaseHTTPRequestHandler):
   if p=='/api/guides/ready' and method=='GET':self.result({'guides':[sharing.public(g) for g in sharing.listing(self.path.endswith('?fresh=1'))],'home':sharing.HOME,
     'accounts':{'steam':'off' if not steam.ready() else 'on' if steam.sync_on() else 'paused','retro':'on' if retro.following() else 'off'}});return True
   shared=re.fullmatch(r'/api/guides/ready/(\d{1,9})',p)
-  if shared and method=='GET':self.result(sharing.take(int(shared.group(1))));return True
+  if shared and method=='GET':
+   got=sharing.take(int(shared.group(1)))
+   if got['filename'].endswith('.html'):note_credit(base64.b64decode(got['data']),re.sub(r',? with AI$','',got.get('by') or ''))
+   self.result(got);return True
   if p=='/api/guides/found' or p.startswith('/api/guides/found/'):
    # Only for someone sitting at this PC: these are the files of whoever uses it.
    if not self.at_this_pc():self.result({'here':False,'found':[]});return True

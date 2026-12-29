@@ -91,6 +91,16 @@ def official_rules(site, kind, online, dlc):
     return rule + [owned + ' Steam\u2019s list doesn\u2019t mark which achievements are from DLC, so find out for each one. If you can\u2019t tell, leave it out and say so.']
 
 
+BOX = '''## What you leave out: keep it in a box
+
+I may want to add something later that this guide leaves out. So keep a list of it in the finished tracker, out of sight. It changes nothing else: my guide type still decides what gets an achievement, and none of this is on the page, in the points or in the search.
+
+- **Stage 2.** For every family you leave out or only sample, list its members one by one in the catalogue, as far as reliable sources name them: name, a spoiler-safe name where the real one gives something away, where it is, and whether it can be missed. Include what even a Completionist guide leaves out, such as upgrades. If a family has no list anywhere, or thousands of members that are all alike, say so in the handoff and leave it out. Never invent any.
+- **Stage 4.** Put the list in the `guide-box` block, next to `labels`: `{"v": 1, "labels": {…}, "left": [{"id": "[code]-doc-harbour-01", "name": "The Torn Letter", "safe": "Letter 1", "desc": "Read it in the harbour office", "label": "collectible/lore", "missable": true}]}`. `id`, `name` and `label` are always there, the others only when they say something. `desc` says what to do, in a few plain words of your own. The labels are the same as for achievements, with a finer word after a slash. Check with code that the block is valid JSON (write `<` as `\\u003c`), and that no `id` in it is used anywhere else.
+- Take the time this needs, but never at the cost of the guide itself. In your final message, say how many things are in the box, and which families aren’t.
+'''
+
+
 BY_HAND = ['**What goes in: every official achievement on the list at the end.** I went through the official ones myself and took out what I don\u2019t want, so this is my own selection. It replaces the inclusion rules in the other files: leave none out and add no official one that isn\u2019t on it, whatever my guide type says about its kind.',
            'If one can\u2019t be earned any more, or two rule each other out, keep them, say so on the page and tell me in the Stage 2 handoff.']
 
@@ -114,13 +124,14 @@ def called(game, scope, dlc):
     game, dlc = one_line(game, 150), one_line(dlc, 100); return f'{game} (only its expansion: {dlc})' if scope == 'only' and dlc and dlc.lower() not in game.lower() else game
 
 
-def choices(online=False, official=None, kind='', dlc='', by_hand=False, blend=False, save='', scope=''):
+def choices(online=False, official=None, kind='', dlc='', by_hand=False, blend=False, save='', scope='', box=False):
     """The file that changes the usual recipe for one guide, or '' when nothing differs.
 
     official: {'site': 'Steam' or 'RetroAchievements', 'id', 'name', 'achievements'}. by_hand: that list is what the person picked.
     blend: achievements of the AI's own design next to them. save: what savekit has to say about the game's save.
     """
-    if not online and not official and not save and not scope: return ''
+    if not online and not official and not save and not scope and not box: return ''
+    if box: save = BOX + ('\n' + save if save else '')
     out = ['# My choices for this guide', '', 'Read this after Project_Instructions.txt. Where it differs from any other file here, this file wins. Everything it does not mention stays exactly as the other files say.', '']
     whole = official and not blend; dlc = one_line(dlc, 300).replace('"', "'"); dlc = '' if re.fullmatch(r'(?:no|none|nothing|n/?a|-)\.?', dlc, re.I) else dlc
     if scope and not (whole and (by_hand or scope == 'base')): out += dlc_rules(scope, '' if re.fullmatch(r'(?:all|all of (?:it|them)|everything)\.?', dlc, re.I) else dlc, official)

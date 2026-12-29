@@ -14,6 +14,7 @@
   .row b{display:block;font-weight:650;overflow-wrap:anywhere}.row em{font-style:normal;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
   .g{font-weight:700;font-size:13px;border-radius:20px;padding:3px 10px;background:#f3eae0;color:var(--muted);white-space:nowrap}.done .g{background:var(--accent);color:#fff}
   .meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0 34px;font-size:12px;color:var(--muted)}.meta span{border:1px solid var(--line);border-radius:20px;padding:1px 9px}.meta .warn{color:#8a4b00;border-color:#efd3a8;background:#fdf3e1}.meta .own{color:#2d5b45;border-color:#c5dccd;background:#edf6ef}
+  .meta .note-line{flex-basis:100%;border:0;border-radius:0;padding:0}
   .link{border:0;background:none;padding:0;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline;font-size:inherit}
   details.sub{margin:8px 0 0 34px}details.sub summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--muted)}.parts{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}.parts label{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
   .none{text-align:center;color:var(--muted);padding:34px 0}

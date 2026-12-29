@@ -31,6 +31,7 @@ jobs:
       - run: python tests/test_saves.py
       - run: python tests/test_learn.py
       - run: python tests/test_maps.py
+      - run: python tests/test_remake.py
       - run: python tests/test_packs.py
       - run: python tests/test_bulk.py
       - run: python tests/test_covers.py
