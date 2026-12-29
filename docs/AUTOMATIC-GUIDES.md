@@ -36,7 +36,7 @@ Every guide has `guide`, which puts it in the dashboard's list, and `guide-verif
 | `guide-retro` | It has a RetroAchievements set. It ticks itself when RetroAchievements is connected |
 | `guide-blended` | It has custom achievements as well as the official ones. It goes with `guide-steam` or `guide-retro` |
 
-A Steam or RetroAchievements guide only gets `guide-automatic` if it reads the save too.
+A Steam or RetroAchievements guide only gets `guide-automatic` if it reads the save too. From version 5.0.2, the dashboard's guide search shows these labels and can filter by them.
 
 ### Its page
 

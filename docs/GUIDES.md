@@ -59,7 +59,7 @@ This is based on each company's help pages in December 2026, not on a finished g
 
 > **Before you start.** A guide uses your own AI plan and counts towards its limits. Bigger games use a lot more and may take several chats. AI makes mistakes, so a guide can miss things or get them wrong.
 
-**Someone may have made it already.** Open **Guides**, choose **Find a ready-made one**, and search the [ready-made guides](../../../issues?q=is%3Aissue+label%3Aguide-verified) people have shared. Then press **Add it**. No AI needed. Guides for games you have come first, also when yours has a slightly different title. You can filter by games you have, guides that tick themselves (experimental) and how much has been tested so far, controller and DLC, and sort them. You see what each one covers, who made it, and whether it needs DLC. The list is fetched when you open that page and searched on your PC, so nobody learns what you look for.
+**Someone may have made it already.** Open **Guides**, choose **Find a ready-made one**, and search the [ready-made guides](../../../issues?q=is%3Aissue+label%3Aguide-verified) people have shared. Then press **Add it**. No AI needed. Guides for games you have come first, also when yours has a slightly different title. Each one says how it's ticked: by hand, from your game's save (experimental), with Steam, or with RetroAchievements. You can filter by that, by games you have, controller and DLC, and sort them. You see what each one covers, who made it, and whether it needs DLC. The list is fetched when you open that page and searched on your PC, so nobody learns what you look for.
 
 **To make one:**
 

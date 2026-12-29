@@ -100,6 +100,14 @@ class ReadyMade(unittest.TestCase):
         form = look(text='### Controller support\n\nNo\n\n### Online or offline\n\nSome online\n'); self.assertEqual((form['pad'], form['offline']), (False, False))
         self.assertNotIn('file', sharing.public(g)); self.assertIn('auto', sharing.public(g))
 
+    def test_f_what_ticks_it(self):
+        """The labels for Steam, RetroAchievements and blended guides, on their own and together with a save."""
+        import sharing
+        look = lambda *labels: (lambda g: (bool(g['auto']), g['steam'], g['retro'], g['blended']))(sharing.understand(issue(9, 'Game', 'x', labels=('guide', *labels))))
+        self.assertEqual(look(), (False, False, False, False)); self.assertEqual(look('guide-verified', 'Guide-Steam'), (False, True, False, False)); self.assertEqual(look('guide-retro', 'guide-blended'), (False, False, True, True))
+        self.assertEqual(look('guide-verified', 'guide-automatic', 'guide-steam', 'guide-blended'), (True, True, False, True)); self.assertEqual(look('steam', 'guide-steamy'), (False, False, False, False))
+        self.assertEqual(self.d.api('/guides/ready')['accounts'], {'steam': 'off', 'retro': 'off'})
+
     def test_d_only_github(self):
         import sharing
         for url in ('https://github.com/a', 'https://objects.githubusercontent.com/github-production-repository-file-5c1aeb/1/2?X-Amz=1', 'https://api.github.com/x', 'https://github-production-repository-file-5c1aeb.s3.amazonaws.com/x'): self.assertTrue(sharing.allowed(url), url)

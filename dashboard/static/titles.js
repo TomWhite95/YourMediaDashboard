@@ -36,7 +36,7 @@ function near(a,b,most){ // typing mistakes between two words: one wrong, missin
 }
 function howWell(g,q){ // 0: not at all
  const words=titleWords(q);if(!words.length)return 1;
- const title=titleWords(g.game),rest=titleWords([g.platform,g.type,g.voice,g.by,g.about,g.auto?'automatic ticks itself':'',g.pad?'controller':''].join(' ')),joined=words.join('');let score=sameTitle(q,g.game)*40,found=0,asked=0;
+ const title=titleWords(g.game),rest=titleWords([g.platform,g.type,g.voice,g.by,g.about,g.auto?'automatic save':'',g.steam?'steam official':'',g.retro?'retroachievements official':'',g.blended?'blended custom':'',g.pad?'controller':''].join(' ')),joined=words.join('');let score=sameTitle(q,g.game)*40,found=0,asked=0;
  const letters=title.map(w=>/^\d+$/.test(w)?w:w[0]).join(''),main=title.filter(w=>!SMALL.has(w)).map(w=>/^\d+$/.test(w)?w:w[0]).join('');
  if(words.length===1&&joined.length>2&&(letters.startsWith(joined)||main.startsWith(joined)))return 60;       // mohaa, lsw
  if(joined.length>4&&title.join('').includes(joined))score+=30;                                             // darksouls

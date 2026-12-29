@@ -2,10 +2,11 @@
  {"version": "5.0.2", "date": "2026-12-29", "title": "Find the right guide", "parts": [
   {"name": "Ready-made guides", "points": [
    "Guides for games you have come first, even when your game is called something slightly different: “Morrowind”, another edition, or a title with ™ in it. It says so when it isn’t sure, or when yours is on another platform.",
-   "Filter: for games I have, without a guide yet, ticks itself, controller, and no DLC needed. Each one shows how many are left.",
+   "Filter: for games I have, without a guide yet, how it’s ticked, controller, and no DLC needed. Each one shows how many are left.",
    "Sort by best for you, name, newest, or the number of achievements.",
    "Searching forgives spelling mistakes, and knows short names such as “mohaa”.",
-   "⚠ Experimental: guides that tick themselves have a badge, and say how much has been tested so far, for which exact version, and what you still tick by hand. Hardly tested doesn’t mean it works badly, only that nobody has tried all of it yet. Download a backup before you turn one on.",
+   "Every guide says how it’s ticked: by hand, from your game’s save, with Steam, or with RetroAchievements. If that account isn’t connected, it says so and you can connect it from there.",
+   "⚠ Experimental: guides that read your game’s save have a badge, and say how much has been tested so far, for which exact version, and what you still tick by hand. Hardly tested doesn’t mean it works badly, only that nobody has tried all of it yet. Download a backup before you turn one on.",
    "Add it goes straight to the right game."
   ]}
  ]},

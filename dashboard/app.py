@@ -2980,7 +2980,8 @@ class App(BaseHTTPRequestHandler):
    try:raw=base64.b64decode(data,validate=True)
    except ValueError:raise ValueError('That could not be read. Try again.')
    self.result(guidein.read(d.get('filename'),raw,str(d.get('before') or '')[:guidein.LIMIT]));return True
-  if p=='/api/guides/ready' and method=='GET':self.result({'guides':[sharing.public(g) for g in sharing.listing(self.path.endswith('?fresh=1'))],'home':sharing.HOME});return True
+  if p=='/api/guides/ready' and method=='GET':self.result({'guides':[sharing.public(g) for g in sharing.listing(self.path.endswith('?fresh=1'))],'home':sharing.HOME,
+    'accounts':{'steam':'off' if not steam.ready() else 'on' if steam.sync_on() else 'paused','retro':'on' if retro.following() else 'off'}});return True
   shared=re.fullmatch(r'/api/guides/ready/(\d{1,9})',p)
   if shared and method=='GET':self.result(sharing.take(int(shared.group(1))));return True
   if p=='/api/guides/found' or p.startswith('/api/guides/found/'):

@@ -133,11 +133,13 @@ def understand(issue):
     needs = one('needs', 160); user = issue.get('user') if isinstance(issue.get('user'), dict) else {}
     marks = {str(l.get('name', '')).lower() for l in issue['labels'] if isinstance(l, dict)}; checked = 'guide-verified' in marks  # only the project's owner can add labels
     facts = table(body); auto = automatic(facts) if checked and 'guide-automatic' in marks else None  # a guide nobody checked can't read a save
+    # Where the achievements come from, and what ticks them (docs/AUTOMATIC-GUIDES.md). None of these: all custom, and by hand.
+    ways = [way for way in ('steam', 'retro', 'blended') if f'guide-{way}' in marks]
     pad = yes(facts.get('controller support') or one('pad')); pad = True if pad is None and re.search(r'\b(?:use|with) a controller in this guide|controller support built in', body[:60000], re.I) else pad
     many = re.search(r'\b(\d{1,5}) achievements\b', one('about', 600).replace(',', '')); online = plain(facts.get('online or offline') or one('online')); likes = (issue.get('reactions') or {}).get('+1') if isinstance(issue.get('reactions'), dict) else 0
     return {'n': issue['number'], 'verified': checked, 'game': (one('game') or game)[:150], 'platform': platform, 'type': kind or pick(guides.TYPES, one('type')), 'voice': pick(guides.VOICES, one('voice')) or one('voice', 60),
             'by': one('by', 80) or line(user.get('login'), 80), 'needs': '' if re.match(r'(?:no|none|n a)\b', plain(needs)) else needs, 'sources': '' if plain(one('sources')) == 'listed inside the guide' else one('sources', 300), 'score': one('score', 120), 'about': one('about', 300), 'at': str(issue.get('created_at') or '')[:10],
-            'auto': auto, 'count': int(many.group(1)) if many else auto['ticks'][1] if auto and auto['ticks'] else 0, 'pad': pad, 'offline': True if online.startswith('offline') else False if online else None, 'likes': likes if type(likes) is int and 0 < likes < 10 ** 7 else 0,
+            'auto': auto, 'steam': 'steam' in ways, 'retro': 'retro' in ways, 'blended': 'blended' in ways, 'count': int(many.group(1)) if many else auto['ticks'][1] if auto and auto['ticks'] else 0, 'pad': pad, 'offline': True if online.startswith('offline') else False if online else None, 'likes': likes if type(likes) is int and 0 < likes < 10 ** 7 else 0,
             'file': files[0][0] if files else '', 'name': files[0][1][:200] if files else ''}
 
 
