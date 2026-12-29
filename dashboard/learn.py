@@ -200,10 +200,10 @@ def inside(f, raw):
     if f['kind'] in ('bytes', 'names'):
         try: b = play.unpack(raw, split_steps(f['steps']))
         except Exception as error: raise ValueError('not the expected save') from error
-        return b, {json.dumps(['text', x], ensure_ascii=False): 1 for x in list(play.texts(b))[:3000] if not savekit.private(x)} if f['kind'] == 'names' else {}
+        return b, {json.dumps(['text', x], ensure_ascii=False): 'there' for x in list(play.texts(b))[:3000] if not savekit.private(x)} if f['kind'] == 'names' else {}
     got = savekit.examine(f['path'], raw)
     if got['kind'] != f['kind']: raise ValueError('not the expected save')
-    if f['kind'] == 'lines': return None, {json.dumps(['line', x[:200]], ensure_ascii=False): 1 for x in got['tree'][:MOST_NAMES] if x.strip() and not savekit.private(x)}
+    if f['kind'] == 'lines': return None, {json.dumps(['line', x[:200]], ensure_ascii=False): 'there' for x in got['tree'][:MOST_NAMES] if x.strip() and not savekit.private(x)}
     return None, by_name(got['tree'], f['kind'], f['words'], f['skip'])
 
 
@@ -487,7 +487,7 @@ def notes(item, chart=None):
                 for k, (was, now) in got['named'].items():
                     times = (f['names'].get(k) or [1])[0]
                     if noisy(times, d['saves']): continue
-                    rows.append((times + seen[(n, k)] - 2, times, 1, 0, int(n), was, now, k))
+                    rows.append((times + seen[(n, k)] - 2 + (0 if f['kind'] != 'names' else 1 if re.search(r'[a-z]{3}.*[_\d ]|[A-Z][a-z]{3}', k[9:]) else 6), times, 1, 0, int(n), was, now, k))
             rows.sort(key=lambda r: (r[0], r[2], r[4], r[3])); more += max(0, len(rows) - 200); rows = in_turn(rows)[:200]
             where = {r: files[r[4]]['where'].reach(r[3]) for r in rows if r[7] is None}  # what no map could point at comes last
             rows = sorted(((r[0] + (2 if r in where and not (where[r] and where[r][2]) else 0), *r[1:]) for r in rows), key=lambda r: r[0]); sets.append((e, w, rows, more))
