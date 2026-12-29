@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="en" data-code="saov" data-game="Sniper: Art of Victory" data-file="saov-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sniper: Art of Victory — Tracker</title>
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-name{max-width:52%;font-size:26px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .hero-art canvas,.art-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero-art i,.art-stage i{position:absolute;inset:0}
+  .hero .art-lg,.art-stage .art-lg{position:absolute;inset:0;height:auto;padding:0;display:block;--p:40px;--w:min(440px,100% - 40px);--h:170px;--f:44px}
+  .hero .art-lg>*,.art-stage .art-lg>*{position:absolute;display:block;width:auto;height:auto;margin:0;left:calc(var(--p) + (100% - 2*var(--p))*var(--lx));top:calc(20px + (100% - 40px)*var(--ly));
+    transform:translate(calc(var(--lx)*-100%),calc(var(--ly)*-100%));max-width:calc(var(--w)*var(--ls));max-height:calc(var(--h)*var(--ls))}
+  .hero .art-lg .hero-name,.art-stage .art-lg .hero-name{max-height:none;width:max-content;font-size:calc(var(--f)*var(--ls));text-shadow:none}
+  .art-stage.small .art-lg{--p:24px;--w:58%;--h:120px;--f:26px}
+  .art-dlg{width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:14px}
+  .art-top,.art-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .art-top h2{margin:0 auto 0 0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:10px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.31fr);gap:12px;align-items:start}
+  .art-view{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#0b0b0d;touch-action:none}
+  .art-view.phone{aspect-ratio:35/24;pointer-events:none}
+  .art-view.can-drag{cursor:grab}
+  .art-stage{position:absolute;left:0;top:0;width:1000px;height:300px;transform-origin:0 0;overflow:hidden}
+  .art-stage.small{width:350px;height:240px}
+  .art-stage>div{position:absolute;inset:0}
+  .art-ring{position:absolute;border:2px dashed #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4);transform:translate(-50%,-50%);pointer-events:none}
+  .art-tabs{display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--page);border:1px solid var(--line)}
+  .art-tabs button,.art-opts button{flex:1;min-height:38px;padding:0 8px;border:1px solid transparent;border-radius:9px;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+  .art-tabs [aria-pressed=true],.art-opts [aria-pressed=true]{background:var(--accent);color:#fff}
+  .art-ctl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input[type=range]{width:100%;min-height:28px;margin:0;accent-color:var(--accent)}
+  .art-ctl input[type=color]{width:52px;height:38px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer}
+  .art-opts{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none!important}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .hero .art-lg{--p:24px;--w:58%;--h:120px;--f:26px}
+    .art-in{padding:14px}
+    .art-picks{gap:8px}.art-pick{padding:9px 11px}
+    .art-views{position:sticky;top:0;z-index:2;background:var(--card);padding:6px 0;grid-template-columns:1fr .44fr;gap:8px}
+    .art-ctl{grid-template-columns:minmax(84px,auto) 1fr;font-size:14px}.art-tabs button{font-size:14px;padding:0 4px}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+
+  /* ---- tracker ---- */
+  body{padding-bottom:96px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .nav{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid var(--line)}
+  .nav-row{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px}
+  .pills{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+  .pills button{min-height:36px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+  .pills [aria-pressed=true],.pills [aria-current=page]{background:var(--accent);color:#fff}
+  .score{margin-left:auto;display:grid;gap:5px;min-width:190px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .score b{color:var(--ink);font-size:15px}
+  .score>span{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .bar{height:6px;border-radius:99px;background:#efe3d6;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+  main.wrap{padding-top:20px}
+  h2,h3{font-family:var(--display);margin:0;line-height:1.2}
+  .btn{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+  .btn:hover,.chip:hover,.mis:hover{border-color:#d8c3b0}
+  .btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn:disabled{opacity:.45;cursor:default}
+  .link{border:0;background:none;padding:4px 0;color:var(--accent);font-weight:600;cursor:pointer;text-align:left}
+  .link:hover{text-decoration:underline}
+
+  .desk{display:grid;grid-template-columns:268px minmax(0,1fr);gap:22px;align-items:start}
+  .roster{position:sticky;top:142px;display:grid;gap:14px}
+  .roster h2{font:600 13px/1.3 var(--text);color:var(--muted)}
+  .leg{display:grid;gap:6px}
+  .mis{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 10px;align-items:center;padding:7px 10px 7px 7px;border:1px solid transparent;border-radius:12px;background:none;color:var(--ink);text-align:left;cursor:pointer}
+  .mis .no{grid-row:span 2;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:2px solid #dccbbb;font-weight:700;font-variant-numeric:tabular-nums;background:var(--card)}
+  .mis b{font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mis small{font-size:12.5px;line-height:1.3;color:var(--muted)}
+  .mis[aria-current=true]{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+  .mis[aria-current=true] .no{border-color:var(--accent)}
+  .mis.done .no{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .sheet{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow);padding:22px 24px 20px}
+  .sheet-top{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 14px}
+  .sheet-top>div{flex:1 1 240px;min-width:0}
+  .sheet-top p{margin:0;color:var(--muted);font-size:13px}
+  .sheet-top h2{font-size:26px}
+  .warn{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:#f7ecdf;font-size:14px}
+  .part{margin-top:22px}
+  .part-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:4px}
+  .part-top h3{font-size:17px}
+  .part-top .n{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+  .part-top .end{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .row{border-top:1px solid var(--line);padding:12px 0 10px;scroll-margin:150px 0 120px}
+  .row label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 12px;cursor:pointer}
+  .row .nm{font-weight:600}
+  .row .wh{grid-column:2;color:var(--muted);font-size:13.5px}
+  .row.flash,.ach.flash{animation:flash 1.8s ease-out}
+  @keyframes flash{0%,40%{background:#f6e3e2}100%{background:transparent}}
+  .tick{appearance:none;-webkit-appearance:none;grid-row:span 2;width:28px;height:28px;margin:0;border:2px solid #8f7f72;border-radius:50%;cursor:pointer;
+    background:linear-gradient(#8f7f72,#8f7f72) 50% 0/2px 7px no-repeat,linear-gradient(#8f7f72,#8f7f72) 50% 100%/2px 7px no-repeat,linear-gradient(#8f7f72,#8f7f72) 0 50%/7px 2px no-repeat,linear-gradient(#8f7f72,#8f7f72) 100% 50%/7px 2px no-repeat}
+  .tick:checked{border-color:var(--accent);background:radial-gradient(circle at 50% 50%,#ffffff 0 4.5px,transparent 5.2px),var(--accent)}
+  .feeds{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 0 40px}
+  .chip{min-height:28px;padding:2px 11px;border:1px solid var(--line);border-radius:999px;background:var(--page);color:var(--ink);font-size:12.5px;cursor:pointer;text-align:left}
+  .chip.next{border-color:var(--accent);color:var(--accent);font-weight:600}
+  .chip.got{color:var(--muted)}
+  .grade{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .grade .pills{border-radius:14px}.grade .pills button{border-radius:10px;min-height:40px;padding:0 20px}
+  .part .hint{margin:8px 0 0;color:var(--muted);font-size:13.5px}
+  .grade-feeds{display:grid;gap:6px;margin-top:10px}
+  .grade-feeds div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+  .grade-feeds span{min-width:62px;color:var(--muted)}
+  .ask{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 14px;border-radius:14px;background:#f8e9e8}
+  .ask p{margin:0;flex:1}
+  .foot{display:flex;justify-content:space-between;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+
+  .tally{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 26px;margin-bottom:14px}
+  .tally h2{font-size:26px;margin-right:auto}
+  .tally p{margin:0;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tally strong{font:700 24px/1 var(--display);color:var(--ink)}
+  .tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:16px 0 4px}
+  .tools label{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+  select,.field{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 12px}
+  .cat{display:flex;align-items:baseline;gap:12px;margin:26px 0 10px}
+  .cat h3{font-size:18px}.cat span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+  .list{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+  .ach{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:2px 14px;padding:14px 18px;scroll-margin:150px 0 120px}
+  .ach+.ach{border-top:1px solid var(--line)}
+  .pts{grid-row:span 3;align-self:start;min-width:56px;padding:7px 0;border-radius:10px;background:#f3e9de;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+  .ach.got .pts{background:var(--accent);color:#fff}
+  .ach h4{margin:0;font:600 16px/1.3 var(--text)}
+  .ach .d{grid-column:2;margin:0;color:var(--muted);font-size:14px}
+  .ach .q{grid-column:2/-1;margin:4px 0 0;font-size:14px}
+  .ach .when{font-size:13px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  .ach .more{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:2px 18px}
+  .need{grid-column:2/-1;list-style:none;margin:6px 0 4px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 18px}
+  .need .link{color:var(--ink);font-weight:400;font-size:14px;width:100%}
+  .need .in .link{color:var(--muted)}
+  .none{padding:26px;text-align:center;color:var(--muted)}
+
+  .dlg{width:min(640px,calc(100vw - 24px));max-height:min(760px,calc(100dvh - 32px));padding:0;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .dlg::backdrop{background:rgba(31,20,16,.5)}
+  .dlg-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+  .dlg-top h2{flex:1;font-size:20px}
+  .dlg-in{padding:4px 20px 20px}
+  .set{padding:16px 0;border-bottom:1px solid var(--line)}
+  .set:last-child{border-bottom:0}
+  .set h3{font-size:16px;margin-bottom:4px}
+  .set p{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .set .acts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{display:flex;align-items:flex-start;gap:12px;padding:6px 0;cursor:pointer}
+  .opt input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent)}
+  .opt small{display:block;color:var(--muted);font-size:13px}
+  .field{width:100%}
+  .hits{list-style:none;margin:10px 0 0;padding:0}
+  .hits li{border-top:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .hits li>span{flex:1;min-width:0;padding:9px 0}
+  .hits button.hit{flex:1;padding:10px 4px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+  .hits small{display:block;color:var(--muted);font-size:13px}
+  .set a{color:var(--accent)}
+  .set ul.src{margin:0;padding-left:18px;font-size:14px}
+  .said{font-weight:600}
+  .said:empty{display:none}
+
+  #toasts{position:fixed;right:18px;bottom:18px;z-index:80;display:grid;gap:10px;width:min(360px,calc(100vw - 24px));pointer-events:none}
+  .toast{pointer-events:auto;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:14px 44px 14px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 12px 36px rgba(40,25,15,.24);animation:rise .25s ease-out}
+  .toast .pts{background:var(--accent);color:#fff}
+  .toast b{font-size:15px;line-height:1.3}
+  .toast p{margin:0;font-size:13.5px;line-height:1.45}
+  .toast .d{color:var(--muted)}
+  .toast button{position:absolute;right:6px;top:6px;width:34px;height:34px;border:0;border-radius:9px;background:none;color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}}
+  @media (prefers-reduced-motion:reduce){.toast,.row.flash,.ach.flash{animation:none}}
+
+  @media (max-width:760px){
+    .nav-row{gap:10px}.pills button{padding:0 12px}
+    .nav .score{min-width:0;flex:1}.nav .score .c{display:none}.nav .score>span{justify-content:flex-end}
+    .desk{grid-template-columns:minmax(0,1fr);gap:16px}
+    .roster{position:static;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+    .roster h2,.mis b,.mis small{display:none}
+    .leg{display:contents}
+    .mis{display:grid;grid-template-columns:1fr;justify-items:center;padding:4px 0}
+    .mis .no{width:34px;height:34px}
+    .sheet{padding:18px 16px 16px}
+    .feeds{margin-left:0}
+    .grade .pills{width:100%}.grade .pills button{flex:1;padding:0 6px}
+    .tools label{margin-left:0}
+    .ach{grid-template-columns:54px minmax(0,1fr);padding:14px}
+    .ach .when{grid-column:2;text-align:left}
+    .pts{min-width:50px;grid-row:span 4}
+    #toasts{right:12px;left:12px;bottom:12px;width:auto}
+    #toasts.up{bottom:76px}
+    .toast{padding:10px 42px 10px 10px}.toast p{line-height:1.35}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">Sniper: Art of Victory / <b>Missions</b></div>
+    <button class="sq" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Sniper: Art of Victory">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo"><span class="hero-name">Sniper: Art of Victory</span></div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<nav class="nav" aria-label="Views">
+  <div class="wrap nav-row">
+    <div class="pills" id="tabs">
+      <button type="button" data-view="missions">Missions</button>
+      <button type="button" data-view="achievements">Achievements</button>
+    </div>
+    <div class="score" id="score"></div>
+  </div>
+</nav>
+
+<main class="wrap" id="main"></main>
+
+<dialog class="dlg" id="settings" aria-labelledby="set-h">
+  <div class="dlg-top"><h2 id="set-h">Settings &amp; corrections</h2><button class="btn" type="button" data-close>Close</button></div>
+  <div class="dlg-in" id="set-in"></div>
+</dialog>
+
+<dialog class="dlg" id="search" aria-labelledby="se-h">
+  <div class="dlg-top"><h2 id="se-h">Search</h2><button class="btn" type="button" data-close>Close</button></div>
+  <div class="dlg-in">
+    <label class="vh" for="se-q">Search missions, snipers and achievements</label>
+    <input class="field" id="se-q" type="search" autocomplete="off" placeholder="Mission, sniper or achievement">
+    <p class="vh" id="se-n" role="status"></p>
+    <ul class="hits" id="se-l"></ul>
+  </div>
+</dialog>
+<input type="file" id="imp-f" accept=".json,application/json" hidden aria-label="Backup file">
+<div id="live" class="vh" aria-live="polite"></div>
+<div id="toasts" role="log" aria-live="polite" aria-label="Unlocked achievements"></div>
+
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" data-art-version="3" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Artwork</h2><button class="art-btn" type="button" data-look-open aria-label="Dark mode and colours">Colours</button><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-views"><div class="art-view" id="art-prev" role="img" aria-label="Preview on a computer"></div><div class="art-view phone" id="art-prev-m" role="img" aria-label="Preview on a phone"></div></div>
+    <div class="art-tabs" id="art-tabs" role="group" aria-label="What to change"></div>
+    <div class="art-ctl" id="art-ctl"></div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="reset">Reset this tab</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script type="application/json" id="play-sync" data-guide>
+{
+ "version": 2,
+ "game": "Sniper: Art of Victory",
+ "exe": "Sniper.exe",
+ "sources": [
+  {
+   "file": "Save/Save*.sav.lev",
+   "format": "lines",
+   "all": true,
+   "read": {
+    "line": {
+     "match": "part"
+    }
+   },
+   "items": {
+    "saov-m1-sniper-point": [
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m1-german-soldier": [
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m1-camp-truck": [
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m2-factory": [
+     "line",
+     [
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m2-departing-transport": [
+     "line",
+     [
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m3-explosives": [
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m3-ack-ack": [
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m3-trenches": [
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m3-contact": [
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m4-convoy": [
+     "line",
+     [
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m4-second-position": [
+     "line",
+     [
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m4-reinforcements": [
+     "line",
+     [
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m5-two-germans": [
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m5-fountain-square": [
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m5-wait-general": [
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m5-general": [
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m5-retreat": [
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m6-engineers": [
+     "line",
+     [
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m6-german-sniper": [
+     "line",
+     [
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m7-companion": [
+     "line",
+     "&M08-B-099&"
+    ],
+    "saov-m7-truck": [
+     "line",
+     "&M08-B-099&"
+    ],
+    "saov-m7-tanks": [
+     "line",
+     "&M08-B-099&"
+    ],
+    "saov-m7-ravine": [
+     "line",
+     "&M08-B-099&"
+    ],
+    "saov-ach-0001": [
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0002": [
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0003": [
+     "line",
+     [
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0004": [
+     "line",
+     [
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0005": [
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0006": [
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0007": [
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0008": [
+     "line",
+     [
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0009": [
+     "line",
+     [
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0010": [
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0011": [
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0012": [
+     "line",
+     [
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0013": [
+     "line",
+     [
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0014": [
+     "line",
+     [
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0015": [
+     "line",
+     "&M08-B-099&"
+    ],
+    "saov-ach-0016": [
+     "line",
+     "&M08-B-099&"
+    ],
+    "saov-ach-0017": [
+     "line",
+     "&M08-B-099&"
+    ]
+   }
+  },
+  {
+   "file": "Save/restart.sav.lev",
+   "format": "lines",
+   "read": {
+    "line": {
+     "match": "part"
+    }
+   },
+   "items": {
+    "saov-m1-sniper-point": [
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m1-german-soldier": [
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m1-camp-truck": [
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m2-factory": [
+     "line",
+     [
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m2-departing-transport": [
+     "line",
+     [
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m3-explosives": [
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m3-ack-ack": [
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m3-trenches": [
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m3-contact": [
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m4-convoy": [
+     "line",
+     [
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m4-second-position": [
+     "line",
+     [
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m4-reinforcements": [
+     "line",
+     [
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m5-two-germans": [
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m5-fountain-square": [
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m5-wait-general": [
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m5-general": [
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m5-retreat": [
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m6-engineers": [
+     "line",
+     [
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m6-german-sniper": [
+     "line",
+     [
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-m7-companion": [
+     "line",
+     "&M08-B-099&"
+    ],
+    "saov-m7-truck": [
+     "line",
+     "&M08-B-099&"
+    ],
+    "saov-m7-tanks": [
+     "line",
+     "&M08-B-099&"
+    ],
+    "saov-m7-ravine": [
+     "line",
+     "&M08-B-099&"
+    ],
+    "saov-ach-0001": [
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0002": [
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0003": [
+     "line",
+     [
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0004": [
+     "line",
+     [
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0005": [
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0006": [
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0007": [
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0008": [
+     "line",
+     [
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0009": [
+     "line",
+     [
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0010": [
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0011": [
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0012": [
+     "line",
+     [
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0013": [
+     "line",
+     [
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0014": [
+     "line",
+     [
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    "saov-ach-0015": [
+     "line",
+     "&M08-B-099&"
+    ],
+    "saov-ach-0016": [
+     "line",
+     "&M08-B-099&"
+    ],
+    "saov-ach-0017": [
+     "line",
+     "&M08-B-099&"
+    ]
+   }
+  },
+  {
+   "file": "Save/Save*.sav",
+   "format": "lines",
+   "all": true,
+   "unpack": [
+    {
+     "skip": 34
+    },
+    "deflate"
+   ],
+   "read": {
+    "line": {
+     "match": "part"
+    }
+   },
+   "items": {
+    "saov-m1-sniper-point": [
+     "line",
+     [
+      "Y%\n\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective01\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0000\u0000",
+      "c%\n\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective02\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "\u20ac\u201a\t\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000+\u0000\u0000\u0000n\u0000\u0000\u0000!\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\b\u0000samochod\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m1-german-soldier": [
+     "line",
+     [
+      "\u20ac\u201a\t\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000+\u0000\u0000\u0000n\u0000\u0000\u0000!\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\b\u0000samochod\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m2-factory": [
+     "line",
+     [
+      "\n\u00ac\u0011\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective08\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m3-explosives": [
+     "line",
+     [
+      "&\u001e\u000e\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000)\u0000\u0000\u0000n\u0000\u0000\u0000\u001f\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0006\u0000dziala\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      ")\u001e\u000e\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000(\u0000\u0000\u0000n\u0000\u0000\u0000\u001e\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0005\u0000okopy\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "-\u001e\u000e\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000*\u0000\u0000\u0000n\u0000\u0000\u0000 \u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0007\u0000kontakt\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m3-ack-ack": [
+     "line",
+     [
+      ")\u001e\u000e\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000(\u0000\u0000\u0000n\u0000\u0000\u0000\u001e\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0005\u0000okopy\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "-\u001e\u000e\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000*\u0000\u0000\u0000n\u0000\u0000\u0000 \u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0007\u0000kontakt\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m3-trenches": [
+     "line",
+     [
+      "-\u001e\u000e\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000*\u0000\u0000\u0000n\u0000\u0000\u0000 \u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0007\u0000kontakt\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m5-two-germans": [
+     "line",
+     [
+      "nG\t\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u00003\u0000\u0000\u0000n\u0000\u0000\u0000)\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0010\u0000ObjectiveStart03\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0000\u0000",
+      "S`\b\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective01\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m5-fountain-square": [
+     "line",
+     [
+      "qG\t\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u00004\u0000\u0000\u0000n\u0000\u0000\u0000*\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0011\u0000ObjectiveCzekaj05\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "pG\t\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u00002\u0000\u0000\u0000n\u0000\u0000\u0000(\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000f\u0000ObjectiveKill04\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "X`\b\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective02\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m5-wait-general": [
+     "line",
+     [
+      "pG\t\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u00002\u0000\u0000\u0000n\u0000\u0000\u0000(\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000f\u0000ObjectiveKill04\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "X`\b\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective02\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m5-general": [
+     "line",
+     [
+      "X`\b\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective02\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m6-engineers": [
+     "line",
+     [
+      "(\u201d\u0007\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000/\u0000\u0000\u0000n\u0000\u0000\u0000%\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\f\u0000BronBarykady\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m7-companion": [
+     "line",
+     [
+      "y\u0012\u0003\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective01\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0000\u0000"
+     ]
+    ],
+    "saov-m7-truck": [
+     "line",
+     [
+      "\u2122\u001d\u0003\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective04\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "\u0161\u001d\u0003\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective05\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "\u0153\u001d\u0003\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective07\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m7-tanks": [
+     "line",
+     [
+      "\u0153\u001d\u0003\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective07\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m8-near-truck": [
+     "line",
+     [
+      "|a\u0006\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective02\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "\u00a0h\u0006\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective03\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "\u00cdh\u0006\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective04\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "=\u00a5\u0006\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective10\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "F\u00a5\u0006\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective13\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m8-fort": [
+     "line",
+     [
+      "=\u00a5\u0006\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective10\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "F\u00a5\u0006\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective13\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-m8-radio": [
+     "line",
+     [
+      "F\u00a5\u0006\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective13\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-ach-0001": [
+     "line",
+     [
+      "\u20ac\u201a\t\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000+\u0000\u0000\u0000n\u0000\u0000\u0000!\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\b\u0000samochod\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-ach-0003": [
+     "line",
+     [
+      "\n\u00ac\u0011\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective08\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-ach-0005": [
+     "line",
+     [
+      ")\u001e\u000e\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000(\u0000\u0000\u0000n\u0000\u0000\u0000\u001e\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0005\u0000okopy\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "-\u001e\u000e\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000*\u0000\u0000\u0000n\u0000\u0000\u0000 \u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0007\u0000kontakt\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-ach-0010": [
+     "line",
+     [
+      "X`\b\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective02\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-ach-0015": [
+     "line",
+     [
+      "\u2122\u001d\u0003\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective04\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "\u0161\u001d\u0003\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective05\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "\u0153\u001d\u0003\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective07\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-ach-0016": [
+     "line",
+     [
+      "\u0153\u001d\u0003\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective07\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ],
+    "saov-ach-0018": [
+     "line",
+     [
+      "=\u00a5\u0006\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective10\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000",
+      "F\u00a5\u0006\u0000\u0001\t\u0000Objective\u2020\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective13\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u00ff\u00ff\u00ff\u00ff\u0001\u0000"
+     ]
+    ]
+   }
+  }
+ ],
+ "names": {
+  "saov-m1-sniper-point": "Mission 1: Objective 1",
+  "saov-m1-german-soldier": "Mission 1: Objective 2",
+  "saov-m1-camp-truck": "Mission 1: Objective 3",
+  "saov-m2-factory": "Mission 2: Objective 1",
+  "saov-m2-departing-transport": "Mission 2: Objective 2",
+  "saov-m3-explosives": "Mission 3: Objective 1",
+  "saov-m3-ack-ack": "Mission 3: Objective 2",
+  "saov-m3-trenches": "Mission 3: Objective 3",
+  "saov-m3-contact": "Mission 3: Objective 4",
+  "saov-m4-convoy": "Mission 4: Objective 1",
+  "saov-m4-second-position": "Mission 4: Objective 2",
+  "saov-m4-reinforcements": "Mission 4: Objective 3",
+  "saov-m5-two-germans": "Mission 5: Objective 1",
+  "saov-m5-fountain-square": "Mission 5: Objective 2",
+  "saov-m5-wait-general": "Mission 5: Objective 3",
+  "saov-m5-general": "Mission 5: Objective 4",
+  "saov-m5-retreat": "Mission 5: Objective 5",
+  "saov-m6-engineers": "Mission 6: Objective 1",
+  "saov-m6-german-sniper": "Mission 6: Objective 2",
+  "saov-m7-companion": "Mission 7: Objective 1",
+  "saov-m7-truck": "Mission 7: Objective 2",
+  "saov-m7-tanks": "Mission 7: Objective 3",
+  "saov-m7-ravine": "Mission 7: Objective 4",
+  "saov-ach-0001": "Secret achievement: Complete an Objective in Mission 1",
+  "saov-ach-0002": "Secret achievement: Complete Mission 1",
+  "saov-ach-0003": "Secret achievement: Complete an Objective in Mission 2",
+  "saov-ach-0004": "Secret achievement: Complete Mission 2",
+  "saov-ach-0005": "Secret achievement: Complete an Objective in Mission 3",
+  "saov-ach-0006": "Secret achievement: Complete Mission 3",
+  "saov-ach-0007": "The Long Way Home",
+  "saov-ach-0008": "Secret achievement: Complete an Objective in Mission 4",
+  "saov-ach-0009": "Secret achievement: Complete Mission 4",
+  "saov-ach-0010": "Secret achievement: Complete an Objective in Mission 5",
+  "saov-ach-0011": "Secret achievement: Complete Mission 5",
+  "saov-ach-0012": "Secret achievement: Complete an Objective in Mission 6",
+  "saov-ach-0013": "Secret achievement: Complete Mission 6",
+  "saov-ach-0014": "Secret achievement: Complete Missions 4 to 6",
+  "saov-ach-0015": "Secret achievement: Complete an Objective in Mission 7",
+  "saov-ach-0016": "Secret achievement: Complete an Objective in Mission 7",
+  "saov-ach-0017": "Secret achievement: Complete Mission 7",
+  "saov-m8-near-truck": "Mission 8: Objective 1",
+  "saov-m8-fort": "Mission 8: Objective 2",
+  "saov-m8-radio": "Mission 8: Objective 3",
+  "saov-ach-0018": "Secret achievement: Complete an Objective in Mission 8"
+ }
+}
+</script>
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * [data-look-open] opens dark mode and colours, from GuideLook below. That one can sit in Settings too.
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * The slot holds {savedAt, wall, logo, set}: the picture and the logo as chosen, and set, how they are placed and shaded.
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+/* ===== LOOK START ===== Dark mode and colours for a guide: finished, tested code. It reads the page's own styles, works
+ * out a dark version and other colours from them, and puts those beside the originals, which stay untouched.
+ *   GuideLook.open()  the window (any [data-look-open] button does this too)
+ * The choice is kept with the guide. Inside a dashboard it follows the dashboard until something else is chosen. */
+window.GuideLook = window.GuideLook || (() => {
+  const page = typeof document === "undefined" ? null : document, root = page && page.documentElement;
+  const {hypot, atan2, cos, sin, min, max, PI, cbrt, round} = Math, clamp = (v, a, b) => min(max(v, a), b);
+  // ---- colour, as the eye sees it: lightness, strength, hue
+  const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const lum = c => .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+  function lch(c) {
+    const [r, g, b] = c.map(lin), l = cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+    const x = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, y = .0259040371 * l + .7827717662 * m - .808675766 * s;
+    return [.2104542553 * l + .793617785 * m - .0040720468 * s, hypot(x, y), (atan2(y, x) * 180 / PI + 360) % 360];
+  }
+  function rgb(L, C, H) {
+    for (;;) {
+      const a = C * cos(H * PI / 180), b = C * sin(H * PI / 180), l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3;
+      const o = [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
+      if (C < .002 || o.every(v => v >= -.0005 && v <= 1.0005)) return o.map(v => round(255 * clamp(v <= .0031308 ? 12.92 * v : 1.055 * max(v, 0) ** (1 / 2.4) - .055, 0, 1)));
+      C *= .94;
+    }
+  }
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), text = c => "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+  // ---- after dark: light surfaces turn dark, dark words turn light, buttons keep their colour
+  function night(c, alpha, job) {
+    const [L, C, H] = lch(c); let M = L;
+    if (job === "shadow") return L < .8 || alpha < .5 ? c : rgb(.3, min(C, .03), H);
+    if (job === "fill") job = L < .7 || L > .985 ? "text" : "line";
+    if (job === "star") { if (L >= .7 && L < .93) return rgb(.5, min(C, .05), H); job = "text"; }  // faint on a light page: faint on a dark one
+    if (job === "text") M = L < .3 ? .93 : L < .7 ? .93 - (L - .3) * .85 : L;
+    else if (job === "line") M = alpha < .5 && L > .9 ? L : L < .62 ? max(L, .55) : .32 + max(0, .96 - L) * .5;
+    else if (L >= .62) M = alpha < .35 ? L : L >= .96 ? .205 + (L - .96) * 1.25 : .255 + (.96 - L);
+    else if (L < .4 && alpha > .25 && alpha <= .9) M = min(L, .13);
+    else if (L >= .2 && L < .36 && alpha > .9 && job !== "picture") M = .36 + (L - .2) * .1;
+    return M === L ? c : rgb(M, min(C * (job === "text" ? .9 : L >= .96 ? .55 : .75), job === "text" ? .13 : .055), H);
+  }
+  // ---- other colours: every shade keeps its brightness, so words stay readable, and takes the picked hue and strength
+  function family(css) {
+    const find = n => { const m = css.match(RegExp("--" + n + "\\s*:\\s*(#[0-9a-f]{6}|#[0-9a-f]{3})\\b", "i")); return m && (m[1].length < 7 ? "#" + [...m[1].slice(1)].map(x => x + x).join("") : m[1]).toLowerCase(); };
+    return {main: find("accent"), back: find("page") || find("bg")};
+  }
+  const apart = (a, b) => { const d = Math.abs(a - b) % 360; return min(d, 360 - d); };
+  function painter(own, pick) {
+    const part = k => own[k] && pick[k] && pick[k] !== own[k] ? {own: lch(hex(own[k])), to: lch(hex(pick[k]))} : null, main = part("main"), back = part("back"), done = new Map();
+    const move = (c, p) => {
+      const [L, C, H] = lch(c), grey = p.to[1] < .004, hue = grey ? H : p.to[2], s = grey ? 0 : min(max(C, p.own[1] < .012 ? p.to[1] * .5 : 0) * min(p.to[1] / max(p.own[1], .008), 3.6), .2), want = lum(c);
+      let lo = max(0, L - .14), hi = min(1, L + .14), out = c;
+      for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; out = rgb(m, s, hue); lum(out) < want ? (lo = m) : (hi = m); }
+      return out;
+    };
+    return c => {
+      const k = c.join(); if (done.has(k)) return done.get(k);
+      const [L, C, H] = lch(c); let o = c;
+      if (main && C >= .03 && apart(H, main.own[2]) <= 30) o = move(c, main);
+      else if (back && L >= .72 && C < .06 && (C < .004 ? L < .995 : apart(H, back.own[2]) <= 50)) o = move(c, back);
+      done.set(k, o); return o;
+    };
+  }
+  // ---- a stylesheet, read declaration by declaration
+  const PIECE = /\/\*[\s\S]*?\*\/|url\(\s*"[^"]*"\s*\)|url\(\s*'[^']*'\s*\)|url\([^)]*\)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[{};]/g;
+  const COLOUR = /url\([^)]*\)|#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|rgba?\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})(?:\s*[,/]\s*([\d.]+%?))?\s*\)|(?<![\w#.-])(?:white|black)(?![\w(-])/g;
+  const INKED = /((fill|stroke)=\\?["']%23)([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g;  // drawings kept inside a stylesheet
+  const has = v => v.search(COLOUR) >= 0;
+  function css(source, {dark = false, own = {}, pick = null} = {}) {
+    const paint = pick ? painter(own, pick) : null;
+    const swap = (value, job) => value.replace(COLOUR, (found, r, g, b, a) => {
+      if (found.startsWith("url(")) return found.includes("svg") ? found.replace(INKED, (_, a, k, h) => a + swap("#" + h, k === "fill" ? "surface" : "text").slice(1)) : found;
+      let c, alpha = 1, tail = "";
+      if (found === "white" || found === "black") c = found === "white" ? [255, 255, 255] : [0, 0, 0];
+      else if (found[0] === "#") { let d = found.slice(1); if (d.length < 5) d = [...d].map(x => x + x).join(""); c = hex("#" + d.slice(0, 6)); tail = d.slice(6); if (tail) alpha = parseInt(tail, 16) / 255; }
+      else { c = [r, g, b].map(v => min(255, +v)); if (a) alpha = a.endsWith("%") ? parseFloat(a) / 100 : +a; }
+      let o = paint && job !== "shadow" ? paint(c) : c; if (dark) o = night(o, alpha, job);
+      return o.join() === c.join() ? found : found.startsWith("rgb") ? `rgba(${o},${a || 1})` : text(o) + tail;
+    });
+    const names = (v, t) => dark ? v.replace(/var\(\s*(--[\w-]+)\s*(\)|,)/g, (_, n, e) => e === ")" ? `var(${n}${t},var(${n}))` : `var(${n}${t},`) : v;
+    const declare = (s, star) => {
+      const at = s.indexOf(":"); if (at < 0) return s;
+      const name = s.slice(0, at), value = s.slice(at + 1), prop = name.replace(/\/\*[\s\S]*?\*\//g, "").trim().toLowerCase();
+      if (value.includes("light-dark(")) return s;
+      if (prop.startsWith("--")) {
+        if (/\d(?:px|em)\b/.test(value)) return name + ":" + swap(value, "shadow");
+        if (!has(value) && !value.includes("var(")) return s;
+        const v = value.trimEnd(); return dark ? `${name}:${swap(v, "surface")};${prop}-tx:${names(swap(v, "text"), "-tx")};${prop}-ln:${names(swap(v, "line"), "-ln")};${prop}-fl:${names(swap(v, "fill"), "-fl")}` : name + ":" + swap(value, "surface");
+      }
+      if (/^(?:(?:-webkit-text-fill-|-webkit-text-stroke-|text-decoration-|caret-)?color|text-decoration)$/.test(prop)) return name + ":" + names(swap(value, star ? "star" : "text"), "-tx");
+      if (prop === "fill" || prop === "stroke") return name + ":" + names(swap(value, "fill"), "-fl");
+      if (/^(?:border|outline|column-rule|text-emphasis)/.test(prop)) return name + ":" + names(swap(value, "line"), "-ln");
+      if (/^(?:-webkit-)?(?:box-shadow|text-shadow|filter|backdrop-filter)$/.test(prop)) return name + ":" + swap(value, "shadow");
+      return /^(?:background|accent-color|scrollbar-color)/.test(prop) ? name + ":" + swap(value, value.includes("gradient(") ? "picture" : "surface") : s;
+    };
+    let out = "", start = 0, star = false;
+    for (const m of source.matchAll(PIECE)) {
+      if (m[0].length > 1) continue;
+      const part = source.slice(start, m.index); if (m[0] === "{") star = part.toLowerCase().includes("star"); out += (m[0] === "{" ? part : declare(part, star)) + m[0]; start = m.index + 1;
+    }
+    // Words coloured on the spot, style="color:var(--muted)", are pointed at the after-dark version too.
+    const spots = [...new Set([...out.matchAll(/(--[\w-]+)-tx:/g)].map(m => m[1]))].map(n => ['^="', '*=";', '*=" '].map(w => `[style${w}color:var(${n})"]`).join() + `{color:var(${n}-tx)!important}`).join("");
+    return out + source.slice(start) + (dark ? "\n:root{color-scheme:dark}" + spots + "\n" : "");
+  }
+  if (!page) return {css, family, night, lch};
+
+  // ---- what was chosen, and wearing it
+  const KEY = (root.dataset.code || "guide") + "-look-v1", host = () => window.GuideLookHost || null;  // set by a dashboard: {mode, main, back, guides}
+  const device = matchMedia("(prefers-color-scheme: dark)"), COLOR = /^#[0-9a-f]{6}$/;
+  let pick = {}, worn = "", own = {};
+  for (const read of [() => localStorage.getItem(KEY), () => root.dataset.lookDefault]) try { const p = JSON.parse(read()); if (p && typeof p === "object") { pick = p; break; } } catch {}  // a saved copy can bring a look of its own
+  const now = () => {
+    const h = host() || {}, mode = ["light", "dark", "auto"].includes(pick.mode) ? pick.mode : h.mode || "light";
+    const mine = COLOR.test(pick.main) && COLOR.test(pick.back) ? pick : pick.own ? null : h.guides && h.main ? h : null;
+    return {dark: mode === "dark" || (mode === "auto" && device.matches), main: mine && mine.main, back: mine && mine.back};
+  };
+  const styles = () => [...page.querySelectorAll("style:not([data-look]):not([data-look-keep])")];
+  function dress(el, look) {              // the worn copy sits right after the original, which is switched off
+    const next = el.nextElementSibling && el.nextElementSibling.hasAttribute("data-look") ? el.nextElementSibling : null;
+    if (!look.dark && !look.main) { if (next) next.remove(); if (el.dataset.lookMedia !== undefined) { el.dataset.lookMedia ? el.setAttribute("media", el.dataset.lookMedia) : el.removeAttribute("media"); delete el.dataset.lookMedia; } return; }
+    const copy = next || Object.assign(page.createElement("style")), was = el.dataset.lookMedia ?? (el.getAttribute("media") || "");
+    copy.setAttribute("data-look", ""); if (was) copy.setAttribute("media", was);
+    copy.textContent = css(el.textContent, {dark: look.dark, own, pick: look.main ? look : null});
+    if (!next) el.after(copy); el.dataset.lookMedia = was; el.setAttribute("media", "not all");
+  }
+  let extra = null;                       // shapes the page draws with a colour written on them
+  function drawn(look) {
+    if (extra) extra.remove(); extra = null; if (!look.dark && !look.main) return;
+    const found = new Set(); for (const s of page.querySelectorAll("script:not([type]),svg")) for (const m of (s.nodeName === "SCRIPT" ? s.textContent : s.outerHTML).matchAll(/(fill|stroke)=\\?["'](#[0-9a-fA-F]{3,8})\b/g)) found.add(m[1] + m[2].toLowerCase());
+    if (!found.size) return;
+    extra = page.createElement("style"); extra.setAttribute("data-look", ""); (page.head || root).append(extra);
+    extra.textContent = css([...found].map(f => { const k = f.split("#")[0], c = "#" + f.split("#")[1]; return `[${k}="${c}" i]{${k}:${c}}`; }).join(""), {dark: look.dark, own, pick: look.main ? look : null});
+  }
+  function wear(force) {
+    const look = now(), tag = JSON.stringify(look), all = styles(); if (!own.main) own = family(all.map(s => s.textContent).join("\n"));
+    if (tag !== worn || force) { for (const s of all) dress(s, look); drawn(look); } worn = tag; root.dataset.look = look.dark ? "dark" : "light";
+  }
+  function choose(change) {
+    pick = {...pick, ...change}; for (const k in pick) if (pick[k] == null) delete pick[k];
+    try { localStorage.setItem(KEY, JSON.stringify(pick)); } catch {}
+    wear(); page.dispatchEvent(new CustomEvent("guide-look"));
+  }
+  // Takes the worn copies out of a copy of the page, so what gets saved is the guide as it was written.
+  function clean(doc) {
+    doc.querySelectorAll("style[data-look]").forEach(s => s.remove());
+    doc.querySelectorAll("style[data-look-media]").forEach(s => { s.dataset.lookMedia ? s.setAttribute("media", s.dataset.lookMedia) : s.removeAttribute("media"); s.removeAttribute("data-look-media"); });
+    doc.removeAttribute && doc.removeAttribute("data-look"); return doc;
+  }
+  // ---- the window: in a corner of its own, so the page's styles and this one leave each other alone
+  let box = null;
+  function open() {
+    if (!box) {
+      const holder = page.createElement("div"); holder.setAttribute("data-look-holder", ""); const shade = holder.attachShadow({mode: "open"}); page.body.append(holder);
+      shade.innerHTML = `<style>:host{all:initial}dialog{width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;border:1px solid var(--l);border-radius:20px;padding:20px;background:var(--c);color:var(--i);font:15px/1.5 "Segoe UI",system-ui,sans-serif;box-shadow:0 18px 60px #0007;--c:#fffdf9;--p:#f7f0e7;--i:#1f2a2e;--m:#5f6669;--l:#e6dbcf}
+        dialog.d{color-scheme:dark;--c:#25272b;--p:#303338;--i:#f0ece7;--m:#b3b0ac;--l:#45484e}dialog::backdrop{background:#0009}h2{margin:0;font-size:20px}h3{margin:18px 0 8px;font-size:14px}p{margin:8px 0 0;font-size:13px;color:var(--m)}.t{display:flex;justify-content:space-between;align-items:center}
+        button{min-height:42px;padding:0 15px;border:1px solid var(--l);border-radius:11px;background:var(--c);color:inherit;font:600 14px "Segoe UI",system-ui,sans-serif;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #7aa7d8;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+        .s{display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--p)}.s button{flex:1;padding:0 6px;border-color:transparent;background:none}.s [aria-pressed=true]{background:var(--c);border-color:var(--l);box-shadow:0 1px 4px #0003}
+        .c{display:grid;grid-template-columns:1fr 1fr;gap:10px}.c label{display:flex;align-items:center;gap:11px;padding:9px 11px;border:1px solid var(--l);border-radius:13px;font-weight:600;font-size:14px;cursor:pointer}.c input{width:40px;height:36px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}.r{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}</style>
+        <dialog aria-labelledby="h"><div class="t"><h2 id="h">Dark mode and colours</h2><button type="button" data-x>Close</button></div><h3 id="a">Light or dark</h3><div class="s" role="group" aria-labelledby="a"></div>
+        <div class="k"><h3>Colours of this guide</h3><div class="c"><label><input type="color" data-k="main">Main colour</label><label><input type="color" data-k="back">Background</label></div><p>Shades are adjusted so words stay easy to read.</p><div class="r"><button type="button" data-own>This guide’s own colours</button><button type="button" data-dash>My dashboard’s colours</button></div></div></dialog>`;
+      box = shade.querySelector("dialog"); const q = s => box.querySelector(s);
+      const paint = () => {
+        const h = host(), look = now(), mode = pick.mode || (h ? "" : "light");
+        q(".s").innerHTML = [...(h ? [["", "Dashboard"]] : []), ["light", "Light"], ["dark", "Dark"], ["auto", "Device"]].map(([k, n]) => `<button type="button" data-m="${k}" aria-pressed="${mode === k}">${n}</button>`).join("");
+        box.classList.toggle("d", look.dark); q(".k").hidden = !own.main || !own.back; for (const i of box.querySelectorAll("[data-k]")) if (box.getRootNode().activeElement !== i) i.value = look[i.dataset.k] || own[i.dataset.k] || "#000000";
+        q("[data-own]").disabled = !look.main; q("[data-dash]").hidden = !(h && h.main);
+      };
+      box.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (e.target === box || (b && b.dataset.x !== undefined)) return box.close(); if (!b) return;
+        if (b.dataset.m !== undefined) { choose({mode: b.dataset.m || null}); q(`[data-m="${b.dataset.m}"]`).focus(); }
+        else if (b.dataset.own !== undefined) choose({main: null, back: null, own: host() && host().guides ? true : null}); else if (b.dataset.dash !== undefined) choose({main: host().main, back: host().back, own: null});
+      });
+      addEventListener("keydown", e => { if (box.open) e.stopPropagation(); }, true);  // keys belong to this window while it is open
+      let wait; const colours = () => choose({own: null, ...Object.fromEntries([...box.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value]))});
+      box.addEventListener("input", e => { if (e.target.dataset.k) { clearTimeout(wait); wait = setTimeout(colours, 80); } });
+      page.addEventListener("guide-look", paint); box.paint = paint;
+    }
+    box.getRootNode().host.inert = false; box.paint(); if (!box.open) box.showModal();  // a guide's own window may have switched the rest of the page off
+  }
+  device.addEventListener?.("change", () => { wear(); page.dispatchEvent(new CustomEvent("guide-look")); });
+  page.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-look-open]")) open(); });
+  // Styles are dressed as they arrive, so a dark guide never flashes white. Once the page is read, only new ones are looked at.
+  addEventListener("message", e => { if (parent !== window && e.source === parent && e.data && e.data.kind === "your-media-dashboard-look-open-v1") open(); });
+  if (page.readyState === "loading") page.addEventListener("DOMContentLoaded", () => { own = {}; wear(true); });
+  wear(true); new MutationObserver(list => { if (list.some(m => [...m.addedNodes].some(n => n.nodeName === "STYLE" && !n.hasAttribute("data-look")))) { own = {}; wear(true); } }).observe(root, {childList: true, subtree: true});
+  return {open, css, clean, choose, state: () => ({...now(), pick: {...pick}}), family: () => ({...own})};
+})();
+/* ===== LOOK END ===== */
+
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev"), msgEl = $("art-msg");
+  // How a banner looks before anyone touches it. A saved banner only keeps what differs.
+  const BASE = {tone: "dark", edge: "blur", blur: 0, light: 100, colour: 100, side: "left", shade: 82, reach: 68, tint: "", sx: 78, sy: 50, ss: 45, clear: 0, dim: 0, glow: 0,
+    lx: 0, ly: 50, ls: 100, look: "as", shadow: 45, halo: "dark", fade: 100};
+  let art = {}, set = {...BASE};                 // art = what the page has; set and the rest are the draft in the window
+  let img = null, tiny = null, pos = null, auto = null, logo = null, fresh = null, busy = false, tab = "wall";
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v));
+  const tidy = s => { const o = {...BASE}; for (const k in BASE) if (s && typeof s[k] === typeof BASE[k] && (typeof s[k] === "string" ? /^[#\w]{0,8}$/.test(s[k]) : isFinite(s[k]))) o[k] = s[k]; return o; };
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  // ---- showing it. The same code paints the banner and both previews.
+  const dark = s => s.tone === "auto" ? GuideLook.state().dark : s.tone !== "light";
+  const ink = (s, a) => { const c = /^#[0-9a-f]{6}$/i.test(s.tint) ? [1, 3, 5].map(i => parseInt(s.tint.slice(i, i + 2), 16)) : dark(s) ? [0, 0, 0] : [255, 253, 249]; return `rgba(${c},${Math.round(a * 1000) / 1000})`; };
+  function place(s, w, h) {                       // narrow screens see part of the picture: keep the spotlight in it
+    const v = Math.min(1, w / h / (W / H)), at = v >= 1 ? 1 : clamp((s.sx / 100 - v / 2) / (1 - v), 0, 1);
+    return {at, x: (s.sx / 100 - at * (1 - v)) / v * 100, r: h * (.25 + s.ss / 60)};
+  }
+  function dress(el, s, w, h, picture) {          // el = {frame, wall, glow, shade, box}
+    const {at, x, r} = place(s, w, h), k = s.shade / 100, d = dark(s), R = s.reach, spot = `${x}% ${s.sy}%`;
+    const slope = to => `linear-gradient(${to},${ink(s, k)} 0%,${ink(s, k * .756)} ${R * .47}%,${ink(s, k * .22)} ${R * .824}%,${ink(s, 0)} ${R}%)`;
+    const sides = {left: ["90deg"], right: ["270deg"], both: ["90deg", "270deg"], bottom: ["0deg"], top: ["180deg"]}[s.side] || ["90deg"];
+    el.frame.style.background = d ? "#0b0b0d" : "#f6f0e8";
+    if (picture) { picture.style.objectPosition = `${at * 100}% 50%`; picture.style.filter = s.blur || s.light !== 100 || s.colour !== 100 ? `blur(${s.blur * h / 300 / 2}px) brightness(${s.light}%) saturate(${s.colour}%)` : ""; picture.style.transform = s.blur ? `scale(${1 + s.blur / 300})` : ""; }
+    el.wall.style.backgroundImage = picture ? "none" : d ? "" : "radial-gradient(ellipse 46% 120% at 82% 50%,rgba(163,48,79,.16),transparent 72%),linear-gradient(100deg,#fbf6ef,#f1e4d8)";
+    el.glow.style.background = s.glow ? `radial-gradient(ellipse ${r * 1.15}px ${r * 1.25}px at ${spot},rgba(255,246,226,${s.glow / 130}),rgba(255,246,226,0) 100%)` : "none";
+    el.shade.style.background = [...(s.dim ? [`radial-gradient(ellipse ${r * 1.9}px ${r * 1.9}px at ${spot},${ink(s, 0)} 38%,${ink(s, s.dim / 100)} 100%)`] : []), ...sides.map(slope)].join(",");
+    const m = s.clear ? `radial-gradient(ellipse ${r}px ${r * 1.1}px at ${spot},rgba(0,0,0,${1 - s.clear / 100}) 35%,#000 100%)` : "";
+    el.shade.style.maskImage = m; el.shade.style.webkitMaskImage = m;
+    const b = el.box, o = b.firstElementChild; b.classList.add("art-lg");
+    for (const [n, v] of [["--lx", s.lx / 100], ["--ly", s.ly / 100], ["--ls", s.ls / 100]]) b.style.setProperty(n, v);
+    if (!o) return;
+    const c = s.halo === "light" ? "255,255,255" : "0,0,0", q = s.shadow, cast = q ? ` drop-shadow(0 ${s.halo === "light" ? 0 : 2}px ${4 + q * .133}px rgba(${c},${q / 100}))` + (q > 70 ? ` drop-shadow(0 0 ${q / 8}px rgba(${c},${(q - 60) / 60}))` : "") : "";
+    o.style.filter = (s.look === "white" ? "brightness(0) invert(1)" : s.look === "black" ? "brightness(0)" : "") + cast || "none"; o.style.opacity = s.fade / 100;
+    if (o.className === "hero-name") o.style.color = d ? "#f6efe9" : "#1f2a2e";
+  }
+  const name = logo => { const el = document.createElement(logo ? "img" : "span"); if (logo) { el.src = logo; el.alt = GAME; el.draggable = false; } else { el.className = "hero-name"; el.textContent = GAME; } return el; };
+  const parts = {frame: hero, wall: hero.querySelector(".hero-art"), shade: hero.querySelector(".hero-shade"), box: hero.querySelector(".hero-logo"), glow: document.createElement("i")};
+  let shown = null, turn = 0;                     // the banner's own canvas
+  const fit = () => { const s = tidy(art.set); dress(parts, s, hero.clientWidth || 1000, hero.clientHeight || 300, shown); const d = dark(s), b = hero.querySelector(".hero-import"); if (b) b.style.cssText = d ? "" : "color:#1f2a2e;background:rgba(255,255,255,.66);border-color:rgba(31,42,46,.35)"; };
+  async function show(a) {
+    const mine = ++turn; art = a; parts.box.replaceChildren(name(a.logo)); hero.classList.toggle("has-wall", !!a.wall);
+    if (!a.wall) { shown = null; parts.wall.replaceChildren(parts.glow); return fit(); }
+    fit();
+    try { const i = await picture(a.wall), c = canvas(W, H); if (mine !== turn) return; const s = tidy(a.set), full = s.edge === "fill"; draw(c, i, s_at(a) ? unpack(a.set.at, i.c, full) : first(i, false, full), s); shown = c; parts.wall.replaceChildren(c, parts.glow); fit(); } catch {}
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function picture(url) {                   // a saved wallpaper, ready to draw
+    const i = new Image(); i.src = url; await i.decode(); const c = canvas(i.naturalWidth, i.naturalHeight); c.getContext("2d").drawImage(i, 0, 0); return ready(c);
+  }
+  function ready(c) {
+    const t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+    return {c, tiny: t, auto: measure(c)};
+  }
+  async function read(file, most) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, most / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  // full: the picture always covers the whole banner. Otherwise there can be room on its left, which draw() fills.
+  const covers = () => set.edge === "fill", s_at = a => a.set && a.set.at;
+  const limits = (z, c = img, full = covers()) => { const w = c.width * z, h = c.height * z; return {w, h, x0: W - w, x1: full ? 0 : Math.max(0, W - w) + 700, y0: H - h, y1: 0}; };
+  const zMin = (c = img, full = covers()) => full ? Math.max(W / c.width, H / c.height) : H / c.height, zMax = (c = img) => 3 * Math.max(W / c.width, H / c.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  const held = (p, c = img, full = covers()) => { const z = clamp(p.z, zMin(c, full), zMax(c)), l = limits(z, c, full); return {z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip}; };
+  // A place is kept in parts of the banner, so it stays true whatever size the picture is.
+  const pack = (p, c) => ({x: +(p.x / W).toFixed(4), y: +(p.y / H).toFixed(4), w: +(c.width * p.z / W).toFixed(4), flip: p.flip});
+  const unpack = (a, c, full) => held({x: +a.x * W || 0, y: +a.y * H || 0, z: (+a.w || 1) * W / c.width, flip: a.flip === true}, c, full);
+  function first({c, auto}, flip, full) {               // a good starting place: the subject near the right. Older banners fill it exactly
+    if (Math.abs(c.width / c.height - W / H) < .05) return held({z: W / c.width, x: 0, y: 0, flip}, c, full);
+    const z = Math.max(zMin(c, full), Math.min(W / c.width, 1.5 * zMin(c, full))), f = flip ? 1 - auto.fx : auto.fx;
+    return held({z, x: W * .78 - f * c.width * z, y: H / 2 - auto.fy * c.height * z, flip}, c, full);
+  }
+  function draw(c, {c: img, tiny}, pos, s = set) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    const plain = s.edge === "plain"; g.fillStyle = plain ? ink(s, 1) : "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      if (!plain) { g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore(); }
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      if (!plain) put(g, tiny, x);                                                   // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- the window: two previews, and four tabs of controls. Each control is [key, label, from, to] or [key, label, choices]
+  const TABS = {
+    wall: ["Picture", [["edge", "Beside the picture", {blur: "Blurred copy", plain: "Plain colour", fill: "No gap"}], ["px", "Left and right", 0, 1000], ["py", "Up and down", 0, 1000], ["pz", "Zoom", 0, 1000], ["blur", "Blur", 0, 40], ["light", "Brightness", 30, 160], ["colour", "Colour", 0, 180]]],
+    logo: ["Logo", [["lx", "Left and right", 0, 100], ["ly", "Up and down", 0, 100], ["ls", "Size", 30, 200], ["look", "Colour", {as: "As it is", white: "White", black: "Black"}], ["shadow", "Shadow", 0, 100], ["halo", "Shadow is", {dark: "Dark", light: "A light glow"}], ["fade", "Opacity", 10, 100]]],
+    shade: ["Shading", [["tone", "Banner", {dark: "Dark", light: "Light", auto: "Same as the guide"}], ["side", "Gradient from", {left: "Left", right: "Right", both: "Both", bottom: "Bottom", top: "Top"}], ["shade", "Strength", 0, 100], ["reach", "Reach", 15, 130], ["tint", "Gradient colour", "color"]]],
+    spot: ["Spotlight", [["who", "The character is", {l: "On the left", m: "In the middle", r: "On the right"}], ["sx", "Left and right", 0, 100], ["sy", "Up and down", 0, 100], ["ss", "Size", 10, 100], ["clear", "Clear the shading", 0, 100], ["dim", "Darken around it", 0, 90], ["glow", "Light it up", 0, 100]]]
+  };
+  const WHO = {l: {sx: 24, side: "right", lx: 100}, m: {sx: 50, side: "left", lx: 0}, r: {sx: 78, side: "left", lx: 0}};
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  const views = [[prev, 1000, 300], [$("art-prev-m"), 350, 240]].map(([view, w, h]) => {
+    const frame = document.createElement("div"); frame.className = "art-stage" + (w < 500 ? " small" : ""); frame.innerHTML = "<div></div><div></div><div></div>"; view.replaceChildren(frame);
+    const [wall, shade, box] = frame.children, glow = document.createElement("i"), c = canvas(1000, 300), ring = document.createElement("div"); ring.className = "art-ring"; ring.hidden = true; if (w > 500) view.append(ring);
+    wall.style.background = getComputedStyle(parts.wall).background; wall.style.backgroundImage = "none"; return {view, w, h, c, ring, frame, wall, shade, box, glow};
+  });
+  const track = {                                 // the picture's place, as sliders
+    get px() { const l = limits(pos.z); return at(pos.x, l.x0, l.x1); }, set px(v) { const l = limits(pos.z); pos = held({...pos, x: l.x0 + (l.x1 - l.x0) * v / 1000}); },
+    get py() { const l = limits(pos.z); return at(pos.y, l.y1, l.y0); }, set py(v) { const l = limits(pos.z); pos = held({...pos, y: l.y1 + (l.y0 - l.y1) * v / 1000}); },
+    get pz() { return at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax())); },
+    set pz(v) { const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * v / 1000), r = z / pos.z, fx = W * set.sx / 100; pos = held({...pos, z, x: fx - (fx - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r}); }  // about the spotlight
+  };
+  const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+  function render(moved) {
+    for (const v of views) {
+      const k = v.view.clientWidth / v.w; v.frame.style.transform = `scale(${k})`;
+      if (img && moved !== false) draw(v.c, {c: img, tiny}, pos);
+      const now = v.box.firstElementChild, want = logo || GAME; if (!now || now.dataset.is !== want.slice(0, 200) + want.length) { const n = name(logo); n.dataset.is = want.slice(0, 200) + want.length; v.box.replaceChildren(n); }
+      v.wall.replaceChildren(...(img ? [v.c] : []), v.glow); dress(v, set, v.w, v.h, img ? v.c : null); if (!img && dark(set)) v.wall.style.backgroundImage = EMPTY;
+      const p = place(set, v.w, v.h); v.ring.hidden = tab !== "spot"; v.ring.style.cssText = `left:${p.x}%;top:${set.sy}%;width:${p.r * 1.5 * k}px;height:${p.r * 1.65 * k}px`;
+    }
+  }
+  const EMPTY = getComputedStyle(parts.wall).backgroundImage;
+  function controls() {
+    $("art-tabs").innerHTML = Object.entries(TABS).map(([k, [n]]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${n}</button>`).join("");
+    const no = tab === "wall" && !img; dlg.querySelector('[data-art="reset"]').hidden = no;
+    $("art-ctl").innerHTML = no ? "" : TABS[tab][1].map(([k, n, a, b]) => {
+      const v = k[0] === "p" ? track[k] : set[k];
+      if (a === "color") return `<label for="art-${k}">${n}</label><div class="art-row"><input type="color" id="art-${k}" data-set="${k}" value="${v || (dark(set) ? "#000000" : "#fffdf9")}"><button class="art-btn" type="button" data-pick="${k}" data-value="" ${v ? "" : "disabled"}>Automatic</button></div>`;
+      if (typeof a === "object") return `<span id="art-${k}-n">${n}</span><div class="art-opts" role="group" aria-labelledby="art-${k}-n">${Object.entries(a).map(([o, t]) => `<button type="button" data-pick="${k}" data-value="${o}" aria-pressed="${k === "who" ? Object.entries(WHO[o]).every(([x, y]) => set[x] === y) : v === o}">${t}</button>`).join("")}</div>`;
+      return `<label for="art-${k}">${n}</label><input type="range" id="art-${k}" data-set="${k}" min="${a}" max="${b}" value="${v}">`;
+    }).join("") + (tab === "wall" && !no ? '<span></span><div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button></div>' : "");
+  }
+  function sync() { for (const i of $("art-ctl").querySelectorAll("input[type=range]")) if (i !== document.activeElement || grab) i.value = i.dataset.set[0] === "p" ? track[i.dataset.set] : set[i.dataset.set]; }
+  function paint() {
+    dlg.querySelector('[data-art="embed"]').disabled = busy; prev.classList.add("can-drag");
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo || art.set);
+    controls(); render();
+  }
+  const HINT = {wall: "Drag the picture in the preview, or use the sliders. Where it doesn’t reach the left side, you choose what goes there.", logo: "Drag the logo anywhere in the banner.", shade: "The gradient keeps the logo readable. Turn it down, turn it round, or make the banner light.", spot: "Press or drag in the preview to put the spotlight on the character. Phones follow it too."};
+  function go(t) { tab = t; controls(); render(false); say(t === "wall" && !img ? "Choose a wallpaper first." : HINT[t]); }
+  async function open() {
+    img = tiny = pos = fresh = null; logo = art.logo || null; set = tidy(art.set); busy = false; tab = "wall";
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    if (!dlg.open) dlg.showModal(); paint(); say(art.wall ? HINT.wall : "Pick either one, or both. You can come back and change them at any time.");
+    if (art.wall) try { const i = await picture(art.wall); if (!img) { ({c: img, tiny, auto} = i); pos = art.set && art.set.at ? unpack(art.set.at, img) : first(i); paint(); } } catch {}
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file, kind === "wall" ? 2560 : 4000);
+      if (kind === "wall") { const i = ready(c); ({c: img, tiny, auto} = i); fresh = c; pos = first(i); tab = "wall"; paint(); say("Drag the picture so the character sits clear of the logo. Then try the other tabs."); }
+      else { const r = trimLogo(c); logo = r.url; tab = "logo"; paint(); say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Drag the logo anywhere in the banner. You can turn it white or black too."); }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    GuideLook.clean(doc); const look = GuideLook.state().pick; if (Object.keys(look).length) doc.dataset.lookDefault = JSON.stringify(look);
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy) return;
+    busy = true; dlg.querySelector('[data-art="embed"]').disabled = true;
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (fresh) { let q = .86; do a.wall = fresh.toDataURL("image/jpeg", q); while (a.wall.length > 3.4e6 && (q -= .12) > .4); } else if (img && art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const own = Object.fromEntries(Object.entries(set).filter(([k, v]) => BASE[k] !== v)); if (img) own.at = pack(pos, img); if (Object.keys(own).length) a.set = own;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    fresh = null; busy = false; dlg.querySelector('[data-art="embed"]').disabled = false; dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo || art.set);
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; await open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const x = W * 2 * set.sx / 100 - pos.x - img.width * pos.z; pos = held({...pos, flip: !pos.flip, x}); sync(); render(); }  // keeps the subject under the spotlight
+    else if (act === "reset") { for (const [k] of TABS[tab][1]) if (k in BASE) set[k] = BASE[k]; if (tab === "wall") pos = first({c: img, auto}); controls(); render(); }
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  dlg.addEventListener("click", e => {
+    const t = e.target.closest("[data-tab]"), b = e.target.closest("[data-pick]"); if (t) { go(t.dataset.tab); dlg.querySelector(`[data-tab="${tab}"]`).focus(); } if (!b) return;
+    if (b.dataset.pick === "who") Object.assign(set, WHO[b.dataset.value], {clear: set.clear || 70}); else set[b.dataset.pick] = b.dataset.value;
+    if (img && b.dataset.pick === "edge") { const p = held(pos); pos = p.z === pos.z ? p : first({c: img, auto}, pos.flip); }  // zoomed in to cover it: find the subject again
+    controls(); render(b.dataset.pick === "edge" || set.edge === "plain"); dlg.querySelector(`[data-pick="${b.dataset.pick}"][data-value="${b.dataset.value}"]`)?.focus();
+  });
+  dlg.addEventListener("input", e => {
+    const k = e.target.dataset.set; if (!k) return;
+    if (k[0] === "p") { track[k] = +e.target.value; sync(); render(); } else { set[k] = e.target.type === "color" ? e.target.value : +e.target.value; render(k === "tint" && set.edge === "plain"); const b = dlg.querySelector('[data-pick="tint"]'); if (k === "tint" && b) b.disabled = false; }
+  });
+  // Dragging in the preview moves whatever the open tab is about. Pressing on the logo always takes the logo.
+  let grab = null;
+  prev.addEventListener("pointerdown", e => {
+    const b = prev.getBoundingClientRect(), l = views[0].box.firstElementChild.getBoundingClientRect(), on = e.clientX >= l.left && e.clientX <= l.right && e.clientY >= l.top && e.clientY <= l.bottom;
+    if (on && tab !== "spot" && tab !== "logo") go("logo"); if (tab === "shade") go(img ? "wall" : "logo"); if (tab === "wall" && !img) return;
+    grab = {x: e.clientX, y: e.clientY, p: pos, s: {...set}, b, l}; try { prev.setPointerCapture(e.pointerId); } catch {}
+    if (tab === "spot") drag(e); e.preventDefault();
+  });
+  function drag(e) {
+    const {b, l, p, s} = grab, dx = e.clientX - grab.x, dy = e.clientY - grab.y, k = b.width / 1000, R = v => Math.round(clamp(v, 0, 100) * 10) / 10;
+    if (tab === "wall") pos = held({...p, x: p.x + dx * W / b.width, y: p.y + dy * W / b.width});
+    else if (tab === "spot") { set.sx = R((e.clientX - b.left) / b.width * 100); set.sy = R((e.clientY - b.top) / b.height * 100); }
+    else { set.lx = R(s.lx + dx / Math.max(1, b.width - 80 * k - l.width) * 100); const room = b.height - 40 * k - l.height; set.ly = Math.abs(room) < 4 ? s.ly : R(s.ly + dy / room * 100); if (Math.abs(set.ly - 50) < 2.5) set.ly = 50; }
+    sync(); render(tab === "wall");
+  }
+  prev.addEventListener("pointermove", e => { if (grab) drag(e); });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => { if (!grab) return; grab = null; if (tab === "spot") controls(); });
+  addEventListener("resize", () => { fit(); if (dlg.open) render(false); });
+  document.addEventListener("guide-look", () => { fit(); if (dlg.open) render(false); });
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8772", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo, set: {...art.set}})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+
+/* ===== TRACKER ===== */
+(() => {
+"use strict";
+const GAME = "Sniper: Art of Victory", KEY = "saov-tracker-v1", CODE = "saov", TOTAL = 1000;
+const MISSIONS = [
+  {"id": "saov-m1", "n": 1, "leg": 1, "name": "The First Blood", "tip": ""},
+  {"id": "saov-m2", "n": 2, "leg": 1, "name": "Escape", "tip": ""},
+  {"id": "saov-m3", "n": 3, "leg": 1, "name": "Allies", "tip": "Known bug: a quicksave made during the third objective can lose its targets and leave the mission unwinnable. Save before it or after it, not during."},
+  {"id": "saov-m4", "n": 4, "leg": 2, "name": "Transport", "tip": ""},
+  {"id": "saov-m5", "n": 5, "leg": 2, "name": "Assignment", "tip": "One player reports repeated crashes in this mission. Keep more than one save."},
+  {"id": "saov-m6", "n": 6, "leg": 2, "name": "Playing hide-and-seek", "tip": ""},
+  {"id": "saov-m7", "n": 7, "leg": 3, "name": "Landing", "tip": "Known bug: fail the opening and the automatic restart can jam. Go to the menu and choose Load, Missions, Mission 7 instead."},
+  {"id": "saov-m8", "n": 8, "leg": 3, "name": "Gunrush", "tip": "Known bug: a scripted scene halfway through can fail and block the way on. Keep a separate save from the first half."}
+];
+const LEGS = [
+  {"n": 1, "label": "Missions 1 to 3"},
+  {"n": 2, "label": "Missions 4 to 6"},
+  {"n": 3, "label": "Missions 7 and 8"}
+];
+// kind: story = objective, hunt = enemy sniper, side = optional encounter
+const MEMBERS = [
+  {"id": "saov-m1-sniper-point", "m": "saov-m1", "kind": "story", "safe": "Objective 1", "name": "Move to the sniper-point marked on the minimap", "done": "The next order appears."},
+  {"id": "saov-m1-german-soldier", "m": "saov-m1", "kind": "story", "safe": "Objective 2", "name": "Snipe the German soldier", "done": "He is down and the next order appears."},
+  {"id": "saov-m1-camp-truck", "m": "saov-m1", "kind": "story", "safe": "Objective 3", "name": "Infiltrate the German camp and escape with the load on the truck", "done": "You climb into the back of the truck and the mission ends."},
+  {"id": "saov-m2-factory", "m": "saov-m2", "kind": "story", "safe": "Objective 1", "name": "Get past the abandoned factory through the southern gate", "done": "You are through the gate and the next order appears."},
+  {"id": "saov-m2-departing-transport", "m": "saov-m2", "kind": "story", "safe": "Objective 2", "name": "Clear a path to the departing transport", "done": "You jump into the open train car and the mission ends."},
+  {"id": "saov-m3-explosives", "m": "saov-m3", "kind": "story", "safe": "Objective 1", "name": "Find the explosives", "done": "All three bundles are in your hands."},
+  {"id": "saov-m3-ack-ack", "m": "saov-m3", "kind": "story", "safe": "Objective 2", "name": "Blow up the ack-ack guns", "done": "The guns are destroyed and the next order appears."},
+  {"id": "saov-m3-trenches", "m": "saov-m3", "kind": "story", "safe": "Objective 3", "name": "Eliminate the Germans in the trenches", "done": "The last one is down and the next order appears."},
+  {"id": "saov-m3-contact", "m": "saov-m3", "kind": "story", "safe": "Objective 4", "name": "Find our contact", "done": "You reach the waiting truck and the mission ends."},
+  {"id": "saov-m4-convoy", "m": "saov-m4", "kind": "story", "safe": "Objective 1", "name": "Provide cover for the convoy", "done": "The convoy is through and the next order appears."},
+  {"id": "saov-m4-second-position", "m": "saov-m4", "kind": "story", "safe": "Objective 2", "name": "Move to another shooting position", "done": "You are in place and the next order appears."},
+  {"id": "saov-m4-reinforcements", "m": "saov-m4", "kind": "story", "safe": "Objective 3", "name": "Eliminate the enemy reinforcements", "done": "The last enemy in the street is down and the mission ends."},
+  {"id": "saov-m5-two-germans", "m": "saov-m5", "kind": "story", "safe": "Objective 1", "name": "Kill the two Germans, timing your shots to the explosions", "done": "Both are down and the next order appears."},
+  {"id": "saov-m5-fountain-square", "m": "saov-m5", "kind": "story", "safe": "Objective 2", "name": "Take up a shooting position in the fountain square", "done": "You are in position and the next order appears."},
+  {"id": "saov-m5-wait-general", "m": "saov-m5", "kind": "story", "safe": "Objective 3", "name": "Wait in concealment for the general", "done": "He arrives and the next order appears."},
+  {"id": "saov-m5-general", "m": "saov-m5", "kind": "story", "safe": "Objective 4", "name": "Kill the general, timing your shot to the explosions", "done": "He is down and the next order appears."},
+  {"id": "saov-m5-retreat", "m": "saov-m5", "kind": "story", "safe": "Objective 5", "name": "Retreat to the factory", "done": "You reach the factory and the mission ends."},
+  {"id": "saov-m6-engineers", "m": "saov-m6", "kind": "story", "safe": "Objective 1", "name": "Provide cover for the engineers", "done": "The engineers are through and the next order appears."},
+  {"id": "saov-m6-german-sniper", "m": "saov-m6", "kind": "story", "safe": "Objective 2", "name": "Find and eliminate the German sniper", "done": "He and any stragglers are down and the mission ends."},
+  {"id": "saov-m7-companion", "m": "saov-m7", "kind": "story", "safe": "Objective 1", "name": "Follow your companion", "done": "The next order appears."},
+  {"id": "saov-m7-truck", "m": "saov-m7", "kind": "story", "safe": "Objective 2", "name": "Steal the truck", "done": "You reach the truck and the next order appears."},
+  {"id": "saov-m7-tanks", "m": "saov-m7", "kind": "story", "safe": "Objective 3", "name": "Escape the tanks", "done": "The tanks are dealt with and the next order appears."},
+  {"id": "saov-m7-ravine", "m": "saov-m7", "kind": "story", "safe": "Objective 4", "name": "Get out of the ravine", "done": "You pass through the far gap and the mission ends."},
+  {"id": "saov-m8-near-truck", "m": "saov-m8", "kind": "story", "safe": "Objective 1", "name": "Get near the truck", "done": "You meet the agent at the truck."},
+  {"id": "saov-m8-fort", "m": "saov-m8", "kind": "story", "safe": "Objective 2", "name": "Clear out the fort", "done": "The fort is empty and the next order appears."},
+  {"id": "saov-m8-radio", "m": "saov-m8", "kind": "story", "safe": "Objective 3", "name": "Find the radio", "done": "You have used the radio and the next order appears."},
+  {"id": "saov-m8-jump-truck", "m": "saov-m8", "kind": "story", "safe": "Objective 4", "name": "Jump on the truck", "done": "You are aboard and the ending plays."},
+  {"id": "saov-m1-duel-ledge", "m": "saov-m1", "kind": "hunt", "safe": "Enemy sniper 1", "name": "The ledge by the broken bridge", "done": "He appears high on the left as you reach the bridge."},
+  {"id": "saov-m2-duel-first-tower", "m": "saov-m2", "kind": "hunt", "safe": "Enemy sniper 1", "name": "The tower beside the truck", "done": "He covers the spot where the mission starts."},
+  {"id": "saov-m2-duel-train-tower", "m": "saov-m2", "kind": "hunt", "safe": "Enemy sniper 2", "name": "The tower by the train", "done": "A sniper-point covers him and the soldier below."},
+  {"id": "saov-m2-duel-guard-tower", "m": "saov-m2", "kind": "hunt", "safe": "Enemy sniper 3", "name": "The guard tower past the gate", "done": "Seen from the sniper-point up the nearest slope."},
+  {"id": "saov-m3-duel-bridge", "m": "saov-m3", "kind": "hunt", "safe": "Enemy sniper 1", "name": "The bridge", "done": "He shares it with a machine-gunner."},
+  {"id": "saov-m3-duel-slopes", "m": "saov-m3", "kind": "hunt", "safe": "Enemy sniper 2", "name": "The slopes above the tunnel", "done": "Reached through the gap in the slopes by the shed."},
+  {"id": "saov-m4-duel-columns", "m": "saov-m4", "kind": "hunt", "safe": "Enemy sniper 1", "name": "The white-grey ruin with exposed columns", "done": "Met on the way to the second position."},
+  {"id": "saov-m4-duel-west-ruin", "m": "saov-m4", "kind": "hunt", "safe": "Enemy sniper 2", "name": "The wrecked building to the west", "done": "Seen from the far end of the building with rusty stairs."},
+  {"id": "saov-m5-duel-girders", "m": "saov-m5", "kind": "hunt", "safe": "Enemy sniper 1", "name": "The top floor under the iron girders", "done": "Standing in the building to the east."},
+  {"id": "saov-m5-duel-north-ruin", "m": "saov-m5", "kind": "hunt", "safe": "Enemy sniper 2", "name": "The open ruin north of the factory", "done": "Seen as you come out of the far end of the factory."},
+  {"id": "saov-m7-duel-cliffs", "m": "saov-m7", "kind": "hunt", "safe": "Enemy sniper 1", "name": "The hidden snipers on the ravine cliffs", "done": "One tick for the group. Tick it once the way through is clear."},
+  {"id": "saov-m7-duel-prisoner-sniper", "m": "saov-m7", "kind": "hunt", "safe": "Enemy sniper 2", "name": "The sniper above the prisoner", "done": "He only appears if the freed prisoner follows you."},
+  {"id": "saov-m8-duel-fort-sw", "m": "saov-m8", "kind": "hunt", "safe": "Enemy sniper 1", "name": "The south-west tower of the ruined fort", "done": "One of the first two you meet."},
+  {"id": "saov-m8-duel-fort-ne", "m": "saov-m8", "kind": "hunt", "safe": "Enemy sniper 2", "name": "The north-east tower of the ruined fort", "done": "The other of the first two."},
+  {"id": "saov-m8-duel-second-fort", "m": "saov-m8", "kind": "hunt", "safe": "Enemy sniper 3", "name": "The towers of the second fort", "done": "One tick for both. Seen from the south tower of the first fort."},
+  {"id": "saov-m7-side-prisoner", "m": "saov-m7", "kind": "side", "safe": "Optional encounter", "name": "Rescue the fellow prisoner", "done": "He is free at the camp and following you."}
+];
+// need = every listed tick. grade + missions = that difficulty or better on every listed mission. safe + reveal = secret until earned or shown
+const ACHIEVEMENTS = [
+  {"id": "saov-ach-0001", "title": "Ice Breaker", "desc": "Snipe the German Soldier in The First Blood", "points": 10, "cat": "Missions 1 to 3", "toast": "One shot, one very surprised sentry. You'll be insufferable down the pub.", "need": ["saov-m1-german-soldier"], "safe": "Complete an Objective in Mission 1", "reveal": ["saov-m1"]},
+  {"id": "saov-ach-0002", "title": "Cargo Cult", "desc": "Complete The First Blood", "points": 20, "cat": "Missions 1 to 3", "toast": "You escaped by pretending to be luggage. Heroic, in a left-luggage-office sort of way.", "need": ["saov-m1-sniper-point", "saov-m1-german-soldier", "saov-m1-camp-truck"], "safe": "Complete Mission 1", "reveal": ["saov-m1"]},
+  {"id": "saov-ach-0003", "title": "Factory Settings", "desc": "Get Past the Abandoned Factory in Escape", "points": 10, "cat": "Missions 1 to 3", "toast": "Abandoned, they said. Somebody should have told the blokes in the towers.", "need": ["saov-m2-factory"], "safe": "Complete an Objective in Mission 2", "reveal": ["saov-m2"]},
+  {"id": "saov-ach-0004", "title": "Fare Dodger", "desc": "Complete Escape", "points": 25, "cat": "Missions 1 to 3", "toast": "No ticket, no seat, no buffet car. Still beats a rail replacement bus.", "need": ["saov-m2-factory", "saov-m2-departing-transport"], "safe": "Complete Mission 2", "reveal": ["saov-m2"]},
+  {"id": "saov-ach-0005", "title": "Ack-Ack, Who's There?", "desc": "Blow Up the Ack-Ack Guns in Allies", "points": 15, "cat": "Missions 1 to 3", "toast": "That's the neighbours' windows gone. The pilots send their love.", "need": ["saov-m3-ack-ack"], "safe": "Complete an Objective in Mission 3", "reveal": ["saov-m3"]},
+  {"id": "saov-ach-0006", "title": "Friends in Low Places", "desc": "Complete Allies", "points": 30, "cat": "Missions 1 to 3", "toast": "All that bother to meet one bloke. Most people just join a book club.", "need": ["saov-m3-explosives", "saov-m3-ack-ack", "saov-m3-trenches", "saov-m3-contact"], "safe": "Complete Mission 3", "reveal": ["saov-m3"]},
+  {"id": "saov-ach-0007", "title": "The Long Way Home", "desc": "Complete Missions 1 to 3", "points": 30, "cat": "Missions 1 to 3", "toast": "Truck, train, truck. You've crossed a war zone almost entirely on public transport.", "need": ["saov-m1-sniper-point", "saov-m1-german-soldier", "saov-m1-camp-truck", "saov-m2-factory", "saov-m2-departing-transport", "saov-m3-explosives", "saov-m3-ack-ack", "saov-m3-trenches", "saov-m3-contact"]},
+  {"id": "saov-ach-0008", "title": "Convoy Polloi", "desc": "Provide Cover for the Convoy in Transport", "points": 12, "cat": "Missions 4 to 6", "toast": "The lorries are through. Not one driver waved. Typical.", "need": ["saov-m4-convoy"], "safe": "Complete an Objective in Mission 4", "reveal": ["saov-m4"]},
+  {"id": "saov-ach-0009", "title": "Street Cleaner", "desc": "Complete Transport", "points": 30, "cat": "Missions 4 to 6", "toast": "A whole road swept by one person with a rifle. The council would have needed six men and a consultation.", "need": ["saov-m4-convoy", "saov-m4-second-position", "saov-m4-reinforcements"], "safe": "Complete Mission 4", "reveal": ["saov-m4"]},
+  {"id": "saov-ach-0010", "title": "General Anaesthetic", "desc": "Kill the General in Assignment", "points": 20, "cat": "Missions 4 to 6", "toast": "Straight under, no waiting list. He didn't even get to finish being important.", "need": ["saov-m5-general"], "safe": "Complete an Objective in Mission 5", "reveal": ["saov-m5"]},
+  {"id": "saov-ach-0011", "title": "Making a Splash", "desc": "Complete Assignment", "points": 35, "cat": "Missions 4 to 6", "toast": "All that time crouched in a municipal fountain and you didn't nick a single coin. Remarkable discipline.", "need": ["saov-m5-two-germans", "saov-m5-fountain-square", "saov-m5-wait-general", "saov-m5-general", "saov-m5-retreat"], "safe": "Complete Mission 5", "reveal": ["saov-m5"]},
+  {"id": "saov-ach-0012", "title": "Ready or Not", "desc": "Eliminate the German Sniper in Playing Hide-and-Seek", "points": 18, "cat": "Missions 4 to 6", "toast": "Not, as it turns out. Good game, mate. No rematch.", "need": ["saov-m6-german-sniper"], "safe": "Complete an Objective in Mission 6", "reveal": ["saov-m6"]},
+  {"id": "saov-ach-0013", "title": "Forty-Forty Home", "desc": "Complete Playing Hide-and-Seek", "points": 35, "cat": "Missions 4 to 6", "toast": "Home safe, and the engineers still have all their fingers. Everybody in for tea.", "need": ["saov-m6-engineers", "saov-m6-german-sniper"], "safe": "Complete Mission 6", "reveal": ["saov-m6"]},
+  {"id": "saov-ach-0014", "title": "City Break", "desc": "Complete Missions 4 to 6", "points": 35, "cat": "Missions 4 to 6", "toast": "Lovely few days in the ruins. One star for the accommodation, five for the sightlines.", "need": ["saov-m4-convoy", "saov-m4-second-position", "saov-m4-reinforcements", "saov-m5-two-germans", "saov-m5-fountain-square", "saov-m5-wait-general", "saov-m5-general", "saov-m5-retreat", "saov-m6-engineers", "saov-m6-german-sniper"], "safe": "Complete Missions 4 to 6", "reveal": ["saov-m4", "saov-m5", "saov-m6"]},
+  {"id": "saov-ach-0015", "title": "Grand Theft Lorry", "desc": "Steal the Truck in Landing", "points": 12, "cat": "Missions 7 and 8", "toast": "No keys, no paperwork, no shame. Mirror, signal, leg it.", "need": ["saov-m7-truck"], "safe": "Complete an Objective in Mission 7", "reveal": ["saov-m7"]},
+  {"id": "saov-ach-0016", "title": "Tanks, but No Tanks", "desc": "Escape the Tanks in Landing", "points": 17, "cat": "Missions 7 and 8", "toast": "All that armour and they left the fuel on the outside. Somebody in design is getting a letter.", "need": ["saov-m7-tanks"], "safe": "Complete an Objective in Mission 7", "reveal": ["saov-m7"]},
+  {"id": "saov-ach-0017", "title": "Drop-Dead Gorgeous", "desc": "Complete Landing", "points": 40, "cat": "Missions 7 and 8", "toast": "Out of the ravine in one piece. Some people pay good money for a walk like that.", "need": ["saov-m7-companion", "saov-m7-truck", "saov-m7-tanks", "saov-m7-ravine"], "safe": "Complete Mission 7", "reveal": ["saov-m7"]},
+  {"id": "saov-ach-0018", "title": "Fort Knocks", "desc": "Clear Out the Fort in Gunrush", "points": 16, "cat": "Missions 7 and 8", "toast": "You knocked. They answered. That was their first mistake.", "need": ["saov-m8-fort"], "safe": "Complete an Objective in Mission 8", "reveal": ["saov-m8"]},
+  {"id": "saov-ach-0019", "title": "Keep on Truckin'", "desc": "Complete Gunrush", "points": 45, "cat": "Missions 7 and 8", "toast": "In the back of a truck again. You do know you're allowed to sit up front?", "need": ["saov-m8-near-truck", "saov-m8-fort", "saov-m8-radio", "saov-m8-jump-truck"], "safe": "Complete Mission 8", "reveal": ["saov-m8"]},
+  {"id": "saov-ach-0020", "title": "When in Rome, Duck", "desc": "Complete Missions 7 and 8", "points": 35, "cat": "Missions 7 and 8", "toast": "Two missions in Italy and not one decent lunch. Write to your tour rep.", "need": ["saov-m7-companion", "saov-m7-truck", "saov-m7-tanks", "saov-m7-ravine", "saov-m8-near-truck", "saov-m8-fort", "saov-m8-radio", "saov-m8-jump-truck"], "safe": "Complete Missions 7 and 8", "reveal": ["saov-m7", "saov-m8"]},
+  {"id": "saov-ach-0021", "title": "The Art of the Matter", "desc": "Complete the Campaign", "points": 100, "cat": "The campaign", "toast": "That's the lot. Eight missions, one rifle and a frankly upsetting number of towers. Get the kettle on, you've earned it.", "need": ["saov-m1-sniper-point", "saov-m1-german-soldier", "saov-m1-camp-truck", "saov-m2-factory", "saov-m2-departing-transport", "saov-m3-explosives", "saov-m3-ack-ack", "saov-m3-trenches", "saov-m3-contact", "saov-m4-convoy", "saov-m4-second-position", "saov-m4-reinforcements", "saov-m5-two-germans", "saov-m5-fountain-square", "saov-m5-wait-general", "saov-m5-general", "saov-m5-retreat", "saov-m6-engineers", "saov-m6-german-sniper", "saov-m7-companion", "saov-m7-truck", "saov-m7-tanks", "saov-m7-ravine", "saov-m8-near-truck", "saov-m8-fort", "saov-m8-radio", "saov-m8-jump-truck"]},
+  {"id": "saov-ach-0022", "title": "Signed Off", "desc": "Complete Every Mission on Recruit or Higher", "points": 15, "cat": "Difficulty", "toast": "Every mission stamped and filed. If the helpful little circle did the aiming, it's been sworn to secrecy.", "grade": 1, "missions": ["saov-m1", "saov-m2", "saov-m3", "saov-m4", "saov-m5", "saov-m6", "saov-m7", "saov-m8"]},
+  {"id": "saov-ach-0023", "title": "No Stabilisers", "desc": "Complete Mission 1 on Veteran", "points": 12, "cat": "Difficulty", "toast": "The helpful little circle has left the building. You, somehow, haven't.", "grade": 2, "missions": ["saov-m1"]},
+  {"id": "saov-ach-0024", "title": "Mind the Gap", "desc": "Complete Mission 2 on Veteran", "points": 14, "cat": "Difficulty", "toast": "Wind, drop, pulse, breathe. Smoothest departure of the year.", "grade": 2, "missions": ["saov-m2"]},
+  {"id": "saov-ach-0025", "title": "Drop Everything", "desc": "Complete Mission 3 on Veteran", "points": 16, "cat": "Difficulty", "toast": "Bullets fall. So do sentries. You've finally got them in the right order.", "grade": 2, "missions": ["saov-m3"]},
+  {"id": "saov-ach-0026", "title": "Right of Way", "desc": "Complete Mission 4 on Veteran", "points": 18, "cat": "Difficulty", "toast": "No red dots, no clue, no hesitation. They'll think you're a professional.", "grade": 2, "missions": ["saov-m4"]},
+  {"id": "saov-ach-0027", "title": "Bang on Time", "desc": "Complete Mission 5 on Veteran", "points": 20, "cat": "Difficulty", "toast": "Judged by eye and timed by ear. Swiss trains have been less punctual.", "grade": 2, "missions": ["saov-m5"]},
+  {"id": "saov-ach-0028", "title": "No Peeking", "desc": "Complete Mission 6 on Veteran", "points": 20, "cat": "Difficulty", "toast": "All that without the cheat sheet. Your mum would be proud, and slightly worried.", "grade": 2, "missions": ["saov-m6"]},
+  {"id": "saov-ach-0029", "title": "Gone With the Windage", "desc": "Complete Mission 7 on Veteran", "points": 22, "cat": "Difficulty", "toast": "Wind from the left, trouble from everywhere else. Lovely spot, mind.", "grade": 2, "missions": ["saov-m7"]},
+  {"id": "saov-ach-0030", "title": "Old School", "desc": "Complete Mission 8 on Veteran", "points": 24, "cat": "Difficulty", "toast": "No help, and a scope that only tells you about the weather. Very British, that.", "grade": 2, "missions": ["saov-m8"]},
+  {"id": "saov-ach-0031", "title": "Cold Hard Facts", "desc": "Complete Missions 1 to 6 on Veteran", "points": 35, "cat": "Difficulty", "toast": "Six missions of doing the sums in your head. Somewhere, a maths teacher is weeping with joy.", "grade": 2, "missions": ["saov-m1", "saov-m2", "saov-m3", "saov-m4", "saov-m5", "saov-m6"]},
+  {"id": "saov-ach-0032", "title": "Second Wind", "desc": "Complete Missions 7 and 8 on Veteran", "points": 25, "cat": "Difficulty", "toast": "New scenery, same breeze. At least you've stopped blaming the rifle.", "grade": 2, "missions": ["saov-m7", "saov-m8"]},
+  {"id": "saov-ach-0033", "title": "Veteran's Day", "desc": "Complete Every Mission on Veteran", "points": 60, "cat": "Difficulty", "toast": "One critic joked this would take about ten years. You look good for it.", "grade": 2, "missions": ["saov-m1", "saov-m2", "saov-m3", "saov-m4", "saov-m5", "saov-m6", "saov-m7", "saov-m8"]},
+  {"id": "saov-ach-0034", "title": "Plus One", "desc": "Rescue the Fellow Prisoner in Landing", "points": 12, "cat": "Side encounter", "toast": "He wasn't on the list, but you let him tag along. Soft lad.", "need": ["saov-m7-side-prisoner"], "safe": "Complete the Optional Encounter in Mission 7", "reveal": ["saov-m7"]},
+  {"id": "saov-ach-0035", "title": "Ledge Case", "desc": "Kill the Sniper on the Ledge by the Broken Bridge", "points": 6, "cat": "Sniper duels", "toast": "He lay down for safety. He's still lying down, to be fair.", "need": ["saov-m1-duel-ledge"], "safe": "Kill the Enemy Sniper in Mission 1", "reveal": ["saov-m1"]},
+  {"id": "saov-ach-0036", "title": "Tower Block", "desc": "Kill All Three Tower Snipers in Escape", "points": 12, "cat": "Sniper duels", "toast": "Three towers, three vacancies. Marvellous views, very short lease.", "need": ["saov-m2-duel-first-tower", "saov-m2-duel-train-tower", "saov-m2-duel-guard-tower"], "safe": "Kill the Enemy Snipers in Mission 2", "reveal": ["saov-m2"]},
+  {"id": "saov-ach-0037", "title": "Bridge Partners", "desc": "Kill Both Enemy Snipers in Allies", "points": 9, "cat": "Sniper duels", "toast": "One on the bridge, one up the slope. Game, set and awkward silence.", "need": ["saov-m3-duel-bridge", "saov-m3-duel-slopes"], "safe": "Kill the Enemy Snipers in Mission 3", "reveal": ["saov-m3"]},
+  {"id": "saov-ach-0038", "title": "Listed Buildings", "desc": "Kill Both Enemy Snipers in the Ruins of Transport", "points": 9, "cat": "Sniper duels", "toast": "Two historic ruins, two sitting tenants, no forwarding address.", "need": ["saov-m4-duel-columns", "saov-m4-duel-west-ruin"], "safe": "Kill the Enemy Snipers in Mission 4", "reveal": ["saov-m4"]},
+  {"id": "saov-ach-0039", "title": "Gird Your Loins", "desc": "Kill Both Enemy Snipers in Assignment", "points": 10, "cat": "Sniper duels", "toast": "One of them was perched under the ironwork like a very angry pigeon. You've done the building a favour.", "need": ["saov-m5-duel-girders", "saov-m5-duel-north-ruin"], "safe": "Kill the Enemy Snipers in Mission 5", "reveal": ["saov-m5"]},
+  {"id": "saov-ach-0040", "title": "Cliffhangers", "desc": "Clear the Hidden Snipers from the Ravine Cliffs", "points": 9, "cat": "Sniper duels", "toast": "Hidden is a strong word. Temporarily unlocated, more like.", "need": ["saov-m7-duel-cliffs"], "safe": "Kill the First Enemy Snipers in Mission 7", "reveal": ["saov-m7"]},
+  {"id": "saov-ach-0041", "title": "Gatecrasher", "desc": "Kill the Sniper Who Appears During the Prisoner Rescue", "points": 7, "cat": "Sniper duels", "toast": "Turned up late, uninvited, and left almost immediately. Every party has one.", "need": ["saov-m7-duel-prisoner-sniper"], "safe": "Kill the Last Enemy Sniper in Mission 7", "reveal": ["saov-m7"]},
+  {"id": "saov-ach-0042", "title": "Two Up, Two Down", "desc": "Kill Both Tower Snipers at the Ruined Fort", "points": 10, "cat": "Sniper duels", "toast": "Two went up the stairs this morning. Gravity handled the rest.", "need": ["saov-m8-duel-fort-sw", "saov-m8-duel-fort-ne"], "safe": "Kill the First Two Enemy Snipers in Mission 8", "reveal": ["saov-m8"]},
+  {"id": "saov-ach-0043", "title": "Twin Peeks", "desc": "Kill the Tower Snipers at the Second Fort", "points": 10, "cat": "Sniper duels", "toast": "They both had a look. Neither of them liked what they saw.", "need": ["saov-m8-duel-second-fort"], "safe": "Kill the Last Enemy Snipers in Mission 8", "reveal": ["saov-m8"]},
+  {"id": "saov-ach-0044", "title": "It Takes One to Know One", "desc": "Defeat Every Enemy Sniper on the List", "points": 35, "cat": "Sniper duels", "toast": "Every rival marksman on the list, retired. The reunion dinner is going to be very quiet.", "need": ["saov-m1-duel-ledge", "saov-m2-duel-first-tower", "saov-m2-duel-train-tower", "saov-m2-duel-guard-tower", "saov-m3-duel-bridge", "saov-m3-duel-slopes", "saov-m4-duel-columns", "saov-m4-duel-west-ruin", "saov-m5-duel-girders", "saov-m5-duel-north-ruin", "saov-m7-duel-cliffs", "saov-m7-duel-prisoner-sniper", "saov-m8-duel-fort-sw", "saov-m8-duel-fort-ne", "saov-m8-duel-second-fort"]}
+];
+const GRADES = ["Not set", "Recruit", "Veteran"];
+const SOURCES = [["GameFAQs walkthrough by Samcan", "https://gamefaqs.gamespot.com/pc/950008-sniper-art-of-victory/faqs/76679"], ["MobyGames", "https://mobygames.com/game/52015/sniper-art-of-victory/"], ["Official manual on Steam", "https://cdn.akamai.steamstatic.com/steam/apps/271500/manuals/Sniper_AOV_manual_EN_CI.pdf"], ["Full playthrough video", "https://m.youtube.com/watch?v=_Oy6Ugwqt30"], ["Neoseeker forum, on bugs and the Missions list", "https://forums.neoseeker.com/56588/t1177092-new-sniper-game-39-sniper-art-of-victory-39-released-13th-june/"]];
+
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
+const byId = Object.fromEntries(MEMBERS.map(x => [x.id, x])), mById = Object.fromEntries(MISSIONS.map(x => [x.id, x])), aById = Object.fromEntries(ACHIEVEMENTS.map(x => [x.id, x]));
+const orders = m => MEMBERS.filter(x => x.m === m && x.kind === "story"), snipers = m => MEMBERS.filter(x => x.m === m && x.kind === "hunt"), extras = m => MEMBERS.filter(x => x.m === m && x.kind === "side");
+const UNITS = MEMBERS.length + MISSIONS.length * 2, plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+// ---- state
+const isTime = t => typeof t === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d.*(Z|[+-]\d\d:?\d\d)$/.test(t) && !isNaN(Date.parse(t));
+const blank = () => ({v: 1, ticks: {}, grades: {}, awards: {}, resume: null, reveal: {}, revealAch: {}, showStory: false, sync: {}, notify: window.MediaDashboardGuide?.popups !== false});
+function tidy(raw) {                              // anything missing gets a default; anything unknown is counted and left out
+  const s = blank(); let skipped = 0; if (!raw || typeof raw !== "object") return {s, skipped};
+  const each = (o, known, put) => { for (const [k, v] of Object.entries(o && typeof o === "object" ? o : {})) known[k] ? put(k, v) : skipped++; };
+  each(raw.ticks, byId, (k, v) => { if (v) s.ticks[k] = isTime(v) ? v : true; });
+  each(raw.grades, mById, (k, v) => { if (v === 1 || v === 2) s.grades[k] = v; });
+  each(raw.awards, aById, (k, v) => { s.awards[k] = isTime(v) ? v : null; });
+  each(raw.reveal, mById, (k, v) => { if (v) s.reveal[k] = true; });
+  each(raw.revealAch, aById, (k, v) => { if (v) s.revealAch[k] = true; });
+  if (raw.resume && mById[raw.resume.mission]) s.resume = {mission: raw.resume.mission, id: byId[raw.resume.id] || raw.resume.id === "grade" ? raw.resume.id : null};
+  const y = raw.sync; if (y && typeof y === "object") { if (y.read) s.sync.read = y.read; for (const k of ["off", "from"]) for (const [i, v] of Object.entries(y[k] || {})) if (byId[i] || aById[i]) (s.sync[k] || (s.sync[k] = {}))[i] = v; }   // what came from my save, and what I unticked
+  s.showStory = raw.showStory === true; if (typeof raw.notify === "boolean") s.notify = raw.notify;
+  return {s, skipped};
+}
+let st = blank();
+try { const t = localStorage.getItem(KEY); if (t) st = tidy(JSON.parse(t)).s; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+
+// ---- rules. s is any state, so "what would this tick do" uses the same code
+const allOrders = (s, m) => orders(m).every(x => s.ticks[x.id]), grade = (s, m) => allOrders(s, m) ? s.grades[m] || 0 : 0;
+const progress = (a, s) => a.need ? [a.need.filter(i => s.ticks[i]).length, a.need.length] : [a.missions.filter(m => grade(s, m) >= a.grade).length, a.missions.length];
+const met = (a, s) => { const [n, of] = progress(a, s); return n === of; };
+const points = () => ACHIEVEMENTS.reduce((n, a) => n + (a.id in st.awards ? a.points : 0), 0);
+const units = () => MEMBERS.filter(x => st.ticks[x.id]).length + MISSIONS.reduce((n, m) => n + grade(st, m.id), 0);
+function award(now) {
+  const fresh = [];
+  for (const a of ACHIEVEMENTS) {
+    const on = met(a, st), had = a.id in st.awards;
+    if (on && !had) { st.awards[a.id] = now; fresh.push(a); } else if (!on && had) delete st.awards[a.id];
+  }
+  return fresh;
+}
+function publish() {
+  const payload = {earned: points(), total: TOTAL, objectives: {completed: units(), total: UNITS},
+    achievements: ACHIEVEMENTS.filter(a => a.id in st.awards).map(a => ({id: a.id, title: `${a.title} - ${a.desc}`, points: a.points, ...(st.awards[a.id] ? {earnedAt: st.awards[a.id]} : {})}))};
+  try { localStorage.setItem("gamerscore", JSON.stringify(payload)); } catch {}
+  try { window.MediaDashboardGamerscore?.publish(payload); } catch {}
+}
+function change(edit, {quiet = false} = {}) {     // every change to progress comes through here
+  const kept = st.sync, had = {...st.ticks, ...st.awards};
+  edit(st); const fresh = award(new Date().toISOString());
+  if (st.sync === kept) byHand(had);
+  save(); publish(); render(); if (!quiet && st.notify) fresh.forEach(toast);
+  if (st.sync !== kept) SaveSync.again(st.sync);   // imported or cleared
+  return fresh;
+}
+
+// ---- names, kept hidden until logged or shown
+const open = m => st.showStory || !!st.reveal[m], begun = m => open(m) || !!st.grades[m] || MEMBERS.some(x => x.m === m && st.ticks[x.id]);
+const mName = m => begun(m.id) ? m.name : `Mission ${m.n}`, shown = x => open(x.m) || !!st.ticks[x.id];
+const xName = x => shown(x) ? x.name : x.safe;
+const known = a => !a.safe || a.id in st.awards || st.showStory || !!st.revealAch[a.id] || a.reveal.every(open);
+const aName = a => known(a) ? a.title : "Secret achievement", aDesc = a => known(a) ? a.desc : a.safe;
+
+// ---- where I am. The page keeps this itself; the browser's Back is a bonus that some hosts switch off
+let ui = {view: "missions", mission: (st.resume || {}).mission || MISSIONS[0].id, filter: "all", sort: "list", q: "", more: [], y: 0};
+let asked = {}, sure = "";                        // dismissed prompts, and the one confirmation that is open
+const hist = (how, s) => { try { history[how]({saov: s}, ""); } catch {} };
+function go(to, {push = true} = {}) {
+  if (push) { hist("replaceState", {...ui, y: scrollY}); }
+  ui = {...ui, ...to}; sure = ""; if (push) hist("pushState", ui); render();
+}
+addEventListener("popstate", e => { const s = e.state && e.state.saov; if (!s) return; ui = {...ui, ...s}; sure = ""; for (const d of [$("search"), $("settings")]) if (d.open) d.close(); render(); scrollTo(0, s.y || 0); });
+function show(el, focus) {
+  if (!el) return; el.scrollIntoView({block: "center"}); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  const f = focus && el.querySelector(focus); if (f) f.focus({preventScroll: true});
+}
+const top = () => { const y = $("main").getBoundingClientRect().top + scrollY - 122; if (scrollY > y) scrollTo(0, y); };
+function toMember(id) { const x = byId[id]; go({view: "missions", mission: x.m}); show($("r-" + id), "input"); }
+function toGrade(m) { go({view: "missions", mission: m}); show($("r-grade"), "button"); }
+function toMission(m) { go({view: "missions", mission: m}); top(); $("sheet-h")?.focus({preventScroll: true}); }
+function toAch(id) { go({view: "achievements", filter: "all", sort: "list", more: [...new Set([...ui.more, id])]}); show($("a-" + id), ".more button"); }
+function resume() {
+  const r = st.resume; if (!r) return toMember(orders(MISSIONS[0].id)[0].id);
+  r.id === "grade" ? toGrade(r.mission) : r.id ? toMember(r.id) : toMission(r.mission);
+}
+
+// ---- what a control leads to
+function leads(feeds, after) {
+  return feeds.map(a => { const [n, of] = progress(a, st), got = a.id in st.awards; return {a, n, of, got, next: !got && met(a, after)}; })
+    .sort((p, q) => p.got - q.got || q.next - p.next || (p.of - p.n) - (q.of - q.n) || p.of - q.of);
+}
+const chip = ({a, n, of, got, next}) => `<button type="button" class="chip${next ? " next" : got ? " got" : ""}" data-ach="${a.id}" data-k="c-${a.id}">${esc(known(a) ? a.title : "Secret")} · ${a.points}G · ${got ? "earned" : next ? "unlocks next" : `${n} of ${of}`}</button>`;
+function chips(key, list) {
+  const all = ui.more.includes(key), first = all ? list : list.filter((l, i) => l.next || i === 0), rest = list.length - first.length;
+  return first.map(chip).join("") + (rest || all && list.length > 1 ? `<button type="button" class="chip" data-more="${key}" data-k="more-${key}" aria-expanded="${all}">${all ? "Show fewer" : `${rest} more`}</button>` : "");
+}
+const feedsOf = id => ACHIEVEMENTS.filter(a => a.need && a.need.includes(id));
+const withTick = id => ({...st, ticks: {...st.ticks, [id]: true}});
+const withGrade = (m, g) => ({...st, ticks: {...st.ticks, ...Object.fromEntries(orders(m).map(x => [x.id, true]))}, grades: {...st.grades, [m]: g}});
+
+// ---- missions
+const row = x => `<div class="row" id="r-${x.id}"><label><input class="tick" type="checkbox" data-tick="${x.id}" data-k="t-${x.id}" ${st.ticks[x.id] ? "checked" : ""}><span class="nm">${esc(xName(x))}${fromSave(x.id)}</span><span class="wh">${shown(x) ? esc(x.done) : "Details appear when you tick this or show the mission."}</span></label>
+  <div class="feeds">${chips(x.id, leads(feedsOf(x.id), withTick(x.id)))}</div></div>`;
+function missionLine(m) {
+  const own = MEMBERS.filter(x => x.m === m.id), n = own.filter(x => st.ticks[x.id]).length, g = grade(st, m.id);
+  return allOrders(st, m.id) ? `${g ? GRADES[g] : "Complete"}${n < own.length ? `, ${own.length - n} open` : ""}` : n ? `${n} of ${own.length} logged` : "Not started";
+}
+const count = l => `<span class="n">${l.filter(x => st.ticks[x.id]).length} of ${l.length}</span>`;
+function missionsView() {
+  const m = mById[ui.mission], O = orders(m.id), D = snipers(m.id), E = extras(m.id), done = allOrders(st, m.id), g = grade(st, m.id), kept = st.grades[m.id] || 0, left = D.filter(x => !st.ticks[x.id]), i = MISSIONS.indexOf(m), nextM = MISSIONS[i + 1], prevM = MISSIONS[i - 1];
+  const ask = done && !asked[m.id] && (!g || left.length || E.some(x => !st.ticks[x.id]));
+  const asks = [...(g ? [] : ["Pick the difficulty you finished on, just below."]), ...(left.length ? [`${plural(left.length, "enemy sniper")} not logged yet.`] : []), ...(E.some(x => !st.ticks[x.id]) ? ["The optional encounter is not logged yet."] : [])].join(" ");
+  return `<div class="desk"><nav class="roster" aria-label="Missions">${LEGS.map(l => `<div class="leg"><h2>${l.label}</h2>${MISSIONS.filter(x => x.leg === l.n).map(x => `<button type="button" class="mis${allOrders(st, x.id) ? " done" : ""}" data-mission="${x.id}" data-k="m-${x.id}" aria-current="${x === m}" aria-label="Mission ${x.n}${begun(x.id) ? ", " + esc(x.name) : ""}. ${missionLine(x)}"><span class="no">${x.n}</span><b>${esc(mName(x))}</b><small>${missionLine(x)}</small></button>`).join("")}</div>`).join("")}</nav>
+  <section class="sheet" aria-labelledby="sheet-h"><div class="sheet-top"><div>${begun(m.id) ? `<p>Mission ${m.n}</p>` : ""}<h2 id="sheet-h" tabindex="-1">${esc(mName(m))}</h2></div>
+    ${st.showStory ? "" : `<button type="button" class="btn" data-reveal="${m.id}" data-k="reveal">${st.reveal[m.id] ? "Hide details" : "Show this mission’s details"}</button>`}</div>
+  ${m.tip ? `<p class="warn">${esc(m.tip)}</p>` : ""}
+  ${ask ? `<div class="ask" role="status"><p><b>Mission ${m.n} complete.</b> ${asks}</p><button type="button" class="btn" data-dismiss="${m.id}" data-k="dismiss">Dismiss</button></div>` : ""}
+  <div class="part"><div class="part-top"><h3>Objectives</h3>${count(O)}</div>${O.map(row).join("")}</div>
+  <div class="part row" id="r-grade"><div class="part-top"><h3 id="gr-h">Finished on</h3></div>
+    <div class="grade"><div class="pills" role="group" aria-labelledby="gr-h">${GRADES.map((n, k) => `<button type="button" data-grade="${k}" data-k="g-${k}" aria-pressed="${k === g}">${n}</button>`).join("")}</div></div>
+    <p class="hint">${kept && !g ? `${GRADES[kept]} is remembered. It counts again once every objective is ticked.` : done ? "Veteran counts as Recruit too." : "Picking a difficulty also ticks every objective above. Veteran counts as Recruit too."}</p>
+    <div class="grade-feeds">${[1, 2].map(k => `<div><span>${GRADES[k]}</span>${chips(m.id + "=" + k, leads(ACHIEVEMENTS.filter(a => a.grade === k && a.missions.includes(m.id)), withGrade(m.id, k)))}</div>`).join("")}</div></div>
+  ${D.length ? `<div class="part"><div class="part-top"><h3>Enemy snipers</h3>${count(D)}<div class="end">${left.length > 1 ? sure === "all" ? `<span class="n">Tick ${left.length} snipers?</span><button type="button" class="btn main" data-all="${m.id}" data-k="all">Tick them</button><button type="button" class="btn" data-sure="" data-k="no">Cancel</button>` : `<button type="button" class="btn" data-sure="all" data-k="all">Mark all</button>` : ""}</div></div>
+    <p class="hint">Tick these on any difficulty. Each is only there during its mission, but you can replay from Load, Missions.</p>${D.map(row).join("")}</div>` : ""}
+  ${E.length ? `<div class="part"><div class="part-top"><h3>Optional encounter</h3>${count(E)}</div><p class="hint">Easy to miss. Last chance is before the mission’s final objective.</p>${E.map(row).join("")}</div>` : ""}
+  <div class="foot">${prevM ? `<button type="button" class="btn" data-mission="${prevM.id}" data-k="prev">Mission ${prevM.n}</button>` : "<span></span>"}${nextM ? `<button type="button" class="btn${done ? " main" : ""}" data-mission="${nextM.id}" data-k="nextm">Mission ${nextM.n}</button>` : ""}</div></section></div>`;
+}
+
+// ---- achievements
+const day = t => { try { return new Date(t).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}); } catch { return ""; } };
+function achCard(a) {
+  const got = a.id in st.awards, [n, of] = progress(a, st), all = ui.more.includes(a.id), k = known(a);
+  const items = a.need ? a.need.map(i => [!!st.ticks[i], `M${mById[byId[i].m].n} · ${xName(byId[i])}`, `data-to="${i}"`]) : a.missions.map(m => [grade(st, m) >= a.grade, `Mission ${mById[m].n} on ${GRADES[a.grade]}${a.grade === 1 ? " or higher" : ""}`, `data-tograde="${m}"`]);
+  return `<article class="ach${got ? " got" : ""}" id="a-${a.id}" data-ach="${a.id}"><div class="pts">${a.points}G</div><h4>${esc(aName(a))}${fromSave(a.id)}</h4><div class="when">${got ? st.awards[a.id] ? day(st.awards[a.id]) : "Date not recorded" : `${n} of ${of}`}</div><p class="d">${esc(aDesc(a))}</p>
+    ${got ? `<p class="q">${esc(a.toast)}</p>` : ""}<div class="more"><button type="button" class="link" data-more="${a.id}" data-k="w-${a.id}" aria-expanded="${all}">${all ? "Hide what counts" : "What counts"}</button>${k ? "" : `<button type="button" class="link" data-revach="${a.id}" data-k="v-${a.id}">Reveal</button>`}</div>
+    ${all ? `<ul class="need">${items.map(([on, t, to], i) => `<li class="${on ? "in" : ""}"><button type="button" class="link" ${to} data-k="n-${a.id}-${i}">${on ? "✓ " : "○ "}${esc(t)}<span class="vh">${on ? ", logged" : ", not logged"}</span></button></li>`).join("")}</ul>` : ""}</article>`;
+}
+function achievementsView() {
+  const n = Object.keys(st.awards).length, list = ACHIEVEMENTS.filter(a => ui.filter === "all" || (a.id in st.awards) === (ui.filter === "earned"));
+  let body = "";
+  if (!list.length) body = `<p class="list none">${ui.filter === "earned" ? "Nothing earned yet. Your first tick is waiting under Missions." : "Nothing left to earn. That is all 1000G."}</p>`;
+  else if (ui.sort === "list") for (const c of [...new Set(ACHIEVEMENTS.map(a => a.cat))]) {
+    const own = list.filter(a => a.cat === c), all = ACHIEVEMENTS.filter(a => a.cat === c); if (!own.length) continue;
+    body += `<div class="cat"><h3>${c}</h3><span>${all.filter(a => a.id in st.awards).length} of ${all.length} · ${all.reduce((s, a) => s + (a.id in st.awards ? a.points : 0), 0)} of ${all.reduce((s, a) => s + a.points, 0)}G</span></div><div class="list">${own.map(achCard).join("")}</div>`;
+  } else {
+    const at = a => a.id in st.awards ? Date.parse(st.awards[a.id]) || 1 : 0;
+    body = `<div class="list">${[...list].sort((a, b) => ui.sort === "points" ? b.points - a.points : at(b) - at(a)).map(achCard).join("")}</div>`;
+  }
+  return `<div class="tally"><h2 tabindex="-1" id="ach-h">Achievements</h2><p><strong>${points()}</strong> of 1000G</p><p><strong>${n}</strong> of ${ACHIEVEMENTS.length} earned</p></div><div class="bar"><i style="width:${points() / 10}%"></i></div>
+  <div class="tools"><div class="pills" role="group" aria-label="Show">${[["all", "All"], ["earned", "Earned"], ["unearned", "Unearned"]].map(([k, t]) => `<button type="button" data-filter="${k}" data-k="f-${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join("")}</div>
+  <label>Sort by <select id="sort" data-k="sort">${[["list", "List order"], ["points", "Points"], ["recent", "Recently earned"]].map(([k, t]) => `<option value="${k}" ${ui.sort === k ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>${body}`;
+}
+
+// ---- drawing the page. Focus goes back to the control it was on
+function render() {
+  const f = document.activeElement, k = f && f.dataset && f.dataset.k, box = f && f.closest && f.closest("#main,#set-in"), m = mById[ui.mission];
+  $("main").innerHTML = ui.view === "missions" ? missionsView() : achievementsView();
+  for (const b of $("tabs").children) b.dataset.view === ui.view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+  $("score").innerHTML = `<span><span><b>${points()}</b> / 1000G</span><span class="c">${Object.keys(st.awards).length} of ${ACHIEVEMENTS.length} earned</span></span><div class="bar"><i style="width:${points() / 10}%"></i></div>`;
+  const now = ui.view === "achievements" ? "Achievements" : `Mission ${m.n}${begun(m.id) ? " · " + m.name : ""}`;
+  document.querySelector(".crumb").innerHTML = `${GAME} / <b>${esc(now)}</b>`; document.title = `${now} · ${GAME}`;
+  if ($("settings").open) settings();
+  if (k && box) (box.querySelector(`[data-k="${k}"]`) || (box.id === "main" ? box.querySelector("[tabindex='-1']") : box.querySelector("button")))?.focus({preventScroll: true});
+}
+
+// ---- toasts: 15 seconds each, a few at a time, the rest wait their turn
+const queue = []; let live = 0;
+const room = () => innerHeight < 620 ? 1 : innerWidth <= 760 ? 2 : 3;
+function toast(a) { queue.push(a); flow(); }
+function flow() {
+  while (queue.length && live < room()) {
+    const a = queue.shift(), el = document.createElement("div"); live++; el.className = "toast"; el.dataset.id = a.id;
+    el.innerHTML = `<div class="pts">${a.points}G</div><b>${esc(a.title)}</b><p class="d">${esc(a.desc)}</p><p>${esc(a.toast)}</p><button type="button" aria-label="Dismiss">×</button>`;
+    let gone = false; const end = () => { if (gone) return; gone = true; clearTimeout(t); el.remove(); live--; space(); flow(); }, t = setTimeout(end, 15000);
+    el.querySelector("button").addEventListener("click", end); $("toasts").append(el); space();
+  }
+}
+const space = () => { document.body.style.paddingBottom = live ? $("toasts").offsetHeight + 110 + "px" : ""; };   // so nothing stays stuck underneath
+const say = t => { $("live").textContent = ""; setTimeout(() => { $("live").textContent = t; }, 30); };
+
+// ---- settings
+let said = "", fixQ = "";
+function settings() {
+  const y = $("settings").scrollTop, art = HeroArt.state(), logged = [...MEMBERS.filter(x => st.ticks[x.id]).map(x => ({n: mById[x.m].n, t: x.name, a: `data-untick="${x.id}"`, k: "u-" + x.id})), ...MISSIONS.filter(m => grade(st, m.id)).map(m => ({n: m.n, t: `Finished on ${GRADES[grade(st, m.id)]}`, a: `data-ungrade="${m.id}"`, k: "ug-" + m.id}))].sort((a, b) => a.n - b.n);
+  const hits = logged.filter(l => `mission ${l.n} ${mById["saov-m" + l.n].name} ${l.t}`.toLowerCase().includes(fixQ.toLowerCase()));
+  $("set-in").innerHTML = `
+  <p class="said" role="status">${esc(said)}</p>
+  <div class="set"><h3>Hero art</h3><p>Add a wallpaper and logo, or change how the guide looks.</p><div class="acts"><button type="button" class="btn" data-art-open data-k="art">${art.wall || art.logo ? "Change art" : "Import art"}</button><button type="button" class="btn" data-look-open data-k="look">Dark mode and colours</button></div></div>
+  <div class="set"><h3>Display</h3><label class="opt"><input type="checkbox" id="opt-n" data-k="opt-n" ${st.notify ? "checked" : ""}><span>Show a pop-up when an achievement unlocks<small>Each stays for 15 seconds.</small></span></label>
+    <label class="opt"><input type="checkbox" id="opt-s" data-k="opt-s" ${st.showStory ? "checked" : ""}><span>Show all story details<small>Mission names, objectives and secret achievements, including ones you have not reached.</small></span></label></div>
+  <div class="set"><h3>Corrections</h3><p>Remove something you logged by mistake. Points it earned go with it.</p>${logged.length ? `<label class="vh" for="fix-q">Search logged items</label><input class="field" id="fix-q" data-k="fix-q" type="search" placeholder="Search logged items" value="${esc(fixQ)}"><ul class="hits">${hits.map(l => `<li><span>${esc(l.t)}<small>Mission ${l.n}</small></span><button type="button" class="btn" ${l.a} data-k="${l.k}" aria-label="Remove ${esc(l.t)}, mission ${l.n}">Remove</button></li>`).join("") || "<li><span>Nothing logged matches that.</span></li>"}</ul>` : "<p>Nothing logged yet.</p>"}</div>
+  <div class="set"><h3>Backup</h3><p>Save your progress to a file, or bring it back from one. Art is not included.</p><div class="acts"><button type="button" class="btn" data-act="export" data-k="export">Export progress</button><button type="button" class="btn" data-act="import" data-k="import">Import progress</button></div></div>
+  <div class="set"><h3>Reset</h3><p>Clears every tick, difficulty and award. Your art and display settings stay.</p><div class="acts">${sure === "reset" ? `<button type="button" class="btn main" data-act="reset" data-k="reset">Yes, clear my progress</button><button type="button" class="btn" data-sure="" data-k="no">Keep it</button>` : `<button type="button" class="btn" data-sure="reset" data-k="reset">Reset progress</button>`}</div></div>
+  <div class="set"><h3>About</h3><p>For the PC version of ${GAME}. No DLC or expansions were found for this game, so all 1000G comes from the main game. Researched 28 December 2026. This is a personal score, not an official one.</p><ul class="src">${SOURCES.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join("")}</ul></div>`;
+  $("settings").scrollTop = y;
+}
+function openSettings() { said = ""; fixQ = ""; sure = ""; settings(); $("settings").showModal(); }
+function backup() {
+  const text = JSON.stringify({app: "saov-tracker", code: CODE, version: 1, exportedAt: new Date().toISOString(), state: st}, null, 1);
+  const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "application/json"}));
+  a.href = u; a.download = `saov-progress-${new Date().toISOString().slice(0, 10)}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  said = "Backup sent to your downloads."; settings();
+}
+function restore(text) {
+  let d; try { d = JSON.parse(text); } catch { return "That file is not a valid backup. Nothing was changed."; }
+  if (!d || typeof d !== "object" || d.code !== CODE || !d.state || typeof d.state !== "object") return "That backup is from another game or tool. Nothing was changed.";
+  const {s, skipped} = tidy(d.state);
+  change(() => { const old = s.awards; st = s; st.awards = {}; for (const a of ACHIEVEMENTS) if (met(a, st)) st.awards[a.id] = old[a.id] || null; asked = {}; }, {quiet: true});
+  if (st.resume) ui.mission = st.resume.mission; render();
+  return `Progress restored: ${points()}G.${skipped ? ` Skipped ${plural(skipped, "unknown entry").replace("entrys", "entries")}.` : ""}`;
+}
+
+// ---- search
+function find() {
+  const q = $("se-q").value.trim().toLowerCase(); ui.q = $("se-q").value; const has = t => t.toLowerCase().includes(q);
+  const hits = !q ? [] : [
+    ...MISSIONS.filter(m => has(`mission ${m.n} ${mName(m)}`)).map(m => [begun(m.id) ? `Mission ${m.n}: ${m.name}` : `Mission ${m.n}`, missionLine(m), `data-mission="${m.id}"`]),
+    ...MEMBERS.filter(x => has(`${xName(x)} ${x.kind === "hunt" ? "sniper" : ""} ${shown(x) ? x.done : ""} mission ${mById[x.m].n}`)).map(x => [xName(x), `Mission ${mById[x.m].n} · ${{story: "Objective", hunt: "Enemy sniper", side: "Optional encounter"}[x.kind]}${st.ticks[x.id] ? " · logged" : ""}`, `data-to="${x.id}"`]),
+    ...ACHIEVEMENTS.filter(a => has(`${aName(a)} ${aDesc(a)}`)).map(a => [aName(a), `${aDesc(a)} · ${a.points}G${a.id in st.awards ? " · earned" : ""}`, `data-ach="${a.id}"`])];
+  $("se-n").textContent = q ? plural(hits.length, "result") : "";
+  $("se-l").innerHTML = hits.map(([t, s, a]) => `<li><button type="button" class="hit" ${a}>${esc(t)}<small>${esc(s)}</small></button></li>`).join("") || (q ? "<li><span>No match. Story names you have not reached stay hidden from search.</span></li>" : "");
+}
+
+// ---- controls
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.tick) {
+    const x = byId[t.dataset.tick], on = t.checked, was = grade(st, x.m); let fresh;
+    fresh = change(s => { if (on) { s.ticks[x.id] = new Date().toISOString(); s.resume = {mission: x.m, id: x.id}; } else { delete s.ticks[x.id]; } if (on && x.kind === "story") delete asked[x.m]; });
+    say(on ? `Logged. ${fresh.length ? `${plural(fresh.length, "achievement")} unlocked. ` : ""}${points()}G.` : `Removed.${was && !grade(st, x.m) ? " The mission no longer counts as finished." : ""} ${points()}G.`);
+  } else if (t.id === "sort") go({sort: t.value}, {push: false});
+  else if (t.id === "opt-n") { st.notify = t.checked; save(); }
+  else if (t.id === "opt-s") { st.showStory = t.checked; save(); render(); }
+  else if (t.id === "imp-f") { const f = t.files[0]; if (f) f.text().then(restore, () => "That file could not be read.").then(m => { said = m; settings(); $("settings").scrollTop = 0; }); t.value = ""; }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "se-q") find();
+  if (e.target.id === "fix-q") { fixQ = e.target.value; const at = e.target.selectionStart; settings(); const f = $("fix-q"); f.focus({preventScroll: true}); try { f.setSelectionRange(at, at); } catch {} }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) { if (e.target.matches("dialog.dlg")) { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.target.close(); } return; }
+  const d = b.dataset, away = fn => { const s = b.closest("dialog"); if (s) s.close(); fn(); };
+  if ("close" in d) b.closest("dialog").close();
+  else if (d.view) { if (d.view !== ui.view) { go({view: d.view}); top(); } else top(); }
+  else if (d.mission) away(() => toMission(d.mission));
+  else if (d.to) away(() => toMember(d.to));
+  else if (d.tograde) toGrade(d.tograde);
+  else if (d.ach) away(() => toAch(d.ach));
+  else if (d.more) go({more: ui.more.includes(d.more) ? ui.more.filter(k => k !== d.more) : [...ui.more, d.more]}, {push: false});
+  else if (d.filter) go({filter: d.filter}, {push: false});
+  else if (d.grade) {
+    const m = ui.mission, g = +d.grade, need = g ? orders(m).filter(x => !st.ticks[x.id]).length : 0;
+    const fresh = change(s => { const now = new Date().toISOString(); if (g) { s.grades[m] = g; for (const x of orders(m)) s.ticks[x.id] = s.ticks[x.id] || now; s.resume = {mission: m, id: "grade"}; delete asked[m]; } else delete s.grades[m]; });
+    say(`${g ? `Finished on ${GRADES[g]}.` : "Difficulty cleared."}${need ? ` ${plural(need, "objective")} ticked too.` : ""} ${fresh.length ? `${plural(fresh.length, "achievement")} unlocked. ` : ""}${points()}G.`);
+  }
+  else if ("sure" in d) { sure = d.sure; $("settings").open ? (settings(), $("set-in").querySelector(`[data-k="${sure || "reset"}"]`)?.focus()) : (render(), $("main").querySelector('[data-k="all"]')?.focus({preventScroll: true})); }
+  else if (d.all) { const l = snipers(d.all).filter(x => !st.ticks[x.id]); sure = ""; change(s => { const now = new Date().toISOString(); for (const x of l) s.ticks[x.id] = now; s.resume = {mission: d.all, id: l[l.length - 1].id}; }); say(`${plural(l.length, "sniper")} logged. ${points()}G.`); }
+  else if (d.reveal) { st.reveal[d.reveal] ? delete st.reveal[d.reveal] : st.reveal[d.reveal] = true; save(); render(); }
+  else if (d.revach) { st.revealAch[d.revach] = true; save(); render(); }
+  else if (d.dismiss) { asked[d.dismiss] = true; render(); }
+  else if (d.untick) { const t = byId[d.untick].name; said = `Removed: ${t}.`; change(s => { delete s.ticks[d.untick]; }); }
+  else if (d.ungrade) { said = `Removed: mission ${mById[d.ungrade].n} difficulty.`; change(s => { delete s.grades[d.ungrade]; }); }
+  else if (d.act === "export") backup();
+  else if (d.act === "import") $("imp-f").click();
+  else if (d.act === "reset") { sure = ""; said = "Progress cleared."; change(() => { const n = blank(); n.notify = st.notify; n.showStory = st.showStory; st = n; asked = {}; ui.mission = MISSIONS[0].id; }, {quiet: true}); $("settings").scrollTop = 0; }
+});
+const [menu, glass] = document.querySelectorAll(".topbar .sq");
+menu.addEventListener("click", openSettings);
+glass.addEventListener("click", () => { $("search").showModal(); $("se-q").value = ui.q; find(); $("se-q").select(); });
+document.querySelector(".resume").addEventListener("click", resume);
+$("art-dlg").addEventListener("close", () => { if ($("settings").open) settings(); });
+$("se-q").addEventListener("keydown", e => { if (e.key === "ArrowDown" || e.key === "Enter") { const h = $("se-l").querySelector("button"); if (h) { e.preventDefault(); e.key === "Enter" ? h.click() : h.focus(); } } });
+
+$("toasts").classList.toggle("up", !!document.querySelector("[data-add-dashboard]"));   // that button shares the corner on a phone
+// a search box swallows the first Escape to clear itself; here it should close the window
+document.addEventListener("keydown", e => { if (e.key === "Escape" && e.target.matches && e.target.matches("dialog.dlg input[type=search]")) { e.preventDefault(); e.target.closest("dialog").close(); } });
+// ---- ticking itself from my save
+const isDone = id => id in st.ticks || id in st.awards;
+const fromSave = id => st.sync.from && st.sync.from[id] && isDone(id) ? ` <small style="color:var(--muted);font-weight:400">From my save</small>` : "";
+function byHand(had) {                            // what was ticked or unticked by hand just now, and what that earned or took away
+  for (const id in had) if (!isDone(id)) { SaveSync.off(id, 1); if (st.sync.from) delete st.sync.from[id]; }
+  for (const id of [...Object.keys(st.ticks), ...Object.keys(st.awards)]) if (!(id in had)) SaveSync.on(id);
+}
+const saved = {
+  level: id => byId[id] || aById[id] ? +isDone(id) : undefined,
+  set(id, value, at) {                            // an achievement is its parts: those are ticked, and award() does the rest
+    const off = st.sync.off || {}, from = st.sync.from || (st.sync.from = {});
+    for (const i of byId[id] ? [id] : aById[id].need || []) if (!st.ticks[i] && !(i in off)) { st.ticks[i] = at || true; from[i] = true; if (byId[i].kind === "story") delete asked[byId[i].m]; }
+  },
+  finish(ids, quiet) {
+    const fresh = award(quiet ? null : new Date().toISOString()); if (fresh.length) for (const a of fresh) (st.sync.from || (st.sync.from = {}))[a.id] = true;
+    save(); publish(); render(); if (!quiet && st.notify) fresh.forEach(toast);
+  }
+};
+/* Copy this word for word into a tracker's main script, after the code that recomputes awards and publishes. Then call
+   SaveSync.start({...}) once, after the page has loaded its progress and published for the first time.
+
+   kept      an object inside the tracker's own saved progress, {} at first, so that it is saved, exported and imported with it
+   level(id) how far something is now: 0 for not done, 1 for done, or the medal's number. undefined for an ID this tracker doesn't know
+   set(id, value, at)  mark it as done, or raise it to that medal. at is when, or null when nobody knows. Don't save or draw yet
+   finish(ids, quiet)  once after everything is set, and also when nothing was: save, recompute, publish and draw. No pop-ups when quiet
+
+   When somebody unticks or lowers something by hand, call SaveSync.off(id, level it had). When they tick it again, SaveSync.on(id).
+   After an import, or after everything is cleared, call SaveSync.again(kept) with the new object. */
+const SaveSync = {
+  play: window.MediaDashboardPlay || null, kept: {}, to: null,
+  start(to) {
+    this.to = to; this.kept = to.kept || {}; if (!this.play) return;   // opened on its own, or in a dashboard that can't do this
+    window.addEventListener('media-dashboard-play', e => this.follow(e.detail.first === true));
+    if (this.play.read) this.follow(this.play.first === true);
+  },
+  follow(first) {
+    const {play, kept, to} = this; if (!play || !play.read) return;
+    const quiet = first || !kept.read, ids = [], off = kept.off || (kept.off = {});
+    for (const [id, value] of Object.entries(play.items)) {
+      const now = to.level(id); if (now === undefined || !(value > now)) continue;             // only ever add or raise
+      if (Object.prototype.hasOwnProperty.call(off, id) && value <= off[id]) continue;         // unticked by hand: it stays unticked
+      delete off[id]; to.set(id, value, play.dates && play.dates[id] || (quiet ? null : new Date().toISOString())); ids.push(id);
+    }
+    kept.read = play.read; to.finish(ids, quiet);
+  },
+  off(id, was) {
+    if (!this.play || !this.kept.read) return; const v = this.play.items[id];
+    if (v || !this.play.read) (this.kept.off || (this.kept.off = {}))[id] = v || was || 1;     // until the save has something better
+  },
+  on(id) { if (this.kept.off) delete this.kept.off[id]; },
+  again(kept) { this.kept = kept || {}; this.follow(true); },
+};
+
+// ---- start: quiet, and the dashboard gets the current score straight away
+award(null); save(); hist("replaceState", ui); render(); publish();
+SaveSync.start({kept: st.sync, ...saved});
+})();
+</script>
+</body>
+</html>
