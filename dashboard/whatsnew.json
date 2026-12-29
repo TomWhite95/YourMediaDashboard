@@ -1,4 +1,17 @@
 [
+ {"version": "5.0.3", "date": "2026-12-29", "title": "Steam achievements, straight away", "parts": [
+  {"name": "Guides that follow Steam", "points": [
+   "An achievement you earn on this PC now ticks itself, and pops up in Your Overlay, about a second after Steam writes it down. It no longer waits for Steam’s website, which can be minutes behind.",
+   "Nothing to set up and no guide to make again. It works with guides made with or without AI, all your Steam games at once, and guides that mix Steam’s achievements with your own.",
+   "Games you play somewhere else, such as a Steam Deck, still come from Steam’s website.",
+   "It only reads two small files of Steam’s on this PC, for your own account. It never changes them, and sends nothing in them anywhere."
+  ]},
+  {"name": "No double pop-ups", "points": [
+   "Do you use Your Overlay? We recommend turning off Steam’s own achievement pop-ups, as they now say the same at the same time. In Steam: Settings → Notifications, the line about unlocking an achievement. If you like both, leave them on.",
+   "Only games with a guide that follows Steam pop up in Your Overlay. To cover them all in one go: Guides → Make them for all my Steam games.",
+   "The same goes for RetroAchievements: your emulator has a switch for its own pop-ups. How to use → Your Overlay shows where, for each one."
+  ]}
+ ]},
  {"version": "5.0.2", "date": "2026-12-29", "title": "Find the right guide", "parts": [
   {"name": "Ready-made guides", "points": [
    "Guides for games you have come first, even when your game is called something slightly different: “Morrowind”, another edition, or a title with ™ in it. It says so when it isn’t sure, or when yours is on another platform.",

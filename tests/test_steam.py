@@ -90,7 +90,7 @@ class SteamTest(unittest.TestCase):
 
     def test_a_nothing_without_signing_in(self):
         time.sleep(1); self.assertEqual(FakeSteam.asked, [])  # Steam isn't contacted until someone chooses it
-        self.assertEqual(self.d.api('/steam'), {'signed_in': False, 'connected': False, 'name': '', 'sync': True, 'hours': True, 'checked': None, 'problem': ''})
+        self.assertEqual(self.d.api('/steam'), {'signed_in': False, 'connected': False, 'name': '', 'sync': True, 'hours': True, 'here': False, 'checked': None, 'problem': ''})
         self.assertEqual(self.d.fails('/steam/library')[0], 409); self.assertIn('Sign in', self.d.fails('/steam/key', {'key': KEY})[1])
         with self.assertRaises(urllib.error.HTTPError): urllib.request.urlopen(f'http://127.0.0.1:{self.d.port}/api/steam')
 

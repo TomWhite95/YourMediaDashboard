@@ -17,7 +17,7 @@ from suite import Profile
 import artwork, bulk, clubs, covers, episodes, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, playsync, releases, retro, rooms, samples, savekit, learn, whereabouts, fairplay, undo, several, sharing, shelf, steam, theme, updates, voices
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='5.0.2'
+VERSION='5.0.3'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -1001,8 +1001,13 @@ def steam_update(appid,have,entries=None):
  with db() as c:
   c.execute('BEGIN IMMEDIATE')
   known={r['api'] for r in c.execute('SELECT api FROM steam_unlocks WHERE appid=?',(appid,))}
+  # One name for each, however it's written: Steam's website and its files on this PC needn't agree on capitals.
+  names={a.casefold():a for a in known}
+  for entry in entries:
+   for a in (steam.guide_map(guide_file(entry)) or {'achievements':[]})['achievements']:names[a['api'].casefold()]=a['api']
+  have={names.get(a.casefold(),a):t for a,t in have.items()}
   fresh={a for a in have if a not in known};news={a for a in fresh if '' in known and now-have[a]<7200}
-  c.executemany('INSERT INTO steam_unlocks(appid,api,at) VALUES(?,?,?) ON CONFLICT DO UPDATE SET at=excluded.at',[(appid,'',now),*((appid,a,t) for a,t in have.items())])
+  c.executemany('INSERT INTO steam_unlocks(appid,api,at) VALUES(?,?,?) ON CONFLICT DO UPDATE SET at=CASE WHEN excluded.at>0 THEN excluded.at ELSE at END',[(appid,'',now),*((appid,a,t) for a,t in have.items())])
   for entry in entries:
    row=c.execute('SELECT * FROM items WHERE id=?',(entry['id'],)).fetchone()
    if not row or not row['walkthrough_dir']:continue
@@ -2094,10 +2099,10 @@ class App(BaseHTTPRequestHandler):
    try:raw=guide_file(row).read_bytes();has_place=guide_art(raw) is not None;facts=episodes.read(raw) if row['type']=='shows' else None
    except OSError:has_place=False;facts=None
    find_art=('<button type="button" id="find-art">Find art</button>' if has_place else '')+'<button type="button" id="guide-look">Colours</button>'
-   follows=steam.guide_map(guide_file(row)) if row['type']=='games' and PROFILE.on('achievements') else None;live=bool(follows) and watching(follows);site=follows['site'] if follows else ''
+   follows=steam.guide_map(guide_file(row)) if row['type']=='games' and PROFILE.on('achievements') else None;live=bool(follows) and watching(follows);site=follows['site'] if follows else '';soon='as you earn them on this PC' if site=='Steam' and steam.public()['here'] else 'usually within a minute'
    if site=='RetroAchievements':retro.nudge(-follows['appid'])
    chart=playsync.guide_map(guide_file(row)) if row['type']=='games' else None
-   ticking,whole=(len(follows['achievements']),follows['count']) if follows else (0,0);here=self.at_this_pc() and row['type']=='games' and PROFILE.on('achievements') and not (follows and ticking==whole);others='The line below is about the others.' if chart else 'Tick the others by hand.'
+   pace=2000 if site=='Steam' else 4000;ticking,whole=(len(follows['achievements']),follows['count']) if follows else (0,0);here=self.at_this_pc() and row['type']=='games' and PROFILE.on('achievements') and not (follows and ticking==whole);others='The line below is about the others.' if chart else 'Tick the others by hand.'
    how='Connect Steam in your dashboard' if site=='Steam' else 'Connect RetroAchievements on the page Make a guide'
    broken='' if chart or row['type']!='games' else playsync.mistake(guide_file(row))
    art_script=json.dumps({'id':item_id,'name':facts['show'] if facts else row['title'],'type':row['type'],'maze':str(facts['maze']) if facts else '','csrf':self.session()['csrf']}).replace('<','\\u003c')
@@ -2105,7 +2110,7 @@ class App(BaseHTTPRequestHandler):
          f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Guide · {title}</title>'
          '<style>body{margin:0;background:#1a2823;color:#fdf7ed;font-family:system-ui}header{padding:12px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between}header a{color:#c2d6ca}nav{display:flex;gap:18px;align-items:center;white-space:nowrap}#find-art,#guide-look{border:1px solid #fff5;border-radius:9px;background:none;color:inherit;font:600 13px system-ui;padding:7px 13px;cursor:pointer}#find-art:hover,#guide-look:hover{background:#ffffff1f}#find-art:focus-visible,#guide-look:focus-visible{outline:3px solid #9fc4af}iframe{box-sizing:border-box;width:100%;height:calc(100dvh - '+str(86+20*bool(follows)+30*bool(chart or broken or here))+'px);border:0;background:white;background:light-dark(white,#211d18)}small{opacity:.8}@media(max-width:600px){header{padding:10px 16px}header>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wide{display:none}nav{gap:12px;font-size:14px}}</style></head>'
          f'<body><header><div><b>{title}</b> <small class="wide">· saved HTML guide</small></div><nav>{find_art}<a href="/">Back to dashboard</a></nav></header>'
-         +(f'<p style="padding:0 24px 4px;margin:0;font-size:12px;color:#c2d6ca">{(f"● Follows {site}: achievements tick themselves, usually within a minute." if ticking==whole else f"● Follows {site}: {ticking} of its {whole} achievements tick themselves. {others}") if live else f"This guide uses {site} achievements. {how} and they tick themselves. Until then, tick them by hand."}</p>' if follows else '')+
+         +(f'<p style="padding:0 24px 4px;margin:0;font-size:12px;color:#c2d6ca">{(f"● Follows {site}: achievements tick themselves, {soon}." if ticking==whole else f"● Follows {site}: {ticking} of its {whole} achievements tick themselves. {others}") if live else f"This guide uses {site} achievements. {how} and they tick themselves. Until then, tick them by hand."}</p>' if follows else '')+
          ('<style>#play-line button{margin-left:4px;border:1px solid #fff6;border-radius:8px;background:none;color:inherit;font:600 12px system-ui;padding:3px 10px;cursor:pointer}#play-line button:hover{background:#ffffff1f}#play-line button:focus-visible{outline:3px solid #9fc4af}</style><p id="play-line" role="status" style="padding:0 24px 4px;margin:0;font-size:12px;line-height:26px;min-height:26px;color:#c2d6ca"></p>' if chart or broken or here else '')+
          f'<p id="guide-save" role="status" style="padding:0 24px;margin:0;font-size:12px;color:#c2d6ca">Checking the live progress…</p>'
          '<p id="guide-note" role="status" hidden style="position:fixed;z-index:9;right:22px;bottom:18px;margin:0;padding:14px 18px;border-radius:12px;color:#fff;font-weight:600;max-width:min(420px,80vw);box-shadow:0 8px 30px #0006"></p>'
@@ -2135,7 +2140,7 @@ class App(BaseHTTPRequestHandler):
          f'if(!res.ok){{const reason=await res.json().catch(()=>null);throw Error(reason?.error||("Save failed ("+res.status+")"))}}{"const said=await res.json().catch(()=>null);if(said?.finished)doneBar(said.finished);" if row["type"]=="shows" else ""}label.textContent={str(PROFILE.on("achievements") and row["type"]=="games").lower()}?(score?"✓ Gamerscore synchronised: "+score.earned+" / "+score.total+" G":recognised?"⚠ Progress saved, but no Gamerscore was detected ("+provider+")":"⚠ Saved checkmarks only; this guide reports no progress or Gamerscore ("+provider+")"):"✓ Progress saved";'
          f'}}).catch(err=>{{label.textContent="⚠ Guide progress not saved — "+err.message;lastPayload=""}});'
          f'}});'
-         +(f'const told=new Set();setInterval(async()=>{{try{{const r=await fetch("/api/items/{item_id}/steam",{{credentials:"same-origin"}});if(!r.ok)return;const now=(await r.json()).unlocked,fresh=now.filter(x=>!told.has(x.id));if(fresh.length){{fresh.forEach(x=>told.add(x.id));frame.contentWindow.postMessage({{kind:"your-media-dashboard-steam-v1",unlocked:fresh}},"*")}}}}catch{{}}}},4000);frame.addEventListener("load",()=>told.clear());' if live else '')+
+         +(f'const told=new Set();setInterval(async()=>{{try{{const r=await fetch("/api/items/{item_id}/steam",{{credentials:"same-origin"}});if(!r.ok)return;const now=(await r.json()).unlocked,fresh=now.filter(x=>!told.has(x.id));if(fresh.length){{fresh.forEach(x=>told.add(x.id));frame.contentWindow.postMessage({{kind:"your-media-dashboard-steam-v1",unlocked:fresh}},"*")}}}}catch{{}}}},{pace});frame.addEventListener("load",()=>told.clear());' if live else '')+
          f'</script></body></html>'),PROFILE.get()['theme']).encode()
    self.send_response(200)
    for key,val in [('Content-Security-Policy',"frame-src 'self'"),('Content-Type','text/html; charset=utf-8'),('Content-Length',str(len(page))),('Cache-Control','no-store'),('X-Robots-Tag','noindex, nofollow, noarchive'),('X-Content-Type-Options','nosniff'),('Referrer-Policy','no-referrer')]:self.send_header(key,val)
@@ -2548,7 +2553,7 @@ class App(BaseHTTPRequestHandler):
   if part=='key' and method=='POST':
    steam.save_key(self.parse_body(2000).get('key'));steam.WAKE.set();self.result(steam.public());return True
   if part=='news' and method=='GET':
-   after=q.get('after',['-1'])[0];self.result(steam.news(int(after) if re.fullmatch(r'\d{1,9}',after) else -1));return True
+   after=q.get('after',['-1'])[0];self.result(steam.news(int(after) if re.fullmatch(r'\d{1,9}',after) else -1,6 if q.get('wait',[''])[0]=='1' else 0));return True
   if part=='filling' and method=='GET':self.result(self.steam_filling());return True
   if part=='filling' and method=='DELETE':
    with db() as c:c.execute("DELETE FROM settings WHERE key='steam_fill'")
@@ -3199,7 +3204,7 @@ if __name__=='__main__':
  except OSError as e:
   raise SystemExit(f'\nCould not start at http://{HOST}:{PORT}: {e}\nAnother program is probably using that port.')
  start_peers();start_phone();new_overlay_key()
- threading.Thread(target=steam.watch,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();learn.KNOWN=still_there;learn.RULED=lambda title,program:fairplay.check(title,0,[savekit.folder_of_game(program)] if program else []);learn.FIND=waits_for;threading.Thread(target=learn.watch,daemon=True).start();threading.Thread(target=retro.watch,args=(lambda:[-a for a in steam_guides() if a<0],lambda game,have:steam_update(-game,have)),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=guide_maker,daemon=True).start();threading.Thread(target=steam_hours,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start();os.environ.get('MEDIA_WATCH')=='0' or threading.Thread(target=release_watcher,daemon=True).start()
+ threading.Thread(target=steam.watch,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();threading.Thread(target=steam.watch_files,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();learn.KNOWN=still_there;learn.RULED=lambda title,program:fairplay.check(title,0,[savekit.folder_of_game(program)] if program else []);learn.FIND=waits_for;threading.Thread(target=learn.watch,daemon=True).start();threading.Thread(target=retro.watch,args=(lambda:[-a for a in steam_guides() if a<0],lambda game,have:steam_update(-game,have)),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=guide_maker,daemon=True).start();threading.Thread(target=steam_hours,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start();os.environ.get('MEDIA_WATCH')=='0' or threading.Thread(target=release_watcher,daemon=True).start()
  with server as http:
   print(f'\n{PROFILE.owner()} dashboard (Your Media Dashboard {VERSION}) is ready: http://{HOST}:{PORT}',flush=True)
   if os.environ.get('MEDIA_OPEN_BROWSER')=='1':

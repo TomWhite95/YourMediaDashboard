@@ -6,6 +6,7 @@
                On Windows it is locked to their Windows account. It is sent to api.steampowered.com only, in a
                header rather than an address, so it can't end up in a log. It is never sent back to the browser,
                written into a guide, put in a backup or shown to friends.
+  Faster       an unlock is also read from Steam's own files on this PC (steamfiles.py), as its website can be minutes behind.
   Writing      never happens. READS below is the whole list of what this app can ask Steam.
 """
 import ctypes, json, os, re, secrets, threading, time, unicodedata, urllib.error, urllib.request
@@ -15,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 
-import artwork, importer, lookup
+import artwork, importer, lookup, steamfiles
 
 FILE = None          # set by app.py: data/steam.json
 _TEST = os.environ.get('MEDIA_STEAM_TEST', '')  # the tests' stand-in for Steam, on this PC only
@@ -136,7 +137,7 @@ def hours_on(): return saved().get('hours') is not False
 
 def public():
     value = saved()
-    return {'signed_in': bool(steam_id()), 'connected': ready(), 'name': str(value.get('name') or '')[:64], 'sync': sync_on(), 'hours': hours_on(), 'checked': WATCH.get('at'), 'problem': WATCH.get('problem', '')}
+    return {'signed_in': bool(steam_id()), 'connected': ready(), 'name': str(value.get('name') or '')[:64], 'sync': sync_on(), 'hours': hours_on(), 'here': bool(steam_id() and steamfiles.folder()), 'checked': WATCH.get('at'), 'problem': WATCH.get('problem', '')}
 
 
 # ---------------------------------------------------------------- signing in, on Steam's own page
@@ -197,7 +198,7 @@ def games(with_key=None, fresh=False):
     """[{appid, name, minutes, played}], kept for ten minutes. Steam gives the last played day only to the key's owner, which is who asks here."""
     global _owned
     if not with_key and not fresh and _owned[1] and time.time() - _owned[0] < 600: return _owned[1]
-    reply = read('games', with_key or key(), steamid=steam_id(), include_appinfo=1, include_played_free_games=1).get('response')
+    reply = read('games', with_key or key(), steamid=steam_id(), include_appinfo=1, include_played_free_games=1, skip_unvetted_apps=0).get('response')  # or Steam leaves some small games out
     rows = reply.get('games') if isinstance(reply, dict) else None
     if rows is None and not (isinstance(reply, dict) and 'game_count' in reply): raise SteamError('Steam sent no games list. Check that the key belongs to the account you signed in with, or set Game details to Public in your Steam privacy settings.')
     out = [{'appid': g['appid'], 'name': tidy_name(g['name']), 'minutes': max(0, g['playtime_forever']) if type(g.get('playtime_forever')) is int else 0, 'played': local_day(g.get('rtime_last_played')) if g.get('playtime_forever') else ''}
@@ -379,13 +380,19 @@ _count = 0
 WAKE = threading.Event()
 
 
+TOLD = threading.Condition(LOCK)
+
+
 def add_news(row):
     global _count
-    with LOCK: _count += 1; NEWS.append({'n': _count, **row})
+    with TOLD: _count += 1; NEWS.append({'n': _count, **row}); TOLD.notify_all()
 
 
-def news(after):
-    with LOCK: return {'last': _count, 'news': [n for n in NEWS if n['n'] > after] if after >= 0 else []}
+def news(after, wait=0):
+    """wait: how long to hold on for something new, so Your Overlay hears of it at once without asking all the time."""
+    with TOLD:
+        if wait and after == _count: TOLD.wait(wait)
+        return {'last': _count, 'news': [n for n in NEWS if n['n'] > after] if after >= 0 else [], 'waits': True}
 
 
 def playing_here():
@@ -417,7 +424,7 @@ def watch(linked, update):
                 else: here = playing
             if here != playing:
                 if playing: closed[playing] = now
-                playing = here
+                playing = WATCH['playing'] = here
             closed = {a: t for a, t in closed.items() if now - t < 120}
             due = apps if woken or now - last_all > max(1800, 9 * len(apps)) else apps & ({playing} | set(closed))
             if due == apps: last_all = now
@@ -429,6 +436,32 @@ def watch(linked, update):
             WATCH['problem'] = str(error)
             if error.code == 429: time.sleep(5 if _TEST else 300)
         except Exception as error: print('Steam check failed:', type(error).__name__)
+
+
+def watch_files(linked, update):
+    """The same as watch(), from what Steam writes down on this PC: at once, and also while its website is slow or refuses.
+
+    The game being played is looked at every second, the others now and then. A file is only read when Steam has written
+    it again. What it says goes the same way as the website's answer, so an unlock that both report counts once.
+    """
+    seen, odd, apps, looked = {}, {}, set(), 0
+    while True:
+        time.sleep(.3 if _TEST else 1)
+        try:
+            now = time.time(); whole = now - looked > (1 if _TEST else 10)
+            if whole: apps = set(linked()) if steamfiles.folder() and ready() and sync_on() else set(); looked = now
+            if not apps: seen.clear(); continue
+            here = playing_here(); here = WATCH.get('playing') if here is None else here; me = steam_id(); left = 20
+            for appid in sorted(apps, key=lambda a: a != here) if whole else apps & {here}:
+                mark = (me, steamfiles.stamp(me, appid))
+                if not mark[1] or seen.get(appid) == mark: continue
+                have = steamfiles.unlocked(me, appid)
+                if have is None and odd.get(appid, (None, 0))[0] != mark: odd[appid] = (mark, now)
+                if have is None and now - odd[appid][1] < 5: continue  # Steam may be in the middle of writing it
+                seen[appid] = mark; odd.pop(appid, None)
+                if have is not None and ready() and sync_on(): update(appid, have); left -= 1
+                if not left: looked = 0; break  # hundreds of guides, the first time: the game being played gets its turn in between
+        except Exception as error: print('Reading Steam\'s files failed:', type(error).__name__)
 
 
 # ---------------------------------------------------------------- details for imported games

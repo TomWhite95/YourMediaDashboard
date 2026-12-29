@@ -256,6 +256,11 @@ Some old games hold the whole screen for themselves, so nothing can show over th
 
 **No double pop-ups.** While you have the overlay, a guide's own pop-ups start switched off. Without it, they start switched on. The switch is in each guide's settings, and once you've used it, it stays the way you left it.
 
+**Steam and RetroAchievements have pop-ups too.** We recommend turning theirs off, unless you like seeing both:
+
+- **Steam:** Settings → Notifications. Find the line about unlocking an achievement, and turn off its pop-up (Steam calls it a toast). The rest can stay on. Only games with a guide that follows Steam pop up in Your Overlay, so [make guides for all your Steam games](GUIDES.md) first.
+- **RetroAchievements:** in your emulator's achievement settings. **Make a guide** shows where, for each one. Leave achievements themselves on.
+
 To turn the overlay off, use the switch in your dashboard's **Settings → You**.
 
 It can also pause the game while it is open, so your controller doesn't reach it. **Pausing is off** until you switch it on in the overlay's settings. Use it for single-player games only, and don't use the overlay with online games that have anti-cheat.

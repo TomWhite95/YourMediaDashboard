@@ -113,7 +113,7 @@ const retroHow=open=>`<details class="retro-how" ${open?'open':''}><summary>How 
   <li>Start your game. It says at the start if it has achievements. If it doesn’t, your copy may be another version of the game. The game’s page on the site lists the ones that work.</li>
   <li>Turn off the emulator’s own pop-ups (this page shows how, once you’re connected), and play with your guide open.</li></ol>
  <p><b>Hardcore</b> means no save states or cheats. Your guide counts both, so play as you like.</p></details>`;
-const retroQuiet=()=>`<details class="retro-how" ${retroPick.quiet?'open':''} id="retro-quiet"><summary>Turn off the emulator’s own pop-ups</summary><p>Otherwise you get two for the same thing: theirs, and then the one from your guide in Your Overlay.</p>
+const retroQuiet=()=>`<details class="retro-how" ${retroPick.quiet?'open':''} id="retro-quiet"><summary>Turn off the emulator’s own pop-ups</summary><p>We recommend it. Otherwise you get two for the same thing: theirs, and then the one from your guide in Your Overlay. If you like both, leave them on.</p>
  <ul><li><b>RetroArch:</b> Settings → Achievements → <b>Visibility</b>. Turn off <b>Unlock Notifications</b> and <b>Mastery Notifications</b>, and <b>Progress Indicator</b> if you like.</li>
   <li><b>DuckStation, PCSX2:</b> Settings → <b>Achievements</b>. Untick <b>Show Achievement Notifications</b>.</li>
   <li><b>PPSSPP:</b> the RetroAchievements settings → <b>Customize</b> → Notifications. Set <b>Achievement unlocked</b> to None.</li>

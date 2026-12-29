@@ -33,7 +33,7 @@ You choose what goes in and how it sounds, 20 combinations in all. Pick a defaul
 |---|---|---|
 | **Which ones** | Your AI designs them for the guide | The official ones your guide type would include |
 | **Order, G and pop-ups** | Yes, 1000 G in all | The same |
-| **Ticking off** | By hand, or [from your save](#guides-that-tick-themselves-experimental) (experimental) | **By themselves**, usually within a minute of unlocking. Only the ones in your guide |
+| **Ticking off** | By hand, or [from your save](#guides-that-tick-themselves-experimental) (experimental) | **By themselves**, straight away for games you play on this PC, or within a few minutes for games played elsewhere. Only the ones in your guide |
 | **Works for** | Any game, any platform | Games you play on Steam, with Steam connected, or with a RetroAchievements set, with that connected |
 
 **Blended** puts official and custom achievements in one guide, 1000 G in all.
@@ -105,7 +105,7 @@ A guide can read your game's save and tick what you've done. **This is experimen
 
 **It never touches your game.** It only reads. Games that run with anti-cheat are ruled out, from a public list of over 1,000 games and by what's in the game's folder. That can't be complete, so don't use it for games you play online. [What happens to your save](PRIVACY.md#your-saves).
 
-**RetroAchievements.** Connect it with your username and key in **Make a guide**, and what you unlock in your emulator ticks your guide. Switch the emulator's own pop-ups off if you don't want both.
+**RetroAchievements.** Connect it with your username and key in **Make a guide**, and what you unlock in your emulator ticks your guide. We recommend switching the emulator's own pop-ups off, as they say the same. The page shows where, for each emulator. Yours comes a little later than theirs, usually within a minute while your guide is open.
 
 ## Adding a finished guide
 You never need to open the file, or know what HTML is.

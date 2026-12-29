@@ -39,7 +39,7 @@ function lotNow(){
 }
 function lotResult(){
  const j=lotJob;if(!j?.at||j.closed||!j.made&&!j.none.length&&!j.failed.length)return '';
- return `<section class="panel make-part" id="lot-done"><h2>✓ ${fmt(j.made)} ${j.made===1?'guide':'guides'} made</h2>${j.made?'<p>Open one from the game’s page, or from your home page while you play it.</p>':''}
+ return `<section class="panel make-part" id="lot-done"><h2>✓ ${fmt(j.made)} ${j.made===1?'guide':'guides'} made</h2>${j.made?'<p>Open one from the game’s page, or from your home page while you play it.</p>'+steamQuiet(true):''}
  ${j.wider.length?`<details><summary>${fmt(j.wider.length)} had too little for this style, so more went in</summary>${lotList(j.wider)}</details>`:''}
  ${j.none.length?`<details><summary>${fmt(j.none.length)} ${j.none.length===1?'has':'have'} no achievements on Steam</summary>${lotList(j.none)}</details>`:''}
  ${j.failed.length?`<details open><summary>${fmt(j.failed.length)} didn’t work</summary>${lotList(j.failed)}<button type="button" class="button button-outline" id="lot-retry">Try those again</button></details>`:''}
