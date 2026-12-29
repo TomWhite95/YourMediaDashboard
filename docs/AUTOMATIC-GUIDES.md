@@ -24,6 +24,22 @@ This isn't a mark for how well a guide works. **Hardly** only means that nobody 
 
 ## For whoever adds one
 
+### Labels
+
+Every guide has `guide`, which puts it in the dashboard's list, and `guide-verified` once the project's owner has checked it. These say where its achievements come from and how they're ticked, and a guide can have more than one:
+
+| Label | What it means |
+|---|---|
+| None of these | All custom, and ticked off by hand |
+| `guide-automatic` | It reads the game's save. Experimental |
+| `guide-steam` | It has the game's Steam achievements. They tick themselves when Steam is connected |
+| `guide-retro` | It has a RetroAchievements set. It ticks itself when RetroAchievements is connected |
+| `guide-blended` | It has custom achievements as well as the official ones. It goes with `guide-steam` or `guide-retro` |
+
+A Steam or RetroAchievements guide only gets `guide-automatic` if it reads the save too.
+
+### Its page
+
 Before a guide goes in, check two things in its file. They apply to every guide, automatic or not:
 
 - **Add to my dashboard** opens `http://127.0.0.1:8790`. A guide made with a dashboard on another port has that port written in it, and the button would do nothing for anybody else. `python tests/test_look.py` finds these.
