@@ -264,9 +264,28 @@ The form is one long list of more than 20 boxes, all as important as each other.
 | **Dates** | Started, finished, stopped, release date |
 | **Buying it** | Ownership, subscription, money spent, installation size |
 | **Pictures** | Cover and wallpaper, from online or a file |
-| **Guide** | Add one, find one, make one. For shows, the episode guide too |
+| **Guide** | **Add or create a guide**, or the one it has. For shows, the episode guide too |
 
 A box that has something in it is never out of sight without a word: the folded line says so.
+
+### Pictures and Guide
+
+Now there are three plain "Choose File" boxes, a paragraph under each one, and tick boxes for removing things.
+
+![Pictures, opened](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/32-edit-pictures.png)
+
+- You see both pictures. **Change** offers to find one online, or to choose a file. **Remove** does it straight away, and nothing is final until you press **Save**.
+- What the wallpaper is for, and which sizes work, is only said when you change one, or when a picture doesn't fit.
+- No browser "Choose File" boxes anywhere. They get the dashboard's own buttons.
+
+![No guide yet](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/33-edit-no-guide.png)
+
+- **Add or create a guide** takes the place of **Search ready-made guides** and the file box. It opens the **Guides** page with this game filled in, and what you typed in the form is kept.
+
+![A guide it has already](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/34-edit-guide.png)
+
+- **Swap it for another** keeps your ticks if it's a newer version of the same guide, and says so then.
+- **Start again from zero** and **Remove it** ask first.
 
 ![On a phone](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/31-edit-phone.png)
 
