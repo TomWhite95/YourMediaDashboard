@@ -1,4 +1,13 @@
 [
+ {"version": "5.0.1", "date": "2026-12-29", "title": "Episodes that are out say so", "parts": [
+  {"name": "Fixed", "points": [
+   "An episode with no known release time is available from the start of its day. Many streaming shows said “due today” until the afternoon or evening, and wouldn’t let you mark them.",
+   "Challenges on your home page no longer sit right against your friends."
+  ]},
+  {"name": "Guides", "points": [
+   "⚠ Experimental: the LEGO Star Wars sample guide can tick itself from the game’s save now. Download a backup first."
+  ]}
+ ]},
  {"version": "5.0.0", "date": "2026-12-28", "title": "Guides that tick themselves", "parts": [
   {"name": "⚠ Experimental: achievements that tick themselves", "points": ["A guide can read your game’s save and tick what you’ve done. Your dashboard finds the save, your AI connects it to the achievements, and you check every match before it’s switched on. This is experimental, so download a backup first.", "It only reads. Nothing in your game or your save is ever changed, and your save stays on your PC unless you choose to give it to your AI.", "For single player and offline games. Games that run with anti-cheat are ruled out, from a list of over 1,000 games and by what’s in the game’s folder.", "Undo what your save ticked: the last time, or everything. What you ticked by hand stays. If a save suddenly looks different, the guide pauses and asks you first.", "Have a guide already? Press Make it read my save, above the guide.", "Not every save can be read. Some games lock theirs, and some have no names in them. For those there’s Learn while I play: tick things by hand while you play, and your dashboard notes what the game wrote each time, for your AI to work out."]},
   {"name": "Make a guide", "points": ["One question at a time: which game, which achievements, should it tick itself, and which AI.", "DLC and expansions: leave them out, include them, or make a guide for only the expansion.", "Blend official and custom achievements in one guide, 1000 G in all, and untick the official ones you don’t want.", "RetroAchievements: connect with your username and key, and what you unlock there ticks your guide.", "A small label shows which achievements tick themselves.", "Fixed: the arrow in the Game box did nothing once a game was filled in. It now always opens your list of games, also in Build without AI."]},
