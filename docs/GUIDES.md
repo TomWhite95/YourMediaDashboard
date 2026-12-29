@@ -66,7 +66,7 @@ This is based on each company's help pages in December 2026, not on a finished g
 1. Open **Guides → With my AI**. It asks one thing at a time: which game, which achievements, whether it should tick itself, and which AI, on the web or an app on your PC.
 2. Press **Open**. The guide builder is put on your clipboard. Paste it into a new chat, paste the message, and press Enter.
 3. Save the finished guide, press **Add the finished guide**, and your dashboard finds the file. See [Adding a finished guide](#adding-a-finished-guide).
-4. Press **Open walkthrough** and tick things off as you play. With a SteamGridDB key, the guide picks up a wallpaper and logo when you upload it. Under **Options → Art and colours** you can choose others with **Find art**, or use your own files with **Import art**. Your AI never sees the key.
+4. Press **Open guide** and tick things off as you play. With a SteamGridDB key, the guide picks up a wallpaper and logo when you upload it. Under **Options → Art and colours** you can choose others with **Find art**, or use your own files with **Import art**. Your AI never sees the key.
 
 **Make the banner yours.** Press **Options → Art and colours → Import art**, or **Change art** in the guide's settings. You see a computer and a phone at once, and drag things where you want them:
 

@@ -219,8 +219,8 @@ function walkthrough(i){
  return dedicated||guideLinks(i).find(x=>/walkthrough|guide|step.by.step|episode/i.test(x.label+' '+x.url))?.url||(i.type==='games'?guideLinks(i)[0]?.url:null)||null;
 }
 function walkthroughButton(i,cls='rotation-walkthrough'){
- const label=i.type==='shows'?'Open episode guide':'Open walkthrough';
- if(i.walkthrough_file)return `<a class="${cls}" href="/walkthrough/${i.id}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
+ const label=i.type==='shows'?'Open episode guide':'Open guide';
+ if(i.walkthrough_file)return `<a class="${cls}" href="/walkthrough/${i.id}" target="_blank" rel="noopener noreferrer">${i.type==='shows'?'Open episode guide':'Open guide'}</a>`;
  const link=walkthrough(i);return link?externalLink(link,label,cls):'';
 }
 function backdrop(i){return i?.hero?` style="--wallpaper:url('${H(i.hero)}')"`:''}
@@ -268,7 +268,7 @@ document.addEventListener('toggle',e=>{const type=e.target.dataset?.deck;if(!typ
  try{localStorage.setItem('folded-decks',JSON.stringify(foldedDecks))}catch{}
 },true);
 function upNextCard(i){return `<article class="rotation-card up-next-card" data-entry="${i.id}" role="button" tabindex="0" aria-label="View ${H(i.title)}"><div class="rotation-cover-wrap">${cover(i,'rotation-cover')||`<div class="rotation-placeholder">${typeMark(i.type)}</div>`}</div><div class="rotation-content"><span class="mini-label">UP NEXT · ${H(names[i.type])}</span><strong>${H(i.title)}</strong><small>${H(itemSub(i))}</small><div class="rotation-bottom"><div class="rotation-progress-slot"></div><div class="rotation-action-slot"><span class="mini-tag up-next-tag">Queued</span></div></div></div></article>`}
-function upNextShelf(){const picks=TYPES().flatMap(t=>upNextEntries(t));if(!picks.length)return '';return `${section('Up next','A neat queue for the titles you want to tackle soon')}<div class="rotation-grid">${picks.slice(0,8).map(upNextCard).join('')}</div>`;}
+function upNextShelf(){const picks=TYPES().flatMap(t=>upNextEntries(t));if(!picks.length)return '';return `${section('Up next')}<div class="rotation-grid up-next">${picks.slice(0,8).map(upNextCard).join('')}</div>`;}
 function genreBars(items){const by={};items.filter(isCompleted).forEach(i=>{let g=i.attrs.genre||'Other';by[g]=(by[g]||0)+1});return Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>`<div class="bar-row"><span title="${H(k)}">${H(k.length>21?k.slice(0,20)+'…':k)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/Math.max(...Object.values(by))*100)}%"></div></div><strong>${n}</strong></div>`).join('')||'<p class="small muted">Complete a title to start tracking your genres.</p>'}
 // The collage behind the welcome: covers of everything finished, individually crossfaded.
 let collageTimer=null;
@@ -301,22 +301,6 @@ function startHeroRotation(){stopHeroRotation();const root=document.querySelecto
   img.onerror=()=>{};img.src=alternatives[Math.floor(Math.random()*alternatives.length)];
  },5600);
 }
-function home(){const items=state.items,completed=items.filter(isCompleted);const recent=completed.filter(i=>cardDate(i)).sort((a,b)=>cardDate(b).localeCompare(cardDate(a))).slice(0,5);
- return `<div class="hero hero-games">${heroMosaic()}<div class="hero-copy"><div class="eyebrow">✦ &nbsp; ${TYPES().length===1&&names.games?'PLAY / PROGRESS / ACHIEVE':'PLAY / READ / WATCH'}</div><h1>Welcome home,<br>${H(state.profile.name)}<span class="hero-accent">.</span></h1><p>${TYPES().length===1&&names.games?'Every game, every achievement, every challenge. Your gaming world, all in one place.':'Every game played, page turned and story watched. All together in one beautiful place.'}</p></div></div>
- <div id="news-banner">${newsBanner()}</div>${phoneBanner()}<div id="club-banner">${clubBanner()}${rooms.data?roomBanner():''}</div><div id="map-banner">${mapBanner()}</div>${sampleBanner()}
- <div class="stat-grid">${TYPES().map((t)=>`<button type="button" class="stat-card stat-link" data-finished="${t}"><span class="stat-icon">${typeMark(t)}</span><span><strong>${fmt(totals(t).filter(isCompleted).length)}</strong><small>${H(doneWords(t))}</small></span></button>`).join('')}</div>
- ${homeCurrentRotation()}
- ${upNextShelf()}
- <div id="rooms-home">${rooms.data?roomsHome():''}</div>
- <div id="friends-home-slot">${friendHome()}</div>
- ${quoteCard()}
- ${memoryCard()}
- ${completionChart()}
- <div class="two-col"><div>${section('Your favourite genres','Based on completed titles')}<div class="panel"><h3>The stories you love</h3><p class="panel-caption">Most represented genres in your finished collection</p>${genreBars(items)}</div></div>
- <div>${section('Recently finished','The latest additions to your completed list')}<div class="panel">${recent.length?`<div class="recent-list">${recent.map(drawRecent).join('')}</div>`:'<p class="small muted">Your recent entries will appear here.</p>'}</div></div></div>
- ${section('Explore your libraries','Pick up exactly where you left off')}
- <div class="stat-grid">${TYPES().map(t=>`<button class="stat-card" data-to="${t}" style="border:0;text-align:left;cursor:pointer"><span class="stat-icon">${typeMark(t)}</span><span><strong style="font-size:18px">${names[t]}</strong><small>${totals(t).length} in your library ↗</small></span></button>`).join('')}</div>`;
-}
 function filtered(items){let result=items.filter(i=>!outOfSight(i)&&(state.filter==='all'||(state.filter==='@done'?isCompleted(i):status(i)===state.filter))&&inCategory(i)&&ofKind(i)&&(!state.q||(i.title+' '+itemSub(i)+' '+status(i)+' '+(i.attrs.categories||'')).toLowerCase().includes(state.q.toLowerCase())));if(state.sort==='rating'||state.sort==='rating_asc')sortByMetric(result,'rating',state.sort==='rating_asc');
  else if(state.sort==='length_desc'||state.sort==='length_asc')sortByMetric(result,'length',state.sort==='length_asc');
  else if(state.sort==='started'||state.sort==='started_oldest')sortByDate(result,'start_date',state.sort==='started_oldest');
@@ -344,72 +328,24 @@ function customGamerscoreTotals(){
 
 // Friends arrive as read-only snapshots from their own dashboards (see peers.py).
 function playerAvatar(person){return `<img src="${H(person.avatar||'')}" alt="" loading="lazy">`}
-function sharedCover(which,item){
- const url=item.cover?`/api/friends/${which==='self'?'self':state.friends?.friend?.id}/cover/${Number(item.id)}`:null;
- return url?`<img class="friend-cover" src="${url}" loading="lazy" alt="Cover art for ${H(item.title)}">`:`<span class="friend-cover friend-no-cover" aria-hidden="true">${typeMark(item.type)}</span>`;
-}
-function feedDate(value){
- if(!value)return 'Date not recorded';
- const date=String(value).slice(0,10);
- if(!PARTIAL.test(date))return 'Date not recorded';
- return labelDate(date);
-}
-
 function latestDatedEntry(items){
  const list=(items||[]).filter(Boolean);
  if(!list.length)return null;
  const dated=list.filter(item=>/^\d{4}-\d{2}-\d{2}/.test(String(item.date||''))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  return dated[0]||list[0]||null;
 }
-function friendQueues(person){
- const side=state.friends?.feed?.friend,picking=list=>(list||[]).filter(g=>feedLibraries().includes(g.type)).slice(0,8);
- const playing=picking(side?.doing);
- const upnext=picking(side?.next);
- if(!playing.length&&!upnext.length)return '';
- const group=(label,items)=>items.length?`<div class="friend-queue-column"><strong>${H(label)}</strong><div>${items.map(g=>`<span class="friend-queue-chip"><span aria-hidden="true">${typeMark(g.type)}</span> ${H(g.title)}</span>`).join('')}</div></div>`:'';
- return `<div class="friend-queue">${group('On the go',playing)}${group('Up next',upnext)}</div>`;
-}
-
 // A part of the home page that folds, and stays the way you left it, like the rows of the rotation.
 const homeFold=(key,title,sub,body)=>`<details class="deck feed-fold" data-deck="feed:${key}" ${foldedDecks.includes('feed:'+key)?'':'open'}><summary><b>${title}</b>${sub?`<small>${sub}</small>`:''}</summary>${body}</details>`;
-function friendSnapshotPanel(person){
- if(!person)return '';
- const latestCompletion=feedFinished(state.friends?.feed?.friend)[0]||null;
- const latestAchievement=latestDatedEntry(person.achievements||[]);
- const gap=Math.max(0,(state.friends?.self?.earned||0)-(person.earned||0));
- const trail=Math.max(0,(person.earned||0)-(state.friends?.self?.earned||0));
- const comparison=!person.tracks_achievements||!state.friends?.self?.tracks_achievements?'':trail?`${H(person.name)} is ahead by <b>${fmt(trail)} G</b>.`:gap?`You are ahead by <b>${fmt(gap)} G</b>.`:'You are tied on Gamerscore right now.';
- return `<section class="friend-snapshot">${homeFold('snapshot',H(person.name)+' Snapshot','Read-only shared view',`<div class="friend-snapshot-grid"><article class="friend-snapshot-card friend-snapshot-player"><div class="friend-feed-summary">${playerAvatar(person)}<div><strong>${H(person.name)}</strong><span>${person.tracks_achievements?`${fmt(person.earned)} / ${fmt(person.possible)} G · ${fmt(person.scored_games)} scored ${person.scored_games===1?'game':'games'}`:'Not using achievements'}</span></div></div><p class="small muted" style="margin:12px 0 0">${comparison}</p><div class="friend-snapshot-stats"><span><b>${fmt(feedFinished(state.friends?.feed?.friend).length)}</b> finished</span><span><b>${fmt((person.achievements||[]).length)}</b> achievements shared</span></div></article><article class="friend-snapshot-card"><div class="friend-snapshot-label">Latest completion</div>${latestCompletion?`<div class="friend-snapshot-item">${sharedCover('friend',latestCompletion)}<div><strong>${H(latestCompletion.title)}</strong><span>${FINISHED[latestCompletion.type]} · ${H(feedDate(latestCompletion.date))}</span></div></div>`:'<p class="small muted">Nothing finished and shared yet.</p>'}</article><article class="friend-snapshot-card"><div class="friend-snapshot-label">Latest achievement</div>${latestAchievement?`<div class="friend-snapshot-item">${sharedCover('friend',latestAchievement)}<div><strong>${H(latestAchievement.achievement||latestAchievement.title)}</strong><span>${H(latestAchievement.title)}${latestAchievement.points?` · ${fmt(latestAchievement.points)} G`:''}</span><span>${H(feedDate(latestAchievement.date))}</span></div></div>`:'<p class="small muted">No achievements shared yet.</p>'}</article></div>${friendQueues(person)}`)}</section>`;
-}
-
 const feedLibraries=()=>{const some=state.profile.feed?.libraries;return Object.keys(names).filter(k=>!Array.isArray(some)||some.includes(k))};
 const feedFinished=side=>(side?.finished||[]).filter(i=>feedLibraries().includes(i.type));
 const latestFold=()=>`<section class="v7-paired-feeds">${homeFold('unlocks',latestName(),'What you and your friends have been up to',`<div id="latest-rows">${latestFew()}</div>`)}</section>`;
-// The friends and the championships next to each other: pick whose news you see. DUEL is the one between you and the chosen friend.
-const DUEL='Championship',duelLabel=f=>'You vs '+f.friend.name,canDuel=f=>Boolean(feature('achievements')&&f?.enabled&&f.friend?.tracks_achievements);
-function homePicker(f,cups,on){
- const people=(f?.friends||[]).filter(x=>x.linked);if(!people.length&&!cups.length)return '';
- const chip=(attr,id,label)=>`<button type="button" class="friend-pick ${on===id?'selected':''}" ${attr}="${id}" aria-pressed="${on===id}">${label}</button>`;
- return `<div class="home-picks">${people.length?`<div class="friend-picker" role="group" aria-label="Friends"><span class="pick-label">Friends</span>${people.map(x=>chip('data-friend-pick',x.id,`<img src="${H(x.avatar)}" alt="">${H(x.name)}${x.online?'<span class="online-dot" title="Online"></span>':''}`)).join('')}</div>`:''}<div class="friend-picker" role="group" aria-label="Championships"><span class="pick-label">Championships</span>${canDuel(f)?chip('data-club-pick','duel',`<span class="club-pic" aria-hidden="true">${mark('trophy')}</span> ${H(duelLabel(f))}`):''}${cups.map(c=>chip('data-club-pick',c.id,`${clubPic(c)} ${H(c.name)}`)).join('')}<button type="button" class="friend-pick pick-new" data-club-start>${mark('plus')} New</button></div></div>`;
-}
-function duelHome(f){
- const a=f.self,b=f.friend;
- return `${homeFold('duel',DUEL,`${H(a.name)} vs ${H(b.name)}`,achVictoryLedger(a,b,achHistoricalWinCounts(a,b),achSharedWinCounts(achCommonGames(a,b),{isLifetime:true},[],[]),achHistoricVolumeVictories(a,b)))}<div class="v7-friend-link"><button type="button" class="button button-primary" data-duel-open>Open the championship →</button><span class="small muted">Per day, week, month and year, and game by game</span></div>`;
-}
-function friendHome(){
- const f=state.friends,cups=joined(),cup=homeClub(),duel=!cup&&state.clubPick==='duel'&&canDuel(f);
- if(!f?.enabled&&!cups.length)return '';
- const picks=homePicker(f,cups,cup?.id||(duel?'duel':f?.friend?.id));if(cup)return `<div class="v7-friend-home">${picks}${clubHome(cup)}</div>`;if(!f?.enabled)return `<div class="v7-friend-home">${picks}</div>`;
- if(duel)return `<div class="v7-friend-home">${picks}${duelHome(f)}</div>`;
- return `<div class="v7-friend-home">${picks}${friendSnapshotPanel(f.friend)}${latestFold()}<div class="v7-friend-link"><button type="button" class="button button-primary" data-to="friend-library">Visit ${H(f.friend.name)}'s dashboard →</button><span class="small muted">Read-only: their games and guides, and everything else they share</span></div></div>`;
-}
-
 async function loadFriends(){
- if(['home','achievements'].includes(state.page)&&feature('friends'))loadLatest();
+ if(state.page==='home'?homeHas('unlocks'):state.page==='achievements'&&feature('friends'))loadLatest();
+ if(state.page==='home'&&!homeHas('friends')&&!homeHas('challenges'))return;  // nothing here needs it
  if(!feature('friends')){state.friends=null;return}
  const linked=()=>!state.friends?'loading':state.friends.friends?.some(x=>x.linked)?'linked':'none',before=linked();
  try{const d=await api('/friends?friend='+encodeURIComponent(state.friendId));state.friends=d;if(d.enabled)state.friendId=d.friend.id;if(['home','games','achievements'].includes(state.page)&&!$('#app').classList.contains('hidden')){
-  if(state.page==='home'){const el=$('#friends-home-slot');if(el)el.innerHTML=friendHome()}
+  if(state.page==='home'){const el=$('#friends-home-slot');if(el)el.innerHTML=friendHome();const c=$('#rooms-home');if(c)c.innerHTML=challengesHome()}
   if(state.page==='games'){const el=$('#friends-games-slot');if(el)el.innerHTML=scoreLine()}
   if(state.page==='achievements')render()
  }}catch(err){state.friends={enabled:false,friends:[],reason:err.message,failed:true}}
@@ -431,7 +367,7 @@ function render(){if(dragged)return;stopHeroRotation();for(const type of TYPES()
  document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.page===state.page||n.dataset.page==='guides'&&GUIDE_PAGES.includes(state.page)||n.dataset.page==='home'&&state.page==='unlocks'||state.page==='what-next'&&n.dataset.page===aheadType()));
  $('#content').innerHTML=state.page==='home'?home():names[state.page]?library(state.page):state.page==='search'?searchAll():state.page==='calendar'?calendarPage():state.page==='championships'?challengesPage():state.page==='unlocks'?latestPage():state.page==='what-next'?nextPage():state.page==='achievements'?achievementHQ():state.page==='friend-library'?friendLibraryPage():state.page==='rewind'?rewind():state.page==='guides'?guidesPage():state.page==='several'?severalPage():state.page==='settings'?settingsPage():state.page==='help'?helpPage():state.page==='report'?reportPage():state.page==='steam'?steamPage():state.page==='steam-guides'?lotsPage():state.page==='new-library'?newLibraryPage():state.page==='categories'?categoriesPage():state.page==='build'?buildPage():state.page==='add-guide'?addGuidePage():state.page==='find-guide'?findGuidePage():state.page==='episodes'?episodesPage():state.page==='make'?makePage():state.page==='ask-ai'?askPage():state.page==='maps'?mapsPage():state.page==='remake'?remakePage():state.page==='import'?importPage():home();
  if(GUIDE_PAGES.includes(state.page))$('#content').insertAdjacentHTML('afterbegin',guidesBack());
- if(listPage())renderResults();else pickBar();if(state.page==='home')startHeroRotation();if(state.page==='settings'){loadFriendManager();lookForUpdate()}if(state.page==='make'||state.page==='ask-ai'&&ask.other)loadAiAppsIfNeeded();if(calendarOpen())loadCalendar();if(unwatchedOpen())loadUnwatched();if(['home','championships'].includes(state.page))roomsSoon();
+ if(listPage())renderResults();else pickBar();if(state.page==='home')startHeroRotation();if(state.page==='settings'){loadFriendManager();lookForUpdate()}if(state.page==='make'||state.page==='ask-ai'&&ask.other)loadAiAppsIfNeeded();if(calendarOpen())loadCalendar();if(unwatchedOpen())loadUnwatched();if(state.page==='championships'||state.page==='home'&&homeHas('challenges'))roomsSoon();topShows();
 }
 // Event delegation keeps library forms responsive without rerendering the whole page.
 $('#content').addEventListener('click',e=>{
@@ -746,7 +682,7 @@ setInterval(()=>{
  }).catch(()=>{});
 },15000);
 
-setInterval(()=>{if(['home','championships'].includes(state.page)&&document.visibilityState==='visible'&&!$('#app').classList.contains('hidden')){loadClubs();loadRooms()}},45000);
+setInterval(()=>{if((state.page==='championships'||state.page==='home'&&homeHas('challenges'))&&document.visibilityState==='visible'&&!$('#app').classList.contains('hidden')){loadClubs();loadRooms()}},45000);
 setInterval(()=>{if(['home','games','achievements'].includes(state.page)&&document.visibilityState==='visible'&&!$('#app').classList.contains('hidden')){loadFriends();if(state.page==='achievements')loadAchievements()}},60000);
 
 /* V6 Achievement HQ. All statistics are derived from existing saved game/guide records. */

@@ -10,7 +10,7 @@ async function loadLatest(){
  try{const r=await api('/unlocks'+(few?'?most=60':''));latest.people=r.people;latest.error=''}catch(e){latest.error=e.message;latest.people=latest.people||[]}
  latest.busy=false;if(first&&state.page==='unlocks')render();else latestDraw();
 }
-function latestDraw(){const box=$('#latest-rows');if(box){const at=document.activeElement?.closest?.('[data-latest]')?.dataset.latest;box.innerHTML=state.page==='unlocks'?latestRows():latestFew();if(at)document.querySelector(`[data-latest="${CSS.escape(at)}"] summary`)?.focus()}}
+function latestDraw(){const home=state.page==='home',box=$(home?'#latest-home':'#latest-rows');if(box){const at=document.activeElement?.closest?.('[data-latest]')?.dataset.latest;box.innerHTML=home?latestHomeBody():state.page==='unlocks'?latestRows():latestFew();if(at)document.querySelector(`[data-latest="${CSS.escape(at)}"] summary`)?.focus()}}
 // Everything one person did in one game on one day is one row.
 function latestGroups(){
  const all=new Map(),types=feedLibraries();
@@ -23,12 +23,12 @@ function latestGroups(){
 }
 const latestDay=d=>{if(!d)return 'Date not recorded';if(d.length<10)return d.length===4?d:new Date(d+'-15T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});const n=Math.round((Date.parse(localDate())-Date.parse(d))/864e5);return n===0?'Today':n===1?'Yesterday':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',...(d.slice(0,4)===localDate().slice(0,4)?{}:{year:'numeric'})})};
 const latestPic=g=>`<span class="latest-pic">${g.game.cover?`<img src="/api/friends/${g.p.id}/cover/${Number(g.game.id)}" alt="" loading="lazy">`:`<span aria-hidden="true">${typeMark(g.game.type||'games')}</span>`}<img class="latest-face" src="${H(g.p.avatar||'')}" alt="" loading="lazy"></span>`;
-function latestRow(g){
- const who=`<b>${g.p.id==='self'?'You':H(g.p.name)}</b>`,game=`<b>${H(g.game.title)}</b>`,n=g.list.length,sum=achTotal(g.list.map(u=>u.points)),points=sum?`<em>+${fmt(sum)} G</em>`:'<em></em>';
- if(g.done)return `<div class="latest-row">${latestPic(g)}<span class="latest-text"><span>${who} finished ${game}${g.game.season?`, season ${H(g.game.season)}`:''}</span><small>${H(ONE_OF[g.game.type]||'')}</small></span></div>`;
- if(n===1)return `<div class="latest-row">${latestPic(g)}<span class="latest-text"><span>${who} unlocked <b>${H(g.list[0].achievement||g.game.title)}</b></span><small>${H(g.game.title)}</small></span>${points}</div>`;
+function latestRow(g,when=false){
+ const who=`<b>${g.p.id==='self'?'You':H(g.p.name)}</b>`,game=`<b>${H(g.game.title)}</b>`,n=g.list.length,sum=achTotal(g.list.map(u=>u.points)),points=sum?`<em>+${fmt(sum)} G</em>`:'<em></em>',day=when?` · ${H(latestDay(g.day))}`:'';
+ if(g.done)return `<div class="latest-row">${latestPic(g)}<span class="latest-text"><span>${who} finished ${game}${g.game.season?`, season ${H(g.game.season)}`:''}</span><small>${H(ONE_OF[g.game.type]||'')}${day}</small></span></div>`;
+ if(n===1)return `<div class="latest-row">${latestPic(g)}<span class="latest-text"><span>${who} unlocked <b>${H(g.list[0].achievement||g.game.title)}</b></span><small>${H(g.game.title)}${day}</small></span>${points}</div>`;
  const first=g.list.slice(0,2).map(u=>H(u.achievement)),rest=n-2,open=latest.open.has(g.key),about=g.p.id==='self'&&latest.about[g.game.id]||{};
- return `<details data-latest="${H(g.key)}" ${open?'open':''}><summary class="latest-row">${latestPic(g)}<span class="latest-text"><span>${who} unlocked ${fmt(n)} in ${game}</span><small>${rest?`${first.join(', ')} and ${fmt(rest)} more`:first.join(' and ')}</small></span>${points}</summary>${open?`<ul>${g.list.map(u=>`<li><span><b>${H(u.achievement)}</b>${about[u.one]?`<small>${H(about[u.one])}</small>`:''}</span><em>${u.points?`${fmt(u.points)} G`:''}</em></li>`).join('')}</ul>`:''}</details>`;
+ return `<details data-latest="${H(g.key)}" ${open?'open':''}><summary class="latest-row">${latestPic(g)}<span class="latest-text"><span>${who} unlocked ${fmt(n)} in ${game}</span><small>${rest?`${first.join(', ')} and ${fmt(rest)} more`:first.join(' and ')}${day}</small></span>${points}</summary>${open?`<ul>${g.list.map(u=>`<li><span><b>${H(u.achievement)}</b>${about[u.one]?`<small>${H(about[u.one])}</small>`:''}</span><em>${u.points?`${fmt(u.points)} G`:''}</em></li>`).join('')}</ul>`:''}</details>`;
 }
 const ONE_OF={games:'A game',books:'A book',movies:'A film',shows:'A show'};
 function latestList(groups){

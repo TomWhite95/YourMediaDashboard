@@ -8,7 +8,7 @@ async function loadRooms(){
 }
 function roomsRefresh(){
  if(state.page==='championships'&&!rooms.edit&&!clubs.edit&&!rooms.write&&!$('#room-pick-form')?.dataset.touched&&$('#modal-root').classList.contains('hidden')){const y=scrollY;render();window.scrollTo({top:y})}
- else if(state.page==='home'){const el=$('#rooms-home');if(el)el.innerHTML=roomsHome();const b=$('#club-banner');if(b)b.innerHTML=clubBanner()+roomBanner()}
+ else if(state.page==='home'){const el=$('#rooms-home');if(el)el.innerHTML=challengesHome();const b=$('#club-banner');if(b)b.innerHTML=clubBanner()+roomBanner()}
 }
 // Looked at again when you come back to it, because finishing something changes the score.
 let roomsAt=0;
@@ -170,10 +170,6 @@ function roomBody(d){
 }
 
 // ------------------------------------------------------------------ on the home page
-function roomsHome(){
- const list=roomsIn().filter(r=>r.home&&!r.over);if(!list.length)return '';
- return `${section('Your challenges','How you’re getting on','<button type="button" class="subtle-link" data-to="championships">All of them →</button>')}<div class="club-cards room-home">${list.slice(0,6).map(roomCard).join('')}</div>`;
-}
 const roomBanner=()=>{const r=roomsAsked()[0];return r?`<div class="sample-banner club-banner" role="status"><div><b>${r.changed?`${H(r.name)} has new rules`:`${H(r.host)} invites you to ${H(r.name)}`}</b><span>${r.mode==='club'?'A club':'A contest'} for ${H(roomLibs(r))}. You only take part if you accept.</span></div><div class="sample-actions"><button type="button" class="button button-primary" data-to="championships">Have a look</button></div></div>`:''};
 
 // ------------------------------------------------------------------ events

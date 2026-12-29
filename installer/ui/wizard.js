@@ -133,7 +133,7 @@ function working(next,title='Setting up',onError){
 }
 function done(){
  const items=[`<b>Choose your password</b><p>Your dashboard asks for one the first time. It protects your collection on this PC. Keep it safe. If you forget it, <b>Reset my password</b> in your Start menu lets you choose a new one.</p>`,...(freshStart?['<b>Have a look around</b><p>It starts with a few sample entries and guides. One button on your home page clears them when you’re ready.</p>']:[]),`<b>Bring in what you have</b><p>Import a list from Excel or CSV on any library page. Everything else is under “How to use”.</p>`];
- if(pick.achievements)items.push('<b>Try a finished guide</b><p>Open one of the sample games, press <b>Open walkthrough</b> and tick something off. When you want your own, use <b>Make a guide</b>.</p>');
+ if(pick.achievements)items.push('<b>Try a finished guide</b><p>Open one of the sample games, press <b>Open guide</b> and tick something off. When you want your own, use <b>Make a guide</b>.</p>');
  if(pick.friends)items.push('<b>Link a friend</b><p>Open <b>Friends</b> in the menu. It takes you through it.</p>');
  items.push('<b>Take it with you</b><p>Press <b>Use it on my phone</b> at the top of your dashboard and scan the code. It works out of the house too.</p>');
  if(pick.gamevault)items.push('<b>Start your wishlist</b><p>Open <b>Your Wishlist</b> in the menu and choose a password for it.</p>');

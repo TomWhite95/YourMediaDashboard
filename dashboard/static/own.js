@@ -15,7 +15,7 @@ function ownFields(l){
 // Called whenever the profile changes, right after the four usual libraries.
 function wearOwn(){
  for(const type of Object.keys(names))if(isOwn(type)){delete names[type];delete ROW_NAMES[type]}
- for(const l of state.profile.own||[])if(!l.off){names[l.id]=l.name;singular[l.id]=l.one;emoji[l.id]=l.icon;legend[l.id]='Finish';fields[l.id]=ownFields(l);ROW_NAMES[l.id]='Active '+l.name}
+ for(const l of state.profile.own||[])if(!l.off){names[l.id]=l.name;singular[l.id]=l.one;emoji[l.id]=l.icon;legend[l.id]='Finish';fields[l.id]=ownFields(l);ROW_NAMES[l.id]=l.name}
  const at=$('#nav-own');if(at)at.innerHTML=TYPES().filter(isOwn).map(t=>`<button class="nav-link ${state.page===t?'active':''}" data-page="${t}"><span>${typeMark(t)}</span>${H(names[t])} <b id="nav-${t}"></b></button>`).join('');
 }
 const doneWords=t=>isOwn(t)?names[t]+' finished':{games:'Games completed',books:'Books read',movies:'Movies watched',shows:'Shows watched'}[t];

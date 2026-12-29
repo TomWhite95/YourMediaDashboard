@@ -2279,7 +2279,7 @@ class App(BaseHTTPRequestHandler):
    if 'name' in data and not str(data.get('name') or '').strip():self.error('Your name can’t be empty');return True
    if 'avatar_data' in data:PROFILE.set_avatar(data['avatar_data'])
    before=PROFILE.on('friends')
-   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','learn_saves','tell_updates','completion','completion_off','score_hidden') if k in data}
+   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','learn_saves','tell_updates','completion','completion_off','score_hidden','home') if k in data}
    if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
    PROFILE.save(changes)
    if 'theme' in changes or 'name' in changes:icons.settle(PROFILE,DATA.parent)

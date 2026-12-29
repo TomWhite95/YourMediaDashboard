@@ -9,7 +9,7 @@ async function loadClubs(){
  const before=JSON.stringify(clubs.data);try{clubs.data=await api('/championships');clubs.error=''}catch(e){clubs.error=e.message}
  if(before===JSON.stringify(clubs.data))return;
  if(state.page==='championships'&&!clubs.edit&&!rooms.edit&&!rooms.write&&$('#modal-root').classList.contains('hidden'))render();
- else if(state.page==='home'){const el=$('#friends-home-slot');if(el)el.innerHTML=friendHome();clubBannerShow()}
+ else if(state.page==='home'){const el=$('#rooms-home');if(el)el.innerHTML=challengesHome();clubBannerShow()}
 }
 const joined=()=>(clubs.data?.clubs||[]).filter(c=>c.answer==='yes'&&c.players.some(p=>p.data));
 const invited=()=>(clubs.data?.clubs||[]).filter(c=>!c.mine&&!c.answer);
@@ -44,6 +44,7 @@ function clubTable(c,list,short=false){
  const top=Math.max(1,...list.map(p=>p.score));
  return `<ol class="club-table">${list.slice(0,short?5:99).map(p=>{const title=clubTitle(c,p,list);return `<li class="${p.pid===c.you?'me':''} ${p.place===1&&p.score?'first':''}"><span class="club-place">${p.place}</span><span class="club-face">${clubFace(p)}</span><div><b>${H(p.name)}</b>${title?`<em>${H(title)}</em>`:''}${p.given?`<small title="Given by ${H(p.given.by)}">“${H(p.given.title)}”</small>`:''}<span class="guide-progress-track"><span style="width:${100*p.score/top}%"></span></span></div><strong>${clubAmount(c,p.score)}</strong>${short||p.pid===c.you?'':`<button type="button" class="subtle-link" data-club-give="${p.pid}">${p.given?'Change title':'Give a title'}</button>`}</li>`}).join('')}</ol>`;
 }
+const feedDate=value=>{const date=String(value||'').slice(0,10);return PARTIAL.test(date)?labelDate(date):'Date not recorded'};
 function clubFeed(c,limit=12){
  const rows=c.players.flatMap(p=>(p.data?.latest||[]).map(x=>({...x,who:p}))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,50);
  const row=x=>`<div class="friend-feed-row club-feed-row"><span class="club-face">${clubFace(x.who)}</span><div class="friend-feed-details"><strong>${H(x.what||x.title)}</strong><span class="friend-achievement-label">${H(x.who.name)} · ${x.what?`${H(x.title)}${x.points?` · ${fmt(x.points/1000)} G`:''}`:FINISHED[x.type]}</span></div><time datetime="${H(x.date)}">${H(feedDate(x.date))}</time></div>`;
@@ -69,7 +70,7 @@ function clubInvite(c){
 }
 const CLUB_PERIODS=[['all','The whole championship'],['daily','Today'],['weekly','This week'],['monthly','This month'],['yearly','This year']];
 function clubView(c){
- const window=clubs.period==='all'?null:achPeriodBounds(clubs.period,localDate()),list=clubTotals(c,window),total=clubTotals(c),lead=total.filter(p=>p.place===1&&p.score),waiting=c.players.filter(p=>p.state==='asked'),no=c.players.filter(p=>p.state==='no'),home=state.profile.feed?.who===c.id;
+ const window=clubs.period==='all'?null:achPeriodBounds(clubs.period,localDate()),list=clubTotals(c,window),total=clubTotals(c),lead=total.filter(p=>p.place===1&&p.score),waiting=c.players.filter(p=>p.state==='asked'),no=c.players.filter(p=>p.state==='no'),home=!(state.profile.feed?.away||[]).includes(c.id);
  const rows=[['Days won','Finished days',clubWins(c,'daily')],['Weeks won','Finished weeks, Monday to Sunday',clubWins(c,'weekly')],['Months won','Finished months',clubWins(c,'monthly')],['Years won','Finished years',clubWins(c,'yearly')],...(c.kind==='score'?[['Busiest day','Most achievements in a day',clubWins(c,'daily',true)],['Busiest month','Most achievements in a month',clubWins(c,'monthly',true)],['Same game','Biggest part of their own guide, all time',clubShared(c)]]:[])];
  return `<button type="button" class="subtle-link guides-back" data-club-close>← All challenges</button><section class="club-hero">${clubPic(c,'big')}<div><div class="eyebrow">${CLUB_KINDS[c.kind][0].toUpperCase()} · ${H(clubWhen(c)).toUpperCase()}</div><h1>${H(c.name)}</h1><p>${lead.length?`${lead.map(p=>H(p.name)).join(' and ')} ${clubOver(c)?'won':lead.length>1?'share the lead':'leads'}${lead.length===1&&clubTitle(c,lead[0],total)?`: <b>${H(clubTitle(c,lead[0],total))}</b>`:''}`:'Nobody has scored yet. Go on then.'}</p></div>
  <div class="club-actions"><label class="tick switch-line"><input type="checkbox" role="switch" id="club-home" data-club="${c.id}" ${home?'checked':''}><span>Show it on my home page</span></label>${c.mine?`<button type="button" class="button button-outline" data-club-edit="${c.id}">Change</button><button type="button" class="button button-danger" data-club-delete="${c.id}">Delete</button>`:`<button type="button" class="button button-outline" data-club-leave="${c.id}">Leave</button>`}</div></section>
@@ -101,8 +102,6 @@ const clubPost=async body=>{const r=await api('/championships',{method:'POST',bo
 
 // ---- on the home page
 const FINISHED={games:'Completed a game',books:'Finished a book',movies:'Watched a film',shows:'Finished a show'};
-const homeClub=()=>joined().find(c=>c.id===(state.clubPick??state.profile.feed?.who));
-function clubHome(c){const list=clubTotals(c);return `<section class="friend-snapshot club-home"><div class="friends-title"><h3>${clubPic(c)} ${H(c.name)}</h3><span>${CLUB_KINDS[c.kind][0]} · ${H(clubWhen(c))}</span></div><div class="club-home-grid">${homeFold('standings','Standings','',`<div class="friend-snapshot-card">${clubTable(c,list,true)}</div>`)}${homeFold('everyone','Latest From Everyone','',`<div class="friend-snapshot-card">${clubFeed(c,7)}</div>`)}</div></section><div class="v7-friend-link"><button type="button" class="button button-primary" data-club-open="${c.id}">Open the championship →</button></div>`}
 const clubBanner=()=>{const c=invited()[0];return c?`<div class="sample-banner club-banner" role="status"><div><b>${H(c.host)} invites you to ${H(c.name)}</b><span>A championship with ${fmt(c.players.length)} players. You only take part if you accept.</span></div><div class="sample-actions"><button type="button" class="button button-primary" data-to="championships">Have a look</button></div></div>`:''};
 const clubBannerShow=()=>{const el=$('#club-banner');if(el)el.innerHTML=clubBanner()+(rooms.data?roomBanner():'')};
 
@@ -123,10 +122,9 @@ document.addEventListener('click',e=>{
  else if(b=hit('[data-club-leave]')){if(confirm('Leave this championship? Your scores disappear from it for everyone. You can accept again later.'))busyButton(b,async()=>{await clubPost({do:'answer',id:b.dataset.clubLeave,yes:false});clubs.open='';render()})}
  else if(b=hit('[data-club-delete]')){if(confirm('Delete this championship for everyone? Nobody’s own scores are touched.'))busyButton(b,async()=>{await clubPost({do:'delete',id:b.dataset.clubDelete});clubs.open='';render();toast('Championship deleted')})}
  else if(b=hit('[data-club-give]')){const c=clubs.data.clubs.find(x=>x.id===clubs.open),p=c?.players.find(x=>x.pid===b.dataset.clubGive);if(!p)return;const title=prompt(`A title for ${p.name} (empty takes it away):`,p.given?.title||'');if(title!==null)clubPost({do:'title',id:c.id,player:p.pid,title}).then(()=>render()).catch(fail)}
- else if(b=hit('[data-club-pick]')){state.clubPick=b.dataset.clubPick;const el=$('#friends-home-slot');if(el)el.innerHTML=friendHome()}
 });
 document.addEventListener('change',async e=>{
  if(e.target.id==='club-pic'&&e.target.files?.[0]){readClub();const url=URL.createObjectURL(e.target.files[0]);try{clubs.edit.pic=await smallPicture(url,160);render()}catch{toast('That picture could not be read.',true)}finally{URL.revokeObjectURL(url)}}
- else if(e.target.id==='club-home'){const on=e.target.checked;try{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({feed:{...state.profile.feed,who:on?e.target.dataset.club:''}})}));delete state.clubPick;toast(on?'It’s on your home page now':'Your home page shows one friend at a time again')}catch(x){e.target.checked=!on;toast(x.message,true)}}
+ else if(e.target.id==='club-home'){const on=e.target.checked;try{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({feed:{...state.profile.feed,away:on?(state.profile.feed?.away||[]).filter(x=>x!==e.target.dataset.club):[...(state.profile.feed?.away||[]),e.target.dataset.club]}})}));toast(on?'It’s on your home page now':'Taken off your home page')}catch(x){e.target.checked=!on;toast(x.message,true)}}
 });
 const clubSubmit={'club-form':async()=>{readClub();const d=clubs.edit,r=await clubPost({do:'save',...d,id:d.id||undefined,face:await myFace()});clubs.edit=null;clubs.open=r.id;render();window.scrollTo({top:0});toast(d.id?'Saved':'Your friends get the invitation the next time your dashboards talk')}};

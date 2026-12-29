@@ -28,6 +28,13 @@
    "You and all your friends are in one list, newest first, with the date said once above each day. What you’ve each finished is in it too.",
    "The newest three are on your home page, and See all opens the rest. Pick somebody at the top to see only them."
   ]},
+  {"name": "Your home page", "points": [
+   "Arrange this page has a switch for every part, and you drag them into the order you like. What’s off isn’t looked up either. Until you change something, everything is where it was.",
+   "Current Rotation is one row of tabs. Hiding titles and choosing what the cards show moved to Which ones, under Arrange this page.",
+   "Championships are in one row with your other challenges, each with your place on it. You can take one off in the championship itself.",
+   "Friends says three things: who’s ahead, what they finished last and what they unlocked last.",
+   "Explore your libraries is gone, because the menu has the same. On any long page, Back to top shows once you’ve scrolled down."
+  ]},
   {"name": "Your libraries", "points": [
    "Your games are on the first screen now. The numbers are one line, and so are your score and your place among your friends: press it to see everybody, or put it away.",
    "Add games has everything that adds something: one, several at once, from Steam or from a spreadsheet. The same goes for books, movies and shows.",

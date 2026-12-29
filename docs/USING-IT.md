@@ -1,6 +1,6 @@
 # Everything it does
 
-[Setup](#what-you-choose-during-setup) · [The dashboard](#the-dashboard) · [Current Rotation](#current-rotation) · [Calendar](#calendar-and-watchlist) · [What next?](#what-next) · [Add several at once](#add-several-at-once) · [Settings](#settings) · [Friends](#friends) · [Challenges](#challenges) · [On your phone](#on-your-phone) · [Your Overlay](#your-overlay) · [Your Wishlist](#your-wishlist) · [Everyday use](#everyday-use)
+[Setup](#what-you-choose-during-setup) · [The dashboard](#the-dashboard) · [Your home page](#your-home-page) · [Calendar](#calendar-and-watchlist) · [What next?](#what-next) · [Add several at once](#add-several-at-once) · [Settings](#settings) · [Friends](#friends) · [Challenges](#challenges) · [On your phone](#on-your-phone) · [Your Overlay](#your-overlay) · [Your Wishlist](#your-wishlist) · [Everyday use](#everyday-use)
 
 Guides and achievements have [a page of their own](GUIDES.md).
 
@@ -81,13 +81,14 @@ Wikipedia keeps most covers small, so they can look a little soft. Add keys duri
 
 **Want to track something else?** You can [make a library of your own](#make-your-own-library-experimental). It's experimental.
 
-## Current Rotation
-What you have on the go, on your home page: **Active Games**, **Active TV**, **Active Books** and **Active Movies**. Every row folds.
+## Your home page
+Your home page is made of parts: the picture at the top, totals, what's on the go, challenges, friends and more. Press **Arrange this page** to switch parts off, or drag them into another order. The arrow keys work too. What's off isn't looked up either. **Put everything back** does what it says.
 
-- **👁** hides titles from a row, and brings them back.
-- **⚙** chooses what its cards show: when you started, hours or pages, progress, rating, the guide button and more.
-- **⠿** drags a row or a card to where you want it. The arrow keys work too.
-- **Arrange** leaves a row out, or adds one for any of your own categories.
+**Current Rotation** is what you have on the go, with a tab for each library. Next to it under **Arrange this page**, press **Which ones**:
+
+- Untick a library to leave it out, or add one of your own categories.
+- **Titles** hides titles, brings them back, and puts them in your order. You can drag the cards themselves as well.
+- **Cards** chooses what the cards show: when you started, hours or pages, progress, rating, the guide button and more.
 
 When the next episode of a show is out, the card says so. Tick it there and it's marked in your guide. Finish the last one, and it asks whether to mark the show as complete. More episodes still to come? Then it waits.
 
@@ -192,7 +193,7 @@ You can change anything: the libraries, what counts, how long it lasts, and the 
 ### Championships in Gamerscore
 Compete with as many linked friends as you like. Press **New challenge → Gamerscore championship** and choose a name, a picture, who's in, and what counts: Gamerscore, achievements unlocked or things finished. Then make up the titles: "Lord of the Sofa" for first place, "Rotten Egg" for last. Players can give each other titles too.
 
-Everyone gets an invitation, and only counts once they accept. The page shows the standings and a breakdown with all players side by side. Tick **Show it on my home page** to have it there, next to your friends.
+Everyone gets an invitation, and only counts once they accept. The page shows the standings and a breakdown with all players side by side. It's on your home page too, among your challenges. Untick **Show it on my home page** if you'd rather not.
 
 Scores go through the dashboard of whoever made the championship, so players don't need to be linked with each other. While that PC is off, everyone sees the last standings. Every player needs version 3.0 or newer.
 

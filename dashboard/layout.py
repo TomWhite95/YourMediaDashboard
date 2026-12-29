@@ -50,4 +50,16 @@ def calendar(raw):
 def feed(raw):
     """libraries None: every library that is switched on. who: a championship to show there instead of one friend."""
     raw = raw if isinstance(raw, dict) else {}; some = raw.get('libraries')
-    return {'libraries': [k for k in LIBRARIES if k in some] if isinstance(some, list) else None, 'who': raw['who'] if isinstance(raw.get('who'), str) and re.fullmatch('[0-9a-f]{16}', raw['who']) else ''}
+    return {'libraries': [k for k in LIBRARIES if k in some] if isinstance(some, list) else None, 'who': raw['who'] if isinstance(raw.get('who'), str) and re.fullmatch('[0-9a-f]{16}', raw['who']) else '',
+            'away': [x for x in dict.fromkeys(y for y in (raw.get('away') if isinstance(raw.get('away'), list) else [])[:200] if isinstance(y, str)) if re.fullmatch('[0-9a-f]{16}', x)]}
+
+
+BLOCKS = ('welcome', 'totals', 'rotation', 'upnext', 'challenges', 'friends', 'unlocks', 'quote', 'memory', 'months', 'genres', 'recent')
+
+
+def home(raw):
+    """[{'key', 'off'}]: the blocks on the home page, in the order they're shown. Empty: everything, in the usual order."""
+    out = {}
+    for b in (raw if isinstance(raw, list) else [])[:60]:
+        if isinstance(b, dict) and b.get('key') in BLOCKS and b['key'] not in out: out[b['key']] = {'key': b['key'], 'off': b.get('off') is True}
+    return list(out.values())

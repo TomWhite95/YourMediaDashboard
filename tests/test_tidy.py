@@ -162,6 +162,18 @@ class YourScore(unittest.TestCase):
         d = T.Dashboard('Jess'); self.addCleanup(d.close); self.assertIs(d.api('/profile')['score_hidden'], False); self.assertIs(d.api('/profile', {'score_hidden': True})['score_hidden'], True); self.assertIs(d.api('/profile', {'name': 'Jess'})['score_hidden'], True); self.assertIs(d.api('/profile', {'score_hidden': False})['score_hidden'], False)
 
 
+class HomePage(unittest.TestCase):
+    def test_blocks_and_championships(self):
+        d = T.Dashboard('Jess'); self.addCleanup(d.close); self.assertEqual((d.api('/profile')['home'], d.api('/profile')['feed']['away']), ([], []))
+        got = d.api('/profile', {'home': [{'key': 'friends', 'off': True}, {'key': 'totals'}, {'key': 'friends'}, {'key': '<script>'}, 'x', {'key': 'recent', 'off': 'yes'}]})['home']; self.assertEqual(got, [{'key': 'friends', 'off': True}, {'key': 'totals', 'off': False}, {'key': 'recent', 'off': False}])
+        self.assertEqual(d.api('/profile', {'name': 'Jess'})['home'], got); self.assertEqual(d.api('/profile', {'home': None})['home'], [])
+        self.assertEqual(d.api('/profile', {'feed': {'away': ['0123456789abcdef', 'x', 7, '0123456789abcdef']}})['feed'], {'libraries': None, 'who': '', 'away': ['0123456789abcdef']})
+
+    def test_the_page_and_the_server_know_the_same_blocks(self):
+        import re, layout
+        page = (Path(__file__).resolve().parent.parent / 'dashboard/static/home.js').read_text(encoding='utf-8'); part = page[page.index('const BLOCKS={'):page.index('function homeBlocks')]; self.assertEqual(tuple(re.findall(r"(?:^|[ ,])(\w+):\['", part, re.M)), layout.BLOCKS)
+
+
 class Icons(unittest.TestCase):
     """One set of icons for everything the dashboard picks itself."""
     HOME = Path(__file__).resolve().parent.parent / 'dashboard/static'
