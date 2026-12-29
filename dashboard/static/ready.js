@@ -8,7 +8,7 @@ let shared={list:null,error:'',home:'',accounts:{},asked:0,q:'',sort:'best',open
 async function loadShared(fresh=false){
  if(shared.busy)return;shared.busy=true;
  try{const r=await api('/guides/ready'+(fresh?'?fresh=1':''));shared={...shared,list:r.guides,home:r.home,accounts:r.accounts||{},asked:Date.now(),error:'',busy:false};if(fresh)toast('Up to date')}catch(e){shared={...shared,list:shared.list||[],error:e.message,busy:false}}
- if(state.page==='find-guide')render();
+ if(state.page==='find-guide')render();else seekDraw();
 }
 function findGuide(title='',id=''){parkDraft(true)||closeModal();Object.assign(shared,NO_FILTERS(),{q:title,sort:'best'});inbox={...inbox,item:id?String(id):'',card:null,done:null,error:'',before:''};navigate('find-guide');$('#shared-q')?.focus()}
 
@@ -85,7 +85,7 @@ function sharedBar(){
  const n=sharedFound().length;
  return `<div class="ready-chips" role="group" aria-label="Show only">${chips}${filtersOn()?'<button type="button" class="subtle-link" data-ready-clear>Clear</button>':''}</div>${picks||tested?`<div class="ready-picks">${tested}${picks}</div>`:''}<p class="small muted" role="status">${n===list.length?`${fmt(n)} ${n===1?'guide':'guides'}`:`${fmt(n)} of ${fmt(list.length)} guides`}</p>`;
 }
-function sharedDraw(){const bar=$('#shared-bar'),rows=$('#shared-rows'),el=document.activeElement,key=el?.dataset?.readyOn?`[data-ready-on="${el.dataset.readyOn}"]`:el?.dataset?.readyPick?`[data-ready-pick="${el.dataset.readyPick}"]`:'';if(!bar)return;bar.innerHTML=sharedBar();rows.innerHTML=sharedRows();if(key)$(key)?.focus()}
+function sharedDraw(){const bar=$('#shared-bar'),rows=$('#shared-rows'),el=document.activeElement,key=el?.dataset?.readyOn?`[data-ready-on="${el.dataset.readyOn}"]`:el?.dataset?.readyPick?`[data-ready-pick="${el.dataset.readyPick}"]`:'';if(!bar)return seekDraw();bar.innerHTML=sharedBar();rows.innerHTML=sharedRows();if(key)$(key)?.focus()}
 function findGuidePage(){
  const top=heading('Ready-made guides','Finished guides that other people have shared. No AI needed.','✦ — GUIDES —',shared.list?'<div class="heading-actions"><button type="button" class="button button-outline" id="shared-refresh">Look again</button></div>':'');
  if(shared.list&&Date.now()-shared.asked>4000){shared.asked=Date.now();api('/guides/ready').then(r=>{if(JSON.stringify(r.accounts)!==JSON.stringify(shared.accounts)){shared.accounts=r.accounts;sharedDraw()}}).catch(()=>{})} // Steam may have been connected since

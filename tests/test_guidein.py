@@ -62,10 +62,19 @@ class Finding(unittest.TestCase):
                 one = d.api('/guides/found')['found'][0]['id']; got = d.api('/guides/found/' + one); self.assertEqual(base64.b64decode(got['data']).decode(), PAGE)
                 item = d.add('Night Ferry', status='Backlog'); d.api(f'/items/{item}/walkthrough', {'filename': got['filename'], 'data': got['data']}); d.api('/guides/found/' + one, {}, 'DELETE'); self.assertEqual(found(), [])
                 (at / 'night-ferry-tracker (2).html').write_text(PAGE.replace('Thing 1', 'Thing One'), encoding='utf-8'); self.assertEqual(len(found()), 1)  # a newer version is news
+                other = PAGE.replace('Night Ferry', 'Day Ferry').replace('night-ferry', 'day-ferry').replace('</body>', '<script type="application/json" id="hero-art-data">{}</script></body>'); (at / 'day-ferry-tracker.html').write_text(other.replace('\n', '\r\n'), encoding='utf-8', newline=''); self.assertEqual(len(found()), 2)
+                twin = d.add('Day Ferry', status='Backlog'); d.api(f'/items/{twin}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(other.replace('id="hero-art-data">{}', 'id="hero-art-data">{"savedAt": "x"}').encode()).decode()}); self.assertEqual(len(found()), 1)  # a game has it already, with other artwork
                 self.assertEqual(d.fails('/guides/found/../../x')[0], 404); self.assertEqual(d.fails('/guides/found/' + 'a' * 24)[0], 400)
                 away = d.api('/guides/found', headers={'X-Forwarded-For': '203.0.113.9'}); self.assertEqual(away, {'here': False, 'found': []}); self.assertEqual(d.api('/guides/found/' + one, headers={'CF-Connecting-IP': '203.0.113.9'}), {'here': False, 'found': []})
                 self.assertIn(f'http://127.0.0.1:{d.port}', d.api('/build/make', {'game': 'X', 'rows': [{'title': 'A', 'on': True}]})['html'])
             finally: d.close(); os.environ.pop('MEDIA_LOOK_IN')
+
+
+class OnlyThere(unittest.TestCase):
+    def test_nowhere_else(self):
+        """Issue 81: Downloads is only looked in while "Add one I already have" is open, and nothing about it turns up on another page."""
+        static = Path(__file__).resolve().parents[1] / 'dashboard/static'; text = {f.name: f.read_text(encoding='utf-8') for f in static.glob('*.js')}
+        self.assertEqual([n for n, t in text.items() if 'guides/found' in t], ['guidein.js']); self.assertFalse([n for n, t in text.items() if 'finished guide is waiting' in t or 'guideBanner' in t]); self.assertIn("if(state.page!=='add-guide')return;", text['guidein.js'])
 
 
 if __name__ == '__main__': unittest.main()

@@ -37,7 +37,7 @@ A dull guide tells you what you were going to do anyway. A good one makes you pl
 
 ## A guide in ten minutes
 
-Open **Guides → Build one without AI**.
+Open **Guides → Without AI**.
 
 1. **Type the game's name** and press **Look it up**.
    - If there's a **pack**, the levels, bosses and more are filled in for you.

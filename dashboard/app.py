@@ -3242,7 +3242,10 @@ class App(BaseHTTPRequestHandler):
    # Only for someone sitting at this PC: these are the files of whoever uses it.
    if not self.at_this_pc():self.result({'here':False,'found':[]});return True
    done=json.loads(setting('guides_seen') or '[]');one=p.removeprefix('/api/guides/found').strip('/')
-   if not one and method=='GET':self.result({'here':True,'found':guidein.find(done)});return True
+   if not one and method=='GET':
+    def have():
+     with db() as c:return [guidein.same_file(f) for r in c.execute('SELECT * FROM items WHERE walkthrough_dir IS NOT NULL') if (f:=guide_file(r))]
+    self.result({'here':True,'found':guidein.find(done,have=have)});return True
    if not re.fullmatch('[0-9a-f]{24}',one):self.error('Not found',404);return True
    if method=='GET':self.result(guidein.find((),one));return True
    if method=='DELETE':set_setting('guides_seen',json.dumps([x for x in done if x!=one][-300:]+[one]));self.result({'ok':True});return True

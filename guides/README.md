@@ -1,6 +1,6 @@
 # Ready-made guides
 
-Guides to add to your dashboard. The easy way: open **Guides → Find a ready-made one** in your dashboard and press **Add it**. Or open a file here, press **Download raw file**, and add it yourself.
+Guides to add to your dashboard. The easy way: open **Guides** in your dashboard, type the game, press **Find a guide**, and then **Add it**. Or open a file here, press **Download raw file**, and add it yourself.
 
 | Game | Platform | Online or offline | Type and voice | Needs DLC | Achievements | Controller support |
 |---|---|---|---|---|---|---|

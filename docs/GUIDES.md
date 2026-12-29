@@ -59,13 +59,13 @@ This is based on each company's help pages in December 2026, not on a finished g
 
 > **Before you start.** A guide uses your own AI plan and counts towards its limits. Bigger games use a lot more and may take several chats. AI makes mistakes, so a guide can miss things or get them wrong.
 
-**Someone may have made it already.** Open **Guides**, choose **Find a ready-made one**, and search the [ready-made guides](../../../issues?q=is%3Aissue+label%3Aguide-verified) people have shared. Then press **Add it**. No AI needed. Guides for games you have come first, also when yours has a slightly different title. Each one says how it's ticked: by hand, from your game's save (experimental), with Steam, or with RetroAchievements. You can filter by that, by games you have, controller and DLC, and sort them. You see what each one covers, who made it, and whether it needs DLC. The list is fetched when you open that page and searched on your PC, so nobody learns what you look for.
+**Someone may have made it already.** Open **Guides**, type the game and press **Find a guide**. Or press **See them all** and search the [ready-made guides](../../../issues?q=is%3Aissue+label%3Aguide-verified) people have shared. Then press **Add it**. No AI needed. Guides for games you have come first, also when yours has a slightly different title. Each one says how it's ticked: by hand, from your game's save (experimental), with Steam, or with RetroAchievements. You can filter by that, by games you have, controller and DLC, and sort them. You see what each one covers, who made it, and whether it needs DLC. The list is fetched when you open that page and searched on your PC, so nobody learns what you look for.
 
 **To make one:**
 
-1. Open **Guides → Make one with my AI**. It asks one thing at a time: which game, which achievements, whether it should tick itself, and which AI, on the web or an app on your PC.
+1. Open **Guides → With my AI**. It asks one thing at a time: which game, which achievements, whether it should tick itself, and which AI, on the web or an app on your PC.
 2. Press **Open**. The guide builder is put on your clipboard. Paste it into a new chat, paste the message, and press Enter.
-3. Save the finished guide. Your dashboard finds it and offers to add it. See [Adding a finished guide](#adding-a-finished-guide).
+3. Save the finished guide, press **Add the finished guide**, and your dashboard finds the file. See [Adding a finished guide](#adding-a-finished-guide).
 4. Press **Open walkthrough** and tick things off as you play. With a SteamGridDB key, the guide picks up a wallpaper and logo when you upload it. Under **Options → Art and colours** you can choose others with **Find art**, or use your own files with **Import art**. Your AI never sees the key.
 
 **Make the banner yours.** Press **Options → Art and colours → Import art**, or **Change art** in the guide's settings. You see a computer and a phone at once, and drag things where you want them:
@@ -145,13 +145,15 @@ If you share your version, its maker stays credited in **Settings & corrections*
 ## Adding a finished guide
 You never need to open the file, or know what HTML is.
 
-- **Saved it?** Your dashboard looks in your Downloads folder and on your Desktop, and shows **A finished guide is waiting** with an **Add it** button.
-- **Got a page of code instead?** Press **Copy** on it in your AI, then **Paste it here** under **Guides → Add one I already have**. Chat text around it doesn't matter.
+Open **Guides → Add one I already have**.
+
+- **Saved it?** While that page is open, your dashboard looks in your Downloads folder and on your Desktop, and lists the guides it finds there. Ones your games have already are left out.
+- **Got a page of code instead?** Press **Copy** on it in your AI, then **Paste it here**. Chat text around it doesn't matter.
 - **Opened in Notepad?** Press Ctrl + A, Ctrl + C, and paste it the same way. A `.txt` file or a ZIP works too, and you can drop a file anywhere on your dashboard.
 - **Only got half?** It notices, tells you to write "continue" to your AI, and joins the pieces.
 - **Opened it in your browser?** New guides have an **Add to my dashboard** button.
 
-It works out which game the guide is for, tries it once, and tells you whether it keeps score. If not, it gives you the message to send your AI. Only web pages, text files and ZIPs from the last few days are looked at, only on your own PC while your dashboard is open, and nothing leaves it.
+It works out which game the guide is for, tries it once, and tells you whether it keeps score. If not, it gives you the message to send your AI. Only web pages, text files and ZIPs from the last few days are looked at, only on your own PC while that page is open, and nothing leaves it.
 
 You can add a newer version of a guide at any time: your progress and artwork stay. Changing an existing guide is much easier than building one from scratch. Give your AI the file and say what you want different.
 
@@ -162,7 +164,7 @@ The dashboard doesn't type into your AI. There is an optional "paste and send fo
 ![Achievements](images/achievements.webp)
 
 ## Build a guide without AI
-No AI needed, no account, no limits: **Guides → Build one without AI** works everything out on your own PC, with rules and arithmetic. It asks Wikipedia about your game only when you press **Look it up** and there's no pack for it.
+No AI needed, no account, no limits: **Guides → Without AI** works everything out on your own PC, with rules and arithmetic. It asks Wikipedia about your game only when you press **Look it up** and there's no pack for it.
 
 | Start from | How it works |
 |---|---|
@@ -193,7 +195,7 @@ No AI runs while you build. The dares and packs that come with it were written b
 - Games without achievements on Steam are skipped, and listed at the end.
 - **Undo** takes the whole lot out again.
 
-Rules pick the achievements, so look over the ones you care about. To change one, open it in **Build one without AI**.
+Rules pick the achievements, so look over the ones you care about. To change one, open it in **Guides → Without AI**.
 
 ## Episode guides for TV
 

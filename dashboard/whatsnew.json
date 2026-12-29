@@ -1,5 +1,5 @@
 [
- {"version": "6.1.0", "date": "2026-12-29", "title": "A tidy strip above your guides", "beta": true, "parts": [
+ {"version": "6.1.0", "date": "2026-12-29", "title": "Guides, tidied up", "beta": true, "parts": [
   {"name": "Above a guide", "points": [
    "One line that says one thing: the most pressing one. If there’s something to do, there’s one button for it. If there isn’t, there’s no button.",
    "Everything else is under Options: switches for Ticks itself and Learns while I play, Something ticked wrong, Make my own version, and Art and colours.",
@@ -8,12 +8,28 @@
    "When more can tick itself, you only see the new ones.",
    "It works on your phone too, and by keyboard. This is experimental, so download a backup first. It’s new and may have bugs."
   ]},
+  {"name": "Getting a guide", "points": [
+   "Guides starts with the game now. Type it and press Find a guide. If somebody made one, add it there. If nobody has, make your own, with the game filled in.",
+   "Making your own is two choices: without AI, or with it. Everything else is in a short list underneath.",
+   "“A finished guide is waiting” is gone from your home page. Your dashboard only looks in Downloads and on your Desktop while Add one I already have is open, and leaves out guides your games have already."
+  ]},
   {"name": "Learning while you play (experimental)", "points": [
    "It now works in games that keep several places for one thing, such as Middle-earth: Shadow of Mordor. Before, it never got anywhere there.",
    "It learns whether you tick just before the game saves or just after, so it can tell apart things you do right after each other.",
    "It tells you when enough was learnt, also for guides you tick by hand. Options shows how much of what you ticked is worked out.",
    "Ask my AI is only offered when there’s something new for it to work with.",
    "What ticks itself uses what your guide already knows, without being asked."
+  ]}
+ ]},
+ {"version": "6.0.1", "date": "2026-12-29", "title": "Forgot your password? You can get back in", "beta": true, "parts": [
+  {"name": "Your password", "points": [
+   "Forgot it? On the PC your dashboard is installed on, choose Reset my password in the Your Media Dashboard folder of your Start menu. You pick a new one, and everything in your dashboard stays.",
+   "It signs you out everywhere else, and linked phones need linking again. Nobody can reset it from a phone, another computer or another Windows account.",
+   "You type a new password twice now, and Show lets you see what you typed. Before, a typo on your very first day could lock you out for good.",
+   "Got your current password wrong in Settings? It says so now, instead of sending you back to the sign-in page."
+  ]},
+  {"name": "Shadow of Mordor guide", "points": [
+   "The controller works inside your dashboard now. Get the guide once more from Guides → Find a ready-made one."
   ]}
  ]},
  {"version": "6.0.0", "date": "2026-12-29", "title": "Make any guide your own", "beta": true, "parts": [

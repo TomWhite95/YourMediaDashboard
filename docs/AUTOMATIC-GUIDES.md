@@ -48,7 +48,7 @@ Before a guide goes in, check two things in its file. They apply to every guide,
 Every guide's page starts the same way, automatic or not. Keep it on one line, or the dashboard shows the wrong words as the guide's description:
 
 ```
-**[Get the guide](LINK)**. On that page, press the **Download raw file** button above the code.<br><br>**Or install it straight from Your Media Dashboard.** Go to **Guides → Find a ready-made one**, search for the game, and press **Add it**.
+**[Get the guide](LINK)**. On that page, press the **Download raw file** button above the code.<br><br>**Or install it straight from Your Media Dashboard.** Open **Guides**, type the game, press **Find a guide**, and then **Add it**.
 ```
 
 Then, for an automatic guide:

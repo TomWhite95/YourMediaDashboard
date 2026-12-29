@@ -1,7 +1,7 @@
 """Taking in a finished guide, however it arrives: a file with any ending, code copied out of a chat, or one waiting in Downloads.
 
 find() looks only in Downloads and on the Desktop, only at web pages, text files and ZIPs from the last few days, and only
-when the person's own dashboard page asks, on this PC. Files are read to see whether they are guides, never changed or moved.
+when Add one I already have is open, on this PC. Files are read to see whether they are guides, never changed or moved.
 """
 import base64, hashlib, html, io, os, re, time, zipfile
 from pathlib import Path
@@ -103,8 +103,28 @@ def read(filename, raw, before=''):
 def mark(raw): return hashlib.sha256(raw).hexdigest()[:24]
 
 
-def find(done=(), wanted=None):
-    """Guides waiting in Downloads and on the Desktop, newest first. With wanted, the contents of that one."""
+HELD = re.compile(r'(<script\b[^>]*\bid=["\'](?:hero-art-data|play-sync)["\'][^>]*>).*?(</script>)', re.S | re.I)
+_same = {}
+
+
+def same(raw):
+    """What tells one guide from another, whatever artwork or map of a save was put in after it was added."""
+    page = page_in(as_text(raw)) or ''; return hashlib.sha256(re.sub(r'\s+', '', HELD.sub(r'\1\2', page)).encode()).hexdigest() if page else ''
+
+
+def same_file(path):
+    """The same for a guide a game has. Read once, for as long as it doesn't change."""
+    try: s = os.stat(path); key = (s.st_mtime_ns, s.st_size)
+    except OSError: return ''
+    if _same.get(str(path), (None,))[0] != key:
+        if len(_same) > 5000: _same.clear()
+        try: _same[str(path)] = (key, same(Path(path).read_bytes()))
+        except OSError: return ''
+    return _same[str(path)][1]
+
+
+def find(done=(), wanted=None, have=()):
+    """Guides waiting in Downloads and on the Desktop, newest first, without those in have: a list, or something that gives one. With wanted, the contents of that one."""
     out, now, files = [], time.time(), []
     for folder in folders():
         try:
@@ -123,7 +143,7 @@ def find(done=(), wanted=None):
             try:
                 got = read(path, raw)
                 # An ordinary saved web page isn't a guide: guides carry a code, or keep score.
-                if got['whole'] and (got['code'] or got['score']) and got['code'] != 'code': found = {'id': mark(raw), 'name': os.path.basename(path)[:120], 'folder': os.path.basename(os.path.dirname(path)), 'at': int(changed), 'game': got['game'], 'score': got['score']}
+                if got['whole'] and (got['code'] or got['score']) and got['code'] != 'code': found = {'id': mark(raw), 'name': os.path.basename(path)[:120], 'folder': os.path.basename(os.path.dirname(path)), 'at': int(changed), 'game': got['game'], 'score': got['score'], 'same': same(base64.b64decode(got['data'])) if got['filename'].endswith('.html') else ''}
             except Problem: pass
             if len(SEEN) > 500: SEEN.clear()
             SEEN[path] = (changed, size, found)
@@ -131,4 +151,5 @@ def find(done=(), wanted=None):
         found = SEEN[path][2]
         if found and found['id'] not in done and all(o['id'] != found['id'] for o in out): out.append(found)
     if wanted: raise Problem('That file isn’t there any more. Choose it yourself, or download it again.')
-    return out[:8]
+    if out and callable(have): have = set(have())
+    return [{k: v for k, v in f.items() if k != 'same'} for f in out if not f['same'] or f['same'] not in have][:8]
