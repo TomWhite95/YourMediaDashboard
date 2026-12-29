@@ -243,8 +243,10 @@ def words(u):
     if u.get('read'): return ''
     try: at = json.loads(u['say'])
     except (ValueError, TypeError): return ''
+    if at and at[0] in ('text', 'line'): at = at[1:]
     told = [str(next(iter(x.values()))) if isinstance(x, dict) else str(x) for x in at if not isinstance(x, int)]
-    return ' › '.join(re.sub(r'(?<=[a-z])(?=[A-Z])|[_\s]+', ' ', w).strip() for w in told[-3:])[:120]
+    said = ' › '.join(re.sub(r'(?<=[a-z])(?=[A-Z])|[_\s]+', ' ', w).strip() for w in told[-3:])[:120]
+    return said if re.search(r'[a-z]{4}|[A-Z]{5}', said) and sum(c.isalpha() or c in ' ›' for c in said) > .7 * len(said) else ''  # chance letters say nothing
 
 
 def questions(m, got, files, now, raws):
@@ -253,7 +255,7 @@ def questions(m, got, files, now, raws):
     for u in got['unknown']:
         if not u.get('when') or u['when'] <= since or u.get('mapped') or not gamemap.like_a_switch(u) or spot_name(u) in skip: continue
         hint = words(u); kind, likely, spot = gamemap.probably(m, u, files, rows)
-        if not kind and not (hint and re.search(r'[A-Za-z]{3}', hint)) or u.get('read') and not u.get('sure') and not spot: continue
+        if not kind and not hint or u.get('read') and not u.get('sure') and not spot: continue
         spare = [i for i, f in m['facts'].items() if not f['places'] and i not in likely]
         if hint: likely = sorted([*likely, *spare], key=lambda i: -len(gamemap.meaning(hint) & gamemap.meaning(m['facts'][i]['name'])))
         out.append({'place': u, 'when': int(u['when']), 'hint': hint, 'kind': kind or 'side', 'spot': spot, 'options': list(dict.fromkeys([*likely, *spare]))[:200]})

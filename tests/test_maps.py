@@ -104,6 +104,9 @@ class Maps(unittest.TestCase):
 
 
 class NamesInTheSave(unittest.TestCase):
+    def test_what_is_worth_asking_about(self):
+        say = lambda *at: M.words({'say': json.dumps(at)}); self.assertEqual(say('text', 'H2Da S4'), ''); self.assertEqual(say('text', 'QuestHarbourDone'), 'Quest Harbour Done'); self.assertEqual(say('levels', {'id': 'oldMill'}, 'done'), 'levels › old Mill › done'); self.assertEqual(say('x', 3), '')
+
     def test_a_name_is_a_clue_and_a_finished_save_another(self):
         m = G.check({**G.blank('Salt'), 'facts': {'side/a': {'name': 'Finish Harbour Lights', 'kind': 'side'}, 'side/b': {'name': 'Finish The Old Mill', 'kind': 'side'}}}); files = [{'in': 'documents', 'file': 'Salt/save.json', 'format': 'json'}]
         spot = lambda *at: {'file': 0, 'say': json.dumps(at), 'was': 'False', 'now': 'True', 'times': 1, 'mapped': False}; got = {'ticks': [], 'unknown': [spot('levels', 'harbour_lights', 'done'), spot('options', 'seen_intro'), {**spot('levels', 'oldMill', 'time'), 'times': 3}]}
