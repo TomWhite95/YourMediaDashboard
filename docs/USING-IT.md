@@ -281,6 +281,7 @@ The **Your Media Dashboard** folder in your Start menu has everything:
 | **Your Media Dashboard** | Opens your dashboard, starting it first if it was closed |
 | **Your Overlay** | Starts the overlay again if you closed it |
 | **Your Wishlist** | Opens your wishlist |
+| **Reset my password** | Choose a new password if you forgot yours. Everything stays |
 | **Control panel** | Start, stop, open your data folder, or uninstall |
 
 You can also open the control panel, or uninstall, from the dashboard's **Settings → Updates and uninstall**.
@@ -298,4 +299,4 @@ You can change these ports during setup.
 - **Update** from **Settings → Updates and uninstall**, or with **Update** in the Start menu: it finds the newest version, checks the download against its fingerprint and installs it, with every choice you made. You can also run a newer `YourMediaDashboardSetup.exe`, which offers **Just update** or going through setup again. If you have version 1.0, which was called Media Suite, your collection moves over and the old program is removed.
 - **Back up** from **Settings → Backups**. **Export a list** there gives you the entries only: everything, or just one library. Your Wishlist has its own backup in its Settings.
 - **Move to another PC:** install there, stop Your Media Dashboard, then follow `HOW-TO-RESTORE.txt` inside your backup.
-- **Forgotten passwords can't be recovered.** They are stored only as a one-way hash.
+- **Forgot your password?** On the PC it's installed on, choose **Reset my password** in the **Your Media Dashboard** folder of your Start menu, and pick a new one. Everything in your dashboard stays. You're signed out everywhere else, and linked phones need linking again. The old password can't be looked up: only a one-way hash of it is kept. Nobody can reset it from a phone, another computer or another Windows account.

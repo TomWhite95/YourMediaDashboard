@@ -305,7 +305,7 @@ def guard(phone, handler):
                 phone.unlink(known['id']); handler.result({'ok': True}, headers={'Set-Cookie': phone.cookie('', 0)})
             return False
         # These make a sign-in for the ordinary dashboard, which has no place here. Friends have an address of their own.
-        if path in ('/api/login', '/api/setup', '/api/overlay-login') or path.startswith('/peer/'):
+        if path in ('/api/login', '/api/setup', '/api/overlay-login', '/api/reset-link', '/api/reset') or path.startswith('/peer/'):
             handler.error('Not found', 404); return False
         if path == '/app.webmanifest':
             look = phone.look(); handler.result({'name': phone.title(), 'short_name': 'My media', 'start_url': '/', 'scope': '/', 'display': 'standalone', 'background_color': look['back'], 'theme_color': look['back'],

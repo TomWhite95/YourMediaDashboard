@@ -4,6 +4,7 @@
 //	Your Media Dashboard.exe            the control panel (the same program without the files, installed)
 //	Your Media Dashboard.exe --run      keeps the servers running, without a window
 //	Your Media Dashboard.exe --open     opens the dashboard, starting it first if needed
+//	Your Media Dashboard.exe --reset-password   opens a page to choose a new password, keeping everything
 //	Your Media Dashboard.exe --update   looks for a newer version and installs it, keeping every choice
 //	YourMediaDashboardSetup.exe --update   updates what is installed with the files attached to it
 //	Your Media Dashboard.exe --uninstall
@@ -13,6 +14,7 @@ package main
 
 import (
 	"archive/zip"
+	"bytes"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -225,6 +227,40 @@ func openDashboard() error {
 	return openExternal(dashboardURL(c))
 }
 
+// resetPassword opens a page that takes one new password. The key it shows can only be read by this Windows account.
+func resetPassword() error {
+	c, err := wake()
+	if err != nil {
+		return err
+	}
+	link, err := resetLink(c, filepath.Join(dataDir(), "overlay.key"))
+	if err != nil {
+		return err
+	}
+	return openExternal(link)
+}
+
+func resetLink(c Config, keyFile string) (string, error) {
+	key, err := os.ReadFile(keyFile)
+	if err != nil {
+		return "", errors.New("Your dashboard did not let this in. Restart your PC and try again.")
+	}
+	body, _ := json.Marshal(map[string]string{"key": strings.TrimSpace(string(key))})
+	r, err := quick.Post(dashboardURL(c)+"api/reset-link", "application/json", bytes.NewReader(body))
+	if err != nil {
+		return "", errors.New("The dashboard did not answer. The log is in " + logDir())
+	}
+	defer r.Body.Close()
+	if r.StatusCode == http.StatusConflict {
+		return dashboardURL(c), nil // no password yet: the first page asks for one
+	}
+	var answer struct{ Code string }
+	if r.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&answer) != nil || answer.Code == "" {
+		return "", errors.New("Your dashboard did not let this in. Restart your PC and try again.")
+	}
+	return dashboardURL(c) + "#reset-" + answer.Code, nil // after the #, so it is never sent or logged anywhere
+}
+
 func main() {
 	mode := ""
 	if len(os.Args) > 1 {
@@ -240,6 +276,10 @@ func main() {
 		}
 	case "overlay":
 		if err = startOverlay(); err != nil {
+			messageBox(err.Error())
+		}
+	case "reset-password":
+		if err = resetPassword(); err != nil {
 			messageBox(err.Error())
 		}
 	case "wishlist":
