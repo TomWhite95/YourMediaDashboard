@@ -23,6 +23,8 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
   }
   try { const raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") S = tidy(raw)[0]; } catch {}
   const SECTIONS = A.some(a => a.section) ? [...new Set(A.map(a => a.section || "More"))] : null, group = a => SECTIONS ? a.section || "More" : a.kind;
+  // A few sections each get a tab of their own, as they had in the guide this came from. With very many, they share one.
+  const TABS = SECTIONS && SECTIONS.length > 1 && SECTIONS.length <= 30 ? SECTIONS : null, tabOf = a => "s" + TABS.indexOf(group(a)), inTab = a => !TABS || view === "path" || query || tabOf(a) === view;
   const SITE = GUIDE_DATA.appid < 0 ? "RetroAchievements" : "Steam";
   const locked = id => SteamSync.has.has(id);
 
@@ -67,11 +69,12 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
   const opened = new Set();
   function draw() {
     const focus = document.activeElement, back = focus?.dataset?.id ? `[data-id="${CSS.escape(focus.dataset.id)}"]` : focus?.dataset?.part ? `[data-part="${CSS.escape(focus.dataset.part)}"][data-n="${focus.dataset.n}"]` : focus?.dataset?.reveal || focus?.dataset?.unseal || focus?.dataset?.swap ? `[data-id="${CSS.escape(focus.dataset.reveal || focus.dataset.unseal || focus.dataset.swap)}"]` : focus?.matches?.("summary") ? `[data-open="${CSS.escape(focus.parentElement.dataset.open || "")}"] summary` : "";
-    const rows = A.filter(matches), got = A.filter(a => S.done[a.id]), earned = got.reduce((n, a) => n + a.points, 0);
+    const rows = A.filter(a => inTab(a) && matches(a)), got = A.filter(a => S.done[a.id]), earned = got.reduce((n, a) => n + a.points, 0);
     el("earned").textContent = `${num(earned)} / ${GUIDE_DATA.total} G`; el("count").textContent = `${got.length} of ${A.length} earned`; el("percent").textContent = Math.floor(100 * got.length / A.length) + "%"; el("bar").style.width = 100 * earned / GUIDE_DATA.total + "%";
-    el("list").innerHTML = !rows.length ? '<p class="none">Nothing here.</p>' : view === "path" ? `<ul class="list">${rows.map(item).join("")}</ul>` :
+    el("list").innerHTML = !rows.length ? '<p class="none">Nothing here.</p>' : view === "path" || TABS && !query ? `<ul class="list">${rows.map(item).join("")}</ul>` :
       (SECTIONS ? SECTIONS.map(s => [s, s]) : Object.entries(GUIDE_DATA.kinds)).map(([k, name]) => { const mine = rows.filter(a => group(a) === k), all = A.filter(a => group(a) === k); return mine.length ? `<h2 class="kind">${esc(name)} <small>${all.filter(a => S.done[a.id]).length} of ${all.length}</small></h2><ul class="list">${mine.map(item).join("")}</ul>` : ""; }).join("");
-    document.querySelector(".crumb").innerHTML = `${esc(GUIDE_DATA.game)} / <b>${view === "path" ? "Path" : SECTIONS ? "Sections" : "By kind"}</b>`;
+    document.querySelector(".crumb").innerHTML = `${esc(GUIDE_DATA.game)} / <b>${view === "path" ? "Path" : TABS ? esc(TABS[+view.slice(1)]) : SECTIONS ? "Sections" : "By kind"}</b>`;
+    if (TABS) document.querySelectorAll("[data-view] small").forEach((x, n) => { const all = A.filter(a => group(a) === TABS[n]), mine = all.filter(a => S.done[a.id]).length; x.textContent = `${mine}/${all.length}`; x.parentElement.classList.toggle("full", mine === all.length); });
     if (back) document.querySelector(back)?.focus({preventScroll: true});
   }
   const after = () => { unseal(true); publish(); draw(); };
@@ -104,17 +107,18 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
       }).catch(err => say(err.message)); t.value = "";
     }
   });
+  function look(to) { view = to; document.querySelectorAll("[data-view]").forEach(x => { const on = x.dataset.view === to; x.setAttribute("aria-selected", on); if (on && TABS) x.parentElement.scrollLeft = x.offsetLeft - (x.parentElement.clientWidth - x.offsetWidth) / 2; }); }
   const say = text => { el("set-msg").textContent = text; }, set = el("set");
   document.addEventListener("click", e => {
     const hit = s => e.target.closest(s); let b;
-    if (b = hit("[data-view]")) { view = b.dataset.view; document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-selected", x === b)); draw(); }
+    if (b = hit("[data-view]")) { if (TABS && query) query = el("find").value = ""; look(b.dataset.view); draw(); }
     else if (b = hit("[data-show]")) { show = b.dataset.show; document.querySelectorAll("[data-show]").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); }
     else if (b = hit("[data-unseal]")) { S.open[b.dataset.unseal] = true; publish(); draw(); go(b.dataset.unseal); }
     else if (b = hit("[data-swap]")) { S.swap[b.dataset.swap] = true; faces(); publish(); draw(); go(b.dataset.swap); }
     else if (b = hit("[data-reveal]")) { shown.add(b.dataset.reveal); draw(); }
     else if (hit('[aria-label="Settings and corrections"]')) { say(""); const n = set.querySelector('[data-set="notify"]'); n.textContent = S.notify ? "On" : "Off"; n.setAttribute("aria-pressed", S.notify); const art = HeroArt.state(); el("set-art").textContent = art.wall || art.logo ? "Change art" : "Import art"; set.showModal(); }
     else if (hit('[aria-label="Search"]')) { el("find").focus(); el("find").scrollIntoView({block: "center"}); }
-    else if (hit(".resume")) { if (show !== "all" || query) { show = "all"; query = el("find").value = ""; document.querySelectorAll("[data-show]").forEach(x => x.setAttribute("aria-pressed", x.dataset.show === "all")); draw(); } go(S.last || (A.find(a => !S.done[a.id] && !shut(a)) || A[0]).id); }
+    else if (hit(".resume")) { if (show !== "all" || query) { show = "all"; query = el("find").value = ""; document.querySelectorAll("[data-show]").forEach(x => x.setAttribute("aria-pressed", x.dataset.show === "all")); draw(); } const to = S.last || (A.find(a => !S.done[a.id] && !shut(a)) || A[0]).id; if (!inTab(BY.get(to))) { look(tabOf(BY.get(to))); draw(); } go(to); }
     else if (hit("[data-art-open]") && set.open) set.close();
     else if (b = hit("[data-set]")) {
       const act = b.dataset.set;
@@ -130,6 +134,7 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
   const based = GUIDE_DATA.based;
   el("about").textContent = based ? `Based on ${based.by ? `the guide by ${based.by}` : "another guide"}, changed in Your Media Dashboard.` : `${GUIDE_DATA.typeName} guide, built without AI in Your Media Dashboard.`;
   if (SECTIONS) document.querySelector('[data-view="kind"]').textContent = "Sections";
+  if (TABS) { const row = document.querySelector('[data-view="path"]').parentElement; row.classList.add("tabs"); row.setAttribute("aria-label", "Sections"); document.querySelector('[data-view="kind"]').remove(); row.insertAdjacentHTML("beforeend", TABS.map((s, n) => `<button class="pill" type="button" role="tab" data-view="s${n}" aria-selected="false">${esc(s)} <small></small></button>`).join("")); }
 
   faces(); unseal(false); publish(); draw();
   SteamSync.start((id, at, fresh) => { if (!BY.has(id)) return; const had = !!S.done[id]; if (at) delete S.done[id]; earn(id, at, fresh && !had); after(); });

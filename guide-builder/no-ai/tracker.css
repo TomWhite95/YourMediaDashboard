@@ -5,6 +5,7 @@
   .bar{height:9px;border-radius:9px;background:#efe5da;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:9px;transition:width .3s}
   .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
   .pills{display:flex;gap:4px;background:#f3eae0;border-radius:12px;padding:4px}.pill{border:0;background:none;border-radius:9px;min-height:34px;padding:0 14px;font-weight:600;color:var(--muted);cursor:pointer}.pill[aria-selected=true],.pill[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  .pills.tabs{flex:1 0 100%;min-width:0;max-width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:thin}.tabs .pill{flex:none;padding:0 12px;white-space:nowrap}.tabs small{font-weight:600;font-size:12px;opacity:.75;margin-left:3px}.tabs .full small{color:var(--accent);opacity:1}
   .find{flex:1 1 170px;min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;color:var(--ink)}
   h2.kind{font:700 17px/1.2 var(--display);margin:22px 0 10px;display:flex;gap:8px;align-items:baseline}h2.kind small{font:600 13px var(--text);color:var(--muted)}
   .list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -22,6 +23,7 @@
   .set-in{padding:20px;display:grid;gap:14px}.set-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:14px}.set-row p{margin:0;font-size:13px;color:var(--muted)}.set-row b{display:block}
   .toasts{position:fixed;right:18px;bottom:18px;z-index:60;display:grid;gap:10px;width:min(360px,calc(100vw - 36px));pointer-events:none}
   .toast{background:#1f1416;color:#f6efe9;border-radius:16px;padding:14px 16px;box-shadow:0 14px 40px rgba(20,10,10,.35);pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.toast b{font-weight:700}.toast span{font-size:13px;color:#d9c9c2}.toast q{quotes:none;font-style:italic;font-size:14px;grid-column:1/-1;margin-top:4px}.toast i{font-style:normal;font-weight:700;color:#ffb9c6}.toast button{position:absolute;opacity:0;pointer-events:none}
+  @media (min-width:761px){.pills.tabs{flex-wrap:wrap}}
   @media (max-width:560px){.guide{padding:0 14px 80px}.pills{width:100%}.pill{flex:1;padding:0 6px}}
   @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
   .item.sealed { border-style: dashed; }

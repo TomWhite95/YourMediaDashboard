@@ -10,13 +10,14 @@ function forgetSave(){theSave=saveFound=saveAll=null;savePart=saveError=learnTex
 function forgetGame(title){make.retro=null;Object.assign(retroPick,{q:title||'',hits:null,tried:'',self:false,none:false,error:'',console:''});forgetSave()}
 const scopeNames=()=>make.scope==='base'?'':make.dlc.trim();
 function makeChoice(){
- const s=officialFrom(),g=officialGame(),save=canReadSave()&&make.save&&theSave?.usable?theSave.token:'',map=canReadSave()&&!make.upgrade&&make.map&&offerFor(make.game,make.platform)?{map:'1',game:make.game.trim()}:{},more={...map,scope:make.upgrade?'':make.scope,dlc:scopeNames(),save,upgrade:make.upgrade?String(make.upgrade.id):''};
+ const s=officialFrom(),g=officialGame(),save=canReadSave()&&make.save&&theSave?.usable?theSave.token:'',map=canReadSave()&&!make.upgrade&&make.map&&offerFor(make.game,make.platform)?{map:'1',game:make.game.trim()}:{},more={...map,scope:make.upgrade?'':make.scope,dlc:scopeNames(),save,upgrade:make.upgrade?String(make.upgrade.id):'',...(make.basis?{basis:make.basis.from,game:make.game.trim(),want:make.want.trim(),restyle:make.restyle?'1':'',scope:''}:{})};
  if(!s)return {achievements:'custom',appid:'',...more};
  const own=Boolean(make.own&&g);return {achievements:make.achievements,site:s,appid:String(g?.id||''),own,leave:own?[...listOf(g).left].join(','):'',...more};
 }
 // What still has to be answered, for one step or for all of them.
 function stepProblem(k){
  if(k==='game')return !make.game.trim()?'Type the name of the game.':make.scope==='only'&&!make.dlc.trim()?'Type the name of the expansion.':'';
+ if(k==='change')return make.want.trim()?'':'Say what you’d like different, in a few words.';
  if(k==='ach'){
   const s=officialFrom(),g=officialGame();
   if(s==='steam'){if(!steam?.connected)return 'Connect Steam first, or choose Custom.';if(make.steam?.busy)return 'Steam is still answering. Try again in a moment.';if(!g)return 'Choose the Steam game first, or choose Custom.'}
@@ -28,12 +29,13 @@ function stepProblem(k){
  return '';
 }
 const makeProblem=()=>makeSteps().map(k=>stepProblem(k)).find(Boolean)||'';
-const makeSteps=()=>make.upgrade?['save','ai']:['game',...(feature('achievements')?['ach']:[]),...(canReadSave()?['save']:[]),'ai'];
-const STEP={game:'Which game?',ach:'Which achievements?',save:'Should it tick itself?',ai:'Build it'};
+const makeSteps=()=>make.upgrade?['save','ai']:make.basis?['change',...(canReadSave()?['save']:[]),'ai']:['game',...(feature('achievements')?['ach']:[]),...(canReadSave()?['save']:[]),'ai'];
+const STEP={change:'What would you like instead?',game:'Which game?',ach:'Which achievements?',save:'Should it tick itself?',ai:'Build it'};
 const KINDS={custom:'Custom',steam:'Steam',retro:'RetroAchievements',blend:'Blended'};
 const note=(text,good)=>`<div class="make-note ${good?'good':''}">${text}</div>`;
 const big=(name,value,on,title,text)=>`<label class="guide-card"><input type="radio" name="${name}" value="${value}" ${on?'checked':''}><b>${title}</b><span>${text}</span></label>`;
 function stepAnswer(k){
+ if(k==='change')return H(make.want.trim().slice(0,140))+(make.want.trim().length>140?'…':'');
  if(k==='game')return H([make.game,make.platform].filter(x=>x.trim()).join(', '))+({base:'',with:`, with ${H(make.dlc.trim()||'all its DLC')}`,only:`, only ${H(make.dlc.trim())}`}[make.scope]);
  if(k==='ach'){const g=officialGame(),l=make.own&&g?listOf(g):null;return KINDS[make.achievements]+(make.achievements==='blend'?`: ${SITE[make.site]} and custom`:'')+(l?.rows?`, ${fmt(l.rows.length-l.left.size)} of ${fmt(l.rows.length)} official ones`:'')}
  if(k==='save'&&make.map&&offerFor(make.game,make.platform))return 'Yes, it’s already worked out';
@@ -53,14 +55,16 @@ function fillPlatform(changed=false){
 }
 let usedDraft=null;
 function makePage(){
- if(typeof draft!=='undefined'&&draft?.type==='games'&&draft.title&&usedDraft!==draft){usedDraft=draft;if(sameGame(make.game)!==sameGame(draft.title)){Object.assign(make,{game:draft.title,platform:'',platformMine:false,step:1,scope:'base',dlc:'',upgrade:null,sent:false,later:false});forgetGame(draft.title)}}
+ if(typeof draft!=='undefined'&&draft?.type==='games'&&draft.title&&usedDraft!==draft){usedDraft=draft;if(sameGame(make.game)!==sameGame(draft.title)){Object.assign(make,{game:draft.title,platform:'',platformMine:false,step:1,scope:'base',dlc:'',upgrade:null,basis:null,sent:false,later:false});forgetGame(draft.title)}}
  if(!make.upgrade&&make.step===1)fillPlatform();
  const u=(()=>{try{const id=localStorage.getItem('make-upgrade');if(id)localStorage.removeItem('make-upgrade');return id}catch{return null}})();
- if(u){const i=state.items.find(x=>String(x.id)===u.replace(/\D/g,''));if(i){Object.assign(make,{upgrade:{id:i.id,title:i.title,again:u.endsWith('=')},game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,save:true,sent:false});forgetGame(i.title);makeJob=makeJob?.state==='working'?makeJob:null}}
+ if(u){const i=state.items.find(x=>String(x.id)===u.replace(/\D/g,''));if(i){Object.assign(make,{basis:null,upgrade:{id:i.id,title:i.title,again:u.endsWith('=')},game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,save:true,sent:false});forgetGame(i.title);makeJob=makeJob?.state==='working'?makeJob:null}}
  const v=(()=>{try{const id=localStorage.getItem('make-own');if(id)localStorage.removeItem('make-own');return id}catch{return null}})();
- if(v){const i=state.items.find(x=>String(x.id)===v);if(i){Object.assign(make,{game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,upgrade:null,save:false,later:false,map:true,mapFor:'',achievements:'custom',sent:false});forgetGame(i.title);mapOffer={key:'',is:null}}}
+ if(v){const i=state.items.find(x=>String(x.id)===v);if(i){Object.assign(make,{game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,upgrade:null,basis:null,save:false,later:false,map:true,mapFor:'',achievements:'custom',sent:false});forgetGame(i.title);mapOffer={key:'',is:null}}}
+ if(make.basis&&state.items.every(i=>`item:${i.id}`!==make.basis.from)&&make.basis.from.startsWith('item:'))make.basis=null;
  if(make.game.trim()&&!make.upgrade)offerFor(make.game,make.platform);
  const up=make.upgrade,top=up?heading(up.again?'Start again with your save':'Make it tick itself',up.again?`Your AI has another look at what ticks itself in ${up.title}. Everything else in the guide stays.`:`${up.title} ticks itself from your save from then on. Everything else in the guide stays.`,'✦ — GUIDE BUILDER —','<div class="heading-actions"><button type="button" class="button button-outline" id="make-fresh">Make a new guide instead</button></div>')
+  :make.basis?heading(`Your own ${make.game}`,'Your AI gets this guide and what you’d like different, and makes you a new one.','✦ — GUIDES —',`<div class="heading-actions"><button type="button" class="button button-outline" data-basis-back>← Back</button></div>`)
   :heading('Make a guide','A few questions, and your AI builds you a checklist for your game.','✦ — GUIDE BUILDER —');
  if(!guideInfo){loadGuideInfo();return top}
  if(guideInfo.error)return top+`<p class="field-error">${H(guideInfo.error)}</p>`;
@@ -69,9 +73,11 @@ function makePage(){
  <form id="make-form" class="make-form"><ol class="wiz">${steps.map((k,n)=>{
   const at=n+1,open=at===make.step,done=at<make.step;
   return `<li class="panel make-part wiz-step ${open?'open':done?'done':'todo'}" data-step="${k}" ${open?'aria-current="step"':''}><div class="wiz-head"><span class="wiz-n" aria-hidden="true">${done?'✓':at}</span><div><h2>${up&&k==='save'?'Your save':STEP[k]}</h2>${done?`<p>${stepAnswer(k)}</p>`:''}</div>${done?`<button type="button" class="button button-outline" data-wiz="${at}" aria-label="Change: ${STEP[k]}">Change</button>`:''}</div>
-  ${open?`<div class="wiz-body">${{game:stepGame,ach:stepAch,save:stepSave,ai:stepAi}[k]()}${k==='ai'?'':`<div class="field-error" id="wiz-error" role="alert"></div><div class="make-actions wiz-next"><button type="button" class="button button-primary" data-wiz="next">Next</button>${at>1?'<button type="button" class="button button-outline" data-wiz="back">Back</button>':''}</div>`}</div>`:''}</li>`}).join('')}</ol></form>`;
+  ${open?`<div class="wiz-body">${{change:stepChange,game:stepGame,ach:stepAch,save:stepSave,ai:stepAi}[k]()}${k==='ai'?'':`<div class="field-error" id="wiz-error" role="alert"></div><div class="make-actions wiz-next"><button type="button" class="button button-primary" data-wiz="next">Next</button>${at>1?'<button type="button" class="button button-outline" data-wiz="back">Back</button>':''}</div>`}</div>`:''}</li>`}).join('')}</ol></form>`;
 }
 function goStep(n){readMake();make.step=n;render();const s=$('.wiz-step.open');if(s){s.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});(s.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),input:checked,button')||s).focus({preventScroll:true})}}
+// ------------------------------------------------------------------ 0. what to change, for "Make my own version"
+const stepChange=()=>`<label for="make-want">In your own words</label><textarea id="make-want" name="want" rows="4" maxlength="3000" placeholder="For example: more about exploring, no minikits, and funnier">${H(make.want)}</textarea><p class="small muted">What you don’t mention stays as it is. What you’ve ticked stays ticked.${make.basis.by?` The guide is by ${H(make.basis.by)}, and yours says so.`:''}</p>`;
 // ------------------------------------------------------------------ 1. the game
 function stepGame(){
  const games=totals('games').map(i=>i.title).sort((a,b)=>a.localeCompare(b));
@@ -232,7 +238,7 @@ async function saveStep(body,busy=''){
  try{const r=await api('/guides/save',{method:'POST',body:JSON.stringify({token:theSave?.token||'',game:make.game,scope:make.scope,dlc:scopeNames(),appid:make.steam?.appid||'',...body})});
   if(r.ruled){saveRuled=r.ruled;theSave=null}
   else if(r.found){saveAll=r;saveFound=r.found;savePaste=false;savePart=r.parts.length>1?make.scope==='with'?'*':r.part:'';theSave=null;saveChoose=false;const ns=partFiles().filter(f=>f.pick).map(f=>f.n);if(ns.length)then={do:'use',ns:ns.slice(0,6)}}
-  else if(r.waiting&&body.item||r.watching){saveBusy='';make.upgrade=null;forgetSave();make.step=1;toast(r.waiting?'Your dashboard looks out for your first save':'Learning. Play as usual, and tick things off in the guide');location.href='/walkthrough/'+body.item;return}
+  else if(r.waiting&&body.item||r.watching){saveBusy='';make.upgrade=make.basis=null;forgetSave();make.step=1;toast(r.waiting?'Your dashboard looks out for your first save':'Learning. Play as usual, and tick things off in the guide');location.href='/walkthrough/'+body.item;return}
   else if(r.token){if(body.do==='learn'){learnText='';toast(body.nothing?'Got it. What changed just now is ignored from here on':'Got it')}theSave=r;saveChoose=false}
  }catch(e){saveError=e.message}
  saveBusy='';if(then)return saveStep(then,'find');paint();if($('#save-box')&&(!document.activeElement||document.activeElement===document.body))(body.do==='learn'?$('#save-what'):$('#save-box button'))?.focus();
@@ -240,7 +246,7 @@ async function saveStep(body,busy=''){
 // ------------------------------------------------------------------ 4. the AI
 function stepAi(){
  const s=makeStyle(),app=makeWhere()==='app',off=app&&!guideInfo.ai||makeJob?.state==='working';
- return `${make.upgrade?'':`<h3>Style</h3><p class="tick-title">What goes in</p>${guideCards('type',guideInfo.types,s.type)}<p class="tick-title">How it sounds</p>${voicePick('voice',guideInfo.voices,s.voice)}<p class="small muted">To change your usual style, go to <button type="button" class="subtle-link" data-to="settings" data-at="guides">Settings → Guides</button>.</p>
+ return `${make.upgrade?'':`${make.basis?`<h3>Style</h3><label class="tick"><input type="checkbox" name="restyle" ${make.restyle?'checked':''}><span><b>Give it another style.</b> Otherwise it keeps the kind and the voice it has.</span></label>`:''}<div id="make-style" ${make.basis&&!make.restyle?'hidden':''}>${make.basis?'':'<h3>Style</h3>'}<p class="tick-title">What goes in</p>${guideCards('type',guideInfo.types,s.type)}<p class="tick-title">How it sounds</p>${voicePick('voice',guideInfo.voices,s.voice)}<p class="small muted">To change your usual style, go to <button type="button" class="subtle-link" data-to="settings" data-at="guides">Settings → Guides</button>.</p></div>
   <label class="tick"><input type="checkbox" name="controller" ${make.controller?'checked':''}><span><b>Controller build.</b> Lets you tick things off with a gamepad in the overlay.</span></label>${make.own&&officialFrom()&&make.achievements!=='blend'?'':`<label class="tick"><input type="checkbox" name="online" ${make.online?'checked':''}><span><b>Include online achievements.</b> Co-op, multiplayer and anything else that needs other players.</span></label>`}${make.upgrade?'':`<label class="tick"><input type="checkbox" name="box" ${make.box?'checked':''}><span><b>Keep what’s left out in a box.</b> ${EXP} What the guide doesn’t use comes along out of sight, so <b>Make my own version</b> can add it later. Takes your AI longer.</span></label>`}`}
   <h3>Your AI</h3>${guideInfo.can_open?`<div class="where-tabs" role="radiogroup" aria-label="Where your AI is">${[['web','On the web'],['app','App on this PC']].map(([k,l])=>`<label><input type="radio" name="where" value="${k}" ${makeWhere()===k?'checked':''}><span>${l}</span></label>`).join('')}</div>`:''}
   ${app?makeApp():`<div class="ai-list" role="radiogroup" aria-label="Which AI">${guideInfo.ais.map(a=>`<label class="guide-card ai-card"><input type="radio" name="ai" value="${a.id}" ${makeKind()===a.id?'checked':''}><b>${H(a.name)} <i class="fit fit-${a.id}">${H(a.fit)}</i></b><span>${H(a.text)}</span></label>`).join('')}</div><p class="small muted">Based on each company’s help pages in December 2026, not on a finished guide from each.</p>`}
@@ -253,10 +259,10 @@ function stepAi(){
 }
 // ------------------------------------------------------------------ events
 document.addEventListener('click',e=>{
- const hit=s=>e.target.closest?.(s);let b;if(!hit('#make-form')&&!hit('#make-fresh'))return;
+ const hit=s=>e.target.closest?.(s);let b;if(hit('[data-basis-back]')){readMake();const from=make.basis?.from||'';make.basis=null;return remakeFrom(from.startsWith('item:')?{item:from.slice(5)}:{ready:from.slice(6)},true)}if(!hit('#make-form')&&!hit('#make-fresh'))return;
  if(hit('[data-make-ready]')){readMake();findGuide(make.game);return}
- if(hit('#make-add')){readMake();const id=make.upgrade?.id||ownedGame(make.game)?.id;return id?addGuideFor(id):addGuideFor('')}
- if(hit('#make-fresh')){make.upgrade=null;make.step=1;make.sent=false;forgetGame(make.game);render();return}
+ if(hit('#make-add')){readMake();const id=make.upgrade?.id||+(make.basis?.from.match(/^item:(\d+)/)?.[1]||0)||ownedGame(make.game)?.id;return id?addGuideFor(id):addGuideFor('')}
+ if(hit('#make-fresh')){make.upgrade=make.basis=null;make.step=1;make.sent=false;forgetGame(make.game);render();return}
  if(b=hit('[data-wiz]')){const to=b.dataset.wiz;readMake();if(makeSteps()[make.step-1]==='game')fillPlatform();if(to==='back')goStep(make.step-1);else if(to==='next'){const no=stepProblem(makeSteps()[make.step-1]);if(no){$('#wiz-error').textContent=no;return}if(makeSteps()[make.step-1]==='save'&&guideInfo.here&&!make.upgrade){busyButton(b,async()=>{const r=await api('/guides/save',{method:'POST',body:JSON.stringify({do:make.later?'wait':'unwait',game:make.game,scope:make.scope,dlc:scopeNames(),appid:make.steam?.appid||''})}).catch(()=>null);if(r?.ruled){saveRuled=r.ruled;make.save=true;make.later=false;render();return}goStep(make.step+1)});return}goStep(make.step+1)}else goStep(+to);return}
  if(hit('#make-zip')||hit('#make-copy')){make.sent=true;$('#make-after').hidden=false}
  if(b=hit('[data-make-retro]')){const x=retroPick.hits[+b.dataset.makeRetro];make.retro={id:x.id,name:x.title,count:x.count,console:x.console||retroPick.list?.find(c=>String(c.id)===retroPick.console)?.name||''};retroPick.hits=null;retroPick.self=false;drawExtra();return}
@@ -274,6 +280,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  const t=e.target;if(!t.closest?.('#make-form'))return;
  if(t.name==='scope'||t.name==='save'){readMake();if(t.name==='scope')forgetSave();render();return}
+ if(t.name==='restyle'){make.restyle=t.checked;$('#make-style').hidden=!t.checked;return}
  if(t.name==='platform'){make.platform=t.value;make.platformMine=Boolean(t.value.trim());make.retro=null;Object.assign(retroPick,{hits:null,tried:'',self:false,none:false,console:''});return}
  if(t.name==='dlc'){make.dlc=t.value;forgetSave();return}
  if(t.name==='save-part'){savePart=t.value;const ns=partFiles().filter(f=>f.pick).map(f=>f.n).slice(0,6);if(theSave&&!saveChoose&&ns.length)saveStep({do:'use',ns},'find');else $('#save-box').innerHTML=saveBox();return}

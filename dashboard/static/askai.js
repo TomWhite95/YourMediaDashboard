@@ -4,7 +4,7 @@ let ask={id:0,d:null,error:'',other:false,got:false,rows:null,left:new Set(),don
 function openAsk(id){
  const i=state.items.find(x=>x.id===+id);if(!i)return navigate('guides');
  ask={id:i.id,d:null,error:'',other:false,got:false,rows:null,left:new Set(),done:'',busy:false};
- Object.assign(make,{upgrade:{id:i.id,title:i.title},game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:2,save:true,sent:false,changing:false});forgetGame(i.title);makeJob=makeJob?.state==='working'?makeJob:null;
+ Object.assign(make,{basis:null,upgrade:{id:i.id,title:i.title},game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:2,save:true,sent:false,changing:false});forgetGame(i.title);makeJob=makeJob?.state==='working'?makeJob:null;
  navigate('ask-ai');loadAsk();
 }
 async function loadAsk(){

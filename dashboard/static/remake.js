@@ -1,14 +1,23 @@
 /* Make my own version: untick what you don't want in a finished guide, and get your own back. No AI. The work is done by remake.py on this PC. */
 'use strict';
-const freshRemake=()=>({from:null,d:null,error:'',out:new Set(),anyway:new Set(),add:new Set(),view:'section',open:new Set(),c:null,voice:'own',to:'',busy:false,done:null,run:0});
+const freshRemake=()=>({from:null,d:null,error:'',out:new Set(),anyway:new Set(),add:new Set(),view:'section',open:new Set(),c:null,voice:'own',to:'',busy:false,done:null,run:0,ask:false});
 let rem=freshRemake();
-const remakeFrom=from=>{rem={...freshRemake(),from};navigate('remake')};
+// ask: with my AI, or without? A version that was made already goes straight to the ticks.
+const remakeFrom=(from,ask=true)=>{rem={...freshRemake(),from,ask};navigate('remake');scrollTo({top:0})};
+const remakeGuide=()=>rem.from?.ready?shared.list?.find(x=>x.n===+rem.from.ready):null,remakeItem=()=>rem.from?.item?state.items.find(i=>String(i.id)===rem.from.item):null;
+const remakeName=()=>remakeItem()?.title||rem.d?.title||remakeGuide()?.game||'';
+function remakeAsk(){
+ const no=Boolean(rem.error),by=rem.d?.by||remakeGuide()?.by||'',card=(k,off,title,text)=>`<button type="button" class="guide-card rem-way" data-rem-way="${k}" ${off?'disabled':''}><b>${title}</b><span>${text}</span></button>`;
+ return `<p class="tick-title" id="rem-q">How would you like to make it?</p><div class="guide-cards two" role="group" aria-labelledby="rem-q">${card('hand',no,mark('hammer')+' Without AI',no?'This guide can’t be read that way.':'Untick what you don’t want, and keep the rest. Ready straight away.')}${card('ai',false,mark('spark')+' With my AI','Tell it what you’d like instead, and it makes you a new one. Takes a while.')}</div>
+ ${by?`<p class="small muted">The guide is by ${H(by.replace(/,? with AI$/,''))}. Yours says so.</p>`:''}<div class="make-actions"><button type="button" class="button button-outline" data-rem-back>← Back</button></div>`;
+}
 async function loadRemake(){
  const from=rem.from;try{const d=await api('/remake?'+new URLSearchParams(from));if(rem.from!==from)return;const b=d.before||{};
   rem.d=d;rem.out=new Set(b.out||[]);rem.anyway=new Set(b.anyway||[]);rem.add=new Set(b.add||[]);rem.voice=b.voice||(d.lines?'own':'neutral');rem.view=d.views.length>1?'label':'section';
   if(from.ready){const g=shared.list?.find(x=>x.n===+from.ready),m=g&&mineFor(g);rem.to=String((m&&m.sure>=2?m.item.id:d.games.find(x=>sameTitle(x.title,d.game)>=3)?.id)||'new')}
   await countRemake(true)}catch(e){if(rem.from===from)rem.error=e.message}
- if(state.page==='remake')render();
+ if(state.page!=='remake')return;const box=$('#rem-ask');if(!box)return render();
+ const at=document.activeElement?.dataset.remWay;box.innerHTML=remakeAsk();if(at)box.querySelector(`[data-rem-way="${at}"]`)?.focus();
 }
 const remakeBody=()=>({...rem.from,out:[...rem.out],anyway:[...rem.anyway],add:[...rem.add],voice:rem.voice});
 let remakeTimer=0;
@@ -39,9 +48,10 @@ function drawRemake(){
  box.innerHTML=remakeList();box.querySelectorAll('[data-some="1"]').forEach(x=>x.indeterminate=true);box.querySelectorAll('.rem-rows').forEach((x,n)=>x.scrollTop=tops[n]||0);const b=$('#rem-build');if(b)b.disabled=!rem.c?.count;if(keep)box.querySelector(`[${keep}="${CSS.escape(v)}"]`)?.focus({preventScroll:true});
 }
 function remakePage(){
- try{const kept=localStorage.getItem('remake');if(kept){localStorage.removeItem('remake');rem={...freshRemake(),from:{item:kept}}}}catch{}
- const d=rem.d,top=heading(d?`Your own ${d.title}`:'Make my own version','Untick what you don’t want. It’s still 1000 G, and it needs no AI.','✦ — GUIDES —');
+ try{const kept=localStorage.getItem('remake');if(kept){localStorage.removeItem('remake');const id=kept.replace(/\D/g,'');rem={...freshRemake(),from:{item:id},ask:!kept.endsWith('=')}}}catch{}
+ const d=rem.d,called=remakeName(),mine=Boolean(d?.back||d?.before&&Object.keys(d.before).length),top=heading(called?`Your own ${called}`:'Make my own version',rem.ask?'Start from this guide, and change what you like.':'Untick what you don’t want. It’s still 1000 G.','✦ — GUIDES —',rem.from&&!rem.ask&&!rem.done?`<div class="heading-actions"><button type="button" class="button button-outline" ${mine?'data-rem-ai':'data-rem-ask'}>${mine?mark('spark')+' With my AI instead':'← Back'}</button></div>`:'');
  if(!rem.from)return `${top}<p>Open a guide, or find a ready-made one, and press <b>Make my own version</b> there.</p><div class="make-actions"><button type="button" class="button button-primary" data-to="find-guide">Find a ready-made one</button></div>`;
+ if(rem.ask){if(!d&&!rem.error&&!rem.busy){rem.busy=true;loadRemake().finally(()=>rem.busy=false)}return `${top}<div id="rem-ask">${remakeAsk()}</div>`}
  if(rem.error)return `${top}<p class="field-error" role="alert">${H(rem.error)}</p><div class="make-actions"><button type="button" class="button button-primary" data-rem-ai>Make one with my AI instead</button></div>`;
  if(!d){if(!rem.busy){rem.busy=true;loadRemake().finally(()=>rem.busy=false)}return `${top}<p class="small muted">Reading the guide…</p>`}
  if(rem.done)return `${top}<div class="make-form"><div class="make-note good"><b>✓ ${H(rem.done.text)}</b><p>${rem.done.id?`${rem.done.moved?`${fmt(rem.done.moved)} you had earned already ${rem.done.moved===1?'is':'are'} still earned. `:''}${rem.done.auto?'Open it and press <b>Turn it on</b>, so it ticks itself.':''}`:'It’s in your downloads.'}</p><div class="make-actions">${rem.done.id?`<a class="button button-primary" href="/walkthrough/${rem.done.id}" target="_blank" rel="noopener">Open it ↗</a>`:''}<button type="button" class="button button-outline" data-rem-again>Change it some more</button></div></div></div>`;
@@ -51,28 +61,30 @@ function remakePage(){
  <section class="panel make-part"><h2>What goes in</h2>${d.by?`<p class="small muted">Based on the guide by ${H(d.by)}.</p>`:''}${d.types.length?`<div class="steam-tools"><span class="small muted">Start from:</span>${[['','The whole guide'],...d.types.map(t=>[t.id,t.name])].map(([k,l])=>`<button type="button" class="button button-outline" data-rem-type="${k}">${H(l)}</button>`).join('')}</div>`:''}
  ${d.views.length>1?`<div class="where-tabs" role="radiogroup" aria-label="Sorted by">${d.views.map(v=>`<label><input type="radio" name="rem-view" value="${v.id}" ${rem.view===v.id?'checked':''}><span>${H(v.name)}</span></label>`).join('')}</div>`:''}<div id="rem-list">${remakeList()}</div></section>
  <section class="panel make-part"><h2>How the pop-ups sound</h2><div class="guide-cards" role="radiogroup" aria-label="How the pop-ups sound">${voices.map(v=>big('rem-voice',v.id,rem.voice===v.id,H(v.name),H(v.text))).join('')}</div></section>
- <section class="panel make-part"><h2>Build it</h2>${rem.from.item?`<p>It takes the place of the guide on <b>${H(d.title)}</b>. The one it came from is kept, so you can change it again or go back. What you’ve earned stays earned.</p>`:`<label class="import-type">Save it to <select id="rem-to"><option value="new" ${rem.to==='new'?'selected':''}>A new game in my backlog</option>${d.games.map(g=>`<option value="${g.id}" ${rem.to===String(g.id)?'selected':''}>${H(g.title)}${g.guide?' (has a guide)':''}</option>`).join('')}</select></label>`}
+ <section class="panel make-part"><h2>Build it</h2><p>It gets the standard layout. ${d.art?'Your artwork comes along.':state.profile.steamgriddb?'Your dashboard looks for artwork.':''}</p>${rem.from.item?`<p>It takes the place of the guide on <b>${H(d.title)}</b>. The one it came from is kept, so you can change it again or go back. What you’ve earned stays earned.</p>`:`<label class="import-type">Save it to <select id="rem-to"><option value="new" ${rem.to==='new'?'selected':''}>A new game in my backlog</option>${d.games.map(g=>`<option value="${g.id}" ${rem.to===String(g.id)?'selected':''}>${H(g.title)}${g.guide?' (has a guide)':''}</option>`).join('')}</select></label>`}
  ${d.reads&&!d.trusted?'<p class="small muted">Nobody has checked this guide yet, so your version won’t read your save.</p>':''}
- <div class="make-actions"><button type="button" class="button button-primary" id="rem-build" ${rem.c?.count?'':'disabled'}>Build it</button><button type="button" class="button button-outline" id="rem-file">↓ Only the file</button>${d.back?`<button type="button" class="button button-outline" id="rem-back">${d.back==='before'?'Go back to the guide you had before':'Go back to the guide it came from'}</button>`:''}</div><div class="field-error" id="rem-error" role="alert"></div>
- <p class="small muted">Want something else entirely? <button type="button" class="subtle-link" data-rem-ai>Make a new one with my AI</button>${d.reads?', and keep the automatic ticking':''}.</p></section></div>`;
+ <div class="make-actions"><button type="button" class="button button-primary" id="rem-build" ${rem.c?.count?'':'disabled'}>Build it</button><button type="button" class="button button-outline" id="rem-file">↓ Only the file</button>${d.back?`<button type="button" class="button button-outline" id="rem-back">${d.back==='before'?'Go back to the guide you had before':'Go back to the guide it came from'}</button>`:''}</div><div class="field-error" id="rem-error" role="alert"></div></section></div>`;
 }
 document.addEventListener('click',e=>{
  const hit=s=>e.target.closest?.(s);let b;
  if(b=hit('[data-remake]')){remakeFrom({ready:b.dataset.remake});return}
  if(state.page!=='remake')return;
+ if(hit('[data-rem-back]')){if(rem.from.ready)return openReady(+rem.from.ready);location.href='/walkthrough/'+rem.from.item;return}
+ if(hit('[data-rem-ask]')){rem.ask=true;return render()}
+ if(hit('[data-rem-way="hand"]')){rem.ask=false;render();scrollTo({top:0});return}
  if(b=hit('[data-rem-open]')){const k=b.dataset.remOpen;rem.open.has(k)?rem.open.delete(k):rem.open.add(k);return drawRemake()}
  if(b=hit('[data-rem-keep]')){rem.anyway.add(b.dataset.remKeep);return void countRemake()}
  if(b=hit('[data-rem-drop]')){rem.anyway.delete(b.dataset.remDrop);return void countRemake()}
  if(b=hit('[data-rem-type]')){const t=rem.d.types.find(x=>x.id===b.dataset.remType);rem.anyway.clear();rem.out=new Set(t?rem.d.rows.filter(r=>!t.labels.includes(r.label)).map(r=>r.id):[]);rem.add=new Set(t?.id==='completionist'?rem.d.left.map(r=>r.id):[]);drawRemake();return void countRemake()}
- if(hit('[data-rem-again]')){rem={...freshRemake(),from:rem.done.id?{item:String(rem.done.id)}:rem.from};return render()}
- if(b=hit('[data-rem-ai]')){const d=rem.d,from=rem.from,item=from.item&&state.items.find(i=>String(i.id)===from.item),g=from.ready&&shared.list?.find(x=>x.n===+from.ready),title=item?.title||d?.title||g?.game||'';return void busyButton(b,async()=>{if(d?d.reads&&d.trusted:true)await (from.item?mapPost({do:'take',item:from.item}):mapPost({do:'ready',n:+from.ready,game:title})).catch(()=>{});ownVersion(title,item?.attrs.platform||g?.platform||'')})}
+ if(hit('[data-rem-again]')){rem={...freshRemake(),ask:false,from:rem.done.id?{item:String(rem.done.id)}:rem.from};return render()}
+ if(b=hit('[data-rem-ai],[data-rem-way="ai"]')){const d=rem.d,from=rem.from,item=remakeItem(),g=remakeGuide(),title=item?.title||d?.title||g?.game||'';return void busyButton(b,async()=>{if(d?d.reads&&d.trusted:true)await (from.item?mapPost({do:'take',item:from.item}):mapPost({do:'ready',n:+from.ready,game:title})).catch(()=>{});ownVersion(title,item?.attrs.platform||shortPlatform(g?.platform),{from:from.item?'item:'+from.item:'ready:'+from.ready,by:(d?.by||g?.by||'').replace(/,? with AI$/,'')})})}
  const fail=err=>{const x=$('#rem-error');if(x)x.textContent=err.message;else toast(err.message,true)};
  if(b=hit('#rem-file'))return void busyButton(b,async()=>{try{const r=await api('/remake',{method:'POST',body:JSON.stringify({do:'build',to:'file',...remakeBody()})}),a=document.createElement('a'),u=URL.createObjectURL(new Blob([r.html],{type:'text/html'}));a.href=u;a.download=r.file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('It’s in your downloads')}catch(err){fail(err)}});
  const take=r=>{const n=state.items.findIndex(x=>x.id===r.item.id);n<0?state.items.unshift(r.item):state.items[n]=r.item};
  if(b=hit('#rem-back')){if(confirm('Go back to it? Your own version is taken away. What you’ve earned stays earned.'))busyButton(b,async()=>{try{const r=await api('/remake',{method:'POST',body:JSON.stringify({do:'back',...rem.from})});take(r);rem.done={id:r.item.id,text:'That guide is back.'};render()}catch(err){fail(err)}});return}
  if(b=hit('#rem-build')){
   const to=rem.from.item?null:rem.to==='new'?'new':+rem.to,had=to&&to!=='new'&&rem.d.games.find(g=>g.id===to)?.guide;if(had&&!confirm('That game has a guide already. Put this one in its place? The old one is kept, and you can go back to it.'))return;
-  busyButton(b,async()=>{try{const r=await api('/remake',{method:'POST',body:JSON.stringify({do:'build',...remakeBody(),...(to?{to}:{})})});take(r);rem.done={id:r.item.id,moved:r.moved,auto:r.auto,text:`Built: ${fmt(r.count)} achievements, ${remG(r.total)}.`};render();scrollTo({top:0})}catch(err){fail(err)}})}
+  busyButton(b,async()=>{try{const r=await api('/remake',{method:'POST',body:JSON.stringify({do:'build',...remakeBody(),...(to?{to}:{})})});take(r);rem.done={id:r.item.id,moved:r.moved,auto:r.auto,text:`Built: ${fmt(r.count)} achievements, ${remG(r.total)}.`};if(r.art_wanted&&state.profile.steamgriddb)addGuideArt({id:r.item.id,name:r.item.title});render();scrollTo({top:0})}catch(err){fail(err)}})}
 });
 document.addEventListener('change',e=>{
  const t=e.target;if(state.page!=='remake'||!rem.d)return;

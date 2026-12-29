@@ -3,7 +3,7 @@
 (() => {
   if (window.GuidePad || !document.querySelector('[data-view="path"]')) return;
   /*PAD*/
-  const at = s => document.querySelector(s), views = () => [...document.querySelectorAll("[data-view]")].map(b => ({key: b.dataset.view, name: b.textContent.trim()})), open = () => at("dialog[open]");
+  const at = s => document.querySelector(s), views = () => [...document.querySelectorAll("[data-view]")].map(b => ({key: b.dataset.view, name: (b.firstChild?.textContent || b.textContent).trim()})), open = () => at("dialog[open]");
   const style = document.createElement("style");
   style.textContent = `.padbar,.padtip{display:none}
   body.pad .padbar{display:flex;flex-wrap:wrap;gap:5px 13px;position:fixed;left:14px;bottom:14px;z-index:50;max-width:min(690px,calc(100vw - 28px));box-sizing:border-box;padding:9px 15px;border-radius:14px;background:#1f1416;color:#f6efe9;font-size:13px;box-shadow:0 10px 30px rgba(20,10,10,.3);pointer-events:none}

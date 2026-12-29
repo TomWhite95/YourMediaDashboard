@@ -157,7 +157,9 @@ A guide can read your game's save and tick what you've done. **This is experimen
 
 ## Make my own version of a guide
 
-Any game guide can be made your own, without AI. Press **Make my own version** above a guide you have, or in the [ready-made list](../../../issues?q=is%3Aissue+label%3Aguide-verified).
+Any game guide can be made your own. Press **Make my own version** in a guide's **Options**, or on one in the [ready-made list](../../../issues?q=is%3Aissue+label%3Aguide-verified). It asks how you'd like to do it.
+
+**Without AI**
 
 1. Untick what you don't want: a whole group, or single things inside it. If the guide says what everything is, there are quick starts such as **Main Story**.
 2. The top of the page keeps count of the achievements, and of how many still tick themselves. It's always 1000 G.
@@ -166,8 +168,13 @@ Any game guide can be made your own, without AI. Press **Make my own version** a
 - **What needs something you left out goes too.** "Finish every chapter with every minikit" can't be earned without the minikits. The page says which ones went and why, and you can keep them anyway.
 - **Nothing is lost.** What you've earned stays earned. The guide it came from is kept, so **Change it** starts from the whole guide again, with your choices as you left them. You can also go back.
 - **It still ticks itself** if the guide did. It asks whether what your save says looks right before you turn it on.
+- **It gets the standard layout.** The artwork comes along, and the guide's own sections become its tabs, next to **Path**. If the guide has no artwork, your dashboard looks for some, as it does for a new guide.
 - **It only uses what's in the guide.** It never makes anything up. If a guide's list can't be read, it says so.
 - **Adding things** works with guides that carry them. When you make a guide with your AI, tick **Keep what's left out in a box** (experimental). What the guide doesn't use then comes along, out of sight, and you can tick it here later.
+
+**With my AI**
+
+Say what you'd like instead, such as "more about exploring, no minikits, and funnier". Your AI gets the guide itself and what you wrote, so what you don't mention stays, and so do your ticks. The pictures aren't sent, and your dashboard puts them back when you add the new guide. It keeps the style it has, unless you tick **Give it another style**.
 
 If you share your version, its maker stays credited in **Settings & corrections**.
 

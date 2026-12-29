@@ -114,7 +114,7 @@ async function saveGuide(){
  if(!item&&!name)throw Error(`Type the name of the ${guideKind(r)==='shows'?'show':'game'} first.`);
  if(!item){item=(await api('/items',{method:'POST',body:JSON.stringify({type:guideKind(r),title:name,attrs:{status:'Backlog'}})})).item;state.items.unshift(item);inbox.target=String(item.id)}
  const d=await api(`/items/${item.id}/walkthrough`,{method:'POST',body:JSON.stringify({filename:r.filename,data:r.data})});state.items[state.items.findIndex(i=>i.id===item.id)]=d.item;
- if(make.sent&&sameGame(make.game)===sameGame(item.title)){Object.assign(make,{game:'',platform:'',platformMine:false,step:1,scope:'base',dlc:'',upgrade:null,sent:false,later:false});forgetGame('')}  // it's made: the next one starts empty
+ if(make.sent&&sameGame(make.game)===sameGame(item.title)){Object.assign(make,{game:'',platform:'',platformMine:false,step:1,scope:'base',dlc:'',upgrade:null,basis:null,sent:false,later:false});forgetGame('')}  // it's made: the next one starts empty
  if(r.id&&inbox.here)api('/guides/found/'+r.id,{method:'DELETE',body:'{}'}).catch(()=>{});
  inbox={...inbox,card:null,item:'',before:'',found:inbox.found.filter(f=>f.id!==r.id),done:{id:item.id,title:item.title,state:item.type==='games'&&feature('achievements')?'checking':'plain'}};render();window.scrollTo({top:0});
  if(d.art_wanted&&state.profile.steamgriddb)addGuideArt({id:item.id,name:item.title});
@@ -145,7 +145,7 @@ function guideInClick(e){
  if(hit('[data-seek-again]')){shared.list=null;shared.error='';seekDraw();loadShared();return true}
  if(hit('[data-seek-build]')||hit('[data-seek-make]')){
   const with_=Boolean(hit('[data-seek-make]')),mine=state.items.find(i=>i.id===seek.item&&i.title===seek.asked)||ownedGame(seek.asked);if(mine){with_?makeFor(mine.id):buildFor(mine.id);return true}
-  if(with_){Object.assign(make,{game:seek.asked,platform:'',steam:null,store:'',dlc:'',scope:'base',step:1,upgrade:null,sent:false,later:false,platformMine:false});forgetGame(seek.asked);navigate('make');return true}
+  if(with_){Object.assign(make,{game:seek.asked,platform:'',steam:null,store:'',dlc:'',scope:'base',step:1,upgrade:null,basis:null,sent:false,later:false,platformMine:false});forgetGame(seek.asked);navigate('make');return true}
   if(own.rows.length&&own.game!==seek.asked&&!confirm('Start a new one? The guide you were working on here is cleared.')){ownSet=true;navigate('build');return true}
   if(own.game!==seek.asked||!own.rows.length)newBuild({game:seek.asked});ownSet=true;navigate('build');return true;
  }

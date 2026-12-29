@@ -13,8 +13,8 @@ const things=n=>`${fmt(n)} ${n===1?'thing':'things'}`;
 const mapNote=o=>o?.note?`<p class="small muted">${H(o.note)}</p>`:'';
 
 // ---- "Make my own version" of a guide that ticks itself
-function ownVersion(title,platform=''){
- Object.assign(make,{game:title,platform,platformMine:Boolean(platform),step:1,scope:'base',dlc:'',upgrade:null,sent:false,later:false,save:false,map:true,mapFor:'',achievements:'custom'});forgetGame(title);mapOffer={key:'',is:null};offerFor(title,platform);navigate('make');
+function ownVersion(title,platform='',basis=null){
+ Object.assign(make,{game:title,platform,platformMine:Boolean(platform),step:1,scope:'base',dlc:'',upgrade:null,basis:null,sent:false,later:false,save:false,map:true,mapFor:'',achievements:'custom'});if(basis){if(make.basisWas!==basis.from)make.want='';Object.assign(make,{basis,basisWas:basis.from,restyle:false})}forgetGame(title);mapOffer={key:'',is:null};offerFor(title,platform);navigate('make');
 }
 // ---- after a session, only for games where the owner wants to be asked
 async function loadMapWaiting(){if(!feature('achievements'))return;try{const was=JSON.stringify(mapWaiting);mapWaiting=(await api('/maps/waiting')).games;if(JSON.stringify(mapWaiting)!==was&&state.page==='home'&&$('#modal-root').classList.contains('hidden')){const box=$('#map-banner');if(box)box.innerHTML=mapBanner()}}catch{}}

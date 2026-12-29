@@ -15,7 +15,7 @@ async function changeSamples(action){
 }
 
 // ------------------------------------------------------------------ guide styles
-let guideInfo=null,aiApps=null,make={game:'',platform:'',controller:false,automatic:false,separate:false,type:'',voice:'',ai:'',where:'',online:false,achievements:'custom',steam:null,store:'',dlc:'',site:'steam',own:false,save:false,step:1,scope:'base',upgrade:null,learnt:false,later:false,pickAi:false,sent:false,styleOpen:false,handOpen:false},makeJob=null,makeTimer=0;
+let guideInfo=null,aiApps=null,make={game:'',platform:'',controller:false,automatic:false,separate:false,type:'',voice:'',ai:'',where:'',online:false,achievements:'custom',steam:null,store:'',dlc:'',site:'steam',own:false,save:false,step:1,scope:'base',upgrade:null,basis:null,learnt:false,later:false,pickAi:false,sent:false,styleOpen:false,want:'',restyle:false,handOpen:false},makeJob=null,makeTimer=0;
 async function loadGuideInfo(){try{guideInfo=await api('/guides')}catch(e){guideInfo={error:e.message}}if(['make','settings','ask-ai'].includes(state.page))render()}
 const guideCards=(group,list,picked)=>`<div class="guide-cards" role="radiogroup">${list.map(o=>`<label class="guide-card"><input type="radio" name="${group}" value="${o.id}" ${o.id===picked?'checked':''}><b>${H(o.name)}</b><span>${H(o.text)}</span></label>`).join('')}</div>`;
 const guideName=(list,id)=>list.find(o=>o.id===id)?.name||'';
@@ -49,13 +49,13 @@ function makeStatus(){
  const steps=[...(j.state==='web'&&!makeUrl()?['Open your AI and start a new chat.']:[]),add,...(j.prefilled?[]:[`<button type="button" class="button button-outline" id="make-copy-2">Copy the message</button> and paste it into the same box.`]),`Wait until the ${thing} ${looseFiles()?'have':'has'} finished uploading, then press <b>Enter</b>.`];
  return `<div class="make-note good"><b>${j.state==='manual'?H(j.text):j.state==='web'&&!makeUrl()?'Three quick steps':`${name} is opening. ${j.prefilled?'Two':'Three'} quick steps:`}</b><ol class="quick-steps">${steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
 }
-function readMake(){const f=$('#make-form');if(!f)return make;for(const k of ['game','platform','dlc','achievements','store','scope'])if(f[k])make[k]=f[k].value;if(f.save){make.map=f.save.length?f.save.value==='map':false;make.save=f.save.length?f.save.value==='1':f.save.checked;make.later=f.save.length?f.save.value==='later':false}for(const [k,q] of [['styleOpen','.wiz-style'],['handOpen','.wiz-hand']])if($(q))make[k]=$(q).open;for(const k of ['controller','automatic','separate','online','box'])if(f[k])make[k]=f[k].checked;return make}
-const makeBody=()=>JSON.stringify({...make,...makeStyle(),...makeChoice(),steam:null,store:'',ai:makeKind(),automatic:make.automatic,separate:looseFiles()});
+function readMake(){const f=$('#make-form');if(!f)return make;for(const k of ['game','platform','dlc','achievements','store','scope'])if(f[k])make[k]=f[k].value;if(f.save){make.map=f.save.length?f.save.value==='map':false;make.save=f.save.length?f.save.value==='1':f.save.checked;make.later=f.save.length?f.save.value==='later':false}for(const [k,q] of [['styleOpen','.wiz-style'],['handOpen','.wiz-hand']])if($(q))make[k]=$(q).open;for(const k of ['want'])if(f[k])make[k]=f[k].value;for(const k of ['controller','automatic','separate','online','box','restyle'])if(f[k])make[k]=f[k].checked;return make}
+const makeBody=()=>JSON.stringify({...make,basis:'',...makeStyle(),...makeChoice(),steam:null,store:'',ai:makeKind(),automatic:make.automatic,separate:looseFiles()});
 const loadAiAppsIfNeeded=()=>{if(guideInfo?.can_open&&makeWhere()==='app'&&(!guideInfo.ai||make.changing))loadAiApps()};
 async function loadAiApps(){if(aiApps!==null||!guideInfo?.can_open)return;try{aiApps=(await api('/guides/apps')).apps}catch{aiApps=[]}if(['make','ask-ai'].includes(state.page)){readMake();render()}}
 function watchJob(){clearTimeout(makeTimer);makeTimer=setTimeout(async()=>{try{makeJob=await api('/guides/job')}catch{return watchJob()}
  const box=$('#make-status');if(box)box.innerHTML=makeStatus();if(makeJob.state==='working')watchJob();else{const b=$('#make-form [type=submit]');if(b)b.disabled=false}},600)}
-function makeFor(id){const i=state.items.find(x=>x.id===id);if(i)Object.assign(make,{game:i.title,platform:i.attrs.platform||'',steam:null,store:'',dlc:'',scope:'base',step:1,upgrade:null,sent:false,later:false,platformMine:false});forgetGame(i.title);if(officialFrom()==='steam')setTimeout(findSteamGame);makeJob=makeJob?.state==='working'?makeJob:null;navigate('make')}
+function makeFor(id){const i=state.items.find(x=>x.id===id);if(i)Object.assign(make,{game:i.title,platform:i.attrs.platform||'',steam:null,store:'',dlc:'',scope:'base',step:1,upgrade:null,basis:null,sent:false,later:false,platformMine:false});forgetGame(i.title);if(officialFrom()==='steam')setTimeout(findSteamGame);makeJob=makeJob?.state==='working'?makeJob:null;navigate('make')}
 
 // ------------------------------------------------------------------ import
 let importError='',imp=null,impTimer=0,impRun=0,impLast;

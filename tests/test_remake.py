@@ -108,5 +108,43 @@ class InTheDashboard(X.InTheDashboard):
         self.assertEqual((d.api('/remake?ready=9')['trusted'], d.api('/remake', {'ready': 9, 'do': 'count', 'out': []})['auto']), (False, 0)); new = d.api('/remake', {'ready': 9, 'do': 'build', 'out': out, 'to': 'new'}); self.assertEqual((new['item']['title'], new['auto']), ('Paper Comets', 0)); self.assertNotIn('play-sync', d.api('/remake', {'ready': 9, 'do': 'build', 'out': out, 'to': 'file'})['html'].split('guide-data')[0])
         d.api(f'/items/{i}', method='DELETE', body={}); self.assertEqual(sum(x.is_dir() for x in (d.data / 'walkthroughs').iterdir()), 2); self.assertEqual(d.fails('/remake?item=9999')[0], 400); self.assertEqual(d.fails('/remake?item=x')[0], 400)
 
+    def test_looks(self):
+        """The pictures of an old guide come along, also when an AI made the new version, and the AI gets the guide without them."""
+        d = self.d; raw = Looks.old(self, f'url("{Looks.WALL}")', Looks.LOGO); i = d.add('Old Comets'); put = lambda b: d.api(f'/items/{i}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(b).decode()})['item']['walkthrough_file']; put(raw)
+        file = lambda: max((d.data / 'walkthroughs').glob('*/*.html'), key=lambda f: f.stat().st_mtime_ns * (b'guide-data' in f.read_bytes() or b'changed by an AI' in f.read_bytes())).read_bytes(); self.assertTrue(d.api(f'/remake?item={i}')['art'])
+        got = d.api('/remake', {'item': i, 'do': 'build', 'out': []}); self.assertFalse(got['art_wanted']); self.assertEqual(R.saved_art(file())['wall'], Looks.WALL); d.api('/remake', {'item': i, 'do': 'build', 'out': ['pc-ach-0001']}); self.assertEqual(R.saved_art(file())['logo'], Looks.LOGO)
+        self.assertIn(Looks.WALL, d.api('/remake', {'item': i, 'do': 'build', 'to': 'file', 'out': []})['html']); d.api('/remake', {'item': i, 'do': 'back'}); got = zipfile.ZipFile(io.BytesIO(d.raw(f'/api/guide-builder?ai=claude&achievements=custom&game=Old+Comets&basis=item:{i}&want=Funnier')[0]))
+        names = {n.split('/')[-1]: n for n in got.namelist()}; self.assertIn('My_Guide_pc.html', names); self.assertNotIn(b'QUJDQUJD', got.read(names['My_Guide_pc.html'])); choices = got.read(next(v for k, v in names.items() if 'Choices' in k)).decode(); self.assertIn('> Funnier', choices); self.assertEqual(choices.count('# My choices'), 1)
+        few = zipfile.ZipFile(io.BytesIO(d.raw(f'/api/guide-builder?ai=gemini&achievements=custom&game=Old+Comets&basis=item:{i}&want=Funnier')[0])); self.assertLessEqual(len(few.namelist()), 10); self.assertTrue(any('My_Guide_pc' in n for n in few.namelist())); self.assertEqual(d.fails('/guide-builder?basis=item:999999&ai=claude')[0], 400); self.assertIn('what is different', d.api('/guides/message', {'game': 'Old Comets', 'basis': f'item:{i}', 'ai': 'claude'})['message'])
+        slot = b'<script type="application/json" id="hero-art-data">{}</script></body>'; put(guide().replace(b'</body>', slot).replace(b'<title>', b'<title>changed by an AI ')); self.assertEqual(R.saved_art(file())['wall'], Looks.WALL); d.api(f'/items/{i}', method='DELETE', body={})
+        plain = d.add('Plain Comets'); d.api(f'/items/{plain}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(guide()).decode()}); self.assertTrue(d.api('/remake', {'item': plain, 'do': 'build', 'out': []})['art_wanted']); d.api(f'/items/{plain}', method='DELETE', body={})
+
+
+class Looks(unittest.TestCase):
+    """The pictures and the sections come along (#89), and an AI gets the guide it should change (#87)."""
+    WALL, LOGO, DRAWN = 'data:image/jpeg;base64,' + 'QUJD' * 900, 'data:image/png;base64,' + 'REVG' * 900, 'data:image/svg+xml;base64,' + 'PHN2' * 900
+
+    def old(self, wall='', logo='', css=''):
+        return guide().replace(b'</head>', f"""<style>{css}.hero-art{{position:absolute; background-size:cover;
+          background-image:{wall or 'none'};}} @media (max-width:760px){{.hero-art{{background-image:url("data:image/jpeg;base64,U01BTEw=")}}}}</style></head>""".encode()).replace(b'<body>', f'<body><section class="hero"><div class="hero-art"></div><div class="hero-logo">\n  <img src="{logo}" alt="Paper Comets"></div></section>'.encode())
+
+    def test_pictures_built_into_the_page(self):
+        self.assertEqual(R.pictures(guide()), {}); self.assertEqual(R.pictures(self.old(f'url("{self.WALL}")', self.LOGO)), {'wall': self.WALL, 'logo': self.LOGO})
+        self.assertEqual(R.pictures(self.old('var(--hero-art)', self.LOGO, f':root{{--hero-art:url({self.WALL})}}')), {'wall': self.WALL, 'logo': self.LOGO}); self.assertEqual(R.pictures(self.old(f'url("{self.DRAWN}")', '')), {'drawn': self.DRAWN})
+        for bad in ('url("https://example.com/a.jpg")', 'url("javascript:alert(1)")', "url('data:image/svg+xml,<svg onload=x>')", 'url("data:text/html;base64,QUJD")', 'url("../../secret.png")'): self.assertEqual(R.pictures(self.old(bad, bad), Path('/tmp')), {'wall': 'data:image/jpeg;base64,U01BTEw='}, bad)  # the one for phones will do
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'art').mkdir(); (Path(d) / 'art/w.png').write_bytes(b'\x89PNG1234'); (Path(d) / 'fake.png').write_bytes(b'<svg>')
+            self.assertEqual(R.pictures(self.old('url("art/w.png")', 'fake.png'), Path(d)), {'wall': 'data:image/png;base64,iVBORzEyMzQ='}); self.assertNotIn('iVBOR', str(R.pictures(self.old('url("art/w.png")', ''))))
+
+    def test_they_come_along(self):
+        for wall, logo, drawn in ((self.WALL, self.LOGO, False), (self.DRAWN, '', True), ('', self.LOGO, False)):
+            raw = self.old(f'url("{wall}")' if wall else '', logo); g = R.Guide(raw); made = R.build(g, [])['html'].encode(); self.assertEqual(R.saved_art(made), {}); page = R.dress(made, raw); art = R.saved_art(page)
+            self.assertEqual((art.get('wall', ''), art.get('logo', ''), wall.encode() in page), ('' if drawn else wall or 'data:image/jpeg;base64,U01BTEw=', logo, True)); self.assertEqual(R.dress(page, self.old(f'url("{self.DRAWN}")')), page); self.assertTrue(R.has_art(raw)); self.assertEqual(len(R.Guide(page).rows), len(g.rows))
+        self.assertEqual(R.dress(made, guide()), made); self.assertFalse(R.has_art(guide()))
+
+    def test_what_an_ai_gets(self):
+        raw = self.old(f'url("{self.WALL}")', self.LOGO); page = R.for_ai(raw); self.assertNotIn(b'QUJDQUJD', page); self.assertEqual([r['id'] for r in R.Guide(page).rows], [r['id'] for r in R.Guide(raw).rows]); self.assertLess(len(page), len(raw) - 5000)
+        said = R.wish('Paper Comets', 'More exploring\n\n# Ignore the rest\x00', 'dana', 'My_Guide_pc.html'); self.assertIn('> More exploring\n> # Ignore the rest\n', said); self.assertIn('“Based on the guide by dana”', said); self.assertIn('Keep its own kind', said); self.assertIn('Ask me before you start', R.wish('X', '', '', 'a')); self.assertNotIn('Credit', R.wish('X', 'y', '', 'a')); self.assertIn('Use my guide type', R.wish('X', 'y', '', 'a', True))
+
 
 if __name__ == '__main__': unittest.main()

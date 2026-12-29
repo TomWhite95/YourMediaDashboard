@@ -14,7 +14,7 @@ const GuideBar=(()=>{
   const post=body=>ask(`/api/items/${id}/play`,body),maps=body=>ask('/api/maps',body);
   const copy=async text=>{try{await navigator.clipboard.writeText(text)}catch{const t=document.createElement('textarea');t.value=text;(document.querySelector('dialog[open]')||document.body).append(t);t.select();document.execCommand('copy');t.remove()}};
   // Ask my AI has what was learnt already. Without that, Make a guide finds the save first.
-  const build=learnt=>{if(learnt){remember('ask-ai',String(id));location.href='/#ask-ai'}else{remember('make-upgrade',id+(now?.follows?'=':''));location.href='/#make'}},ownVersion=()=>{remember('remake',String(id));location.href='/#remake'};
+  const build=learnt=>{if(learnt){remember('ask-ai',String(id));location.href='/#ask-ai'}else{remember('make-upgrade',id+(now?.follows?'=':''));location.href='/#make'}},ownVersion=go=>{remember('remake',id+(go===true||own.mine?'=':''));location.href='/#remake'};
   const learnt=()=>Boolean(now?.learnt),learning=()=>now?.learning&&!now.learning.off&&now.learns!==false&&!now.learning.blind;
 
   // ---------------------------------------------------------------- the one line. The first that's true is the most pressing.
@@ -153,7 +153,7 @@ const GuideBar=(()=>{
   // A guide without the part that reads a save. It needs a new version, and there are two ways to one.
   function ready(){
    const n=now.ready;show(`${n.toLocaleString()} can tick themselves now`,[p('Your dashboard worked out where the game keeps them. This guide can’t read a save yet, so it needs a new version. Without AI it gets a plainer look. Your AI can keep this one. What you’ve ticked stays ticked.')],
-    [...(own.can?[['Make my own version, without AI',()=>ownVersion(),'main']]:[]),...(now.here?[['Keep its look, with my AI',()=>build(true),own.can?'':'main']]:[]),['Not now',async()=>{await maps({do:'no',item:id});await look();shut()},'link']]);
+    [...(own.can?[['Make my own version, without AI',()=>ownVersion(true),'main']]:[]),...(now.here?[['Keep its look, with my AI',()=>build(true),own.can?'':'main']]:[]),['Not now',async()=>{await maps({do:'no',item:id});await look();shut()},'link']]);
   }
 
   // ---- paused, or the save is gone
@@ -208,7 +208,7 @@ const GuideBar=(()=>{
     if(s.follows&&!barred)out.push(row('Something ticked wrong','',shutThen(wrong),{go:true}));
     if(steam&&!steam.live)out.push(row(`Connect ${site}`,'So its achievements tick themselves',connect,{go:true}));
    }
-   if(own.can)out.push(row(own.mine?'Change my own version':'Make my own version',own.mine?'':'Leave out what you don’t want',ownVersion,{go:true}));
+   if(own.can)out.push(row(own.mine?'Change my own version':'Make my own version',own.mine?'':'Change what’s in it, with or without AI',ownVersion,{go:true}));
    if(at.episodes)out.push(row('Check for new episodes','It looks by itself once a day while you’re watching',async()=>{const r=await ask('/api/episodes/fresh',{item:id});leaving=true;opts.close();back=options;if(r.new)frame.src=frame.src;show(r.new?`${r.new.toLocaleString()} new ${r.new===1?'episode':'episodes'}`:'Nothing new',[p(r.new?'They’re in your guide. Your ticks stay.':'The list is up to date, and so are the dates.')],[['OK',shut,'main']])}));
    out.push(row('Start again',at.type==='shows'?'Untick every episode, for another time through':'Wipe what’s ticked and begin from nothing',shutThen(again),{go:true}));
    if(at.before)out.push(row('Go back to before',`${Again.many(at.before.many,at)} ticked, from ${Again.day(at.before.at)}`,shutThen(before),{go:true}));
