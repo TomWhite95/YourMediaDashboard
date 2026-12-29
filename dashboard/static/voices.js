@@ -2,7 +2,7 @@
 'use strict';
 const voiceShop={mine:[],moods:{},page:'list',list:null,error:'',q:'',open:'',busy:false,group:'',text:''};
 // The choice of voice, wherever one is asked for, with the way to more of them.
-const voicePick=(group,list,picked)=>`<div class="voice-pick" data-voice-group="${group}">${guideCards(group,list,picked)}<button type="button" class="subtle-link" data-voices="${group}">＋ Get more voices</button></div>`;
+const voicePick=(group,list,picked)=>`<div class="voice-pick" data-voice-group="${group}">${guideCards(group,list,picked)}<button type="button" class="subtle-link" data-voices="${group}">${mark('plus')} Get more voices</button></div>`;
 const voiceSample=(v,n=2)=>[...(v.lines.story||[]),...(v.lines.side||[]),...(v.lines.challenge||[])].filter(l=>!l.includes('{')).slice(0,n);
 const voiceFill=l=>H(l).replace(/\{(boss|level|hero|game)\}/g,(m,k)=>`<i>${{boss:'the boss',level:'the level',hero:'the hero',game:'the game'}[k]}</i>`);
 

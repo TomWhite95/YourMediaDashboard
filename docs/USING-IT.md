@@ -28,7 +28,7 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Make it your colour.** Pick a main colour and a background in **Settings → Look** and the whole dashboard follows. **Return to creator's** brings the original look back.
 
-**Dark mode.** Press ☾ at the top, or choose **Light**, **Dark** or **Same as my device** in **Settings → Look**. Your guides, wishlist and Your Overlay follow, and your own colours still count. Tick **Use these colours in my guides too** to dress every guide like your dashboard.
+**Dark mode.** Press the moon at the top, or choose **Light**, **Dark** or **Same as my device** in **Settings → Look**. Your guides, wishlist and Your Overlay follow, and your own colours still count. Tick **Use these colours in my guides too** to dress every guide like your dashboard.
 
 **Statuses your way.** Every status has its own colour. Pick one of five sets in **Settings → Look**, or choose each colour yourself. Make your own statuses too, such as "Replaying" or "100% done", and say which usual one each counts as, so your totals stay right.
 
@@ -90,14 +90,14 @@ What you have on the go, on your home page: **Active Games**, **Active TV**, **A
 When the next episode of a show is out, the card says so. Tick it there and it's marked in your guide. Finish the last one, and it asks whether to mark the show as complete. More episodes still to come? Then it waits.
 
 ## Calendar and Watchlist
-**Calendar**, in the menu, shows what's coming: new episodes, and release dates of anything on a waiting list. That's your **Watchlist** for films and shows, your **Reading List** for books, and your **Wishlist** for games. Each library has its own calendar as well.
+**Calendar**, a tab in each library, shows what's coming: new episodes, and release dates of anything on a waiting list. That's your **Watchlist** for films and shows, your **Reading List** for books, and your **Wishlist** for games. Choose **Everything** to see all your libraries in one.
 
 Dates are looked up once a day. Under the calendar you can make that twice a day, once a week or only when you ask, and choose your country. Films, books and games come from Wikidata, which doesn't know every date; for films, a free TMDB key helps a lot. If a date is missing or wrong, type your own as the **Release date** of that entry.
 
 **Shows** has one more tab: **Unwatched Episodes**. It lists each show you're watching with only its next episode. Tick it, and the one after takes its place.
 
 ## What next?
-For when you can't decide.
+For when you can't decide. Press **What should I play?** (or read, or watch) on a library page.
 
 - **For my mood.** Choose up to three moods, such as **Familiar and cosy** or **Finish what I started**, and it suggests three things you already have, with its reasons. It goes by genre, categories, length, your ratings and how long something has been waiting. Entries with no genre can be looked up from there.
 - **Surprise me.** One at random from your backlog. Every library also has a **Pick one for me** button, which follows the filters you have on.
@@ -112,7 +112,7 @@ For shows, put seasons after the name, such as `1-5`, `season 3` or `all seasons
 
 > **⚠ This is experimental, so download a backup first.** It's new and may have bugs.
 
-Want to track board games, music or comics? Press **＋ Add new library** in the menu.
+Want to track board games, music or comics? Press **Add a library** in the menu.
 
 1. Start from board games, music, comics, anime, podcasts, or nothing at all.
 2. Name it, and choose its emoji.
@@ -160,9 +160,9 @@ Each person runs their own copy. One of you presses **Make a code**, and the oth
 
 Seen something you like? **＋ Add to mine** copies it into your own library: you choose the details, cover, notes and walkthrough. Played or watched it together? **Import all** brings the same status, hours and dates too, but never their rating or notes.
 
-**You choose what each friend sees.** Under **Settings → Friends**, pick the libraries for each one, also while you're linking up. Anything can be made **🔒 private**, one entry or many at once: no friend sees it, its guide or its score.
+**You choose what each friend sees.** Under **Settings → Friends**, pick the libraries for each one, also while you're linking up. Anything can be made **private**, one entry or many at once: no friend sees it, its guide or its score.
 
-The home page shows what each of you unlocked and finished lately, in every library you share. Choose which ones count under **Settings → Look**. Every part folds, and your championships are next to your friends.
+**Latest unlocks** has what each of you unlocked and finished lately, with everybody in one list. Six unlocks in one evening are one row: press it to see them all. The newest three are on your home page, and **See all** opens the rest, where you can pick one person. Choose which libraries count under **Settings → Look**. Every part of the home page folds, and your championships are next to your friends.
 
 | How to be reachable | Cost | Encrypted |
 |---|---|---|

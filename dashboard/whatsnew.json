@@ -18,6 +18,20 @@
    "What ticks itself is a list of your games now: how much of each one ticks itself, and whether there’s something for you to do.",
    "Everything else about a game is on its own page, under Advanced: the full list, renaming, taking out a wrong one, sharing, and whether it may ask you about new things."
   ]},
+  {"name": "Ready-made guides", "points": [
+   "The ones you haven’t got a guide for come first. Every card says the same few things: the platform, how many achievements, and whether it ticks itself.",
+   "Press a name, or Look, for everything else on a page of its own: what ticks itself, how much was tested, what you need and who made it. Make my own version is there too.",
+   "Three filters stay out. The rest is behind Filters, which says how many guides you’d get."
+  ]},
+  {"name": "Latest unlocks", "points": [
+   "Six unlocks in one evening are one row now, not six. Press it to see them all.",
+   "You and all your friends are in one list, newest first, with the date said once above each day. What you’ve each finished is in it too.",
+   "The newest three are on your home page, and See all opens the rest. Pick somebody at the top to see only them."
+  ]},
+  {"name": "The menu and its icons", "points": [
+   "One set of icons, drawn the same way, in the colour of the text. They’re the same on every PC and follow dark mode and your own colours. Emoji you picked yourself stay.",
+   "The menu is shorter. What next? is the button What should I play? on a library page, and the calendar is a tab there, with Everything to see all your libraries in one. Old links still work."
+  ]},
   {"name": "Small fixes", "points": [
    "A guide and your dashboard say the same percentage now. Both round down, so 100% only ever means finished. Some of your percentages may be 1 lower than before.",
    "The magnifying glass sits in the middle of every search box.",

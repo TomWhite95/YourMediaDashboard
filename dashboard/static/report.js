@@ -12,7 +12,7 @@ function reportBox(){
  if(!report.version)api('/status').then(s=>{report.version=s.version;reportPreview()}).catch(()=>{});
  const bug=report.kind==='bug';
  const choice=(k,icon,name,text)=>`<button type="button" class="choice-card ${report.kind===k?'on':''}" data-report-kind="${k}" aria-pressed="${report.kind===k}"><span aria-hidden="true">${icon}</span><b>${name}</b><small>${text}</small></button>`;
- return `<div class="report-choices">${choice('bug','🐞','Something is broken','It doesn’t work, or not the way it should')}${choice('idea','💡','I have an idea','Something new, or something better')}</div>
+ return `<div class="report-choices">${choice('bug',mark('bug'),'Something is broken','It doesn’t work, or not the way it should')}${choice('idea',mark('bulb'),'I have an idea','Something new, or something better')}</div>
  ${!report.kind?'':`<section class="panel make-part"><form id="report-form"><label for="report-title">In one line</label><input id="report-title" maxlength="140" required value="${H(report.title)}" placeholder="${bug?'e.g. The cover search shows nothing':'e.g. Sort books by series'}">
  <label for="report-a">${bug?'What happens?':'What would you like?'}</label><textarea id="report-a" rows="5" maxlength="3000" required>${H(report.a)}</textarea>
  <label for="report-b">${bug?'What did you do, and what did you expect?':'Why, or how could it work?'} <span class="muted">(optional)</span></label><textarea id="report-b" rows="4" maxlength="2000">${H(report.b)}</textarea>

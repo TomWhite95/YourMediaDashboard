@@ -39,7 +39,7 @@ function guidesPage(){
  <form id="seek" class="seek"><label for="seek-q">What are you playing?</label><div class="seek-row">${combo('seek-q','maxlength="150" placeholder="Type a game"',seek.q,[['Your games',totals('games').map(i=>i.title).sort((a,b)=>a.localeCompare(b))]])}<button class="button button-primary" type="submit">Find a guide</button></div><p id="seek-top" role="status">${seekTop()}</p></form>
  <div id="seek-body">${seekBody()}</div>${also('end')}`;
 }
-const guidesBack=()=>state.page==='ask-ai'&&ask.id?`<a class="subtle-link guides-back" href="/walkthrough/${ask.id}">← Back to the guide</a>`:state.page==='maps'&&mapShown.game?'<button type="button" class="subtle-link guides-back" data-map-list>← What ticks itself</button>':'<button type="button" class="subtle-link guides-back" data-to="guides">← Guides</button>';
+const guidesBack=()=>state.page==='ask-ai'&&ask.id?`<a class="subtle-link guides-back" href="/walkthrough/${ask.id}">← Back to the guide</a>`:state.page==='maps'&&mapShown.game?'<button type="button" class="subtle-link guides-back" data-map-list>← What ticks itself</button>':state.page==='find-guide'&&shared.one?'<button type="button" class="subtle-link guides-back" data-ready-list>← Ready-made guides</button>':'<button type="button" class="subtle-link guides-back" data-to="guides">← Guides</button>';
 
 // ---- guides waiting in Downloads
 function foundGuides(){

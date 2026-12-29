@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent / 'dashboard')]
 import gamemap as G, playsync as P, savekit as K, saverows as R, undo as U
-import test_learn as Learn, test_maps as X, test_play as Play, test_remake as Own
+import test_dashboard as T, test_learn as Learn, test_maps as X, test_play as Play, test_remake as Own
 
 
 class Quests:
@@ -135,6 +135,44 @@ class InTheDashboard(X.InTheDashboard):
         self.assertEqual({x['id'] for x in play(do='got', text='Here you go:\n```json\n' + block(more) + '\n```')['matches']}, set(new[:2])); self.assertEqual(got()['auto'], can); play(do='add', skip=[new[1]]); now = got(); self.assertEqual((now['auto'], now['on'], now['state']), (can + 1, True, 'learning'))
         play(do='off'); self.assertEqual(play(do='got', text=block(more)), {'off': True}); self.assertEqual((got()['state'], play()['on']), ('off', False))  # not on: it goes in, and turning it on asks the usual question
         d.api('/maps', {'do': 'drop', 'game': 'Paper Comets'})
+
+
+class Lately(unittest.TestCase):
+    """Latest unlocks: everybody in one list, and only what a friend shares."""
+    @classmethod
+    def setUpClass(cls): cls.me, cls.ada, cls.bo = (T.Dashboard(n) for n in ('Jess', 'Ada', 'Bo')); cls.me.api('/friends/address', {'url': f'http://127.0.0.1:{cls.me.peer}/', 'open_port': False})
+    @classmethod
+    def tearDownClass(cls):
+        for d in (cls.me, cls.ada, cls.bo): d.close()
+
+    def test_everybody_in_one_list(self):
+        me, ada, bo = self.me, self.ada, self.bo; mine = me.add('Salt Harbour'); me.guide(mine, [('One', 10), ('Two', 20.5)]); me.add('A Book', type='books', status='Completed', completed_date='2026-05')
+        for d, g in ((ada, 'Night Shift'), (bo, 'Low Tide')): d.guide(d.add(g), [(f'{g} 1', 15)])
+        secret = ada.add('Hush', private='yes', status='Completed', completed_date='2026-06-01'); ada.guide(secret, [('Nobody knows', 5)]); bo.add('A Film', type='movies', status='Completed', completed_date='2026-07-01')
+        for d in (ada, bo): d.api('/friends/accept', {'code': me.api('/friends/invite', {'name': 'x'})['code']}); d.api(f"/friends/{d.api('/friends')['friends'][0]['id']}/sync", {})
+        people = me.api('/unlocks')['people']; self.assertEqual([p['name'] for p in people], ['Jess', 'Ada', 'Bo']); self.assertEqual(people[0]['id'], 'self'); self.assertEqual({(u['title'], u['achievement'], u['points']) for u in people[0]['unlocks']}, {('Salt Harbour', 'One', 10), ('Salt Harbour', 'Two', 20.5)})
+        self.assertEqual([(f['title'], f['type'], f['date']) for f in people[0]['finished']], [('A Book', 'books', '2026-05')]); self.assertEqual({u['achievement'] for u in people[1]['unlocks']}, {'Night Shift 1'}); self.assertNotIn('Hush', json.dumps(people)); self.assertEqual([f['title'] for f in people[2]['finished']], ['A Film'])
+        self.assertTrue(all(u['date'] for p in people for u in p['unlocks'])); self.assertEqual(len(me.api('/unlocks?most=1')['people'][0]['unlocks']), 1)
+        self.assertEqual(me.api(f'/unlocks?about={mine}'), {'about': {}}); own = me.add('Own'); page = Own.guide(); me.api(f'/items/{own}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(page).decode()}); about = me.api(f'/unlocks?about={own}')['about']; self.assertTrue(about and all(isinstance(v, str) and v for v in about.values())); self.assertEqual(me.api('/unlocks?about=99999'), {'about': {}})
+        me.api('/profile', {'features': {'achievements': False, 'friends': True}}); people = me.api('/unlocks')['people']; self.assertEqual([len(p['unlocks']) for p in people], [0, 0, 0]); self.assertEqual(len(people[2]['finished']), 1); me.api('/profile', {'features': {'achievements': True, 'friends': False}}); self.assertEqual(len(me.api('/unlocks')['people']), 1)
+
+
+class Icons(unittest.TestCase):
+    """One set of icons for everything the dashboard picks itself."""
+    HOME = Path(__file__).resolve().parent.parent / 'dashboard/static'
+
+    def test_every_icon_is_there(self):
+        import re
+        have = set(re.findall(r"(?:^|[,{\s])(\w+):'<", (self.HOME / 'marks.js').read_text(encoding='utf-8'))); self.assertGreater(len(have), 50); used = set(re.findall(r'data-mark="(\w+)"', (self.HOME / 'index.html').read_text(encoding='utf-8')))
+        for f in self.HOME.glob('*.js'):
+            if f.name != 'marks.js': used |= set(re.findall(r"\bmark\('(\w+)'\)", f.read_text(encoding='utf-8')))
+        moods = (self.HOME / 'moods.js').read_text(encoding='utf-8'); used |= set(re.findall(r"\{icon:'([^']*)'", moods)) | {'games', 'books', 'movies', 'shows'}; self.assertEqual(used - have, set())
+
+    def test_no_emoji_of_its_own(self):
+        import re
+        for f in [*self.HOME.glob('*.js'), self.HOME / 'index.html']:
+            for n, line in enumerate(f.read_text(encoding='utf-8').splitlines(), 1):
+                if 'const ICONS=' not in line: self.assertIsNone(re.search('[\U0001f300-\U0001faff]', line), f'{f.name}:{n}')
 
 
 if __name__ == '__main__': unittest.main(verbosity=2)

@@ -1,7 +1,7 @@
 /* Your Media Dashboard: the tabs on a library page, the calendar, and unwatched episodes. Dates are collected by app.py and
    releases.py on this PC. Loaded before app.js; everything here runs once app.js has started. */
 'use strict';
-const cal={data:null,busy:false,error:'',month:'',day:'',types:null},unw={data:null,error:''};
+const cal={all:false,data:null,busy:false,error:'',month:'',day:'',types:null},unw={data:null,error:''};
 const waitName=type=>state.profile.waiting?.[type]||'Wishlist';
 const isWaiting=i=>statusBase(i.attrs.status)==='Wishlist';
 const TABS={waiting:type=>waitName(type),calendar:()=>'Calendar',unwatched:()=>'Unwatched Episodes'};
@@ -10,7 +10,10 @@ function libraryTabs(type){
  const n=totals(type).filter(isWaiting).length;
  return `<div class="ach-tabs lib-tabs" role="tablist" aria-label="${H(names[type])}">${tabsOf(type).map(t=>`<button type="button" class="ach-tab ${state.libTab===t?'selected':''}" data-lib-tab="${t}" role="tab" aria-selected="${state.libTab===t}">${t==='all'?'Collection':H(TABS[t](type))}${t==='waiting'&&n?` <i>${fmt(n)}</i>`:''}</button>`).join('')}</div>`;
 }
-const libTabBody=type=>state.libTab==='calendar'?`<div id="calendar">${calendarBody([type])}</div>`:`<div id="unwatched">${unwatchedBody()}</div>`;
+const calTypes=()=>state.page==='calendar'||cal.all?builtIn():[state.page];
+const libTabBody=type=>state.libTab==='calendar'?`<div id="calendar">${calendarBody(calTypes())}</div>`:`<div id="unwatched">${unwatchedBody()}</div>`;
+// The calendar with every library in it is on the tab of each of them. Old links to it end up there.
+function calendarPlace(){const t=builtIn()[0];cal.all=true;return t?[t,'calendar']:['calendar','']}
 const calendarPage=()=>`${heading('Calendar','What’s coming: new episodes, and everything on your waiting lists.','✦ — COMING UP —')}<div id="calendar">${calendarBody(builtIn())}</div>`;
 const calendarOpen=()=>state.page==='calendar'||Boolean(names[state.page])&&state.libTab==='calendar';
 const unwatchedOpen=()=>state.page==='shows'&&state.libTab==='unwatched';
@@ -24,7 +27,7 @@ async function loadCalendar(){
  try{cal.data=await api('/calendar');cal.error=''}catch(e){cal.error=e.message}
  clearTimeout(loadCalendar.timer);if(calendarOpen()){calShow();if(cal.data?.left||cal.busy)loadCalendar.timer=setTimeout(loadCalendar,4000)}cal.busy=false;
 }
-function calShow(){const box=$('#calendar');if(box&&!box.querySelector('select:focus'))box.innerHTML=calendarBody(state.page==='calendar'?builtIn():[state.page])}
+function calShow(){const box=$('#calendar');if(box&&!box.querySelector('select:focus'))box.innerHTML=calendarBody(calTypes())}
 // Several episodes of one show on the same day are one line: a whole season often arrives at once.
 function calEvents(types){
  const out=new Map();
@@ -41,7 +44,7 @@ function calEvents(types){
 const coming=e=>e.date>localDate()?e.label:e.kind==='episode'?e.label:e.label==='Comes out'?(e.date===localDate()?'Out today':'Out now'):e.label;
 function calRow(e){
  const i=state.items.find(x=>x.id===e.item);
- return `<div class="cal-row ${e.seen?'seen':''}" data-entry="${e.item}" role="button" tabindex="0">${i&&cover(i,'recent-cover')||`<span class="recent-placeholder" aria-hidden="true">${emoji[e.type]}</span>`}<div><b>${H(e.title)}${i&&seasonName(i)&&e.kind!=='episode'?`, ${H(seasonName(i).toLowerCase())}`:''}</b><small>${H(coming(e))}${e.own?' · your own date':''}</small></div>${e.seen?'<span class="pill cal-seen">Watched</span>':`<span class="cal-kind" aria-hidden="true">${emoji[e.type]}</span>`}</div>`;
+ return `<div class="cal-row ${e.seen?'seen':''}" data-entry="${e.item}" role="button" tabindex="0">${i&&cover(i,'recent-cover')||`<span class="recent-placeholder" aria-hidden="true">${typeMark(e.type)}</span>`}<div><b>${H(e.title)}${i&&seasonName(i)&&e.kind!=='episode'?`, ${H(seasonName(i).toLowerCase())}`:''}</b><small>${H(coming(e))}${e.own?' · your own date':''}</small></div>${e.seen?'<span class="pill cal-seen">Watched</span>':`<span class="cal-kind" aria-hidden="true">${typeMark(e.type)}</span>`}</div>`;
 }
 function calendarBody(all){
  if(!cal.data){return cal.error?`<p class="field-error">${H(cal.error)}</p>`:'<p class="guide-look"><i aria-hidden="true"></i>Getting your dates…</p>'}
@@ -53,14 +56,15 @@ function calendarBody(all){
  const until=addDays(today,120),next=events.filter(e=>e.date.length===10&&e.date>=today&&e.date<=until&&!e.seen),groups=[...new Set(next.map(e=>e.date))].slice(0,30);
  const later=events.filter(e=>e.date.length===10&&e.date>until&&!e.seen),vague=events.filter(e=>e.date.length<10&&e.date>=today.slice(0,e.date.length));
  const known=new Set((cal.data.events||[]).map(e=>e.item)),none=state.items.filter(i=>types.includes(i.type)&&isWaiting(i)&&!known.has(i.id)&&!isPast(i)),picked=cal.day&&monthOf(cal.day)===cal.month?by[cal.day]||[]:null;
- return `${all.length>1?`<div class="cal-types" role="group" aria-label="Show">${all.map(t=>`<button type="button" class="ach-period-button ${types.includes(t)?'selected':''}" data-cal-type="${t}" aria-pressed="${types.includes(t)}">${emoji[t]} ${H(names[t])}</button>`).join('')}</div>`:''}
+ const which=names[state.page]&&builtIn().length>1?`<div class="where-tabs" role="radiogroup" aria-label="Which dates">${[['',`Only ${H(names[state.page].toLowerCase())}`],['all','Everything']].map(([k,l])=>`<label><input type="radio" name="cal-all" value="${k}" ${Boolean(k)===cal.all?'checked':''}><span>${l}</span></label>`).join('')}</div>`:'';
+ return `${which}${all.length>1?`<div class="cal-types" role="group" aria-label="Show">${all.map(t=>`<button type="button" class="ach-period-button ${types.includes(t)?'selected':''}" data-cal-type="${t}" aria-pressed="${types.includes(t)}">${typeMark(t)} ${H(names[t])}</button>`).join('')}</div>`:''}
  <div class="cal-layout"><section class="panel cal-panel"><div class="ach-cal-tools"><button type="button" data-cal-move="-1" class="button button-outline" aria-label="Previous month">←</button><strong>${H(monthName(cal.month))}</strong><button type="button" data-cal-move="1" class="button button-outline" aria-label="Next month">→</button>${cal.month===thisMonth()?'':'<button type="button" class="subtle-link" data-cal-move="0">Today</button>'}</div>
  <div class="cal-grid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span class="cal-week">${x}</span>`).join('')}${days.join('')}</div>
  ${picked?`<div class="cal-picked"><h3>${H(dayName(cal.day))}</h3>${picked.map(calRow).join('')||'<p class="small muted">Nothing on this day.</p>'}</div>`:''}</section>
  <section class="panel cal-next"><h3>Coming up</h3>${groups.map(d=>`<h4>${H(dayName(d))}</h4>${next.filter(e=>e.date===d).map(calRow).join('')}`).join('')||`<p class="small muted">Nothing in the next few months.</p>`}
  ${later.length?`<details><summary>Later (${fmt(later.length)})</summary>${later.slice(0,80).map(e=>`<h4>${H(dayName(e.date))}</h4>${calRow(e)}`).join('')}</details>`:''}
  ${vague.length?`<h4>No exact day yet</h4>${vague.map(e=>calRow({...e,label:`${e.date.length===4?'Some time in '+e.date:labelDate(e.date)}`})).join('')}`:''}
- ${none.length?`<details><summary>No date found (${fmt(none.length)})</summary><p class="small muted">Know when it’s out? Open it, press <b>Edit entry</b> and fill in the release date.</p>${none.slice(0,80).map(i=>`<div class="cal-row" data-entry="${i.id}" role="button" tabindex="0">${cover(i,'recent-cover')||`<span class="recent-placeholder" aria-hidden="true">${emoji[i.type]}</span>`}<div><b>${H(i.title)}</b><small>${H(status(i))}</small></div></div>`).join('')}</details>`:''}</section></div>
+ ${none.length?`<details><summary>No date found (${fmt(none.length)})</summary><p class="small muted">Know when it’s out? Open it, press <b>Edit entry</b> and fill in the release date.</p>${none.slice(0,80).map(i=>`<div class="cal-row" data-entry="${i.id}" role="button" tabindex="0">${cover(i,'recent-cover')||`<span class="recent-placeholder" aria-hidden="true">${typeMark(i.type)}</span>`}<div><b>${H(i.title)}</b><small>${H(status(i))}</small></div></div>`).join('')}</details>`:''}</section></div>
  ${calendarFoot()}`;
 }
 // Something from years ago without a date isn't "coming".
@@ -77,7 +81,7 @@ async function loadUnwatched(){try{unw.data=(await api('/episodes/unwatched',{me
 function unwatchedBody(){
  if(!unw.data)return unw.error?`<p class="field-error">${H(unw.error)}</p>`:'<p class="guide-look"><i aria-hidden="true"></i>Looking through your guides…</p>';
  const row=s=>{const i=state.items.find(x=>x.id===s.item),e=s.next;if(!i)return '';
-  return `<li class="unw-row"><button type="button" class="unw-show" data-entry="${i.id}">${cover(i,'recent-cover')||`<span class="recent-placeholder" aria-hidden="true">${emoji.shows}</span>`}<span><b>${H(i.title)}</b><small>${fmt(s.done)} of ${fmt(s.total)} watched</small></span></button><div class="unw-next"><b>${e.n===null?'Special':`S${e.s} E${e.n}`}${e.title&&e.title!==`Episode ${e.n}`?` · ${H(e.title)}`:''}</b><small>${[e.date?labelDate(e.date):'',e.min?e.min+' min':''].filter(Boolean).join(' · ')}${s.left>1?`${e.date||e.min?' · ':''}${fmt(s.left-1)} more after this`:''}</small></div><label class="tick unw-tick"><input type="checkbox" data-ep-tick="${i.id}" data-ep-id="${H(e.id)}"><span>Watched</span></label><a class="subtle-link" href="/walkthrough/${i.id}" target="_blank" rel="noopener">Open guide ↗</a></li>`};
+  return `<li class="unw-row"><button type="button" class="unw-show" data-entry="${i.id}">${cover(i,'recent-cover')||`<span class="recent-placeholder" aria-hidden="true">${typeMark('shows')}</span>`}<span><b>${H(i.title)}</b><small>${fmt(s.done)} of ${fmt(s.total)} watched</small></span></button><div class="unw-next"><b>${e.n===null?'Special':`S${e.s} E${e.n}`}${e.title&&e.title!==`Episode ${e.n}`?` · ${H(e.title)}`:''}</b><small>${[e.date?labelDate(e.date):'',e.min?e.min+' min':''].filter(Boolean).join(' · ')}${s.left>1?`${e.date||e.min?' · ':''}${fmt(s.left-1)} more after this`:''}</small></div><label class="tick unw-tick"><input type="checkbox" data-ep-tick="${i.id}" data-ep-id="${H(e.id)}"><span>Watched</span></label><a class="subtle-link" href="/walkthrough/${i.id}" target="_blank" rel="noopener">Open guide ↗</a></li>`};
  const now=unw.data.filter(s=>s.status==='In-Progress'),rest=unw.data.filter(s=>s.status!=='In-Progress'),bare=activeEntries('shows').filter(i=>!ownEpisodes(i));
  return `<p class="small muted">The next episode of each show. Tick it, and the one after it takes its place.</p>${now.length?`<ul class="unw">${now.map(row).join('')}</ul>`:`<div class="empty-state"><div class="empty-symbol">✦</div><h3>You’re all caught up</h3><p>No unwatched episodes in the shows you’re watching.</p></div>`}
  ${rest.length?`<details class="unw-more" ${now.length?'':'open'}><summary>Shows you’re not in the middle of (${fmt(rest.length)})</summary><ul class="unw">${rest.map(row).join('')}</ul></details>`:''}
@@ -118,7 +122,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',async e=>{
  const t=e.target;
- if(t.dataset?.epTick){t.disabled=true;try{await markEpisode(+t.dataset.epTick,t.dataset.epId||'')}catch(x){t.checked=false;t.disabled=false;toast(x.message,true)}}
+ if(t.name==='cal-all'){cal.all=Boolean(t.value);calShow();$('[name=cal-all]:checked')?.focus()}
+ else if(t.dataset?.epTick){t.disabled=true;try{await markEpisode(+t.dataset.epTick,t.dataset.epId||'')}catch(x){t.checked=false;t.disabled=false;toast(x.message,true)}}
  else if(t.id==='cal-every'||t.id==='cal-country'){try{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({calendar:{every:$('#cal-every').value,country:$('#cal-country').value}})}));t.blur();toast('Saved');cal.busy=true;setTimeout(loadCalendar,1200)}catch(x){toast(x.message,true)}}
 });
 function libraryAt(tab){state.libTab=tab;state.filter='all';state.q='';stopPicking();history.replaceState(null,'','#'+state.page+(tab==='all'?'':'-'+tab));render()}

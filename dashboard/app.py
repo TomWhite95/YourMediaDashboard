@@ -1681,6 +1681,28 @@ def friends_like(kind):
    if 4<=stars<=5 and name not in have and (name not in best or stars>best[name]['rating']):best[name]={'title':shelf.line(i['title'],200),'rating':stars if stars%1 else int(stars),'genre':shelf.line(i.get('genre'),120),'creator':shelf.line(i.get('creator'),120) if kind!='shows' else '','year':shelf.line(i.get('year'),4),'who':friend['gamertag'] or friend['name']}
  return {'rows':sorted(best.values(),key=lambda r:(-r['rating'],r['title'].lower()))[:60]}
 
+def latest_news(most):
+ """What everybody unlocked and finished lately, me first, for the page Latest unlocks. Only what each friend shares."""
+ on=PROFILE.on('achievements');people=[]
+ with db() as c:
+  mine=[{'id':r['item_id'],'one':r['objective_id'],'title':r['game'][:300],'cover':bool(r['cover']),'achievement':r['title'][:300],'points':r['points'],'date':r['earned_at']} for r in c.execute('''SELECT a.item_id,a.objective_id,a.title,a.points,a.earned_at,i.title AS game,i.cover FROM achievement_unlocks a JOIN items i ON i.id=a.item_id
+   WHERE a.checked=1 AND i.type='games' ORDER BY (a.earned_at IS NOT NULL) DESC,a.earned_at DESC,a.item_id,a.objective_id LIMIT ?''',(most,))] if on else []
+  sample=set(samples.ids(c))
+ people.append({'id':'self','name':PROFILE.display(),'avatar':PROFILE.public()['avatar'],'unlocks':mine,'finished':activity(library_snapshot(sample))['finished'][:most]})
+ for f in PEERS.friends() if PROFILE.on('friends') else ():
+  snap=PEERS.snapshot_of(f['id'])
+  if not snap:continue
+  card=friend_card(f);theirs=[u for u in (snap.get('gaming') or {}).get('achievements') or [] if isinstance(u,dict)][:most] if on else []
+  people.append({'id':f['id'],'name':card['name'],'avatar':card['avatar'],'unlocks':[{'id':u.get('id'),'title':str(u.get('title') or '')[:300],'cover':bool(u.get('cover')),'achievement':str(u.get('achievement') or '')[:300],'points':u.get('points') if type(u.get('points')) in (int,float) else 0,'date':u.get('date') if isinstance(u.get('date'),str) else None} for u in theirs],'finished':activity(snap.get('library') or [])['finished'][:most]})
+ return people
+
+def what_they_are(item_id):
+ """{ID: what it's for} of the achievements in one of my guides."""
+ guide=guide_of(item_id)
+ if not guide:return {}
+ try:return {r['id']:r['desc'] for r in remake.Guide(guide['raw']).rows if r.get('desc')}
+ except (ValueError,KeyError,TypeError,OSError):return {}
+
 def chosen_friend(wanted):
  """The friend picked in the browser, else the first one that has delivered something."""
  linked=[f for f in PEERS.friends() if PEERS.snapshot_of(f['id'])]
@@ -1997,6 +2019,9 @@ class App(BaseHTTPRequestHandler):
    if p=='/api/achievements' and method=='GET':
     if not PROFILE.on('achievements'):self.result({**EMPTY_GAMING,'name':PROFILE.display(),'enabled':False});return
     self.result(gamers_public_snapshot(DB,PROFILE.display()));return
+   if p=='/api/unlocks' and method=='GET':
+    about=q.get('about',[''])[0];most=q.get('most',[''])[0]
+    self.result({'about':what_they_are(int(about))} if re.fullmatch(r'\d{1,12}',about) else {'people':latest_news(min(400,int(most) if re.fullmatch(r'\d{1,3}',most) else 400))});return
    if p=='/api/friends' and method=='GET':
     if not PROFILE.on('friends'):self.result({'enabled':False,'off':True,'reason':'Friends are switched off. Switch them on in Settings, under You.'});return
     cards=[friend_card(f) for f in PEERS.friends()];friend=chosen_friend(q.get('friend',[''])[0])

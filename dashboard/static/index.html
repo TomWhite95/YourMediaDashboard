@@ -15,37 +15,36 @@
  <aside class="sidebar" id="sidebar"><button type="button" class="sidebar-header" id="go-home" title="Back to your home page"><span class="logo-mark"><img src="/static/favicon.svg?v={{ICON}}" width="43" height="43" alt="" aria-hidden="true"></span><span class="logo-type"><b>{{OWNER_UPPER}}</b><small>{{KIND_UPPER}} DASHBOARD</small></span></button>
  <div class="sidebar-label">YOUR SPACE</div>
  <nav class="nav" id="nav" aria-label="Main navigation">
-  <button class="nav-link active" data-page="home"><span>⌂</span>Home <i>↗</i></button>
-  <button class="nav-link" data-page="friend-library" data-feature="friends"><span>👥</span>Friends</button>
-  <button class="nav-link" data-page="achievements" data-feature="achievements"><span>🏆</span>Achievements</button>
-  <button class="nav-link" data-page="championships"><span>♛</span>Challenges</button>
-  <button class="nav-link" data-page="what-next"><span>⚄</span>What next?</button>
-  <button class="nav-link" data-page="calendar"><span>▦</span>Calendar</button>
-  <button class="nav-link" data-page="rewind"><span>◷</span>Yearly rewind</button>
-  <a class="nav-link" id="nav-gamevault" data-feature="gamevault" href="#"><span>🏷</span>Your Wishlist</a>
-  <button class="nav-link" data-page="guides" data-library="games shows"><span>✎</span>Guides</button>
+  <button class="nav-link active" data-page="home"><span data-mark="home"></span>Home</button>
+  <button class="nav-link" data-page="friend-library" data-feature="friends"><span data-mark="friends"></span>Friends</button>
+  <button class="nav-link" data-page="achievements" data-feature="achievements"><span data-mark="trophy"></span>Achievements</button>
+  <button class="nav-link" data-page="championships"><span data-mark="flag"></span>Challenges</button>
+  <button class="nav-link" data-page="rewind"><span data-mark="past"></span>Yearly rewind</button>
+  <a class="nav-link" id="nav-gamevault" data-feature="gamevault" href="#"><span data-mark="wish"></span>Your Wishlist</a>
+  <button class="nav-link" data-page="guides" data-library="games shows"><span data-mark="guides"></span>Guides</button>
   <div class="sidebar-label sidebar-label-inner">LIBRARIES</div>
-  <button class="nav-link" data-page="games" data-library="games"><span>♜</span>Games <b id="nav-games"></b></button>
-  <button class="nav-link" data-page="books" data-library="books"><span>▤</span>Books <b id="nav-books"></b></button>
-  <button class="nav-link" data-page="movies" data-library="movies"><span>▷</span>Movies <b id="nav-movies"></b></button>
-  <button class="nav-link" data-page="shows" data-library="shows"><span>▣</span>Shows <b id="nav-shows"></b></button>
+  <button class="nav-link" data-page="games" data-library="games"><span data-mark="games"></span>Games <b id="nav-games"></b></button>
+  <button class="nav-link" data-page="books" data-library="books"><span data-mark="books"></span>Books <b id="nav-books"></b></button>
+  <button class="nav-link" data-page="movies" data-library="movies"><span data-mark="movies"></span>Movies <b id="nav-movies"></b></button>
+  <button class="nav-link" data-page="shows" data-library="shows"><span data-mark="shows"></span>Shows <b id="nav-shows"></b></button>
   <div id="nav-own"></div>
-  <button class="nav-link nav-new" data-page="new-library"><span>＋</span>Add new library <i class="beta">Beta</i></button>
-  <button class="nav-link" data-page="categories"><span>◈</span>My categories</button>
+  <button class="nav-link" data-page="categories"><span data-mark="tag"></span>My categories</button>
+  <button class="nav-link" data-page="new-library"><span data-mark="plus"></span>Add a library</button>
   <div class="sidebar-label sidebar-label-inner">MORE</div>
-  <button class="nav-link" data-page="help"><span>?</span>How to use</button>
-  <button class="nav-link" data-page="settings"><span>⚙</span>Settings</button>
-  <button class="nav-link" data-page="report"><span>✉</span>Report or suggest</button>
+  <button class="nav-link" data-page="help"><span data-mark="help"></span>How to use</button>
+  <button class="nav-link" data-page="settings"><span data-mark="settings"></span>Settings</button>
+  <button class="nav-link" data-page="report"><span data-mark="report"></span>Report or suggest</button>
  </nav>
  <div class="sidebar-bottom"><div class="private-line"><span class="online-dot"></span> Private · Saved on this computer</div></div>
  </aside>
- <div class="main-column"><header class="topbar"><button class="mobile-menu" id="mobile-menu" aria-label="Toggle navigation">☰</button><div class="breadcrumb">YOUR COLLECTION <span>/</span> <strong id="breadcrumb">HOME</strong></div><div class="top-actions"><span class="top-private">⛨ PRIVATE DASHBOARD</span><button type="button" class="phone-top hidden" id="phone-top" title="Open your dashboard on your phone, at home or away"><span aria-hidden="true">📱</span> Use it on my phone</button><button type="button" class="icon-button" id="mode-button" aria-label="Dark mode" title="Dark mode">☾</button><button class="icon-button" id="global-search" aria-label="Search your libraries" title="Search all libraries"><i class="look-icon" aria-hidden="true"></i></button><button class="top-add button button-primary" id="global-add"><span>＋</span> Add entry</button></div></header><div id="job-bar" role="status" aria-live="polite"></div>
+ <div class="main-column"><header class="topbar"><button class="mobile-menu" id="mobile-menu" aria-label="Toggle navigation" data-mark="menu"></button><div class="breadcrumb">YOUR COLLECTION <span>/</span> <strong id="breadcrumb">HOME</strong></div><div class="top-actions"><span class="top-private"><i data-mark="shield"></i> PRIVATE DASHBOARD</span><button type="button" class="phone-top hidden" id="phone-top" title="Open your dashboard on your phone, at home or away"><span data-mark="phone"></span> Use it on my phone</button><button type="button" class="icon-button" id="mode-button" aria-label="Dark mode" title="Dark mode" data-mark="moon"></button><button class="icon-button" id="global-search" aria-label="Search your libraries" title="Search all libraries"><i class="look-icon" aria-hidden="true"></i></button><button class="top-add button button-primary" id="global-add"><span data-mark="plus"></span> Add entry</button></div></header><div id="job-bar" role="status" aria-live="polite"></div>
  <main id="content" class="content" aria-live="polite"></main><footer class="footer"><span>✦ {{OWNER_UPPER}} {{KIND_UPPER}} DASHBOARD</span><span>MADE FOR YOUR STORIES · BETA</span></footer>
  </div>
 </div>
 <div id="pick-bar" role="region" aria-label="Edit multiple" hidden></div>
 <div class="modal-cover hidden" id="modal-root" aria-hidden="true"></div>
 <div class="toast-layer" id="toasts" aria-live="polite"></div>
+<script src="/static/marks.js?v=6.1.0" defer></script><script src="/static/latest.js?v=6.1.0" defer></script>
 <script src="/static/guideart.js?v=6.1.0" defer></script>
 <script src="/static/artwork.js?v=6.1.0" defer></script>
 <script src="/static/covers.js?v=6.1.0" defer></script><script src="/static/icons.js?v=6.1.0" defer></script><script src="/static/own.js?v=6.1.0" defer></script><script src="/static/shelf.js?v=6.1.0" defer></script><script src="/static/makeguide.js?v=6.1.0" defer></script><script src="/static/combo.js?v=6.1.0" defer></script><script src="/static/tools.js?v=6.1.0" defer></script><script src="/static/steam.js?v=6.1.0" defer></script><script src="/static/deal.js?v=6.1.0" defer></script><script src="/static/build.js?v=6.1.0" defer></script><script src="/static/bulk.js?v=6.1.0" defer></script><script src="/static/episodes.js?v=6.1.0" defer></script><script src="/static/guidein.js?v=6.1.0" defer></script><script src="/static/titles.js?v=6.1.0" defer></script><script src="/static/ready.js?v=6.1.0" defer></script><script src="/static/savemap.js?v=6.1.0" defer></script><script src="/static/askai.js?v=6.1.0" defer></script><script src="/static/remake.js?v=6.1.0" defer></script>
