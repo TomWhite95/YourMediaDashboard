@@ -157,6 +157,30 @@ def forget(item):
         if FOLDER and home(item).is_dir(): shutil.rmtree(home(item), ignore_errors=True)
 
 
+def again(item, wait=False):
+    """The game starts from nothing. What changes between the old game's last save and the new one's first says nothing about any single thing, so it isn't
+    counted, and no tick is laid next to it. What was learnt before stays. wait: the old game may save a few more times first, so until arrived() says
+    that the new one is there, nothing counts."""
+    if not there(item): return
+    look(item)
+    with LOCK:
+        d = load(item)
+        if not d: return
+        d['cut'] = d['saves'] + 1; d['hold'] = 20 if wait else 0
+        for e in d['events']:
+            if e['to'] is None: e['from'] = None
+        for f in d['files']: f['cut'] = True
+        store(item, d)
+
+
+def arrived(item):
+    """The new game is there: from its first save on, everything counts again."""
+    if not there(item): return
+    with LOCK:
+        d = load(item)
+        if d and d.get('hold'): d['hold'] = 0; store(item, d)
+
+
 def follow_map(item, title, chart, folder, program):
     """Learn from the files a guide's map reads. False when there is nothing in them to learn from."""
     paths = []
@@ -195,7 +219,7 @@ def take_ticks(item, d):
         if len(d['events']) >= MOST_TICKS or any(e['tick'] == r['tick'] for e in d['events']): continue
         # The game may have saved just before the tick, or it still will. So from the save before the last one, if that was recent, to the next one.
         # An unlock tells the moment itself, so for that only a save of a minute or so before counts as recent.
-        before = [m for m in d['moments'] if m['at'] <= r['at'] + 2]; first = before[-2] if len(before) > 1 and r['at'] - before[-1]['at'] < (300 if r['by'] == 'hand' else 90) else before[-1] if before else None
+        before = [m for m in d['moments'] if m['at'] <= r['at'] + 2 and m['n'] >= d.get('cut', 0)]; first = before[-2] if len(before) > 1 and r['at'] - before[-1]['at'] < (300 if r['by'] == 'hand' else 90) else before[-1] if before else None
         after = next((m['n'] for m in d['moments'] if m['at'] > r['at'] + 2), None)
         d['events'].append({'at': r['at'], 'tick': r['tick'], 'name': r['name'], 'by': r['by'], 'from': first and first['n'], 'to': after})
         if first and after: window(item, d, first['n'], after)
@@ -286,6 +310,7 @@ def look(item):
 
 
 def take_save(item, d, fresh):
+    if d.get('hold'): d['hold'] -= 1; d['cut'] = d['saves'] + 1
     at = min(time.time(), max(w for _, w in fresh.values())); last = d['moments'][-1] if d['moments'] else None
     same = bool(last) and at - last['at'] < SETTLE and not set(fresh) & set(last['new']) and not any(e['at'] > last['at'] for e in d['events'])  # the rest of the same save
     if not same: d['saves'] += 1; d['when'].append(round(at, 1)); d['moments'].append({'n': d['saves'], 'at': at, 'copies': list(last['copies']) if last else [None] * len(d['files']), 'new': []})
@@ -301,8 +326,10 @@ def take_save(item, d, fresh):
         f['strange'] = 0
         try: a, was = inside(f, old) if old is not None else (None, None)
         except ValueError: a, was = None, None
-        if b is not None: bytes_moved(d, n, a, b, d['saves'])
-        if f['kind'] not in ('bytes', 'names') or f['kind'] == 'names': names_changed(f, was, named, d['saves'])
+        cut = f.get('cut', False)
+        if cut and not d.get('hold'): del f['cut']
+        if b is not None: bytes_moved(d, n, a, b, d['saves'], not cut)
+        if not cut and (f['kind'] not in ('bytes', 'names') or f['kind'] == 'names'): names_changed(f, was, named, d['saves'])
         if f['blind']: now['copies'][n] = None; continue
         f['sha'] = now['copies'][n] = keep_copy(item, raw)
     for e in d['events']:
@@ -310,13 +337,13 @@ def take_save(item, d, fresh):
     for a, b in {(e['from'], e['to']) for e in d['events'] if e['from'] and e['to']}: window(item, d, a, b)
 
 
-def bytes_moved(d, n, a, b, save):
+def bytes_moved(d, n, a, b, save, count=True):
     """Count what changed, and take everything that was noted along to where it is now."""
     f = d['files'][n]; L = f.get('L')
     if a is None or not L or len(L['times']) != len(a): f['L'] = new_ledger(len(b)); f['moved'] = len(b); return
-    f['seen'] += 1; blocks = lineup.line_up(a, b); like = lineup.alike(a, b, blocks)
+    f['seen'] += count; blocks = lineup.line_up(a, b); like = lineup.alike(a, b, blocks)
     if like < .2 and len(b) > 64:  # nothing like it: another game, or locked anew each time
-        f['odd'] += 1
+        f['odd'] += count
         if f['odd'] >= 4 and f['odd'] == f['seen']: f['blind'] = True; f.pop('L', None); return
         names = lineup.Names(a, [(b, lineup.Moves([]))])
         def to(at, size):
@@ -330,6 +357,7 @@ def bytes_moved(d, n, a, b, save):
         for i, j, m in blocks: times[j:j + m] = L['times'][i:i + m]; last[j:j + m] = L['last'][i:i + m]; was[j:j + m] = L['was'][i:i + m]
         f['L'] = fresh; f['moved'] = min(f['moved'] if f['moved'] is not None else size, next((min(i, j) for i, j, _ in blocks if i != j), min(len(a), size)))
         carry(d, n, moves.to)
+    if not count: return
     mark = min(save, 65535)
     for j, m, i in lineup.runs(a, b, blocks):
         for k in range(m): times[j + k] = min(250, times[j + k] + 1)

@@ -25,6 +25,8 @@ const GuideBar=(()=>{
    if(!s)return steam?.live?{say:'Ticking itself',tone:'ok'}:wait('');
    if(!s.refused&&!s.ruled){
     if(s.on&&s.paused)return {say:s.paused.why==='update'?'Paused: is this still right after the update?':'Paused: is this your own save?',tone:'do',act:['Have a look',paused]};
+    if(s.on&&s.again==='waiting')return wait('Started again. Waiting for your next save');
+    if(s.on&&s.again==='same'&&remember('again-same-'+id)!==String(at.started))return {say:'Started again, but this still looks like your old game',tone:'do',act:['Have a look',oldGame],no:()=>{remember('again-same-'+id,String(at.started));draw()}};
     if(s.on&&s.problem)return {say:s.problem==='missing'?'Can’t find your save':'Can’t read your save',tone:'do',act:['Find it',find]};
     if(s.waiting==='locked'&&!s.learning&&s.here)return {say:'The game locks its save, so tick this one by hand',tone:'do',act:['OK',async()=>{await post({do:'unlearn'});await look()}]};
     if(broken)return {say:'This guide can’t read your save yet',tone:'do',act:['Have a look',mistake]};
@@ -107,7 +109,7 @@ const GuideBar=(()=>{
    if(one)parts.push(...one.parts);if(learn)parts.push(learn);
    const w=show('Everything it reads',parts,[[fresh?'Turn it on':'Save',()=>on(left,Boolean(one?.box.checked),!learn||el('play-learn').checked),'main'],[fresh?'Not now':'Close',shut],...(!fresh&&now?.undo?[['Undo what ticked itself',undo,'link far']]:[])],one?.box);
    const tools=make('div','win-tools'),copier=b('Copy a report for my AI',async()=>{await copy(report(d,left));copier.textContent='Copied. Paste it in your AI'});
-   tools.append(copier,...(now?.here?[b('Paste what it gave me',()=>paste(()=>everything(d,fresh)))]:[]),...(game.exe&&now?.here?[b('Choose another game',()=>turnOn(true))]:[]),...(now?.here?[b('Start again with my save',()=>build(learnt()))]:[]));
+   tools.append(copier,...(now?.here?[b('Paste what it gave me',()=>paste(()=>everything(d,fresh)))]:[]),...(game.exe&&now?.here?[b('Choose another game',()=>turnOn(true))]:[]),...(now?.here?[b('Make it again from my save',()=>build(learnt()))]:[]));
    w.box.append(details('Most of it is wrong?',p('Send your AI the report. It gives you a corrected version, and you paste that here.','small'),tools));one?.gate(w.row.querySelector('.main'));
   }
   // A corrected map by itself. The guide, its ticks and its artwork stay as they are.
@@ -157,11 +159,27 @@ const GuideBar=(()=>{
   // ---- paused, or the save is gone
   function paused(){
    const s=now.paused,n=s.many,why={update:'Its save may be written in another way now, so what it reads could be wrong.',lost:`${many(n,'thing')} it said ${n===1?'was':'were'} done ${n===1?'isn’t':'aren’t'} any more. A new game, another profile, or somebody else playing?`,jump:`${many(n,'new thing')} ${n===1?'is':'are'} done all at once. Is this your own save?`}[s.why];
-   show(s.why==='update'?'Is this still right?':'Is this your own save?',[p(`It paused, because ${s.text}. ${why}`),p('Nothing was ticked.')],[['Yes, go on',async()=>{await post({do:'carry'});told=null;last='';await look();shut()},'main'],['Show me what it reads',async()=>everything(await post({do:'matches'}),false)],...(now.undo?[['Undo…',undo,'link']]:[]),['Turn it off',async()=>{await stop();shut()},'link']]);
+   show(s.why==='update'?'Is this still right?':'Is this your own save?',[p(`It paused, because ${s.text}. ${why}`),p('Nothing was ticked.')],[['Yes, go on',async()=>{await post({do:'carry'});told=null;last='';await look();shut()},'main'],...(s.why==='lost'?[['I started again',again]]:[]),['Show me what it reads',async()=>everything(await post({do:'matches'}),false)],...(now.undo?[['Undo…',undo,'link']]:[]),['Turn it off',async()=>{await stop();shut()},'link']]);
   }
   function find(){
    show(now.problem==='missing'?'Can’t find your save':'Can’t read your save',[p('Nothing is lost, and it keeps trying. If you moved the game, or play it somewhere else now, let it look again.')],[['Look again',()=>turnOn(false),'main'],...(game.exe&&now.here?[['Choose the game myself',()=>turnOn(true)]]:[]),['Turn it off',async()=>{await stop();shut()},'link']]);
   }
+
+  // ---- starting again. What's on the page is from before, so it's closed first and loaded anew afterwards.
+  const anew=body=>still(()=>ask(`/api/items/${id}/again`,body)),reload=said=>{try{sessionStorage.setItem('again-said',said)}catch{}location.reload()};
+  async function again(){
+   const w=Again.words(await(await fetch(`/api/items/${id}/again`,{credentials:'same-origin'})).json()),parts=w.say.map(t=>p(t));let set=null;
+   if(w.choice){set=make('ul','win-list');set.setAttribute('role','radiogroup');set.setAttribute('aria-label','What about those');set.append(...w.choice.map(([v,l,small],n)=>{const li=make('li'),lab=make('label','win-row'),r=make('input'),t=make('span','',l);r.type='radio';r.name='again';r.value=v;r.checked=!n;t.append(make('small','',small));lab.append(r,t);li.append(lab);return li}));parts.splice(1,0,set)}
+   if(w.how){const d=details(w.how.title,bullets(w.how.lines));if(w.how.link){const a=make('a','',w.how.link[0]+' ↗');a.href=w.how.link[1];a.target='_blank';a.rel='noopener noreferrer';d.append(a)}parts.push(d)}
+   parts.push(p(w.small,'small'));
+   show(w.title,parts,[[w.go,async()=>{await anew({do:'start',site:set?set.querySelector('input:checked').value:w.site});reload('✓ Started again. Options can bring back what you had')},'main'],['Cancel',shut]]);
+  }
+  function before(){const w=Again.back({type:at.type,before:at.before});show(w.title,w.say.map(t=>p(t)),[[w.go,async()=>{await anew({do:'back'});reload('✓ Back to what you had')},'main'],['Cancel',shut]])}
+  function oldGame(){
+   const n=now.held;show('Is this your new game?',[p(`Your save still says ${many(n,'thing')} from before ${n===1?'is':'are'} done, so ${n===1?'it isn’t':'they aren’t'} ticked. Anything new you do is.`),p('Still playing the old game? Then leave it. Once you start a new one, it notices by itself.'),p('Is it the new one? Some games keep what you’ve unlocked in every game. Then you can count it anyway.','small')],[['Leave it',async()=>{remember('again-same-'+id,String(at.started));last='';draw();shut()},'main'],['It’s my new game, count them',async()=>{await ask(`/api/items/${id}/again`,{do:'count'});told=null;last='';await look();shut()}]]);
+  }
+  try{const said=sessionStorage.getItem('again-said');if(said){sessionStorage.removeItem('again-said');setTimeout(()=>tell2(said),300)}}catch{}
+  const tell2=text=>typeof say==='function'?say(text):null;
 
   // ---- the learning switch
   function learningOff(){
@@ -192,6 +210,8 @@ const GuideBar=(()=>{
    }
    if(own.can)out.push(row(own.mine?'Change my own version':'Make my own version',own.mine?'':'Leave out what you don’t want',ownVersion,{go:true}));
    if(at.episodes)out.push(row('Check for new episodes','It looks by itself once a day while you’re watching',async()=>{const r=await ask('/api/episodes/fresh',{item:id});leaving=true;opts.close();back=options;if(r.new)frame.src=frame.src;show(r.new?`${r.new.toLocaleString()} new ${r.new===1?'episode':'episodes'}`:'Nothing new',[p(r.new?'They’re in your guide. Your ticks stay.':'The list is up to date, and so are the dates.')],[['OK',shut,'main']])}));
+   out.push(row('Start again',at.type==='shows'?'Untick every episode, for another time through':'Wipe what’s ticked and begin from nothing',shutThen(again),{go:true}));
+   if(at.before)out.push(row('Go back to before',`${Again.many(at.before.many,at)} ticked, from ${Again.day(at.before.at)}`,shutThen(before),{go:true}));
    if(plainScore)out.push(row('Your ticks are saved',plainScore));
    out.push(row('Art and colours','',shutThen(looks),{go:true}));return out;
   }

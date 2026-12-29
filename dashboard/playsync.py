@@ -20,6 +20,7 @@ SLOT = re.compile(rb'<script\b[^>]*\bid=["\']play-sync["\'][^>]*>(.*?)</script>'
 MOST = 32 * 1024 * 1024  # a bigger save is left alone
 OPEN = 64 * 1024 * 1024  # the same, once it is unpacked
 LOCK = threading.RLock()
+NEW_GAME = lambda item: None  # set by app.py: told when a save turns out to be from a new game, after starting again
 _maps, _last = {}, {}   # what was understood of each guide's map, and the last good reading of each game
 WHY_NOT = 'That guide came from the list of ready-made guides and hasn’t been verified yet, so its save map isn’t used. You can still tick things by hand.'
 
@@ -819,7 +820,7 @@ def saved():
     except (OSError, ValueError, AttributeError): value = {}
     if not isinstance(value, dict): value = {}
     games, waiting = value.get('games'), value.get('unverified')
-    return {'games': games if isinstance(games, dict) else {}, 'unverified': [x for x in waiting if isinstance(x, str)] if isinstance(waiting, list) else [], 'programs': value['programs'] if isinstance(value.get('programs'), dict) else {}, 'left': value['left'] if isinstance(value.get('left'), dict) else {}}
+    return {'games': games if isinstance(games, dict) else {}, 'unverified': [x for x in waiting if isinstance(x, str)] if isinstance(waiting, list) else [], 'programs': value['programs'] if isinstance(value.get('programs'), dict) else {}, 'left': value['left'] if isinstance(value.get('left'), dict) else {}, 'again': value['again'] if isinstance(value.get('again'), dict) else {}}
 
 
 def write(value):
@@ -937,20 +938,22 @@ def leave_out(item, skip):
         if isinstance(one, dict): one['skip'] = sorted(skip); one.pop('paused', None); one.pop('seen', None); write(value); _last.pop(str(item), None)
 
 
-def check(m, folder):
-    """Every match with what the save says right now: [{id, name, value, there}]. there is False when its place isn't in the save."""
+def check(m, folder, since=0):
+    """Every match with what the save says right now: [{id, name, value, there}]. there is False when its place isn't in the save. since: a save from before it is another game's, so nothing in it is done."""
     out, files = {}, 0
     for s in m['sources']:
         try:
             found = saves(s, folder)
             if not found: continue
-            items, trees = by_name(s, found) if s['format'] == 'files' else {}, []; good = s['format'] == 'files'
-            for _, size, file in () if good else found[:60] if s['all'] else found[:1]:
+            items, trees = {}, []; good = s['format'] == 'files'
+            fresh = [f for f in found if f[0] / 1e9 > since]
+            if good: items = by_name(s, fresh)
+            for at, size, file in () if good else found[:60] if s['all'] else found[:1]:
                 if size > MOST: continue
                 try: raw = take_in(file, size); got, _ = read(raw, s)
                 except ValueError: continue
                 good = True
-                for i, v in got.items(): items[i] = max(v, items.get(i, 0))
+                for i, v in got.items(): items[i] = max(v if at / 1e9 > since else 0, items.get(i, 0))
                 if s['format'] in TREES: trees.append(tree_of(unpack(raw, s['unpack']), s['format']))
             if not good: continue
         except (ValueError, OSError): continue
@@ -979,6 +982,49 @@ def turn_off(item):
 def left_out(item):
     """What the owner said is wrong. Turning it off and on again doesn't bring that back."""
     value = saved(); one = value['games'].get(str(item)); return list((one or {}).get('skip') or (value.get('left') or {}).get(str(item)) or [])
+
+
+# ---- starting again: only what the game saves from then on counts
+
+def again_of(item):
+    one = saved()['again'].get(str(item)); return one if isinstance(one, dict) and type(one.get('at')) in (int, float) else None
+
+
+def put_again(item, mark):
+    """This is when it started again, and what the old game had done. None: it never did."""
+    with LOCK:
+        value = saved(); one = value['games'].get(str(item))
+        if mark: value['again'][str(item)] = mark
+        else: value['again'].pop(str(item), None)
+        if isinstance(one, dict): one.pop('paused', None); one.pop('seen', None)
+        write(value); _last.pop(str(item), None)
+
+
+def start_again(item, m):
+    """The save on disk is from the old game, so it says nothing until the game writes it again. What it says is done now is noted, to tell a new game from the old one going on."""
+    one, old = choice(item, m) if m else None, None
+    if one and not refused(m):
+        try: old = {r['id']: r['value'] for r in check(m, one['folder']) if r['value']}
+        except ValueError: old = (again_of(item) or {}).get('old')
+    put_again(item, {'at': time.time(), 'old': old})
+    if one: settled(item)
+    return bool(old)  # whether a new game can be told from the old one
+
+
+def count_them(item):
+    """The owner says it is the new game, whatever it looks like."""
+    if mark := again_of(item): put_again(item, {**mark, 'old': None})
+
+
+def anew(item, mark, items, dates):
+    """After starting again: what the old game had done already doesn't count, until it's gone from the save. ('' or 'same', how many are held back)"""
+    old = mark.get('old') or {}; gone = [i for i, v in old.items() if items.get(i, 0) < v]; still = {i: v for i, v in old.items() if items.get(i, 0) == v}  # more than it was: done since
+    if not old: return '', 0
+    if len(gone) >= max(1, .3 * len(old)):  # much of it isn't done any more, or a lower medal: a new game, and everything it says is right
+        put = saved(); put['again'][str(item)] = {**mark, 'old': None}; one = put['games'].get(str(item)); one.pop('seen', None) if isinstance(one, dict) else None; write(put); NEW_GAME(item); return '', 0
+    if len(still) < len(old): put = saved(); put['again'][str(item)] = {**mark, 'old': still}; write(put)
+    for i in still: items.pop(i, None); dates.pop(i, None)
+    return ('same', len(still)) if still else ('', 0)
 
 
 def settled(item):
@@ -1131,15 +1177,16 @@ def look(item, m):
     with LOCK:
         kept = _last.get(str(item))
         if not kept or kept['mark'] != m['mark'] or kept['folder'] != one['folder']: kept = _last[str(item)] = {'mark': m['mark'], 'folder': one['folder'], 'read': None, 'files': [{'stamp': None, 'items': {}, 'dates': {}, 'several': 0} for _ in m['sources']]}
-        problems = [fresh_look(s, k, kept, one['folder']) for s, k in zip(m['sources'], kept['files'])]
+        mark = again_of(item); since = mark['at'] if mark else 0; problems = [fresh_look(s, k, kept, one['folder'], since) for s, k in zip(m['sources'], kept['files'])]
         items, dates = {}, {}
         for k in kept['files']:
             for i, v in k['items'].items(): items[i] = max(v, items.get(i, 0))
             for i, at in k['dates'].items(): dates[i] = min(at, dates.get(i, at))
-        items, dates = apply(m, items, dates)
+        items, dates = apply(m, items, dates); again, held = ('waiting', 0) if mark and not kept['read'] else anew(item, mark, items, dates) if mark else ('', 0)
         for i in one.get('skip') or (): items.pop(i, None); dates.pop(i, None)
         # A list of unlocks may not be there before the first one. That only matters when it was there earlier, or nothing else can be read either.
         problem = 'unreadable' if 'unreadable' in problems else 'missing' if all(p == 'missing' for p in problems) or any(p == 'missing' and k['stamp'] for p, k in zip(problems, kept['files'])) else ''
+        if again == 'waiting' and problem == 'missing': problem = ''  # the old save may be gone by now, and the new one isn't there yet
         paused = one.get('paused')
         if not paused and kept['read'] and not problem and kept.get('judged') != kept['read']:
             why, many = judge(one, m, items); value = saved(); mine = value['games'].get(str(item)); done = sorted(i for i, v in items.items() if v)[:5000]
@@ -1148,13 +1195,15 @@ def look(item, m):
                 kept['judged'] = kept['read']; seen = {'done': done, 'exe': print_of(one, m)}
                 if isinstance(mine, dict) and mine.get('seen') != seen: mine['seen'] = seen; write(value)
         if paused: kept['judged'] = None; items, dates = {}, {}
-        return {'items': items, 'dates': dates, 'read': None if paused else kept['read'], 'paused': paused or None, 'several': max(k['several'] for k in kept['files']), 'problem': problem}
+        return {'items': items, 'dates': dates, 'read': None if paused else kept['read'], 'paused': paused or None, 'several': max(k['several'] for k in kept['files']), 'problem': problem, 'again': again, 'held': held}
 
 
-def fresh_look(s, kept, whole_game, folder):
+def fresh_look(s, kept, whole_game, folder, since=0):
     try:
         found = saves(s, folder)
         if not found: return 'missing'
+        found = [f for f in found if f[0] / 1e9 > since]
+        if not found: return 'waiting'
         if s['all'] or s['format'] == 'files': return every(s, kept, whole_game, found)
         when, size, file = found[0]; kept['several'] = len(found); stamp = (str(file), when, size)
         if stamp == kept['stamp']: return ''

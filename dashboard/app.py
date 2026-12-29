@@ -14,7 +14,7 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import artwork, bulk, clubs, covers, episodes, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, playsync, releases, retro, rooms, samples, savekit, learn, gamemap, mapping, remake, whereabouts, fairplay, undo, several, sharing, shelf, steam, theme, updates, voices
+import again, artwork, bulk, clubs, covers, episodes, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, playsync, releases, retro, rooms, samples, savekit, learn, gamemap, mapping, remake, whereabouts, fairplay, undo, several, sharing, shelf, steam, theme, updates, voices
 import phone as phone_link
 from launcher import Launcher, open_manager
 VERSION='6.1.0'
@@ -24,7 +24,7 @@ DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'
 PAGE_FILES=frozenset(re.findall(r'(?:src|href)="(/static/[\w-]+\.(?:js|css))[?"]',(STATIC/'index.html').read_text(encoding='utf-8')))  # what the sign-in page loads: the only files that anyone gets before signing in
 HOST=os.environ.get('MEDIA_HOST','127.0.0.1'); PORT=int(os.environ.get('MEDIA_PORT','8790')); PEER_PORT=int(os.environ.get('MEDIA_PEER_PORT','8791'))
 guides.HOME=f'http://127.0.0.1:{PORT}'
-artwork.ART_CONFIG=DATA/'art-config.json';steam.FILE=DATA/'steam.json';playsync.FILE=DATA/'play-sync.json';learn.FOLDER=DATA/'play-learn';gamemap.FOLDER=DATA/'play-maps';whereabouts.FILE=DATA/'save-places.gz';fairplay.FILE=DATA/'anticheat.json';undo.FOLDER=DATA/'play-undo';retro.FILE=DATA/'retro.json';retro.CACHE=DATA/'retro-lists.json'  # none of them is ever part of a backup
+artwork.ART_CONFIG=DATA/'art-config.json';steam.FILE=DATA/'steam.json';playsync.NEW_GAME=learn.arrived;playsync.FILE=DATA/'play-sync.json';learn.FOLDER=DATA/'play-learn';gamemap.FOLDER=DATA/'play-maps';whereabouts.FILE=DATA/'save-places.gz';fairplay.FILE=DATA/'anticheat.json';undo.FOLDER=DATA/'play-undo';retro.FILE=DATA/'retro.json';retro.CACHE=DATA/'retro-lists.json'  # none of them is ever part of a backup
 PROFILE=Profile(DATA,STATIC/'icons')
 artwork.own_of=lambda kind:own_lib(kind) if ownlibs.ID.fullmatch(str(kind)) else None
 artwork.shape_of=lambda kind:covers.nearest(PROFILE.get()['covers'],kind)  # so a search on SteamGridDB asks for the size that is shown
@@ -89,9 +89,10 @@ def initialize():
   c.execute('CREATE TABLE IF NOT EXISTS episode_ticks (rev INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, episode TEXT NOT NULL, ticked INTEGER NOT NULL)')  # ticked outside the guide itself
   c.execute('CREATE TABLE IF NOT EXISTS guide_queue (item_id INTEGER PRIMARY KEY, appid INTEGER NOT NULL, state TEXT NOT NULL, note TEXT NOT NULL DEFAULT \'\', folder TEXT, FOREIGN KEY(item_id) REFERENCES items(id) ON DELETE CASCADE)')  # guides for many Steam games at once
   c.execute('CREATE TABLE IF NOT EXISTS steam_unlocks (appid INTEGER NOT NULL, api TEXT NOT NULL, at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(appid,api))')
+  again.table(c)
   tidy_entries(c);waiting_lists(c)
-  own=PROFILE.get()['own'];again=ownlibs.found_again(own,[(r[0],[k for k,v in json.loads(r[1] or '{}').items() if v]) for r in c.execute("SELECT type,attrs FROM items WHERE type LIKE 'own-%'")])
-  if len(again)>len(own):PROFILE.save({'own':again})
+  own=PROFILE.get()['own'];found=ownlibs.found_again(own,[(r[0],[k for k,v in json.loads(r[1] or '{}').items() if v]) for r in c.execute("SELECT type,attrs FROM items WHERE type LIKE 'own-%'")])
+  if len(found)>len(own):PROFILE.save({'own':found})
   if not c.execute("SELECT 1 FROM settings WHERE key='walkthrough_key'").fetchone(): c.execute("INSERT INTO settings(key,value) VALUES('walkthrough_key',?)",(secrets.token_hex(32),))
 
 def note_version():
@@ -1011,12 +1012,13 @@ def watching(guide):
  """Whether the place a guide's achievements come from is connected."""
  return steam.ready() and steam.sync_on() if guide['appid']>0 else retro.following()
 
+def unlocks_of(c,guide):return {r['api']:r['at'] for r in c.execute("SELECT api,at FROM steam_unlocks WHERE appid=? AND api!=''",(guide['appid'],))} if guide else {}
+
 def steam_rows(c,row):
  """(the guide's Steam list or None, the ones this person has unlocked)"""
  guide=steam.guide_map(guide_file(row)) if row['type']=='games' else None
  if not guide or not watching(guide):return guide,[]
- have={r['api']:r['at'] for r in c.execute("SELECT api,at FROM steam_unlocks WHERE appid=? AND api!=''",(guide['appid'],))}
- return guide,steam.earned(guide,have)
+ return guide,steam.earned(guide,again.counts(c,row['id'],unlocks_of(c,guide)))
 
 def steam_guides():
  """{appid: [entries]} for guides that use Steam's own achievements."""
@@ -1034,13 +1036,13 @@ def steam_update(appid,have,entries=None):
  told=[]
  with db() as c:
   c.execute('BEGIN IMMEDIATE')
-  known={r['api'] for r in c.execute('SELECT api FROM steam_unlocks WHERE appid=?',(appid,))}
+  known={r['api']:r['at'] for r in c.execute('SELECT api,at FROM steam_unlocks WHERE appid=?',(appid,))}
   # One name for each, however it's written: Steam's website and its files on this PC needn't agree on capitals.
   names={a.casefold():a for a in known}
   for entry in entries:
    for a in (steam.guide_map(guide_file(entry)) or {'achievements':[]})['achievements']:names[a['api'].casefold()]=a['api']
   have={names.get(a.casefold(),a):t for a,t in have.items()}
-  fresh={a for a in have if a not in known};news={a for a in fresh if '' in known and now-have[a]<7200}
+  fresh={a for a in have if a not in known or 0<known[a]<have[a]-120};news={a for a in fresh if '' in known and now-have[a]<7200}
   c.executemany('INSERT INTO steam_unlocks(appid,api,at) VALUES(?,?,?) ON CONFLICT DO UPDATE SET at=CASE WHEN excluded.at>0 THEN excluded.at ELSE at END',[(appid,'',now),*((appid,a,t) for a,t in have.items())])
   for entry in entries:
    row=c.execute('SELECT * FROM items WHERE id=?',(entry['id'],)).fetchone()
@@ -1055,6 +1057,17 @@ def steam_update(appid,have,entries=None):
     if r['api'] in news:steam.add_news({'item':row['id'],'game':row['title'],**{k:r[k] for k in ('id','title','points','toast','at')}})
    if '' in known:told.append((row['id'],[(r['id'],r['title'],have.get(r['api']) or now) for r in rows if r['api'] in fresh]))
  for item,new in told:learn.ticked(item,new,by='steam' if appid>0 else 'retro')  # an unlock says exactly when something happened
+
+def start_again(c,row,site):
+ """This guide from nothing. What Steam or RetroAchievements has is filled in again right away, unless that starts anew too."""
+ guide=steam.guide_map(guide_file(row)) if row['type']=='games' else None
+ again.start(c,row,site,playsync.guide_map(guide_file(row)) if row['type']=='games' else None,unlocks_of(c,guide));refill(c,row['id'])
+
+def refill(c,item_id):
+ row=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
+ if row['type']=='shows':with_episodes(c,row);return
+ guide,rows=steam_rows(c,row) if PROFILE.on('achievements') else (None,[]);before=json.loads(row['guide_progress'] or 'null')
+ if rows and (after:=steam.merge(before,guide,rows))!=before:record_achievements(c,item_id,after['achievements']);c.execute('UPDATE items SET guide_progress=? WHERE id=?',(json.dumps(after),item_id))
 
 def note_played(games):
  """Remember when Steam says each game was last played, so it can be offered even when Steam is out of reach."""
@@ -1529,7 +1542,7 @@ def adapted_script(content):
 
 def shared_guide(item_id,relative):
  """A file of one of MY walkthroughs, prepared for a friend to look at. Read-only by construction."""
- with db() as c:row=c.execute("SELECT type,walkthrough_dir,walkthrough_entry,guide_state FROM items WHERE id=? AND type IN ('games','shows')",(item_id,)).fetchone()
+ with db() as c:row=c.execute("SELECT id,type,walkthrough_dir,walkthrough_entry,guide_state FROM items WHERE id=? AND type IN ('games','shows')",(item_id,)).fetchone()
  if not row or row['type'] not in PROFILE.get()['libraries'] or not re.fullmatch('[a-f0-9]{36}',row['walkthrough_dir'] or ''):return None
  folder=(WALKS/row['walkthrough_dir']).resolve();target=(folder/relative).resolve()
  if not target.is_relative_to(folder) or not target.is_file() or target.suffix.lower() not in WALK_EXT or target.stat().st_size>12*1024*1024:return None
@@ -1886,6 +1899,7 @@ class App(BaseHTTPRequestHandler):
     with db() as c:
      row=c.execute("SELECT id,type,walkthrough_dir,walkthrough_entry FROM items WHERE id=? AND type IN ('games','shows')",(item_id,)).fetchone()
      if not row or not row['walkthrough_dir']:self.error('No guide attached',404);return
+     if (data.get('start') if type(data.get('start')) is int else 0)!=again.rev(c,item_id):self.result({'error':'This guide was started again. Load this page anew.','again':True},409);return  # its ticks are from before
      guide,rows=steam_rows(c,row) if PROFILE.on('achievements') else (None,[])
      if row['type']=='shows':storage=ticks_since(c,row,storage,data.get('rev'))
      if rows:progress=steam.merge(progress,guide,rows)  # what Steam has counts, whatever the guide itself says
@@ -1938,7 +1952,7 @@ class App(BaseHTTPRequestHandler):
       except (OSError,AttributeError):previous=b''
       now=fresh.read_bytes()
       if row['type']=='games' and (full:=gamemap.complete(now,row['title']))!=now:fresh.write_bytes(full);now=full  # it only said which achievement is what: the places come from the game's map here
-      if data.get('reset') is True:state=progress=None;kept=False
+      if data.get('reset') is True:start_again(c,row,'keep');row=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone();state=progress=None;kept=False
       elif previous and guide_code(previous) and guide_code(now) and guide_code(previous)!=guide_code(now):
        progress=None;kept=False  # a guide to something else: its score starts fresh, and the old ticks wait in case the old guide comes back
       # Artwork added in the old copy moves into the new one, unless the new one brings its own.
@@ -1950,7 +1964,6 @@ class App(BaseHTTPRequestHandler):
      old_dir=row['walkthrough_dir']
      c.execute('UPDATE items SET walkthrough_dir=?,walkthrough_entry=?,guide_state=?,guide_progress=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(folder,entry,state,progress,item_id))
      if method=='POST':with_episodes(c,c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone())
-     if method=='POST' and data.get('reset') is True:c.execute('UPDATE achievement_unlocks SET checked=0 WHERE item_id=?',(item_id,))
      c.execute('INSERT INTO audit_log(event,item_id) VALUES(?,?)',('walkthrough-upload' if folder else 'walkthrough-remove',item_id))
      updated=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
     if old_dir and re.fullmatch('[a-f0-9]{36}',old_dir):shutil.rmtree(WALKS/old_dir,ignore_errors=True)
@@ -2014,7 +2027,10 @@ class App(BaseHTTPRequestHandler):
       c.execute("DELETE FROM achievement_unlocks WHERE item_id IN (SELECT id FROM items WHERE type='games')")
       c.execute("DELETE FROM achievement_tracking WHERE item_id IN (SELECT id FROM items WHERE type='games')")
       c.execute("UPDATE items SET guide_state=NULL,guide_progress=NULL,updated_at=CURRENT_TIMESTAMP WHERE type='games'")
+      c.execute("INSERT INTO guide_starts(item_id,rev,at) SELECT id,1,? FROM items WHERE type='games' ON CONFLICT(item_id) DO UPDATE SET rev=rev+1,before=NULL",(int(time.time()),))  # pages that are still open don't bring it back
       c.execute("INSERT INTO audit_log(event,item_id) VALUES('achievement-wipe',NULL)")
+    with db() as c:rows=[r for r in c.execute("SELECT * FROM items WHERE type='games' AND walkthrough_dir IS NOT NULL").fetchall() if str(r['id']) in playsync.saved()['games']]
+    for r in rows:undo.store(r['id'],r['title'],[]);learn.again(r['id'],playsync.start_again(r['id'],playsync.guide_map(guide_file(r))))  # what the old save says doesn't tick it all again
     self.result({'ok':True,'cleared_achievement_rows':cleared,'game_guides_reset':games,'backup_created':True});return
    if p=='/api/achievements' and method=='GET':
     if not PROFILE.on('achievements'):self.result({**EMPTY_GAMING,'name':PROFILE.display(),'enabled':False});return
@@ -2174,6 +2190,7 @@ class App(BaseHTTPRequestHandler):
    with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type IN ('games','shows')",(item_id,)).fetchone()
    if not row or not row['walkthrough_dir']:self.error('Walkthrough not found',404);return
    expiry=int(time.time())+60*60*12
+   with db() as c:now=again.row(c,item_id);started=now['rev'] if now else 0;before=json.loads(now['before']) if now and now['before'] else None
    token=walkthrough_token(item_id,row['walkthrough_dir'],expiry)
    src=f'/walkthrough-files/{item_id}/{token}/{row["walkthrough_entry"]}'
    title=html.escape(row['title'],quote=True)
@@ -2185,7 +2202,7 @@ class App(BaseHTTPRequestHandler):
    pace=2000 if site=='Steam' else 4000;ticking,whole=(len(follows['achievements']),follows['count']) if follows else (0,0);reads=row['type']=='games' and (PROFILE.on('achievements') or bool(chart))
    broken='' if chart or row['type']!='games' else playsync.mistake(guide_file(row));js=lambda x:json.dumps(x).replace('<','\\u003c')
    find_art='<button type="button" id="find-art" hidden>Find art</button>' if has_place else ''
-   bar={'id':item_id,'type':row['type'],'csrf':self.session()['csrf'],'broken':broken,'reads':reads,'steam':{'site':site,'live':live,'ticking':ticking,'whole':whole,'soon':soon} if follows else None,'own':{'can':row['type']=='games' and PROFILE.on('achievements'),'mine':mine_own},'art':{'find':has_place},'episodes':bool(facts),
+   bar={'id':item_id,'started':started,'before':{k:before.get(k) for k in ('at','many','score')} if before else None,'type':row['type'],'csrf':self.session()['csrf'],'broken':broken,'reads':reads,'steam':{'site':site,'live':live,'ticking':ticking,'whole':whole,'soon':soon} if follows else None,'own':{'can':row['type']=='games' and PROFILE.on('achievements'),'mine':mine_own},'art':{'find':has_place},'episodes':bool(facts),
     'game':{'exe':chart['exe'][-1] if chart and chart['exe'] else '','files':list(dict.fromkeys(playsync.shown(x) for x in chart['sources'])) if chart and self.at_this_pc() else []}}
    art_script=json.dumps({'id':item_id,'name':facts['show'] if facts else row['title'],'type':row['type'],'maze':str(facts['maze']) if facts else '','csrf':self.session()['csrf']}).replace('<','\\u003c')
    look=PROFILE.get()['theme'];page=theme.paint((f'<!DOCTYPE html><html lang="en" style="color-scheme:{scheme()}"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
@@ -2197,7 +2214,7 @@ class App(BaseHTTPRequestHandler):
          f'<iframe id="guide-frame" title="Guide for {title}" sandbox="allow-scripts allow-forms allow-downloads allow-modals" src="{html.escape(src,quote=True)}"></iframe>'
          f'<script src="/static/guideart.js?v={VERSION}"></script><script src="/static/guidelinks.js?v={VERSION}"></script><script src="/static/autotick.js?v={VERSION}"></script>'
          +(f'<script>AutoTick.set({json.dumps(site)},{json.dumps([a["id"] for a in follows["achievements"]]).replace("<",chr(92)+"u003c")},{json.dumps(live)})</script>' if follows else '')
-         +f'<script src="/static/guidebar.js?v={VERSION}"></script>'
+         +f'<script src="/static/again.js?v={VERSION}"></script><script src="/static/guidebar.js?v={VERSION}"></script>'
          +(f'<script>let rev={tick_rev(item_id)};window.addEventListener("focus",async()=>{{try{{await pending.catch(()=>{{}});const r=await(await fetch("/api/episodes/rev/{item_id}",{{credentials:"same-origin"}})).json();if(r.rev>rev){{rev=r.rev;frame.src=frame.src}}}}catch{{}}}});'
            f'const doneBar=(total)=>{{const key="finish-asked",asked=(()=>{{try{{return JSON.parse(localStorage.getItem(key)||"{{}}")}}catch{{return {{}}}}}})();if(asked[{item_id}]===total||document.getElementById("guide-done"))return;const box=document.createElement("div");box.id="guide-done";box.setAttribute("role","dialog");box.style.cssText="position:fixed;z-index:8;left:50%;bottom:22px;transform:translateX(-50%);background:light-dark(#fffdf8,#28261f);color:light-dark(#26302a,#ece7da);border-radius:16px;padding:18px 22px;box-shadow:0 14px 50px #0008;max-width:min(460px,86vw);font:15px/1.5 system-ui";'
            f'box.innerHTML="<b style=\\"font-size:17px\\">Looks like you’ve finished this one.</b><p style=\\"margin:4px 0 14px\\">Mark it as complete?</p>";const keep=()=>{{asked[{item_id}]=total;try{{localStorage.setItem(key,JSON.stringify(asked))}}catch{{}}box.remove()}},b=(t,main,go)=>{{const x=document.createElement("button");x.textContent=t;x.style.cssText="font:600 14px system-ui;padding:10px 16px;border-radius:10px;cursor:pointer;margin-right:8px;border:1px solid #3f5e4f;"+(main?"background:#3f5e4f;color:#fff":"background:none;color:light-dark(#3f5e4f,#b9d6c5)");x.onclick=go;box.append(x)}};'
@@ -2212,12 +2229,12 @@ class App(BaseHTTPRequestHandler):
          f'const findArt=()=>GuideArt.open({{...{art_script},onSaved:async()=>{{await pending.catch(()=>{{}});frame.src=frame.src;say("✓ Artwork added. It stays with this guide.")}}}});document.getElementById("find-art")?.addEventListener("click",findArt);window.addEventListener("message",event=>{{if(event.source===frame.contentWindow&&event.data?.kind==="your-media-dashboard-guide-find-art-v1"&&document.getElementById("find-art"))findArt()}});'
          f'let lastPayload="",pending=Promise.resolve();window.addEventListener("message",event=>{{'
          f'if(event.source!==frame.contentWindow || !event.data || event.data.kind!=="your-media-dashboard-guide-progress-v1")return;'
-         f'const recognised=Boolean(event.data.progress),score=event.data.progress?.gamerscore;const provider=event.data.provider||"unknown";const payload=JSON.stringify({{storage:event.data.storage,progress:event.data.progress{",rev" if row["type"]=="shows" else ""}{",...(event.data.play===true?{play:true}:{})" if chart else ""}}});'
+         f'const recognised=Boolean(event.data.progress),score=event.data.progress?.gamerscore;const provider=event.data.provider||"unknown";const payload=JSON.stringify({{start:{started},storage:event.data.storage,progress:event.data.progress{",rev" if row["type"]=="shows" else ""}{",...(event.data.play===true?{play:true}:{})" if chart else ""}}});'
          f'if(payload===lastPayload)return;lastPayload=payload;'
          f'pending=pending.catch(()=>{{}}).then(async()=>{{'
          f'const res=await fetch("/api/items/{item_id}/guide-progress",{{method:"POST",credentials:"same-origin",'
          f'headers:{{"Content-Type":"application/json","X-CSRF-Token":"{self.session()["csrf"]}"}},body:payload}});'
-         f'if(!res.ok){{const reason=await res.json().catch(()=>null);throw Error(reason?.error||("Save failed ("+res.status+")"))}}{"const said=await res.json().catch(()=>null);if(said?.finished)doneBar(said.finished);" if row["type"]=="shows" else ""}GuideBar.saved({str(PROFILE.on("achievements") and row["type"]=="games").lower()}&&!score?(recognised?"But this guide shows no Gamerscore":"But this guide doesn’t say how far you are"):"");'
+         f'if(!res.ok){{const reason=await res.json().catch(()=>null);if(reason?.again){{location.reload();await new Promise(()=>{{}})}}throw Error(reason?.error||("Save failed ("+res.status+")"))}}{"const said=await res.json().catch(()=>null);if(said?.finished)doneBar(said.finished);" if row["type"]=="shows" else ""}GuideBar.saved({str(PROFILE.on("achievements") and row["type"]=="games").lower()}&&!score?(recognised?"But this guide shows no Gamerscore":"But this guide doesn’t say how far you are"):"");'
          f'}}).catch(err=>{{GuideBar.failed(err.message);lastPayload=""}});'
          f'}});'
          +(f'const told=new Set();setInterval(async()=>{{try{{const r=await fetch("/api/items/{item_id}/steam",{{credentials:"same-origin"}});if(!r.ok)return;const now=(await r.json()).unlocked,fresh=now.filter(x=>!told.has(x.id));if(fresh.length){{fresh.forEach(x=>told.add(x.id));frame.contentWindow.postMessage({{kind:"your-media-dashboard-steam-v1",unlocked:fresh}},"*")}}}}catch{{}}}},{pace});frame.addEventListener("load",()=>told.clear());' if live else '')+
@@ -2380,6 +2397,8 @@ class App(BaseHTTPRequestHandler):
    self.result({'follows':bool(guide),'unlocked':[{k:r[k] for k in ('api','id','at')} for r in rows]});return True
   played=re.fullmatch(r'/api/items/(\d{1,12})/play',p)
   if played and method in ('GET','POST'):return self.play_routes(int(played.group(1)),method)
+  anew=re.fullmatch(r'/api/items/(\d{1,12})/again',p)
+  if anew and method in ('GET','POST'):return self.again_routes(int(anew.group(1)),method)
   days=re.fullmatch(r'/api/items/(\d+)/dates',p)
   if days and method=='GET':self.result(self.item_days(int(days.group(1))));return True
   if p=='/api/items/bulk' and method=='POST':return self.bulk(self.parse_body(8*1024*1024))
@@ -2599,7 +2618,7 @@ class App(BaseHTTPRequestHandler):
     folder=str(playsync.folder_of(chart,program));playsync.remember(title,program)
   kind,what=fairplay.look(title,0,[folder] if folder else [])
   if kind=='no':raise ValueError(fairplay.why(title,what))
-  rows=playsync.check(chart,folder);self.CHECKING[item_id]={'mark':chart['mark'],'program':program,'single':kind=='ask','ids':{r['id'] for r in rows}}
+  rows=playsync.check(chart,folder,(playsync.again_of(item_id) or {}).get('at',0));self.CHECKING[item_id]={'mark':chart['mark'],'program':program,'single':kind=='ask','ids':{r['id'] for r in rows}}
   return {'matches':rows,'skip':playsync.left_out(item_id),'game':chart['game'],'warning':fairplay.warning(title,what) if kind=='ask' else '','place':' › '.join(Path(folder).parts[-2:]) if folder and self.at_this_pc() else ''}
  def game_title(self,item_id):
   with db() as c:row=c.execute('SELECT title FROM items WHERE id=?',(item_id,)).fetchone()
@@ -2664,6 +2683,20 @@ class App(BaseHTTPRequestHandler):
    if found:c.execute('UPDATE items SET guide_state=? WHERE id=?',(json.dumps(fresh,ensure_ascii=False),item_id))
   if chart and playsync.choice(item_id,chart):playsync.leave_out(item_id,sorted({*playsync.left_out(item_id),i}))
   mapping.wrong(item_id,i);return {'unticked':found}
+ def again_routes(self,item_id,method):
+  """Starting this guide again from nothing, and going back to what was there. See again.py."""
+  d=self.parse_body(1000) if method=='POST' else {}
+  with LOCK,db() as c:
+   row=c.execute("SELECT * FROM items WHERE id=? AND type IN ('games','shows')",(item_id,)).fetchone()
+   if not row or not row['walkthrough_dir']:self.error('That one has no guide.',404);return True
+   if d.get('do')=='start':start_again(c,row,d.get('site'))
+   elif d.get('do')=='back':again.back(c,row);refill(c,item_id)
+   elif d.get('do')=='count':playsync.count_them(item_id);learn.arrived(item_id)
+   elif method=='POST':raise ValueError('Unknown request')
+   row=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone();guide=steam.guide_map(guide_file(row)) if row['type']=='games' and PROFILE.on('achievements') else None
+   told=again.told(c,row,playsync.guide_map(guide_file(row)) if row['type']=='games' else None,guide,bool(guide) and watching(guide),unlocks_of(c,guide));item=item_json(row)
+  if method=='POST':steam.WAKE.set();retro.WAKE.set()
+  self.result({**told,'item':item});return True
  def play_routes(self,item_id,method):
   """What a game's own save says is done, for a guide that brings a map of it. Which folder that save is in is never told."""
   here=self.at_this_pc()
@@ -2687,7 +2720,7 @@ class App(BaseHTTPRequestHandler):
   now=playsync.look(item_id,chart) if chart and not why else None
   how=mapping.progress(item_id) if row and row['walkthrough_dir'] and not why else {'ticks':0,'worked':0,'hand':0,'ask':False}
   self.result({'title':row['title'] if row else '','better':mapping.better(item_id) if row and not why else 0,'newer':mapping.newer(row['title']) if row and chart and not why else 0,'ready':how['hand'],'ask':how['ask'],'worked':how['worked'],'noted':how['ticks'],'follows':bool(chart),'on':bool(now),'here':here,'refused':why if chart and why else playsync.WHY_NOT if chart and playsync.refused(chart) else '','items':now['items'] if now else {},'dates':now['dates'] if now else {},'first':bool(now) and playsync.first(item_id),
-               **self.learning(item_id,row,here),'ids':self.auto_ids(item_id,chart,now) if chart else [],'ruled':why,'paused':{**now['paused'],'text':playsync.WHY_PAUSED[now['paused']['why']]} if now and now.get('paused') else None,'undo':undo.told(item_id,row['title'],chart['names'] if chart else {}) if row else None,'read':now['read'] if now else None,'problem':now['problem'] if now else '','several':now['several'] if now else 0});return True
+               **self.learning(item_id,row,here),'ids':self.auto_ids(item_id,chart,now) if chart else [],'ruled':why,'paused':{**now['paused'],'text':playsync.WHY_PAUSED[now['paused']['why']]} if now and now.get('paused') else None,'undo':undo.told(item_id,row['title'],chart['names'] if chart else {}) if row else None,'read':now['read'] if now else None,'problem':now['problem'] if now else '','several':now['several'] if now else 0,'again':now['again'] if now else '','held':now['held'] if now else 0});return True
  def at_this_pc(self):
   """True only for a browser on this computer. Requests through a tunnel or proxy also arrive from 127.0.0.1, so look at the rest too."""
   host=urlsplit('//'+self.headers.get('Host','')).hostname
