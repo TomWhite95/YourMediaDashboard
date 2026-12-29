@@ -39,7 +39,7 @@ Each guide's page has a table that says how far to trust it. Check two things fi
 | **Tested** | 🟠 Partly |
 | **What was tested** | The main story, up to chapter 8 |
 | **Not tested yet** | The DLC, and playing to 100% |
-| **Exact version** | Steam, Game of the Year Edition, version 1.2.3 |
+| **Exact version** | Steam, Game of the Year Edition, version 1.2.3. That's the current build as of 29/12/2026 |
 | **Other versions** | Not tested: GOG, Epic |
 | **Program it needs** | Game.exe |
 | **Ticks itself** | 150 of 194 achievements |

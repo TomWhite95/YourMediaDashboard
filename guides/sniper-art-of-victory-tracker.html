@@ -1825,7 +1825,7 @@ const HeroArt = (() => {
   // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
   // which asks for the page and shows what it is. Nothing is added until you say so there.
   if (!window.MediaDashboardGuide && window.top === window) {
-    const DASHBOARD = "http://127.0.0.1:8772", b = document.createElement("button");
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
     b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
     b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
     let there = null;
@@ -2143,7 +2143,7 @@ function settings() {
   const hits = logged.filter(l => `mission ${l.n} ${mById["saov-m" + l.n].name} ${l.t}`.toLowerCase().includes(fixQ.toLowerCase()));
   $("set-in").innerHTML = `
   <p class="said" role="status">${esc(said)}</p>
-  <div class="set"><h3>Hero art</h3><p>Add a wallpaper and logo, or change how the guide looks.</p><div class="acts"><button type="button" class="btn" data-art-open data-k="art">${art.wall || art.logo ? "Change art" : "Import art"}</button><button type="button" class="btn" data-look-open data-k="look">Dark mode and colours</button></div></div>
+  <div class="set"><h3>Hero art</h3><p>Add a wallpaper and logo, or change how the guide looks.</p><div class="acts"><button type="button" class="btn" data-art-open data-k="art">${art.wall || art.logo ? "Change art" : "Import art"}</button><button type="button" class="btn" data-k="look" data-look-open>Dark mode and colours</button></div></div>
   <div class="set"><h3>Display</h3><label class="opt"><input type="checkbox" id="opt-n" data-k="opt-n" ${st.notify ? "checked" : ""}><span>Show a pop-up when an achievement unlocks<small>Each stays for 15 seconds.</small></span></label>
     <label class="opt"><input type="checkbox" id="opt-s" data-k="opt-s" ${st.showStory ? "checked" : ""}><span>Show all story details<small>Mission names, objectives and secret achievements, including ones you have not reached.</small></span></label></div>
   <div class="set"><h3>Corrections</h3><p>Remove something you logged by mistake. Points it earned go with it.</p>${logged.length ? `<label class="vh" for="fix-q">Search logged items</label><input class="field" id="fix-q" data-k="fix-q" type="search" placeholder="Search logged items" value="${esc(fixQ)}"><ul class="hits">${hits.map(l => `<li><span>${esc(l.t)}<small>Mission ${l.n}</small></span><button type="button" class="btn" ${l.a} data-k="${l.k}" aria-label="Remove ${esc(l.t)}, mission ${l.n}">Remove</button></li>`).join("") || "<li><span>Nothing logged matches that.</span></li>"}</ul>` : "<p>Nothing logged yet.</p>"}</div>
