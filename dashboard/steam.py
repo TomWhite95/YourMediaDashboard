@@ -83,12 +83,21 @@ def saved():
     return value if isinstance(value, dict) else {}
 
 
+def patiently(act, tries=40):
+    """Windows won't replace or delete a file in the very moment another part of the dashboard is reading it."""
+    for left in range(tries, -1, -1):
+        try: return act()
+        except PermissionError:
+            if not left: raise
+            time.sleep(.05)
+
+
 def write(value):
-    if not value: FILE.unlink(missing_ok=True); return
+    if not value: patiently(lambda: FILE.unlink(missing_ok=True)); return
     temporary = FILE.with_name('steam.' + secrets.token_hex(6) + '.tmp')
     handle = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(handle, 'w', encoding='utf-8') as f: json.dump(value, f)
-    os.replace(temporary, FILE)
+    patiently(lambda: os.replace(temporary, FILE))
 
 
 def steam_id():

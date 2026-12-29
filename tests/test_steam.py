@@ -199,6 +199,16 @@ class SteamTest(unittest.TestCase):
         self.assertIsNotNone(self.named('The Long Lamp')); self.assertEqual(self.item(lamp)['guide_progress']['gamerscore']['earned'], 1000)
 
 
+class BusyFileTest(unittest.TestCase):
+    def test_a_file_being_read_is_waited_for(self):
+        """On Windows, disconnecting could fail when the file was being read at that moment."""
+        import steam
+        seen = []
+        def busy(): seen.append(1); return 'done' if len(seen) > 2 else (_ for _ in ()).throw(PermissionError(13, 'in use'))
+        self.assertEqual((steam.patiently(busy), len(seen)), ('done', 3))
+        with self.assertRaises(PermissionError): steam.patiently(lambda: (_ for _ in ()).throw(PermissionError(13, 'in use')), tries=1)
+
+
 class ManyAtOnceTest(unittest.TestCase):
     """Covers several at a time, and facts about many games in one request."""
     def setUp(self):
