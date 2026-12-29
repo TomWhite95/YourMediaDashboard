@@ -58,7 +58,7 @@ Then, for an automatic guide:
    - `guide` puts it in the dashboard's list.
    - `guide-verified` means the project's owner has checked it. Without it, the dashboard won't let it read a save.
    - `guide-automatic` puts it in the list of automatic guides.
-3. Add a line for it to the table on the [main guides page](https://github.com/TomWhite95/YourMediaDashboard/issues/1). **Ticks itself** goes in there as a percentage as well, such as "66% (65 of 99)". **Achievements** says Custom, Steam, RetroAchievements or Blended, the same as its labels.
+3. Add a line for it to the table on the [main guides page](https://github.com/TomWhite95/YourMediaDashboard/issues/1). The guide that ticks the most by itself goes first. **Ticks itself** goes in there as a percentage as well, such as "66% (65 of 99)". **Achievements** says Custom, Steam, RetroAchievements or Blended, the same as its labels.
 
 ```
 | Online or offline | Achievements | Controller support |
