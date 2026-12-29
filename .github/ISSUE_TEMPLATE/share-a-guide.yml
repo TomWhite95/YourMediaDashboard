@@ -55,6 +55,21 @@ body:
       placeholder: "No"
     validations:
       required: true
+  - type: dropdown
+    id: online
+    attributes:
+      label: Online or offline
+      options:
+        - Offline only
+        - Some of it is online
+  - type: dropdown
+    id: controller
+    attributes:
+      label: Controller support
+      description: Whether the guide itself can be used with a controller.
+      options:
+        - "No"
+        - "Yes"
   - type: textarea
     id: sources
     attributes:

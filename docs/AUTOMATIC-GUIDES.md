@@ -53,6 +53,8 @@ Each guide's page has a table that says how far to trust it. Check two things fi
 | **Last checked** | 29 December 2026, by TomWhite95 |
 ```
 
+From version 5.0.2, the dashboard shows this table in its guide search, and people can filter by **Tested**. So keep the names on the left as they are.
+
 For **Still by hand**, count the ticks, not the achievements. One tick can unlock several achievements, or it can take several to unlock one.
 
 For the exact version, give the store, the edition and the version number. The number is usually on the game's title screen. If it isn't, right-click the game's `.exe` and look under **Properties → Details**.

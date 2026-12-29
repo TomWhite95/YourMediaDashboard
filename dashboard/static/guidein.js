@@ -11,7 +11,7 @@ function addGuideFor(id){inbox={...inbox,item:String(id),card:null,done:null,err
 // ---- one page for every way to get a guide
 const GUIDE_PAGES=['find-guide','make','build','steam-guides','add-guide','episodes'];
 function guidesPage(){
- const ways=[['find-guide','⌕','Find a ready-made one','Someone may have made it already. No AI needed: search, press Add it, and play.','Start here'],['make','✦','Make one with my AI','Claude, ChatGPT or another AI researches the game and builds it. Uses your own AI plan.',''],['build','⚒','Build one without AI','From an official achievement list, a walkthrough you paste, or your own ideas.',''],['steam-guides','⧉','Make them for all my Steam games','Choose a style once. Every Steam game in your library gets a guide from its own achievements. No AI needed.',''],['add-guide','⤓','Add one I already have','A file, or a page of code from your AI.','']];
+ const ways=[['find-guide','⌕','Find a ready-made one','Someone may have made it already. It shows which ones fit the games you have, and which tick themselves. No AI needed.','Start here'],['make','✦','Make one with my AI','Claude, ChatGPT or another AI researches the game and builds it. Uses your own AI plan.',''],['build','⚒','Build one without AI','From an official achievement list, a walkthrough you paste, or your own ideas.',''],['steam-guides','⧉','Make them for all my Steam games','Choose a style once. Every Steam game in your library gets a guide from its own achievements. No AI needed.',''],['add-guide','⤓','Add one I already have','A file, or a page of code from your AI.','']];
  const tv=names.shows?`<button type="button" class="guide-road first" data-to="episodes"><span aria-hidden="true">▣</span><b>Make a TV episode guide</b><small>Every episode of a show with its date and a short description. Shows how far you are, and when the next one is due. No AI needed.</small></button>`:'';
  if(!names.games)return `${heading('Episode guides','Tick off every episode as you watch.','✦ — GUIDES —')}<div class="guide-roads">${tv}</div>`;
  return `${heading('How do you want to get a guide?','A guide is a checklist page for one game or show. Tick things off as you go.','✦ — GUIDES —')}${guideBanner()}<div class="guide-roads">${ways.map(([to,icon,name,text,tag])=>`<button type="button" class="guide-road ${tag?'first':''}" data-to="${to}"><span aria-hidden="true">${icon}</span><b>${name}${tag?` <i class="fit">${tag}</i>`:''}</b><small>${text}</small></button>`).join('')}${tv}</div><p class="small muted">To add one to a game you have, open the game and press <b>Edit entry</b>. What goes into the guides you make is set in <button type="button" class="subtle-link" data-to="settings" data-at="guides">Settings → Guides</button></p>`;
@@ -48,7 +48,7 @@ function addGuidePage(){
 const guideKind=r=>r?.show?'shows':'games',guideTitle=r=>r.show?r.game.replace(/: (Season \d+|Specials)$/,''):r.game;
 function guideTarget(){
  if(draftFor(guideKind(inbox.card))&&draft.wantsGuide&&!inbox.item)return 'draft';
- const r=inbox.card,preset=state.items.find(i=>String(i.id)===inbox.item),same=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu,' ').trim(),match=preset||state.items.find(i=>i.type===guideKind(r)&&same(i.title)===same(guideTitle(r)));
+ const r=inbox.card,preset=state.items.find(i=>String(i.id)===inbox.item),match=preset||state.items.find(i=>i.type===guideKind(r)&&sameTitle(i.title,guideTitle(r))===3);
  return match?String(match.id):'new';
 }
 function guideCard(){
@@ -65,30 +65,6 @@ function guideDone(){
  const d=inbox.done,fix='The guide doesn’t report its score to my dashboard. Read GAMERSCORE-CONTRACT.md again, publish the full score when the page loads and on every change, test it, and give me the whole page again with nothing left out.';
  return `<section class="panel make-part"><h2>${d.state==='bad'?'Added, but something isn’t right':'✓ All done'}</h2><p>${d.state==='checking'?'<span class="guide-look"><i aria-hidden="true"></i>Trying it out…</span>':d.state==='good'?`<b>${H(d.title)}</b> has its guide, and it works${d.total?`: ${fmt(d.earned)} of ${fmt(d.total)} G so far`:''}.`:d.state==='plain'?`<b>${H(d.title)}</b> has its guide.`:`<b>${H(d.title)}</b> has its guide, but it didn’t report a score when it was opened. Your AI can fix that: send it this message, then add the new version here.`}</p>
  ${d.state==='bad'?`<div class="make-actions"><button type="button" class="button button-outline" data-guide-copy="${H(fix)}">Copy the message for my AI</button></div>`:''}<div class="make-actions"><a class="button button-primary" href="/walkthrough/${d.id}" target="_blank" rel="noopener">Open the guide ↗</a><button type="button" class="button button-outline" data-to="home">Back to my home page</button><button type="button" class="button button-outline" data-guide-again>Add another</button></div></section>`;
-}
-
-// ---- guides other people have shared, from the project's page on GitHub
-let shared={list:null,error:'',home:'',q:'',type:'',mine:false,busy:false};
-const sameWords=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-async function loadShared(fresh=false){
- if(shared.busy)return;shared.busy=true;
- try{const r=await api('/guides/ready'+(fresh?'?fresh=1':''));shared={...shared,list:r.guides,home:r.home,error:'',busy:false};if(fresh)toast('Up to date')}catch(e){shared={...shared,list:shared.list||[],error:e.message,busy:false}}
- if(state.page==='find-guide')render();
-}
-function findGuide(title='',id=''){parkDraft(true)||closeModal();shared.q=title;shared.type='';shared.mine=false;inbox={...inbox,item:id?String(id):'',card:null,done:null,error:'',before:''};navigate('find-guide');$('#shared-q')?.focus()}
-const ownedFor=g=>state.items.find(i=>i.type==='games'&&sameWords(i.title)===sameWords(g.game));
-function sharedRows(){
- const words=sameWords(shared.q).split(' ').filter(Boolean),rows=shared.list.filter(g=>(!shared.type||g.type===shared.type)&&(!shared.mine||ownedFor(g))&&words.every(w=>sameWords([g.game,g.platform,g.type,g.voice,g.by,g.about].join(' ')).includes(w)));
- if(!rows.length)return `<div class="empty-state"><div class="empty-symbol">✦</div><h3>${shared.list.length?'Nobody has shared that one yet':'No guides have been shared yet'}</h3><p>${shared.list.length?'Try fewer words, or make your own.':'This list fills up as people share theirs. Until then, make your own.'}</p><div class="make-actions" style="justify-content:center"><button type="button" class="button button-primary" data-shared-make>✦ Make it with my AI</button><button type="button" class="button button-outline" data-to="build">⚒ Build without AI</button></div></div>`;
- return `<p class="small muted">${fmt(rows.length)} of ${fmt(shared.list.length)} ${shared.list.length===1?'guide':'guides'}</p><ul class="shared-guides">${rows.slice(0,200).map(g=>{const own=ownedFor(g);return `<li><div><b>${H(g.game)}</b>${own?` <i class="fit fit-claude">${own.walkthrough_file?'You have a guide for it':'In your collection'}</i>`:''}<p>${[g.type,g.platform,g.voice&&g.voice+' voice',g.score].filter(Boolean).map(H).join(' · ')}</p>${g.about?`<p>${H(g.about)}</p>`:''}<p class="small muted">${g.by?`Made by ${H(g.by)}`:''}${g.at?`${g.by?', ':''}${H(labelDate(g.at))}`:''}${g.needs?` · Needs DLC or online play: ${H(g.needs)}`:''}</p>${g.sources?`<p class="small muted">Sources: ${H(g.sources)}</p>`:''}</div><div class="shared-actions">${g.ready?`<button type="button" class="button button-primary" data-shared="${g.n}">Add it</button>`:'<span class="small muted">No file yet</span>'}${externalLink(g.url,'On GitHub','subtle-link')}</div></li>`}).join('')}</ul>${rows.length>200?'<p class="small muted">Showing the first 200. Search to narrow it down.</p>':''}`;
-}
-function findGuidePage(){
- const top=heading('Ready-made guides','Finished guides that other people have shared. No AI needed.','✦ — GUIDES —',shared.list?'<div class="heading-actions"><button type="button" class="button button-outline" id="shared-refresh">Look again</button></div>':'');
- if(!shared.list){loadShared();return `${top}<p class="guide-look"><i aria-hidden="true"></i>Fetching the list from GitHub…</p>`}
- const types=[...new Set(shared.list.map(g=>g.type).filter(Boolean))].sort();
- return `${top}${shared.error?`<div class="make-note" role="alert"><b>The list couldn’t be fetched.</b><p>${H(shared.error)}</p></div>`:''}
- ${shared.error&&!shared.list.length?'':`<div class="toolbar"><div class="toolbar-left"><div class="search-wrap"><input id="shared-q" class="search-input" type="search" placeholder="Game, maker or platform…" aria-label="Search ready-made guides" value="${H(shared.q)}"></div>${types.length?`<select id="shared-type" class="filter-select" aria-label="Guide type"><option value="">Every type</option>${types.map(t=>`<option ${t===shared.type?'selected':''}>${H(t)}</option>`).join('')}</select>`:''}${shared.list.length?`<label class="tick"><input type="checkbox" id="shared-mine" ${shared.mine?'checked':''}><span>Only games I have</span></label>`:''}</div></div><div id="shared-rows">${sharedRows()}</div>`}
- <p class="small muted">The list comes from ${externalLink(shared.home||'https://github.com/TomWhite95/YourMediaDashboard/issues/1','this project’s page on GitHub','subtle-link')}. What you search for stays on your PC. Guides are made by other people, so check anything that looks odd. They can’t see your dashboard, your files or the internet.</p>`;
 }
 
 // ---- taking it in
@@ -141,9 +117,6 @@ function greetGuide(){
 function guideInClick(e){
  const hit=s=>e.target.closest(s);let b;
  if(b=hit('[data-guide-found]')){takeGuide(()=>api('/guides/found/'+b.dataset.guideFound));return true}
- if(b=hit('[data-shared]')){const g=shared.list.find(x=>x.n===+b.dataset.shared),from=state.items.find(i=>String(i.id)===inbox.item),a=sameWords(from?.title).split(' '),z=sameWords(g?.game).split(' ');if(from&&a.filter(w=>z.includes(w)).length<Math.min(a.length,z.length)/2)inbox.item='';takeGuide(()=>api('/guides/ready/'+b.dataset.shared),'Fetching the guide…');return true}
- if(b=hit('#shared-refresh')){busyButton(b,()=>loadShared(true));return true}
- if(hit('[data-shared-make]')){if(shared.q)Object.assign(make,{game:shared.q.trim(),steam:null,store:'',dlc:''});navigate('make');return true}
  if(b=hit('[data-guide-skip]')){const id=b.dataset.guideSkip;inbox.found=inbox.found.filter(f=>f.id!==id);api('/guides/found/'+id,{method:'DELETE',body:'{}'}).catch(()=>{});const box=$('#guide-waiting');if(box)box.innerHTML=foundGuides();else render();return true}
  if(hit('[data-guide-paste]')){pasteGuide();return true}
  if(hit('[data-guide-again]')){inbox={...inbox,card:null,done:null,error:'',before:'',target:''};render();return true}
@@ -151,9 +124,6 @@ function guideInClick(e){
  if(b=hit('#guide-save')){busyButton(b,async()=>{try{await saveGuide()}catch(err){const box=$('#guide-error');if(box)box.textContent=err.message;else toast(err.message,true)}});return true}
  return false;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-find-guide]');if(!b)return;const form=$('#entry-form');findGuide(b.dataset.findGuide||(form?$('#edit-title').value.trim():$('#make-game')?.value.trim())||'',b.dataset.item||form?.dataset.itemId)});
-document.addEventListener('input',e=>{if(e.target.id==='shared-q'){shared.q=e.target.value;$('#shared-rows').innerHTML=sharedRows()}});
-document.addEventListener('change',e=>{if(e.target.id==='shared-type')shared.type=e.target.value;else if(e.target.id==='shared-mine')shared.mine=e.target.checked;else return;$('#shared-rows').innerHTML=sharedRows()});
 document.addEventListener('change',e=>{if(e.target.id==='guide-file'&&e.target.files[0]){const file=e.target.files[0];takeGuide(before=>readGuide(file,before))}else if(e.target.id==='guide-target'){inbox.target=e.target.value;render()}else if(e.target.id==='guide-name')inbox.name=e.target.value});
 const looksLikeGuide=text=>/<(?:!doctype html|html)\b|&lt;(?:!doctype html|html)\b/i.test(text);
 document.addEventListener('paste',e=>{

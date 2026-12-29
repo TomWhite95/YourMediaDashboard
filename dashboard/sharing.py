@@ -67,7 +67,7 @@ def pick(options, text):
 
 
 LABELS = {'game and platform': 'both', 'game': 'game', 'platform': 'platform', 'guide type': 'type', 'type': 'type', 'voice': 'voice', 'made by': 'by', 'author': 'by', 'creator': 'by',
-          'needs dlc or online play': 'needs', 'needs dlc': 'needs', 'dlc': 'needs', 'score': 'score', 'artwork': 'artwork', 'dlc or online play': 'needs', 'sources': 'sources', 'source': 'sources'}
+          'needs dlc or online play': 'needs', 'needs dlc': 'needs', 'dlc': 'needs', 'score': 'score', 'artwork': 'artwork', 'dlc or online play': 'needs', 'sources': 'sources', 'source': 'sources', 'online or offline': 'online', 'controller support': 'pad'}
 
 
 def details(body):
@@ -87,6 +87,35 @@ def details(body):
     return out
 
 
+def cells(row): return [line(x, 400) for x in row.strip().strip('|').split('|')]
+
+
+def table(body):
+    """{name: value} from the small tables on a guide's page: one name per row in bold, or the names on top with one row under them."""
+    rows = [l for l in re.sub(r'<!--.*?-->', '', str(body or '')[:60000], flags=re.S).splitlines()]; out = {}
+    for i, row in enumerate(rows):
+        if not row.lstrip().startswith('|'): continue
+        side = re.match(r'\s*\|\s*\*\*([^|*]{1,60})\*\*\s*\|(.*)', row)
+        if side: out.setdefault(plain(side.group(1)), cells(side.group(2))[0]); continue
+        if i + 2 < len(rows) and re.fullmatch(r'\s*\|(?:\s*:?-{2,}:?\s*\|)+\s*', rows[i + 1]) and rows[i + 2].lstrip().startswith('|') and '**' not in rows[i + 2].split('|')[1]:
+            for name, value in zip(cells(row), cells(rows[i + 2])):
+                if name: out.setdefault(plain(name), value)
+    return out
+
+
+TESTED = ('hardly', 'partly', 'mostly', 'finished')   # in docs/AUTOMATIC-GUIDES.md, from least to most
+
+
+def yes(text): word = (plain(text).split() or [''])[0]; return True if word == 'yes' else False if word in ('no', 'none') else None
+
+
+def automatic(facts):
+    """What the page of a guide that ticks itself says about that."""
+    words = plain(facts.get('tested')).split(); done = re.match(r'\D{0,20}(\d{1,5}) of (\d{1,5})', facts.get('ticks itself', ''))
+    return {'tested': next((t for t in TESTED if t in words[:2]), ''), 'ticks': [int(n) for n in done.groups()] if done and int(done.group(1)) <= int(done.group(2)) else None,
+            **{key: facts.get(name, '')[:limit] for key, name, limit in (('was', 'what was tested', 300), ('left', 'not tested yet', 300), ('version', 'exact version', 200), ('others', 'other versions', 200), ('hand', 'still by hand', 400), ('mods', 'needs mods or a port', 200), ('known', 'known problems', 300), ('checked', 'last checked', 80))}}
+
+
 def understand(issue):
     """One entry of the list, or None when it isn't one. Everything here was typed by other people, so it is only ever shown as text."""
     if not isinstance(issue, dict) or 'pull_request' in issue or type(issue.get('number')) is not int: return None
@@ -102,9 +131,13 @@ def understand(issue):
     files += [(f'https://raw.githubusercontent.com/{REPO}/{m.group(1)}/{m.group(2)}', unquote(m.group(2).split('/')[-1])) for m in KEPT.finditer(body) if '..' not in unquote(m.group(2)).split('/')]
     files = [f for kind_ in KINDS for f in files if f[1].lower().endswith('.' + kind_)]
     needs = one('needs', 160); user = issue.get('user') if isinstance(issue.get('user'), dict) else {}
-    checked = any(isinstance(l, dict) and str(l.get('name', '')).lower() == 'guide-verified' for l in issue['labels'])  # only the project's owner can add it
+    marks = {str(l.get('name', '')).lower() for l in issue['labels'] if isinstance(l, dict)}; checked = 'guide-verified' in marks  # only the project's owner can add labels
+    facts = table(body); auto = automatic(facts) if checked and 'guide-automatic' in marks else None  # a guide nobody checked can't read a save
+    pad = yes(facts.get('controller support') or one('pad')); pad = True if pad is None and re.search(r'\b(?:use|with) a controller in this guide|controller support built in', body[:60000], re.I) else pad
+    many = re.search(r'\b(\d{1,5}) achievements\b', one('about', 600).replace(',', '')); online = plain(facts.get('online or offline') or one('online')); likes = (issue.get('reactions') or {}).get('+1') if isinstance(issue.get('reactions'), dict) else 0
     return {'n': issue['number'], 'verified': checked, 'game': (one('game') or game)[:150], 'platform': platform, 'type': kind or pick(guides.TYPES, one('type')), 'voice': pick(guides.VOICES, one('voice')) or one('voice', 60),
             'by': one('by', 80) or line(user.get('login'), 80), 'needs': '' if re.match(r'(?:no|none|n a)\b', plain(needs)) else needs, 'sources': '' if plain(one('sources')) == 'listed inside the guide' else one('sources', 300), 'score': one('score', 120), 'about': one('about', 300), 'at': str(issue.get('created_at') or '')[:10],
+            'auto': auto, 'count': int(many.group(1)) if many else auto['ticks'][1] if auto and auto['ticks'] else 0, 'pad': pad, 'offline': True if online.startswith('offline') else False if online else None, 'likes': likes if type(likes) is int and 0 < likes < 10 ** 7 else 0,
             'file': files[0][0] if files else '', 'name': files[0][1][:200] if files else ''}
 
 
@@ -127,7 +160,7 @@ def listing(fresh=False):
         return _list['guides']
 
 
-def public(guide): return {**{k: v for k, v in guide.items() if k not in ('file', 'name', 'verified')}, 'ready': bool(guide['file']), 'url': f'https://github.com/{REPO}/issues/{guide["n"]}'}
+def public(guide): return {**{k: v for k, v in guide.items() if k not in ('file', 'name')}, 'ready': bool(guide['file']), 'url': f'https://github.com/{REPO}/issues/{guide["n"]}'}
 
 
 def take(number):
