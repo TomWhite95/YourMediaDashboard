@@ -1780,6 +1780,22 @@ class App(BaseHTTPRequestHandler):
    key=self.parse_body(1000).get('key','')
    if not OVERLAY_KEY or not isinstance(key,str) or not hmac.compare_digest(key.encode(),OVERLAY_KEY.encode()):self.error('That key is not valid',401);return
    self.new_session();return
+  if p=='/api/reset-link' and method=='POST':
+   # Reset my password, in the Start menu. It proves itself with the same key as Your Overlay: being on this PC isn't enough, it has to be the same Windows account.
+   if not self.at_this_pc():self.error('Only on the PC this is installed on',403);return
+   key=self.parse_body(1000).get('key','')
+   if not OVERLAY_KEY or not isinstance(key,str) or not hmac.compare_digest(key.encode(),OVERLAY_KEY.encode()):self.error('That key is not valid',401);return
+   if not setting('password'):self.error('Please set up your account first',409);return
+   self.result({'code':new_reset_code()});return
+  if p=='/api/reset' and method=='POST':
+   if not self.at_this_pc():self.error('Only on the PC this is installed on',403);return
+   d=self.parse_body(4000);code,new=d.get('code',''),d.get('password','')
+   if not isinstance(new,str) or len(new)<12:self.error('Use at least 12 characters for your password');return  # the code is still good
+   if not use_reset_code(code):self.error('This page has been used already, or is more than 10 minutes old. Choose Reset my password in the Start menu again.',403);return
+   set_setting('password',pw_hash(new))
+   with LOCK,db() as c:c.execute('DELETE FROM sessions');ATTEMPTS.clear()
+   if PHONE:PHONE.unlink()
+   self.new_session();return
   if p=='/api/logout' and method=='POST':
    if not self.requires_login(True):return
    ss=self.session()
@@ -3429,6 +3445,18 @@ def new_overlay_key():
   with os.fdopen(handle,'w') as f:f.write(key)
   OVERLAY_KEY=key
  except OSError as e:print('Your Overlay cannot sign in by itself:',repr(e))
+
+RESET={'code':b'','until':0}
+def new_reset_code():
+ """Good for one new password, within ten minutes. A newer one takes its place, and only its fingerprint is kept."""
+ code=secrets.token_hex(32)
+ with LOCK:RESET.update(code=hashlib.sha256(code.encode()).digest(),until=time.monotonic()+600)
+ return code
+def use_reset_code(code):
+ with LOCK:
+  good=isinstance(code,str) and bool(RESET['code']) and time.monotonic()<RESET['until'] and hmac.compare_digest(hashlib.sha256(code.encode()).digest(),RESET['code'])
+  if good:RESET.update(code=b'',until=0)
+  return good
 
 if __name__=='__main__':
  for stream in (sys.stdout,sys.stderr):

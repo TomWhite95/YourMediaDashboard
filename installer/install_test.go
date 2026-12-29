@@ -1,10 +1,50 @@
 package main
 
 import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"testing"
 )
+
+// Reset my password shows the key in this account's own folder, and opens a page with the code it gets back.
+func TestResetLink(t *testing.T) {
+	status, file := http.StatusOK, filepath.Join(t.TempDir(), "overlay.key")
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var sent struct{ Key string }
+		if json.NewDecoder(r.Body).Decode(&sent) != nil || r.URL.Path != "/api/reset-link" || r.Method != "POST" || sent.Key != "the key" {
+			t.Error("asked for", r.Method, r.URL.Path, sent.Key)
+		}
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte(`{"code":"abc"}`))
+	}))
+	defer server.Close()
+	at, _ := url.Parse(server.URL)
+	c := Config{}
+	c.Ports.Dashboard, _ = strconv.Atoi(at.Port())
+	if _, err := resetLink(c, file); err == nil {
+		t.Error("no key, and still a link")
+	}
+	if err := os.WriteFile(file, []byte("the key\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if link, err := resetLink(c, file); err != nil || link != dashboardURL(c)+"#reset-abc" {
+		t.Error(link, err)
+	}
+	status = http.StatusConflict // no password yet
+	if link, err := resetLink(c, file); err != nil || link != dashboardURL(c) {
+		t.Error(link, err)
+	}
+	status = http.StatusUnauthorized
+	if link, err := resetLink(c, file); err == nil || strings.Contains(link, "abc") {
+		t.Error(link, err)
+	}
+}
 
 // Uninstalling takes the borderless helper out of games' folders, and nothing else.
 func TestRemoveHelpers(t *testing.T) {

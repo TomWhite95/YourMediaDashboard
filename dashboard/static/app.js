@@ -128,18 +128,33 @@ function toast(text,bad=false){const e=document.createElement('div');e.className
 async function api(path,opts={}){
  const headers={'Accept':'application/json',...(opts.body?{'Content-Type':'application/json'}:{}),...(state.csrf&&opts.method&&opts.method!=='GET'?{'X-CSRF-Token':state.csrf}:{})};
  const res=await fetch('/api'+path,{credentials:'same-origin',...opts,headers:{...headers,...opts.headers}});
- if(res.status===401){if(!path.startsWith('/login')){showAuth(false);throw Error('Your session could not be verified. Reload this page and try again. If it keeps happening, check that your browser accepts cookies for this address.')} }
+ if(res.status===401){if(!/^\/(login|password)$/.test(path)){showAuth(false);throw Error('Your session could not be verified. Reload this page and try again. If it keeps happening, check that your browser accepts cookies for this address.')} }
  let data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error||'Something went wrong');return data;
 }
 async function boot(){
  try{const s=await api('/status');state.csrf=s.csrf;
-  if(s.logged_in)await showApp();else showAuth(s.needs_setup);
+  if(resetCode&&!s.needs_setup)showAuth('reset');else if(s.logged_in)await showApp();else showAuth(s.needs_setup);
  }catch(e){showAuth(false);$('#auth-error').textContent=e.message}
 }
-function showAuth(setup){const tagline=$('#auth-description');tagline.dataset.tagline??=tagline.textContent;$('#app').classList.add('hidden');$('#auth').classList.remove('hidden');$('#auth-description').textContent=setup?'Your collection is ready. Create your personal password to begin.':$('#auth-description').dataset.tagline;$('#setup-hint').classList.toggle('hidden',!setup);$('#auth-submit').innerHTML=(setup?'Create private dashboard':'Enter my dashboard')+' <span>↗</span>';$('#auth-form').dataset.setup=setup?'yes':'no';$('#auth-pass').value='';}
+// 'setup' is the first start, 'reset' is a new password from the Start menu, and anything else is signing in.
+let resetCode='';
+function showAuth(setup){
+ const mode=setup===true?'setup':setup==='reset'?'reset':'login',fresh=mode!=='login',tagline=$('#auth-description'),pass=$('#auth-pass'),again=$('#auth-again');
+ tagline.dataset.tagline??=tagline.textContent;$('#app').classList.add('hidden');$('#auth').classList.remove('hidden');$('#auth-form').dataset.mode=mode;$('#auth-error').textContent='';
+ tagline.textContent={setup:'Your collection is ready. Create your personal password to begin.',reset:'Choose a new password. Everything in your dashboard stays.',login:tagline.dataset.tagline}[mode];
+ $('#setup-hint').classList.toggle('hidden',!fresh);$('#setup-hint').innerHTML=mode==='setup'?'<b>At least 12 characters. Keep it somewhere safe.</b> If you forget it, you can only reset it on this PC.':'<b>At least 12 characters.</b> You’ll be signed out everywhere else, and linked phones need linking again.';
+ $('#auth-label').textContent=mode==='reset'?'New password':'Password';$('#auth-twice').classList.toggle('hidden',!fresh);$('#auth-forgot').classList.toggle('hidden',fresh);$('#auth-forgot').open=false;
+ $('#auth-submit').innerHTML={setup:'Create private dashboard',reset:'Save my new password',login:'Enter my dashboard'}[mode]+' <span>↗</span>';
+ pass.value=again.value='';pass.autocomplete=fresh?'new-password':'current-password';pass.placeholder=fresh?'At least 12 characters':'Enter your password';again.required=fresh;for(const x of [pass,again])x.minLength=fresh?12:0;
+ passShow($('#auth-form .pass-show'),false);
+}
+// Show or hide what's typed. One button can do two boxes.
+function passShow(button,on=button.getAttribute('aria-pressed')!=='true'){button.setAttribute('aria-pressed',on);button.textContent=on?'Hide':'Show';for(const id of button.dataset.pass.split(' '))document.getElementById(id).type=on?'text':'password'}
+document.addEventListener('click',e=>{const b=e.target.closest?.('.pass-show');if(b)passShow(b)});
 $('#auth-form').addEventListener('submit',async ev=>{
- ev.preventDefault();$('#auth-error').textContent='';const password=$('#auth-pass').value;
- try{const d=await api($('#auth-form').dataset.setup==='yes'?'/setup':'/login',{method:'POST',body:JSON.stringify({password})});state.csrf=d.csrf;const s=await api('/status');if(!s.logged_in)throw Error('Password accepted, but the login session was not recognised. Reload and try again; check your tunnel if this continues.');state.csrf=s.csrf;await showApp();}
+ ev.preventDefault();$('#auth-error').textContent='';const password=$('#auth-pass').value,mode=$('#auth-form').dataset.mode;
+ if(mode!=='login'&&password!==$('#auth-again').value){$('#auth-error').textContent='Those two aren’t the same. Press Show to see them.';$('#auth-again').focus();return}
+ try{const d=await api({setup:'/setup',reset:'/reset',login:'/login'}[mode],{method:'POST',body:JSON.stringify(mode==='reset'?{code:resetCode,password}:{password})});state.csrf=d.csrf;const s=await api('/status');if(!s.logged_in)throw Error('Password accepted, but the login session was not recognised. Reload and try again; check your tunnel if this continues.');state.csrf=s.csrf;resetCode='';passShow($('#auth-form .pass-show'),false);$('#auth-pass').value=$('#auth-again').value='';await showApp();if(mode==='reset')toast('Your new password is saved')}
  catch(e){$('#auth-error').textContent=e.message}
 });
 async function showApp(){applyProfile(await api('/profile'));takeItems(await api('/items'));$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');render();if(state.arrive){arriveAt(state.arrive);state.arrive=''}loadFriends();loadAchievements();watchGuides();greetGuide();if(state.page==='friend-library')loadFriendLibrary();watchFilling(true);phoneWatch();sevWatch(true);watchLots(true);freshenEpisodes();watchNews();loadClubs();loadRooms();setTimeout(askFinished,1200);}
@@ -517,6 +532,7 @@ $('#content').addEventListener('change',e=>{
 });
 $('#content').addEventListener('submit',async e=>{
  if(suiteSubmit(e))return;if(e.target.id!=='pw-form')return;e.preventDefault();let f=new FormData(e.target);
+ if(f.get('new')!==f.get('again')){$('#pw-error').textContent='The new one isn’t the same twice. Press Show to see them.';return}
  try{await api('/password',{method:'POST',body:JSON.stringify({current:f.get('current'),new:f.get('new')})});state.csrf=null;if(location.hostname.endsWith('.ts.net')){location.reload();return}showAuth(false);toast('Password updated; please sign in again')}
  catch(err){$('#pw-error').textContent=err.message}
 });
@@ -764,6 +780,7 @@ $('#modal-root').addEventListener('submit',async e=>{
   closeModal();render();toast(id?'Changes saved':'New entry added');if(wantsArt)addGuideArt(wantsArt);
  }catch(err){$('#entry-error').textContent=err.message;let b=$('#entry-submit');if(b){b.disabled=false;b.textContent=id?'Save changes':'Add to collection'}}
 });
+{const code=location.hash.match(/^#reset-([0-9a-f]{64})$/)?.[1];if(code){resetCode=code;history.replaceState(null,'','/')}}  // it works once, so it doesn't stay in the address bar
 {const to=fromHash(location.hash);if(to){state.page=to[0];if(names[to[0]])state.libTab=to[1]||'all';else state.arrive=to[1];if(to[0]==='settings')state.section=to[1]||'you'}}
 window.addEventListener('hashchange',()=>{const to=fromHash(location.hash);if(to&&!$('#app').classList.contains('hidden'))navigate(...to)});
 let lastQuoteDay=localDate();setInterval(()=>{const today=localDate();if(today!==lastQuoteDay){lastQuoteDay=today;if(state.page==='home'&&!$('#app').classList.contains('hidden'))render()}},60000);

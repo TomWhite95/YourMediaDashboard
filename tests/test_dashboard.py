@@ -343,6 +343,26 @@ class SuiteTest(unittest.TestCase):
         for host in ('evil.com; script-src *', 'a b', '[::1]:80', '', None): self.assertTrue(app.guide_policy(host).split('; ')[1].startswith("default-src 'self' data:"), host)
         self.assertNotIn('allow-scripts', app.guide_policy('x', scripts=False))
 
+    def test_a_forgotten_password(self):
+        """Reset my password: only on this PC, only for this Windows account, once, and nothing in the library changes."""
+        d = Dashboard('Alex'); self.addCleanup(d.close); d.add('Lanterns of Vell'); d.add('Paper Comets'); before = d.api('/items')['items']; key = (d.data / 'overlay.key').read_text(); new = 'a different long one'
+        def visitor(): d.csrf = ''; d.jar = http.cookiejar.CookieJar(); d.open_ = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(d.jar))
+        old, old_csrf = d.open_, d.csrf; visitor()
+        for bad in ('', 'x', key[:-1], None, 5, [key]): self.assertEqual(d.fails('/reset-link', {'key': bad})[0], 401)
+        for away in ({'CF-Connecting-IP': '203.0.113.9'}, {'X-Forwarded-For': '203.0.113.9'}, {'Host': 'media.example.com'}):  # a tunnel, a proxy, another address
+            self.assertEqual(d.fails('/reset-link', {'key': key}, headers=away)[0], 403)
+        first = d.api('/reset-link', {'key': key})['code']; code = d.api('/reset-link', {'key': key})['code']; self.assertNotEqual(first, code)
+        for bad in (first, '', None, 5, code[:-1], key): self.assertEqual(d.fails('/reset', {'code': bad, 'password': new})[0], 403)  # a newer one took the place of the first
+        self.assertEqual(d.fails('/reset', {'code': code, 'password': new}, headers={'CF-Connecting-IP': '203.0.113.9'})[0], 403)
+        for short in ('', 'short', None, ['x'] * 20): self.assertEqual(d.fails('/reset', {'code': code, 'password': short})[0], 400)
+        for _ in range(8): self.assertEqual(d.fails('/login', {'password': 'not the right one'})[0], 401)
+        self.assertEqual(d.fails('/login', {'password': PASSWORD})[0], 429)  # somebody who forgot it has tried a few times first
+        d.csrf = d.api('/reset', {'code': code, 'password': new})['csrf']; self.assertEqual(d.api('/items')['items'], before)
+        self.assertEqual(d.fails('/reset', {'code': code, 'password': 'once more, with feeling'})[0], 403)
+        mine, d.open_, d.csrf = d.open_, old, old_csrf; self.assertEqual(d.fails('/items')[0], 401)  # signed out everywhere else
+        visitor(); self.assertEqual(d.fails('/login', {'password': PASSWORD})[0], 401); d.csrf = d.api('/login', {'password': new})['csrf']; self.assertEqual(d.api('/items')['items'], before)
+        code = d.api('/reset-link', {'key': key})['code']; d.stop(); d.start(); self.assertEqual(d.fails('/reset', {'code': code, 'password': 'after a restart, no'})[0], 403)
+
     def test_h_overlay_signs_itself_in(self):
         d = Dashboard('Alex'); self.addCleanup(d.close); key = (d.data / 'overlay.key').read_text(); jar = d.jar; d.jar = http.cookiejar.CookieJar(); d.open_ = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(d.jar)); d.csrf = ''
         self.assertEqual(d.fails('/items')[0], 401)
