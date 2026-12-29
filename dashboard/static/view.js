@@ -50,7 +50,7 @@ function viewItem(id){
  <div class="view-status">${pillRow(i,true)}${gameStars(i.attrs.rating)}</div>
  <div class="view-body">${isPrivate(i)?`<p class="private-line-note">${mark('lock')} Private. Your friends don’t see this entry.</p>`:''}
  ${facts.length?`<dl class="view-facts">${facts.map(([k,v])=>`<div><dt>${H(k)}</dt><dd>${H(v)}</dd></div>`).join('')}</dl>`:''}${viewProgress(i)}${note('notes','Notes')}${note('comments','Comments')}${note('review','Review')}${note('quote','Quote')}${viewLinks(i)}${from?`<p class="small muted">${H(from)}</p>`:''}</div></div>
- <div class="view-foot"><div class="view-small"><button type="button" class="subtle-link danger" data-delete="${i.id}">Delete</button>${feature('friends')?`<button type="button" class="subtle-link" data-private="${i.id}" title="${isPrivate(i)?'Linked friends don’t see this entry':'Linked friends can see this entry'}">${isPrivate(i)?'👁 Show to friends':'🔒 Make private'}</button>`:''}</div><div class="view-main">${edit(!main)}${main}</div></div></div>`);
+ <div class="view-foot"><div class="view-small"><button type="button" class="subtle-link danger" data-delete="${i.id}">Delete</button>${feature('friends')?`<button type="button" class="subtle-link" data-private="${i.id}" title="${isPrivate(i)?'Linked friends don’t see this entry':'Linked friends can see this entry'}">${isPrivate(i)?mark('eye')+' Show to friends':mark('lock')+' Make private'}</button>`:''}</div><div class="view-main">${edit(!main)}${main}</div></div></div>`);
 }
 // Guides, with this game filled in and looked for.
 function guideFor(id){

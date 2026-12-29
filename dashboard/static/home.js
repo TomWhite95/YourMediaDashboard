@@ -23,8 +23,9 @@ function home(){
  const news=`<div id="news-banner">${newsBanner()}</div>${phoneBanner()}<div id="club-banner">${clubBanner()}${rooms.data?roomBanner():''}</div><div id="map-banner">${mapBanner()}</div>${sampleBanner()}`;
  // Two half blocks next to each other share a row. One by itself takes all of it.
  for(let n=0;n<on.length;n++){const half=k=>k==='genres'||k==='recent',k=on[n];if(half(k)&&half(on[n+1])){out.push(`<div class="two-col"><div>${BLOCKS[k][2]()}</div><div>${BLOCKS[on[n+1]][2]()}</div></div>`);n++}else out.push(BLOCKS[k][2]())}
- const top=`<div class="home-top">${arrangeButton()}</div>`;
- return first?out[0]+news+top+out.slice(1).join(''):news+top+(out.join('')||'<section class="panel seek-none"><h2>Everything is switched off</h2><p>Press <b>Arrange this page</b> to choose what you’d like to see here.</p></section>');
+ // The button to arrange it all sits next to the heading of Current Rotation. Without that one on the page, it's at the end.
+ const html=first?out[0]+news+out.slice(1).join(''):news+(out.join('')||'<section class="panel seek-none"><h2>Everything is switched off</h2><p>Press <b>Arrange this page</b> to choose what you’d like to see here.</p></section>');
+ return html.includes('data-home-arrange')?html:`${html}<div class="home-end">${arrangeButton()}</div>`;
 }
 function homeWelcome(){const games=TYPES().length===1&&names.games;return `<div class="hero hero-games">${heroMosaic()}<div class="hero-copy"><div class="eyebrow">✦ &nbsp; ${games?'PLAY / PROGRESS / ACHIEVE':'PLAY / READ / WATCH'}</div><h1>Welcome home,<br>${H(state.profile.name)}<span class="hero-accent">.</span></h1><p>${games?'Every game, every achievement, every challenge. Your gaming world, all in one place.':'Every game played, page turned and story watched. All together in one beautiful place.'}</p></div></div>`}
 const homeTotals=()=>`<div class="stat-grid">${TYPES().map(t=>`<button type="button" class="stat-card stat-link" data-finished="${t}"><span class="stat-icon">${typeMark(t)}</span><span><strong>${fmt(totals(t).filter(isCompleted).length)}</strong><small>${H(doneWords(t))}</small></span></button>`).join('')}</div>`;

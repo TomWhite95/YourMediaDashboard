@@ -30,6 +30,8 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Dark mode.** Press the moon at the top, or choose **Light**, **Dark** or **Same as my device** in **Settings → Look**. Your guides, wishlist and Your Overlay follow, and your own colours still count. Tick **Use these colours in my guides too** to dress every guide like your dashboard.
 
+**Emojis or drawn icons.** The menu, buttons and headings have emojis. For drawn icons in the colour of the text, choose **Drawn** under **Settings → Look → Icons**. Emojis you picked yourself stay.
+
 **Statuses your way.** Every status has its own colour. Pick one of five sets in **Settings → Look**, or choose each colour yourself. Make your own statuses too, such as "Replaying" or "100% done", and say which usual one each counts as, so your totals stay right.
 
 **A library page.** The search stays out, with a choice between covers and a list. Everything else is behind **Filters**: status, category, order, and what shows on the page. Your score and your place among your friends are one line above your games. Press it to see everybody, or put it away with **Don't show this here**.

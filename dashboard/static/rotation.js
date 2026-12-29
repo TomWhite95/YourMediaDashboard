@@ -36,7 +36,7 @@ function homeCurrentRotation(){
  const rows=rotationRows().map(row=>[row,rowEntries(row)]).filter(([row,list])=>!row.off&&list.length);
  if(!rows.length&&!everyCategory().length)return '';
  const on=rows.find(([r])=>r.key===rotationTab)||rows[0];
- return `${section('Current Rotation','Everything you have on the go')}<div id="rotation">${rows.length?`<div class="ready-chips rotation-tabs" role="group" aria-label="Which ones">${rows.map(([r,list])=>`<button type="button" class="ready-chip" data-rotation-tab="${H(r.key)}" aria-pressed="${r===on[0]}">${rowIsCategory(r.key)?ownIcon(rowName(r.key)):typeMark(r.key)} ${H(rowName(r.key))} <small>${fmt(list.filter(i=>!r.hidden.includes(i.id)).length)}</small></button>`).join('')}</div>${rotationCards(...on)}`:'<p class="small muted">Nothing on the go right now.</p>'}</div>`;
+ return `${section('Current Rotation','Everything you have on the go',arrangeButton())}<div id="rotation">${rows.length?`<div class="ready-chips rotation-tabs" role="group" aria-label="Which ones">${rows.map(([r,list])=>`<button type="button" class="ready-chip" data-rotation-tab="${H(r.key)}" aria-pressed="${r===on[0]}">${rowIsCategory(r.key)?ownIcon(rowName(r.key)):typeMark(r.key)} ${H(rowName(r.key))} <small>${fmt(list.filter(i=>!r.hidden.includes(i.id)).length)}</small></button>`).join('')}</div>${rotationCards(...on)}`:'<p class="small muted">Nothing on the go right now.</p>'}</div>`;
 }
 function rotationCards(row,list){
  const shown=list.filter(i=>!row.hidden.includes(i.id));

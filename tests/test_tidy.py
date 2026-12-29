@@ -180,11 +180,26 @@ class Icons(unittest.TestCase):
 
     def test_every_icon_is_there(self):
         import re
-        have = dict(re.findall(r"(\w+):'([^'<]+)'", (self.HOME / 'marks.js').read_text(encoding='utf-8').split('const mark=')[0])); self.assertGreater(len(have), 50); page = (self.HOME / 'index.html').read_text(encoding='utf-8'); used = set(re.findall(r'data-mark="(\w+)"', page))
+        marks = (self.HOME / 'marks.js').read_text(encoding='utf-8'); have = dict(re.findall(r"(\w+):'([^'<]+)'", marks.split('const DRAWN=')[0])); drawn = marks.split('const DRAWN=')[1].split('const markIn=')[0]
+        self.assertEqual(set(have), set(re.findall(r"(\w+):'", drawn))); self.assertEqual(set(re.findall(r"\w+:'(\w+)'", drawn)) - set(re.findall(r"(\w+):'<", drawn)), set())
+        self.assertGreater(len(have), 50); page = (self.HOME / 'index.html').read_text(encoding='utf-8'); used = set(re.findall(r'data-mark="(\w+)"', page))
         for f in self.HOME.glob('*.js'):
             if f.name != 'marks.js': used |= set(re.findall(r"\bmark\('(\w+)'\)", f.read_text(encoding='utf-8')))
         moods = (self.HOME / 'moods.js').read_text(encoding='utf-8'); used |= set(re.findall(r"\{icon:'([^']*)'", moods)) | {'games', 'books', 'movies', 'shows'}; self.assertEqual(used - set(have), set()); self.assertEqual(set(have) - used, set())
         # Every row in the menu has one, and no two are the same.
         menu = re.findall(r'class="nav-link[^>]*><span data-mark="(\w+)"', page); self.assertEqual(len(menu), page.count('class="nav-link')); self.assertEqual(len({have[k] for k in menu}), len(menu))
+
+    def test_all_of_them_come_from_the_list(self):
+        """Otherwise choosing the drawn ones would leave some emoji behind."""
+        import re
+        for f in [*self.HOME.glob('*.js'), self.HOME / 'index.html']:
+            for n, line in enumerate(f.read_text(encoding='utf-8').splitlines(), 1):
+                if f.name != 'marks.js' and 'const ICONS=' not in line: self.assertIsNone(re.search('[\U0001f300-\U0001faff]', line), f'{f.name}:{n}')
+
+    def test_you_choose_the_style(self):
+        d = T.Dashboard('Jess'); self.addCleanup(d.close); self.assertEqual(d.api('/profile')['icon_style'], 'emoji')
+        self.assertEqual(d.api('/profile', {'icon_style': 'drawn'})['icon_style'], 'drawn'); self.assertEqual(d.api('/profile', {'name': 'Jess'})['icon_style'], 'drawn'); self.assertIn('data-icons="drawn"', d.get('/').decode() if hasattr(d, 'get') else __import__('urllib.request').request.urlopen(f'http://127.0.0.1:{d.port}/').read().decode())
+        self.assertEqual(d.api('/profile', {'icon_style': '<b>'})['icon_style'], 'emoji')
+
 
 if __name__ == '__main__': unittest.main(verbosity=2)
