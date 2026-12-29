@@ -175,21 +175,16 @@ class HomePage(unittest.TestCase):
 
 
 class Icons(unittest.TestCase):
-    """One set of icons for everything the dashboard picks itself."""
+    """One list of emoji and signs for everything the dashboard picks itself."""
     HOME = Path(__file__).resolve().parent.parent / 'dashboard/static'
 
     def test_every_icon_is_there(self):
         import re
-        have = set(re.findall(r"(?:^|[,{\s])(\w+):'<", (self.HOME / 'marks.js').read_text(encoding='utf-8'))); self.assertGreater(len(have), 50); used = set(re.findall(r'data-mark="(\w+)"', (self.HOME / 'index.html').read_text(encoding='utf-8')))
+        have = dict(re.findall(r"(\w+):'([^'<]+)'", (self.HOME / 'marks.js').read_text(encoding='utf-8').split('const mark=')[0])); self.assertGreater(len(have), 50); page = (self.HOME / 'index.html').read_text(encoding='utf-8'); used = set(re.findall(r'data-mark="(\w+)"', page))
         for f in self.HOME.glob('*.js'):
             if f.name != 'marks.js': used |= set(re.findall(r"\bmark\('(\w+)'\)", f.read_text(encoding='utf-8')))
-        moods = (self.HOME / 'moods.js').read_text(encoding='utf-8'); used |= set(re.findall(r"\{icon:'([^']*)'", moods)) | {'games', 'books', 'movies', 'shows'}; self.assertEqual(used - have, set())
-
-    def test_no_emoji_of_its_own(self):
-        import re
-        for f in [*self.HOME.glob('*.js'), self.HOME / 'index.html']:
-            for n, line in enumerate(f.read_text(encoding='utf-8').splitlines(), 1):
-                if 'const ICONS=' not in line: self.assertIsNone(re.search('[\U0001f300-\U0001faff]', line), f'{f.name}:{n}')
-
+        moods = (self.HOME / 'moods.js').read_text(encoding='utf-8'); used |= set(re.findall(r"\{icon:'([^']*)'", moods)) | {'games', 'books', 'movies', 'shows'}; self.assertEqual(used - set(have), set()); self.assertEqual(set(have) - used, set())
+        # Every row in the menu has one, and no two are the same.
+        menu = re.findall(r'class="nav-link[^>]*><span data-mark="(\w+)"', page); self.assertEqual(len(menu), page.count('class="nav-link')); self.assertEqual(len({have[k] for k in menu}), len(menu))
 
 if __name__ == '__main__': unittest.main(verbosity=2)

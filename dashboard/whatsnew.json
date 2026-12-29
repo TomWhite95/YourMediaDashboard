@@ -36,7 +36,7 @@
    "Explore your libraries is gone, because the menu has the same. On any long page, Back to top shows once you’ve scrolled down."
   ]},
   {"name": "Your libraries", "points": [
-   "Your games are on the first screen now. The numbers are one line, and so are your score and your place among your friends: press it to see everybody, or put it away.",
+   "Your games are on the first screen now. The numbers are one row, and so are your score and your place among your friends: press it to see everybody, or put it away.",
    "Add games has everything that adds something: one, several at once, from Steam or from a spreadsheet. The same goes for books, movies and shows.",
    "The search stays out. Status, category, order and Select several are behind Filters, which says how many are left.",
    "The list has rows about as tall as a small cover: the name, one genre, how far you are, and the status."
@@ -45,8 +45,8 @@
    "The window only shows what there is to show, with the right names: Developer, Author, Director or Network. The main button is at the bottom: Open guide, or Add a guide with the game filled in.",
    "A show says how many episodes you’ve seen and whether the next one is out. Check for new episodes moved to Options, above the episode guide."
   ]},
-  {"name": "The menu and its icons", "points": [
-   "One set of icons, drawn the same way, in the colour of the text. They’re the same on every PC and follow dark mode and your own colours. Emoji you picked yourself stay.",
+  {"name": "The menu", "points": [
+   "Everything in the menu has an emoji of its own now, the same ones as on the pages. Games is a controller, not a chess piece.",
    "The menu is shorter. What next? is the button What should I play? on a library page, and the calendar is a tab there, with Everything to see all your libraries in one. Old links still work."
   ]},
   {"name": "Small fixes", "points": [

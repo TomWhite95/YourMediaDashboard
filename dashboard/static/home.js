@@ -30,7 +30,7 @@ function homeWelcome(){const games=TYPES().length===1&&names.games;return `<div 
 const homeTotals=()=>`<div class="stat-grid">${TYPES().map(t=>`<button type="button" class="stat-card stat-link" data-finished="${t}"><span class="stat-icon">${typeMark(t)}</span><span><strong>${fmt(totals(t).filter(isCompleted).length)}</strong><small>${H(doneWords(t))}</small></span></button>`).join('')}</div>`;
 const homeGenres=()=>`${section('Your favourite genres','Based on completed titles')}<div class="panel"><h3>The stories you love</h3><p class="panel-caption">Most represented genres in your finished collection</p>${genreBars(state.items)}</div>`;
 function homeRecent(){const recent=state.items.filter(i=>isCompleted(i)&&cardDate(i)).sort((a,b)=>cardDate(b).localeCompare(cardDate(a))).slice(0,5);return `${section('Recently finished','The latest additions to your completed list')}<div class="panel">${recent.length?`<div class="recent-list">${recent.map(drawRecent).join('')}</div>`:'<p class="small muted">Your recent entries will appear here.</p>'}</div>`}
-const seeAll=(attr,label='See all')=>`<button type="button" class="subtle-link see-all" ${attr}>${label}</button>`;
+const seeAll=(attr,label='See all →')=>`<button type="button" class="subtle-link see-all" ${attr}>${label}</button>`;
 
 // ---- challenges, with the championships in the same row
 const canDuel=f=>Boolean(feature('achievements')&&f?.enabled&&f.friend?.tracks_achievements);
@@ -41,7 +41,7 @@ function duelCard(f){
 }
 function challengesHome(){
  const first=state.profile.feed?.who,cups=joined().filter(clubAtHome).sort((a,b)=>(b.id===first)-(a.id===first)),live=rooms.data?roomsIn().filter(r=>r.home&&!r.over):[],cards=[...live.map(roomCard),...cups.map(clubCard),...(canDuel(state.friends)?[duelCard(state.friends)]:[])];
- return cards.length?`${section('Your challenges','',seeAll('data-to="championships"'))}<div class="club-cards room-home">${cards.slice(0,6).join('')}</div>`:'';
+ return cards.length?`${section('Your challenges','How you’re getting on',seeAll('data-to="championships"'))}<div class="club-cards room-home">${cards.slice(0,6).join('')}</div>`:'';
 }
 
 // ---- friends: pick one, and see who's ahead, what they finished last, and what they unlocked last
@@ -49,13 +49,13 @@ function friendHome(){
  const f=state.friends;if(!f?.enabled)return '';
  const them=f.friend,people=(f.friends||[]).filter(x=>x.linked),done=feedFinished(f.feed?.friend)[0],got=them.tracks_achievements?latestDatedEntry(them.achievements||[]):null,both=them.tracks_achievements&&f.self?.tracks_achievements,gap=Math.round(((them.earned||0)-(f.self?.earned||0))*1000)/1000;
  const fact=(k,v,when='')=>`<div><dt>${k}</dt><dd>${v}${when?`<small>${H(when)}</small>`:''}</dd></div>`;
- return `${section('Friends','',seeAll('data-to="friend-library"',`See ${H(them.name)}’s page`))}<div class="friend-picker" role="group" aria-label="Friends">${people.map(x=>`<button type="button" class="friend-pick ${x.id===them.id?'selected':''}" data-friend-pick="${x.id}" aria-pressed="${x.id===them.id}"><img src="${H(x.avatar)}" alt="">${H(x.name)}${x.online?'<span class="online-dot" title="Online"></span>':''}</button>`).join('')}</div>
+ return `${section('Friends','Pick one, and see how you compare',seeAll('data-to="friend-library"',`See ${H(them.name)}’s page →`))}<div class="friend-picker" role="group" aria-label="Friends">${people.map(x=>`<button type="button" class="friend-pick ${x.id===them.id?'selected':''}" data-friend-pick="${x.id}" aria-pressed="${x.id===them.id}"><img src="${H(x.avatar)}" alt="">${H(x.name)}${x.online?'<span class="online-dot" title="Online"></span>':''}</button>`).join('')}</div>
  <dl class="panel friend-facts">${both?gap?fact(gap>0?'Ahead by':'You’re ahead by',`${fmt(Math.abs(gap))} G`):fact('Gamerscore','You’re level'):''}${fact('Last finished',done?H(done.title):'Nothing yet',done?latestDay(localDay(done.date)):'')}${them.tracks_achievements?fact('Last unlocked',got?`${H(got.achievement||got.title)}${got.points?`, ${fmt(got.points)} G`:''}`:'Nothing yet',got?[got.title,latestDay(localDay(got.date))].join(', '):''):''}</dl>`;
 }
 const latestHome=()=>`<div id="latest-home">${latestHomeBody()}</div>`;
 function latestHomeBody(){
  const groups=latest.people?latestGroups().slice(0,3):null;if(groups&&!groups.length)return '';
- return `${section(latestName(),'',seeAll('data-to="unlocks"'))}<div id="latest-rows">${groups?`<div class="latest-box">${groups.map(g=>latestRow(g,true)).join('')}</div>`:latestWait}</div>`;
+ return `${section(latestName(),'What you’ve all been up to',seeAll('data-to="unlocks"'))}<div id="latest-rows">${groups?`<div class="latest-box">${groups.map(g=>latestRow(g,true)).join('')}</div>`:latestWait}</div>`;
 }
 
 // ------------------------------------------------------------------ Arrange this page
@@ -73,5 +73,5 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const key=e.target.dataset?.blockOn;if(!key)return;const on=e.target.checked;e.target.closest('li').classList.toggle('off',!on);rowSaved(saveHome(homeBlocks().map(b=>b.key===key?{...b,off:!on}:b)).then(()=>{if(on&&(key==='unlocks'||key==='friends'))loadFriends()}))});
 // A way back up, on any page that's longer than a screen.
 let topTimer=0;
-const topShows=()=>{topTimer=0;const b=$('#to-top');if(b)b.hidden=!(scrollY>innerHeight&&!$('#app').classList.contains('hidden')&&!document.body.classList.contains('picking'))};
+const topShows=()=>{topTimer=0;const b=document.getElementById('to-top');if(b)b.hidden=!(scrollY>innerHeight&&!document.getElementById('app').classList.contains('hidden')&&!document.body.classList.contains('picking'))};
 addEventListener('scroll',()=>{topTimer||=requestAnimationFrame(topShows)},{passive:true});addEventListener('resize',topShows);

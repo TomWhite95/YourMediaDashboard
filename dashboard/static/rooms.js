@@ -33,7 +33,7 @@ const roomFace=(r,pid)=>clubFace(r.players.find(p=>p.pid===pid)||{name:'?'});
 const roomName=(r,pid)=>pid===r.you?'You':r.players.find(p=>p.pid===pid)?.name||'Somebody';
 
 // ------------------------------------------------------------------ the page, shared with the championships
-const roomsTop=()=>heading('Challenges','Clubs, contests and personal challenges, by your own rules. For any library.','✦ — GAME ON —',rooms.edit||rooms.step?'':'<div class="heading-actions"><button type="button" class="button button-primary" data-room-new>'+mark('plus')+' New challenge</button></div>');
+const roomsTop=()=>heading('Challenges','Clubs, contests and personal challenges, by your own rules. For any library.','♛ — GAME ON —',rooms.edit||rooms.step?'':'<div class="heading-actions"><button type="button" class="button button-primary" data-room-new>'+mark('plus')+' New challenge</button></div>');
 function challengesPage(){
  if(clubs.edit||clubs.open&&clubs.data?.clubs.some(c=>c.id===clubs.open&&c.answer==='yes'))return clubsPage();
  if(!rooms.data){loadRooms();return roomsTop()+(rooms.error?`<p class="field-error">${H(rooms.error)}</p>`:'<p class="guide-look"><i aria-hidden="true"></i>Loading…</p>')}

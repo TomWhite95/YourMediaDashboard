@@ -40,17 +40,17 @@ function viewLinks(i){
 }
 function viewItem(id){
  const i=state.items.find(i=>i.id===id);if(!i)return;
- const facts=viewFacts(i),note=(k,label)=>i.attrs[k]?`<div class="view-box"><b>${label}</b><p>${txt(i.attrs[k])}</p></div>`:'',show=i.type==='shows',edit=main=>`<button type="button" class="button button-${main?'primary':'outline'}" data-edit="${i.id}">Edit</button>`;
+ const facts=viewFacts(i),note=(k,label)=>i.attrs[k]?`<div class="view-box"><b>${label}</b><p>${txt(i.attrs[k])}</p></div>`:'',show=i.type==='shows',edit=main=>`<button type="button" class="button button-${main?'primary':'outline'}" data-edit="${i.id}">✎ Edit</button>`;
  const from=state.samples?.includes(i.id)?'A sample entry':i.source_sheet?`Imported from ${i.source_sheet}, row ${i.source_row}`:'';
  // A guide is the main thing to do with a game or a show. Everything else gets changed.
- const main=i.walkthrough_file?`<a class="button button-primary" href="/walkthrough/${i.id}" target="_blank" rel="noopener">${show?'Open episode guide':'Open guide'}</a>`:i.type==='games'?`<button type="button" class="button button-primary" data-guide-for="${i.id}">Add a guide</button>`:show?`<button type="button" class="button button-primary" data-make-episodes="${i.id}">Add an episode guide</button>`:'';
+ const main=i.walkthrough_file?`<a class="button button-primary" href="/walkthrough/${i.id}" target="_blank" rel="noopener">${show?'Open episode guide':'Open guide'} ↗</a>`:i.type==='games'?`<button type="button" class="button button-primary" data-guide-for="${i.id}">＋ Add a guide</button>`:show?`<button type="button" class="button button-primary" data-make-episodes="${i.id}">＋ Add an episode guide</button>`:'';
  openModal(`<div class="modal view ${i.hero?'has-wall':''}" role="dialog" aria-modal="true" aria-labelledby="view-title">${i.hero?`<div class="view-wall"${backdrop(i)}></div>`:''}
- <div class="view-layout"><h2 id="view-title">${H(i.title)}</h2><button type="button" class="close-modal" aria-label="Close" data-close="1">×</button>
+ <div class="view-layout"><div class="view-name"><div class="eyebrow">${H(names[i.type].toUpperCase())} / COLLECTION ENTRY</div><h2 id="view-title">${H(i.title)}</h2></div><button type="button" class="close-modal" aria-label="Close" data-close="1">×</button>
  <div class="view-cover">${cover(i,'detail-img')||`<div class="detail-empty">${typeMark(i.type)}</div>`}</div>
  <div class="view-status">${pillRow(i,true)}${gameStars(i.attrs.rating)}</div>
  <div class="view-body">${isPrivate(i)?`<p class="private-line-note">${mark('lock')} Private. Your friends don’t see this entry.</p>`:''}
  ${facts.length?`<dl class="view-facts">${facts.map(([k,v])=>`<div><dt>${H(k)}</dt><dd>${H(v)}</dd></div>`).join('')}</dl>`:''}${viewProgress(i)}${note('notes','Notes')}${note('comments','Comments')}${note('review','Review')}${note('quote','Quote')}${viewLinks(i)}${from?`<p class="small muted">${H(from)}</p>`:''}</div></div>
- <div class="view-foot"><div class="view-small"><button type="button" class="subtle-link danger" data-delete="${i.id}">Delete</button>${feature('friends')?`<button type="button" class="subtle-link" data-private="${i.id}" title="${isPrivate(i)?'Linked friends don’t see this entry':'Linked friends can see this entry'}">${isPrivate(i)?'Show to friends':'Make private'}</button>`:''}</div><div class="view-main">${edit(!main)}${main}</div></div></div>`);
+ <div class="view-foot"><div class="view-small"><button type="button" class="subtle-link danger" data-delete="${i.id}">Delete</button>${feature('friends')?`<button type="button" class="subtle-link" data-private="${i.id}" title="${isPrivate(i)?'Linked friends don’t see this entry':'Linked friends can see this entry'}">${isPrivate(i)?'👁 Show to friends':'🔒 Make private'}</button>`:''}</div><div class="view-main">${edit(!main)}${main}</div></div></div>`);
 }
 // Guides, with this game filled in and looked for.
 function guideFor(id){

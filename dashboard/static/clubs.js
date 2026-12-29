@@ -53,7 +53,7 @@ function clubFeed(c,limit=12){
 
 // ---- the page
 function clubCard(c){const list=clubTotals(c),me=list.find(p=>p.pid===c.you),lead=list[0];return `<button type="button" class="club-card" data-club-open="${c.id}">${clubPic(c)}<b>${H(c.name)}</b><small>${CLUB_KINDS[c.kind][0]} · ${H(clubWhen(c))}${clubOver(c)?' · finished':''}</small><span>${!me?'Waiting for '+H(c.host)+'’s dashboard':list.length<2?'Waiting for the others to accept':me.place===1?(list.filter(p=>p.place===1).length>1?'You share first place':'You’re in the lead'):`You’re ${ordinal(me.place)}. ${H(lead.name)} leads`}</span></button>`}
-const clubsTop=()=>heading('Championships','Compete with as many friends as you like, by your own rules.','✦ — MAY THE BEST ONE WIN —',clubs.edit?'':'<div class="heading-actions"><button type="button" class="button button-primary" data-club-new>'+mark('plus')+' New championship</button></div>');
+const clubsTop=()=>heading('Championships','Compete with as many friends as you like, by your own rules.','🏆 — MAY THE BEST ONE WIN —',clubs.edit?'':'<div class="heading-actions"><button type="button" class="button button-primary" data-club-new>'+mark('plus')+' New championship</button></div>');
 function clubsPage(){
  if(!clubs.data){loadClubs();return `${clubsTop()}${clubs.error?`<p class="field-error">${H(clubs.error)}</p>`:'<p class="guide-look"><i aria-hidden="true"></i>Loading…</p>'}`}
  if(clubs.edit)return clubsTop()+clubForm();

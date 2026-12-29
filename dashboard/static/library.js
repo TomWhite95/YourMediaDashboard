@@ -3,9 +3,11 @@
 'use strict';
 const libPanel={open:false,score:false};
 const lowName=t=>isOwn(t)?names[t]:names[t].toLowerCase(),lowOne=t=>isOwn(t)?singular[t]:singular[t].toLowerCase();
+// The numbers, in the colours they've always had.
 function libraryLine(type){
  const list=totals(type),done=list.filter(isCompleted),amount=Math.round(done.reduce((n,i)=>n+(Number(i.attrs.length)||0),0)*10)/10;
- return `${fmt(list.length)} ${list.length===1?lowOne(type):lowName(type)}, ${fmt(done.length)} finished${amount?`, ${fmt(amount)} ${type==='books'?(amount===1?'page':'pages'):isOwn(type)?amountUnit(type,amount):amount===1?'hour':'hours'}`:''}`;
+ const chip=(sign,n,word)=>`<span class="summary-chip"><i aria-hidden="true">${sign}</i><strong>${fmt(n)}</strong> ${H(word)}</span>`;
+ return `<p class="library-summary">${chip('✦',list.length,list.length===1?lowOne(type):lowName(type))}${chip('✓',done.length,'finished')}${amount?chip('◷',amount,type==='books'?(amount===1?'page':'pages'):isOwn(type)?amountUnit(type,amount):amount===1?'hour':'hours'):''}</p>`;
 }
 // Everything that adds something is in one place.
 function addMenu(type){
@@ -18,11 +20,11 @@ function scoreLine(){
  if(!feature('achievements')||state.profile.score_hidden)return '';
  const g=customGamerscoreTotals(),f=state.friends,friends=feature('friends')&&f?.enabled?f.friends:[],players=[{me:true,name:'You',avatar:state.profile.avatar,earned:g.earned,possible:g.possible,scored_games:g.scoredGames},...friends.filter(p=>p.tracks_achievements)].sort((a,b)=>b.earned-a.earned||a.name.localeCompare(b.name)),at=players.findIndex(p=>p.me)+1;
  const place=players.length>1?`${ordinal(at)} of ${players.length}<span class="wide"> with your friends</span>`:g.scoredGames?`from ${fmt(g.scoredGames)} ${g.scoredGames===1?'guide':'guides'}`:'Your guides fill this up';
- return `<details class="score" ${libPanel.score?'open':''}><summary><img src="${H(state.profile.avatar)}" alt="" width="42" height="42"><b>${fmt(g.earned)} G</b><span>${place}</span></summary><ol>${players.map((p,n)=>`<li class="${p.me?'me':''}"><i>${n+1}</i><img src="${H(p.avatar||'')}" alt="" loading="lazy"><b>${H(p.name)}</b><small>${fmt(p.scored_games)} ${p.scored_games===1?'game':'games'}<span class="wide">, ${fmt(p.possible)} G possible</span></small><strong>${fmt(p.earned)} G</strong></li>`).join('')}</ol><p class="score-foot"><button type="button" class="subtle-link" data-to="achievements">See Achievements</button>${feature('friends')&&players.length===1?`<button type="button" class="subtle-link" data-to="${f?.friends?.length?'settings':'friend-library'}">${f?.friends?.length?'Waiting for your friend’s first news':'Compare with a friend'}</button>`:''}<button type="button" class="subtle-link" data-score-show="">Don’t show this here</button></p></details>`;
+ return `<details class="score" ${libPanel.score?'open':''}><summary><img src="${H(state.profile.avatar)}" alt="" width="42" height="42"><i class="score-g" aria-hidden="true">G</i><b>${fmt(g.earned)} <small>G</small></b><span>${place}</span></summary><ol>${players.map((p,n)=>`<li class="${p.me?'me':''}"><i>${n+1}</i><img src="${H(p.avatar||'')}" alt="" loading="lazy"><b>${H(p.name)}</b><small>${fmt(p.scored_games)} ${p.scored_games===1?'game':'games'}<span class="wide">, ${fmt(p.possible)} G possible</span></small><strong>${fmt(p.earned)} G</strong></li>`).join('')}</ol><p class="score-foot"><button type="button" class="subtle-link" data-to="achievements">See Achievements</button>${feature('friends')&&players.length===1?`<button type="button" class="subtle-link" data-to="${f?.friends?.length?'settings':'friend-library'}">${f?.friends?.length?'Waiting for your friend’s first news':'Compare with a friend'}</button>`:''}<button type="button" class="subtle-link" data-score-show="">Don’t show this here</button></p></details>`;
 }
 function library(type){
  const away=['calendar','unwatched'].includes(state.libTab);
- return `<div class="lib-head"><div><h1>${H('My '+names[type])}</h1><p>${H(libraryLine(type))}</p></div><div class="lib-do"><button type="button" class="button button-outline" data-next-open="${type}">What should I ${nextVerb(type)}?</button>${addMenu(type)}</div></div>
+ return `<div class="lib-head"><div><div class="eyebrow">— ${isOwn(type)?'MINE':type==='games'?'PLAY':type==='books'?'READ':'WATCH'} / COLLECT —</div><h1>${H('My '+names[type])}</h1>${libraryLine(type)}</div><div class="lib-do"><button type="button" class="button button-outline" data-next-open="${type}">${mark('dice')} What should I ${nextVerb(type)}?</button>${addMenu(type)}</div></div>
  ${isOwn(type)?ownNote():''}${sampleBanner(type)}${state.libTab==='all'&&type==='games'?`<div id="friends-games-slot">${scoreLine()}</div>`:''}${libraryTabs(type)}
  ${away?libTabBody(type):`${filters(shownItems(),type)}${countRow()}<div id="library-results"></div>`}`;
 }

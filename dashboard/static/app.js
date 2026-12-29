@@ -6,7 +6,7 @@ const allNames={games:'Games',books:'Books',movies:'Movies',shows:'Shows'};
 const names={...allNames};
 const TYPES=()=>Object.keys(names);
 const singular={games:'Game',books:'Book',movies:'Movie',shows:'Show'};
-const emoji={};  // the ones you chose for libraries of your own. The rest is drawn: see marks.js
+const emoji={};  // the ones you chose for libraries of your own. The rest is in marks.js
 const legend={games:'Play',books:'Read',movies:'Watch',shows:'Watch'};
 const fields={
  games:[['genre','Genre'],['platform','Platform'],['year','Release year','number'],['creator','Developer'],['status','Status','status'],['length','How long it took you (hours)','number'],['rating','Rating'],['completed_date','Completion date','date'],['stopped_date','Date you stopped or paused','date'],['start_date','Start date','date'],['ownership','Ownership (store/physical)'],['subscription','Subscription'],['cost','Money spent'],['installation_size','Installation size'],['quote','Top quote','textarea'],['links','Related links (one per line)','textarea'],['notes','Notes / thoughts','textarea']],
@@ -220,7 +220,7 @@ function walkthrough(i){
 }
 function walkthroughButton(i,cls='rotation-walkthrough'){
  const label=i.type==='shows'?'Open episode guide':'Open guide';
- if(i.walkthrough_file)return `<a class="${cls}" href="/walkthrough/${i.id}" target="_blank" rel="noopener noreferrer">${i.type==='shows'?'Open episode guide':'Open guide'}</a>`;
+ if(i.walkthrough_file)return `<a class="${cls}" href="/walkthrough/${i.id}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
  const link=walkthrough(i);return link?externalLink(link,label,cls):'';
 }
 function backdrop(i){return i?.hero?` style="--wallpaper:url('${H(i.hero)}')"`:''}
@@ -268,7 +268,7 @@ document.addEventListener('toggle',e=>{const type=e.target.dataset?.deck;if(!typ
  try{localStorage.setItem('folded-decks',JSON.stringify(foldedDecks))}catch{}
 },true);
 function upNextCard(i){return `<article class="rotation-card up-next-card" data-entry="${i.id}" role="button" tabindex="0" aria-label="View ${H(i.title)}"><div class="rotation-cover-wrap">${cover(i,'rotation-cover')||`<div class="rotation-placeholder">${typeMark(i.type)}</div>`}</div><div class="rotation-content"><span class="mini-label">UP NEXT · ${H(names[i.type])}</span><strong>${H(i.title)}</strong><small>${H(itemSub(i))}</small><div class="rotation-bottom"><div class="rotation-progress-slot"></div><div class="rotation-action-slot"><span class="mini-tag up-next-tag">Queued</span></div></div></div></article>`}
-function upNextShelf(){const picks=TYPES().flatMap(t=>upNextEntries(t));if(!picks.length)return '';return `${section('Up next')}<div class="rotation-grid up-next">${picks.slice(0,8).map(upNextCard).join('')}</div>`;}
+function upNextShelf(){const picks=TYPES().flatMap(t=>upNextEntries(t));if(!picks.length)return '';return `${section('Up next','A neat queue for the titles you want to tackle soon')}<div class="rotation-grid up-next">${picks.slice(0,8).map(upNextCard).join('')}</div>`;}
 function genreBars(items){const by={};items.filter(isCompleted).forEach(i=>{let g=i.attrs.genre||'Other';by[g]=(by[g]||0)+1});return Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>`<div class="bar-row"><span title="${H(k)}">${H(k.length>21?k.slice(0,20)+'…':k)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/Math.max(...Object.values(by))*100)}%"></div></div><strong>${n}</strong></div>`).join('')||'<p class="small muted">Complete a title to start tracking your genres.</p>'}
 // The collage behind the welcome: covers of everything finished, individually crossfaded.
 let collageTimer=null;
@@ -877,7 +877,7 @@ function achHistoricVolumeVictories(self,friend,today=localDate()){
 function achVolumeChampion(self,friend,window){
  const a=achPeriodEvents(self,window).length,b=achPeriodEvents(friend,window).length;
  const winner=achVictCompare(a,b);
- return `<section class="ach-panel v7-volume-panel"><div class="ach-panel-heading"><h3>${mark('trophy')} Achievement Volume Award</h3><span>${H(window.label)} · number of named unlocks</span></div><div class="v7-volume-grid"><div><strong>${H(self.name)}</strong><b>${fmt(a)}</b><span>unlocks</span></div><div class="v7-volume-crown"><span>${winner==='self'?H(self.name):winner==='friend'?H(friend.name):winner==='tie'?'Draw':'No unlocks yet'}</span><small>${winner==='self'||winner==='friend'?'Most achievements recorded':'No award for an empty period'}</small></div><div><strong>${H(friend.name)}</strong><b>${fmt(b)}</b><span>unlocks</span></div></div><p class="small muted">This award celebrates volume, not Gamerscore. Dated periods count only recorded unlock dates; lifetime includes undated named achievements.</p></section>`;
+ return `<section class="ach-panel v7-volume-panel"><div class="ach-panel-heading"><h3>${mark('medal')} Achievement Volume Award</h3><span>${H(window.label)} · number of named unlocks</span></div><div class="v7-volume-grid"><div><strong>${H(self.name)}</strong><b>${fmt(a)}</b><span>unlocks</span></div><div class="v7-volume-crown"><span>${winner==='self'?H(self.name):winner==='friend'?H(friend.name):winner==='tie'?'Draw':'No unlocks yet'}</span><small>${winner==='self'||winner==='friend'?'Most achievements recorded':'No award for an empty period'}</small></div><div><strong>${H(friend.name)}</strong><b>${fmt(b)}</b><span>unlocks</span></div></div><p class="small muted">This award celebrates volume, not Gamerscore. Dated periods count only recorded unlock dates; lifetime includes undated named achievements.</p></section>`;
 }
 function achVictEventsByGame(events){
  const totals=new Map();
