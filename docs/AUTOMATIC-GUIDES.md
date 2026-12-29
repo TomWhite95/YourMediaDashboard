@@ -22,6 +22,14 @@ Each guide's page has a table that says how far to trust it. Check two things fi
 
 ## For whoever adds one
 
+Every guide's page starts the same way, automatic or not. Keep it on one line, or the dashboard shows the wrong words as the guide's description:
+
+```
+**[Get the guide](LINK)**. On that page, press the **Download raw file** button above the code.<br><br>**Or install it straight from Your Media Dashboard.** Go to **Guides → Find a ready-made one**, search for the game, and press **Add it**.
+```
+
+Then, for an automatic guide:
+
 1. Paste this into the guide's page, after the list that ends with the artwork, and fill it in. Every guide's page has the first table, automatic or not. In one you only tick by hand, **Achievements** says "Custom, ticked off by hand".
 2. Add the label `guide-automatic`. A guide can have more than one label, and an automatic one has all three:
    - `guide` puts it in the dashboard's list.
