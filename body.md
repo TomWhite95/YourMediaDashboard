@@ -1,5 +1,7 @@
 **The features are there. Using them isn't obvious or simple.** This tidies up everything around guides that tick themselves: the strip above a guide, the windows it opens, the pages **What ticks itself** (`#maps`) and **Make it read your save** (`#make`), the **Guides** page itself, and the **Ready-made guides** list.
 
+It has grown since: the library pages, the home page and the achievement feed are in here too (sections 10 to 12). Each section can be built by itself.
+
 **The rules for all of it:**
 
 - If you don't have to do anything, there's no button for it.
@@ -107,7 +109,7 @@ Two loud bars, six choices that all look as important as each other, icons at di
 - **The rest is a short list.** All my Steam games is there under the same conditions as now.
 - **What ticks itself** and **Settings** are buttons at the top, not a footnote.
 - "Open the game and press Edit entry" can go. **Add one I already have** asks which game it's for.
-- **A finished guide is waiting** still shows above everything when there is one.
+- **A finished guide is waiting** goes. See #81.
 
 ![Nobody has made one yet](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/11-nobody-yet.png)
 
@@ -136,6 +138,61 @@ The list is for picking one. The rest waits until you open it.
 ![One guide, opened](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/15-one-guide.png)
 
 ![On a phone](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/16-ready-made-phone.png)
+
+## 10. The library pages
+
+Six buttons in a row next to **My Games**, and the games themselves start more than a screen down.
+
+![My Games](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/17-my-games.png)
+
+- **Two buttons:** What should I play?, and **Add games**. Everything that adds something is inside that one.
+- **Make a guide** goes from here. It's in the sidebar, and on every game.
+- One short line with the numbers, in place of the description.
+- The profile card and the row of totals go, so your games are on the first screen. Gamerscore is on **Achievements**.
+- The search stays out, and the other filters, the order and the view go behind **Filters**.
+- The same for Books, Movies, Shows and libraries of your own, each with its own words.
+
+![Add games](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/18-add-games.png)
+
+![On a phone](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/19-my-games-phone.png)
+
+## 11. The home page
+
+![The home page](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/20-home.png)
+
+- **Current Rotation:** one row of tabs, not four bars that fold. The eye, the cog and the dots on every bar go into **Arrange this page**.
+- **Your challenges** has championships in it too, not in a second row next to your friends.
+- **Friends:** pick one, and see three things: who's ahead, what they finished last and what they unlocked last.
+- **What friends have on the go is gone.** Not on the home page, and not folded away either.
+- **Explore your libraries is gone.** It's the sidebar again, with the same numbers. In its place, a small **Back to top** button that shows once you've scrolled down a screen, on every long page.
+
+**Arrange this page** has a switch for every block, and you drag them into the order you like. That includes Quote of the day, Memory of the day, Completions by month, Favourite genres and Recently finished.
+
+![Arrange](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/21-arrange.png)
+
+- **Which ones** opens what the eye and the cog do now: which libraries and which titles, and how they're ordered.
+- After the update everything is still on, in the order it's in now. The switches in the picture are an example.
+- What's switched off isn't looked up either.
+- If only one of Favourite genres and Recently finished is on, it takes the full width.
+- [ ] The **Year** menu on Completions by month sticks out past the edge of its card.
+
+#71 asks for hiding by category. That's something else, but it could live in the same place.
+
+![The home page on a phone](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/22-home-phone.png)
+
+## 12. Latest unlocks
+
+Now every unlock is a row of its own, so six in one evening are six rows with the same cover and the same date.
+
+![Latest unlocks](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/23-unlocks.png)
+
+- **One row for each person, game and day:** "You unlocked 6 in Shadow of Mordor, +76 G". Press it to see them all.
+- The date is said once, above the day: Today, Yesterday, 25 December.
+- One column, newest first, with everybody in it. Not two side by side. Pick somebody at the top to see only them.
+- The home page has the newest three, and **See all** opens the rest.
+- A single unlock says its name straight away.
+
+![One opened](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/24-unlocks-open.png)
 
 ## Wrong today
 
@@ -178,6 +235,8 @@ These are simulated runs, not somebody playing.
 - [ ] Shadow of Mordor can get there by playing.
 - [ ] From **Guides**, typing a game gets you a guide, or a way to make one.
 - [ ] In the ready-made list, you can tell at a glance what's new for you and what ticks itself.
+- [ ] Your games are on the first screen of **My Games**.
+- [ ] Every block on the home page can be switched off and moved.
 - [ ] Works on a phone, by keyboard, and in dark mode.
 
 Belongs with #77 and #79.
