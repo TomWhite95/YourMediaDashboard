@@ -212,4 +212,15 @@ class Whole(unittest.TestCase):
 def made_rows(made): return json.loads(re.search(r'id="guide-data"[^>]*>(.*?)</script>', made['html'], re.S).group(1))['achievements']
 
 
+
+class Controller(unittest.TestCase):
+    def test_new_and_old_guides(self):
+        """A guide has it from the start (#90). One from before gets it when it is opened, once, and nothing else does."""
+        row = {'title': 'Whistle', 'desc': 'At the moon', 'kind': 'side', 'worth': 2, 'on': True, 'parts': ['Once', 'Twice']}
+        new = noai.page('Paper Comets', noai.clean([row]), 'curated', 'plain')['html'].encode(); self.assertEqual(new.count(b'function createGuidePad('), 1); self.assertEqual(noai.with_pad(new), new); self.assertNotIn(b'/*PAD*/', new)
+        a = new.index(noai.pad_js().encode()); old = new[:a] + new[a + len(noai.pad_js().encode()):]; self.assertNotIn(b'GuidePad', old); got = noai.with_pad(old); self.assertEqual((got.count(b'function createGuidePad('), noai.with_pad(got)), (1, got)); self.assertLess(got.index(b'createGuidePad'), got.rindex(b'</body>'))
+        for other in (b'<html><body>A guide by an AI</body></html>', b'<body><script id="guide-data">{}</script></body>', b''): self.assertEqual(noai.with_pad(other), other)
+        self.assertNotRegex(noai.pad_js().lower(), 'shadowroot')   # the dashboard rewrites that word in every guide
+
+
 if __name__ == '__main__': unittest.main()

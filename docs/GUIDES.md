@@ -210,6 +210,8 @@ You can mix all of these. Your guide type decides what gets ticked, with a reaso
 
 With Steam connected, any achievement with the same name as one of Steam's own **ticks itself**. The rest are ticked by hand.
 
+**A controller works too,** in a browser and in Your Overlay, also in guides you built before. Press a button, and the hints show at the bottom: D-pad to move, A to tick, LB and RB for the other order, RT for the next one, X to show a secret, View to go back to where you were.
+
 No AI runs while you build. The dares and packs that come with it were written beforehand, with an AI's help, and may have mistakes. An AI guide is still richer: it researches the game, writes its own descriptions and designs the page around it. This one is quicker, free, and entirely yours.
 
 ![Build without AI](images/build-without-ai.webp)

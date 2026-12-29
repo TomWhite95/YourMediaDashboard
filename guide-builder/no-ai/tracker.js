@@ -66,7 +66,7 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
   }
   const opened = new Set();
   function draw() {
-    const focus = document.activeElement, back = focus?.dataset?.id ? `[data-id="${CSS.escape(focus.dataset.id)}"]` : focus?.dataset?.part ? `[data-part="${CSS.escape(focus.dataset.part)}"][data-n="${focus.dataset.n}"]` : "";
+    const focus = document.activeElement, back = focus?.dataset?.id ? `[data-id="${CSS.escape(focus.dataset.id)}"]` : focus?.dataset?.part ? `[data-part="${CSS.escape(focus.dataset.part)}"][data-n="${focus.dataset.n}"]` : focus?.dataset?.reveal || focus?.dataset?.unseal || focus?.dataset?.swap ? `[data-id="${CSS.escape(focus.dataset.reveal || focus.dataset.unseal || focus.dataset.swap)}"]` : focus?.matches?.("summary") ? `[data-open="${CSS.escape(focus.parentElement.dataset.open || "")}"] summary` : "";
     const rows = A.filter(matches), got = A.filter(a => S.done[a.id]), earned = got.reduce((n, a) => n + a.points, 0);
     el("earned").textContent = `${num(earned)} / ${GUIDE_DATA.total} G`; el("count").textContent = `${got.length} of ${A.length} earned`; el("percent").textContent = Math.floor(100 * got.length / A.length) + "%"; el("bar").style.width = 100 * earned / GUIDE_DATA.total + "%";
     el("list").innerHTML = !rows.length ? '<p class="none">Nothing here.</p>' : view === "path" ? `<ul class="list">${rows.map(item).join("")}</ul>` :

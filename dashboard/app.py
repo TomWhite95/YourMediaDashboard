@@ -2256,7 +2256,7 @@ class App(BaseHTTPRequestHandler):
    if not target.is_relative_to(root) or not target.is_file():self.error('Walkthrough file not found',404);return
    content=target.read_bytes()
    if target.suffix.lower() in ('.html','.htm'):
-    content=with_links(with_look(adapted_guide_page(content,row)))
+    content=with_links(with_look(adapted_guide_page(noai.with_pad(content),row)))
    elif target.suffix.lower()=='.js':
     pass  # external scripts share the page's storage bridge
    ctype=mimetypes.guess_type(target.name)[0] or 'application/octet-stream'

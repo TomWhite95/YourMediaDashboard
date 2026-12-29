@@ -539,8 +539,23 @@ def page(game, rows, kind, voice, official=False, appid=0, platform='', code='',
     blocks = {'guide-data': data, **({'steam-achievements' if appid > 0 else 'retro-achievements': {'appid' if appid > 0 else 'game': abs(appid), 'total': 1000, 'count': len(out), 'achievements': linked}} if linked else {})}
     save = chart and chart({a['id']: a['fact'] for a in out if a.get('fact')}, {a['id']: full(a) for a in out})  # the places in the game's save, for the ones that are known
     if save: blocks['play-sync'] = save
-    text = guides.wrap('no-ai', 'tracker', game, code, blocks, 'Made with “Make my own version” in Your Media Dashboard.' if more else 'Made with “Build without AI” in Your Media Dashboard.', lambda script: script.replace('/*STEAM*/', guides.STEAM_JS).replace('/*SAVE*/', (guides.ROOT / 'save-sync.js').read_text(encoding='utf-8').strip()))
+    text = guides.wrap('no-ai', 'tracker', game, code, blocks, 'Made with “Make my own version” in Your Media Dashboard.' if more else 'Made with “Build without AI” in Your Media Dashboard.', lambda script: script.replace('/*STEAM*/', guides.STEAM_JS).replace('/*SAVE*/', (guides.ROOT / 'save-sync.js').read_text(encoding='utf-8').strip()) + '\n' + pad_js() + '\n')
     return {'html': text, 'file': f'{code}-tracker.html', 'count': len(out), 'linked': len(linked), 'saved': len(save['links']) if save else 0, 'total': sum(a['points'] for a in out), 'code': code, 'rows': rows}
+
+
+def pad_js():
+    """Controller support for these guides. Showing a secret looks through the whole achievement, as its button sits under the row here."""
+    drive = (guides.ROOT / 'shared' / 'controller-reference.js').read_text(encoding='utf-8'); drive = drive[drive.index('function createGuidePad('):].strip(); was = 'unitOf(a).querySelector(cfg.reveal)'
+    if was not in drive: raise ValueError('The guide builder files are missing from this installation. Run the installer again.')
+    return (guides.ROOT / 'no-ai' / 'pad.js').read_text(encoding='utf-8').strip().replace('/*PAD*/', drive.replace(was, '(a.closest(".item") || unitOf(a)).querySelector(cfg.reveal)'), 1)
+
+
+def with_pad(raw):
+    """A guide from before it had controller support gets it when it's opened. The file itself stays as it is."""
+    if b'id="guide-data"' not in raw or b'data-view="path"' not in raw or b'createGuidePad' in raw: return raw
+    at = raw.lower().rfind(b'</body'); at = len(raw) if at < 0 else at
+    try: return raw[:at] + b'<script>' + pad_js().encode() + b'</script>\n' + raw[at:]
+    except (OSError, ValueError): return raw
 
 
 def reopen(raw):
