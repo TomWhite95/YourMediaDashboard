@@ -1,6 +1,6 @@
 **The features are there. Using them isn't obvious or simple.** This tidies up everything around guides that tick themselves: the strip above a guide, the windows it opens, the pages **What ticks itself** (`#maps`) and **Make it read your save** (`#make`), the **Guides** page itself, and the **Ready-made guides** list.
 
-It has grown since: the library pages, the home page, the achievement feed, the sidebar and the form for adding and editing are in here too (sections 10 to 14). Each section can be built by itself.
+It has grown since: the library pages, the home page, the achievement feed, the sidebar, the form for adding and editing, and the window for one thing are in here too (sections 10 to 15). Each section can be built by itself.
 
 **The rules for all of it:**
 
@@ -300,6 +300,28 @@ Pressing Escape, or anywhere outside the form, closes it at once, and everything
 Without a date, something Completed counts on the home page, but isn't in the monthly chart, Recently finished or the yearly rewind. Filling in today's date solves it for new ones.
 
 - [ ] For the ones that have none already, say so once: "4 finished without a date, so they're not in your rewind. Add them?"
+
+## 15. Looking at one thing
+
+This window is close already, so the shape stays: the cover on the left, the facts next to it. It becomes modular: **a block only shows when there's something in it.**
+
+![With a guide](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/35-view.png)
+
+![Without a guide](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/36-view-no-guide.png)
+
+- **The main button is at the bottom.** **Open guide** when there is one, **Add a guide** when there isn't. That one opens **Guides** with the game filled in.
+- The box "Local HTML walkthrough" goes. In its place, one line shows how far you are.
+- Links are just links, without a box around them.
+- The status is said once, not twice. "Added on the website" goes.
+- **Close** goes, as there's a cross. **Delete** and **Make private** are small links on the left. Deleting still asks first.
+- **Developer**, **Author**, **Director** or **Network**, not "Creator". **Platform** or **Format**, not both.
+- Books and movies have no guide, so **Edit** is the main button there. Shows get **Open episode guide** or **Add an episode guide**.
+
+The blocks, in this order: status and stars, facts, dates and hours, how far you are, notes, review, quote, links.
+
+![A finished game](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/37-view-finished.png)
+
+![On a phone](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/38-view-phone.png)
 
 ## Wrong today
 
