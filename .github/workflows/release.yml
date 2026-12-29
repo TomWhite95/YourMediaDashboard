@@ -51,6 +51,7 @@ jobs:
       - run: python tests/test_icons.py
       - run: node --test tests/moods.test.js
       - run: node tests/overlay_turns.mjs
+      - run: node tests/overlay_places.mjs
       - run: node tests/overlay_pausing.mjs
       - run: node tests/overlay_borderless.mjs
       - run: go test ./...

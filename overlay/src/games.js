@@ -133,4 +133,4 @@ function tidy(cfg) {
   }
   return { gameLinks: links, gameAllowed: [...new Set((Array.isArray(cfg.gameAllowed) ? cfg.gameAllowed : []).map(exeName).filter(Boolean))].slice(-50), gameNever: [...new Set((Array.isArray(cfg.gameNever) ? cfg.gameNever : []).map(exeName).filter(Boolean))].slice(-300), gameAsk: cfg.gameAsk !== false, gameOpen: cfg.gameOpen === true };
 }
-module.exports = { inGame, stillNews, choices, guess, decide, tidy, exeName, has, known, meaning, shared, linked, mayChange, link, unlink, refresh, which };
+module.exports = { squash, inGame, stillNews, choices, guess, decide, tidy, exeName, has, known, meaning, shared, linked, mayChange, link, unlink, refresh, which };

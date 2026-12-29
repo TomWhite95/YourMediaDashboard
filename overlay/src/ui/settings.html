@@ -25,6 +25,7 @@
   input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
   .prog{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.prog div{flex:1;min-width:0;overflow-wrap:anywhere}.prog b,.prog label{display:block}.prog span{font-size:12.5px;color:var(--muted)}.prog button{padding:5px 10px}
   .multi{border:1px solid var(--line);border-radius:12px;padding:9px 12px 11px;margin:8px 0}.multi-name{font-size:12.5px;color:var(--muted);padding-bottom:6px;overflow-wrap:anywhere}.multi .row{border-top:1px solid var(--line);padding-top:10px}.multi select{flex:1 1 170px;min-width:0}
+  .for{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px;border:1px solid var(--line);border-radius:12px;margin:0 0 8px}.for[hidden]{display:none}.for button{border-color:transparent;background:none;padding:6px 11px;overflow-wrap:anywhere;text-align:left}.for button[aria-pressed=true]{background:var(--accent);color:#fff}
   .chk{display:flex;gap:8px;align-items:center;margin:8px 0}
   button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -81,6 +82,7 @@
     </div>
     <p class="hint" id="fgHint">It also shows whenever the overlay is open. The G bar shortcut shows it on demand, even outside a game.</p>
     <label class="f" for="badgeCorner">Position</label>
+    <div class="for" data-for="bar" role="group" aria-label="In which games" hidden><button type="button" data-own="0">In every game</button><button type="button" data-own="1"></button></div>
     <div class="row"><select id="badgeCorner"><option value="bottom-centre">Bottom centre</option><option value="top-right">Top right</option><option value="top-centre">Top centre</option><option value="top-left">Top left</option><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option><option value="custom" disabled>Where I dragged it</option></select>
     <button type="button" id="badgeReset">Reset position</button></div>
     <p class="hint">To move it anywhere while it isn’t tucked away, hover the bar and drag the grip on its left edge. It snaps to screen edges; double-click the grip to send it back to its corner.</p>
@@ -117,6 +119,7 @@
     <h2 id="h-toast">Achievement pop-ups</h2>
     <div class="chk"><input type="checkbox" id="toastEnabled"><label for="toastEnabled">Pop up a card over the game when an achievement unlocks</label></div>
     <label class="f" for="toastCorner">Where</label>
+    <div class="for" data-for="toastCorner" role="group" aria-label="In which games" hidden><button type="button" data-own="0">In every game</button><button type="button" data-own="1"></button></div>
     <div class="row"><select id="toastCorner">
       <option value="top-right">Top right</option><option value="top-centre">Top centre</option><option value="top-left">Top left</option>
       <option value="bottom-right">Bottom right</option><option value="bottom-centre">Bottom centre</option><option value="bottom-left">Bottom left</option>
@@ -135,6 +138,7 @@
     <p class="hint">Out of a game, they wait for your next one. After two hours they’re left out.</p>
     <p class="hint" id="friendStatus" role="status">…</p>
     <label class="f" for="friendCorner">Where</label>
+    <div class="for" data-for="friendCorner" role="group" aria-label="In which games" hidden><button type="button" data-own="0">In every game</button><button type="button" data-own="1"></button></div>
     <div class="row"><select id="friendCorner">
       <option value="top-left">Top left</option><option value="top-centre">Top centre</option><option value="top-right">Top right</option>
       <option value="bottom-left">Bottom left</option><option value="bottom-centre">Bottom centre</option><option value="bottom-right">Bottom right</option>
@@ -145,6 +149,12 @@
     <input type="range" id="friendClear" min="0" max="90" step="5">
     <p class="hint" style="margin-top:0">Only the background. Words and pictures stay solid.</p>
     <p class="hint">Covers every friend linked on your dashboard, checked every 15 seconds while the overlay is running. Unlocks from the last two hours that you missed while the overlay was off still pop up. These wait while the overlay is open, like your own.</p>
+  </section>
+
+  <section aria-labelledby="h-places">
+    <h2 id="h-places">Games with places of their own</h2>
+    <p class="hint" style="margin-top:0">A game can have messages of its own where your pop-ups are. Open these settings while you're playing it, and choose <b>Only in</b> that game above a position. Or drag the G bar while you play.</p>
+    <div id="placeList" style="margin-top:10px"></div>
   </section>
 
   <section aria-labelledby="h-sound">

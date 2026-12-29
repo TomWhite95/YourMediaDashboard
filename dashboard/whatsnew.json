@@ -47,6 +47,10 @@
    "A show says how many episodes you’ve seen and whether the next one is out. Check for new episodes moved to Options, above the episode guide."
   ]},
   {"name": "Adding and changing", "points": ["Type a name and pick it from the list. The details and the cover fill in by themselves, and it says when you have it already.", "Where you are with it is a row of buttons. Press Finished, and it asks for the day with today filled in, your rating and the hours. Everything else is folded, and each line says what’s in it.", "Your rating is real stars. Press one, or its left half for a half.", "Not sure of the day? A month or a year will do. If some of what you finished has no date, your home page says so once and lets you add them all in one list.", "Close it with something changed, and it asks first. Nothing you typed is lost by accident."]},
+  {"name": "Your Overlay: a place for each game", "points": [
+   "Does a pop-up cover something the game shows? Open the overlay’s settings while you’re playing, and choose Only in that game above a position. For your pop-ups, your friends’ and the G bar.",
+   "Drag the G bar while you play, and it asks: just this game, or every game.",
+   "It’s remembered by the game in your library, in emulators too. Your other games, and everything as you have it now, stay the same."]},
   {"name": "The menu", "points": [
    "Everything in the menu has an emoji of its own now, the same ones as on the pages. Games is a controller, not a chess piece.",
    "Rather have drawn icons, in the colour of the text? Settings → Look → Icons.",

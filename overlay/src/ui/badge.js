@@ -47,7 +47,7 @@ function render(s) {
   const L = s.last; document.body.classList.toggle('still', !!s.still);
   if (s.count && s.count.at !== countedAt) { countedAt = s.count.at; s.delta = s.count.plus ? { at: s.count.at, amount: s.count.plus } : null; if (L && shown && s.count.animate && shown.href === L.href) countUp(shown, L); }
   if (running && !(L && L.earned === running.to)) { running = null; $('arc').style.transition = ''; }
-  shown = L;
+  shown = L; $('choose').classList.toggle('on', !!s.choose && !dragging); $('forGame').title = s.choose ? s.choose.title : '';
   const open = $('open');
   open.classList.toggle('on', !!s.overlayVisible);
   $('openLbl').textContent = s.overlayVisible ? 'Hide' : 'Open';
@@ -79,6 +79,10 @@ function plusFor(s) {
     const c = $('card'); c.classList.remove('shine', 'pulse'); void c.offsetWidth; c.classList.add('shine', 'pulse');
   }
 }
+// Dragged while you play: for this game, or for all of them?
+for (const [id, which] of [['forGame', 'game'], ['forAll', 'all']]) $(id).addEventListener('click', () => { $('choose').classList.remove('on'); window.gso.invoke('badge-for', which); });
+$('choose').addEventListener('mouseenter', () => window.gso.invoke('badge-hover', true));
+$('choose').addEventListener('mouseleave', () => window.gso.invoke('badge-hover', false));
 const open = $('open');
 open.addEventListener('mouseenter', () => window.gso.invoke('badge-hover', true));
 open.addEventListener('mouseleave', () => window.gso.invoke('badge-hover', false));

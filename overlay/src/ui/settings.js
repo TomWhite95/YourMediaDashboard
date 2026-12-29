@@ -1,26 +1,24 @@
 'use strict';
 const $ = id => document.getElementById(id);
-let C, LABELS = {};
+let C, LABELS = {}, W = { game: null, own: {}, now: {}, rows: [] };
 const comboText = c => (c && c.length) ? c.map(b => LABELS[b] || b).join(' + ') : 'Not set';
 const pretty = a => a ? a.replace(/Control/g, 'Ctrl').replace(/Super/g, 'Win') : '';
 async function save(patch, msgEl) {
   const r = await window.gso.invoke('set-config', patch);
-  C = r.cfg; layout(r.newLayout);
+  C = r.cfg; W = r.places || W; layout(r.newLayout); showPlaces();
   if (msgEl) { msgEl.className = 'msg ' + (r.ok ? 'ok' : 'err'); msgEl.textContent = r.ok ? 'Saved.' : r.errors.join(' '); }
   return r;
 }
 function fill(d) {
-  C = d.cfg; LABELS = d.padLabels; layout(d.newLayout);
+  C = d.cfg; W = d.places; LABELS = d.padLabels; layout(d.newLayout); showPlaces();
   $('url').value = C.url || '';
   $('badgeVisible').checked = C.badgeVisible;
-  $('badgeCorner').value = C.badgePos ? 'custom' : C.badgeCorner;
-  $('badgeReset').disabled = !C.badgePos;
   const v = Math.round((1 - C.opacity) * 100); $('opacity').value = v; $('opv').textContent = v + '%';
   $('solidOnHover').checked = C.solidOnHover;
   $('returnFocus').checked = C.returnFocus !== false;
-  $('toastEnabled').checked = C.toastEnabled !== false; $('toastHold').checked = C.toastHold !== false; $('toastCorner').value = C.toastCorner || 'top-right';
+  $('toastEnabled').checked = C.toastEnabled !== false; $('toastHold').checked = C.toastHold !== false;
   $('toastSeconds').value = C.toastSeconds || 15; $('toastSecondsVal').textContent = C.toastSeconds || 15;
-  $('friendEnabled').checked = C.friendEnabled !== false; $('friendInGame').checked = C.friendInGame !== false; $('friendCorner').value = C.friendCorner || 'top-left';
+  $('friendEnabled').checked = C.friendEnabled !== false; $('friendInGame').checked = C.friendInGame !== false;
   $('friendSeconds').value = C.friendSeconds || 8; $('friendSecondsVal').textContent = C.friendSeconds || 8;
   $('edge').value = $('edgeVal').textContent = C.edge < 0 ? 14 : C.edge;
   const clear = Math.round((C.friendClear || 0) * 100); $('friendClear').value = clear; $('friendClearVal').textContent = clear;
@@ -56,15 +54,31 @@ function padStatus(s) {
 $('saveUrl').onclick = () => save({ url: $('url').value }, $('urlMsg'));
 $('url').addEventListener('keydown', e => { if (e.key === 'Enter') $('saveUrl').click(); });
 $('badgeVisible').onchange = e => save({ badgeVisible: e.target.checked });
-$('badgeCorner').onchange = async e => { await save({ badgeCorner: e.target.value }); $('badgeReset').disabled = true; };
-$('badgeReset').onclick = async () => { await window.gso.invoke('badge-reset'); $('badgeCorner').value = C.badgeCorner; $('badgeReset').disabled = true; };
-window.gso.on('state', s => { friendText(s.friend); showName(s); if (s.badgeCustom) { $('badgeCorner').value = 'custom'; $('badgeReset').disabled = false; } });
+// ---- where things go: in every game, or only in the one you're playing. The choice sits above each position.
+function showPlaces() {
+  $('badgeCorner').value = W.now.badgePos ? 'custom' : W.now.badgeCorner; $('badgeReset').disabled = !W.now.badgePos;
+  $('toastCorner').value = W.now.toastCorner; $('friendCorner').value = W.now.friendCorner;
+  for (const box of document.querySelectorAll('.for')) { const mine = !!W.own[box.dataset.for]; box.hidden = !W.game;
+    for (const b of box.children) { b.setAttribute('aria-pressed', String((b.dataset.own === '1') === mine)); if (b.dataset.own === '1') b.textContent = 'Only in ' + (W.game ? W.game.title : ''); } }
+  $('placeList').replaceChildren(...(W.rows.length ? W.rows.map(g => { const row = document.createElement('div'), t = document.createElement('div'), n = document.createElement('b'), s = document.createElement('span'), b = document.createElement('button'); row.className = 'prog';
+    n.textContent = g.title; s.textContent = (g.now ? 'You’re in it now · ' : '') + g.says; t.append(n, s); b.type = 'button'; b.textContent = 'Back to usual'; b.setAttribute('aria-label', 'Back to usual: ' + g.title); b.onclick = async () => { placesAre(await window.gso.invoke('place-forget', g.id)); $('h-places').scrollIntoView({ block: 'nearest' }); }; row.append(t, b); return row; })
+    : [Object.assign(document.createElement('p'), { className: 'hint', textContent: 'None yet. Every game uses the places above.' })]));
+}
+let wasNew = false;
+function placesAre(d) { if (d) { W = d; if (C) { layout(wasNew); showPlaces(); } } }
+window.gso.on('places', placesAre);
+for (const box of document.querySelectorAll('.for')) for (const b of box.children) b.onclick = async () => { if (b.getAttribute('aria-pressed') !== 'true') placesAre(await window.gso.invoke('place-own', box.dataset.for, b.dataset.own === '1')); };
+// Changes this game's own place when it has one, and everybody's otherwise.
+const put = async (what, own, all) => W.own[what] ? placesAre(await window.gso.invoke('place-set', what, own)) : save(all);
+$('badgeCorner').onchange = e => put('bar', { corner: e.target.value }, { badgeCorner: e.target.value });
+$('badgeReset').onclick = () => window.gso.invoke('badge-reset');
+window.gso.on('state', s => { friendText(s.friend); showName(s); });
 $('opacity').addEventListener('input', e => { $('opv').textContent = e.target.value + '%'; save({ opacity: 1 - e.target.value / 100 }); });
 $('solidOnHover').onchange = e => save({ solidOnHover: e.target.checked });
 $('returnFocus').onchange = e => save({ returnFocus: e.target.checked });
 $('toastEnabled').onchange = e => save({ toastEnabled: e.target.checked });
 $('toastHold').onchange = e => save({ toastHold: e.target.checked });
-$('toastCorner').onchange = e => save({ toastCorner: e.target.value });
+$('toastCorner').onchange = e => put('toastCorner', e.target.value, { toastCorner: e.target.value });
 $('toastSeconds').oninput = e => { $('toastSecondsVal').textContent = e.target.value; };
 $('toastSeconds').onchange = e => save({ toastSeconds: +e.target.value });
 $('done').onclick = () => window.gso.invoke('close-settings');
@@ -73,14 +87,14 @@ $('setupAgain').onclick = () => window.gso.invoke('setup');
 $('toastTest').onclick = () => window.gso.invoke('toast-test');
 $('friendEnabled').onchange = e => save({ friendEnabled: e.target.checked });
 $('friendInGame').onchange = e => save({ friendInGame: e.target.checked });
-$('friendCorner').onchange = e => save({ friendCorner: e.target.value });
+$('friendCorner').onchange = e => put('friendCorner', e.target.value, { friendCorner: e.target.value });
 $('friendSeconds').oninput = e => { $('friendSecondsVal').textContent = e.target.value; };
 $('friendSeconds').onchange = e => save({ friendSeconds: +e.target.value });
 $('edge').oninput = e => { $('edgeVal').textContent = e.target.value; };
 $('edge').onchange = e => save({ edge: +e.target.value });
 $('friendClear').oninput = e => { $('friendClearVal').textContent = e.target.value; };
 $('friendClear').onchange = e => save({ friendClear: e.target.value / 100 });
-$('badgeDock').onchange = e => save({ badgeDock: e.target.checked }).then(() => { $('badgeCorner').value = C.badgeCorner; });
+$('badgeDock').onchange = e => put('bar', { dock: e.target.checked }, { badgeDock: e.target.checked });
 $('barComes').onchange = e => save({ barComes: e.target.checked });
 $('toastMany').onchange = e => save({ toastMany: e.target.checked });
 $('barSeconds').oninput = e => { $('barSecondsVal').textContent = e.target.value; };
@@ -88,8 +102,9 @@ $('barSeconds').onchange = e => save({ barSeconds: +e.target.value });
 $('takeTurns').onchange = e => save({ takeTurns: e.target.checked });
 // The new layout, and what the words say about the way it works now.
 function layout(isNew) {
+  wasNew = isNew;
   $('layoutBox').hidden = isNew && !C.layoutBefore; $('layoutNew').hidden = !!isNew; $('layoutOld').hidden = !C.layoutBefore;
-  const only = C.badgeAutoHide === 'earned', dock = !!C.badgeDock && !only && !C.badgePos && C.badgeCorner.startsWith('bottom'), turns = only || dock || C.takeTurns;
+  const only = C.badgeAutoHide === 'earned', dock = !!W.now.badgeDock && !only && !W.now.badgePos && String(W.now.badgeCorner).startsWith('bottom'), turns = only || dock || C.takeTurns;
   $('badgeDock').checked = dock; $('barComes').checked = C.barComes; $('barComes').disabled = !dock; $('toastMany').checked = C.toastMany; $('barSeconds').value = $('barSecondsVal').textContent = C.barSeconds; $('badgeAutoHide').value = C.badgeAutoHide;
   $('takeTurns').checked = turns; $('takeTurns').disabled = only || dock;
   $('turnsHint').textContent = turns ? 'The bar makes way for the pop-up, then shows your old score and counts up. In a spot of its own, it stays where it is.' : 'Off: pop-ups sit next to the bar.';
