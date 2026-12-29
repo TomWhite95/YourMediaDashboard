@@ -20,7 +20,7 @@ function kindPills(f,kinds){
 }
 function dealSource(){
  const f=own.facts,kinds=f.kinds||[],search=`https://www.google.com/search?q=${encodeURIComponent(`${own.game.trim()} list of levels and bosses`)}`;
- return `<p>Type the game’s name above and press <b>Look it up</b>. Then you’re dealt a hand of dares: keep the ones you fancy and swap the rest. <b>No AI needed.</b></p>
+ return `<p>Type the game’s name above and press <b>Look it up</b>. Then you’re dealt a guide full of dares. Swap the ones you don’t fancy. <b>No AI needed.</b></p>
  <div class="make-actions"><button type="button" class="button ${looked()?'button-outline':'button-primary'}" id="deal-look">Look it up</button><label class="button button-outline file-button">Open a pack file<input type="file" id="deal-file" accept=".txt,text/plain" hidden></label></div>
  ${dealFound()}
  ${looked()?`${kindPills(f,kinds)}
@@ -31,17 +31,23 @@ function dealSource(){
  <div class="make-actions"><button type="button" class="button button-primary" id="deal-start">${own.hand.length||own.rows.some(r=>r.dare)?'Deal a fresh guide':'Deal me a guide'}</button></div>`:''}
  <div id="deal-hand">${dealHand()}</div>`;
 }
+// Every dare you're dealt is in the guide from the start. Its row in the list is the real one; the card shows it, and goes along with what you do there.
+const dareRow=c=>own.rows.find(r=>r.dare===c.dare&&!r.sealed),dareIn=c=>Boolean(dareRow(c)?.on);
+// Untouched: in the guide, as it was dealt. Those are swapped by a new hand; what you made harder or changed yourself stays.
+const untouched=c=>{const r=dareRow(c);return !r||!r.on||!c.up&&r.title===c.title&&r.desc===c.desc};
 function dealHand(){
- if(!own.hand.length)return own.used.length?`<div class="make-note good"><b>That’s your hand sorted</b><div class="make-actions"><button type="button" class="button button-primary" data-deal="more">Deal me 8 more</button><button type="button" class="button button-outline" data-deal="seal">${mark('spark')} Add 5 sealed ones</button></div><p>Sealed ones stay secret, even from you. They open one by one as you play.</p></div>`:'';
- return `<div class="hand-top"><p class="tick-title">Your hand <span class="soft">${fmt(own.hand.length)} dares. Keep what you like</span></p><div class="make-actions"><button type="button" class="button button-primary" data-deal="all">Keep them all</button><button type="button" class="button button-outline" data-deal="more">Deal me a new hand</button><button type="button" class="button button-outline" data-deal="seal">${mark('spark')} Add 5 sealed ones</button></div></div>
- <ul class="hand">${own.hand.map((c,n)=>`<li class="dare dare-${c.kind} ${c.up?'harder':''}"><span class="dare-kind">${DARES[c.kind]}${c.up||c.worth===3?' · big':c.worth===1?' · quick':''}</span><b>${H(c.title)}</b><p>${H(c.up?c.hard:c.desc)}</p><div class="dare-tools"><button type="button" class="keep" data-deal="keep" data-n="${n}" aria-label="Keep ${H(c.title)}">Keep</button><button type="button" data-deal="swap" data-n="${n}" aria-label="Swap ${H(c.title)}">Swap</button>${c.hard?`<button type="button" data-deal="hard" data-n="${n}" aria-pressed="${!!c.up}" aria-label="${c.up?'Make it easier':'Make it harder'}: ${H(c.title)}">${c.up?'Easier':'Harder'}</button>`:''}</div></li>`).join('')}</ul>`;
+ if(!own.hand.length)return '';
+ const inside=own.hand.filter(dareIn).length;
+ return `<div class="hand-top"><p class="tick-title">Your dares <span class="soft">${inside===own.hand.length?`All ${fmt(inside)} are`:`${fmt(inside)} of ${fmt(own.hand.length)} are`} in your guide</span></p><div class="make-actions"><button type="button" class="button button-outline" data-deal="new">Deal me a new hand</button><button type="button" class="button button-outline" data-deal="more">Deal me 8 more</button><button type="button" class="button button-outline" data-deal="seal">${mark('spark')} Add 5 sealed ones</button></div></div>
+ <ul class="hand">${own.hand.map((c,n)=>{const on=dareIn(c),r=dareRow(c),name=H(r?.title||c.title);return `<li class="dare dare-${c.kind} ${c.up?'harder':''} ${on?'':'left'}"><span class="dare-kind">${on?DARES[c.kind]+(c.up||c.worth===3?' · big':c.worth===1?' · quick':''):'Not in your guide'}</span><b>${name}</b><p>${H(r?.desc||(c.up?c.hard:c.desc))}</p><div class="dare-tools">${on?`<button type="button" data-deal="swap" data-n="${n}" aria-label="Swap ${name}">Swap</button>${c.hard?`<button type="button" data-deal="hard" data-n="${n}" aria-pressed="${!!c.up}" aria-label="${c.up?'Make it easier':'Make it harder'}: ${name}">${c.up?'Easier':'Harder'}</button>`:''}<button type="button" data-deal="out" data-n="${n}" aria-label="Take out ${name}">Take out</button>`:`<button type="button" class="keep" data-deal="in" data-n="${n}" aria-label="Put in ${name}">Put it in</button><button type="button" data-deal="swap" data-n="${n}" aria-label="Swap ${name}">Swap</button>`}</div></li>`}).join('')}</ul><p class="small muted">Sealed ones stay secret, even from you. They open one by one as you play.</p>`;
 }
 function funMeter(){
  const c=own.check;if(!c||!c.label||!own.rows.some(r=>r.on))return '';
  const dares=own.from!=='deal'&&c.score<85,sealable=own.rows.filter(r=>r.on).length>=12&&!own.rows.some(r=>r.sealed)&&own.rows.some(r=>r.dare);
  return `<div class="fun"><div class="fun-top"><b>${H(c.label)}</b><meter min="0" max="100" low="35" high="60" optimum="100" value="${c.score}" aria-label="How fun it looks">${c.score} of 100</meter></div>${c.notes.length?`<ul>${c.notes.map(n=>`<li>${H(n)}</li>`).join('')}</ul>`:''}${dares||c.dull>3||sealable?`<div class="make-actions">${dares?'<button type="button" class="button button-outline" data-deal="tab">Deal me some dares</button>':''}${c.dull>3?'<button type="button" class="button button-outline" data-deal="spice">Turn the numbered ones into milestones</button>':''}${sealable?'<button type="button" class="button button-outline" data-deal="seal">'+mark('spark')+' Add 5 sealed ones</button>':''}</div>`:''}</div>`;
 }
-const redrawHand=()=>{keepBuild();const box=$('#deal-hand');if(box)box.innerHTML=dealHand()};
+// The button you pressed keeps the focus, also when the points are worked out a moment later.
+const redrawHand=()=>{keepBuild();const box=$('#deal-hand');if(!box)return;const at=box.contains(document.activeElement)&&document.activeElement.dataset;box.innerHTML=dealHand();if(at&&at.deal)(box.querySelector(`[data-deal="${at.deal}"]${at.n===undefined?'':`[data-n="${at.n}"]`}`)||box.querySelector(`[data-n="${at.n}"]`))?.focus({preventScroll:true})};
 const asRow=c=>({id:'',title:c.title,desc:c.up?c.hard:c.desc,kind:c.kind,worth:c.up?Math.min(3,c.worth+1):c.worth,on:true,mine:true,why:'',parts:[],missable:false,hidden:false,win:false,api:'',ref:'',official:null,points:0,dare:c.dare,about:c.about||{}});
 // A dare about one level goes just after it. The rest are spread along the way, and never after the end.
 function placeRow(r){
@@ -56,8 +62,8 @@ async function lookUp(){
 async function dealStart(){
  readOwn();if(own.rows.length&&!confirm('Deal a fresh guide? The list you have now is replaced.'))return;
  own.seed=Math.floor(Math.random()*2**31);own.used=[];const r=await dealAsk('start',{n:9,count:own.count});
- Object.assign(own,{rows:r.rows,hand:r.cards,used:r.used,check:r.check,code:'',appid:0,official:false,byPoints:false,show:'in',edit:-1});ownDone=null;keepBuild();render();
- toast(r.rows.length?`${fmt(r.rows.length)} from the game itself, and ${fmt(r.cards.length)} dares to choose from`:'Here’s your hand');$('#deal-hand')?.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(matchSteam,200);
+ Object.assign(own,{rows:r.rows,hand:r.cards,used:r.used,check:r.check,code:'',appid:0,official:false,byPoints:false,show:'in',edit:-1});r.cards.forEach(c=>placeRow(asRow(c)));ownDone=null;keepBuild();render();await recount();
+ toast(r.rows.length?`${fmt(r.rows.length)} from the game itself, and ${fmt(r.cards.length)} dares. All in your guide`:`${fmt(r.cards.length)} dares, all in your guide`);$('#deal-hand')?.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(matchSteam,200);
 }
 function dealClick(e){
  const hit=s=>e.target.closest(s);let b;
@@ -69,11 +75,14 @@ function dealClick(e){
  if(!(b=hit('[data-deal]')))return false;
  const act=b.dataset.deal,n=+b.dataset.n;
  if(act==='tab'){readOwn();own.from='deal';keepBuild();render();$('#own-source')?.scrollIntoView({behavior:'smooth',block:'start'});return true}
- if(act==='hard'){own.hand[n].up=!own.hand[n].up;redrawHand();document.querySelector(`[data-deal="hard"][data-n="${n}"]`)?.focus();return true}
- if(act==='keep'||act==='all'){const mine=act==='all'?own.hand.splice(0):own.hand.splice(n,1);mine.forEach(c=>placeRow(asRow(c)));ownDone=null;own.edit=-1;redrawHand();redrawOwn();recount();if(act==='keep')(document.querySelector(`[data-deal="keep"][data-n="${Math.min(n,own.hand.length-1)}"]`)||document.querySelector('[data-deal="more"]'))?.focus();return true}
+ const back=(a,k=n)=>(document.querySelector(`[data-deal="${a}"][data-n="${k}"]`)||document.querySelector(`[data-n="${k}"][data-deal]`)||document.querySelector('[data-deal="more"]'))?.focus(),done=()=>{ownDone=null;own.edit=-1;redrawHand();redrawOwn();return recount()};
+ const drop=c=>{const at=own.rows.indexOf(dareRow(c));if(at>=0)own.rows.splice(at,1)},put=c=>{const r=dareRow(c);if(r){r.on=true;r.mine=true;r.why=''}else placeRow(asRow(c))};
+ if(act==='hard'){const c=own.hand[n],r=dareRow(c);c.up=!c.up;if(r)Object.assign(r,{desc:c.up?c.hard:c.desc,worth:c.up?Math.min(3,c.worth+1):c.worth});done();back('hard');return true}
+ if(act==='in'){put(own.hand[n]);done();back('out');return true}
+ if(act==='out'){const r=dareRow(own.hand[n]);Object.assign(r,{on:false,mine:true,why:''});done();back('in');return true}
  readOwn();
- if(act==='swap')return work(b,async()=>{const r=await dealAsk('hand',{n:1});own.hand[n]=r.cards[0];own.used=[...own.used,...r.used];redrawHand();document.querySelector(`[data-deal="swap"][data-n="${n}"]`)?.focus()});
- if(act==='more')return work(b,async()=>{const r=await dealAsk('hand',{n:8});own.hand=r.cards;own.used=[...own.used,...r.used];redrawHand()});
+ if(act==='swap')return work(b,async()=>{const r=await dealAsk('hand',{n:1});drop(own.hand[n]);own.hand[n]=r.cards[0];own.used=[...own.used,...r.used];placeRow(asRow(r.cards[0]));done();back('swap')});
+ if(act==='new'||act==='more')return work(b,async()=>{const go=act==='new'?own.hand.filter(untouched):[];if(act==='new'&&!go.length)throw Error('You’ve changed all of these, so they stay. Press Deal me 8 more for new ones.');const r=await dealAsk('hand',{n:act==='new'?go.length:8});go.forEach(drop);own.hand=[...own.hand.filter(c=>!go.includes(c)),...r.cards];own.used=[...own.used,...r.used];r.cards.forEach(c=>placeRow(asRow(c)));done();toast(act==='new'?`${fmt(r.cards.length)} new ${r.cards.length===1?'dare':'dares'} in your guide${own.hand.length>r.cards.length?'. The ones you changed stay':''}`:`${fmt(r.cards.length)} more in your guide`)});
  if(act==='seal')return work(b,async()=>{const r=await dealAsk('sealed',{n:5});if(!r.rows.length)throw Error('There aren’t enough dares left in the deck for that. Choose another kind of game to get more.');own.used=[...own.used,...r.used];const end=()=>{const i=own.rows.findIndex(x=>x.win&&x.on);return i<0?own.rows.length:i};r.rows.forEach(x=>{x.id='';own.rows.splice(Math.round(end()*x.sealed/100),0,x)});ownDone=null;redrawHand();redrawOwn();await recount();toast(`${fmt(r.rows.length)} sealed achievements added. No peeking`)});
  if(act==='spice')return work(b,async()=>{const r=await ownAsk('spice',{rows:own.rows});own.rows=r.rows;own.check=r.check;redrawOwn()});
  return false;

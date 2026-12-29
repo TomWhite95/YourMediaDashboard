@@ -44,8 +44,8 @@ Open **Guides → Without AI**.
    - If there isn't, it reads the game's Wikipedia article and picks out what it can. **Check these**, because some will be wrong.
 2. **Say what kind of game it is.** Up to four kinds. This decides which dares you're dealt.
 3. **Add a few names.** Even three bosses make a big difference. "Beat Le Rauxe without healing" is far better than "Beat a boss without healing".
-4. **Press Deal me a guide.** The story goes straight into your list, and you get a hand of dares.
-5. **Go through your hand.** **Keep** the ones that make you grin. **Swap** the ones that don't. Some can be made **Harder**.
+4. **Press Deal me a guide.** The story and a hand of dares go straight into your guide.
+5. **Go through your dares.** They're all in your guide. **Swap** the ones that don't make you grin, or **Take out** one. Some can be made **Harder**. **Deal me a new hand** swaps every one you haven't changed.
 6. **Add some sealed ones.** You won't know what they are. They open one at a time as you earn the rest, and each has a spare in case it can't be done in your game.
 7. **Look at the fun meter.** It tells you what's making the guide dull, if anything is.
 8. **Press Build.**

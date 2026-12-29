@@ -197,7 +197,7 @@ No AI needed, no account, no limits: **Guides → Without AI** works everything 
 
 | Start from | How it works |
 |---|---|
-| **Deal me a guide** | Type the game's name and get dealt a hand of dares to keep, swap or make harder. Over 230 games have a **pack** with their levels, bosses and more. For the rest, it reads Wikipedia, or you add a few names |
+| **Deal me a guide** | Type the game's name and get dealt a guide full of dares. Swap one, make it harder, or take it out. Over 230 games have a **pack** with their levels, bosses and more. For the rest, it reads Wikipedia, or you add a few names |
 | **Official achievements** | Search **Steam** or **RetroAchievements** with your own free key, and tick the ones you want. **Xbox** has no search that apps like this may use, so copy its list from any page and paste it in. PlayStation trophies work the same way |
 | **A walkthrough** | Paste one, and it picks out the chapters, bosses, side quests and collectibles. **It won't get everything right:** it follows headings and doesn't understand the text, and walkthroughs are written by players. English ones with clear headings work best |
 | **Your own ideas** | Write them one by one, or paste a whole list |
