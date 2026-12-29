@@ -1,4 +1,4 @@
-**The features are there. Using them isn't obvious or simple.** This tidies up everything around guides that tick themselves: the strip above a guide, the windows it opens, and the pages **What ticks itself** (`#maps`) and **Make it read your save** (`#make`).
+**The features are there. Using them isn't obvious or simple.** This tidies up everything around guides that tick themselves: the strip above a guide, the windows it opens, the pages **What ticks itself** (`#maps`) and **Make it read your save** (`#make`), and the **Guides** page itself.
 
 **The rules for all of it:**
 
@@ -91,6 +91,28 @@ A list of your games and how each one is doing. Everything else is on the game's
 
 **Words that go from the main screens:** save map, mapping, matches, "Take the save map from this guide". What's left is *ticks itself*, *learning* and *ready*.
 
+## 8. Getting a guide
+
+The **Guides** page now:
+
+![The Guides page now](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/now-guides.png)
+
+Two loud bars, six choices that all look as important as each other, icons at different heights, and two useful links in a footnote.
+
+![Getting a guide](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/10-getting-a-guide.png)
+
+- **It starts with the game.** Type it, and it looks through the ready-made ones. **See them all** opens the list as it is now.
+- **If nobody has made one,** it says so and offers to make it, with the game filled in.
+- **Making your own is two choices:** without AI, or with it. Without AI mentions the dares, which nobody would know about now.
+- **The rest is a short list.** All my Steam games is there under the same conditions as now.
+- **What ticks itself** and **Settings** are buttons at the top, not a footnote.
+- "Open the game and press Edit entry" can go. **Add one I already have** asks which game it's for.
+- **A finished guide is waiting** still shows above everything when there is one.
+
+![Nobody has made one yet](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/11-nobody-yet.png)
+
+![Getting a guide on a phone](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/12-getting-a-guide-phone.png)
+
 ## Wrong today
 
 - [ ] **What ticks itself** says "Nothing is known about this game's save yet" for a game whose guide already ticks 85 things from that save. It should use the guide's own map without being asked.
@@ -130,6 +152,7 @@ These are simulated runs, not somebody playing.
 - [ ] Turning a guide on takes one question.
 - [ ] It says by itself when more is ready, for guides ticked by hand too.
 - [ ] Shadow of Mordor can get there by playing.
+- [ ] From **Guides**, typing a game gets you a guide, or a way to make one.
 - [ ] Works on a phone, by keyboard, and in dark mode.
 
 Belongs with #77 and #79.
