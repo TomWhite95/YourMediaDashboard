@@ -2,19 +2,25 @@
 'use strict';
 const freshBuild=()=>({game:'',platform:'',from:'deal',facts:{},found:'',link:'',count:0,hand:[],used:[],seed:0,paste:'',showNames:false,check:null,site:'steam',store:'',text:'',list:'',type:'',voice:'',online:false,byPoints:false,appid:0,official:false,rows:[],show:'in',more:100,edit:-1,target:'',console:'',find:'',code:''});
 let own=freshBuild(),ownInfo=null,consoles=null,retroHits=null,ownDone=null,ownTimer=0,ownRun=0;
-try{const kept=JSON.parse(localStorage.getItem('build-draft')||'null');if(kept&&Array.isArray(kept.rows))own={...freshBuild(),...kept,edit:-1}}catch{}
-const keepBuild=()=>{try{localStorage.setItem('build-draft',JSON.stringify(own))}catch{}};
+// Only something half done is kept: achievements in a list, or a hand of dares, that aren't in a guide yet. Then it asks once whether to carry on.
+const halfDone=x=>Boolean(x.rows?.length||x.hand?.length);let ownCarry=false,ownSet=false;
+try{const kept=JSON.parse(localStorage.getItem('build-draft')||'null');if(kept&&Array.isArray(kept.rows)&&halfDone(kept)&&!kept.finished){own={...freshBuild(),...kept,edit:-1};ownCarry=true}}catch{}
+const keepBuild=()=>{try{localStorage.setItem('build-draft',JSON.stringify({...own,finished:Boolean(ownDone)}))}catch{}};
+const newBuild=(first={})=>{own={...freshBuild(),...first};ownDone=null;ownCarry=false;clearTimeout(ownTimer);ownRun++;keepBuild()};
+// Called when you come to this page, and when you leave it. ownSet: whoever sent you here has filled it in already.
+function buildPassing(here){if(!here){if(ownDone)newBuild();ownCarry=false}else if(ownSet)ownCarry=false;else if(halfDone(own))ownCarry=true;else newBuild();ownSet=false}
 async function loadOwn(){try{ownInfo=await api('/build')}catch(e){ownInfo={error:e.message}}if(state.page==='build'){readOwn();render()}}
 const ownType=()=>own.type||ownInfo.choice.type,ownVoice=()=>own.voice||(ownInfo.voices.some(v=>v.id===ownInfo.choice.voice)?ownInfo.choice.voice:'neutral');
-function buildFor(id){const i=state.items.find(x=>x.id===id);if(i){if(own.rows.length&&own.target!==String(id)&&!confirm('Start a new one? The guide you were working on here is cleared.'))return navigate('build');own={...freshBuild(),game:i.title,platform:i.attrs.platform||'',target:String(id)};ownDone=null;keepBuild()}navigate('build')}
+function buildFor(id){const i=state.items.find(x=>x.id===id);if(i){if(own.rows.length&&!ownDone&&own.target===String(id)){ownSet=true;return navigate('build')}if(own.rows.length&&!ownDone&&!confirm('Start a new one? The guide you were working on here is cleared.')){ownSet=true;return navigate('build')}newBuild({game:i.title,platform:i.attrs.platform||'',target:String(id)});ownSet=true}navigate('build')}
 
 function buildPage(){
  const top=heading('Build without AI','Get dealt a guide full of dares, pick official achievements, paste a walkthrough, or write your own. It’s all worked out on your PC.','✦ — GUIDE BUILDER —');
  if(!ownInfo){loadOwn();return top}
  if(ownInfo.error)return `${top}<p class="field-error">${H(ownInfo.error)}</p>`;
+ if(ownCarry)return `${top}<section class="panel own-carry"><h2>Carry on with ${H(own.game.trim()||'the one you started')}?</h2><p>${own.rows.length?`${fmt(own.rows.length)} ${own.rows.length===1?'achievement is':'achievements are'} in the list`:'A hand of dares is dealt'}, but it isn’t a guide yet.</p><div class="make-actions"><button type="button" class="button button-primary" data-carry="on">Carry on</button><button type="button" class="button button-outline" data-carry="new">Start a new one</button></div></section>`;
  const games=totals('games').map(i=>i.title).sort((a,b)=>a.localeCompare(b)),tab=(name,list,on)=>`<div class="where-tabs" role="radiogroup">${list.map(([k,l])=>`<label><input type="radio" name="${name}" value="${k}" ${on===k?'checked':''}><span>${l}</span></label>`).join('')}</div>`;
  return `${top}<div id="own" class="make-form">
- <section class="panel make-part"><h2>1. The game</h2><div class="make-row"><div class="form-field"><label for="own-game">Game</label>${combo('own-game','maxlength="150" placeholder="Start typing"',own.game,[['Your games',games],['Games with a pack',ownInfo.packs.filter(g=>!games.includes(g))]])}</div><div class="form-field"><label for="own-platform">Platform</label><input id="own-platform" maxlength="60" value="${H(own.platform)}" placeholder="PC, Xbox, Mega Drive…" autocomplete="off"></div></div>
+ <section class="panel make-part"><h2>1. The game</h2><div class="make-row"><div class="form-field"><label for="own-game">Game</label>${combo('own-game','maxlength="150" placeholder="Start typing"',own.game,[['Your games',games],['Games with a pack',ownInfo.packs.filter(g=>!games.includes(g))]])}</div><div class="form-field"><label for="own-platform">Platform</label><input id="own-platform" maxlength="60" value="${H(own.platform)}" placeholder="PC, Xbox, Mega Drive…" autocomplete="off"></div></div>${halfDone(own)?'<button type="button" class="subtle-link" data-carry="new">Start a new one</button>':''}
  ${ownInfo.built?.length&&!own.rows.length?`<label class="import-type">Or change one you built here <select id="own-open"><option value="">Choose…</option>${ownInfo.built.map(g=>`<option value="${g.id}">${H(g.title)}</option>`).join('')}</select></label>`:''}</section>
  <section class="panel make-part"><h2>2. What goes in</h2>${tab('own-from',[['deal','Deal me a guide'],['official','Official achievements'],['walkthrough','Paste a walkthrough'],['write','Write my own']],own.from)}${ownMap()}<div id="own-source">${ownSource(tab)}</div><div class="field-error" id="own-error" role="alert"></div></section>
  <section class="panel make-part"><h2>3. The style</h2><p class="tick-title">What gets ticked for you</p>${guideCards('own-type',ownInfo.types,ownType())}<p class="tick-title">How the pop-ups sound</p>${voicePick('own-voice',ownInfo.voices,ownVoice())}<label class="tick"><input type="checkbox" id="own-online" ${own.online?'checked':''}><span><b>Include online achievements.</b> Not every game has any.</span></label></section>
@@ -65,7 +71,7 @@ const redrawOwn=()=>{keepBuild();const a=$('#own-list'),b=$('#own-build');if(a)a
 function readOwn(){if(!$('#own'))return;own.game=$('#own-game').value;own.platform=$('#own-platform').value;for(const [k,id] of [['store','own-store'],['text','own-text'],['list','own-many'],['find','retro-q'],['console','retro-console'],['paste','deal-paste']])if($('#'+id))own[k]=$('#'+id).value;document.querySelectorAll('[data-fact]').forEach(x=>own.facts[x.dataset.fact]=x.value)}
 const ownAsk=(what,extra={})=>api('/build/'+what,{method:'POST',body:JSON.stringify({game:own.game,platform:own.platform,type:ownType(),voice:ownVoice(),online:own.online,byPoints:own.byPoints,appid:own.appid,code:own.code,...extra})});
 // G again after every change; with resort, what the style ticks as well.
-async function recount(resort=false,wait=0){clearTimeout(ownTimer);const run=++ownRun;ownTimer=setTimeout(async()=>{try{const r=await ownAsk('sort',{rows:own.rows,resort});if(run!==ownRun)return;own.rows=r.rows;own.check=r.check;redrawOwn()}catch(e){ownFail(e)}},wait)}
+async function recount(resort=false,wait=0){if(ownDone){ownDone=null;keepBuild()}clearTimeout(ownTimer);const run=++ownRun;ownTimer=setTimeout(async()=>{try{const r=await ownAsk('sort',{rows:own.rows,resort});if(run!==ownRun)return;own.rows=r.rows;own.check=r.check;redrawOwn()}catch(e){ownFail(e)}},wait)}
 async function matchSteam(){if(own.appid<0||!ownInfo.steam||!own.rows.length||!own.game.trim())return;try{const run=++ownRun,r=await ownAsk('match',{rows:own.rows,store:own.official?String(own.appid):'',keep:own.official});if(run!==ownRun)return;own.rows=r.rows;own.appid=r.appid||(own.official?own.appid:0);redrawOwn()}catch{}}
 async function takeRows(r,from){
  const key=x=>(x.title+'|'+x.kind).toLowerCase(),have=new Set(own.rows.map(key)),fresh=r.rows.filter(x=>!have.has(key(x)));
@@ -99,7 +105,7 @@ function buildClick(e){
  if(b=hit('#own-download')){busyButton(b,async()=>{const r=await makeOwn(),a=document.createElement('a'),u=URL.createObjectURL(r.blob);a.href=u;a.download=r.file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);ownDone={text:`Built: ${fmt(r.count)} achievements, 1000 G. It’s in your downloads.`};redrawOwn()});return true}
  if(b=hit('#own-save')){busyButton(b,async()=>{
   readOwn();let id=$('#own-target').value,item=state.items.find(x=>String(x.id)===id);
-  if(id==='draft'&&draftFor('games')){const r=await makeOwn();own.target='';keepBuild();navigate('games');return draftGuide(new File([r.blob],r.file,{type:'text/html'}))}
+  if(id==='draft'&&draftFor('games')){const r=await makeOwn();newBuild();navigate('games');return draftGuide(new File([r.blob],r.file,{type:'text/html'}))}
   if(item?.walkthrough_file&&!confirm(`${item.title} already has a guide. Replace it? If it’s one you built here, your ticks stay.`))return;
   const r=await makeOwn();
   if(!item){item=(await api('/items',{method:'POST',body:JSON.stringify({type:'games',title:own.game.trim(),attrs:{status:'Backlog',platform:own.platform.trim()}})})).item;state.items.unshift(item)}
@@ -107,6 +113,7 @@ function buildClick(e){
   ownDone={id:item.id,text:`Saved to ${item.title}: ${fmt(r.count)} achievements, 1000 G.${r.saved?' Open it and press Turn on, to check what ticks itself.':''}`};redrawOwn();api('/build').then(r=>ownInfo=r).catch(()=>{});if(done.art_wanted&&state.profile.steamgriddb)addGuideArt({id:item.id,name:item.title})});return true}
  return false;
 }
+document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-carry]');if(!b)return;if(b.dataset.carry==='on')ownCarry=false;else{if(!ownCarry&&!ownDone){const {value}=await askBox({title:'Start a new one?',text:['The list on this page is cleared. Guides you’ve saved stay.'],buttons:[['Start a new one','go','button-primary'],['Cancel','no']]});if(value!=='go')return}newBuild()}render();$('#own-game')?.focus()});
 document.addEventListener('change',e=>{
  const t=e.target;if(!t.closest?.('#own'))return;readOwn();
  if(t.name==='own-from'||t.name==='own-site'){own[t.name==='own-from'?'from':'site']=t.value;own.text=t.name==='own-from'?'':own.text;keepBuild();render()}

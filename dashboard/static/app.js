@@ -116,11 +116,18 @@ function goodreadsLink(item){
 const cardDate=i=>i.attrs.completed_date || '';
 const labelDate=s=>{if(!s)return '';if(/^\d{4}$/.test(s))return s;if(/^\d{4}-\d{2}$/.test(s))return new Date(s+'-15T12:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'});let d=new Date(s+'T12:00:00');return isNaN(d)?s:d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});};
 function toast(text,bad=false){const e=document.createElement('div');e.className='toast';e.textContent=(bad?'⚠ ':'✓ ')+text;$('#toasts').append(e);setTimeout(()=>e.remove(),3300)}
-async function api(path,opts={}){
+// Counts the changes made here. A list of everything that was asked for before one, and arrives after it, would undo it on screen: it's asked for again.
+let changes=0;
+async function api(path,opts={},again=0){
+ const change=Boolean(opts.method&&opts.method!=='GET'),since=changes;if(change)changes++;
+ try{const data=await askServer(path,opts);if(change)changes++;return path==='/items'&&!change&&since!==changes&&again<5?api(path,opts,again+1):data}
+ catch(e){if(change)changes++;throw e}
+}
+async function askServer(path,opts){
  const headers={'Accept':'application/json',...(opts.body?{'Content-Type':'application/json'}:{}),...(state.csrf&&opts.method&&opts.method!=='GET'?{'X-CSRF-Token':state.csrf}:{})};
  const res=await fetch('/api'+path,{credentials:'same-origin',...opts,headers:{...headers,...opts.headers}});
  if(res.status===401){if(!/^\/(login|password)$/.test(path)){showAuth(false);throw Error('Your session could not be verified. Reload this page and try again. If it keeps happening, check that your browser accepts cookies for this address.')} }
- let data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error||'Something went wrong');return data;
+ let data=await res.json().catch(()=>({}));if(!res.ok)throw Object.assign(Error(data.error||'Something went wrong'),{status:res.status});return data;
 }
 async function boot(){
  try{const s=await api('/status');state.csrf=s.csrf;
@@ -152,7 +159,7 @@ async function showApp(){applyProfile(await api('/profile'));if(state.page==='ca
 // Pages that moved. Old links and bookmarks still arrive.
 const PAGES=/^(home|games|books|movies|shows|achievements|rewind|search|help|friend-library|settings|make|ask-ai|maps|remake|import|steam|build|add-guide|find-guide|categories|several|guides|report|episodes|calendar|championships|unlocks|what-next|steam-guides|new-library|own-[a-z0-9]{4,16})$/;
 const MOVED={phone:['settings','phone']};
-function navigate(page,at=''){if(MOVED[page])[page,at]=MOVED[page];if(page==='calendar')[page,at]=calendarPlace();if(!pageAllowed(page))page='home';if(page==='settings')state.section=SETTINGS[at]?at:at?state.section:'you';if(page==='maps'&&at!=='game'){Object.assign(mapShown,{game:'',d:null,error:'',asked:false})}else if(page==='maps')at='';if(page==='guides')seek={q:'',asked:'',item:0};if(page==='find-guide'){shared.one=+at||0;at=''}if(page==='add-guide')inbox.done=inbox.busy?inbox.done:null;if(page==='steam-guides')lots=null;if(page==='new-library'){if(!state.keepLib)lib=null;state.keepLib=false;ownKit=null}libPanel.open=false;state.page=page;state.libTab=names[page]&&tabsOf(page).includes(at)?at:'all';if(names[page])at='';state.q='';state.filter='all';state.peek=false;state.cat='';state.ach='';state.category='';importError='';if(!picks.target)stopPicking();state.sort='added';state.view='grid';state.modal=null;$('#sidebar').classList.remove('open');history.replaceState(null,'','#'+page+(names[page]&&state.libTab!=='all'?'-'+state.libTab:''));if(page!=='championships')clubs.edit=null;render();if(['home','games','achievements'].includes(page))loadFriends();if(page==='unlocks'){Object.assign(latest,{shown:30,who:''});loadLatest()}if(page==='achievements')loadAchievements();if(page==='friend-library')loadFriendLibrary();if(page==='add-guide')watchGuides();window.scrollTo({top:0,behavior:'instant'});if(at)arriveAt(at);}
+function navigate(page,at=''){if(MOVED[page])[page,at]=MOVED[page];if(page==='calendar')[page,at]=calendarPlace();if(!pageAllowed(page))page='home';if((page==='build')!==(state.page==='build'))buildPassing(page==='build');if(page==='settings')state.section=SETTINGS[at]?at:at?state.section:'you';if(page==='maps'&&at!=='game'){Object.assign(mapShown,{game:'',d:null,error:'',asked:false})}else if(page==='maps')at='';if(page==='guides')seek={q:'',asked:'',item:0};if(page==='find-guide'){shared.one=+at||0;at=''}if(page==='add-guide')inbox.done=inbox.busy?inbox.done:null;if(page==='steam-guides')lots=null;if(page==='new-library'){if(!state.keepLib)lib=null;state.keepLib=false;ownKit=null}libPanel.open=false;state.page=page;state.libTab=names[page]&&tabsOf(page).includes(at)?at:'all';if(names[page])at='';state.q='';state.filter='all';state.peek=false;state.cat='';state.ach='';state.category='';importError='';if(!picks.target)stopPicking();state.sort='added';state.view='grid';state.modal=null;$('#sidebar').classList.remove('open');history.replaceState(null,'','#'+page+(names[page]&&state.libTab!=='all'?'-'+state.libTab:''));if(page!=='championships')clubs.edit=null;render();if(['home','games','achievements'].includes(page))loadFriends();if(page==='unlocks'){Object.assign(latest,{shown:30,who:''});loadLatest()}if(page==='achievements')loadAchievements();if(page==='friend-library')loadFriendLibrary();if(page==='add-guide')watchGuides();window.scrollTo({top:0,behavior:'instant'});if(at)arriveAt(at);}
 function arriveAt(at){if(state.page==='settings'){settingsAt(at);if(state.section==='phone')phoneOpened()}else document.getElementById(at)?.scrollIntoView({block:'start'})}
 // '#settings-friends' is Settings, opened at Friends.
 function fromHash(hash){const h=hash.slice(1);if(MOVED[h])return MOVED[h];const tab=h.match(/^(games|books|movies|shows)-(calendar|waiting|unwatched)$/);if(tab)return [tab[1],tab[2]];const part=h.match(/^settings-(\w+)$/)?.[1];return part&&SETTINGS[part]?['settings',part]:PAGES.test(h)?[h,'']:null}
@@ -563,9 +570,11 @@ async function setPrivate(id,button){
  try{const r=await api('/items/'+id,{method:'PATCH',body:JSON.stringify({attrs:{private:isPrivate(i)?'':'yes'}})});state.items[state.items.findIndex(x=>x.id===id)]=r.item;render();viewItem(id);toast(isPrivate(r.item)?'Private. Your friends don’t see it any more.':'Your friends can see it again')}
  catch(e){button.disabled=false;toast(e.message,true)}
 }
-async function removeItem(id){let i=state.items.find(i=>i.id===id);if(!i)return;if(!confirm(`Delete "${i.title}" from your ${names[i.type]} library? This cannot be undone unless you have a backup.`))return;
- try{await api('/items/'+id,{method:'DELETE',body:'{}'});state.items=state.items.filter(x=>x.id!==id);closeModal();render();toast('Entry deleted')}
- catch(e){toast(e.message,true)}
+async function removeItem(id){
+ const i=state.items.find(i=>i.id===id);if(!i)return;const {value}=await askBox({title:`Delete “${i.title}”?`,text:[`It goes from your ${names[i.type]} library, with its notes, dates${i.walkthrough_file?', guide':''} and pictures. You can’t undo this without a backup.`],buttons:[['Delete it','go','button-danger'],['Keep it','no','button-primary']]});if(value!=='go')return;
+ const at=state.items.indexOf(state.items.find(x=>x.id===id));state.items=state.items.filter(x=>x.id!==id);closeModal();render();
+ // Gone already is fine too. Anything else: it's put back, with why.
+ try{await api('/items/'+id,{method:'DELETE',body:'{}'});toast('Entry deleted')}catch(e){if(e.status===404){toast('Entry deleted');return}if(!state.items.some(x=>x.id===id))state.items.splice(Math.max(0,at),0,i);render();toast(`${i.title} isn’t deleted. ${e.message}`,true)}
 }
 async function readWalkthrough(file){
  if(!file||!file.size)return null;

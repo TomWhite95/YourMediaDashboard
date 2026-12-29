@@ -1385,6 +1385,11 @@ def unwatched():
 def several_filling():
  with db() as c:left=c.execute('SELECT COUNT(*) FROM to_fill f JOIN items i ON i.id=f.item_id').fetchone()[0]
  job=json.loads(setting('several_fill') or '{}');return {'left':left,'total':max(left,job.get('total',0)),'none':job.get('none',0),'stuck':several_filler.stuck and left>0}
+def tab_icons():
+ """The dashboard's own icon for a guide's tab. The look is in the address, so new colours show there too."""
+ key=icons.key(PROFILE) or PROFILE.icon('svg').stem
+ return f'<link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={key}"><link rel="icon" sizes="32x32" href="/static/favicon.ico?v={key}"><link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v={key}">'
+
 def already_here(kind,title):
  """{'whole': bool, 'seasons': [numbers]} of this title in the library. Samples don't count."""
  out={'whole':False,'seasons':[]};same=importer.same_title(title)
@@ -2157,7 +2162,7 @@ class App(BaseHTTPRequestHandler):
    title=html.escape(str(entry.get('title','')),quote=True)
    friend=html.escape(friend_row['gamertag'] or friend_row['name'],quote=True)
    page=(f'<!DOCTYPE html><html lang="en" style="color-scheme:{scheme()}"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
-     f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>Read-only guide · {title}</title>'
+     f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>Read-only guide · {title}</title>{tab_icons()}'
      '<style>body{margin:0;background:#1a2823;color:#fdf7ed;font-family:system-ui}header{padding:14px 24px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}header a{color:#c2d6ca}iframe{box-sizing:border-box;width:100%;height:calc(100dvh - 104px);border:0;background:white;background:light-dark(white,#211d18)}.look{border:1px solid #fff5;border-radius:9px;background:none;color:inherit;font:600 13px system-ui;padding:7px 13px;cursor:pointer;margin-right:14px}.note{background:light-dark(#fff0db,#3d2f14);color:light-dark(#634a25,#f0d9ae);padding:8px 24px;font-size:12px}</style></head>'
      f'<body><header><div><strong>{title}</strong> · {friend}’s walkthrough</div><nav><button type="button" class="look" id="guide-look">Colours</button><a href="/">Back to my dashboard</a></nav></header>'
      '<div class="note">READ-ONLY PREVIEW · Achievement checkboxes are locked. Your friend’s saved progress cannot be changed here.</div>'
@@ -2206,7 +2211,7 @@ class App(BaseHTTPRequestHandler):
     'game':{'exe':chart['exe'][-1] if chart and chart['exe'] else '','files':list(dict.fromkeys(playsync.shown(x) for x in chart['sources'])) if chart and self.at_this_pc() else []}}
    art_script=json.dumps({'id':item_id,'name':facts['show'] if facts else row['title'],'type':row['type'],'maze':str(facts['maze']) if facts else '','csrf':self.session()['csrf']}).replace('<','\\u003c')
    look=PROFILE.get()['theme'];page=theme.paint((f'<!DOCTYPE html><html lang="en" style="color-scheme:{scheme()}"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
-         f'<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Guide · {title}</title><link rel="stylesheet" href="/static/guidebar.css?look={theme.tag(look)}&amp;mode={PROFILE.get()["mode"]}&amp;v={VERSION}"></head>'
+         f'<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Guide · {title}</title>{tab_icons()}<link rel="stylesheet" href="/static/guidebar.css?look={theme.tag(look)}&amp;mode={PROFILE.get()["mode"]}&amp;v={VERSION}"></head>'
          f'<body><header class="strip" id="strip"><a class="strip-back" href="/" aria-label="Back to dashboard"></a><div class="strip-what"><h1>{title}</h1><p id="strip-line" role="status" data-tone="hand"><i aria-hidden="true"></i><span id="strip-say"></span></p></div>'
          f'<div class="strip-do"><button type="button" id="strip-act" hidden></button><button type="button" id="strip-no" hidden>Not now</button><button type="button" id="strip-options" aria-haspopup="dialog" aria-expanded="false">Options</button><a class="strip-home" href="/">Back to dashboard</a></div></header>'
          f'<button type="button" id="guide-look" hidden>Colours</button>{find_art}'
@@ -2296,7 +2301,7 @@ class App(BaseHTTPRequestHandler):
    if 'name' in data and not str(data.get('name') or '').strip():self.error('Your name can’t be empty');return True
    if 'avatar_data' in data:PROFILE.set_avatar(data['avatar_data'])
    before=PROFILE.on('friends')
-   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','learn_saves','tell_updates','completion','completion_off','score_hidden','icon_style','home') if k in data}
+   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','learn_saves','tell_updates','completion','completion_off','score_hidden','icon_style','tick_style','home') if k in data}
    if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
    PROFILE.save(changes)
    if 'theme' in changes or 'name' in changes:icons.settle(PROFILE,DATA.parent)

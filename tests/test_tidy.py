@@ -201,5 +201,22 @@ class Icons(unittest.TestCase):
         self.assertEqual(d.api('/profile', {'icon_style': 'drawn'})['icon_style'], 'drawn'); self.assertEqual(d.api('/profile', {'name': 'Jess'})['icon_style'], 'drawn'); self.assertIn('data-icons="drawn"', d.get('/').decode() if hasattr(d, 'get') else __import__('urllib.request').request.urlopen(f'http://127.0.0.1:{d.port}/').read().decode())
         self.assertEqual(d.api('/profile', {'icon_style': '<b>'})['icon_style'], 'emoji')
 
+    def test_a_late_list_never_undoes_a_change(self):
+        """The list was asked for, then something was deleted, then the list from before arrived: it's asked for again (#84)."""
+        app = (STATIC / 'app.js').read_text(encoding='utf-8'); code = app[app.index('let changes=0;'):app.index('async function askServer(')]
+        run = code + '''
+let there=['a','b'],asked=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function askServer(path,opts){if(opts.method==='DELETE'){await wait(5);if(opts.fail)throw Error('no');there=['b'];return {}}asked++;const list=[...there];await wait(asked===1?40:1);return {items:list}}
+(async()=>{const late=api('/items');await wait(2);await api('/items/1',{method:'DELETE'});const first=(await late).items,twice=asked;asked=0;const calm=(await api('/items')).items;const other=await api('/other').then(()=>asked);
+asked=0;const failing=api('/items');await api('/items/1',{method:'DELETE',fail:true}).catch(()=>{});await failing;console.log(JSON.stringify([first,twice,calm,other]))})();'''
+        got = json.loads(subprocess.run(['node', '-'], input=run, capture_output=True, text=True, encoding='utf-8', check=True).stdout); self.assertEqual(got, [['b'], 2, ['b'], 2])
+
+    def test_round_ticks_and_the_icon_of_a_guide(self):
+        """Circles to tick an episode off with are a choice. A guide's tab has the dashboard's icon, with the look in its address (#69)."""
+        d = T.Dashboard('Jess'); self.addCleanup(d.close); page = lambda p: d.open_.open(f'http://127.0.0.1:{d.port}{p}').read().decode()
+        self.assertEqual(d.api('/profile')['tick_style'], 'square'); self.assertIn('data-ticks="square"', page('/')); self.assertEqual(d.api('/profile', {'tick_style': 'round'})['tick_style'], 'round'); self.assertIn('data-ticks="round"', page('/')); self.assertEqual(d.api('/profile', {'tick_style': 'x'})['tick_style'], 'square')
+        i = d.add('Paper Comets'); d.guide(i, [('One', 10)]); icon = lambda: __import__('re').search(r'<link rel="icon"[^>]*favicon\.svg\?v=([^"]+)"', page(f'/walkthrough/{i}')).group(1); before = icon()
+        self.assertIn(before, page('/')); d.api('/profile', {'theme': {'main': '#883355', 'back': '#fdf7ed'}}); self.assertNotEqual(icon(), before); self.assertIn(icon(), page('/'))
+
 
 if __name__ == '__main__': unittest.main(verbosity=2)
