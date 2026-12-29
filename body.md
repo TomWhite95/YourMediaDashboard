@@ -1,0 +1,139 @@
+**The features are there. Using them isn't obvious or simple.** This tidies up everything around guides that tick themselves: the strip above a guide, the windows it opens, and the pages **What ticks itself** (`#maps`) and **Make it read your save** (`#make`).
+
+**The rules for all of it:**
+
+- If you don't have to do anything, there's no button for it.
+- Somebody who has never heard of a save map can use every screen here without help.
+- Everything stays themed as normal: the dashboard's own colours, buttons and panels, in light and dark, on a computer and a phone.
+- No feature goes missing. Things move, and the rare ones go one step deeper.
+
+The pictures are mockups, and their numbers are examples.
+
+## How it is now
+
+Shadow of Mordor, turned on and learning. There are five lines of text and eight buttons above the guide. The last line is squashed against the bottom edge.
+
+![The guide now](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/now-guide.png)
+
+**Learning…** opens a window with five more buttons. **Check the matches** opens a list of 104 things, and five more buttons.
+
+![The learning window now](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/now-learning.png)
+
+## 1. The strip above a guide
+
+One line that says one thing, and **Options**.
+
+![The guide, nearly always](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/1-guide.png)
+
+| When | It says | Button |
+|---|---|---|
+| Nothing to do | Ticking itself | |
+| It can tick itself, but isn't on | This guide can tick itself | **Turn it on** |
+| More has been worked out, here or by somebody else | 3 more can tick themselves now | **Add them** |
+| It learnt things it can't place alone | Your AI could work out more | **Ask my AI** |
+| Paused, because something looks odd | Paused: is this your own save? | **Have a look** |
+| The save is missing or can't be read | Can't find your save | **Find it** |
+| Ticked by hand | You tick this one by hand | |
+
+Only one at a time. The most pressing one wins.
+
+## 2. Options
+
+![Options](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/2-options.png)
+
+![Options on a phone](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/9-phone.png)
+
+| Now | Where it goes |
+|---|---|
+| Turn off | The **Ticks itself** switch |
+| Learning…, Pause, Go on learning | The **Learns while I play** switch |
+| Forget what was learnt | Offered when you switch learning off |
+| Check the matches, Undo…, Copy a report for my AI, Paste the new map, Choose another game, Start again with my save | **Something ticked wrong** |
+| Make the map better with my AI | Only in the strip, when there's something new for it to work with |
+| What it knows so far | **What ticks itself**, under Advanced |
+| Find art, Import art, Colours | One **Art and colours** |
+| "Gamerscore synchronised" | Only shown when it fails. The score is in the guide already |
+| "Connect Steam" | Only when it isn't connected, and it can be put away |
+
+A guide ticked by hand gets **Make it tick itself** here, in place of the two switches.
+
+## 3. Something ticked wrong
+
+What ticked itself last comes first, with one button each. The full list, and the report for an AI, are behind **Show older ones**.
+
+![Something ticked wrong](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/3-ticked-wrong.png)
+
+## 4. Turning it on
+
+Now it's about 100 words, and then a list of 104 things to check. Show a few that the save says are done, and ask one question. The full list stays one press away, behind **No, something's off**. The question about single player stays for games that need it.
+
+![Turning it on](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/4-turn-on.png)
+
+## 5. More is ready
+
+Only the new ones, not all of them again.
+
+![More is ready](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/5-more-ready.png)
+
+## 6. Ask my AI
+
+Its own page, with three steps. Now it borrows the page for making a new guide, and says "Make it read your save" when the guide does that already.
+
+![Ask my AI](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/6-ask-ai.png)
+
+## 7. What ticks itself
+
+A list of your games and how each one is doing. Everything else is on the game's own page, under **Advanced**, closed to begin with.
+
+![What ticks itself](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/7-what-ticks-itself.png)
+
+![One game, with Advanced opened](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/8-one-game.png)
+
+**Words that go from the main screens:** save map, mapping, matches, "Take the save map from this guide". What's left is *ticks itself*, *learning* and *ready*.
+
+## Wrong today
+
+- [ ] **What ticks itself** says "Nothing is known about this game's save yet" for a game whose guide already ticks 85 things from that save. It should use the guide's own map without being asked.
+- [ ] The strip is taller than the space it's given, so its last line is squashed (from 6.0.0, with the extra line for **Make my own version**).
+- [ ] Learning never says how it's getting on. A guide ticked by hand is never told that enough was learnt, only how many saves and ticks were noted.
+
+## Learning never gets anywhere in Shadow of Mordor
+
+Without this, "3 more can tick themselves" never turns up for that game, however long you play.
+
+I played 36 missions into real Shadow of Mordor saves, by script, with other changes in between.
+
+| Kind of save | Worked out by itself | Wrong |
+|---|---|---|
+| Shadow of Mordor: four switches flip for each mission | 0 of 36 | 0 |
+| One switch for each mission, little else changing | 22 to 24 of 36 | 0 |
+| One switch for each mission, a lot else changing | 6 to 8 of 36 | 0 |
+| One switch, but three missions between two saves | 0 of 36 | 0 |
+
+The right place was noted every time in the Mordor run I looked into. It's thrown away at the end of `row_of()` in `dashboard/gamemap.py`:
+
+```python
+return {t: p for t, p in best[1].items() if len(best[3][t]) <= .03 * best[2] or p.get('top')}
+```
+
+- Mordor's records are 23 bytes apart, so `.03 * 23` is less than one, and nothing can pass.
+- `top` needs `clear`, and that's never true when four bytes flip together.
+- Without that last filter, the same run gave 26 of 31, all of them right. It had no made-up achievements in it, though, and those are what the filter is there to stop. So it needs something better, not just taking out.
+- An idea: switches that always flip together, at the same distances, are one thing. Several of them agreeing is a stronger clue than one.
+
+These are simulated runs, not somebody playing.
+
+## Done when
+
+- [ ] A guide with nothing to do shows one line and one button.
+- [ ] Every button there is now can still be found, in the places in the table above.
+- [ ] Turning a guide on takes one question.
+- [ ] It says by itself when more is ready, for guides ticked by hand too.
+- [ ] Shadow of Mordor can get there by playing.
+- [ ] Works on a phone, by keyboard, and in dark mode.
+
+Belongs with #77 and #79.
+
+
+---
+_Generated by [Claude Code](https://claude.ai/code)_
