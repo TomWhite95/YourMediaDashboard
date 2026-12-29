@@ -1,6 +1,6 @@
 **The features are there. Using them isn't obvious or simple.** This tidies up everything around guides that tick themselves: the strip above a guide, the windows it opens, the pages **What ticks itself** (`#maps`) and **Make it read your save** (`#make`), the **Guides** page itself, and the **Ready-made guides** list.
 
-It has grown since: the library pages, the home page, the achievement feed and the sidebar are in here too (sections 10 to 13). Each section can be built by itself.
+It has grown since: the library pages, the home page, the achievement feed, the sidebar and the form for adding and editing are in here too (sections 10 to 14). Each section can be built by itself.
 
 **The rules for all of it:**
 
@@ -215,6 +215,73 @@ Now every unlock is a row of its own, so six in one evening are six rows with th
 - Old links and bookmarks to both keep working.
 - #83 is about what What next? suggests.
 
+## 14. Adding and editing, in every library
+
+The form is one long list of more than 20 boxes, all as important as each other. Only two are needed: the title and the status. The save button is at the very bottom. It's the same for games, books, movies and shows.
+
+### Adding
+
+![Add a game](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/27-add.png)
+
+- Type a name, and pick it from the list. The details **and the cover** fill in by themselves. Now the cover is a second search, much further down.
+- It says **You have this** when it's in the library already. Now you can add the same film twice without a word.
+- If it isn't there, or there's no internet, it's added just as you typed it.
+- Shows ask **The whole show**, **One season** or **Several seasons** right after this.
+
+### Editing
+
+![Edit a game](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/28-edit.png)
+
+- **At the top:** the cover, the name, and one line of details.
+- **The status** is a row of buttons. **More…** has the other ones, your own, and **Make your own status**.
+- **Everything else is folded,** and each line says what's in it. One opens at a time.
+- **Save** stays in view at the bottom, however far you scroll.
+
+**The status decides what's asked next:**
+
+![Finished chosen](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/29-edit-finished.png)
+
+| Status | Asks |
+|---|---|
+| Finished | The day, with **today filled in**, your rating, and how long it took |
+| In progress | The day you started, with today filled in. For books, how far you are |
+| On hold, Abandoned | The day you stopped |
+| Wishlist, Watchlist, Reading List | The release date, for the calendar |
+| Backlog, Up next | Nothing |
+
+**The rating is real stars.** Now it's a menu with numbers in it. Press a star, or its left half for a half one. Press it again to take the rating away. With a keyboard, the arrow keys move by half a star.
+
+**Dates** are one box each. **Not sure of the day?** offers the month, the year, the day it came out, or "I don't know". Now every date has a menu next to it all the time.
+
+### Where every box goes
+
+![Buying it, opened](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/30-edit-more.png)
+
+| Section | What's in it |
+|---|---|
+| **Notes** | Notes, brief review, favourite quote, related links |
+| **About it** | Title, genre, platform or format, year, developer, author, director or network, series and number, narrator, where you listened, pages, and **Fill in from Wikipedia** |
+| **Dates** | Started, finished, stopped, release date |
+| **Buying it** | Ownership, subscription, money spent, installation size |
+| **Pictures** | Cover and wallpaper, from online or a file |
+| **Guide** | Add one, find one, make one. For shows, the episode guide too |
+
+A box that has something in it is never out of sight without a word: the folded line says so.
+
+![On a phone](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/31-edit-phone.png)
+
+### Don't lose what I typed
+
+Pressing Escape, or anywhere outside the form, closes it at once, and everything typed is gone.
+
+- [ ] If anything was changed, ask first: **Keep editing** or **Throw it away**.
+
+### A film I marked Completed is missing
+
+Without a date, something Completed counts on the home page, but isn't in the monthly chart, Recently finished or the yearly rewind. Filling in today's date solves it for new ones.
+
+- [ ] For the ones that have none already, say so once: "4 finished without a date, so they're not in your rewind. Add them?"
+
 ## Wrong today
 
 - [ ] **What ticks itself** says "Nothing is known about this game's save yet" for a game whose guide already ticks 85 things from that save. It should use the guide's own map without being asked.
@@ -258,6 +325,7 @@ These are simulated runs, not somebody playing.
 - [ ] In the ready-made list, you can tell at a glance what's new for you and what ticks itself.
 - [ ] Your games are on the first screen of **My Games**.
 - [ ] Every block on the home page can be switched off and moved.
+- [ ] Adding something takes a name, a pick and a status, without scrolling.
 - [ ] Works on a phone, by keyboard, and in dark mode.
 
 Belongs with #77 and #79.
