@@ -157,6 +157,11 @@ class Lately(unittest.TestCase):
         me.api('/profile', {'features': {'achievements': False, 'friends': True}}); people = me.api('/unlocks')['people']; self.assertEqual([len(p['unlocks']) for p in people], [0, 0, 0]); self.assertEqual(len(people[2]['finished']), 1); me.api('/profile', {'features': {'achievements': True, 'friends': False}}); self.assertEqual(len(me.api('/unlocks')['people']), 1)
 
 
+class YourScore(unittest.TestCase):
+    def test_it_remembers_whether_it_shows(self):
+        d = T.Dashboard('Jess'); self.addCleanup(d.close); self.assertIs(d.api('/profile')['score_hidden'], False); self.assertIs(d.api('/profile', {'score_hidden': True})['score_hidden'], True); self.assertIs(d.api('/profile', {'name': 'Jess'})['score_hidden'], True); self.assertIs(d.api('/profile', {'score_hidden': False})['score_hidden'], False)
+
+
 class Icons(unittest.TestCase):
     """One set of icons for everything the dashboard picks itself."""
     HOME = Path(__file__).resolve().parent.parent / 'dashboard/static'

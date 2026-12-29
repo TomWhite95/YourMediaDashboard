@@ -191,6 +191,7 @@ const GuideBar=(()=>{
     if(steam&&!steam.live)out.push(row(`Connect ${site}`,'So its achievements tick themselves',connect,{go:true}));
    }
    if(own.can)out.push(row(own.mine?'Change my own version':'Make my own version',own.mine?'':'Leave out what you don’t want',ownVersion,{go:true}));
+   if(at.episodes)out.push(row('Check for new episodes','It looks by itself once a day while you’re watching',async()=>{const r=await ask('/api/episodes/fresh',{item:id});leaving=true;opts.close();back=options;if(r.new)frame.src=frame.src;show(r.new?`${r.new.toLocaleString()} new ${r.new===1?'episode':'episodes'}`:'Nothing new',[p(r.new?'They’re in your guide. Your ticks stay.':'The list is up to date, and so are the dates.')],[['OK',shut,'main']])}));
    if(plainScore)out.push(row('Your ticks are saved',plainScore));
    out.push(row('Art and colours','',shutThen(looks),{go:true}));return out;
   }

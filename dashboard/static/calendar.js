@@ -64,7 +64,7 @@ function calendarBody(all){
  <section class="panel cal-next"><h3>Coming up</h3>${groups.map(d=>`<h4>${H(dayName(d))}</h4>${next.filter(e=>e.date===d).map(calRow).join('')}`).join('')||`<p class="small muted">Nothing in the next few months.</p>`}
  ${later.length?`<details><summary>Later (${fmt(later.length)})</summary>${later.slice(0,80).map(e=>`<h4>${H(dayName(e.date))}</h4>${calRow(e)}`).join('')}</details>`:''}
  ${vague.length?`<h4>No exact day yet</h4>${vague.map(e=>calRow({...e,label:`${e.date.length===4?'Some time in '+e.date:labelDate(e.date)}`})).join('')}`:''}
- ${none.length?`<details><summary>No date found (${fmt(none.length)})</summary><p class="small muted">Know when it’s out? Open it, press <b>Edit entry</b> and fill in the release date.</p>${none.slice(0,80).map(i=>`<div class="cal-row" data-entry="${i.id}" role="button" tabindex="0">${cover(i,'recent-cover')||`<span class="recent-placeholder" aria-hidden="true">${typeMark(i.type)}</span>`}<div><b>${H(i.title)}</b><small>${H(status(i))}</small></div></div>`).join('')}</details>`:''}</section></div>
+ ${none.length?`<details><summary>No date found (${fmt(none.length)})</summary><p class="small muted">Know when it’s out? Open it, press <b>Edit</b> and fill in the release date.</p>${none.slice(0,80).map(i=>`<div class="cal-row" data-entry="${i.id}" role="button" tabindex="0">${cover(i,'recent-cover')||`<span class="recent-placeholder" aria-hidden="true">${typeMark(i.type)}</span>`}<div><b>${H(i.title)}</b><small>${H(status(i))}</small></div></div>`).join('')}</details>`:''}</section></div>
  ${calendarFoot()}`;
 }
 // Something from years ago without a date isn't "coming".

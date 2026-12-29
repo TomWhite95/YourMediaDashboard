@@ -32,9 +32,11 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Statuses your way.** Every status has its own colour. Pick one of five sets in **Settings → Look**, or choose each colour yourself. Make your own statuses too, such as "Replaying" or "100% done", and say which usual one each counts as, so your totals stay right.
 
-**Filter by achievements.** On your Games page, show only games with achievements, with Steam's, with custom ones, or with none. It goes by the game's guide, so a game without a guide counts as none.
+**A library page.** The search stays out, with a choice between covers and a list. Everything else is behind **Filters**: status, category, order, and what shows on the page. Your score and your place among your friends are one line above your games. Press it to see everybody, or put it away with **Don't show this here**.
 
-**Completion that matches your score.** The percentage on a game follows its Gamerscore: 720 of 1000 G is 72%. Press **% on** on your Games page to hide it. Under **Settings → Look → What your cards show**, you can also have it go by everything in the guide.
+**Filter by achievements.** Behind **Filters** on your Games page, show only games with achievements, with Steam's, with custom ones, or with none. It goes by the game's guide, so a game without a guide counts as none.
+
+**Completion that matches your score.** The percentage on a game follows its Gamerscore: 720 of 1000 G is 72%. Switch it off behind **Filters** on your Games page. Under **Settings → Look → What your cards show**, you can also have it go by everything in the guide.
 
 **Hide a status.** Don't want to look at what you gave up on? Hide Abandoned, or any other status, from the status filter or **Settings → Look**. Nothing is deleted, and it still counts in your totals.
 
@@ -44,9 +46,9 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Your own categories.** Put anything in as many as you like: Cosy, Co-op, Lent out. They show next to the status, in grey or a colour you pick, with an emoji of your own if you like. Show only one, hide one, or open **My categories**, where each has a page of its own with games, books, films and shows together. Friends see your statuses, but never your categories.
 
-**Edit multiple.** Tick several entries, or all that are shown, and change their status, categories and dates in one go, with an **Undo**. Deleting several asks you to type `DELETE` first.
+**Select several.** It's behind **Filters** on a library page. Tick several entries, or all that are shown, and change their status, categories and dates in one go, with an **Undo**. Deleting several asks you to type `DELETE` first.
 
-**Import what you already have.** Press **Import a list** on any library page and choose a CSV, Excel (`.xlsx`) or JSON file, or a ZIP with any of those inside. It works out what each column holds, from the headings and the contents, and which library each sheet belongs to. It understands your own spreadsheets and exports from sites such as Goodreads, StoryGraph, Letterboxd, IMDb, Trakt, Backloggd and HowLongToBeat. A title that is in several lists of one ZIP, such as watched and ratings, becomes one entry. You check the result and correct anything before it is saved. Things you own but haven't started go into **Backlog**, and things you'd like to have into **Wishlist**, **Watchlist** or **Reading List**. Entries you already have are skipped, and one button undoes the whole import.
+**Import what you already have.** On a library page, press **Add games** (or books, movies, shows), then **From a spreadsheet**, and choose a CSV, Excel (`.xlsx`) or JSON file, or a ZIP with any of those inside. It works out what each column holds, from the headings and the contents, and which library each sheet belongs to. It understands your own spreadsheets and exports from sites such as Goodreads, StoryGraph, Letterboxd, IMDb, Trakt, Backloggd and HowLongToBeat. A title that is in several lists of one ZIP, such as watched and ratings, becomes one entry. You check the result and correct anything before it is saved. Things you own but haven't started go into **Backlog**, and things you'd like to have into **Wishlist**, **Watchlist** or **Reading List**. Entries you already have are skipped, and one button undoes the whole import.
 
 ![Importing a spreadsheet](images/import.webp)
 
@@ -100,11 +102,11 @@ Dates are looked up once a day. Under the calendar you can make that twice a day
 For when you can't decide. Press **What should I play?** (or read, or watch) on a library page.
 
 - **For my mood.** Choose up to three moods, such as **Familiar and cosy** or **Finish what I started**, and it suggests three things you already have, with its reasons. It goes by genre, categories, length, your ratings and how long something has been waiting. Entries with no genre can be looked up from there.
-- **Surprise me.** One at random from your backlog. Every library also has a **Pick one for me** button, which follows the filters you have on.
+- **Surprise me.** One at random from your backlog.
 - **Something new.** Answer a few questions, and it writes a prompt for your AI, with what you like and what you already have. You see all of it before you copy it, and private entries are left out. Paste the titles you like underneath to add them to your wishlist.
 
 ## Add several at once
-Press **Add several** on any library page, or under **＋ Add entry**. Type or paste titles, one per line, check what was found, and add them all in one press.
+On a library page, press **Add games** (or books, movies, shows), then **Several at once**. It's under **Add entry** too. Type or paste titles, one per line, check what was found, and add them all in one press.
 
 For shows, put seasons after the name, such as `1-5`, `season 3` or `all seasons`, or tick them from the list. Every season becomes its own entry with its year, running time and the first cover that's found. Anything you have already is skipped, and one **Undo** takes it all away again.
 

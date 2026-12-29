@@ -13,7 +13,7 @@ const GUIDE_PAGES=['find-guide','make','ask-ai','build','steam-guides','add-guid
 const drawn=d=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const GUIDE_ICONS={build:drawn('<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01"/>'),make:drawn('<path d="M12 3.5l2.1 6.4 6.4 2.1-6.4 2.1L12 20.5l-2.1-6.4L3.5 12l6.4-2.1z"/>'),'add-guide':drawn('<path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7z"/><path d="M14 3v4h4"/>'),episodes:drawn('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20.5h8"/>'),'steam-guides':drawn('<path d="M12 3.5l9 4.5-9 4.5L3 8z"/><path d="M3 12.5l9 4.5 9-4.5"/>')};
 // It starts with the game. What was typed and what was looked for stay while you're on this page.
-let seek={q:'',asked:''};
+let seek={q:'',asked:'',item:0};
 const seekTop=()=>shared.list?.length?`${fmt(shared.list.filter(g=>g.ready).length)} are ready to use. No AI needed. <button type="button" class="subtle-link" data-seek-all>See them all</button>`:shared.error?`The list of ready-made guides couldn’t be fetched. <button type="button" class="subtle-link" data-seek-again>Try again</button>`:'Fetching the list of ready-made guides…';
 const seekHits=()=>{const rows=shared.list.map(g=>({g,n:howWell({game:g.game},seek.asked)})).filter(x=>x.n),top=Math.max(0,...rows.map(x=>x.n));return (top>=100?rows.filter(x=>x.n>=20):rows).sort((a,b)=>b.n-a.n||sortBest(b.g)-sortBest(a.g)||byName(a.g,b.g)).map(x=>x.g)};
 const seekMake=(first=true)=>`<div class="make-actions"><button type="button" class="button ${first?'button-primary':'button-outline'}" data-seek-build>Build it without AI</button><button type="button" class="button button-outline" data-seek-make>Make it with my AI</button></div>`;
@@ -140,11 +140,11 @@ function greetGuide(){
 // ---- events
 function guideInClick(e){
  const hit=s=>e.target.closest(s);let b;
- if(hit('[data-guide-own]')){inbox={...inbox,item:'',card:null,done:null,error:'',before:''};navigate('add-guide');return true}
+ if(hit('[data-guide-own]')){inbox={...inbox,item:state.items.some(i=>i.id===seek.item&&i.title===seek.asked)?String(seek.item):'',card:null,done:null,error:'',before:''};navigate('add-guide');return true}
  if(b=hit('[data-seek-all]')){findGuide(b.dataset.seekAll||'');return true}
  if(hit('[data-seek-again]')){shared.list=null;shared.error='';seekDraw();loadShared();return true}
  if(hit('[data-seek-build]')||hit('[data-seek-make]')){
-  const with_=Boolean(hit('[data-seek-make]')),mine=ownedGame(seek.asked);if(mine){with_?makeFor(mine.id):buildFor(mine.id);return true}
+  const with_=Boolean(hit('[data-seek-make]')),mine=state.items.find(i=>i.id===seek.item&&i.title===seek.asked)||ownedGame(seek.asked);if(mine){with_?makeFor(mine.id):buildFor(mine.id);return true}
   if(with_){Object.assign(make,{game:seek.asked,platform:'',steam:null,store:'',dlc:'',scope:'base',step:1,upgrade:null,sent:false,later:false,platformMine:false});forgetGame(seek.asked);navigate('make');return true}
   if(own.rows.length&&own.game!==seek.asked&&!confirm('Start a new one? The guide you were working on here is cleared.')){navigate('build');return true}
   if(own.game!==seek.asked||!own.rows.length){own={...freshBuild(),game:seek.asked};ownDone=null;keepBuild()}navigate('build');return true;

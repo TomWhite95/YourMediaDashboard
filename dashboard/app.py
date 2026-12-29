@@ -2185,7 +2185,7 @@ class App(BaseHTTPRequestHandler):
    pace=2000 if site=='Steam' else 4000;ticking,whole=(len(follows['achievements']),follows['count']) if follows else (0,0);reads=row['type']=='games' and (PROFILE.on('achievements') or bool(chart))
    broken='' if chart or row['type']!='games' else playsync.mistake(guide_file(row));js=lambda x:json.dumps(x).replace('<','\\u003c')
    find_art='<button type="button" id="find-art" hidden>Find art</button>' if has_place else ''
-   bar={'id':item_id,'type':row['type'],'csrf':self.session()['csrf'],'broken':broken,'reads':reads,'steam':{'site':site,'live':live,'ticking':ticking,'whole':whole,'soon':soon} if follows else None,'own':{'can':row['type']=='games' and PROFILE.on('achievements'),'mine':mine_own},'art':{'find':has_place},
+   bar={'id':item_id,'type':row['type'],'csrf':self.session()['csrf'],'broken':broken,'reads':reads,'steam':{'site':site,'live':live,'ticking':ticking,'whole':whole,'soon':soon} if follows else None,'own':{'can':row['type']=='games' and PROFILE.on('achievements'),'mine':mine_own},'art':{'find':has_place},'episodes':bool(facts),
     'game':{'exe':chart['exe'][-1] if chart and chart['exe'] else '','files':list(dict.fromkeys(playsync.shown(x) for x in chart['sources'])) if chart and self.at_this_pc() else []}}
    art_script=json.dumps({'id':item_id,'name':facts['show'] if facts else row['title'],'type':row['type'],'maze':str(facts['maze']) if facts else '','csrf':self.session()['csrf']}).replace('<','\\u003c')
    look=PROFILE.get()['theme'];page=theme.paint((f'<!DOCTYPE html><html lang="en" style="color-scheme:{scheme()}"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
@@ -2279,7 +2279,7 @@ class App(BaseHTTPRequestHandler):
    if 'name' in data and not str(data.get('name') or '').strip():self.error('Your name can’t be empty');return True
    if 'avatar_data' in data:PROFILE.set_avatar(data['avatar_data'])
    before=PROFILE.on('friends')
-   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','learn_saves','tell_updates','completion','completion_off') if k in data}
+   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','learn_saves','tell_updates','completion','completion_off','score_hidden') if k in data}
    if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
    PROFILE.save(changes)
    if 'theme' in changes or 'name' in changes:icons.settle(PROFILE,DATA.parent)

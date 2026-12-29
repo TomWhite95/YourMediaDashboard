@@ -1,0 +1,71 @@
+/* Your Media Dashboard: a library page. Your things are on the first screen: one line with the numbers, your score folded away, the search,
+   and everything else behind Filters. The same for every library, each with its own words. Loaded before app.js; it runs once app.js has started. */
+'use strict';
+const libPanel={open:false,score:false};
+const lowName=t=>isOwn(t)?names[t]:names[t].toLowerCase(),lowOne=t=>isOwn(t)?singular[t]:singular[t].toLowerCase();
+function libraryLine(type){
+ const list=totals(type),done=list.filter(isCompleted),amount=Math.round(done.reduce((n,i)=>n+(Number(i.attrs.length)||0),0)*10)/10;
+ return `${fmt(list.length)} ${list.length===1?lowOne(type):lowName(type)}, ${fmt(done.length)} finished${amount?`, ${fmt(amount)} ${type==='books'?(amount===1?'page':'pages'):isOwn(type)?amountUnit(type,amount):amount===1?'hour':'hours'}`:''}`;
+}
+// Everything that adds something is in one place.
+function addMenu(type){
+ if(isOwn(type))return `<button type="button" class="button button-primary" data-add="${type}">Add ${H(lowOne(type))}</button>`;
+ const row=(attr,name,text)=>`<button type="button" ${attr}><b>${name}</b><small>${text}</small></button>`;
+ return `<details class="add-menu"><summary class="button button-primary">Add ${H(lowName(type))}</summary><div class="add-list">${row(`data-add="${type}"`,`One ${H(lowOne(type))}`,'Type its name, and the rest fills in')}${row(`data-sev-open="${type}"`,'Several at once',type==='shows'?'A list of names, or many seasons':'Type or paste a list of names')}${type==='games'?row('data-to="steam"','From Steam','Pick from your Steam library'):''}${row('data-to="import"','From a spreadsheet','Excel or CSV')}</div></details>`;
+}
+// Your score and your place, in one line. Press it to see everybody.
+function scoreLine(){
+ if(!feature('achievements')||state.profile.score_hidden)return '';
+ const g=customGamerscoreTotals(),f=state.friends,friends=feature('friends')&&f?.enabled?f.friends:[],players=[{me:true,name:'You',avatar:state.profile.avatar,earned:g.earned,possible:g.possible,scored_games:g.scoredGames},...friends.filter(p=>p.tracks_achievements)].sort((a,b)=>b.earned-a.earned||a.name.localeCompare(b.name)),at=players.findIndex(p=>p.me)+1;
+ const place=players.length>1?`${ordinal(at)} of ${players.length}<span class="wide"> with your friends</span>`:g.scoredGames?`from ${fmt(g.scoredGames)} ${g.scoredGames===1?'guide':'guides'}`:'Your guides fill this up';
+ return `<details class="score" ${libPanel.score?'open':''}><summary><img src="${H(state.profile.avatar)}" alt="" width="42" height="42"><b>${fmt(g.earned)} G</b><span>${place}</span></summary><ol>${players.map((p,n)=>`<li class="${p.me?'me':''}"><i>${n+1}</i><img src="${H(p.avatar||'')}" alt="" loading="lazy"><b>${H(p.name)}</b><small>${fmt(p.scored_games)} ${p.scored_games===1?'game':'games'}<span class="wide">, ${fmt(p.possible)} G possible</span></small><strong>${fmt(p.earned)} G</strong></li>`).join('')}</ol><p class="score-foot"><button type="button" class="subtle-link" data-to="achievements">See Achievements</button>${feature('friends')&&players.length===1?`<button type="button" class="subtle-link" data-to="${f?.friends?.length?'settings':'friend-library'}">${f?.friends?.length?'Waiting for your friend’s first news':'Compare with a friend'}</button>`:''}<button type="button" class="subtle-link" data-score-show="">Don’t show this here</button></p></details>`;
+}
+function library(type){
+ const away=['calendar','unwatched'].includes(state.libTab);
+ return `<div class="lib-head"><div><h1>${H('My '+names[type])}</h1><p>${H(libraryLine(type))}</p></div><div class="lib-do"><button type="button" class="button button-outline" data-next-open="${type}">What should I ${nextVerb(type)}?</button>${addMenu(type)}</div></div>
+ ${isOwn(type)?ownNote():''}${sampleBanner(type)}${state.libTab==='all'&&type==='games'?`<div id="friends-games-slot">${scoreLine()}</div>`:''}${libraryTabs(type)}
+ ${away?libTabBody(type):`${filters(shownItems(),type)}${countRow()}<div id="library-results"></div>`}`;
+}
+
+// ------------------------------------------------------------------ the search, and what's behind Filters
+const filtersCount=()=>(state.filter!=='all')+Boolean(state.cat)+Boolean(state.ach)+(state.sort!=='added');
+const filtersWord=()=>{const n=filtersCount();return `Filters${n?` <small>${fmt(n)}</small>`:''}`};
+const SORTED=[['added','Recently added'],['alpha','Title A–Z'],['oldest','Oldest added'],['year','Release year'],['completed','Recently completed'],['started','Date started: newest first'],['started_oldest','Date started: oldest first'],['rating','Rating: highest'],['rating_asc','Rating: lowest'],['length_desc','Longest first'],['length_asc','Shortest first'],['progress_desc','Furthest along first'],['progress_asc','Least far along first']];
+function filters(items,type){
+ return `<div class="lib-bar"><div class="search-wrap"><input id="lib-search" class="search-input" placeholder="Search ${type?'my '+H(lowName(type)):'all libraries'}" value="${H(state.q)}" aria-label="Search ${type?'my '+H(lowName(type)):'all libraries'}" autocomplete="off"></div><button type="button" class="button button-outline" id="lib-filters" aria-expanded="${libPanel.open}" aria-controls="lib-panel">${filtersWord()}</button><div class="view-switch" role="group" aria-label="Show as"><button type="button" id="grid-toggle" aria-label="Covers" title="Covers" aria-pressed="${state.view==='grid'}" class="${state.view==='grid'?'active':''}">${mark('grid')}</button><button type="button" id="list-toggle" aria-label="A list" title="A list" aria-pressed="${state.view==='list'}" class="${state.view==='list'?'active':''}">${mark('list')}</button></div></div><div id="lib-panel">${libPanel.open?filtersPanel(items,type):''}</div>`;
+}
+function filtersPanel(items,type){
+ const order=allStatuses(),place=s=>{const n=order.indexOf(s);return n<0?(statusBase(s)==='Wishlist'?order.indexOf('Wishlist'):99):n},statuses=[...new Set(items.map(i=>status(i)).filter(Boolean))].sort((a,b)=>place(a)-place(b)||a.localeCompare(b)),field=(label,html)=>html?`<label class="form-field"><span>${label}</span>${html}</label>`:'',n=filtered(items).length;
+ const flip=(attr,label,on)=>`<button type="button" class="lib-flip" role="switch" aria-checked="${on}" ${attr}><span>${label}</span><em aria-hidden="true">${on?'On':'Off'}</em></button>`;
+ return `<section class="panel lib-panel" aria-label="Filters"><div class="lib-picks">${field('Status',`<select id="status-filter" class="filter-select"><option value="all">All statuses</option>${statuses.filter(s=>statusBase(s)==='Completed').length>1||state.filter==='@done'?`<option value="@done" ${state.filter==='@done'?'selected':''}>Everything finished</option>`:''}${statuses.map(s=>`<option ${state.filter===s?'selected':''}>${H(s)}</option>`).join('')}${hideOptions(statuses)}</select>`)}${field('Category',categoryFilter(items))}${field('Achievements',achFilter(items,type))}${field('Order',`<select id="sort-filter" class="filter-select">${SORTED.map(([k,l])=>`<option value="${k}" ${state.sort===k?'selected':''}>${l}</option>`).join('')}</select>`)}</div>
+ ${type==='games'?`<div class="lib-flips">${flip('id="pct-switch"','How far you are, on each cover',!percentsOff())}${feature('achievements')?flip(`data-score-show="${state.profile.score_hidden?'1':''}"`,'Your score, above your games',!state.profile.score_hidden):''}</div>`:''}
+ <div class="make-actions"><button type="button" class="button button-primary" data-lib-show>${showWord(n)}</button><button type="button" class="button button-outline" data-lib-clear>Clear</button><button type="button" class="button button-outline" id="pick-start">${picks.on?'Stop selecting':'Select several'}</button><span class="lib-more"><button type="button" class="subtle-link" data-to-settings="cover-look">Cover size</button>${isOwn(type||'')?`<button type="button" class="subtle-link" data-own-edit="${type}">Library settings</button>`:''}</span></div></section>`;
+}
+const showWord=n=>n?`Show ${fmt(n)}`:'Nothing fits';
+const countRow=()=>'<p class="count-row small muted" id="result-count" role="status"></p>';
+// One line for each, about as tall as a small cover.
+const farAlong=i=>{if(isCompleted(i)||i.type==='games'&&percentsOff())return null;const p=libraryCompletion(i);return p>0?p:null};
+function drawRow(i,pick=false){
+ const pct=farAlong(i),mixed=!names[state.page],about=mixed?names[i.type]:String(filled(i,'genre')||'').split(/[,;/|]/)[0].trim(),season=seasonName(i);
+ return `<article class="lib-row ${pick?'pickable':''}" ${pick?`data-pick="${i.id}" role="checkbox" aria-checked="${picks.set.has(i.id)}" tabindex="0" aria-label="${H(i.title)}"`:`data-entry="${i.id}" role="button" tabindex="0" aria-label="View ${H(i.title)}"`}><span class="lib-cover">${pick?'<i class="pick-mark" aria-hidden="true"></i>':''}${cover(i,'lib-img')||`<span aria-hidden="true">${typeMark(i.type)}</span>`}</span><strong>${H(i.title)}${season?` <small>${H(season)}</small>`:''}${isPrivate(i)?` <span class="private-mark" title="Private. Your friends don’t see it." role="img" aria-label="Private">${mark('lock')}</span>`:''}</strong><span class="lib-about">${H(about)}</span><span class="lib-far">${pct===null?'':`${viewBar(pct,'How far you are')}<small>${pct}%</small>`}</span>${statusPill(i)}</article>`;
+}
+function renderResults(){
+ const base=shownItems(),matches=filtered(base),list=$('#library-results');if(!list)return;
+ list.innerHTML=matches.length?`<div class="${state.view==='grid'?'media-grid':'lib-list'}">${matches.map(i=>state.view==='grid'?drawCard(i,false,picks.on):drawRow(i,picks.on)).join('')}</div>`:`<div class="empty-state"><div class="empty-symbol">✦</div><h3>Nothing here just yet</h3><p>Try another search or filter, or add a new entry.</p><button type="button" class="button button-secondary" data-add="${names[state.page]?state.page:'games'}">${mark('plus')} Add an entry</button></div>`;
+ // How many there are only matters when it isn't all of them.
+ const say=$('#result-count');if(say)say.innerHTML=matches.length!==base.length||state.peek?countLine(matches.length,base):'';
+ const f=$('#lib-filters');if(f)f.innerHTML=filtersWord();const b=$('[data-lib-show]');if(b){b.textContent=showWord(matches.length);b.disabled=!matches.length}pickBar();
+}
+document.addEventListener('click',e=>{
+ const hit=s=>e.target.closest?.(s);let b;const menu=$('.add-menu[open]');if(menu&&(!menu.contains(e.target)||hit('.add-list button')))menu.open=false;
+ const panel=()=>{$('#lib-panel').innerHTML=libPanel.open?filtersPanel(shownItems(),names[state.page]?state.page:null):'';$('#lib-filters').setAttribute('aria-expanded',String(libPanel.open))};
+ if(hit('#lib-filters')){libPanel.open=!libPanel.open;panel();if(libPanel.open)$('#status-filter')?.focus()}
+ else if(hit('[data-lib-show]')){libPanel.open=false;panel();$('#lib-filters').focus()}
+ else if(hit('[data-lib-clear]')){Object.assign(state,{filter:'all',cat:'',ach:'',sort:'added'});renderResults();panel();$('[data-lib-clear]')?.focus()}
+ else if(b=hit('[data-score-show]'))busyButton(b,async()=>{const inPanel=Boolean(hit('.lib-panel'));await setPercents({score_hidden:!b.dataset.scoreShow});const y=scrollY;render();window.scrollTo({top:y});if(inPanel)$('.lib-panel [data-score-show]')?.focus({preventScroll:true});else{$('#lib-filters')?.focus({preventScroll:true});toast('Gone from here. It’s under Filters if you want it back')}});
+});
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('score'))libPanel.score=e.target.open;else if(e.target.classList?.contains('add-menu')&&e.target.open&&e.target.matches(':has(summary:focus-visible)'))e.target.querySelector('.add-list button').focus()},true);
+document.addEventListener('keydown',e=>{
+ const menu=e.target.closest?.('.add-menu[open]');if(!menu)return;const all=[...menu.querySelectorAll('.add-list button')],n=all.indexOf(e.target),step={ArrowDown:1,ArrowUp:-1}[e.key];
+ if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();e.stopPropagation()}else if(step){e.preventDefault();all[(n+step+all.length)%all.length].focus()}
+},true);

@@ -8,21 +8,13 @@ const nextUnit=(t,n)=>t==='books'?'pages':isOwn(t)?amountUnit(t,n):n===1?'hour':
 // Sample entries are only there to look at.
 const nextItems=t=>totals(t).filter(i=>!state.samples?.includes(i.id)).map(i=>({id:i.id,type:MOOD_SHORT[i.type]!==undefined?i.type:'other',title:i.title,genre:String(filled(i,'genre')||''),categories:categoriesOf(i).join(', '),creator:isOwn(t)||['games','books','movies'].includes(t)?String(filled(i,'creator')||''):'',series:String(filled(i,'series')||''),year:String(filled(i,'year')||''),rating:numericGameRating(i.attrs.rating),like:statusBase(i.attrs.status),length:Number(i.attrs.length)||0,unit:nextUnit(t,Number(i.attrs.length)),pct:i.type==='games'?gameOverallPercent(i)||0:Number(i.attrs.progress_percent)||0,added:String(i.created_at||'').slice(0,10),stopped:i.attrs.stopped_date||'',finished:i.attrs.completed_date||'',started:i.attrs.start_date||'',private:isPrivate(i)}));
 
-// ------------------------------------------------------------------ one at random, from whatever is filtered
-let drawnLast=null;
-const drawFrom=()=>filtered(shownItems());
-function pickOne(){
- const list=drawFrom();if(!list.length){toast(state.filter!=='all'||state.q||state.cat||state.ach?'Nothing matches the filters you have on':'There’s nothing here to pick from yet',true);return}
- const rest=list.length>1?list.filter(i=>i.id!==drawnLast):list,random=new Uint32Array(1);crypto.getRandomValues(random);const i=rest[random[0]%rest.length];drawnLast=i.id;showDrawn(i,list.length);
-}
+// ------------------------------------------------------------------ one at random
 function showDrawn(i,of){
- const filters=[state.filter!=='all'?state.filter==='@done'?'everything finished':state.filter:'',state.cat?.[0]==='+'?state.cat.slice(1):'',state.q?`“${state.q}”`:''].filter(Boolean);
- $('#modal-root').innerHTML=`<div class="modal drawn" role="dialog" aria-modal="true" aria-label="Picked for you"><div class="modal-head"><div><div class="eyebrow">OUT OF ${fmt(of)} ${of===1?'ENTRY':'ENTRIES'}${filters.length?' · '+H(filters.join(' + ')).toUpperCase():''}</div><h2 id="drawn-title" aria-live="polite">${H(i.title)}</h2></div><button class="close-modal" aria-label="Close" data-close="1">×</button></div>
+ $('#modal-root').innerHTML=`<div class="modal drawn" role="dialog" aria-modal="true" aria-label="Picked for you"><div class="modal-head"><div><div class="eyebrow">OUT OF ${fmt(of)} ${of===1?'ENTRY':'ENTRIES'}</div><h2 id="drawn-title" aria-live="polite">${H(i.title)}</h2></div><button class="close-modal" aria-label="Close" data-close="1">×</button></div>
  <div class="drawn-body">${cover(i,'drawn-cover')||`<div class="detail-empty">${typeMark(i.type)}</div>`}<div>${pillRow(i,true)}<p class="muted">${H(itemSub(i))}</p>${gameStars(i.attrs.rating)}${of===1?'<p class="small muted">It’s the only one, so it was always going to win.</p>':''}</div></div>
  <div class="modal-footer"><button type="button" class="button button-outline" data-close="1">Close</button><div class="right-actions"><button type="button" class="button button-outline" id="draw-again" ${of===1?'disabled':''}>${mark('dice')} Draw again</button><button type="button" class="button button-primary" data-drawn-open="${i.id}">Open it</button></div></div></div>`;
  $('#modal-root').classList.remove('hidden');$('#modal-root').setAttribute('aria-hidden','false');($('#draw-again:not(:disabled)')||$('[data-drawn-open]')).focus();
 }
-const pickOneButton=()=>`<button type="button" class="button button-outline pick-start" id="pick-one">${mark('dice')} Pick one for me</button>`;
 
 // ------------------------------------------------------------------ the page
 const NEXT_TABS=[['mood','For my mood'],['random','Surprise me'],['new','Something new']];
@@ -34,7 +26,7 @@ function nextPage(){
  ${what?nextNew(t):ahead.tab==='random'?nextRandom(t,verb):nextMood(t,verb)}`;
 }
 function nextRandom(t,verb){const n=nextItems(t).filter(i=>['Backlog','Up Next'].includes(i.like)).length,all=totals(t).length;
- return `<section class="panel make-part"><h2>Leave it to chance</h2><p>${all?`One ${H(singular[t].toLowerCase())}, completely at random. No arguing.`:`There’s nothing in ${H(names[t])} yet.`}</p><div class="make-actions"><button type="button" class="button button-primary" data-next-draw="todo" ${n?'':'disabled'}>${mark('dice')} From my backlog (${fmt(n)})</button><button type="button" class="button button-outline" data-next-draw="all" ${all?'':'disabled'}>From all ${fmt(all)}</button></div><p class="small muted">For anything more particular, set the filters on the ${H(names[t])} page and press <b>Pick one for me</b> there.</p></section>`}
+ return `<section class="panel make-part"><h2>Leave it to chance</h2><p>${all?`One ${H(singular[t].toLowerCase())}, completely at random. No arguing.`:`There’s nothing in ${H(names[t])} yet.`}</p><div class="make-actions"><button type="button" class="button button-primary" data-next-draw="todo" ${n?'':'disabled'}>${mark('dice')} From my backlog (${fmt(n)})</button><button type="button" class="button button-outline" data-next-draw="all" ${all?'':'disabled'}>From all ${fmt(all)}</button></div></section>`}
 function nextMood(t,verb){
  const list=nextItems(t),blank=list.filter(i=>!i.genre&&!i.categories&&!['Completed','Abandoned','Wishlist'].includes(i.like)).length;
  return `<section class="panel make-part"><h2>What do you fancy?</h2><p>Choose up to three, or none at all.</p><div class="mood-grid" role="group" aria-label="Moods">${Object.entries(MOOD_LIST).map(([k,m])=>`<button type="button" class="mood" data-mood="${k}" aria-pressed="${ahead.moods.includes(k)}"><span aria-hidden="true">${mark(m.icon)}</span><b>${m.name}</b><small>${m.about}</small></button>`).join('')}</div>
@@ -85,8 +77,7 @@ function nextNew(t){
 function openNext(type='',tab='mood'){Object.assign(ahead,{type:names[type]?type:ahead.type,tab,past:[],asked:false,edited:''});navigate('what-next')}
 document.addEventListener('click',e=>{
  const hit=s=>e.target.closest?.(s);let b;
- if(hit('#pick-one')){drawPool=null;pickOne()}
- else if(hit('#draw-again'))drawPool?drawAgain(drawPool):pickOne()
+ if(hit('#draw-again'))drawAgain(drawPool)
  else if(b=hit('[data-drawn-open]'))viewItem(+b.dataset.drawnOpen);
  else if(b=hit('[data-next-open]'))openNext(b.dataset.nextOpen);
  else if(b=hit('[data-next-draw]')){const t=aheadType(),ids=nextItems(t).filter(i=>b.dataset.nextDraw==='all'||['Backlog','Up Next'].includes(i.like)).map(i=>i.id);drawAgain({ids:b.dataset.nextDraw==='all'?totals(t).map(i=>i.id):ids,last:null})}
@@ -105,7 +96,7 @@ let drawPool=null;
 function drawAgain(pool){
  const list=pool.ids.map(id=>state.items.find(i=>i.id===id)).filter(Boolean);if(!list.length){drawPool=null;toast('There’s nothing to pick from',true);return}
  const rest=list.length>1?list.filter(i=>i.id!==pool.last):list,random=new Uint32Array(1);crypto.getRandomValues(random);const i=rest[random[0]%rest.length];drawPool={...pool,last:i.id};
- const keep=[state.filter,state.cat,state.q];[state.filter,state.cat,state.q]=['all','',''];showDrawn(i,list.length);[state.filter,state.cat,state.q]=keep;
+ showDrawn(i,list.length);
 }
 document.addEventListener('change',e=>{const t=e.target,n=t.name;
  if(n==='next-tab'){ahead.tab=t.value;ahead.edited='';render();$('[name=next-tab]:checked')?.focus()}

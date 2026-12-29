@@ -221,6 +221,6 @@ One page with every episode of a show, its date and a short description, to tick
 
 **Watching.** Your home page shows how far you are, such as **17 / 22 episodes**, and what's next: **Next episode available**, or **Next episode due Friday 1st January 2027**. Joining in halfway? Tick the episode you're on, and it offers to tick the ones before it. **Settings** inside the guide can cover the names and descriptions of episodes you haven't seen.
 
-**New episodes.** While a show is In-Progress, your dashboard asks TVmaze for new episodes and changed dates once a day, when you open it. You can switch that off when you make the guide, or press **Check for new episodes** on the show at any time. Your ticks and artwork stay.
+**New episodes.** While a show is In-Progress, your dashboard asks TVmaze for new episodes and changed dates once a day, when you open it. You can switch that off when you make the guide, or press **Options → Check for new episodes** above the guide at any time. Your ticks and artwork stay.
 
 **It may contain inaccuracies.** Episodes, dates and descriptions come from [TVmaze](https://www.tvmaze.com/), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Descriptions it doesn't have are taken from [Wikipedia](https://en.wikipedia.org/), under the same licence. Both are written by volunteers, and dates are for where a show is first shown. If a date matters to you, check it yourself.

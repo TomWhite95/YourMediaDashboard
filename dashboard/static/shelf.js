@@ -110,7 +110,6 @@ const listPage=()=>Boolean(names[state.page])&&!['calendar','unwatched'].include
 const shownItems=()=>names[state.page]?totals(state.page).filter(i=>state.libTab!=='waiting'||isWaiting(i)):state.page==='search'?state.items:state.page==='categories'&&state.category?state.items.filter(i=>hasCategory(i,state.category)):[];
 
 // ------------------------------------------------------------------ several at once
-const countRow=()=>`<div class="count-row"><span id="result-count" class="small muted"></span>${pickOneButton()}<button type="button" class="button button-outline pick-start" id="pick-start">${picks.on?'Stop selecting':'Edit multiple'}</button></div>`;
 const picks={on:false,set:new Set(),last:null,target:''};
 function stopPicking(){picks.on=false;picks.set.clear();picks.last=null;picks.target='';pickBar()}
 function startPicking(target=''){picks.on=true;picks.target=target;picks.set.clear();picks.last=null}
@@ -131,7 +130,7 @@ const modalTop=(eyebrow,title)=>`<div class="modal-head"><div><div class="eyebro
 const entries=n=>`${fmt(n)} ${n===1?'entry':'entries'}`;
 function editPicked(){
  const list=picked(),known=k=>list.filter(i=>state.known[i.id]?.[k]).length,got=known('got'),played=known('played'),inUse=everyCategory(list);
- openModal(`<div class="modal bulk-modal" role="dialog" aria-modal="true" aria-label="Edit multiple">${modalTop('EDIT MULTIPLE',`Edit ${entries(list.length)}`)}<form id="bulk-form"><p class="small muted">Only what you change here is changed. You can undo it straight afterwards.</p>
+ openModal(`<div class="modal bulk-modal" role="dialog" aria-modal="true" aria-label="Edit several">${modalTop('SEVERAL AT ONCE',`Edit ${entries(list.length)}`)}<form id="bulk-form"><p class="small muted">Only what you change here is changed. You can undo it straight afterwards.</p>
  <div class="form-grid"><div class="form-field wide"><label for="bulk-status">Status</label><select id="bulk-status" name="status"><option value="">Leave as it is</option>${allStatuses(new Set(list.map(i=>i.type)).size===1?list[0].type:'').map(s=>`<option value="${H(s)}">${H(s==='Wishlist'&&new Set(list.map(i=>i.type)).size>1?'Wishlist, Watchlist or Reading List':s)}</option>`).join('')}</select></div>
  ${categoryField('','Put in these categories')}
  ${inUse.length?`<div class="form-field wide"><label>Take out of</label><div class="bulk-out">${inUse.map(c=>`<label class="tick"><input type="checkbox" name="remove" value="${H(c.name)}"><span>${H(c.name)} (${fmt(c.items.length)})</span></label>`).join('')}</div></div>`:''}

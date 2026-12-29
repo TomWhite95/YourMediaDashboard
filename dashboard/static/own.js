@@ -23,7 +23,6 @@ const peerLib=type=>isOwn(type)?(state.friendLibrary?.own||[]).find(l=>l.id===ty
 const peerDetails=(l,i)=>ownFields(l).filter(([k,,kind])=>k!=='categories'&&k!=='notes'&&(k!=='rating'||numericGameRating(i.rating)===null)&&i[k]).map(([k,label,kind])=>[label,kind==='date'?labelDate(i[k]):k==='length'&&Number(i[k])>0?`${fmt(Number(i[k]))} ${amountUnit(l.id,Number(i[k]))}`:i[k]]);
 const amountUnit=(t,n)=>{const u=(ownLib(t)||peerLib(t))?.unit||'hours';return n===1?u.replace(/ies$/,'y').replace(/s$/,''):u};
 const chartColour=t=>({games:'#e8cfe3',books:'#b9dec8',movies:'#bed3f4',shows:'#f9c2bd'})[t]||OWN_COLOURS[TYPES().filter(isOwn).indexOf(t)%OWN_COLOURS.length];
-const ownHeadTools=t=>`<button type="button" class="button button-outline" data-own-edit="${t}">${mark('settings')} Library settings</button>`;
 const ownNote=()=>`<p class="own-tag"><i class="fit fit-off">Experimental</i> A library you made yourself. Friends see it only if you tick it for them under <button type="button" class="subtle-link" data-to-settings="friends">Settings → Friends</button>. <button type="button" class="subtle-link" data-to="new-library">What that means</button></p>`;
 
 // ------------------------------------------------------------------ making one
