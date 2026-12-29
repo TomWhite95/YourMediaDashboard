@@ -41,6 +41,9 @@ localStorage.setItem('gamerscore', JSON.stringify(payload));
 ```
 
 Send a **current snapshot** of earned achievements (not a growing event log).
+If your page shows a percentage, round it **down** (`Math.floor`), as the dashboard does.
+Then both show the same number, and 100% only ever means finished.
+
 You can list all objectives and mark unearned ones with `earned: false`; the
 feed will only include earned entries. Objective IDs must remain unchanged
 between loads or the dashboard will see a new achievement.

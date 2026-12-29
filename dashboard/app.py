@@ -545,7 +545,8 @@ URL.createObjectURL=blob=>{
  }).catch(()=>{});
  return makeUrl(blob);
 };
-const clamp=n=>Math.min(100,Math.max(0,Math.round(n)));
+// Rounded down, as in the guides themselves: 100% only ever means finished.
+const clamp=n=>Math.min(100,Math.max(0,Math.floor(n+1e-9)));
 function pctText(value){
  if(value===null||value===undefined)return null;
  const m=String(value).match(/(?:^|\s)(\d{1,3})(?:\.\d+)?\s*%/);
@@ -1457,7 +1458,7 @@ def v71_guide_overall_pct(progress):
  score=progress.get('gamerscore')
  def ratio(c):
   return isinstance(c,dict) and type(c.get('done')) is int and type(c.get('total')) is int and c['total']>0 and 0<=c['done']<=c['total']
- def pct(done,total):return int(math.floor(100*done/total+0.5))
+ def pct(done,total):return int(math.floor(100*done/total+1e-9))
  if isinstance(score,dict):
   objectives=score.get('objectives')
   if isinstance(objectives,dict) and type(objectives.get('completed')) is int and type(objectives.get('total')) is int and objectives['total']>0 and 0<=objectives['completed']<=objectives['total']:
@@ -2879,7 +2880,7 @@ class App(BaseHTTPRequestHandler):
     try:was=json.loads(was) if isinstance(was,str) else {}
     except ValueError:was={}
     was=was if isinstance(was,dict) else {};state[made['code']+'-tracker-v1']=json.dumps({**was,'done':{**done,**{k:v for k,v in (was.get('done') or {}).items() if k in here}},'parts':{**{i:list(range(len(here[i].get('parts') or []))) for i in done if here[i].get('parts')},**(was.get('parts') or {})}})
-    points=sum(here[i]['points'] for i in done);progress=json.dumps({'mode':'game','core':{'done':len(done),'total':len(here)},'optional':None,'episodes':None,'core_pct':round(100*len(done)/max(1,len(here))),'gamerscore':{'earned':points,'total':1000}}) if done else None
+    points=sum(here[i]['points'] for i in done);progress=json.dumps({'mode':'game','core':{'done':len(done),'total':len(here)},'optional':None,'episodes':None,'core_pct':100*len(done)//max(1,len(here)),'gamerscore':{'earned':points,'total':1000}}) if done else None
    else:progress=None
    c.execute('UPDATE items SET walkthrough_dir=?,walkthrough_entry=?,guide_state=?,guide_progress=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(folder,entry,json.dumps(state,ensure_ascii=False),progress,item));c.execute('INSERT INTO audit_log(event,item_id) VALUES(?,?)',('walkthrough-upload',item));saved=item_json(c.execute('SELECT * FROM items WHERE id=?',(item,)).fetchone())
   now={'dir':row['walkthrough_dir'],'entry':row['walkthrough_entry']} if row['walkthrough_dir'] else None;had=originals().get(str(item)) or None

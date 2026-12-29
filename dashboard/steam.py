@@ -368,7 +368,7 @@ def merge(progress, guide, rows):
     progress['gamerscore'] = {'earned': min(score['total'], round(score['earned'] + sum(r['points'] for r in missing), 3)), 'total': score['total']}
     core = progress.get('core')
     if missing and core:
-        core['done'] = min(core['total'], core['done'] + len(missing)); progress['core_pct'] = round(100 * core['done'] / core['total'])
+        core['done'] = min(core['total'], core['done'] + len(missing)); progress['core_pct'] = 100 * core['done'] // core['total']
     return progress
 
 

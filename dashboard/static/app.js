@@ -38,8 +38,9 @@ function guidePercent(item,key){
  const value=item.guide_progress?.[key];
  return Number.isInteger(value)&&value>=0&&value<=100?value:null;
 }
-// 720 of 1000 G is 72%. 100% only when all of it is there.
-const scorePercent=s=>!s||!Number.isFinite(s.earned)||!Number.isFinite(s.total)||s.total<=0||s.earned<0||s.earned>s.total?null:s.earned===s.total?100:Math.min(99,Math.round(100*s.earned/s.total));
+// 720 of 1000 G is 72%. Rounded down, as in the guides themselves: 100% only when all of it is there.
+const wholePercent=(n,of)=>Math.floor(100*n/of+1e-9);
+const scorePercent=s=>!s||!Number.isFinite(s.earned)||!Number.isFinite(s.total)||s.total<=0||s.earned<0||s.earned>s.total?null:wholePercent(s.earned,s.total);
 const byScore=()=>state.profile.completion!=='guide'&&feature('achievements'),percentsOff=()=>state.profile.completion_off===true;
 function gameOverallPercent(item){
  if(!item||item.type!=='games'||!item.walkthrough_file)return null;
@@ -48,12 +49,12 @@ function gameOverallPercent(item){
  const score=p.gamerscore,direct=byScore()?scorePercent(score):null;if(direct!==null)return direct;
  // The V5.1 contract can supply a complete objective count; prefer it to a core-only metric.
  const objectives=score?.objectives;
- if(objectives&&Number.isInteger(objectives.completed)&&Number.isInteger(objectives.total)&&objectives.total>0&&objectives.completed>=0&&objectives.completed<=objectives.total)return Math.round(100*objectives.completed/objectives.total);
+ if(objectives&&Number.isInteger(objectives.completed)&&Number.isInteger(objectives.total)&&objectives.total>0&&objectives.completed>=0&&objectives.completed<=objectives.total)return wholePercent(objectives.completed,objectives.total);
  const counts=[p.core,p.optional].filter(validCounts);
  const validScore=score&&Number.isFinite(score.earned)&&Number.isFinite(score.total)&&score.total>0&&score.earned>=0&&score.earned<=score.total;
- if(counts.length===1&&Number.isInteger(p.optional_pct)&&!validCounts(p.optional)&&validScore)return Math.round(100*score.earned/score.total);
- if(counts.length){const done=counts.reduce((n,v)=>n+v.done,0),total=counts.reduce((n,v)=>n+v.total,0);return Math.round(100*done/total)}
- if(validScore)return Math.round(100*score.earned/score.total);
+ if(counts.length===1&&Number.isInteger(p.optional_pct)&&!validCounts(p.optional)&&validScore)return wholePercent(score.earned,score.total);
+ if(counts.length){const done=counts.reduce((n,v)=>n+v.done,0),total=counts.reduce((n,v)=>n+v.total,0);return wholePercent(done,total)}
+ if(validScore)return wholePercent(score.earned,score.total);
  if(Number.isInteger(p.core_pct)&&p.core_pct>=0&&p.core_pct<=100&&!Number.isInteger(p.optional_pct))return p.core_pct;
  return null;
 }

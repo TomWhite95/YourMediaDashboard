@@ -18,6 +18,12 @@
    "What ticks itself is a list of your games now: how much of each one ticks itself, and whether there’s something for you to do.",
    "Everything else about a game is on its own page, under Advanced: the full list, renaming, taking out a wrong one, sharing, and whether it may ask you about new things."
   ]},
+  {"name": "Small fixes", "points": [
+   "A guide and your dashboard say the same percentage now. Both round down, so 100% only ever means finished. Some of your percentages may be 1 lower than before.",
+   "The magnifying glass sits in the middle of every search box.",
+   "The Year menu on Completions by month stays inside its card.",
+   "Setup says more about making guides without AI."
+  ]},
   {"name": "Learning while you play (experimental)", "points": [
    "It now works in games that keep several places for one thing, such as Middle-earth: Shadow of Mordor. Before, it never got anywhere there.",
    "It learns whether you tick just before the game saves or just after, so it can tell apart things you do right after each other.",

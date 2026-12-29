@@ -17,7 +17,7 @@ function artMount(type){
  for(const kind of type==='books'||isOwn(type)?['cover']:['cover','hero']){
   const input=$('#edit-'+kind);if(!input)continue;
   const box=document.createElement('div');box.className='art-box';
-  box.innerHTML=`<button type="button" class="button button-outline art-open" aria-expanded="false">⌕ Find ${kind==='cover'?'a cover':'a wallpaper'} online</button><div class="art-chosen hidden" role="status"></div><div class="art-panel hidden"></div>`;
+  box.innerHTML=`<button type="button" class="button button-outline art-open" aria-expanded="false"><i class="look-icon" aria-hidden="true"></i> Find ${kind==='cover'?'a cover':'a wallpaper'} online</button><div class="art-chosen hidden" role="status"></div><div class="art-panel hidden"></div>`;
   input.after(box);
   const toggle=box.querySelector('.art-open'),panel=box.querySelector('.art-panel');
   toggle.addEventListener('click',()=>{
