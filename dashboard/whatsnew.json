@@ -1,4 +1,15 @@
 [
+ {"version": "6.0.1", "date": "2026-12-29", "title": "Forgot your password? You can get back in", "beta": true, "parts": [
+  {"name": "Your password", "points": [
+   "Forgot it? On the PC your dashboard is installed on, choose Reset my password in the Your Media Dashboard folder of your Start menu. You pick a new one, and everything in your dashboard stays.",
+   "It signs you out everywhere else, and linked phones need linking again. Nobody can reset it from a phone, another computer or another Windows account.",
+   "You type a new password twice now, and Show lets you see what you typed. Before, a typo on your very first day could lock you out for good.",
+   "Got your current password wrong in Settings? It says so now, instead of sending you back to the sign-in page."
+  ]},
+  {"name": "Shadow of Mordor guide", "points": [
+   "The controller works inside your dashboard now. Get the guide once more from Guides → Find a ready-made one."
+  ]}
+ ]},
  {"version": "6.0.0", "date": "2026-12-29", "title": "Make any guide your own", "beta": true, "parts": [
   {"name": "Make my own version", "points": [
    "Love a guide, but not all of it? Press Make my own version, on any game guide you have or in the ready-made list. Untick the minikits, build it, and it’s yours. Still 1000 G, and no AI.",
