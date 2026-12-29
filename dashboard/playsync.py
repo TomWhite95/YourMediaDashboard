@@ -133,18 +133,73 @@ def source_of(raw, order=0):
 
 def explain(raw):
     """The map in a form that can be used. Bad, with the reason, when it can't."""
-    need(isinstance(raw, dict), 'the map is an object'); version = raw.get('version'); need(type(version) is int and version in (1, 2), '"version" is 1 or 2')
+    need(isinstance(raw, dict), 'the map is an object'); version = raw.get('version'); need(type(version) is int and version in (1, 2, 3), '"version" is 1, 2 or 3')
     if version == 1:  # one file, made of tables
         need(raw.get('source') == 'save', '"source" is "save"'); sources = [source_of({'format': 'tables', **{k: raw.get(k) for k in ('file', 'tables', 'read', 'items')}})]; need(sources[0]['items'] is not None, '"items" is missing')
         need('*' not in sources[0]['file'][-1], 'in version 1, * stands for a whole folder name')
     else:
         many = raw.get('sources'); need(isinstance(many, list) and 0 < len(many) <= 12, '"sources" is a list of 1 to 12 files'); sources = [source_of(one) for one in many]
     exe = raw.get('exe')
-    if exe is None: need(version == 2 and all(s['in'] != 'game' for s in sources), '"exe" is missing: the game’s program, which says where its folder is')
+    if exe is None: need(version > 1 and all(s['in'] != 'game' for s in sources), '"exe" is missing: the game’s program, which says where its folder is')
     else: exe = parts(exe, False); need(exe and exe[-1].lower().endswith('.exe'), '"exe" is the game’s program, from the game’s folder')
     game = raw.get('game'); game = ' '.join(game.split())[:150] if isinstance(game, str) else ''
     names = raw.get('names') if isinstance(raw.get('names'), dict) else {}  # only to show the owner what an ID stands for
-    return {'game': game, 'exe': exe, 'sources': sources, 'names': {k: ' '.join(v.split())[:200] for k, v in list(names.items())[:10000] if isinstance(v, str)}}
+    out = {'game': game, 'exe': exe, 'sources': sources, 'names': {k: ' '.join(v.split())[:200] for k, v in list(names.items())[:10000] if isinstance(v, str)}, 'links': None}
+    if version == 3: out.update(linked(raw, sources))
+    return out
+
+
+# ---- version 3: the places belong to facts about the game, and the guide says which of its achievements means which fact
+
+FACT = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*){0,3}')
+
+
+def rule(r, known):
+    """What an achievement waits for, checked: ('one', fact), ('least', fact, number), or ('some', [facts], how many)."""
+    fact = lambda f: need(isinstance(f, str) and f in known, f'"{str(f)[:80]}" isn’t one of the facts of this map') or f
+    if isinstance(r, str): return 'one', fact(r)
+    if isinstance(r, list): r = {'all': r}
+    need(isinstance(r, dict), 'an achievement points at a fact, a list of facts, or {"fact": …, "least": …}')
+    if set(r) == {'fact', 'least'}: need(whole(r['least'], 1, 2 ** 53), '"least" is a whole number from 1'); return 'least', fact(r['fact']), r['least']
+    kind = next((k for k in ('all', 'any', 'some') if k in r), ''); many = r.get(kind) if kind else None
+    need(isinstance(many, list) and 0 < len(many) <= 1000 and set(r) <= {kind, 'least'} and (kind == 'some') == ('least' in r), 'use {"all": […]}, {"any": […]} or {"some": […], "least": 3}'); many = list(dict.fromkeys(fact(f) for f in many))
+    need(kind != 'some' or whole(r['least'], 1, len(many)), '"least" is at most how many facts there are'); return 'some', many, len(many) if kind == 'all' else 1 if kind == 'any' else r['least']
+
+
+def linked(raw, sources):
+    facts, links, about = raw.get('facts'), raw.get('links'), raw.get('map') if isinstance(raw.get('map'), dict) else {}
+    need(isinstance(facts, dict) and 0 < len(facts) <= 10000 and all(len(f) <= 120 and FACT.fullmatch(f) for f in facts), '"facts" names every fact, with IDs such as "story/the-harbour"')
+    need(isinstance(links, dict) and 0 < len(links) <= 10000 and all(0 < len(i) <= 140 for i in links), '"links" says which fact each achievement stands for')
+    need(all(s['items'] is not None and all(f in facts for s in sources for f in s['items']) for s in sources), 'every place belongs to one of the facts')
+    return {'links': {i: rule(r, facts) for i, r in links.items()}, 'placed': {f for s in sources for f in s['items']}, 'map': {'id': str(about.get('id') or '')[:80], 'rev': str(about.get('rev') or '')[:20]}}
+
+
+def facts_in(r): return r[1] if r[0] == 'some' else [r[1]]
+
+
+def could(r, placed):
+    """Whether this can ever tick itself, with the facts that have a place."""
+    return sum(f in placed for f in facts_in(r)) >= (r[2] if r[0] == 'some' else 1)
+
+
+def covers(m):
+    """The IDs in the guide that can tick themselves."""
+    return [i for i, r in m['links'].items() if could(r, m['placed'])] if m.get('links') is not None else list(dict.fromkeys(i for s in m['sources'] for i in (s['items'] or ())))
+
+
+def apply(m, items, dates):
+    """What the facts mean for this guide."""
+    if m.get('links') is None: return items, dates
+    out, when = {}, {}
+    for i, r in m['links'].items():
+        have = [f for f in facts_in(r) if items.get(f)]
+        if r[0] == 'one' and have: out[i] = items[r[1]]
+        elif r[0] == 'least' and items.get(r[1], 0) >= r[2]: out[i] = 1
+        elif r[0] == 'some' and len(have) >= r[2]: out[i] = 1
+        else: continue
+        days = sorted(dates[f] for f in have if f in dates)
+        if len(days) == len(have): when[i] = days[r[2] - 1] if r[0] == 'some' else days[0]
+    return out, when
 
 
 def understand(raw):
@@ -841,6 +896,17 @@ def new_map(file, text):
     fresh = b'\n' + json.dumps(raw, ensure_ascii=False).replace('<', '\\u003c').encode() + b'\n'; part = file.with_name(file.name + '.part'); part.write_bytes(page[:found.start(1)] + fresh + page[found.end(1):]); os.replace(part, file)
 
 
+def put_map(file, raw):
+    """A finished map into a guide, in the place of the old one, or just before the script that reads it."""
+    explain(raw); page = file.read_bytes(); found = SLOT.search(page); text = json.dumps(raw, ensure_ascii=False).replace('<', '\\u003c').encode()
+    if found: fresh = page[:found.start(1)] + b'\n' + text + b'\n' + page[found.end(1):]
+    else:
+        at = page.rfind(b'<script', 0, page.find(b'const SaveSync') if b'const SaveSync' in page else 0)
+        if at < 0: raise ValueError('This guide can’t read a save. Make a new version of it, and that one can.')
+        fresh = page[:at] + b'<script type="application/json" id="play-sync" data-guide>\n' + text + b'\n</script>\n' + page[at:]
+    part = file.with_name(file.name + '.part'); part.write_bytes(fresh); os.replace(part, file)
+
+
 def turn_on(item, m, program, skip=()):
     if refused(m): raise ValueError(WHY_NOT)
     folder = folder_of(m, program) if m['exe'] else ''
@@ -881,7 +947,9 @@ def check(m, folder):
                 name, key, _ = s['items'][item]; w = s['read'][name]; there = w['by'] != 'path' or any(walk(tree, w['at'] + key + w['field']) is not GONE for tree in trees)
             old = out.get(item, {'value': 0, 'there': False}); out[item] = {'id': item, 'name': m['names'].get(item, ''), 'value': max(old['value'], items.get(item, 0)), 'there': old['there'] or there}
     if not files: raise ValueError('The save that guide asks for isn’t there, or is written in another way. Save in the game once, then try again. If that doesn’t help, make the map again with the save you use now.')
-    return list(out.values())
+    if m.get('links') is None: return list(out.values())
+    seen = {f for f, x in out.items() if x['there']}; done, _ = apply(m, {f: x['value'] for f, x in out.items() if x['value']}, {})
+    return [{'id': i, 'name': m['names'].get(i, ''), 'value': done.get(i, 0), 'there': could(m['links'][i], seen)} for i in covers(m)]
 
 
 def turn_off(item):
@@ -1017,7 +1085,7 @@ def judge(one, m, items):
     """Why this reading can't simply be believed, or ''. Compared with the last one that was."""
     seen = one.get('seen'); now = {i for i, v in items.items() if v}
     if not isinstance(seen, dict) or one.get('first'): return '', 0
-    was = set(seen.get('done') or ()); total = max(1, sum(len(s['items'] or ()) for s in m['sources'])) if any(s['items'] for s in m['sources']) else 0
+    was = set(seen.get('done') or ()); total = max(1, len(covers(m))) if any(s['items'] for s in m['sources']) else 0
     fixed = any(s['format'] in ('bytes', 'lines', 'tables') for s in m['sources'])  # nothing in these says what a place means
     exe = print_of(one, m)
     if fixed and exe and seen.get('exe') and exe != seen['exe']: return 'update', 0
@@ -1046,6 +1114,7 @@ def look(item, m):
         for k in kept['files']:
             for i, v in k['items'].items(): items[i] = max(v, items.get(i, 0))
             for i, at in k['dates'].items(): dates[i] = min(at, dates.get(i, at))
+        items, dates = apply(m, items, dates)
         for i in one.get('skip') or (): items.pop(i, None); dates.pop(i, None)
         # A list of unlocks may not be there before the first one. That only matters when it was there earlier, or nothing else can be read either.
         problem = 'unreadable' if 'unreadable' in problems else 'missing' if all(p == 'missing' for p in problems) or any(p == 'missing' and k['stamp'] for p, k in zip(problems, kept['files'])) else ''
@@ -1259,6 +1328,7 @@ def main(args):
           except ValueError: return f'{shown(s)} isn’t written the way the map says ({s["format"]}).'
         dates.update(when); known += [i for i in (s['items'] or got) if i not in known]
         for i, v in got.items(): items[i] = max(v, items.get(i, 0))
+    if m['links'] is not None: (items, dates), known = apply(m, items, dates), covers(m)
     return '\n'.join([f'{items.get(i, "-"):>3}  {i}' + (f'   {dates[i]}' if i in dates else '') for i in known] + ['', f'{len(items)} of {len(known)} are done in this save.'])
 
 

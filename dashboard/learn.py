@@ -17,6 +17,7 @@ import lineup, playsync as play, savekit
 
 FOLDER = None  # set by app.py: data/play-learn
 KNOWN = lambda item: True  # set by app.py: True to go on, False to leave it for now (no guide, or anti-cheat), None when the game is gone
+AFTER = lambda item: None  # set by app.py: what's done with it once a session is over
 RULED = lambda title, program: None  # set by app.py: stops with the reason for a game with anti-cheat
 ALLOWED = lambda: True  # set by app.py: the owner's switch for all games, under Settings
 LOCK = threading.RLock()
@@ -474,8 +475,8 @@ def notes(item, chart=None):
             spans, names = covered(f, chart, raw); files.append({'b': b, 'where': lineup.Names(b, [(x, lineup.Moves(lineup.line_up(b, x))) for x in others], f['moved'] or 0) if b is not None else None, 'spans': spans, 'names': names})
         def in_map(n, at, size): return any(x < at + size and at < y for x, y in files[n]['spans'])
         def place(n, at, size, was, now, times):
-            got = files[n]['where'].reach(at)
-            return {'file': n, 'at': at, 'size': size, 'say': lineup.told(got, at), 'read': got and got[0], 'key': got and got[1], 'sure': bool(got and got[2]), 'was': was, 'now': now, 'times': times, 'mapped': in_map(n, at, size)}
+            got = files[n]['where'].reach(at); way = files[n]['where'].reach(at, True) if got and 'after' not in got[0] else None
+            return {**({'better': [way[0], way[1]]} if way and way[2] else {}), 'file': n, 'at': at, 'size': size, 'say': lineup.told(got, at), 'read': got and got[0], 'key': got and got[1], 'sure': bool(got and got[2]), 'was': was, 'now': now, 'times': times, 'mapped': in_map(n, at, size)}
         seen = {}
         for w in [*d['windows'].values(), *[x for x in extra.values() if x]]:
             for n, got in w['files'].items():
@@ -498,9 +499,19 @@ def notes(item, chart=None):
             where = {r: files[r[4]]['where'].reach(r[3]) for r in rows if r[7] is None}  # what no map could point at comes last
             rows = sorted(((r[0] + (2 if r in where and not (where[r] and where[r][2]) else 0), *r[1:]) for r in rows), key=lambda r: r[0]); sets.append((e, w, rows, more))
         # What clearly belongs to one tick can't be another one's. What's left between two stays open, and is listed without a name too.
-        spot = lambda r: (r[4], r[7] if r[7] is not None else r[3]); best = [{spot(r) for r in rows if r[0] == rows[0][0]} for _, _, rows, _ in sets]; mine = {}
+        spot = lambda r: (r[4], r[7] if r[7] is not None else r[3]); known = set(play.covers(chart)) if chart else set(); best = [{spot(r) for r in rows if r[0] == rows[0][0]} if e['tick'] not in known else set() for e, _, rows, _ in sets]; mine, open_ = {}, set()
+        # Two ticks in one go, and one thing that fits both: it only belongs to the first when the other one has something of its own that fits as well.
+        bases = [{spot(r): r[0] - seen.get((str(r[4]), spot(r)[1]), 1) for r in rows} for _, _, rows, _ in sets]; often = {}
+        for base in bases:
+            for x in base: often[x] = often.get(x, 0) + 1
+        for i, base in enumerate(bases):
+            alone = min((v for x, v in base.items() if often[x] == 1), default=99)
+            for x, v in base.items():
+                if often[x] > 1 and v < alone and v <= min(base.values()): open_.add(x)
         while True:
-            sure = {n: next(iter(left)) for n, group in enumerate(best) if n not in mine and len(left := group - set(mine.values())) == 1 and len(group) <= 12}
+            sure = {n: next(iter(left)) for n, group in enumerate(best) if n not in mine and len(left := group - set(mine.values())) == 1 and not left & open_ and len(group) <= 12}
+            both = {s for s in sure.values() if list(sure.values()).count(s) > 1}  # two ticks and one place: whose it is stays open
+            if both: sure = {n: s for n, s in sure.items() if s not in both}; open_ |= both
             if not sure: break
             mine.update(sure)
         used = set(mine.values()); ticks = []
@@ -610,6 +621,6 @@ def watch():
         for item in items():
             try:
                 here = KNOWN(item)
-                if here: look(item)
+                if here: look(item); AFTER(item)
                 elif here is None: forget(item)
             except Exception as error: print('Learning from a save failed:', type(error).__name__)

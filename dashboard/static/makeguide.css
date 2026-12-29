@@ -16,3 +16,8 @@
 @media(max-width:580px){.save-ways li{grid-template-columns:1fr}}
 .fit.exp{background:#fbe3c8;color:#7a4300}.save-warn{border-left:4px solid #c77a1e;padding:6px 0 6px 12px!important;margin:0 0 12px!important;font-weight:600}
 .save-files .tick{margin:8px 0 2px}.save-files .tick b,.save-files .tick span{display:inline;font-size:13px}
+.ready-own{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#dfe6df);font-size:14px}.ready-own span{flex:1 1 220px}
+.own-map{margin:0 0 16px}.own-map .make-actions{margin-top:10px}
+.map-news{list-style:none;margin:0;padding:0;display:grid;gap:12px}.map-new{padding:14px 16px;border:1px solid var(--line,#dfe6df);border-radius:12px}.map-new p{margin:0 0 8px}.map-new select,.map-else input{width:100%;max-width:420px}.map-else{margin-top:8px}.map-peek{display:inline-block;font-size:13px}.map-peek summary{cursor:pointer;text-decoration:underline}
+#map-facts .own-rows{max-height:none}#map-facts .own-row p{margin:4px 0 0}
+.map-more>summary{cursor:pointer}.map-more>summary h2{display:inline}.map-more[open]>summary{margin-bottom:12px}

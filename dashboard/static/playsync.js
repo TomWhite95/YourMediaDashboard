@@ -13,8 +13,16 @@ const PlaySync=(()=>{
   // The owner's own dashboard takes it from here: it finds the save, and makes the pack for the AI.
   const build=learnt=>{try{localStorage.setItem('make-upgrade',id+(learnt?'!':''))}catch{}location.href='/#make'};
   const unlearn=async()=>{if(now?.waiting!=='locked'&&!confirm('Stop looking for this game’s save?'))return;try{await post({do:'unlearn'});shown='';await look()}catch(e){alert(e.message)}};
+  const maps=async body=>{const r=await fetch('/api/maps',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(body)}),d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.error||'That didn’t work. Try again.');return d};
+  // For a guide that ticks itself: the same ticking, in a guide of one's own.
+  let own=null;
+  function style(){
+   if(own||!now?.follows||now.refused||now.ruled)return;own=document.createElement('p');own.id='play-own';own.style.cssText='padding:0 24px 4px;margin:0;font-size:12px;line-height:26px;color:#c2d6ca';
+   const b=$('button','Make my own version',async()=>{b.disabled=true;try{await maps({do:'take',item:id});try{localStorage.setItem('make-own',String(id))}catch{}location.href='/#make'}catch(e){alert(e.message);b.disabled=false}});
+   const t=$('b','Not your style?');own.append(t,' Keep the automatic ticking, and make your own guide. ',b);b.style.cssText='margin-left:4px;border:1px solid #fff6;border-radius:8px;background:none;color:inherit;font:600 12px system-ui;padding:3px 10px;cursor:pointer';line.after(own);
+  }
   function draw(){
-   const s=now;if(!s)return;const key=JSON.stringify([s.on,s.here,s.refused,s.problem,s.read,s.several,s.learning&&{...s.learning,room:0},s.waiting,s.ids?.length,s.paused,s.undo]);if(key===shown)return;shown=key;line.hidden=false;
+   const s=now;if(!s)return;const key=JSON.stringify([s.on,s.here,s.refused,s.problem,s.read,s.several,s.learning&&{...s.learning,room:0},s.waiting,s.ids?.length,s.paused,s.undo,s.better]);if(key===shown)return;shown=key;line.hidden=false;style();
    const add=(...x)=>line.replaceChildren(...x.flatMap(y=>[y,' '])),l=s.learning,going=l&&!l.off&&s.learns!==false,about=s.here&&(l||s.on&&s.learns!==false)?[$('button',s.learns===false?'Learning is off…':going?'Learning…':l?'Learning is paused…':'Learn while I play…',lesson)]:[];
    window.AutoTick?.set('save',s.ids||[],s.on);
    if(s.waiting==='locked'&&!l)return add('Found your save, but the game locks it, so nothing can read it. This guide stays ticked by hand.',$('button','OK',unlearn));
@@ -23,6 +31,7 @@ const PlaySync=(()=>{
    if(plain&&going)return add(`${l.alone?`● Found your save: ${l.names.join(' and ')}. `:'● '}Learning while you play: ${many(l.saves,'save')} and ${many(l.ticks,'tick')} noted.`+(l.blind?' This save is locked, so there’s nothing to learn from it.':l.saves>2&&l.ticks>2?'':' Tick things here soon after you do them.'),$('button','I’m done, build it',()=>build(true)),...about);
    if(broken)return add(`⚠ This guide has a map of the save, but it has a mistake: ${broken}. You can tick by hand.`,copier('Copy this for my AI',`The save map (the play-sync block) in the tracker you made has a mistake, so my dashboard ignores it: ${broken}. Please correct it by the rules you were given, and check it with code. ${ONLY}`),...(s.here?[$('button','Paste the new map',paste)]:[]),...(l?about:[]));
    if(plain&&s.ruled)return line.hidden=true;
+   if(s.better&&s.here&&!s.paused)return add(`✦ ${s.better===1?'One more thing':`${s.better} more things`} in this guide can tick ${s.better===1?'itself':'themselves'} now. You check the matches first (experimental).`,$('button','Add them',async()=>{try{const d=await maps({do:'better',item:id});shown='';await look();const c=await post({do:'check'});if(c.matches)found({...c,skip:d.told.skip},true);else ask(false)}catch(e){alert(e.message)}}),$('button','No thanks',async()=>{try{await maps({do:'no',item:id});shown='';await look()}catch(e){alert(e.message)}}),...about);
    if(plain)return s.here?add('You tick this guide by hand.',$('button','Make it read my save (experimental)',()=>build(Boolean(l))),...about):line.hidden=true;
    if(s.refused)return add(s.refused);
    const undone=s.here&&s.undo?[$('button','Undo…',takeBack)]:[];
@@ -47,7 +56,7 @@ const PlaySync=(()=>{
    const act=(label,body,main)=>{const b=$('button',label,async()=>{b.disabled=true;note.hidden=true;try{const d=await post(body);now={...now,learning:d.learning};shown='';draw();lesson()}catch(e){note.textContent=e.message;note.hidden=false;b.disabled=false}});b.style.cssText=css;if(main){b.style.background=b.style.borderColor='#3f6650';b.style.color='#fff'}return b};
    if(!l)row.append(act('Start learning',{do:'learn'},true));
    else{const better=$('button',now.follows?'Make the map better with my AI':'I’m done, build it',()=>build(true));better.style.cssText=css;if(!l.blind&&(l.saves||l.ticks))row.append(better);if(!l.blind&&now.learns!==false)row.append(act(l.off?'Go on learning':'Pause',{do:l.off?'learn':'rest'},l.off));
-    const b=$('button','Forget what was learnt',async()=>{if(!confirm('Forget everything that was learnt about this game’s save? The copies and the notes are deleted from this PC. Your guide and its ticks stay.'))return;try{await post({do:'unlearn'});now={...now,learning:null};shown='';draw();box.close()}catch(e){note.textContent=e.message;note.hidden=false}});b.style.cssText=css;row.append(b)}
+    const b=$('button','Forget what was learnt',async()=>{if(!confirm('Forget everything that was learnt about this game’s save? The copies and the notes are deleted from this PC. Your guide and its ticks stay.'))return;try{await post({do:'unlearn'});now={...now,learning:null};shown='';draw();box.close()}catch(e){note.textContent=e.message;note.hidden=false}});b.style.cssText=css;row.append(b);const k=$('button','What it knows so far',()=>{try{localStorage.setItem('map-game',String(id))}catch{}location.href='/#maps'});k.style.cssText=css;row.append(k)}
    const no=$('button','Close',()=>box.close());no.style.cssText=css;row.append(no);box.replaceChildren(...parts,note,row);if(!box.open)box.showModal();row.querySelector('button').focus();
   }
   // Only what changed since last time, and everything again when the guide is opened anew.

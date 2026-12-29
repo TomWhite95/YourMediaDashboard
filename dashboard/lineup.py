@@ -166,9 +166,9 @@ class Names:
             if self.b.find(other) == first and self.b.find(name, first + len(other)) == spot: return other.decode(), name.decode()
         return None
 
-    def reach(self, at):
+    def reach(self, at, named=False):
         """(entry, second name, whether it held in every copy), or None when there's no name to count from."""
-        if at < self.fixed: return {'at': at}, None, True
+        if at < self.fixed and not named: return {'at': at}, None, True  # named: from a name all the same, for a map that has to go on working when the file grows
         n = bisect.bisect_right(self.marks, (at, b'\xff')) - 1; tried, first = set(), None
         while n >= 0 and len(tried) < 8 and at - self.marks[n][0] < 1 << 20:
             spot, name = self.marks[n]; n -= 1
