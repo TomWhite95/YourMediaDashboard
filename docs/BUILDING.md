@@ -87,6 +87,7 @@ python tests/test_update.py        # finding a newer version, against a stand-in
 python tests/test_phone.py         # the phone link: strangers, codes, linked phones, with a stand-in for Tailscale
 python tests/test_several.py       # adding several titles or seasons at once, against a stand-in for TVmaze
 node tests/overlay_turns.mjs        # the pop-ups and the G bar: whose turn it is, and moving over to the new layout
+node tests/overlay_pausing.mjs      # which games may be paused: none until chosen, and never one with anti-cheat
 node tests/overlay_borderless.mjs   # old games in full screen: what is touched, and what isn't
 (cd installer && go test ./...)     # uninstalling takes the borderless helper out
 node tests/overlay_games.mjs        # which walkthrough goes with which program
@@ -100,7 +101,9 @@ python tests/test_voices.py        # voices people add, against a stand-in for G
 python tests/test_icons.py         # icons in your own colours, and the shortcuts on a real Windows desktop
 node --test tests/moods.test.js     # What next?: how it chooses, and the prompt it writes
 node --test tests/titles.test.js    # finding guides: the same game under another title, and typing mistakes
+node --test tests/unlocks.test.js   # how the overlay hears of an unlock
 python tests/test_steam.py         # sign-in, import, undo and self-ticking guides, against a stand-in for Steam
+python tests/test_steamfiles.py    # unlocks read from Steam's own files, with every kind of guide
 ```
 
 [The achievement format](../guide-builder/shared/GAMERSCORE-CONTRACT.md)

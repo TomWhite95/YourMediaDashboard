@@ -14,7 +14,7 @@ for(const saved of [{opacity:.4},{badgeCorner:"bottom-left",toastSeconds:20},{se
 assert.equal(seen({...OLD,badgeVisible:false,layout:1}).badgeVisible,false);                                              // a bar that was off stays off
 assert.deepEqual(moveOver({layout:3,badgeCorner:"top-left",badgeVisible:true}),{});                                       // chosen since 4.1: left alone
 assert.deepEqual(moveOver({...NEW,badgeVisible:true,layout:1}),{layout:3});                                               // had it already: nothing to tell
-for(const k of ["opacity","keyHotkey","padCombo","freezeGame","soundVolume","toastEnabled"])assert(!(k in moveOver({badgeVisible:true,[k]:0})),k); // only the layout
+for(const k of ["opacity","keyHotkey","padCombo","pauseGames","soundVolume","toastEnabled"])assert(!(k in moveOver({badgeVisible:true,[k]:0})),k); // only the layout
 const mine={...OLD,badgeVisible:false,badgeCorner:"bottom-left",badgePos:{x:4,y:5},layout:1},now={...mine,...switchLayout(mine,true)};assert(isNew(now));assert(!isNew(mine));const back={...now,...switchLayout(now,false)};for(const k in mine)if(k!=="layout")assert.deepEqual(back[k],mine[k],k);
 assert(meets({x:0,y:0,width:10,height:10},{x:9,y:9,width:5,height:5}));assert(!meets({x:0,y:0,width:10,height:10},{x:10,y:0,width:5,height:5}));
 

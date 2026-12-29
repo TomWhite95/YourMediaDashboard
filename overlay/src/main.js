@@ -2,6 +2,7 @@
 const { app, BrowserWindow, WebContentsView, globalShortcut, ipcMain, Tray, Menu, screen, shell, nativeImage, nativeTheme, session, systemPreferences } = require('electron');
 const { createFriends } = require('./friends');
 const { createSteam } = require('./steam');
+const pausing = require('./pausing');
 const path = require('path');
 const fs = require('fs');
 const pad = require('./pad');
@@ -50,8 +51,9 @@ const DEFAULTS = {
   seenApps: [],                  // full-screen apps seen recently, offered in Settings
   returnFocus: true,             // when the overlay closes, put focus back on the game you were playing
   padNav: true,                  // drive the open overlay with the controller (LB/RB sections, D-pad, A, B, sticks)
-  freezeGame: false,             // pause the game you were in while the overlay is open, so the controller can't reach it
-  freezeExclude: [],             // exe names never to pause (online games, anything with anti-cheat)
+  pauseGames: [],                // exe names that are paused while the overlay is open, so the controller can't reach them. You turn it on for each game
+  pauseNever: [],                // found to have anti-cheat: these can't be turned on
+  pauseNote: false,              // had pausing on for every game before 5.0.3: Settings says that it's for each game now
   toastEnabled: true,            // pop up a card over the game whenever an achievement unlocks
   toastCorner: 'bottom-centre',  // top-left | top-centre | top-right | bottom-left | bottom-centre | bottom-right
   toastSeconds: 8,               // how long each pop-up stays
@@ -101,7 +103,7 @@ function loadCfg() {
   try { saved = JSON.parse(fs.readFileSync(cfgPath(), 'utf8')); } catch (e) { /* nothing yet, or it can't be read */ }
   const kept = moveOver(saved && typeof saved === 'object' ? saved : null);
   cfg = { ...DEFAULTS, ...saved, ...kept, setupDone: (TEST && !process.env.GSO_FIRST) || firstTime.alreadyUsed(saved) };
-  Object.assign(cfg, games.tidy(cfg));
+  Object.assign(cfg, games.tidy(cfg)); pausing.tidy(cfg);
   cfg.borderlessHelpers = Object.fromEntries(Object.entries(cfg.borderlessHelpers || {}).filter(([, file]) => helper.whose(file) === 'ours')); // the game may be gone, or the file
   if (kept.layout) writeCfg();
 }
@@ -607,6 +609,7 @@ function onForeground(f) {
   if (f.fullscreen && f.exe && !['desktop', 'explorer.exe'].includes(f.exe)) {
     const seen = [f.exe, ...cfg.seenApps.filter(x => x !== f.exe)].slice(0, 12);
     if (seen.join() !== cfg.seenApps.join()) { cfg.seenApps = seen; saveCfg(); }
+    if (f.pid) antiCheat(f.pid, f.exe); // so that Settings already knows which can't be paused
   }
   if (firstTime.shouldOffer({ done: cfg.setupDone, later: setupLater, f, allowed: cfg.gameAllowed })) showCard();
   else if (cardWin && !f.fullscreen) closeCard(); // back at the desktop: it comes back with the next game
@@ -702,7 +705,7 @@ function returnFocusToGame() {
 // ---- Pause the game while the overlay is open.
 // Windows lets every program read the controller, so a game in the background still sees your presses.
 // The reliable fix is to suspend the game process while you use the overlay and resume it when you close it
-// (the same thing "pause any game" tools do). Only the full-screen app you came from is ever paused.
+// (the same thing "pause any game" tools do). Only the game you came from is ever paused, and only if you turned it on for that game.
 const NEVER_FREEZE = new Set(['explorer.exe', 'desktop', 'dwm.exe', 'csrss.exe', 'winlogon.exe', 'svchost.exe', 'taskmgr.exe', 'lsass.exe', 'system', 'steam.exe', 'steamwebhelper.exe', 'gamebar.exe', 'gamebarftserver.exe', 'discord.exe']);
 let frozen = null, freezeLog = [], lastPadFrame = null;
 const frozenPath = () => path.join(app.getPath('userData'), 'frozen.json');
@@ -710,13 +713,26 @@ function freezeCandidate() {
   if (!fgCtl || !fgCtl.suspend || !fgCtl.foreground) return null;
   const cur = fgCtl.foreground();
   const last = fgCtl.lastExternal && fgCtl.lastExternal(), pick = cur && cur.pid && !ownPids().includes(cur.pid) ? cur : cur && cur.pid && last && last.exe && playing(fgState) && fgState.exe === last.exe ? last : null;
-  if (!pick || !pick.exe || NEVER_FREEZE.has(pick.exe) || firstTime.leftAlone(pick.exe, cfg.gameAllowed) || cfg.freezeExclude.includes(pick.exe) || cfg.gameNever.includes(pick.exe)) return null;
+  if (!pick || !pick.exe || NEVER_FREEZE.has(pick.exe) || firstTime.leftAlone(pick.exe, cfg.gameAllowed) || cfg.gameNever.includes(pick.exe)) return null;
   // Only something you were playing: full screen, or on your games list.
   if (!(pick.fullscreen || (playing(fgState) && fgState.exe === pick.exe) || cfg.gameList.includes(pick.exe))) return null;
   return { pid: pick.pid, exe: pick.exe };
 }
+// Anti-cheat next to the game, or a game that's known to have it. When its folder can't be seen, that's a no as well.
+const checkedPause = new Map();
+function antiCheat(pid, exe) {
+  const id = pid + '|' + exe; if (checkedPause.has(id)) return checkedPause.get(id);
+  let folder = ''; try { const a = border.load(); folder = TEST ? (global.__folders || {})[exe] || 'C:\\Games\\Some game' : a ? a.folderOf(pid) : ''; } catch (e) {}
+  const link = games.has(cfg.gameLinks, exe) && cfg.gameLinks[exe], title = link && !(link.games && link.games.length > 1) ? link.title : '';
+  const found = folder && (require('./borderless').guarded(folder) || helper.listed(folder)) || !!title && helper.listed(title);
+  if (found && pausing.never(cfg, exe)) { saveCfg(); tellPausing(); }
+  const no = found ? 'anticheat' : folder ? '' : 'unknown'; if (checkedPause.size > 300) checkedPause.clear(); if (no !== 'unknown') checkedPause.set(id, no); return no;
+}
+const pauseNow = () => overlay && overlay.isVisible() ? pendingFreeze : playing(fgState) ? { pid: fgState.pid, exe: fgState.exe } : null;
+const pauseRows = () => ({ note: cfg.pauseNote, rows: pausing.rows(cfg, (pauseNow() || {}).exe, x => NEVER_FREEZE.has(x) || firstTime.leftAlone(x, cfg.gameAllowed) || cfg.gameNever.includes(x)) });
+function tellPausing() { toSettings('pausing', pauseRows()); }
 function freezeGame(target) {
-  if (!cfg.freezeGame || frozen || !target) return false;
+  if (frozen || !target || !pausing.on(cfg, target.exe) || antiCheat(target.pid, target.exe)) return false;
   const ok = !!fgCtl.suspend(target.pid);
   freezeLog.push({ op: 'freeze', pid: target.pid, exe: target.exe, ok, at: Date.now() }); freezeLog = freezeLog.slice(-20);
   if (ok) { frozen = target; try { fs.writeFileSync(frozenPath(), JSON.stringify(target)); } catch (e) {} }
@@ -1506,6 +1522,14 @@ handle('nav', a => {
 handle('set-opacity', v => { cfg.opacity = Math.max(0.1, Math.min(1, +v || DEFAULTS.opacity)); applyOpacity(cfg.opacity); saveCfg(); pushState(); });
 handle('get-config', () => ({ newLayout: isNew(cfg), cfg: { ...cfg, last: undefined }, fgAvailable: !!(fgCtl && fgCtl.available), fgError: fgCtl && fgCtl.error, padStatus, hotkeyErrors, defaults: DEFAULTS, padLabels: pad.LABELS, platform: process.platform }));
 handle('set-config', patch => setConfigImpl(patch));
+handle('pause-list', () => pauseRows());
+handle('pause-game', (exe, yes) => {
+  const on = pausing.turn(cfg, exe, !!yes); saveCfg();
+  if (!on && frozen && frozen.exe === games.exeName(exe)) unfreezeGame('turned off');
+  if (on && overlay && overlay.isVisible() && pendingFreeze && pendingFreeze.exe === games.exeName(exe)) freezeGame(pendingFreeze);
+  return pauseRows();
+});
+handle('pause-seen', () => { cfg.pauseNote = false; saveCfg(); return pauseRows(); });
 function setConfigImpl(patch) {
   const errors = [];
   const p = { ...patch };
@@ -1529,9 +1553,7 @@ function setConfigImpl(patch) {
   delete p.seenApps; delete p.names; delete p.gameLinks; delete p.gameNever; delete p.gameAllowed; // those have their own buttons
   for (const k of ['gameAsk', 'gameOpen']) if (k in p) p[k] = !!p[k];
   if (p.gameAsk === false) closeAsk();
-  if ('freezeExclude' in p) p.freezeExclude = [...new Set((Array.isArray(p.freezeExclude) ? p.freezeExclude : String(p.freezeExclude).split(/[\n,;]+/))
-    .map(x => String(x).trim().toLowerCase().split(/[\\/]/).pop()).filter(Boolean).map(x => x.endsWith('.exe') ? x : x + '.exe'))].slice(0, 100);
-  if ('freezeGame' in p) { p.freezeGame = !!p.freezeGame; if (!p.freezeGame) unfreezeGame('turned off'); }
+  delete p.pauseGames; delete p.pauseNever; delete p.pauseNote; // each game has its own switch
   if ('gameName' in p) { renameCurrent(p.gameName); delete p.gameName; }
   if ('badgeCorner' in p && !TOAST_CORNERS.includes(p.badgeCorner)) delete p.badgeCorner;
   for (const k of ['badgeDock', 'badgeTucked', 'barComes']) if (k in p) p[k] = !!p[k];
@@ -1560,7 +1582,6 @@ function setConfigImpl(patch) {
   if ('startWithWindows' in p && process.platform === 'win32') app.setLoginItemSettings({ openAtLogin: !!cfg.startWithWindows, args: ['--background'] });
   if ('keyHotkey' in p || 'dismissHotkey' in p || 'badgeHotkey' in p) errors.push(...registerHotkeys());
   if ('borderlessHotkey' in p || 'borderlessOn' in p) borderListen();
-  if ('freezeExclude' in p && frozen && cfg.freezeExclude.includes(frozen.exe)) unfreezeGame('excluded');
   if ('badgeAutoHide' in p || 'gameList' in p) { override = null; updateBadgeVisibility(); }
   if ('edge' in p) { placeBadge(); placeToasts(); if (dockOn()) { dockMode = null; showDock(); } }
   if ('badgeCorner' in p) { cfg.badgePos = null; placeBadge(); } // picking a corner replaces a dragged position
@@ -1623,6 +1644,7 @@ function startTestServer() {
       if (u.pathname === '/set') out.set = (await ipcSet(JSON.parse(q.get('patch'))));
       if (u.pathname === '/eval') out.result = await withTimeout(site.webContents.mainFrame.framesInSubtree[+q.get('frame') || 0].executeJavaScript(q.get('js')), 4000);
       if (u.pathname === '/diag') out.diag = await diagnose();
+      if (q.get('folder')) (global.__folders = global.__folders || {})[q.get('exe')] = q.get('folder');
       if (u.pathname === '/fg') {
         if (!fgCtl || !fgCtl.fake) { global.__focusCalls = []; global.__fakeFront = { h: 'HWND-GAME', pid: 99999, exe: 'game.exe', fullscreen: true };
           fgCtl = { fake: true, available: true, error: null, stop() {}, current: () => fgState, title: () => fgState && fgState.title, foreground: () => global.__fakeFront,

@@ -6,6 +6,11 @@
    "Games you play somewhere else, such as a Steam Deck, still come from Steam’s website.",
    "It only reads two small files of Steam’s on this PC, for your own account. It never changes them, and sends nothing in them anywhere."
   ]},
+  {"name": "Pausing is for each game now", "points": [
+   "Your Overlay can pause a game while it’s open, so your controller doesn’t reach it. That’s off for every game now, and you turn it on for the ones you want, in the overlay’s Settings.",
+   "Had you turned it on? It’s off again, so that an online game is never paused by accident. Your games are listed there, ready to tick.",
+   "Games found to have anti-cheat can’t be turned on. Not every one is known, so only use it for single-player games."
+  ]},
   {"name": "No double pop-ups", "points": [
    "Do you use Your Overlay? We recommend turning off Steam’s own achievement pop-ups, as they now say the same at the same time. In Steam: Settings → Notifications, the line about unlocking an achievement. If you like both, leave them on.",
    "Only games with a guide that follows Steam pop up in Your Overlay. To cover them all in one go: Guides → Make them for all my Steam games.",

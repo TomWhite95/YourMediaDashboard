@@ -18,7 +18,6 @@ function fill(d) {
   const v = Math.round((1 - C.opacity) * 100); $('opacity').value = v; $('opv').textContent = v + '%';
   $('solidOnHover').checked = C.solidOnHover;
   $('returnFocus').checked = C.returnFocus !== false;
-  $('freezeGame').checked = C.freezeGame !== false;
   $('toastEnabled').checked = C.toastEnabled !== false; $('toastHold').checked = C.toastHold !== false; $('toastCorner').value = C.toastCorner || 'top-right';
   $('toastSeconds').value = C.toastSeconds || 15; $('toastSecondsVal').textContent = C.toastSeconds || 15;
   $('friendEnabled').checked = C.friendEnabled !== false; $('friendInGame').checked = C.friendInGame !== false; $('friendCorner').value = C.friendCorner || 'top-left';
@@ -27,8 +26,7 @@ function fill(d) {
   const clear = Math.round((C.friendClear || 0) * 100); $('friendClear').value = clear; $('friendClearVal').textContent = clear;
   $('soundMine').checked = C.soundMine !== false; $('soundFriend').checked = C.soundFriend !== false;
   const vol = Math.round((C.soundVolume == null ? 0.6 : C.soundVolume) * 100); $('soundVolume').value = vol; $('soundVolumeVal').textContent = vol;
-  $('freezeExclude').value = (C.freezeExclude || []).join('\n');
-  renderFreezeSeen(); renderGames(); $('gameAsk').checked = C.gameAsk !== false; $('gameOpen').checked = !!C.gameOpen;
+  renderGames(); $('gameAsk').checked = C.gameAsk !== false; $('gameOpen').checked = !!C.gameOpen;
   $('keyHotkey').value = pretty(C.keyHotkey); $('keyHotkey').dataset.acc = C.keyHotkey || '';
   $('dismissHotkey').value = pretty(C.dismissHotkey); $('dismissHotkey').dataset.acc = C.dismissHotkey || '';
   $('badgeHotkey').value = pretty(C.badgeHotkey); $('badgeHotkey').dataset.acc = C.badgeHotkey || '';
@@ -64,7 +62,6 @@ window.gso.on('state', s => { friendText(s.friend); showName(s); if (s.badgeCust
 $('opacity').addEventListener('input', e => { $('opv').textContent = e.target.value + '%'; save({ opacity: 1 - e.target.value / 100 }); });
 $('solidOnHover').onchange = e => save({ solidOnHover: e.target.checked });
 $('returnFocus').onchange = e => save({ returnFocus: e.target.checked });
-$('freezeGame').onchange = e => save({ freezeGame: e.target.checked });
 $('toastEnabled').onchange = e => save({ toastEnabled: e.target.checked });
 $('toastHold').onchange = e => save({ toastHold: e.target.checked });
 $('toastCorner').onchange = e => save({ toastCorner: e.target.value });
@@ -110,15 +107,16 @@ $('soundVolume').onchange = e => save({ soundVolume: +e.target.value / 100 });
 $('playMine').onclick = () => window.gso.invoke('sound-test', 'mine');
 $('playFriend').onclick = () => window.gso.invoke('sound-test', 'friend');
 function friendText(f) { if (f) $('friendStatus').textContent = f.state === 'off' ? 'Off.' : f.text; }
-$('freezeExclude').addEventListener('change', async e => { await save({ freezeExclude: e.target.value }); $('freezeExclude').value = C.freezeExclude.join('\n'); renderFreezeSeen(); });
-function renderFreezeSeen() {
-  const el = $('freezeSeen'); el.textContent = '';
-  const list = (C.seenApps || []).filter(x => !(C.freezeExclude || []).includes(x));
-  if (!list.length) return;
-  el.append('Recently seen (click to add): ');
-  list.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = '+ ' + x; b.style.margin = '2px 4px 2px 0'; b.style.padding = '3px 9px';
-    b.onclick = async () => { await save({ freezeExclude: [...(C.freezeExclude || []), x] }); $('freezeExclude').value = C.freezeExclude.join('\n'); renderFreezeSeen(); }; el.append(b); });
+// Each game has its own switch for pausing.
+function renderPausing(p) {
+  $('pauseNote').hidden = !p.note;
+  $('pauseList').replaceChildren(...(p.rows.length ? p.rows.map((g, n) => { const row = document.createElement('div'), t = document.createElement('div'), name = document.createElement(g.never ? 'b' : 'label'), s = document.createElement('span'); row.className = 'prog';
+    name.textContent = g.title || g.exe; s.textContent = [g.now ? 'You’re in it now' : '', g.title ? g.exe : '', g.never ? 'Has anti-cheat, so it’s never paused' : ''].filter(Boolean).join(' · '); t.append(name, s); row.append(t);
+    if (!g.never) { const c = document.createElement('input'); c.type = 'checkbox'; c.id = 'pause' + n; c.checked = g.on; name.htmlFor = c.id; c.onchange = async () => { const id = c.id, focus = document.activeElement === c; renderPausing(await window.gso.invoke('pause-game', g.exe, c.checked)); if (focus && $(id)) $(id).focus(); }; row.append(c); }
+    return row; }) : [Object.assign(document.createElement('p'), { className: 'hint', textContent: 'Your games show up here once you’ve played them with Your Overlay running.' })]));
 }
+$('pauseSeen').onclick = async () => renderPausing(await window.gso.invoke('pause-seen'));
+window.gso.on('pausing', renderPausing); window.gso.invoke('pause-list').then(renderPausing).catch(() => {});
 // Which walkthrough goes with which program.
 function renderGames() {
   const line = (exe, title, buttons) => { const d = document.createElement('div'), t = document.createElement('div'); d.className = 'prog';

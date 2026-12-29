@@ -2,7 +2,8 @@
 const $ = id => document.getElementById(id);
 const call = (name, ...a) => window.gso.invoke(name, ...a);
 const pretty = a => a ? a.replace(/Control/g, 'Ctrl').replace(/\+/g, ' + ') : '';
-let C = {}, labels = {}, step = 0, tried = false;
+let C = {}, P = { rows: [] }, labels = {}, step = 0, tried = false;
+const H = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const combo = c => (c || []).map(b => labels[b] || b).join(' + ');
 const say = (text, how) => { const e = $('say'); if (e) { e.textContent = text; e.className = 'say ' + (how || ''); } };
 const set = async patch => { C = (await call('set-config', patch)).cfg; };
@@ -23,10 +24,11 @@ const pages = [
       ${[['dock', 'Tucked away', 'Only a thin lip at the bottom of the screen. Point at it and press the arrow to bring the bar out. It also comes out for a moment when you earn something.'], ['stay', 'On screen while I play', 'Always there during a game. It makes way for your pop-ups.'], ['earned', 'Hidden until I earn something', 'It comes after the pop-up, counts up, and leaves again.']].map(([v, l, d]) => `<label class="choice"><input type="radio" name="bar" value="${v}" ${v === barWay() ? 'checked' : ''}><span><b>${l}</b><span>${d}</span></span></label>`).join('')}
       <p style="margin-top:12px">${C.badgeHotkey ? `<b>${pretty(C.badgeHotkey)}</b> brings it out or puts it away at any time.` : ''} More choices are in Settings.</p>`,
     ready() { document.querySelectorAll('[name=bar]').forEach(r => r.onchange = e => set(BAR[e.target.value])); } },
-  { title: 'Should your game pause?', html: () => `<p class="lede">While the overlay is open, a controller still reaches the game behind it. Pausing stops that.</p>
-      <label class="choice"><input type="radio" name="freeze" value="" ${C.freezeGame ? '' : 'checked'}><span><b>Leave my game running</b><span>The safe choice.</span></span></label>
-      <label class="choice"><input type="radio" name="freeze" value="1" ${C.freezeGame ? 'checked' : ''}><span><b>Pause it while the overlay is open</b><span>Single-player games only. Never use it with online games or anti-cheat: you could be disconnected or banned.</span></span></label>`,
-    ready() { document.querySelectorAll('[name=freeze]').forEach(r => r.onchange = e => set({ freezeGame: !!e.target.value })); } },
+  { title: 'Should your game pause?', html: () => { const g = P.rows.find(r => r.now), name = g ? H(g.title || g.exe) : ''; return `<p class="lede">While the overlay is open, a controller still reaches the game behind it. Pausing stops that. It’s off for every game, until you turn it on for one.</p>
+      ${!g ? '' : g.never ? `<div class="box"><h2>${name}</h2><p>It has anti-cheat, so it’s never paused.</p></div>` : `<label class="choice"><input type="radio" name="freeze" value="" ${g.on ? '' : 'checked'}><span><b>Leave ${name} running</b><span>The safe choice.</span></span></label>
+      <label class="choice"><input type="radio" name="freeze" value="1" ${g.on ? 'checked' : ''}><span><b>Pause ${name} while the overlay is open</b><span>Only this game, and only if it’s single-player. An online game can disconnect you, or worse.</span></span></label>`}
+      <p style="margin-top:12px">For your other games: <b>Settings → Pause a game while the overlay is open</b>.</p>`; },
+    ready() { document.querySelectorAll('[name=freeze]').forEach(r => r.onchange = async e => { const g = P.rows.find(x => x.now); if (g) P = await call('pause-game', g.exe, !!e.target.value); }); } },
   { title: 'Pick a guide, and play', html: () => `<p class="lede">That’s everything. From now on it stays out of your way until you call it.</p>
       <div class="box"><ol><li>Open the overlay with <b>${pretty(C.keyHotkey) || combo(C.padCombo)}</b>.</li><li>Start a game, and it asks which walkthrough goes with it. Or choose your game and press <b>Open walkthrough</b>. No guide yet? <b>Guides</b> is in the menu.</li><li>The <b>G bar</b> shows its score while you play.</li></ol></div>
       <div class="box"><h2>Changed your mind about something?</h2><p>Press <b>Settings</b> at the top of the overlay. To turn the overlay off completely, use Settings in your dashboard.</p></div><p class="say bad" id="say" role="status"></p>`,
@@ -59,4 +61,4 @@ setInterval(() => {
   if (b(1) && !held.b && step && step < pages.length - 1) $('back').click();
   held = { a: b(0), b: b(1) };
 }, 60);
-call('get-config').then(d => { C = d.cfg; labels = d.padLabels || {}; show(); });
+Promise.all([call('get-config'), call('pause-list')]).then(([d, p]) => { C = d.cfg; P = p; labels = d.padLabels || {}; show(); });

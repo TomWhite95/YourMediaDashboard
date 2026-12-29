@@ -24,6 +24,7 @@ jobs:
       - run: python tests/test_import.py
       - run: python tests/test_lookup.py
       - run: python tests/test_steam.py
+      - run: python tests/test_steamfiles.py
       - run: python tests/test_noai.py
       - run: python tests/test_play.py
       - run: python tests/test_saves.py
@@ -45,6 +46,7 @@ jobs:
       - run: python tests/test_icons.py
       - run: node --test tests/moods.test.js
       - run: node tests/overlay_turns.mjs
+      - run: node tests/overlay_pausing.mjs
       - run: node tests/overlay_borderless.mjs
       - run: go test ./...
         working-directory: installer

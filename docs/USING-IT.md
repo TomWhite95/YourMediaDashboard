@@ -263,7 +263,7 @@ Some old games hold the whole screen for themselves, so nothing can show over th
 
 To turn the overlay off, use the switch in your dashboard's **Settings → You**.
 
-It can also pause the game while it is open, so your controller doesn't reach it. **Pausing is off** until you switch it on in the overlay's settings. Use it for single-player games only, and don't use the overlay with online games that have anti-cheat.
+It can also pause the game while it is open, so your controller doesn't reach it. **Pausing is off for every game**, until you turn it on for one in the overlay's settings. Use it for single-player games only. Games that are found to have anti-cheat can't be turned on, but not every one is known. The overlay itself, the G bar and pop-ups still show in every game: they're an ordinary window on top.
 
 ## Your Wishlist
 A wishlist that scores each deal against that game's own price history. Choose from 36 currencies during setup or the first time you open it, and change it whenever you like with the button at the top. Prices are what Steam and GOG charge in that currency, not converted. Each currency keeps its own history. GOG doesn't sell in every currency; where it doesn't, its price stays empty. Current prices need nothing extra; title search and price history need a free [Steam Index](https://steamidx.com/) key, which you can enter during setup or later. A **Get started** page takes you through it.

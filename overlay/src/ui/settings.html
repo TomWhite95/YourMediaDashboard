@@ -23,7 +23,7 @@
   input.key:focus{outline:2px solid var(--accent);outline-offset:1px}
   input[type=range]{accent-color:var(--accent);width:220px}
   input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
-  .prog{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.prog div{flex:1;min-width:0;overflow-wrap:anywhere}.prog b{display:block}.prog span{font-size:12.5px;color:var(--muted)}.prog button{padding:5px 10px}
+  .prog{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.prog div{flex:1;min-width:0;overflow-wrap:anywhere}.prog b,.prog label{display:block}.prog span{font-size:12.5px;color:var(--muted)}.prog button{padding:5px 10px}
   .multi{border:1px solid var(--line);border-radius:12px;padding:9px 12px 11px;margin:8px 0}.multi-name{font-size:12.5px;color:var(--muted);padding-bottom:6px;overflow-wrap:anywhere}.multi .row{border-top:1px solid var(--line);padding-top:10px}.multi select{flex:1 1 170px;min-width:0}
   .chk{display:flex;gap:8px;align-items:center;margin:8px 0}
   button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
@@ -162,12 +162,15 @@
     <input type="range" id="opacity" min="0" max="90" step="5">
     <div class="chk"><input type="checkbox" id="solidOnHover"><label for="solidOnHover">Turn almost solid while the mouse is over it</label></div>
     <div class="chk"><input type="checkbox" id="returnFocus"><label for="returnFocus">Switch back to the game when the overlay closes</label></div>
-    <div class="chk"><input type="checkbox" id="freezeGame"><label for="freezeGame">Pause the game while the overlay is open</label></div>
-    <p class="hint" style="margin-top:0">Stops your controller presses reaching the game. The game picks up exactly where it was when you close the overlay. Only the full-screen game you came from is paused. Don't use this with online games: they can disconnect.</p>
-    <label class="f" for="freezeExclude">Never pause these (program names, one per line)</label>
-    <textarea id="freezeExclude" rows="2" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit" placeholder="cod.exe"></textarea>
-    <p class="hint" id="freezeSeen"></p>
     <p class="hint">Drag the overlay by its top bar and resize it from the edges; it remembers where you put it.</p>
+  </section>
+
+  <section aria-labelledby="h-pause">
+    <h2 id="h-pause">Pause a game while the overlay is open</h2>
+    <div class="hint" id="pauseNote" role="status" hidden><b>This is for each game now.</b> You had pausing on for all of them. It's off, so that an online game is never paused by accident. Turn it on below for the ones you want. <button type="button" id="pauseSeen">Got it</button></div>
+    <p class="hint" style="margin-top:0">Off for every game, until you turn it on for one. Your controller then doesn't reach the game, and it picks up exactly where it was when you close the overlay.</p>
+    <p class="hint"><b>Single-player games only.</b> An online game can disconnect you, or worse. Games that are found to have anti-cheat can't be turned on, but not every one is known.</p>
+    <div id="pauseList" style="margin-top:10px"></div>
   </section>
 
   <section aria-labelledby="h-border">
