@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en" data-code="rtw" data-game="Rome: Total War" data-file="rtw-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rome: Total War</title>
+<!-- Rome: Total War tracker. Game code rtw, storage key rtw-tracker-v1. -->
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-name{max-width:52%;font-size:26px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .hero-art canvas,.art-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero-art i,.art-stage i{position:absolute;inset:0}
+  .hero .art-lg,.art-stage .art-lg{position:absolute;inset:0;height:auto;padding:0;display:block;--p:40px;--w:min(440px,100% - 40px);--h:170px;--f:44px}
+  .hero .art-lg>*,.art-stage .art-lg>*{position:absolute;display:block;width:auto;height:auto;margin:0;left:calc(var(--p) + (100% - 2*var(--p))*var(--lx));top:calc(20px + (100% - 40px)*var(--ly));
+    transform:translate(calc(var(--lx)*-100%),calc(var(--ly)*-100%));max-width:calc(var(--w)*var(--ls));max-height:calc(var(--h)*var(--ls))}
+  .hero .art-lg .hero-name,.art-stage .art-lg .hero-name{max-height:none;width:max-content;font-size:calc(var(--f)*var(--ls));text-shadow:none}
+  .art-stage.small .art-lg{--p:24px;--w:58%;--h:120px;--f:26px}
+  .art-dlg{width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:14px}
+  .art-top,.art-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .art-top h2{margin:0 auto 0 0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:10px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.31fr);gap:12px;align-items:start}
+  .art-view{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#0b0b0d;touch-action:none}
+  .art-view.phone{aspect-ratio:35/24;pointer-events:none}
+  .art-view.can-drag{cursor:grab}
+  .art-stage{position:absolute;left:0;top:0;width:1000px;height:300px;transform-origin:0 0;overflow:hidden}
+  .art-stage.small{width:350px;height:240px}
+  .art-stage>div{position:absolute;inset:0}
+  .art-ring{position:absolute;border:2px dashed #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4);transform:translate(-50%,-50%);pointer-events:none}
+  .art-tabs{display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--page);border:1px solid var(--line)}
+  .art-tabs button,.art-opts button{flex:1;min-height:38px;padding:0 8px;border:1px solid transparent;border-radius:9px;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+  .art-tabs [aria-pressed=true],.art-opts [aria-pressed=true]{background:var(--accent);color:#fff}
+  .art-ctl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input[type=range]{width:100%;min-height:28px;margin:0;accent-color:var(--accent)}
+  .art-ctl input[type=color]{width:52px;height:38px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer}
+  .art-opts{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none!important}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .hero .art-lg{--p:24px;--w:58%;--h:120px;--f:26px}
+    .art-in{padding:14px}
+    .art-picks{gap:8px}.art-pick{padding:9px 11px}
+    .art-views{position:sticky;top:0;z-index:2;background:var(--card);padding:6px 0;grid-template-columns:1fr .44fr;gap:8px}
+    .art-ctl{grid-template-columns:minmax(84px,auto) 1fr;font-size:14px}.art-tabs button{font-size:14px;padding:0 4px}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+
+  /* ===== Tracker: everything below the hero ===== */
+  body{padding-bottom:110px}
+  .wrap2{max-width:1040px;margin:0 auto;padding:0 20px}
+  .bar{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid var(--line);margin-bottom:22px}
+  .bar-row{display:flex;align-items:center;gap:10px;padding-top:8px;padding-bottom:8px}
+  .tabs{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:3px}
+  .tabs::-webkit-scrollbar{display:none}
+  .pill{flex:none;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .pill:hover{border-color:#d9c4b0}
+  .pill[aria-current=page],.pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .score{display:flex;align-items:center;gap:8px;box-shadow:var(--shadow)}
+  .score svg{width:15px;height:15px}
+  h1,h2,h3,.big{font-family:var(--display);letter-spacing:-.01em;line-height:1.2;margin:0}
+  main h1{font-size:28px}
+  main h1:focus{outline:none}
+  main h2{font-size:20px}
+  main h3{font-size:17px}
+  .lead{margin:6px 0 0;color:var(--muted);max-width:68ch}
+  .vhead{margin:0 0 18px}
+  .tag{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:12px;background:#f3e2d3;color:#6d4322;font:600 12px/1.4 var(--text);letter-spacing:0;vertical-align:middle}
+  .sect{margin:28px 0 12px}
+  .sect .lead{margin-top:3px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px;min-width:0}
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  .cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card+.card.gap{margin-top:14px}
+  .chead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .chead>div{flex:1;min-width:0}
+  .chead p{margin:2px 0 0;color:var(--muted);font-size:13.5px;line-height:1.4}
+  .count{flex:none;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+  .count.all{color:var(--accent)}
+
+  /* Faction shields */
+  .shield{flex:none;width:36px;height:42px;display:grid;place-items:center;padding-bottom:4px;border-radius:7px 7px 18px 18px;background:#6b625a;color:#fff;font:700 15px/1 var(--display)}
+  .s-julii{background:#a1322c}.s-brutii{background:#3f7044}.s-scipii{background:#33639a}
+  .s-carthage{background:#7f6a3a}.s-egypt{background:#8f611d}.s-seleucid{background:#6a6a78}.s-greek{background:#8a5a34}
+  .s-gaul{background:#4c7a4a}.s-germania{background:#8b3a34}.s-britannia{background:#3d6f8c}.s-parthia{background:#7a4a80}
+  .s-bi-huns{background:#8a5a2b}.s-bi-goths{background:#4a6a50}.s-bi-vandals{background:#7a3f3a}.s-bi-franks{background:#3f6a94}.s-bi-saxons{background:#8d4a3a}
+  .s-bi-alemanni{background:#6d6a35}.s-bi-sarmatians{background:#53708a}.s-bi-sassanids{background:#6f4a86}.s-bi-ere{background:#7d3a63}.s-bi-wre{background:#a03a34}
+
+  /* Logged items */
+  .item{padding:11px 0;border-top:1px solid var(--line);scroll-margin-top:140px}
+  .item:first-child{border-top:0}
+  .irow{display:flex;align-items:flex-start;gap:10px}
+  .tick{display:flex;gap:11px;align-items:flex-start;flex:1;min-width:0;cursor:pointer;font-weight:600;padding:2px 0}
+  .tick input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--accent);cursor:pointer}
+  .nm{flex:1;min-width:0;font-weight:600;padding:2px 0;overflow-wrap:anywhere}
+  .gain{flex:none;margin-top:1px;padding:2px 9px;border-radius:11px;background:#f6e3e7;color:#8c2743;font-size:12.5px;font-weight:700;white-space:nowrap}
+  .won{flex:none;margin-top:1px;padding:2px 9px;border-radius:11px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}
+  .sub{margin:3px 0 0 33px;color:var(--muted);font-size:13.5px;line-height:1.45}
+  .item.g .sub,.item.g .more,.item.g .grades{margin-left:0}
+  .warn{color:#7a4b12}
+  .more{display:flex;flex-wrap:wrap;gap:4px 14px;margin:5px 0 0 33px}
+  .link{min-height:28px;padding:2px 0;border:0;background:none;color:var(--accent);font-size:13.5px;font-weight:600;cursor:pointer;text-align:left}
+  .link:hover{text-decoration:underline}
+  .grades{display:flex;gap:4px;margin-top:8px;max-width:390px}
+  .grades button{flex:1 1 auto;min-height:36px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .grades button.in{background:#f6e3e7;color:#8c2743}
+  .grades button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .feeds{list-style:none;margin:8px 0 0 33px;padding:4px 12px;border-radius:12px;background:#f8efe6}
+  .item.g .feeds,.ach .feeds{margin-left:0}
+  .feeds li{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13.5px}
+  .feeds li+li{border-top:1px solid var(--line)}
+  .feeds .link{flex:1;min-width:0}
+  .feeds small{flex:none;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ask{margin:10px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid #e3c7a6;background:#fbf0e0}
+  .ask p{margin:0 0 8px;font-size:14px}
+  .ask div{display:flex;flex-wrap:wrap;gap:6px}
+  .sbtn{min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer}
+  .sbtn:hover{border-color:#d9c4b0}
+  .sbtn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+  .sbtn:disabled{opacity:.5;cursor:default}
+  .cfoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:8px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+  .sets{list-style:none;margin:0;padding:0;flex:1;min-width:0}
+  .sets li{display:flex;gap:10px;align-items:baseline}
+  .sets .link{flex:1;min-width:0}
+  .sets span{flex:none;font-variant-numeric:tabular-nums}
+
+  /* The road: four steps in order */
+  .road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .road .item{border:0;padding:0}
+  .road .num{display:flex;align-items:center;gap:10px;margin-bottom:8px;font:700 17px/1 var(--display);color:var(--muted)}
+  .road .num:after{content:"";flex:1;height:2px;background:var(--line)}
+  .road .done .num{color:var(--accent)}
+  .road .done .num:after{background:var(--accent)}
+  .road .irow{flex-wrap:wrap}
+  .road .tick{flex:1 1 100%}
+  .road .gain,.road .won{margin-left:33px}
+  .two .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}
+  .two .items .item:nth-child(2){border-top:0}
+
+  /* Achievements */
+  .sum{display:grid;grid-template-columns:auto 1fr;gap:6px 24px;align-items:center}
+  .big{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}
+  .big small{font-size:17px;color:var(--muted);font-weight:600}
+  .meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+  .meter svg{display:block}
+  .meter .fill{fill:var(--accent)}
+  .sum p{margin:0;color:var(--muted);font-size:14px}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
+  .tools label{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+  select,.in-t{min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+  .ach{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:2px 14px;padding:12px 0;border-top:1px solid var(--line);scroll-margin-top:140px}
+  .ach:first-child{border-top:0}
+  .pts{grid-row:1/4;align-self:start;display:grid;place-items:center;height:36px;border-radius:12px;background:#f1e6da;color:#5d5348;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+  .ach.on .pts{background:var(--accent);color:#fff}
+  .ach b{font-weight:650;overflow-wrap:anywhere}
+  .ach .meta{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ach p{margin:0;grid-column:2/4;color:var(--muted);font-size:14px}
+  .ach .line{color:var(--ink)}
+  .ach .more,.ach .feeds{grid-column:2/4;margin-left:0}
+  .empty{padding:14px 0;color:var(--muted)}
+  .flash{animation:fl 1.8s ease-out}
+  @keyframes fl{0%,40%{background:#f6e3e7;box-shadow:0 0 0 8px #f6e3e7}100%{background:transparent;box-shadow:0 0 0 8px transparent}}
+
+  /* Dialogs */
+  .dlg{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .dlg::backdrop{background:rgba(31,20,16,.5)}
+  .dtop{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+  .dtop h2{flex:1;font-size:20px}
+  .dbody{padding:4px 20px 20px}
+  .row{padding:16px 0;border-top:1px solid var(--line)}
+  .row:first-child{border-top:0}
+  .row h3{font-size:15px;margin-bottom:4px}
+  .row p{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  .sw{display:flex;gap:12px;align-items:center;font-weight:600;cursor:pointer;min-height:36px}
+  .sw input{width:22px;height:22px;margin:0;accent-color:var(--accent)}
+  .in-t{width:100%;min-height:44px}
+  .list{list-style:none;margin:10px 0 0;padding:0;max-height:260px;overflow:auto}
+  .list li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+  .list li:first-child{border-top:0}
+  .list li>span{flex:1;min-width:0}
+  .list small{color:var(--muted);display:block}
+  .hit{display:block;width:100%;padding:10px 12px;border:0;border-radius:12px;background:none;color:var(--ink);text-align:left;cursor:pointer}
+  .hit:hover,.hit:focus-visible{background:#f8efe6}
+  .hit b{font-weight:600;display:block}
+  .hit small{color:var(--muted)}
+  #s-list{list-style:none;margin:10px 0 0;padding:0}
+  .src{font-size:13.5px;padding-left:20px;margin:6px 0 0}
+  .src a{color:var(--accent)}
+  .msg{margin:8px 0 0!important;font-weight:600}
+
+  /* Unlocks */
+  .toasts{position:fixed;right:18px;bottom:18px;z-index:60;display:grid;gap:10px;width:min(340px,calc(100vw - 36px));pointer-events:none}
+  .toast{display:grid;grid-template-columns:1fr auto auto;gap:2px 12px;padding:14px 16px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 12px 34px rgba(40,25,15,.24);animation:up .3s ease-out}
+  .toast b{font:700 16px/1.25 var(--display)}
+  .toast .won{align-self:start}
+  .toast p{margin:0;grid-column:1/4;font-size:13px;color:var(--muted)}
+  .toast p+p{margin-top:5px;font-size:14px;color:var(--ink)}
+  .toast button,.clear{pointer-events:auto}
+  .clear{justify-self:end;box-shadow:var(--shadow)}
+  .toast button{width:28px;height:28px;margin:-3px -6px 0 -4px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+  @keyframes up{from{transform:translateY(12px);opacity:0}}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){.toast,.flash{animation:none}}
+  @media (max-width:860px){.cards.three{grid-template-columns:1fr}.road{grid-template-columns:1fr 1fr;gap:20px 16px}}
+  @media (max-width:760px){
+    .cards,.two .items{grid-template-columns:1fr}
+    .two .items .item:nth-child(2){border-top:1px solid var(--line)}
+    .card{padding:16px}
+    main h1{font-size:24px}
+    .tools label{margin-left:0;width:100%}.tools select{flex:1}
+    .toasts{bottom:78px}
+    .score .lg{display:none}
+  }
+  @media (max-width:520px){.road{grid-template-columns:1fr}.sum{grid-template-columns:1fr}.ach{grid-template-columns:48px minmax(0,1fr)}.ach .meta{grid-column:2}.ach p,.ach .more,.ach .feeds{grid-column:2}.pts{grid-row:1/6}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">Rome: Total War / <b>Campaigns</b></div>
+    <button class="sq" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Rome: Total War">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo"><span class="hero-name">Rome: Total War</span></div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<nav class="bar" aria-label="Sections">
+  <div class="wrap2 bar-row">
+    <div class="tabs" id="tabs"></div>
+    <button class="pill score" type="button" id="score" data-view="achievements"></button>
+  </div>
+</nav>
+<main class="wrap2" id="app"></main>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<dialog class="dlg" id="dlg-set" aria-labelledby="set-h">
+  <div class="dtop"><h2 id="set-h">Settings &amp; corrections</h2><button class="sbtn" type="button" data-close>Close</button></div>
+  <div class="dbody" id="set-body"></div>
+</dialog>
+<dialog class="dlg" id="dlg-search" aria-labelledby="s-h">
+  <div class="dtop"><h2 id="s-h">Search</h2><button class="sbtn" type="button" data-close>Close</button></div>
+  <div class="dbody"><div class="row"><input class="in-t" id="s-q" type="text" inputmode="search" autocomplete="off" placeholder="A faction, city, battle or achievement" aria-label="Search everything in this tracker"><p class="msg" id="s-n" role="status"></p><ul id="s-list"></ul></div></div>
+</dialog>
+<dialog class="dlg" id="dlg-ask" aria-labelledby="ask-h">
+  <div class="dtop"><h2 id="ask-h"></h2></div>
+  <div class="dbody"><div class="row"><p id="ask-p"></p><div class="btns"><button class="sbtn main" type="button" id="ask-yes"></button><button class="sbtn" type="button" data-close>Cancel</button></div></div></div>
+</dialog>
+<input type="file" id="imp-f" accept=".json,application/json" hidden aria-label="Backup file">
+
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" data-art-version="3" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Artwork</h2><button class="art-btn" type="button" data-look-open aria-label="Dark mode and colours">Colours</button><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-views"><div class="art-view" id="art-prev" role="img" aria-label="Preview on a computer"></div><div class="art-view phone" id="art-prev-m" role="img" aria-label="Preview on a phone"></div></div>
+    <div class="art-tabs" id="art-tabs" role="group" aria-label="What to change"></div>
+    <div class="art-ctl" id="art-ctl"></div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="reset">Reset this tab</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * [data-look-open] opens dark mode and colours, from GuideLook below. That one can sit in Settings too.
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * The slot holds {savedAt, wall, logo, set}: the picture and the logo as chosen, and set, how they are placed and shaded.
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+/* ===== LOOK START ===== Dark mode and colours for a guide: finished, tested code. It reads the page's own styles, works
+ * out a dark version and other colours from them, and puts those beside the originals, which stay untouched.
+ *   GuideLook.open()  the window (any [data-look-open] button does this too)
+ * The choice is kept with the guide. Inside a dashboard it follows the dashboard until something else is chosen. */
+window.GuideLook = window.GuideLook || (() => {
+  const page = typeof document === "undefined" ? null : document, root = page && page.documentElement;
+  const {hypot, atan2, cos, sin, min, max, PI, cbrt, round} = Math, clamp = (v, a, b) => min(max(v, a), b);
+  // ---- colour, as the eye sees it: lightness, strength, hue
+  const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const lum = c => .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+  function lch(c) {
+    const [r, g, b] = c.map(lin), l = cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+    const x = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, y = .0259040371 * l + .7827717662 * m - .808675766 * s;
+    return [.2104542553 * l + .793617785 * m - .0040720468 * s, hypot(x, y), (atan2(y, x) * 180 / PI + 360) % 360];
+  }
+  function rgb(L, C, H) {
+    for (;;) {
+      const a = C * cos(H * PI / 180), b = C * sin(H * PI / 180), l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3;
+      const o = [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
+      if (C < .002 || o.every(v => v >= -.0005 && v <= 1.0005)) return o.map(v => round(255 * clamp(v <= .0031308 ? 12.92 * v : 1.055 * max(v, 0) ** (1 / 2.4) - .055, 0, 1)));
+      C *= .94;
+    }
+  }
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), text = c => "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+  // ---- after dark: light surfaces turn dark, dark words turn light, buttons keep their colour
+  function night(c, alpha, job) {
+    const [L, C, H] = lch(c); let M = L;
+    if (job === "shadow") return L < .8 || alpha < .5 ? c : rgb(.3, min(C, .03), H);
+    if (job === "fill") job = L < .7 || L > .985 ? "text" : "line";
+    if (job === "star") { if (L >= .7 && L < .93) return rgb(.5, min(C, .05), H); job = "text"; }  // faint on a light page: faint on a dark one
+    if (job === "text") M = L < .3 ? .93 : L < .7 ? .93 - (L - .3) * .85 : L;
+    else if (job === "line") M = alpha < .5 && L > .9 ? L : L < .62 ? max(L, .55) : .32 + max(0, .96 - L) * .5;
+    else if (L >= .62) M = alpha < .35 ? L : L >= .96 ? .205 + (L - .96) * 1.25 : .255 + (.96 - L);
+    else if (L < .4 && alpha > .25 && alpha <= .9) M = min(L, .13);
+    else if (L >= .2 && L < .36 && alpha > .9 && job !== "picture") M = .36 + (L - .2) * .1;
+    return M === L ? c : rgb(M, min(C * (job === "text" ? .9 : L >= .96 ? .55 : .75), job === "text" ? .13 : .055), H);
+  }
+  // ---- other colours: every shade keeps its brightness, so words stay readable, and takes the picked hue and strength
+  function family(css) {
+    const find = n => { const m = css.match(RegExp("--" + n + "\\s*:\\s*(#[0-9a-f]{6}|#[0-9a-f]{3})\\b", "i")); return m && (m[1].length < 7 ? "#" + [...m[1].slice(1)].map(x => x + x).join("") : m[1]).toLowerCase(); };
+    return {main: find("accent"), back: find("page") || find("bg")};
+  }
+  const apart = (a, b) => { const d = Math.abs(a - b) % 360; return min(d, 360 - d); };
+  function painter(own, pick) {
+    const part = k => own[k] && pick[k] && pick[k] !== own[k] ? {own: lch(hex(own[k])), to: lch(hex(pick[k]))} : null, main = part("main"), back = part("back"), done = new Map();
+    const move = (c, p) => {
+      const [L, C, H] = lch(c), grey = p.to[1] < .004, hue = grey ? H : p.to[2], s = grey ? 0 : min(max(C, p.own[1] < .012 ? p.to[1] * .5 : 0) * min(p.to[1] / max(p.own[1], .008), 3.6), .2), want = lum(c);
+      let lo = max(0, L - .14), hi = min(1, L + .14), out = c;
+      for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; out = rgb(m, s, hue); lum(out) < want ? (lo = m) : (hi = m); }
+      return out;
+    };
+    return c => {
+      const k = c.join(); if (done.has(k)) return done.get(k);
+      const [L, C, H] = lch(c); let o = c;
+      if (main && C >= .03 && apart(H, main.own[2]) <= 30) o = move(c, main);
+      else if (back && L >= .72 && C < .06 && (C < .004 ? L < .995 : apart(H, back.own[2]) <= 50)) o = move(c, back);
+      done.set(k, o); return o;
+    };
+  }
+  // ---- a stylesheet, read declaration by declaration
+  const PIECE = /\/\*[\s\S]*?\*\/|url\(\s*"[^"]*"\s*\)|url\(\s*'[^']*'\s*\)|url\([^)]*\)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[{};]/g;
+  const COLOUR = /url\([^)]*\)|#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|rgba?\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})(?:\s*[,/]\s*([\d.]+%?))?\s*\)|(?<![\w#.-])(?:white|black)(?![\w(-])/g;
+  const INKED = /((fill|stroke)=\\?["']%23)([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g;  // drawings kept inside a stylesheet
+  const has = v => v.search(COLOUR) >= 0;
+  function css(source, {dark = false, own = {}, pick = null} = {}) {
+    const paint = pick ? painter(own, pick) : null;
+    const swap = (value, job) => value.replace(COLOUR, (found, r, g, b, a) => {
+      if (found.startsWith("url(")) return found.includes("svg") ? found.replace(INKED, (_, a, k, h) => a + swap("#" + h, k === "fill" ? "surface" : "text").slice(1)) : found;
+      let c, alpha = 1, tail = "";
+      if (found === "white" || found === "black") c = found === "white" ? [255, 255, 255] : [0, 0, 0];
+      else if (found[0] === "#") { let d = found.slice(1); if (d.length < 5) d = [...d].map(x => x + x).join(""); c = hex("#" + d.slice(0, 6)); tail = d.slice(6); if (tail) alpha = parseInt(tail, 16) / 255; }
+      else { c = [r, g, b].map(v => min(255, +v)); if (a) alpha = a.endsWith("%") ? parseFloat(a) / 100 : +a; }
+      let o = paint && job !== "shadow" ? paint(c) : c; if (dark) o = night(o, alpha, job);
+      return o.join() === c.join() ? found : found.startsWith("rgb") ? `rgba(${o},${a || 1})` : text(o) + tail;
+    });
+    const names = (v, t) => dark ? v.replace(/var\(\s*(--[\w-]+)\s*(\)|,)/g, (_, n, e) => e === ")" ? `var(${n}${t},var(${n}))` : `var(${n}${t},`) : v;
+    const declare = (s, star) => {
+      const at = s.indexOf(":"); if (at < 0) return s;
+      const name = s.slice(0, at), value = s.slice(at + 1), prop = name.replace(/\/\*[\s\S]*?\*\//g, "").trim().toLowerCase();
+      if (value.includes("light-dark(")) return s;
+      if (prop.startsWith("--")) {
+        if (/\d(?:px|em)\b/.test(value)) return name + ":" + swap(value, "shadow");
+        if (!has(value) && !value.includes("var(")) return s;
+        const v = value.trimEnd(); return dark ? `${name}:${swap(v, "surface")};${prop}-tx:${names(swap(v, "text"), "-tx")};${prop}-ln:${names(swap(v, "line"), "-ln")};${prop}-fl:${names(swap(v, "fill"), "-fl")}` : name + ":" + swap(value, "surface");
+      }
+      if (/^(?:(?:-webkit-text-fill-|-webkit-text-stroke-|text-decoration-|caret-)?color|text-decoration)$/.test(prop)) return name + ":" + names(swap(value, star ? "star" : "text"), "-tx");
+      if (prop === "fill" || prop === "stroke") return name + ":" + names(swap(value, "fill"), "-fl");
+      if (/^(?:border|outline|column-rule|text-emphasis)/.test(prop)) return name + ":" + names(swap(value, "line"), "-ln");
+      if (/^(?:-webkit-)?(?:box-shadow|text-shadow|filter|backdrop-filter)$/.test(prop)) return name + ":" + swap(value, "shadow");
+      return /^(?:background|accent-color|scrollbar-color)/.test(prop) ? name + ":" + swap(value, value.includes("gradient(") ? "picture" : "surface") : s;
+    };
+    let out = "", start = 0, star = false;
+    for (const m of source.matchAll(PIECE)) {
+      if (m[0].length > 1) continue;
+      const part = source.slice(start, m.index); if (m[0] === "{") star = part.toLowerCase().includes("star"); out += (m[0] === "{" ? part : declare(part, star)) + m[0]; start = m.index + 1;
+    }
+    // Words coloured on the spot, style="color:var(--muted)", are pointed at the after-dark version too.
+    const spots = [...new Set([...out.matchAll(/(--[\w-]+)-tx:/g)].map(m => m[1]))].map(n => ['^="', '*=";', '*=" '].map(w => `[style${w}color:var(${n})"]`).join() + `{color:var(${n}-tx)!important}`).join("");
+    return out + source.slice(start) + (dark ? "\n:root{color-scheme:dark}" + spots + "\n" : "");
+  }
+  if (!page) return {css, family, night, lch};
+
+  // ---- what was chosen, and wearing it
+  const KEY = (root.dataset.code || "guide") + "-look-v1", host = () => window.GuideLookHost || null;  // set by a dashboard: {mode, main, back, guides}
+  const device = matchMedia("(prefers-color-scheme: dark)"), COLOR = /^#[0-9a-f]{6}$/;
+  let pick = {}, worn = "", own = {};
+  for (const read of [() => localStorage.getItem(KEY), () => root.dataset.lookDefault]) try { const p = JSON.parse(read()); if (p && typeof p === "object") { pick = p; break; } } catch {}  // a saved copy can bring a look of its own
+  const now = () => {
+    const h = host() || {}, mode = ["light", "dark", "auto"].includes(pick.mode) ? pick.mode : h.mode || "light";
+    const mine = COLOR.test(pick.main) && COLOR.test(pick.back) ? pick : pick.own ? null : h.guides && h.main ? h : null;
+    return {dark: mode === "dark" || (mode === "auto" && device.matches), main: mine && mine.main, back: mine && mine.back};
+  };
+  const styles = () => [...page.querySelectorAll("style:not([data-look]):not([data-look-keep])")];
+  function dress(el, look) {              // the worn copy sits right after the original, which is switched off
+    const next = el.nextElementSibling && el.nextElementSibling.hasAttribute("data-look") ? el.nextElementSibling : null;
+    if (!look.dark && !look.main) { if (next) next.remove(); if (el.dataset.lookMedia !== undefined) { el.dataset.lookMedia ? el.setAttribute("media", el.dataset.lookMedia) : el.removeAttribute("media"); delete el.dataset.lookMedia; } return; }
+    const copy = next || Object.assign(page.createElement("style")), was = el.dataset.lookMedia ?? (el.getAttribute("media") || "");
+    copy.setAttribute("data-look", ""); if (was) copy.setAttribute("media", was);
+    copy.textContent = css(el.textContent, {dark: look.dark, own, pick: look.main ? look : null});
+    if (!next) el.after(copy); el.dataset.lookMedia = was; el.setAttribute("media", "not all");
+  }
+  let extra = null;                       // shapes the page draws with a colour written on them
+  function drawn(look) {
+    if (extra) extra.remove(); extra = null; if (!look.dark && !look.main) return;
+    const found = new Set(); for (const s of page.querySelectorAll("script:not([type]),svg")) for (const m of (s.nodeName === "SCRIPT" ? s.textContent : s.outerHTML).matchAll(/(fill|stroke)=\\?["'](#[0-9a-fA-F]{3,8})\b/g)) found.add(m[1] + m[2].toLowerCase());
+    if (!found.size) return;
+    extra = page.createElement("style"); extra.setAttribute("data-look", ""); (page.head || root).append(extra);
+    extra.textContent = css([...found].map(f => { const k = f.split("#")[0], c = "#" + f.split("#")[1]; return `[${k}="${c}" i]{${k}:${c}}`; }).join(""), {dark: look.dark, own, pick: look.main ? look : null});
+  }
+  function wear(force) {
+    const look = now(), tag = JSON.stringify(look), all = styles(); if (!own.main) own = family(all.map(s => s.textContent).join("\n"));
+    if (tag !== worn || force) { for (const s of all) dress(s, look); drawn(look); } worn = tag; root.dataset.look = look.dark ? "dark" : "light";
+  }
+  function choose(change) {
+    pick = {...pick, ...change}; for (const k in pick) if (pick[k] == null) delete pick[k];
+    try { localStorage.setItem(KEY, JSON.stringify(pick)); } catch {}
+    wear(); page.dispatchEvent(new CustomEvent("guide-look"));
+  }
+  // Takes the worn copies out of a copy of the page, so what gets saved is the guide as it was written.
+  function clean(doc) {
+    doc.querySelectorAll("style[data-look]").forEach(s => s.remove());
+    doc.querySelectorAll("style[data-look-media]").forEach(s => { s.dataset.lookMedia ? s.setAttribute("media", s.dataset.lookMedia) : s.removeAttribute("media"); s.removeAttribute("data-look-media"); });
+    doc.removeAttribute && doc.removeAttribute("data-look"); return doc;
+  }
+  // ---- the window: in a corner of its own, so the page's styles and this one leave each other alone
+  let box = null;
+  function open() {
+    if (!box) {
+      const holder = page.createElement("div"); holder.setAttribute("data-look-holder", ""); const shade = holder.attachShadow({mode: "open"}); page.body.append(holder);
+      shade.innerHTML = `<style>:host{all:initial}dialog{width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;border:1px solid var(--l);border-radius:20px;padding:20px;background:var(--c);color:var(--i);font:15px/1.5 "Segoe UI",system-ui,sans-serif;box-shadow:0 18px 60px #0007;--c:#fffdf9;--p:#f7f0e7;--i:#1f2a2e;--m:#5f6669;--l:#e6dbcf}
+        dialog.d{color-scheme:dark;--c:#25272b;--p:#303338;--i:#f0ece7;--m:#b3b0ac;--l:#45484e}dialog::backdrop{background:#0009}h2{margin:0;font-size:20px}h3{margin:18px 0 8px;font-size:14px}p{margin:8px 0 0;font-size:13px;color:var(--m)}.t{display:flex;justify-content:space-between;align-items:center}
+        button{min-height:42px;padding:0 15px;border:1px solid var(--l);border-radius:11px;background:var(--c);color:inherit;font:600 14px "Segoe UI",system-ui,sans-serif;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #7aa7d8;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+        .s{display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--p)}.s button{flex:1;padding:0 6px;border-color:transparent;background:none}.s [aria-pressed=true]{background:var(--c);border-color:var(--l);box-shadow:0 1px 4px #0003}
+        .c{display:grid;grid-template-columns:1fr 1fr;gap:10px}.c label{display:flex;align-items:center;gap:11px;padding:9px 11px;border:1px solid var(--l);border-radius:13px;font-weight:600;font-size:14px;cursor:pointer}.c input{width:40px;height:36px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}.r{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}</style>
+        <dialog aria-labelledby="h"><div class="t"><h2 id="h">Dark mode and colours</h2><button type="button" data-x>Close</button></div><h3 id="a">Light or dark</h3><div class="s" role="group" aria-labelledby="a"></div>
+        <div class="k"><h3>Colours of this guide</h3><div class="c"><label><input type="color" data-k="main">Main colour</label><label><input type="color" data-k="back">Background</label></div><p>Shades are adjusted so words stay easy to read.</p><div class="r"><button type="button" data-own>This guide’s own colours</button><button type="button" data-dash>My dashboard’s colours</button></div></div></dialog>`;
+      box = shade.querySelector("dialog"); const q = s => box.querySelector(s);
+      const paint = () => {
+        const h = host(), look = now(), mode = pick.mode || (h ? "" : "light");
+        q(".s").innerHTML = [...(h ? [["", "Dashboard"]] : []), ["light", "Light"], ["dark", "Dark"], ["auto", "Device"]].map(([k, n]) => `<button type="button" data-m="${k}" aria-pressed="${mode === k}">${n}</button>`).join("");
+        box.classList.toggle("d", look.dark); q(".k").hidden = !own.main || !own.back; for (const i of box.querySelectorAll("[data-k]")) if (box.getRootNode().activeElement !== i) i.value = look[i.dataset.k] || own[i.dataset.k] || "#000000";
+        q("[data-own]").disabled = !look.main; q("[data-dash]").hidden = !(h && h.main);
+      };
+      box.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (e.target === box || (b && b.dataset.x !== undefined)) return box.close(); if (!b) return;
+        if (b.dataset.m !== undefined) { choose({mode: b.dataset.m || null}); q(`[data-m="${b.dataset.m}"]`).focus(); }
+        else if (b.dataset.own !== undefined) choose({main: null, back: null, own: host() && host().guides ? true : null}); else if (b.dataset.dash !== undefined) choose({main: host().main, back: host().back, own: null});
+      });
+      addEventListener("keydown", e => { if (box.open) e.stopPropagation(); }, true);  // keys belong to this window while it is open
+      let wait; const colours = () => choose({own: null, ...Object.fromEntries([...box.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value]))});
+      box.addEventListener("input", e => { if (e.target.dataset.k) { clearTimeout(wait); wait = setTimeout(colours, 80); } });
+      page.addEventListener("guide-look", paint); box.paint = paint;
+    }
+    box.getRootNode().host.inert = false; box.paint(); if (!box.open) box.showModal();  // a guide's own window may have switched the rest of the page off
+  }
+  device.addEventListener?.("change", () => { wear(); page.dispatchEvent(new CustomEvent("guide-look")); });
+  page.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-look-open]")) open(); });
+  // Styles are dressed as they arrive, so a dark guide never flashes white. Once the page is read, only new ones are looked at.
+  addEventListener("message", e => { if (parent !== window && e.source === parent && e.data && e.data.kind === "your-media-dashboard-look-open-v1") open(); });
+  if (page.readyState === "loading") page.addEventListener("DOMContentLoaded", () => { own = {}; wear(true); });
+  wear(true); new MutationObserver(list => { if (list.some(m => [...m.addedNodes].some(n => n.nodeName === "STYLE" && !n.hasAttribute("data-look")))) { own = {}; wear(true); } }).observe(root, {childList: true, subtree: true});
+  return {open, css, clean, choose, state: () => ({...now(), pick: {...pick}}), family: () => ({...own})};
+})();
+/* ===== LOOK END ===== */
+
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev"), msgEl = $("art-msg");
+  // How a banner looks before anyone touches it. A saved banner only keeps what differs.
+  const BASE = {tone: "dark", edge: "blur", blur: 0, light: 100, colour: 100, side: "left", shade: 82, reach: 68, tint: "", sx: 78, sy: 50, ss: 45, clear: 0, dim: 0, glow: 0,
+    lx: 0, ly: 50, ls: 100, look: "as", shadow: 45, halo: "dark", fade: 100};
+  let art = {}, set = {...BASE};                 // art = what the page has; set and the rest are the draft in the window
+  let img = null, tiny = null, pos = null, auto = null, logo = null, fresh = null, busy = false, tab = "wall";
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v));
+  const tidy = s => { const o = {...BASE}; for (const k in BASE) if (s && typeof s[k] === typeof BASE[k] && (typeof s[k] === "string" ? /^[#\w]{0,8}$/.test(s[k]) : isFinite(s[k]))) o[k] = s[k]; return o; };
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  // ---- showing it. The same code paints the banner and both previews.
+  const dark = s => s.tone === "auto" ? GuideLook.state().dark : s.tone !== "light";
+  const ink = (s, a) => { const c = /^#[0-9a-f]{6}$/i.test(s.tint) ? [1, 3, 5].map(i => parseInt(s.tint.slice(i, i + 2), 16)) : dark(s) ? [0, 0, 0] : [255, 253, 249]; return `rgba(${c},${Math.round(a * 1000) / 1000})`; };
+  function place(s, w, h) {                       // narrow screens see part of the picture: keep the spotlight in it
+    const v = Math.min(1, w / h / (W / H)), at = v >= 1 ? 1 : clamp((s.sx / 100 - v / 2) / (1 - v), 0, 1);
+    return {at, x: (s.sx / 100 - at * (1 - v)) / v * 100, r: h * (.25 + s.ss / 60)};
+  }
+  function dress(el, s, w, h, picture) {          // el = {frame, wall, glow, shade, box}
+    const {at, x, r} = place(s, w, h), k = s.shade / 100, d = dark(s), R = s.reach, spot = `${x}% ${s.sy}%`;
+    const slope = to => `linear-gradient(${to},${ink(s, k)} 0%,${ink(s, k * .756)} ${R * .47}%,${ink(s, k * .22)} ${R * .824}%,${ink(s, 0)} ${R}%)`;
+    const sides = {left: ["90deg"], right: ["270deg"], both: ["90deg", "270deg"], bottom: ["0deg"], top: ["180deg"]}[s.side] || ["90deg"];
+    el.frame.style.background = d ? "#0b0b0d" : "#f6f0e8";
+    if (picture) { picture.style.objectPosition = `${at * 100}% 50%`; picture.style.filter = s.blur || s.light !== 100 || s.colour !== 100 ? `blur(${s.blur * h / 300 / 2}px) brightness(${s.light}%) saturate(${s.colour}%)` : ""; picture.style.transform = s.blur ? `scale(${1 + s.blur / 300})` : ""; }
+    el.wall.style.backgroundImage = picture ? "none" : d ? "" : "radial-gradient(ellipse 46% 120% at 82% 50%,rgba(163,48,79,.16),transparent 72%),linear-gradient(100deg,#fbf6ef,#f1e4d8)";
+    el.glow.style.background = s.glow ? `radial-gradient(ellipse ${r * 1.15}px ${r * 1.25}px at ${spot},rgba(255,246,226,${s.glow / 130}),rgba(255,246,226,0) 100%)` : "none";
+    el.shade.style.background = [...(s.dim ? [`radial-gradient(ellipse ${r * 1.9}px ${r * 1.9}px at ${spot},${ink(s, 0)} 38%,${ink(s, s.dim / 100)} 100%)`] : []), ...sides.map(slope)].join(",");
+    const m = s.clear ? `radial-gradient(ellipse ${r}px ${r * 1.1}px at ${spot},rgba(0,0,0,${1 - s.clear / 100}) 35%,#000 100%)` : "";
+    el.shade.style.maskImage = m; el.shade.style.webkitMaskImage = m;
+    const b = el.box, o = b.firstElementChild; b.classList.add("art-lg");
+    for (const [n, v] of [["--lx", s.lx / 100], ["--ly", s.ly / 100], ["--ls", s.ls / 100]]) b.style.setProperty(n, v);
+    if (!o) return;
+    const c = s.halo === "light" ? "255,255,255" : "0,0,0", q = s.shadow, cast = q ? ` drop-shadow(0 ${s.halo === "light" ? 0 : 2}px ${4 + q * .133}px rgba(${c},${q / 100}))` + (q > 70 ? ` drop-shadow(0 0 ${q / 8}px rgba(${c},${(q - 60) / 60}))` : "") : "";
+    o.style.filter = (s.look === "white" ? "brightness(0) invert(1)" : s.look === "black" ? "brightness(0)" : "") + cast || "none"; o.style.opacity = s.fade / 100;
+    if (o.className === "hero-name") o.style.color = d ? "#f6efe9" : "#1f2a2e";
+  }
+  const name = logo => { const el = document.createElement(logo ? "img" : "span"); if (logo) { el.src = logo; el.alt = GAME; el.draggable = false; } else { el.className = "hero-name"; el.textContent = GAME; } return el; };
+  const parts = {frame: hero, wall: hero.querySelector(".hero-art"), shade: hero.querySelector(".hero-shade"), box: hero.querySelector(".hero-logo"), glow: document.createElement("i")};
+  let shown = null, turn = 0;                     // the banner's own canvas
+  const fit = () => { const s = tidy(art.set); dress(parts, s, hero.clientWidth || 1000, hero.clientHeight || 300, shown); const d = dark(s), b = hero.querySelector(".hero-import"); if (b) b.style.cssText = d ? "" : "color:#1f2a2e;background:rgba(255,255,255,.66);border-color:rgba(31,42,46,.35)"; };
+  async function show(a) {
+    const mine = ++turn; art = a; parts.box.replaceChildren(name(a.logo)); hero.classList.toggle("has-wall", !!a.wall);
+    if (!a.wall) { shown = null; parts.wall.replaceChildren(parts.glow); return fit(); }
+    fit();
+    try { const i = await picture(a.wall), c = canvas(W, H); if (mine !== turn) return; const s = tidy(a.set), full = s.edge === "fill"; draw(c, i, s_at(a) ? unpack(a.set.at, i.c, full) : first(i, false, full), s); shown = c; parts.wall.replaceChildren(c, parts.glow); fit(); } catch {}
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function picture(url) {                   // a saved wallpaper, ready to draw
+    const i = new Image(); i.src = url; await i.decode(); const c = canvas(i.naturalWidth, i.naturalHeight); c.getContext("2d").drawImage(i, 0, 0); return ready(c);
+  }
+  function ready(c) {
+    const t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+    return {c, tiny: t, auto: measure(c)};
+  }
+  async function read(file, most) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, most / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  // full: the picture always covers the whole banner. Otherwise there can be room on its left, which draw() fills.
+  const covers = () => set.edge === "fill", s_at = a => a.set && a.set.at;
+  const limits = (z, c = img, full = covers()) => { const w = c.width * z, h = c.height * z; return {w, h, x0: W - w, x1: full ? 0 : Math.max(0, W - w) + 700, y0: H - h, y1: 0}; };
+  const zMin = (c = img, full = covers()) => full ? Math.max(W / c.width, H / c.height) : H / c.height, zMax = (c = img) => 3 * Math.max(W / c.width, H / c.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  const held = (p, c = img, full = covers()) => { const z = clamp(p.z, zMin(c, full), zMax(c)), l = limits(z, c, full); return {z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip}; };
+  // A place is kept in parts of the banner, so it stays true whatever size the picture is.
+  const pack = (p, c) => ({x: +(p.x / W).toFixed(4), y: +(p.y / H).toFixed(4), w: +(c.width * p.z / W).toFixed(4), flip: p.flip});
+  const unpack = (a, c, full) => held({x: +a.x * W || 0, y: +a.y * H || 0, z: (+a.w || 1) * W / c.width, flip: a.flip === true}, c, full);
+  function first({c, auto}, flip, full) {               // a good starting place: the subject near the right. Older banners fill it exactly
+    if (Math.abs(c.width / c.height - W / H) < .05) return held({z: W / c.width, x: 0, y: 0, flip}, c, full);
+    const z = Math.max(zMin(c, full), Math.min(W / c.width, 1.5 * zMin(c, full))), f = flip ? 1 - auto.fx : auto.fx;
+    return held({z, x: W * .78 - f * c.width * z, y: H / 2 - auto.fy * c.height * z, flip}, c, full);
+  }
+  function draw(c, {c: img, tiny}, pos, s = set) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    const plain = s.edge === "plain"; g.fillStyle = plain ? ink(s, 1) : "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      if (!plain) { g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore(); }
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      if (!plain) put(g, tiny, x);                                                   // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- the window: two previews, and four tabs of controls. Each control is [key, label, from, to] or [key, label, choices]
+  const TABS = {
+    wall: ["Picture", [["edge", "Beside the picture", {blur: "Blurred copy", plain: "Plain colour", fill: "No gap"}], ["px", "Left and right", 0, 1000], ["py", "Up and down", 0, 1000], ["pz", "Zoom", 0, 1000], ["blur", "Blur", 0, 40], ["light", "Brightness", 30, 160], ["colour", "Colour", 0, 180]]],
+    logo: ["Logo", [["lx", "Left and right", 0, 100], ["ly", "Up and down", 0, 100], ["ls", "Size", 30, 200], ["look", "Colour", {as: "As it is", white: "White", black: "Black"}], ["shadow", "Shadow", 0, 100], ["halo", "Shadow is", {dark: "Dark", light: "A light glow"}], ["fade", "Opacity", 10, 100]]],
+    shade: ["Shading", [["tone", "Banner", {dark: "Dark", light: "Light", auto: "Same as the guide"}], ["side", "Gradient from", {left: "Left", right: "Right", both: "Both", bottom: "Bottom", top: "Top"}], ["shade", "Strength", 0, 100], ["reach", "Reach", 15, 130], ["tint", "Gradient colour", "color"]]],
+    spot: ["Spotlight", [["who", "The character is", {l: "On the left", m: "In the middle", r: "On the right"}], ["sx", "Left and right", 0, 100], ["sy", "Up and down", 0, 100], ["ss", "Size", 10, 100], ["clear", "Clear the shading", 0, 100], ["dim", "Darken around it", 0, 90], ["glow", "Light it up", 0, 100]]]
+  };
+  const WHO = {l: {sx: 24, side: "right", lx: 100}, m: {sx: 50, side: "left", lx: 0}, r: {sx: 78, side: "left", lx: 0}};
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  const views = [[prev, 1000, 300], [$("art-prev-m"), 350, 240]].map(([view, w, h]) => {
+    const frame = document.createElement("div"); frame.className = "art-stage" + (w < 500 ? " small" : ""); frame.innerHTML = "<div></div><div></div><div></div>"; view.replaceChildren(frame);
+    const [wall, shade, box] = frame.children, glow = document.createElement("i"), c = canvas(1000, 300), ring = document.createElement("div"); ring.className = "art-ring"; ring.hidden = true; if (w > 500) view.append(ring);
+    wall.style.background = getComputedStyle(parts.wall).background; wall.style.backgroundImage = "none"; return {view, w, h, c, ring, frame, wall, shade, box, glow};
+  });
+  const track = {                                 // the picture's place, as sliders
+    get px() { const l = limits(pos.z); return at(pos.x, l.x0, l.x1); }, set px(v) { const l = limits(pos.z); pos = held({...pos, x: l.x0 + (l.x1 - l.x0) * v / 1000}); },
+    get py() { const l = limits(pos.z); return at(pos.y, l.y1, l.y0); }, set py(v) { const l = limits(pos.z); pos = held({...pos, y: l.y1 + (l.y0 - l.y1) * v / 1000}); },
+    get pz() { return at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax())); },
+    set pz(v) { const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * v / 1000), r = z / pos.z, fx = W * set.sx / 100; pos = held({...pos, z, x: fx - (fx - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r}); }  // about the spotlight
+  };
+  const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+  function render(moved) {
+    for (const v of views) {
+      const k = v.view.clientWidth / v.w; v.frame.style.transform = `scale(${k})`;
+      if (img && moved !== false) draw(v.c, {c: img, tiny}, pos);
+      const now = v.box.firstElementChild, want = logo || GAME; if (!now || now.dataset.is !== want.slice(0, 200) + want.length) { const n = name(logo); n.dataset.is = want.slice(0, 200) + want.length; v.box.replaceChildren(n); }
+      v.wall.replaceChildren(...(img ? [v.c] : []), v.glow); dress(v, set, v.w, v.h, img ? v.c : null); if (!img && dark(set)) v.wall.style.backgroundImage = EMPTY;
+      const p = place(set, v.w, v.h); v.ring.hidden = tab !== "spot"; v.ring.style.cssText = `left:${p.x}%;top:${set.sy}%;width:${p.r * 1.5 * k}px;height:${p.r * 1.65 * k}px`;
+    }
+  }
+  const EMPTY = getComputedStyle(parts.wall).backgroundImage;
+  function controls() {
+    $("art-tabs").innerHTML = Object.entries(TABS).map(([k, [n]]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${n}</button>`).join("");
+    const no = tab === "wall" && !img; dlg.querySelector('[data-art="reset"]').hidden = no;
+    $("art-ctl").innerHTML = no ? "" : TABS[tab][1].map(([k, n, a, b]) => {
+      const v = k[0] === "p" ? track[k] : set[k];
+      if (a === "color") return `<label for="art-${k}">${n}</label><div class="art-row"><input type="color" id="art-${k}" data-set="${k}" value="${v || (dark(set) ? "#000000" : "#fffdf9")}"><button class="art-btn" type="button" data-pick="${k}" data-value="" ${v ? "" : "disabled"}>Automatic</button></div>`;
+      if (typeof a === "object") return `<span id="art-${k}-n">${n}</span><div class="art-opts" role="group" aria-labelledby="art-${k}-n">${Object.entries(a).map(([o, t]) => `<button type="button" data-pick="${k}" data-value="${o}" aria-pressed="${k === "who" ? Object.entries(WHO[o]).every(([x, y]) => set[x] === y) : v === o}">${t}</button>`).join("")}</div>`;
+      return `<label for="art-${k}">${n}</label><input type="range" id="art-${k}" data-set="${k}" min="${a}" max="${b}" value="${v}">`;
+    }).join("") + (tab === "wall" && !no ? '<span></span><div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button></div>' : "");
+  }
+  function sync() { for (const i of $("art-ctl").querySelectorAll("input[type=range]")) if (i !== document.activeElement || grab) i.value = i.dataset.set[0] === "p" ? track[i.dataset.set] : set[i.dataset.set]; }
+  function paint() {
+    dlg.querySelector('[data-art="embed"]').disabled = busy; prev.classList.add("can-drag");
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo || art.set);
+    controls(); render();
+  }
+  const HINT = {wall: "Drag the picture in the preview, or use the sliders. Where it doesn’t reach the left side, you choose what goes there.", logo: "Drag the logo anywhere in the banner.", shade: "The gradient keeps the logo readable. Turn it down, turn it round, or make the banner light.", spot: "Press or drag in the preview to put the spotlight on the character. Phones follow it too."};
+  function go(t) { tab = t; controls(); render(false); say(t === "wall" && !img ? "Choose a wallpaper first." : HINT[t]); }
+  async function open() {
+    img = tiny = pos = fresh = null; logo = art.logo || null; set = tidy(art.set); busy = false; tab = "wall";
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    if (!dlg.open) dlg.showModal(); paint(); say(art.wall ? HINT.wall : "Pick either one, or both. You can come back and change them at any time.");
+    if (art.wall) try { const i = await picture(art.wall); if (!img) { ({c: img, tiny, auto} = i); pos = art.set && art.set.at ? unpack(art.set.at, img) : first(i); paint(); } } catch {}
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file, kind === "wall" ? 2560 : 4000);
+      if (kind === "wall") { const i = ready(c); ({c: img, tiny, auto} = i); fresh = c; pos = first(i); tab = "wall"; paint(); say("Drag the picture so the character sits clear of the logo. Then try the other tabs."); }
+      else { const r = trimLogo(c); logo = r.url; tab = "logo"; paint(); say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Drag the logo anywhere in the banner. You can turn it white or black too."); }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    GuideLook.clean(doc); const look = GuideLook.state().pick; if (Object.keys(look).length) doc.dataset.lookDefault = JSON.stringify(look);
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy) return;
+    busy = true; dlg.querySelector('[data-art="embed"]').disabled = true;
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (fresh) { let q = .86; do a.wall = fresh.toDataURL("image/jpeg", q); while (a.wall.length > 3.4e6 && (q -= .12) > .4); } else if (img && art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const own = Object.fromEntries(Object.entries(set).filter(([k, v]) => BASE[k] !== v)); if (img) own.at = pack(pos, img); if (Object.keys(own).length) a.set = own;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    fresh = null; busy = false; dlg.querySelector('[data-art="embed"]').disabled = false; dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo || art.set);
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; await open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const x = W * 2 * set.sx / 100 - pos.x - img.width * pos.z; pos = held({...pos, flip: !pos.flip, x}); sync(); render(); }  // keeps the subject under the spotlight
+    else if (act === "reset") { for (const [k] of TABS[tab][1]) if (k in BASE) set[k] = BASE[k]; if (tab === "wall") pos = first({c: img, auto}); controls(); render(); }
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  dlg.addEventListener("click", e => {
+    const t = e.target.closest("[data-tab]"), b = e.target.closest("[data-pick]"); if (t) { go(t.dataset.tab); dlg.querySelector(`[data-tab="${tab}"]`).focus(); } if (!b) return;
+    if (b.dataset.pick === "who") Object.assign(set, WHO[b.dataset.value], {clear: set.clear || 70}); else set[b.dataset.pick] = b.dataset.value;
+    if (img && b.dataset.pick === "edge") { const p = held(pos); pos = p.z === pos.z ? p : first({c: img, auto}, pos.flip); }  // zoomed in to cover it: find the subject again
+    controls(); render(b.dataset.pick === "edge" || set.edge === "plain"); dlg.querySelector(`[data-pick="${b.dataset.pick}"][data-value="${b.dataset.value}"]`)?.focus();
+  });
+  dlg.addEventListener("input", e => {
+    const k = e.target.dataset.set; if (!k) return;
+    if (k[0] === "p") { track[k] = +e.target.value; sync(); render(); } else { set[k] = e.target.type === "color" ? e.target.value : +e.target.value; render(k === "tint" && set.edge === "plain"); const b = dlg.querySelector('[data-pick="tint"]'); if (k === "tint" && b) b.disabled = false; }
+  });
+  // Dragging in the preview moves whatever the open tab is about. Pressing on the logo always takes the logo.
+  let grab = null;
+  prev.addEventListener("pointerdown", e => {
+    const b = prev.getBoundingClientRect(), l = views[0].box.firstElementChild.getBoundingClientRect(), on = e.clientX >= l.left && e.clientX <= l.right && e.clientY >= l.top && e.clientY <= l.bottom;
+    if (on && tab !== "spot" && tab !== "logo") go("logo"); if (tab === "shade") go(img ? "wall" : "logo"); if (tab === "wall" && !img) return;
+    grab = {x: e.clientX, y: e.clientY, p: pos, s: {...set}, b, l}; try { prev.setPointerCapture(e.pointerId); } catch {}
+    if (tab === "spot") drag(e); e.preventDefault();
+  });
+  function drag(e) {
+    const {b, l, p, s} = grab, dx = e.clientX - grab.x, dy = e.clientY - grab.y, k = b.width / 1000, R = v => Math.round(clamp(v, 0, 100) * 10) / 10;
+    if (tab === "wall") pos = held({...p, x: p.x + dx * W / b.width, y: p.y + dy * W / b.width});
+    else if (tab === "spot") { set.sx = R((e.clientX - b.left) / b.width * 100); set.sy = R((e.clientY - b.top) / b.height * 100); }
+    else { set.lx = R(s.lx + dx / Math.max(1, b.width - 80 * k - l.width) * 100); const room = b.height - 40 * k - l.height; set.ly = Math.abs(room) < 4 ? s.ly : R(s.ly + dy / room * 100); if (Math.abs(set.ly - 50) < 2.5) set.ly = 50; }
+    sync(); render(tab === "wall");
+  }
+  prev.addEventListener("pointermove", e => { if (grab) drag(e); });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => { if (!grab) return; grab = null; if (tab === "spot") controls(); });
+  addEventListener("resize", () => { fit(); if (dlg.open) render(false); });
+  document.addEventListener("guide-look", () => { fit(); if (dlg.open) render(false); });
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo, set: {...art.set}})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+
+/* ===== ROME: TOTAL WAR TRACKER ===== */
+(() => {
+"use strict";
+const KEY = "rtw-tracker-v1", TOTAL = 1000, GRADES = ["", "Easy", "Medium", "Hard", "Very Hard"];
+const ACHIEVEMENTS = [
+{id:"rtw-ach-0001",title:"Training Tunic",desc:"Finish the Prologue",points:8,toast:"You can now tell a spear from a sandal. The real map is bigger and nobody on it is on your side.",cat:"The Road to Rome",part:"base",secret:false,req:{"ids":["rtw-prologue"],"min":1,"need":1}},
+{id:"rtw-ach-0002",title:"Fifteen Men's Mortgage",desc:"Hold 15 Provinces as Any House",points:8,toast:"Fifteen sets of roads to fix and fifteen governors who would like a word. This is what winning looks like, apparently.",cat:"The Road to Rome",part:"base",secret:false,req:{"ids":["rtw-road-15"],"min":1,"need":1}},
+{id:"rtw-ach-0003",title:"Et Tu, Senate?",desc:"Break With the Senate",points:12,toast:"Years of fetching their ports and alliances, and this is the thanks. Still, you never did like the togas.",cat:"The Road to Rome",part:"base",secret:true,safe:"The Road to Rome, step 2",safeDesc:"Reach the Turning Point",req:{"ids":["rtw-road-break"],"min":1,"need":1}},
+{id:"rtw-ach-0004",title:"All Roads, One Address",desc:"Capture Rome",points:20,toast:"You have invaded your own capital. Family dinners are going to be tense.",cat:"The Road to Rome",part:"base",secret:true,safe:"The Road to Rome, step 3",safeDesc:"Take the City the Campaign Asks For",req:{"ids":["rtw-road-rome"],"min":1,"need":1}},
+{id:"rtw-ach-0005",title:"Imperator? I Hardly Know Her",desc:"Complete the Road to Rome and Win the Long Campaign as Any House",points:100,toast:"Fifty provinces and a throne. The Republic lasted centuries and you got through it in a few long weekends. Hail, you magnificent menace.",cat:"The Road to Rome",part:"base",secret:true,safe:"The end of the road",safeDesc:"Win the Long Campaign as Any House",req:{"ids":["rtw-road-15","rtw-road-break","rtw-road-rome","rtw-road-imperator"],"min":1,"need":4}},
+{id:"rtw-ach-0006",title:"Segesta Do It",desc:"Take Segesta as the Julii",points:6,toast:"A small town, slightly surprised. Everyone starts somewhere, and you started by kicking a door in.",cat:"The Three Houses",part:"base",secret:true,safe:"Julii: opening conquest",safeDesc:"Make the Julii' First Conquest",req:{"ids":["rtw-julii-first"],"min":1,"need":1}},
+{id:"rtw-ach-0007",title:"Gaul Bladder Removed",desc:"See Off Gaul as the Julii",points:10,toast:"That is the noisy bit to the north dealt with. Very peaceful up there now. Suspiciously so.",cat:"The Three Houses",part:"base",secret:true,safe:"Julii: family enemy",safeDesc:"See Off the Julii' Named Rivals",req:{"ids":["rtw-julii-rivals"],"min":1,"need":1}},
+{id:"rtw-ach-0008",title:"Julii Noted",desc:"Win a Campaign as the Julii",points:14,toast:"The red team wins. Somewhere a young Caesar is taking notes, and that will be fine.",cat:"The Three Houses",part:"base",secret:true,safe:"Julii: victory",safeDesc:"Win a Campaign as the Julii",req:{"ids":["rtw-julii-win"],"min":1,"need":1}},
+{id:"rtw-ach-0009",title:"Houston, We Have Apollonia",desc:"Take Apollonia as the Brutii",points:6,toast:"One short boat trip and you own a slice of the other side. Beats a fridge magnet.",cat:"The Three Houses",part:"base",secret:true,safe:"Brutii: opening conquest",safeDesc:"Make the Brutii' First Conquest",req:{"ids":["rtw-brutii-first"],"min":1,"need":1}},
+{id:"rtw-ach-0010",title:"Beware of Romans Bearing Swords",desc:"See Off Macedon and the Greek Cities as the Brutii",points:10,toast:"The birthplace of democracy did not get a vote on this one. Lovely columns, though.",cat:"The Three Houses",part:"base",secret:true,safe:"Brutii: family enemy",safeDesc:"See Off the Brutii' Named Rivals",req:{"ids":["rtw-brutii-rivals"],"min":1,"need":1}},
+{id:"rtw-ach-0011",title:"You Brute",desc:"Win a Campaign as the Brutii",points:14,toast:"Green looks good on a map, especially when there is this much of it. Subtle as a brick, but it worked.",cat:"The Three Houses",part:"base",secret:true,safe:"Brutii: victory",safeDesc:"Win a Campaign as the Brutii",req:{"ids":["rtw-brutii-win"],"min":1,"need":1}},
+{id:"rtw-ach-0012",title:"Syracuse for Yourself",desc:"Take Syracuse as the Scipii",points:6,toast:"Archimedes lived here. He would have liked a bit more notice.",cat:"The Three Houses",part:"base",secret:true,safe:"Scipii: opening conquest",safeDesc:"Make the Scipii' First Conquest",req:{"ids":["rtw-scipii-first"],"min":1,"need":1}},
+{id:"rtw-ach-0013",title:"Carthage Must Be Deleted",desc:"See Off Carthage and Numidia as the Scipii",points:10,toast:"Cato can finally stop ending every speech the same way. Think of the time you have saved him.",cat:"The Three Houses",part:"base",secret:true,safe:"Scipii: family enemy",safeDesc:"See Off the Scipii' Named Rivals",req:{"ids":["rtw-scipii-rivals"],"min":1,"need":1}},
+{id:"rtw-ach-0014",title:"Scipii Dee Doo Dah",desc:"Win a Campaign as the Scipii",points:14,toast:"From one island to the whole lot. Not bad for the House everyone forgets to mention second.",cat:"The Three Houses",part:"base",secret:true,safe:"Scipii: victory",safeDesc:"Win a Campaign as the Scipii",req:{"ids":["rtw-scipii-win"],"min":1,"need":1}},
+{id:"rtw-ach-0015",title:"Full House",desc:"Win a Campaign as All Three Houses",points:20,toast:"Three families, one winner each time, and it was always you. They must dread the seating plan.",cat:"The Three Houses",part:"base",secret:true,safe:"The Three Houses: the set",safeDesc:"Win With All Three Houses",req:{"ids":["rtw-julii-win","rtw-brutii-win","rtw-scipii-win"],"min":1,"need":3}},
+{id:"rtw-ach-0016",title:"Punic Display of Affection",desc:"Win a Campaign as Carthage",points:17,toast:"History said no. You said elephants. History is reconsidering its position.",cat:"The Other Endings",part:"base",secret:true,safe:"Carthage: victory",safeDesc:"Win a Campaign as Carthage",req:{"ids":["rtw-carthage-win"],"min":1,"need":1}},
+{id:"rtw-ach-0017",title:"Nile Be Back",desc:"Win a Campaign as Egypt",points:15,toast:"An empire built on bronze, sand and good farmland. The cats are insufferable about it.",cat:"The Other Endings",part:"base",secret:true,safe:"Egypt: victory",safeDesc:"Win a Campaign as Egypt",req:{"ids":["rtw-egypt-win"],"min":1,"need":1}},
+{id:"rtw-ach-0018",title:"Seleucid Dreams",desc:"Win a Campaign as the Seleucid Empire",points:19,toast:"Everyone around you wanted a piece. Now you have all the pieces and a slight twitch.",cat:"The Other Endings",part:"base",secret:true,safe:"Seleucid Empire: victory",safeDesc:"Win a Campaign as the Seleucid Empire",req:{"ids":["rtw-seleucid-win"],"min":1,"need":1}},
+{id:"rtw-ach-0019",title:"Greece Is the Word",desc:"Win a Campaign as the Greek Cities",points:19,toast:"A handful of towns that could barely agree on lunch now run the place. Somebody is going to write a very long poem.",cat:"The Other Endings",part:"base",secret:true,safe:"Greek Cities: victory",safeDesc:"Win a Campaign as the Greek Cities",req:{"ids":["rtw-greek-win"],"min":1,"need":1}},
+{id:"rtw-ach-0020",title:"The Gaul of It",desc:"Win a Campaign as Gaul",points:17,toast:"Not one village holding out but the whole country charging. Sing, by all means, but keep it to one verse.",cat:"The Other Endings",part:"base",secret:true,safe:"Gaul: victory",safeDesc:"Win a Campaign as Gaul",req:{"ids":["rtw-gaul-win"],"min":1,"need":1}},
+{id:"rtw-ach-0021",title:"Wurst Case Scenario",desc:"Win a Campaign as Germania",points:16,toast:"They came out of the woods and did not go back in. The woods are relieved.",cat:"The Other Endings",part:"base",secret:true,safe:"Germania: victory",safeDesc:"Win a Campaign as Germania",req:{"ids":["rtw-germania-win"],"min":1,"need":1}},
+{id:"rtw-ach-0022",title:"Blue Britannia",desc:"Win a Campaign as Britannia",points:16,toast:"Painted blue, driving on whichever side you fancy, in charge of everything. It will never catch on.",cat:"The Other Endings",part:"base",secret:true,safe:"Britannia: victory",safeDesc:"Win a Campaign as Britannia",req:{"ids":["rtw-britannia-win"],"min":1,"need":1}},
+{id:"rtw-ach-0023",title:"A Parting Shot",desc:"Win a Campaign as Parthia",points:17,toast:"You won the world while apparently riding away from it. Infuriating to face and delightful to watch.",cat:"The Other Endings",part:"base",secret:true,safe:"Parthia: victory",safeDesc:"Win a Campaign as Parthia",req:{"ids":["rtw-parthia-win"],"min":1,"need":1}},
+{id:"rtw-ach-0024",title:"Eleven Angry Men",desc:"Win the Imperial Campaign as Every Playable Faction",points:36,toast:"Eleven ways to end the ancient world and you have done the lot. The map would like to be left alone now. So, possibly, would your family.",cat:"The Other Endings",part:"base",secret:true,safe:"Every ending",safeDesc:"Win the Imperial Campaign as Every Playable Faction",req:{"ids":["rtw-julii-win","rtw-brutii-win","rtw-scipii-win","rtw-carthage-win","rtw-egypt-win","rtw-seleucid-win","rtw-greek-win","rtw-gaul-win","rtw-germania-win","rtw-britannia-win","rtw-parthia-win"],"min":1,"need":11}},
+{id:"rtw-ach-0025",title:"Scipii Hollow",desc:"See Off the Scipii and Spain as Carthage",points:5,toast:"One Roman House short and a lot of Spanish silver to the good. Hannibal's dad would be proud.",cat:"Faction Rivals",part:"base",secret:false,req:{"ids":["rtw-carthage-rivals"],"min":1,"need":1}},
+{id:"rtw-ach-0026",title:"Pharaoh Enough",desc:"See Off Armenia and the Seleucid Empire as Egypt",points:5,toast:"Two neighbours gone. The desert is quiet and the pyramids have better sightlines.",cat:"Faction Rivals",part:"base",secret:false,req:{"ids":["rtw-egypt-rivals"],"min":1,"need":1}},
+{id:"rtw-ach-0027",title:"De-Nile",desc:"See Off Egypt as the Seleucid Empire",points:5,toast:"They insisted it was not happening right up to the end. You had to admire the commitment.",cat:"Faction Rivals",part:"base",secret:false,req:{"ids":["rtw-seleucid-rivals"],"min":1,"need":1}},
+{id:"rtw-ach-0028",title:"Phalanx for Nothing",desc:"See Off Macedon and Thrace as the Greek Cities",points:5,toast:"Centuries of argument, settled with very long sticks.",cat:"Faction Rivals",part:"base",secret:false,req:{"ids":["rtw-greek-rivals"],"min":1,"need":1}},
+{id:"rtw-ach-0029",title:"Moustache Rides Out",desc:"See Off Gaul's Named Rivals",points:5,toast:"Everyone on the list has been crossed off it. The list was bark, but the point stands.",cat:"Faction Rivals",part:"base",secret:false,req:{"ids":["rtw-gaul-rivals"],"min":1,"need":1}},
+{id:"rtw-ach-0030",title:"Barking Up Every Tree",desc:"See Off Dacia and Scythia as Germania",points:5,toast:"The east is quiet. Even the wolves have moved somewhere calmer.",cat:"Faction Rivals",part:"base",secret:false,req:{"ids":["rtw-germania-rivals"],"min":1,"need":1}},
+{id:"rtw-ach-0031",title:"Woad Rage",desc:"See Off Britannia's Named Rivals",points:5,toast:"You crossed the Channel with a grievance and a chariot. Only the grievance needed servicing.",cat:"Faction Rivals",part:"base",secret:false,req:{"ids":["rtw-britannia-rivals"],"min":1,"need":1}},
+{id:"rtw-ach-0032",title:"Neigh Bother",desc:"See Off the Seleucid Empire and Armenia as Parthia",points:5,toast:"Both neighbours evicted without getting out of the saddle. Mind the hoofprints.",cat:"Faction Rivals",part:"base",secret:false,req:{"ids":["rtw-parthia-rivals"],"min":1,"need":1}},
+{id:"rtw-ach-0033",title:"Hard Pressed",desc:"Win an Imperial Campaign on Hard or Above",points:8,toast:"The computer had help. You had stubbornness and a decent road network.",cat:"Campaign Difficulty",part:"base",secret:false,req:{"ids":["rtw-julii-win","rtw-brutii-win","rtw-scipii-win","rtw-carthage-win","rtw-egypt-win","rtw-seleucid-win","rtw-greek-win","rtw-gaul-win","rtw-germania-win","rtw-britannia-win","rtw-parthia-win"],"min":3,"need":1}},
+{id:"rtw-ach-0034",title:"Veni, Vidi, Very Hard",desc:"Win an Imperial Campaign on Very Hard",points:14,toast:"Everyone hated you from the first turn and you gave them reasons by the third. Superb.",cat:"Campaign Difficulty",part:"base",secret:false,req:{"ids":["rtw-julii-win","rtw-brutii-win","rtw-scipii-win","rtw-carthage-win","rtw-egypt-win","rtw-seleucid-win","rtw-greek-win","rtw-gaul-win","rtw-germania-win","rtw-britannia-win","rtw-parthia-win"],"min":4,"need":1}},
+{id:"rtw-ach-0035",title:"Glutton for Punishment",desc:"Win With Both Dials on Very Hard",points:16,toast:"Both dials to the right, like a madman. Peasants fought like Spartans and you beat them anyway. Have a lie down.",cat:"Campaign Difficulty",part:"base",secret:false,req:{"ids":["rtw-vhvh"],"min":1,"need":1}},
+{id:"rtw-ach-0036",title:"Pyrrhic Schmyrrhic",desc:"Win the Battle of Asculum",points:4,toast:"A win you can afford, which already puts you ahead of the chap it was named after.",cat:"Historical Battles",part:"base",secret:false,req:{"ids":["rtw-hb-asculum"],"min":1,"need":1}},
+{id:"rtw-ach-0037",title:"This Is Sparta, Apparently",desc:"Win the Siege of Sparta",points:5,toast:"You shouted it at the screen at least once. Nobody is judging. Everybody is judging.",cat:"Historical Battles",part:"base",secret:false,req:{"ids":["rtw-hb-sparta"],"min":1,"need":1}},
+{id:"rtw-ach-0038",title:"Telamon Goodbye",desc:"Win the Battle of Telamon",points:4,toast:"Some of them turned up naked. It takes confidence, and then it takes a chill.",cat:"Historical Battles",part:"base",secret:false,req:{"ids":["rtw-hb-telamon"],"min":1,"need":1}},
+{id:"rtw-ach-0039",title:"Cold Feet",desc:"Win the Battle of River Trebia",points:4,toast:"Nothing says good morning like a wade through an icy river before breakfast. Especially for the other lot.",cat:"Historical Battles",part:"base",secret:false,req:{"ids":["rtw-hb-trebia"],"min":1,"need":1}},
+{id:"rtw-ach-0040",title:"Lakeside Views",desc:"Win the Battle of Lake Trasimene",points:5,toast:"Water on one side, trouble on the other. The brochure left out the trouble.",cat:"Historical Battles",part:"base",secret:false,req:{"ids":["rtw-hb-trasimene"],"min":1,"need":1}},
+{id:"rtw-ach-0041",title:"Trunk Call",desc:"Win the Battle of Raphia",points:4,toast:"Elephants to the left, elephants to the right. The clean-up crew has asked for a pay rise.",cat:"Historical Battles",part:"base",secret:false,req:{"ids":["rtw-hb-raphia"],"min":1,"need":1}},
+{id:"rtw-ach-0042",title:"Dog's Dinner",desc:"Win the Battle of Cynoscephalae",points:4,toast:"The hills are named after dogs' heads and the phalanx went down like one's breakfast.",cat:"Historical Battles",part:"base",secret:false,req:{"ids":["rtw-hb-cynoscephalae"],"min":1,"need":1}},
+{id:"rtw-ach-0043",title:"Crassus Act",desc:"Win the Battle of Carrhae",points:7,toast:"The richest man in Rome could not buy a good plan. You managed it for free.",cat:"Historical Battles",part:"base",secret:false,req:{"ids":["rtw-hb-carrhae"],"min":1,"need":1}},
+{id:"rtw-ach-0044",title:"Uphill Struggle",desc:"Win the Siege of Gergovia",points:6,toast:"Whoever put a town up there did not have your knees in mind.",cat:"Historical Battles",part:"base",secret:false,req:{"ids":["rtw-hb-gergovia"],"min":1,"need":1}},
+{id:"rtw-ach-0045",title:"Varus, Give Me Back My Weekend",desc:"Win the Battle of Teutoburg Forest",points:7,toast:"It was meant to be a nice walk in the woods. You came out the other side, which is more than history managed.",cat:"Historical Battles",part:"base",secret:false,req:{"ids":["rtw-hb-teutoburg"],"min":1,"need":1}},
+{id:"rtw-ach-0046",title:"History Buff",desc:"Win All Ten Historical Battles",points:10,toast:"Ten famous days, ten different excuses for the losing side. Teachers everywhere feel uneasy.",cat:"Historical Battles",part:"base",secret:false,req:{"ids":["rtw-hb-asculum","rtw-hb-sparta","rtw-hb-telamon","rtw-hb-trebia","rtw-hb-trasimene","rtw-hb-raphia","rtw-hb-cynoscephalae","rtw-hb-carrhae","rtw-hb-gergovia","rtw-hb-teutoburg"],"min":1,"need":10}},
+{id:"rtw-ach-0047",title:"Hard Cover Edition",desc:"Win All Ten Historical Battles on Hard or Above",points:14,toast:"The same ten battles with the kindness taken out. You read the footnotes and then fought them.",cat:"Historical Battles",part:"base",secret:false,req:{"ids":["rtw-hb-asculum","rtw-hb-sparta","rtw-hb-telamon","rtw-hb-trebia","rtw-hb-trasimene","rtw-hb-raphia","rtw-hb-cynoscephalae","rtw-hb-carrhae","rtw-hb-gergovia","rtw-hb-teutoburg"],"min":3,"need":10}},
+{id:"rtw-ach-0048",title:"Revisionist Historian",desc:"Win All Ten Historical Battles on Very Hard",points:22,toast:"Ten for ten at the top setting. At this point the textbooks should be checking with you.",cat:"Historical Battles",part:"base",secret:false,req:{"ids":["rtw-hb-asculum","rtw-hb-sparta","rtw-hb-telamon","rtw-hb-trebia","rtw-hb-trasimene","rtw-hb-raphia","rtw-hb-cynoscephalae","rtw-hb-carrhae","rtw-hb-gergovia","rtw-hb-teutoburg"],"min":4,"need":10}},
+{id:"rtw-ach-0049",title:"Mind the Gaul",desc:"Destroy Gaul",points:2,toast:"Pardon the gap where a country used to be.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-gaul"],"min":1,"need":1}},
+{id:"rtw-ach-0050",title:"Out of the Woods",desc:"Destroy Germania",points:2,toast:"They had trees, axes and attitude. They still have the trees.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-germania"],"min":1,"need":1}},
+{id:"rtw-ach-0051",title:"Brits and Pieces",desc:"Destroy Britannia",points:2,toast:"Mostly pieces. The weather has been left as you found it.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-britannia"],"min":1,"need":1}},
+{id:"rtw-ach-0052",title:"Nobody Expects",desc:"Destroy Spain",points:2,toast:"Your chief weapon was surprise. And several thousand men with swords. Two weapons, then.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-spain"],"min":1,"need":1}},
+{id:"rtw-ach-0053",title:"Dacia Duster",desc:"Destroy Dacia",points:2,toast:"Affordable, practical and off the road for good.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-dacia"],"min":1,"need":1}},
+{id:"rtw-ach-0054",title:"See Ya, Scythia",desc:"Destroy Scythia",points:2,toast:"Thousands of miles of grass and nobody left to argue over it.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-scythia"],"min":1,"need":1}},
+{id:"rtw-ach-0055",title:"Pike and Mashed",desc:"Destroy Macedon",points:2,toast:"Pointy end first is a fine plan until someone walks round the side.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-macedon"],"min":1,"need":1}},
+{id:"rtw-ach-0056",title:"Grecian Urned",desc:"Destroy the Greek Cities",points:2,toast:"Beautifully presented and now strictly ornamental.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-greek"],"min":1,"need":1}},
+{id:"rtw-ach-0057",title:"Seleucid the Last of Them",desc:"Destroy the Seleucid Empire",points:3,toast:"It was the largest empire around when you started. Careless of them to leave it lying about.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-seleucid"],"min":1,"need":1}},
+{id:"rtw-ach-0058",title:"Without a Thrace",desc:"Destroy Thrace",points:2,toast:"They were here a moment ago. Somebody should have written it down.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-thrace"],"min":1,"need":1}},
+{id:"rtw-ach-0059",title:"Parthia's Over",desc:"Destroy Parthia",points:3,toast:"You caught cavalry. On foot, probably. Show-off.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-parthia"],"min":1,"need":1}},
+{id:"rtw-ach-0060",title:"Ponts and Judgement",desc:"Destroy Pontus",points:2,toast:"A kingdom of chariots and strong opinions about poison. The drinks are on you, but check them.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-pontus"],"min":1,"need":1}},
+{id:"rtw-ach-0061",title:"Up in Armenia",desc:"Destroy Armenia",points:2,toast:"Mountains, horses and a brave last stand. You did not even stop for the view.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-armenia"],"min":1,"need":1}},
+{id:"rtw-ach-0062",title:"Salt to Taste",desc:"Destroy Carthage",points:3,toast:"The salted fields are probably a myth. The rest of what you did is well documented.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-carthage"],"min":1,"need":1}},
+{id:"rtw-ach-0063",title:"Numidia Than You Bargained For",desc:"Destroy Numidia",points:2,toast:"Fast horses, thrown spears, enormous desert. You will be finding sand for years.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-numidia"],"min":1,"need":1}},
+{id:"rtw-ach-0064",title:"Pyramid Scheme",desc:"Destroy Egypt",points:3,toast:"It worked beautifully for whoever was on top. That is you now.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-egypt"],"min":1,"need":1}},
+{id:"rtw-ach-0065",title:"Point of Order",desc:"Destroy the Senate",points:3,toast:"Motion carried. So were most of the motioners.",cat:"Fallen Factions",part:"base",secret:true,safe:"Roman power, one of four",safeDesc:"Destroy a Roman Power",req:{"ids":["rtw-fall-senate"],"min":1,"need":1}},
+{id:"rtw-ach-0066",title:"Caesar Salad",desc:"Destroy the Julii",points:4,toast:"Tossed, dressed and finished. Go easy on the anchovies.",cat:"Fallen Factions",part:"base",secret:true,safe:"Roman power, two of four",safeDesc:"Destroy a Roman Power",req:{"ids":["rtw-fall-julii"],"min":1,"need":1}},
+{id:"rtw-ach-0067",title:"Brutii Is Only Skin Deep",desc:"Destroy the Brutii",points:4,toast:"A handsome House with a lovely green front door. Well, it was.",cat:"Fallen Factions",part:"base",secret:true,safe:"Roman power, three of four",safeDesc:"Destroy a Roman Power",req:{"ids":["rtw-fall-brutii"],"min":1,"need":1}},
+{id:"rtw-ach-0068",title:"Scipii to the End",desc:"Destroy the Scipii",points:4,toast:"You jumped ahead to the last chapter and it does not go well for them.",cat:"Fallen Factions",part:"base",secret:true,safe:"Roman power, four of four",safeDesc:"Destroy a Roman Power",req:{"ids":["rtw-fall-scipii"],"min":1,"need":1}},
+{id:"rtw-ach-0069",title:"Barbarian at the Gate",desc:"Destroy All Six Barbarian Powers",points:6,toast:"Turns out it was you at the gate the whole time. Nobody is more surprised than the gate.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-gaul","rtw-fall-germania","rtw-fall-britannia","rtw-fall-spain","rtw-fall-dacia","rtw-fall-scythia"],"min":1,"need":6}},
+{id:"rtw-ach-0070",title:"My Big Fat Greek Funeral",desc:"Destroy All Four Greek Powers",points:5,toast:"Four lots of heirs of Alexander, no surviving claims. Probate will be quick.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-macedon","rtw-fall-greek","rtw-fall-seleucid","rtw-fall-thrace"],"min":1,"need":4}},
+{id:"rtw-ach-0071",title:"Eastern Promises",desc:"Destroy All Three Eastern Powers",points:4,toast:"You promised you would only stay a season. They should have got that in writing.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-parthia","rtw-fall-pontus","rtw-fall-armenia"],"min":1,"need":3}},
+{id:"rtw-ach-0072",title:"Out of Africa",desc:"Destroy Carthage, Numidia and Egypt",points:2,toast:"One whole coast, freshly vacated. Bring a hat.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-carthage","rtw-fall-numidia","rtw-fall-egypt"],"min":1,"need":3}},
+{id:"rtw-ach-0073",title:"When in Rome, Don't",desc:"Destroy All Four Roman Powers",points:6,toast:"You have been at every one of their funerals and caused most of the catering.",cat:"Fallen Factions",part:"base",secret:true,safe:"Roman powers: the set",safeDesc:"Destroy All Four Roman Powers",req:{"ids":["rtw-fall-senate","rtw-fall-julii","rtw-fall-brutii","rtw-fall-scipii"],"min":1,"need":4}},
+{id:"rtw-ach-0074",title:"Total War, As Advertised",desc:"Destroy Every Faction on the Map",points:12,toast:"Twenty powers, none remaining. The box did say total. You are the only person who read it as an instruction.",cat:"Fallen Factions",part:"base",secret:false,req:{"ids":["rtw-fall-gaul","rtw-fall-germania","rtw-fall-britannia","rtw-fall-spain","rtw-fall-dacia","rtw-fall-scythia","rtw-fall-macedon","rtw-fall-greek","rtw-fall-seleucid","rtw-fall-thrace","rtw-fall-parthia","rtw-fall-pontus","rtw-fall-armenia","rtw-fall-carthage","rtw-fall-numidia","rtw-fall-egypt","rtw-fall-senate","rtw-fall-julii","rtw-fall-brutii","rtw-fall-scipii"],"min":1,"need":20}},
+{id:"rtw-ach-0075",title:"Tomb With a View",desc:"Take Memphis and Its Pyramids",points:2,toast:"Already ancient when this lot were young. They have seen your sort before.",cat:"The Seven Wonders",part:"base",secret:false,req:{"ids":["rtw-won-pyramids"],"min":1,"need":1}},
+{id:"rtw-ach-0076",title:"Light Entertainment",desc:"Take Alexandria and Its Lighthouse",points:2,toast:"One hundred metres of lighthouse. You can see your next three mistakes from up there.",cat:"The Seven Wonders",part:"base",secret:false,req:{"ids":["rtw-won-pharos"],"min":1,"need":1}},
+{id:"rtw-ach-0077",title:"Big Friendly Giant",desc:"Take Rhodes and Its Colossus",points:2,toast:"Enormous, bronze and not a stitch on. Try to look him in the eye.",cat:"The Seven Wonders",part:"base",secret:false,req:{"ids":["rtw-won-colossus"],"min":1,"need":1}},
+{id:"rtw-ach-0078",title:"Temple Run",desc:"Take Sardis and the Temple of Artemis",points:2,toast:"Once burned down by a man who wanted to be famous. Do not say his name, it only encourages him.",cat:"The Seven Wonders",part:"base",secret:false,req:{"ids":["rtw-won-temple"],"min":1,"need":1}},
+{id:"rtw-ach-0079",title:"Zeus Your Illusion",desc:"Take Corinth and the Statue of Zeus",points:2,toast:"If he stood up he would go through the roof. Best not to give him a reason.",cat:"The Seven Wonders",part:"base",secret:false,req:{"ids":["rtw-won-statue"],"min":1,"need":1}},
+{id:"rtw-ach-0080",title:"Garden Leave",desc:"Take Seleucia and the Hanging Gardens",points:2,toast:"Nobody has ever proved these were real. You have, and now you have to water them.",cat:"The Seven Wonders",part:"base",secret:false,req:{"ids":["rtw-won-gardens"],"min":1,"need":1}},
+{id:"rtw-ach-0081",title:"Grave Concern",desc:"Take Halicarnassus and Its Mausoleum",points:2,toast:"A tomb so grand they named all the others after it. Mausolus would like you to wipe your feet.",cat:"The Seven Wonders",part:"base",secret:false,req:{"ids":["rtw-won-mausoleum"],"min":1,"need":1}},
+{id:"rtw-ach-0082",title:"Wonderwall",desc:"Win All Seven Wonders",points:11,toast:"All seven, and nobody can say it out loud without hearing the song. Anyway.",cat:"The Seven Wonders",part:"base",secret:false,req:{"ids":["rtw-won-pyramids","rtw-won-pharos","rtw-won-colossus","rtw-won-temple","rtw-won-statue","rtw-won-gardens","rtw-won-mausoleum"],"min":1,"need":7}},
+{id:"rtw-ach-0083",title:"Delivered in Ten Turns or Less",desc:"Take an Enemy Settlement for the Senate",points:3,toast:"They pointed at a town and you fetched it. Do not let them get used to this.",cat:"Senate Missions",part:"base",secret:false,req:{"ids":["rtw-sen-take"],"min":1,"need":1}},
+{id:"rtw-ach-0084",title:"Rebel Without Applause",desc:"Take a Rebel Settlement for the Senate",points:3,toast:"One town that thought the rules were for other people. It has been introduced to the rules.",cat:"Senate Missions",part:"base",secret:false,req:{"ids":["rtw-sen-rebel"],"min":1,"need":1}},
+{id:"rtw-ach-0085",title:"Any Port in a Storm",desc:"Blockade a Port for the Senate",points:3,toast:"You parked a boat somewhere annoying and got paid for it. Best job in the Republic.",cat:"Senate Missions",part:"base",secret:false,req:{"ids":["rtw-sen-port"],"min":1,"need":1}},
+{id:"rtw-ach-0086",title:"Friends, Romans, Contractually",desc:"Make an Alliance for the Senate",points:3,toast:"Friends for life, or until the next memo.",cat:"Senate Missions",part:"base",secret:false,req:{"ids":["rtw-sen-ally"],"min":1,"need":1}},
+{id:"rtw-ach-0087",title:"The Art of the Denarii",desc:"Agree Trade Rights for the Senate",points:3,toast:"A handshake, a scroll, and now there is olive oil. Not everything needs an army.",cat:"Senate Missions",part:"base",secret:false,req:{"ids":["rtw-sen-trade"],"min":1,"need":1}},
+{id:"rtw-ach-0088",title:"Senate's Little Helper",desc:"Complete One of Each Kind of Senate Mission",points:5,toast:"Employee of the month in a workplace full of knives. Keep your back to the wall.",cat:"Senate Missions",part:"base",secret:false,req:{"ids":["rtw-sen-take","rtw-sen-rebel","rtw-sen-port","rtw-sen-ally","rtw-sen-trade"],"min":1,"need":5}},
+{id:"rtw-ach-0089",title:"Field Day",desc:"Win a Battle in the Open",points:2,toast:"No walls, no tricks, just a hillside and poor decisions. Mostly theirs.",cat:"Kinds of Battle",part:"base",secret:false,req:{"ids":["rtw-fld-open"],"min":1,"need":1}},
+{id:"rtw-ach-0090",title:"Ladder Day Saints",desc:"Storm a Settlement",points:2,toast:"First up the ladder gets the glory. Second up gets to live.",cat:"Kinds of Battle",part:"base",secret:false,req:{"ids":["rtw-fld-storm"],"min":1,"need":1}},
+{id:"rtw-ach-0091",title:"Home Advantage",desc:"Win From Behind Your Own Walls",points:2,toast:"They brought the ladders all that way too. Rude to keep them, but there you go.",cat:"Kinds of Battle",part:"base",secret:false,req:{"ids":["rtw-fld-relief"],"min":1,"need":1}},
+{id:"rtw-ach-0092",title:"Water Under the Bridge",desc:"Win a River Crossing",points:2,toast:"One bridge, two armies, no passing places.",cat:"Kinds of Battle",part:"base",secret:false,req:{"ids":["rtw-fld-river"],"min":1,"need":1}},
+{id:"rtw-ach-0093",title:"Hedge Fun",desc:"Spring an Ambush",points:2,toast:"An entire army was hiding in a bush. It should not work. It always works.",cat:"Kinds of Battle",part:"base",secret:false,req:{"ids":["rtw-fld-ambush"],"min":1,"need":1}},
+{id:"rtw-ach-0094",title:"We Can Be Heroes",desc:"Win a Heroic Victory",points:3,toast:"Just for one day, against daft odds. They will put up a statue, and pigeons will do the rest.",cat:"Kinds of Battle",part:"base",secret:false,req:{"ids":["rtw-fld-heroic"],"min":1,"need":1}},
+{id:"rtw-ach-0095",title:"Terminal Diplomacy",desc:"Assassinate Someone",points:2,toast:"He slipped on a knife. Several times. Tragic.",cat:"Dirty Work",part:"base",secret:false,req:{"ids":["rtw-agt-kill"],"min":1,"need":1}},
+{id:"rtw-ach-0096",title:"Not to Code",desc:"Sabotage a Building",points:2,toast:"It was a perfectly good building until your man had a look at it. He used to be a plumber.",cat:"Dirty Work",part:"base",secret:false,req:{"ids":["rtw-agt-sabotage"],"min":1,"need":1}},
+{id:"rtw-ach-0097",title:"Man of Mystery",desc:"Slip a Spy Into an Enemy Settlement",points:2,toast:"He has a false beard and a story about being a fishmonger. Do not ask him about fish.",cat:"Dirty Work",part:"base",secret:false,req:{"ids":["rtw-agt-spy"],"min":1,"need":1}},
+{id:"rtw-ach-0098",title:"Everything Has a Price",desc:"Bribe an Army or Settlement",points:2,toast:"Why fight them when you can simply buy them a nicer life elsewhere?",cat:"Dirty Work",part:"base",secret:false,req:{"ids":["rtw-agt-bribe"],"min":1,"need":1}},
+{id:"rtw-ach-0099",title:"Quick One Before Tea",desc:"Fight a Quick Battle",points:1,toast:"In, out, and only several hundred casualties. Lovely.",cat:"Quick and Custom Battles",part:"base",secret:false,req:{"ids":["rtw-mode-quick"],"min":1,"need":1}},
+{id:"rtw-ach-0100",title:"Luck of the Draw",desc:"Win a Quick Battle",points:2,toast:"You were handed a random army and made it look deliberate.",cat:"Quick and Custom Battles",part:"base",secret:false,req:{"ids":["rtw-mode-quickwin"],"min":1,"need":1}},
+{id:"rtw-ach-0101",title:"Fantasy Football, With Spears",desc:"Win a Custom Field Battle",points:2,toast:"You picked both sides and still looked worried in the middle.",cat:"Quick and Custom Battles",part:"base",secret:false,req:{"ids":["rtw-mode-field"],"min":1,"need":1}},
+{id:"rtw-ach-0102",title:"Built to Fall Over",desc:"Win a Custom Siege",points:3,toast:"You ordered a wall just so there would be a wall to argue about. Money well spent.",cat:"Quick and Custom Battles",part:"base",secret:false,req:{"ids":["rtw-mode-siege"],"min":1,"need":1}},
+{id:"rtw-ach-0103",title:"Hun-Tidy",desc:"Take Rome and Constantinople as the Huns",points:3,toast:"Both cities ticked off the shopping list. Someone will need to hoover.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-huns-rome","rtw-bi-huns-constantinople"],"min":1,"need":2}},
+{id:"rtw-ach-0104",title:"Attila the Fun",desc:"Win Barbarian Invasion as the Huns",points:6,toast:"From no fixed abode to every fixed abode. Estate agents weep.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-huns-win"],"min":1,"need":1}},
+{id:"rtw-ach-0105",title:"Goth to Go",desc:"Take Constantinople and Rome as the Goths",points:3,toast:"You went to see the bright lights and came back with the lamps.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-goths-constantinople","rtw-bi-goths-rome"],"min":1,"need":2}},
+{id:"rtw-ach-0106",title:"Goth and Beyond",desc:"Win Barbarian Invasion as the Goths",points:6,toast:"All in black, in charge of everything, and still not happy. Perfect.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-goths-win"],"min":1,"need":1}},
+{id:"rtw-ach-0107",title:"Grand Tour",desc:"Take Corduba, Carthage and Rome as the Vandals",points:3,toast:"Spain, Africa, Italy. Most people send postcards. You sent most people.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-vandals-corduba","rtw-bi-vandals-carthage","rtw-bi-vandals-rome"],"min":1,"need":3}},
+{id:"rtw-ach-0108",title:"Criminal Damage",desc:"Win Barbarian Invasion as the Vandals",points:8,toast:"Your people's name became a word for wrecking bus shelters. Today you earned it.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-vandals-win"],"min":1,"need":1}},
+{id:"rtw-ach-0109",title:"Pardon My French",desc:"Take Lugdunum, Burdigala and Arles as the Franks",points:3,toast:"Three handsome cities and not one of them asked for ID.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-franks-lugdunum","rtw-bi-franks-burdigala","rtw-bi-franks-arles"],"min":1,"need":3}},
+{id:"rtw-ach-0110",title:"Let's Be Frank",desc:"Win Barbarian Invasion as the Franks",points:6,toast:"Give it a few centuries and this place will be doing excellent cheese. You are welcome, Europe.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-franks-win"],"min":1,"need":1}},
+{id:"rtw-ach-0111",title:"Channel Hopping",desc:"Take Londinium and Samarobriva as the Saxons",points:3,toast:"A town on each side of the water. Lovely for weekends.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-saxons-londinium","rtw-bi-saxons-samarobriva"],"min":1,"need":2}},
+{id:"rtw-ach-0112",title:"Saxon Violins",desc:"Win Barbarian Invasion as the Saxons",points:8,toast:"You came by boat, liked the rain and stayed. That explains a great deal about the next fifteen centuries.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-saxons-win"],"min":1,"need":1}},
+{id:"rtw-ach-0113",title:"Alps Well That Ends Well",desc:"Take Augusta Treverorum, Aquincum and Rome as the Alemanni",points:3,toast:"Over the mountains with an axe and no return ticket.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-alemanni-augusta-treverorum","rtw-bi-alemanni-aquincum","rtw-bi-alemanni-rome"],"min":1,"need":3}},
+{id:"rtw-ach-0114",title:"Alemanni Problems",desc:"Win Barbarian Invasion as the Alemanni",points:8,toast:"But a leash is not one of them. A whole empire is, and it is your problem now.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-alemanni-win"],"min":1,"need":1}},
+{id:"rtw-ach-0115",title:"One Steppe at a Time",desc:"Take Aquincum, Salona and Kotais as the Sarmatians",points:3,toast:"Three cities further apart than anyone sensible would ride. You rode it.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-sarmatians-aquincum","rtw-bi-sarmatians-salona","rtw-bi-sarmatians-kotais"],"min":1,"need":3}},
+{id:"rtw-ach-0116",title:"Steppe Change",desc:"Win Barbarian Invasion as the Sarmatians",points:8,toast:"Heavy horse, light conscience, enormous territory. Strong brand.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-sarmatians-win"],"min":1,"need":1}},
+{id:"rtw-ach-0117",title:"Three Coins in the Mediterranean",desc:"Take Alexandria, Jerusalem and Constantinople as the Sassanids",points:3,toast:"That is the seafront sorted. The sea itself is on the list.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-sassanids-alexandria","rtw-bi-sassanids-jerusalem","rtw-bi-sassanids-constantinople"],"min":1,"need":3}},
+{id:"rtw-ach-0118",title:"Sass Appeal",desc:"Win Barbarian Invasion as the Sassanids",points:8,toast:"King of Kings is a big title. You have filled it out nicely.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-sassanids-win"],"min":1,"need":1}},
+{id:"rtw-ach-0119",title:"Wild Wild West",desc:"Take Rome and Carthage as the Eastern Roman Empire",points:3,toast:"You popped over to help the other half and forgot to leave.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-ere-rome","rtw-bi-ere-carthage"],"min":1,"need":2}},
+{id:"rtw-ach-0120",title:"Byzantine Complexity",desc:"Win Barbarian Invasion as the Eastern Roman Empire",points:8,toast:"Thirty-four provinces and a filing system nobody else will ever understand. Glorious.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-ere-win"],"min":1,"need":1}},
+{id:"rtw-ach-0121",title:"Constantinople, Not Istanbul",desc:"Take Constantinople as the Western Roman Empire",points:3,toast:"That is nobody's business but yours. The East may file a complaint.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-wre-constantinople"],"min":1,"need":1}},
+{id:"rtw-ach-0122",title:"Decline and Fall Over",desc:"Win Barbarian Invasion as the Western Roman Empire",points:12,toast:"It was meant to collapse. You held it up with one hand and fought everybody with the other. Outrageous behaviour.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-wre-win"],"min":1,"need":1}},
+{id:"rtw-ach-0123",title:"Mission to Rome",desc:"Take Rome With Every Faction Whose List Demands It",points:3,toast:"Five sackings of the same city. They have started leaving a key under the mat.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-huns-rome","rtw-bi-goths-rome","rtw-bi-vandals-rome","rtw-bi-alemanni-rome","rtw-bi-ere-rome"],"min":1,"need":5}},
+{id:"rtw-ach-0124",title:"Golden Horn of Plenty",desc:"Take Constantinople With Every Faction Whose List Demands It",points:3,toast:"The best walls in the world, and you keep turning up on the inside of them.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-huns-constantinople","rtw-bi-goths-constantinople","rtw-bi-sassanids-constantinople","rtw-bi-wre-constantinople"],"min":1,"need":4}},
+{id:"rtw-ach-0125",title:"Fall Guy",desc:"Win Barbarian Invasion as All Ten Factions",points:14,toast:"You have ended antiquity from ten different directions. The Dark Ages are chiefly your fault.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-huns-win","rtw-bi-goths-win","rtw-bi-vandals-win","rtw-bi-franks-win","rtw-bi-saxons-win","rtw-bi-alemanni-win","rtw-bi-sarmatians-win","rtw-bi-sassanids-win","rtw-bi-ere-win","rtw-bi-wre-win"],"min":1,"need":10}},
+{id:"rtw-ach-0126",title:"Barbarian at the Hard Gate",desc:"Win Barbarian Invasion on Hard or Above",points:4,toast:"It was a bad century already and you asked for a worse one. Good show.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-huns-win","rtw-bi-goths-win","rtw-bi-vandals-win","rtw-bi-franks-win","rtw-bi-saxons-win","rtw-bi-alemanni-win","rtw-bi-sarmatians-win","rtw-bi-sassanids-win","rtw-bi-ere-win","rtw-bi-wre-win"],"min":3,"need":1}},
+{id:"rtw-ach-0127",title:"Dark Ages, Darker Humour",desc:"Win Barbarian Invasion on Very Hard",points:8,toast:"Plague, hordes, rebellion and the top setting. Most emperors did not last this long.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-huns-win","rtw-bi-goths-win","rtw-bi-vandals-win","rtw-bi-franks-win","rtw-bi-saxons-win","rtw-bi-alemanni-win","rtw-bi-sarmatians-win","rtw-bi-sassanids-win","rtw-bi-ere-win","rtw-bi-wre-win"],"min":4,"need":1}},
+{id:"rtw-ach-0128",title:"Badon to the Bone",desc:"Win the Battle of Badon Hill",points:4,toast:"Legend has a king, a sword and a table. You mostly had a hill, and it did the job.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-hb-badon"],"min":1,"need":1}},
+{id:"rtw-ach-0129",title:"Châlons, Farewell",desc:"Win the Battle of Châlons",points:4,toast:"One of the biggest punch-ups of the age, and you were still standing at last orders.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-hb-chalons"],"min":1,"need":1}},
+{id:"rtw-ach-0130",title:"Late Antiquity, Early Bath",desc:"Win Both Barbarian Invasion Historical Battles on Very Hard",points:5,toast:"Two battles, top setting, no mercy asked or offered. Go and put the kettle on.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-hb-badon","rtw-bi-hb-chalons"],"min":4,"need":2}},
+{id:"rtw-ach-0131",title:"Night Moves",desc:"Win a Night Battle",points:3,toast:"Nobody could see a thing. You simply panicked less than they did.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-night"],"min":1,"need":1}},
+{id:"rtw-ach-0132",title:"Horde Mentality",desc:"Settle a Horde",points:4,toast:"Thousands of people, all their furniture, and finally a front door. Do wipe your hooves.",cat:"Barbarian Invasion",part:"bi",secret:false,req:{"ids":["rtw-bi-horde"],"min":1,"need":1}},
+{id:"rtw-ach-0133",title:"Hali-Lujah",desc:"Take Halicarnassus as Macedon",points:2,toast:"Big walls. Bigger you.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-halicarnassus"],"min":1,"need":1}},
+{id:"rtw-ach-0134",title:"A Bit of an Issus",desc:"Take Issus as Macedon",points:2,toast:"You and this place now have history. Quite a lot of it, if you count the other menu.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-issus"],"min":1,"need":1}},
+{id:"rtw-ach-0135",title:"Flat Tyre",desc:"Take Tyre as Macedon",points:2,toast:"An island city, very pleased with itself. Less so since lunch.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-tyre"],"min":1,"need":1}},
+{id:"rtw-ach-0136",title:"Before It Was Cool",desc:"Take Rhacotis as Macedon",points:2,toast:"A small fishing town with nothing to recommend it. Somebody should put a library here.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-rhacotis"],"min":1,"need":1}},
+{id:"rtw-ach-0137",title:"Walking in Memphis",desc:"Take Memphis as Macedon",points:2,toast:"Put on your sandals and mind the crocodiles.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-memphis"],"min":1,"need":1}},
+{id:"rtw-ach-0138",title:"Rivers of Babylon",desc:"Take Babylon as Macedon",points:2,toast:"There you sat down, and then you stood up again, because there is a schedule.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-babylon"],"min":1,"need":1}},
+{id:"rtw-ach-0139",title:"Try Saying That Sober",desc:"Take Ecbatana as Macedon",points:2,toast:"Summer palace of the Persian kings. You are the summer now.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-ecbatana"],"min":1,"need":1}},
+{id:"rtw-ach-0140",title:"Nisa Work If You Can Get It",desc:"Take Nisa as Macedon",points:2,toast:"Known for its horses. Known for your horses, now.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-nisa"],"min":1,"need":1}},
+{id:"rtw-ach-0141",title:"Bactria Where You Started",desc:"Take Bactria as Macedon",points:2,toast:"The edge of the known world. The unknown world has asked you to stay on that side.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-bactria"],"min":1,"need":1}},
+{id:"rtw-ach-0142",title:"The Persian Gulp",desc:"Take Every City on Alexander's List",points:4,toast:"Nine cities swallowed whole. Philip only asked if you had plans for the summer.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-halicarnassus","rtw-alex-issus","rtw-alex-tyre","rtw-alex-rhacotis","rtw-alex-memphis","rtw-alex-babylon","rtw-alex-ecbatana","rtw-alex-nisa","rtw-alex-bactria"],"min":1,"need":9}},
+{id:"rtw-ach-0143",title:"Great, Actually",desc:"Win Alexander's Campaign",points:14,toast:"Thirty provinces against the clock. The name was a bit of a boast. Not any more.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-win"],"min":1,"need":1}},
+{id:"rtw-ach-0144",title:"Bring Your Son to Work Day",desc:"Win the Battle of Chaeronea",points:3,toast:"Dad was watching and you did not embarrass him. Greece, on the other hand.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-hb-chaeronea"],"min":1,"need":1}},
+{id:"rtw-ach-0145",title:"Take Me to the River",desc:"Win the Battle of the Granicus",points:3,toast:"Charging uphill out of a river at a waiting army is a dreadful idea. Well done.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-hb-granicus"],"min":1,"need":1}},
+{id:"rtw-ach-0146",title:"Knock Knock",desc:"Win the Siege of Halicarnassus",points:3,toast:"Who's there? Alexander. They did not ask Alexander who.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-hb-halicarnassus"],"min":1,"need":1}},
+{id:"rtw-ach-0147",title:"Darius Mistake",desc:"Win the Battle of Issus",points:3,toast:"He brought an enormous army and his whole household. He left with less of both.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-hb-issus"],"min":1,"need":1}},
+{id:"rtw-ach-0148",title:"Gaugamela Tom, Cobley and All",desc:"Win the Battle of Gaugamela",points:3,toast:"He brought even more people this time. It simply made it harder for them to leave.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-hb-gaugamela"],"min":1,"need":1}},
+{id:"rtw-ach-0149",title:"Nelly Packed Her Trunk",desc:"Win the Battle of the Hydaspes",points:3,toast:"Rain, a river and a wall of elephants. The horse deserves a city named after it.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-hb-hydaspes"],"min":1,"need":1}},
+{id:"rtw-ach-0150",title:"Unbeaten Record",desc:"Win All Six of Alexander's Battles",points:5,toast:"Six out of six. He would call it acceptable, and then he would call for wine.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-hb-chaeronea","rtw-alex-hb-granicus","rtw-alex-hb-halicarnassus","rtw-alex-hb-issus","rtw-alex-hb-gaugamela","rtw-alex-hb-hydaspes"],"min":1,"need":6}},
+{id:"rtw-ach-0151",title:"No More Worlds",desc:"Win All Six of Alexander's Battles on Very Hard",points:8,toast:"Every battle, top setting, general intact. Weeping at this point is traditional.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-hb-chaeronea","rtw-alex-hb-granicus","rtw-alex-hb-halicarnassus","rtw-alex-hb-issus","rtw-alex-hb-gaugamela","rtw-alex-hb-hydaspes"],"min":4,"need":6}},
+{id:"rtw-ach-0152",title:"Alexander the Grating",desc:"Win Alexander's Campaign on Hard or Above",points:3,toast:"The clock was not enough for you, so you made everyone angrier as well.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-win"],"min":3,"need":1}},
+{id:"rtw-ach-0153",title:"Gordian Not",desc:"Win Alexander's Campaign on Very Hard",points:6,toast:"Everyone else tried to untie it. You brought a sword and a deadline.",cat:"Alexander",part:"alex",secret:false,req:{"ids":["rtw-alex-win"],"min":4,"need":1}}
+];
+const ITEMS = [
+{id:"rtw-prologue",name:"Finish the Prologue",group:"prologue",kind:"tick",done:"The prologue's last task is done and the game offers you the full map or the menu."},
+{id:"rtw-road-15",name:"Hold 15 Provinces",group:"road",kind:"tick",done:"You hold 15 provinces at once, as any House."},
+{id:"rtw-road-break",name:"Break With the Senate",group:"road",kind:"tick",done:"Your House and the Senate are at war, whichever of you started it.",safe:"Step 2: the turning point",sdone:"Something your House has been building up to for a while. You will know it when it happens.",note:"Last call for Senate missions: they stop for good after this step. Do any you still want first."},
+{id:"rtw-road-rome",name:"Capture Rome",group:"road",kind:"tick",done:"The city of Rome belongs to your House.",safe:"Step 3: the city that settles it",sdone:"The one settlement the long campaign's victory goal names."},
+{id:"rtw-road-imperator",name:"Win the Long Campaign",group:"road",kind:"tick",done:"You hold 50 provinces including Rome, as any House, and the game declares the campaign won.",safe:"Step 4: win the long campaign",sdone:"The long campaign's victory goal is met and the game declares the campaign won.",note:"The Imperial Campaign ends in 14 AD."},
+{id:"rtw-julii-first",name:"Take Segesta",group:"julii",kind:"tick",done:"Segesta is yours, playing as the Julii.",safe:"Julii: the opening conquest",sdone:"The settlement next door that your House is pointed at in the opening turns.",note:"Move early. If someone else takes it first, taking it from them still counts."},
+{id:"rtw-julii-rivals",name:"See Off Gaul",group:"julii",kind:"tick",done:"Gaul is gone from the map, playing as the Julii. Outlasting counts.",safe:"Julii: the family enemy",sdone:"Every faction named in this House's short campaign goal is gone. Outlasting counts."},
+{id:"rtw-julii-win",name:"Win a Campaign as the Julii",group:"julii",kind:"grade",done:"The game declares victory for the Julii. Short or long, both count."},
+{id:"rtw-brutii-first",name:"Take Apollonia",group:"brutii",kind:"tick",done:"Apollonia is yours, playing as the Brutii.",safe:"Brutii: the opening conquest",sdone:"The settlement next door that your House is pointed at in the opening turns.",note:"Move early. If someone else takes it first, taking it from them still counts."},
+{id:"rtw-brutii-rivals",name:"See Off Macedon and the Greek Cities",group:"brutii",kind:"tick",done:"Macedon and the Greek Cities are gone from the map, playing as the Brutii. Outlasting counts.",safe:"Brutii: the family enemy",sdone:"Every faction named in this House's short campaign goal is gone. Outlasting counts."},
+{id:"rtw-brutii-win",name:"Win a Campaign as the Brutii",group:"brutii",kind:"grade",done:"The game declares victory for the Brutii. Short or long, both count."},
+{id:"rtw-scipii-first",name:"Take Syracuse",group:"scipii",kind:"tick",done:"Syracuse is yours, playing as the Scipii.",safe:"Scipii: the opening conquest",sdone:"The settlement next door that your House is pointed at in the opening turns.",note:"Move early. If someone else takes it first, taking it from them still counts."},
+{id:"rtw-scipii-rivals",name:"See Off Carthage and Numidia",group:"scipii",kind:"tick",done:"Carthage and Numidia are gone from the map, playing as the Scipii. Outlasting counts.",safe:"Scipii: the family enemy",sdone:"Every faction named in this House's short campaign goal is gone. Outlasting counts."},
+{id:"rtw-scipii-win",name:"Win a Campaign as the Scipii",group:"scipii",kind:"grade",done:"The game declares victory for the Scipii. Short or long, both count."},
+{id:"rtw-carthage-rivals",name:"See Off the Scipii and Spain",group:"carthage",kind:"tick",done:"The Scipii and Spain are gone from the map, playing as Carthage. Outlasting counts."},
+{id:"rtw-carthage-win",name:"Win a Campaign as Carthage",group:"carthage",kind:"grade",done:"The game declares victory for Carthage. Short or long, both count."},
+{id:"rtw-egypt-rivals",name:"See Off Armenia and the Seleucid Empire",group:"egypt",kind:"tick",done:"Armenia and the Seleucid Empire are gone from the map, playing as Egypt. Outlasting counts."},
+{id:"rtw-egypt-win",name:"Win a Campaign as Egypt",group:"egypt",kind:"grade",done:"The game declares victory for Egypt. Short or long, both count."},
+{id:"rtw-seleucid-rivals",name:"See Off Egypt",group:"seleucid",kind:"tick",done:"Egypt is gone from the map, playing as the Seleucid Empire. Outlasting counts."},
+{id:"rtw-seleucid-win",name:"Win a Campaign as the Seleucid Empire",group:"seleucid",kind:"grade",done:"The game declares victory for the Seleucid Empire. Short or long, both count."},
+{id:"rtw-greek-rivals",name:"See Off Macedon and Thrace",group:"greek",kind:"tick",done:"Macedon and Thrace are gone from the map, playing as the Greek Cities. Outlasting counts."},
+{id:"rtw-greek-win",name:"Win a Campaign as the Greek Cities",group:"greek",kind:"grade",done:"The game declares victory for the Greek Cities. Short or long, both count."},
+{id:"rtw-gaul-rivals",name:"See Off Gaul's Named Rivals",group:"gaul",kind:"tick",done:"Every faction named in Gaul's short campaign goal is gone. Outlasting counts. The goal is on the campaign's victory conditions panel."},
+{id:"rtw-gaul-win",name:"Win a Campaign as Gaul",group:"gaul",kind:"grade",done:"The game declares victory for Gaul. Short or long, both count."},
+{id:"rtw-germania-rivals",name:"See Off Dacia and Scythia",group:"germania",kind:"tick",done:"Dacia and Scythia are gone from the map, playing as Germania. Outlasting counts."},
+{id:"rtw-germania-win",name:"Win a Campaign as Germania",group:"germania",kind:"grade",done:"The game declares victory for Germania. Short or long, both count."},
+{id:"rtw-britannia-rivals",name:"See Off Britannia's Named Rivals",group:"britannia",kind:"tick",done:"Every faction named in Britannia's short campaign goal is gone. Outlasting counts. The goal is on the campaign's victory conditions panel."},
+{id:"rtw-britannia-win",name:"Win a Campaign as Britannia",group:"britannia",kind:"grade",done:"The game declares victory for Britannia. Short or long, both count."},
+{id:"rtw-parthia-rivals",name:"See Off the Seleucid Empire and Armenia",group:"parthia",kind:"tick",done:"The Seleucid Empire and Armenia are gone from the map, playing as Parthia. Outlasting counts."},
+{id:"rtw-parthia-win",name:"Win a Campaign as Parthia",group:"parthia",kind:"grade",done:"The game declares victory for Parthia. Short or long, both count."},
+{id:"rtw-vhvh",name:"Win With Both Dials on Very Hard",group:"dials",kind:"tick",done:"Any Imperial Campaign won with campaign and battle difficulty both on Very Hard. Short counts."},
+{id:"rtw-hb-asculum",name:"Battle of Asculum",group:"battles",kind:"grade",done:"279 BC. Rome meets the army of Epirus, which the game dresses as Seleucids. Won, on any difficulty."},
+{id:"rtw-hb-sparta",name:"Siege of Sparta",group:"battles",kind:"grade",done:"272 BC. Epirus comes for the city that never bothered with walls. Won, on any difficulty."},
+{id:"rtw-hb-telamon",name:"Battle of Telamon",group:"battles",kind:"grade",done:"225 BC. Gauls and Romans, in quantity. Won, on any difficulty."},
+{id:"rtw-hb-trebia",name:"Battle of River Trebia",group:"battles",kind:"grade",done:"218 BC. You are Hannibal. The river is cold. Won, on any difficulty."},
+{id:"rtw-hb-trasimene",name:"Battle of Lake Trasimene",group:"battles",kind:"grade",done:"217 BC. Rome, a lake, and not enough scouting. Won, on any difficulty."},
+{id:"rtw-hb-raphia",name:"Battle of Raphia",group:"battles",kind:"grade",done:"217 BC. Seleucids and Egyptians, with elephants to spare. Won, on any difficulty."},
+{id:"rtw-hb-cynoscephalae",name:"Battle of Cynoscephalae",group:"battles",kind:"grade",done:"197 BC. Legion and phalanx, on hills that suit only one of them. Won, on any difficulty."},
+{id:"rtw-hb-carrhae",name:"Battle of Carrhae",group:"battles",kind:"grade",done:"53 BC. Rome goes to Parthia with a great deal of infantry. Won, on any difficulty."},
+{id:"rtw-hb-gergovia",name:"Siege of Gergovia",group:"battles",kind:"grade",done:"52 BC. Rome, Gauls, and a hill with a town on top. Won, on any difficulty."},
+{id:"rtw-hb-teutoburg",name:"Battle of Teutoburg Forest",group:"battles",kind:"grade",done:"9 AD. Rome takes a walk in the woods. Won, on any difficulty."},
+{id:"rtw-fall-gaul",name:"Destroy Gaul",group:"f-barb",kind:"tick",done:""},
+{id:"rtw-fall-germania",name:"Destroy Germania",group:"f-barb",kind:"tick",done:""},
+{id:"rtw-fall-britannia",name:"Destroy Britannia",group:"f-barb",kind:"tick",done:""},
+{id:"rtw-fall-spain",name:"Destroy Spain",group:"f-barb",kind:"tick",done:""},
+{id:"rtw-fall-dacia",name:"Destroy Dacia",group:"f-barb",kind:"tick",done:""},
+{id:"rtw-fall-scythia",name:"Destroy Scythia",group:"f-barb",kind:"tick",done:""},
+{id:"rtw-fall-macedon",name:"Destroy Macedon",group:"f-greek",kind:"tick",done:""},
+{id:"rtw-fall-greek",name:"Destroy the Greek Cities",group:"f-greek",kind:"tick",done:""},
+{id:"rtw-fall-seleucid",name:"Destroy the Seleucid Empire",group:"f-greek",kind:"tick",done:""},
+{id:"rtw-fall-thrace",name:"Destroy Thrace",group:"f-greek",kind:"tick",done:""},
+{id:"rtw-fall-parthia",name:"Destroy Parthia",group:"f-east",kind:"tick",done:""},
+{id:"rtw-fall-pontus",name:"Destroy Pontus",group:"f-east",kind:"tick",done:""},
+{id:"rtw-fall-armenia",name:"Destroy Armenia",group:"f-east",kind:"tick",done:""},
+{id:"rtw-fall-carthage",name:"Destroy Carthage",group:"f-south",kind:"tick",done:""},
+{id:"rtw-fall-numidia",name:"Destroy Numidia",group:"f-south",kind:"tick",done:""},
+{id:"rtw-fall-egypt",name:"Destroy Egypt",group:"f-south",kind:"tick",done:""},
+{id:"rtw-fall-senate",name:"Destroy the Senate",group:"f-rome",kind:"tick",done:"",safe:"Roman power, one of four"},
+{id:"rtw-fall-julii",name:"Destroy the Julii",group:"f-rome",kind:"tick",done:"",safe:"Roman power, two of four"},
+{id:"rtw-fall-brutii",name:"Destroy the Brutii",group:"f-rome",kind:"tick",done:"",safe:"Roman power, three of four"},
+{id:"rtw-fall-scipii",name:"Destroy the Scipii",group:"f-rome",kind:"tick",done:"",safe:"Roman power, four of four"},
+{id:"rtw-won-pyramids",name:"Win the Pyramids and Sphinx",group:"wonders",kind:"tick",done:"You take Memphis, and the wonder with it. Any Imperial Campaign.",note:"If your faction starts with Memphis, do it in another campaign."},
+{id:"rtw-won-pharos",name:"Win the Pharos Lighthouse",group:"wonders",kind:"tick",done:"You take Alexandria, and the wonder with it. Any Imperial Campaign.",note:"If your faction starts with Alexandria, do it in another campaign."},
+{id:"rtw-won-colossus",name:"Win the Colossus",group:"wonders",kind:"tick",done:"You take Rhodes, and the wonder with it. Any Imperial Campaign.",note:"If your faction starts with Rhodes, do it in another campaign."},
+{id:"rtw-won-temple",name:"Win the Temple of Artemis",group:"wonders",kind:"tick",done:"You take Sardis, and the wonder with it. Any Imperial Campaign.",note:"If your faction starts with Sardis, do it in another campaign."},
+{id:"rtw-won-statue",name:"Win the Statue of Zeus",group:"wonders",kind:"tick",done:"You take Corinth, and the wonder with it. Any Imperial Campaign.",note:"If your faction starts with Corinth, do it in another campaign."},
+{id:"rtw-won-gardens",name:"Win the Hanging Gardens",group:"wonders",kind:"tick",done:"You take Seleucia, and the wonder with it. Any Imperial Campaign.",note:"If your faction starts with Seleucia, do it in another campaign."},
+{id:"rtw-won-mausoleum",name:"Win the Mausoleum",group:"wonders",kind:"tick",done:"You take Halicarnassus, and the wonder with it. Any Imperial Campaign.",note:"If your faction starts with Halicarnassus, do it in another campaign."},
+{id:"rtw-sen-take",name:"Take an Enemy Settlement for the Senate",group:"senate",kind:"tick",done:"A mission to capture a faction's settlement, done in time. Usually 10 turns.",note:"Only before your House and the Senate part company. You can try again in another House's campaign."},
+{id:"rtw-sen-rebel",name:"Take a Rebel Settlement for the Senate",group:"senate",kind:"tick",done:"A mission to capture a rebel settlement, done in time. Usually 10 turns.",note:"Only before your House and the Senate part company. You can try again in another House's campaign."},
+{id:"rtw-sen-port",name:"Blockade a Port for the Senate",group:"senate",kind:"tick",done:"A mission to blockade a port, done in time. Usually 5 turns, and one turn of blockade does it.",note:"Only before your House and the Senate part company. You can try again in another House's campaign."},
+{id:"rtw-sen-ally",name:"Make an Alliance for the Senate",group:"senate",kind:"tick",done:"A mission to ally with a named faction, done in time.",note:"Only before your House and the Senate part company. You can try again in another House's campaign."},
+{id:"rtw-sen-trade",name:"Agree Trade Rights for the Senate",group:"senate",kind:"tick",done:"A mission to get trade rights from a named faction, done in time.",note:"Only before your House and the Senate part company. You can try again in another House's campaign."},
+{id:"rtw-fld-open",name:"Win a Battle in the Open",group:"field",kind:"tick",done:"Two armies, a field, no walls."},
+{id:"rtw-fld-storm",name:"Storm a Settlement",group:"field",kind:"tick",done:"You assault a settlement and win on the battlefield."},
+{id:"rtw-fld-relief",name:"Win From Behind Your Own Walls",group:"field",kind:"tick",done:"You are besieged, and you win by holding an assault or sallying out."},
+{id:"rtw-fld-river",name:"Win a River Crossing",group:"field",kind:"tick",done:"The battle map has a river and a bridge or ford, and you win on it."},
+{id:"rtw-fld-ambush",name:"Spring an Ambush",group:"field",kind:"tick",done:"Your army hides in cover on the campaign map, catches a passing enemy and wins."},
+{id:"rtw-fld-heroic",name:"Win a Heroic Victory",group:"field",kind:"tick",done:"The results screen calls it a Heroic Victory, the best of the four."},
+{id:"rtw-agt-kill",name:"Assassinate Someone",group:"agents",kind:"tick",done:"One of your assassins completes an assassination."},
+{id:"rtw-agt-sabotage",name:"Sabotage a Building",group:"agents",kind:"tick",done:"One of your assassins wrecks a building in an enemy settlement."},
+{id:"rtw-agt-spy",name:"Slip a Spy Into an Enemy Settlement",group:"agents",kind:"tick",done:"Your spy gets inside and stays there."},
+{id:"rtw-agt-bribe",name:"Bribe an Army or Settlement",group:"agents",kind:"tick",done:"Your diplomat pays, and the other side stops being a problem."},
+{id:"rtw-mode-quick",name:"Fight a Quick Battle",group:"modes",kind:"tick",done:"Play one through to the end, win or lose."},
+{id:"rtw-mode-quickwin",name:"Win a Quick Battle",group:"modes",kind:"tick",done:"The game picks the armies. You win anyway."},
+{id:"rtw-mode-field",name:"Win a Custom Field Battle",group:"modes",kind:"tick",done:"Your armies, your map, against the computer."},
+{id:"rtw-mode-siege",name:"Win a Custom Siege",group:"modes",kind:"tick",done:"Set up a siege against the computer and win it, from either side of the wall."},
+{id:"rtw-bi-huns-rome",name:"Take Rome",group:"bi-huns",kind:"tick",done:"Rome is yours, playing as the Huns."},
+{id:"rtw-bi-huns-constantinople",name:"Take Constantinople",group:"bi-huns",kind:"tick",done:"Constantinople is yours, playing as the Huns."},
+{id:"rtw-bi-huns-win",name:"Win as the Huns",group:"bi-huns",kind:"grade",done:"You hold 15 provinces including the listed cities, and the game declares victory."},
+{id:"rtw-bi-goths-constantinople",name:"Take Constantinople",group:"bi-goths",kind:"tick",done:"Constantinople is yours, playing as the Goths."},
+{id:"rtw-bi-goths-rome",name:"Take Rome",group:"bi-goths",kind:"tick",done:"Rome is yours, playing as the Goths."},
+{id:"rtw-bi-goths-win",name:"Win as the Goths",group:"bi-goths",kind:"grade",done:"You hold 16 provinces including the listed cities, and the game declares victory."},
+{id:"rtw-bi-vandals-corduba",name:"Take Corduba",group:"bi-vandals",kind:"tick",done:"Corduba is yours, playing as the Vandals."},
+{id:"rtw-bi-vandals-carthage",name:"Take Carthage",group:"bi-vandals",kind:"tick",done:"Carthage is yours, playing as the Vandals."},
+{id:"rtw-bi-vandals-rome",name:"Take Rome",group:"bi-vandals",kind:"tick",done:"Rome is yours, playing as the Vandals."},
+{id:"rtw-bi-vandals-win",name:"Win as the Vandals",group:"bi-vandals",kind:"grade",done:"You hold 10 provinces including the listed cities, and the game declares victory."},
+{id:"rtw-bi-franks-lugdunum",name:"Take Lugdunum",group:"bi-franks",kind:"tick",done:"Lugdunum is yours, playing as the Franks."},
+{id:"rtw-bi-franks-burdigala",name:"Take Burdigala",group:"bi-franks",kind:"tick",done:"Burdigala is yours, playing as the Franks."},
+{id:"rtw-bi-franks-arles",name:"Take Arles",group:"bi-franks",kind:"tick",done:"Arles is yours, playing as the Franks."},
+{id:"rtw-bi-franks-win",name:"Win as the Franks",group:"bi-franks",kind:"grade",done:"You hold 20 provinces including the listed cities, and the game declares victory."},
+{id:"rtw-bi-saxons-londinium",name:"Take Londinium",group:"bi-saxons",kind:"tick",done:"Londinium is yours, playing as the Saxons.",note:"You start with Vicus Saxones, also on the list. Keep hold of them."},
+{id:"rtw-bi-saxons-samarobriva",name:"Take Samarobriva",group:"bi-saxons",kind:"tick",done:"Samarobriva is yours, playing as the Saxons."},
+{id:"rtw-bi-saxons-win",name:"Win as the Saxons",group:"bi-saxons",kind:"grade",done:"You hold 18 provinces including the listed cities, and the game declares victory."},
+{id:"rtw-bi-alemanni-augusta-treverorum",name:"Take Augusta Treverorum",group:"bi-alemanni",kind:"tick",done:"Augusta Treverorum is yours, playing as the Alemanni."},
+{id:"rtw-bi-alemanni-aquincum",name:"Take Aquincum",group:"bi-alemanni",kind:"tick",done:"Aquincum is yours, playing as the Alemanni."},
+{id:"rtw-bi-alemanni-rome",name:"Take Rome",group:"bi-alemanni",kind:"tick",done:"Rome is yours, playing as the Alemanni."},
+{id:"rtw-bi-alemanni-win",name:"Win as the Alemanni",group:"bi-alemanni",kind:"grade",done:"You hold 20 provinces including the listed cities, and the game declares victory."},
+{id:"rtw-bi-sarmatians-aquincum",name:"Take Aquincum",group:"bi-sarmatians",kind:"tick",done:"Aquincum is yours, playing as the Sarmatians."},
+{id:"rtw-bi-sarmatians-salona",name:"Take Salona",group:"bi-sarmatians",kind:"tick",done:"Salona is yours, playing as the Sarmatians."},
+{id:"rtw-bi-sarmatians-kotais",name:"Take Kotais",group:"bi-sarmatians",kind:"tick",done:"Kotais is yours, playing as the Sarmatians."},
+{id:"rtw-bi-sarmatians-win",name:"Win as the Sarmatians",group:"bi-sarmatians",kind:"grade",done:"You hold 15 provinces including the listed cities, and the game declares victory."},
+{id:"rtw-bi-sassanids-alexandria",name:"Take Alexandria",group:"bi-sassanids",kind:"tick",done:"Alexandria is yours, playing as the Sassanids."},
+{id:"rtw-bi-sassanids-jerusalem",name:"Take Jerusalem",group:"bi-sassanids",kind:"tick",done:"Jerusalem is yours, playing as the Sassanids."},
+{id:"rtw-bi-sassanids-constantinople",name:"Take Constantinople",group:"bi-sassanids",kind:"tick",done:"Constantinople is yours, playing as the Sassanids."},
+{id:"rtw-bi-sassanids-win",name:"Win as the Sassanids",group:"bi-sassanids",kind:"grade",done:"You hold 20 provinces including the listed cities, and the game declares victory."},
+{id:"rtw-bi-ere-rome",name:"Take Rome",group:"bi-ere",kind:"tick",done:"Rome is yours, playing as the Eastern Roman Empire.",note:"You start with Constantinople and Alexandria, also on the list. Keep hold of them."},
+{id:"rtw-bi-ere-carthage",name:"Take Carthage",group:"bi-ere",kind:"tick",done:"Carthage is yours, playing as the Eastern Roman Empire."},
+{id:"rtw-bi-ere-win",name:"Win as the Eastern Roman Empire",group:"bi-ere",kind:"grade",done:"You hold 34 provinces including the listed cities, and the game declares victory."},
+{id:"rtw-bi-wre-constantinople",name:"Take Constantinople",group:"bi-wre",kind:"tick",done:"Constantinople is yours, playing as the Western Roman Empire.",note:"You start with Rome, Carthage and Tarraco, also on the list. Keep hold of them."},
+{id:"rtw-bi-wre-win",name:"Win as the Western Roman Empire",group:"bi-wre",kind:"grade",done:"You hold 34 provinces including the listed cities, and the game declares victory."},
+{id:"rtw-bi-hb-badon",name:"Battle of Badon Hill",group:"bi-battles",kind:"grade",done:"Romano-British against Saxons. Won, on any difficulty."},
+{id:"rtw-bi-hb-chalons",name:"Battle of Châlons",group:"bi-battles",kind:"grade",done:"451 AD. Attila against Romans and Goths together. Won, on any difficulty."},
+{id:"rtw-bi-night",name:"Win a Night Battle",group:"bi-try",kind:"tick",done:"You fight a battle after dark and win it. A general with a night-fighting trait is the one to send."},
+{id:"rtw-bi-horde",name:"Settle a Horde",group:"bi-try",kind:"tick",done:"Your people are a horde. You take a settlement and make it home. The Huns and Vandals begin as hordes."},
+{id:"rtw-alex-halicarnassus",name:"Take Halicarnassus",group:"alex-campaign",kind:"tick",done:"Halicarnassus is yours, playing as Macedon.",note:"Pella is on the list too, and yours from the start. Keep hold of it."},
+{id:"rtw-alex-issus",name:"Take Issus",group:"alex-campaign",kind:"tick",done:"Issus is yours, playing as Macedon."},
+{id:"rtw-alex-tyre",name:"Take Tyre",group:"alex-campaign",kind:"tick",done:"Tyre is yours, playing as Macedon."},
+{id:"rtw-alex-rhacotis",name:"Take Rhacotis",group:"alex-campaign",kind:"tick",done:"Rhacotis is yours, playing as Macedon."},
+{id:"rtw-alex-memphis",name:"Take Memphis",group:"alex-campaign",kind:"tick",done:"Memphis is yours, playing as Macedon."},
+{id:"rtw-alex-babylon",name:"Take Babylon",group:"alex-campaign",kind:"tick",done:"Babylon is yours, playing as Macedon."},
+{id:"rtw-alex-ecbatana",name:"Take Ecbatana",group:"alex-campaign",kind:"tick",done:"Ecbatana is yours, playing as Macedon."},
+{id:"rtw-alex-nisa",name:"Take Nisa",group:"alex-campaign",kind:"tick",done:"Nisa is yours, playing as Macedon."},
+{id:"rtw-alex-bactria",name:"Take Bactria",group:"alex-campaign",kind:"tick",done:"Bactria is yours, playing as Macedon."},
+{id:"rtw-alex-win",name:"Win Alexander's Campaign",group:"alex-campaign",kind:"grade",done:"You hold 30 provinces including the ten listed cities within 100 turns, with Alexander still breathing.",note:"If Alexander dies, the campaign is lost. Keep a save from before anything brave."},
+{id:"rtw-alex-hb-chaeronea",name:"Battle of Chaeronea",group:"alex-battles",kind:"grade",done:"338 BC. Alexander's first big day out, with his father. Won, on any difficulty, with Alexander alive."},
+{id:"rtw-alex-hb-granicus",name:"Battle of the Granicus",group:"alex-battles",kind:"grade",done:"334 BC. A river, with Persians behind it. Won, on any difficulty, with Alexander alive."},
+{id:"rtw-alex-hb-halicarnassus",name:"Siege of Halicarnassus",group:"alex-battles",kind:"grade",done:"334 BC. Walls. Won, on any difficulty, with Alexander alive."},
+{id:"rtw-alex-hb-issus",name:"Battle of Issus",group:"alex-battles",kind:"grade",done:"333 BC. Darius turns up in person. Won, on any difficulty, with Alexander alive."},
+{id:"rtw-alex-hb-gaugamela",name:"Battle of Gaugamela",group:"alex-battles",kind:"grade",done:"331 BC. Darius turns up again, with more. Won, on any difficulty, with Alexander alive."},
+{id:"rtw-alex-hb-hydaspes",name:"Battle of the Hydaspes",group:"alex-battles",kind:"grade",done:"326 BC. King Porus has brought elephants. Won, on any difficulty, with Alexander alive."}
+];
+const GROUPS = [
+{id:"road",view:"campaign",title:"The Road to Rome",blurb:"The long campaign as any of the three Houses. Log each step once, whichever House gets there.",part:"base"},
+{id:"prologue",view:"campaign",title:"Prologue",blurb:"The tutorial campaign on the Single Player menu.",part:"base"},
+{id:"julii",view:"campaign",title:"House of Julii",blurb:"Red, northern, and pointed at the barbarians.",part:"base"},
+{id:"brutii",view:"campaign",title:"House of Brutii",blurb:"Green, southern, and pointed at Greece.",part:"base"},
+{id:"scipii",view:"campaign",title:"House of Scipii",blurb:"Blue, Sicilian, and pointed at Africa.",part:"base"},
+{id:"carthage",view:"campaign",title:"Carthage",blurb:"Elephants, money and a grudge.",part:"base"},
+{id:"egypt",view:"campaign",title:"Egypt",blurb:"Chariots, bronze and very good farmland.",part:"base"},
+{id:"seleucid",view:"campaign",title:"Seleucid Empire",blurb:"Every unit you could want, every neighbour you could not.",part:"base"},
+{id:"greek",view:"campaign",title:"Greek Cities",blurb:"Long spears, scattered towns.",part:"base"},
+{id:"gaul",view:"campaign",title:"Gaul",blurb:"Big country, short tempers.",part:"base"},
+{id:"germania",view:"campaign",title:"Germania",blurb:"Trees, axes and more trees.",part:"base"},
+{id:"britannia",view:"campaign",title:"Britannia",blurb:"Chariots and head hurlers. Someone has to.",part:"base"},
+{id:"parthia",view:"campaign",title:"Parthia",blurb:"Horses all the way down.",part:"base"},
+{id:"dials",view:"campaign",title:"Both dials to the top",blurb:"The campaign and battle settings are separate. This one wants both.",part:"base"},
+{id:"battles",view:"battles",title:"Historical battles",blurb:"Ten set-piece battles, on their own menu. Log the hardest setting you have won each one on.",part:"base"},
+{id:"f-barb",view:"targets",title:"Barbarian powers",blurb:"Six factions north and west of anywhere comfortable.",part:"base"},
+{id:"f-greek",view:"targets",title:"Greek powers",blurb:"Four factions, all convinced they are the real one.",part:"base"},
+{id:"f-east",view:"targets",title:"Eastern powers",blurb:"Three factions with good horses and long supply lines.",part:"base"},
+{id:"f-south",view:"targets",title:"African powers",blurb:"Carthage, Numidia and Egypt.",part:"base"},
+{id:"f-rome",view:"targets",title:"Roman powers",blurb:"Four factions. The names stay covered until you want them.",part:"base"},
+{id:"wonders",view:"targets",title:"The Seven Wonders",blurb:"Marked on the campaign map. Take the settlement in the wonder's province and it is yours.",part:"base"},
+{id:"senate",view:"tryit",title:"Senate missions",blurb:"The Senate hands these out at random to the three Houses. One of each kind is plenty.",part:"base"},
+{id:"field",view:"tryit",title:"Kinds of battle",blurb:"One of each in any Imperial Campaign, fought on the battlefield and not auto-resolved.",part:"base"},
+{id:"agents",view:"tryit",title:"Dirty work",blurb:"One successful job of each kind, in any Imperial Campaign.",part:"base"},
+{id:"modes",view:"tryit",title:"Off the campaign map",blurb:"Quick Battle and Custom Battle against the computer.",part:"base"},
+{id:"bi-huns",view:"bi",title:"Huns",blurb:"No home, no plan to get one, no shortage of horses.",part:"bi"},
+{id:"bi-goths",view:"bi",title:"Goths",blurb:"Pushed west, and passing it on.",part:"bi"},
+{id:"bi-vandals",view:"bi",title:"Vandals",blurb:"On the road from the first turn, with a long way to go.",part:"bi"},
+{id:"bi-franks",view:"bi",title:"Franks",blurb:"Next door to a province that is looking tired.",part:"bi"},
+{id:"bi-saxons",view:"bi",title:"Saxons",blurb:"A short sail from an island with other owners.",part:"bi"},
+{id:"bi-alemanni",view:"bi",title:"Alemanni",blurb:"Over the Rhine, over the Alps, over there.",part:"bi"},
+{id:"bi-sarmatians",view:"bi",title:"Sarmatians",blurb:"Riders of the steppe, looking west.",part:"bi"},
+{id:"bi-sassanids",view:"bi",title:"Sassanids",blurb:"The other superpower.",part:"bi"},
+{id:"bi-ere",view:"bi",title:"Eastern Roman Empire",blurb:"The rich half.",part:"bi"},
+{id:"bi-wre",view:"bi",title:"Western Roman Empire",blurb:"The other half. The game itself rates this one Hard.",part:"bi"},
+{id:"bi-battles",view:"bi",title:"Barbarian Invasion historical battles",blurb:"Two, on the expansion's own Historical Battle menu.",part:"bi"},
+{id:"bi-try",view:"bi",title:"New tricks",blurb:"Two things only this expansion does.",part:"bi"},
+{id:"alex-campaign",view:"alex",title:"Alexander's campaign",blurb:"Thirty provinces, one hundred turns, and he has to stay alive.",part:"alex"},
+{id:"alex-battles",view:"alex",title:"Alexander's battles",blurb:"Six in order. Each win opens the next, and losing Alexander loses the battle.",part:"alex"}
+];
+const CATS = ["The Road to Rome","The Three Houses","The Other Endings","Faction Rivals","Campaign Difficulty","Historical Battles","Fallen Factions","The Seven Wonders","Senate Missions","Kinds of Battle","Dirty Work","Quick and Custom Battles","Barbarian Invasion","Alexander"], BI = [["bi-huns","H"],["bi-goths","G"],["bi-vandals","V"],["bi-franks","F"],["bi-saxons","S"],["bi-alemanni","A"],["bi-sarmatians","Sa"],["bi-sassanids","Ss"],["bi-ere","E"],["bi-wre","W"]];
+const SOURCES = [["S1","Total War Heaven, Faction Comparisons","https://rtw.heavengames.com/rtw/info/factions/factioncomparison2015/"],["S2","Wikipedia, Rome: Total War","https://en.wikipedia.org/wiki/Rome:_Total_War"],["S3","TWC Wiki, Rome: Total War","https://wiki.twcenter.net/index.php?title=RTW"],["S4","Archived Wikipedia list of historical battles","https://bafybeiemxf5abjwjbikoz4mc3a3dla6ual3jsgpdr4cjr3oz3evfyavhwq.ipfs.4everland.io/wiki/Rome%3ATotal_War.html"],["S5","Total War Heaven, Editing Victory Conditions","https://rtw.heavengames.com/rtw/mods/tutorials/win_conditions/"],["S6","Total War Wiki, Rome: Total War","https://totalwar.fandom.com/wiki/File:Rome_Total_War_-_Gold_Edition_for_Mac_Trailer"],["S7","GameFAQs strategy guide by Andrew_Testa","https://gamefaqs.gamespot.com/pc/589390-rome-total-war/faqs/37914"],["S8","The Org, RTW 1.3 Victory Conditions","https://forums.totalwar.org/vb/showthread.php/55740-RTW-1-3-Victory-Conditions"],["S9","The Org, Quietus' Rome: Total War Guide","https://forums.totalwar.org/vb/showthread.php/45315-Quietus-Rome-Total-War-Guide"],["S10","Neoseeker FAQ by tonyjames","https://www.neoseeker.com/rome-totalwar/faqs/87785-rome-total-war.html"],["S11","TWC Wiki, Scipii","https://wiki.twcenter.net/index.php?title=Scipii_%28RTW_Faction%29"],["S12","The Org wiki, Rome: Total War","https://forums.totalwar.org/wiki/index.php/Rome:_Total_War"],["S13","TWC Wiki faction pages","https://wiki.twcenter.net/index.php?title=Germania_%28RTW_Faction%29"],["S14","Copy of the Total War Heaven comparison","https://lotteryfasr394.weebly.com/rome-total-war-berserkers.html"],["S15","Supercheats strategy guide","https://www.supercheats.com/pc/walkthroughs/rometotalwar-walkthrough02.txt"],["S16","Feral Interactive, Rome Remastered repository","https://github.com/FeralInteractive/romeremastered"],["S17","TWC Wiki, Huns and Western Roman Empire","https://wiki.twcenter.net/index.php?title=Huns_%28RTW%3ABI_Faction%29"],["S18","Total War Wiki, Barbarian Invasion","https://totalwar.fandom.com/wiki/Rome:_Total_War:_Barbarian_Invasion"],["S19","Giant Bomb, Barbarian Invasion","https://giantbomb.com/wiki/Games/Rome_Total_War_Barbarian_Invasion/Releases"],["S20","Rome: Total War Alexander manual","https://www.scribd.com/document/461734718/Manual-pdf"],["S21","Wikipedia, Rome: Total War: Alexander","https://en.wikipedia.org/wiki/Rome:_Total_War:_Alexander"],["S22","Steam, Rome: Total War Alexander","https://store.steampowered.com/app/4770/"]];
+
+const VIEWS = [["campaign", "Campaigns"], ["battles", "Battles"], ["targets", "Conquests"], ["tryit", "Try it"], ["bi", "Barbarian Invasion"], ["alex", "Alexander"], ["achievements", "Achievements"]];
+const $ = id => document.getElementById(id), IT = new Map(ITEMS.map(x => [x.id, x])), AC = new Map(ACHIEVEMENTS.map(a => [a.id, a])), GR = new Map(GROUPS.map(g => [g.id, g]));
+const FEEDS = new Map(ITEMS.map(x => [x.id, ACHIEVEMENTS.filter(a => a.req.ids.includes(x.id))]));
+const inGroup = g => ITEMS.filter(x => x.group === g), esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const R = s => "rtw-" + s;
+
+// What a win proves, and is therefore logged with it
+const GRANTS = {[R("road-imperator")]: ["road-15", "road-break", "road-rome"].map(R), [R("alex-win")]: ITEMS.filter(x => x.group === "alex-campaign" && x.kind === "tick").map(x => x.id)};
+for (const g of GROUPS) if (g.id.startsWith("bi-") && IT.has(R(g.id + "-win"))) GRANTS[R(g.id + "-win")] = inGroup(g.id).filter(x => x.kind === "tick").map(x => x.id);
+// What a tick makes likely, and is therefore only offered
+const RIVALS = {julii: ["gaul"], brutii: ["macedon", "greek"], scipii: ["carthage", "numidia"], carthage: ["scipii", "spain"], egypt: ["armenia", "seleucid"], seleucid: ["egypt"], greek: ["macedon", "thrace"], germania: ["dacia", "scythia"], parthia: ["seleucid", "armenia"]};
+const HOUSES = ["julii", "brutii", "scipii"], WINNERS = [...HOUSES, "carthage", "egypt", "seleucid", "greek", "gaul", "germania", "britannia", "parthia"];
+function offer(id, v) {
+  const k = id.slice(4), f = k.replace(/-(win|rivals)$/, "");
+  if (k === "road-imperator") return ["Which House was it? Log its win and difficulty too.", HOUSES.map(h => R(h + "-win"))];
+  if (k === "road-rome") return ["If that finished off its owners, log that as well.", [R("fall-senate")]];
+  if (k.endsWith("-win") && WINNERS.includes(f)) return ["If this was a short campaign, some of these are done too.", [R(f + "-rivals"), ...(HOUSES.includes(f) ? [R("road-15")] : []), ...(v === 4 ? [R("vhvh")] : [])]];
+  if (k.endsWith("-rivals") && RIVALS[f]) return ["Did you destroy them yourself? That counts under Conquests.", RIVALS[f].map(r => R("fall-" + r))];
+  return null;
+}
+
+// ---- saved state
+const fresh = () => ({v: 1, game: "rtw", values: {}, awards: {}, revealed: {}, showNames: false, notify: window.MediaDashboardGuide?.popups !== false, resume: null});
+let S = load();
+function clean(o) {                                // takes any earlier or foreign object and keeps only what this tracker knows
+  const s = fresh(), unknown = [];
+  for (const [id, v] of Object.entries(o.values && typeof o.values === "object" ? o.values : {})) {
+    const x = IT.get(id); if (!x) { unknown.push(id); continue; }
+    const n = Math.floor(Number(v)); if (n > 0) s.values[id] = Math.min(n, x.kind === "grade" ? 4 : 1);
+  }
+  for (const [id, t] of Object.entries(o.awards && typeof o.awards === "object" ? o.awards : {})) if (!AC.has(id)) unknown.push(id); else if (typeof t === "string" && /^\d{4}-\d\d-\d\dT.*(Z|[+-]\d\d:\d\d)$/.test(t) && !isNaN(Date.parse(t))) s.awards[id] = t;
+  for (const id of Object.keys(o.revealed && typeof o.revealed === "object" ? o.revealed : {})) if (IT.has(id) || AC.has(id)) s.revealed[id] = 1;
+  if (typeof o.showNames === "boolean") s.showNames = o.showNames;
+  if (typeof o.notify === "boolean") s.notify = o.notify;
+  if (o.resume && IT.has(o.resume.id)) s.resume = {id: o.resume.id};
+  return [s, unknown];
+}
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.game === "rtw") return clean(o)[0]; } catch {} return fresh(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+
+// ---- scoring
+const val = id => S.values[id] || 0;
+const have = (a, over) => a.req.ids.reduce((n, i) => n + ((over && i in over ? over[i] : val(i)) >= a.req.min), 0);
+const met = (a, over) => have(a, over) >= a.req.need, on = a => !!S.awards[a.id];
+const earned = () => ACHIEVEMENTS.reduce((n, a) => n + (on(a) ? a.points : 0), 0), logged = () => ITEMS.reduce((n, x) => n + (val(x.id) > 0), 0);
+function score() {                                 // returns what is newly earned
+  const now = new Date().toISOString(), won = [];
+  for (const a of ACHIEVEMENTS) if (met(a)) { if (!on(a)) { S.awards[a.id] = now; won.push(a); } } else delete S.awards[a.id];
+  return won;
+}
+function publish() {
+  const payload = {earned: earned(), total: TOTAL, objectives: {completed: logged(), total: ITEMS.length},
+    achievements: ACHIEVEMENTS.filter(on).map(a => ({id: a.id, title: a.title + " - " + a.desc, points: a.points, earnedAt: S.awards[a.id]}))};
+  try { localStorage.setItem("gamerscore", JSON.stringify(payload)); } catch {}
+  try { window.MediaDashboardGamerscore?.publish(payload); } catch {}
+}
+let ask = null;                                    // the offer showing under the last tick
+function put(id, v, quiet) {
+  const was = val(id); if (v === was) return;
+  if (v) S.values[id] = v; else delete S.values[id];
+  if (v && !was) for (const g of GRANTS[id] || []) if (!val(g)) S.values[g] = 1;
+  if (v) S.resume = {id};
+  const o = v ? offer(id, v) : null, left = o && o[1].filter(i => !val(i));
+  ask = left && left.length ? {id, text: o[0], ids: left} : null;
+  commit(quiet);
+}
+function commit(quiet) { const won = score(); save(); publish(); render(); if (!quiet) { for (const a of won) toast(a); if (won.length) uncover(); } }
+function uncover() {                               // pop-ups never sit on the control just used: the page moves up instead
+  const c = document.activeElement, t = $("toasts").getBoundingClientRect(); if (!app.contains(c) || !t.height) return; const r = c.getBoundingClientRect();
+  if (r.right > t.left && r.bottom > t.top - 12 && t.top > 220) scrollBy({top: r.bottom - t.top + 24, behavior: "instant"});
+}
+
+// ---- names that stay covered until logged or revealed
+const open = x => !x.safe || S.showNames || val(x.id) > 0 || !!S.revealed[x.id], label = x => open(x) ? x.name : x.safe;
+const openA = a => !a.secret || S.showNames || on(a) || !!S.revealed[a.id], aTitle = a => openA(a) ? a.title : a.safe, aDesc = a => openA(a) ? a.desc : a.safeDesc;
+
+// ---- unlock pop-ups: three at a time, fifteen seconds each, the rest wait
+const queue = [], LIVE = () => innerWidth < 761 ? 2 : 3; let live = 0;
+function toast(a) { if (!S.notify) return; queue.push(a); pump(); }
+function pump() {
+  while (live < LIVE() && queue.length) {
+    const a = queue.shift(); if (!on(a)) continue;
+    const el = document.createElement("div"); el.className = "toast"; el.dataset.ach = a.id; live++;
+    el.innerHTML = `<b>${esc(a.title)}</b><span class="won">${a.points}G</span><button type="button" tabindex="-1" aria-label="Dismiss ${esc(a.title)}">×</button><p>${esc(a.desc)}</p><p>${esc(a.toast)}</p>`;
+    let gone = false; const end = () => { if (gone) return; gone = true; clearTimeout(t); el.remove(); live--; ends.delete(end); pump(); }, t = setTimeout(end, 15000);
+    el.querySelector("button").onclick = end; $("toasts").append(el); ends.add(end);
+  }
+  tidy();
+}
+const ends = new Set();
+function tidy() {                                  // several at once can be cleared together, waiting ones included
+  let b = $("toasts").querySelector(".clear"); const many = live + queue.length > 1;
+  if (many && !b) { b = document.createElement("button"); b.className = "sbtn clear"; b.type = "button"; b.tabIndex = -1; b.textContent = "Clear all"; b.onclick = wipe; $("toasts").prepend(b); } else if (!many && b) b.remove();
+}
+function wipe() { queue.length = 0; for (const f of [...ends]) f(); }
+
+// ---- drawing
+let view = "campaign", filter = "all", sort = "list", lastQ = ""; const shown = new Set();
+const app = $("app");
+function gain(x) {                                 // points the next step on this item would bring
+  const c = val(x.id), top = x.kind === "grade" ? 4 : 1;
+  for (let v = c + 1; v <= top; v++) { const over = {[x.id]: v}; if (!c) for (const k of GRANTS[x.id] || []) over[k] = Math.max(1, val(k)); const g = (GRANTS[x.id] ? ACHIEVEMENTS : FEEDS.get(x.id)).reduce((n, a) => n + (!on(a) && met(a, over) ? a.points : 0), 0); if (g) return `<span class="gain">+${g}G${x.kind === "grade" && (c || v > 1) ? " on " + GRADES[v] : ""}</span>`; }
+  return "";
+}
+const prog = a => on(a) ? "earned" : `${Math.min(have(a), a.req.need)} of ${a.req.need}`;
+function feeds(x) {
+  const f = FEEDS.get(x.id), is = shown.has(x.id);
+  return [`<button class="link" type="button" data-k="m-${x.id}" data-more="${x.id}" aria-expanded="${is}">${is ? "Hide" : "Counts towards " + f.length}<span class="vh"> for ${esc(label(x))}</span></button>`,
+    is ? `<ul class="feeds">${f.map(a => `<li><button class="link" type="button" data-ach="${a.id}">${esc(aTitle(a))}</button><small>${prog(a)}</small><small>${a.points}G</small></li>`).join("")}</ul>` : ""];
+}
+function item(x, num) {
+  const o = open(x), v = val(x.id), [btn, list] = feeds(x), g = x.kind === "grade", note = x.note && (x.id !== R("road-break") || !v) ? x.note : "";
+  const reveal = o ? "" : `<button class="link" type="button" data-k="r-${x.id}" data-reveal="${x.id}">Reveal<span class="vh"> ${esc(x.safe)}</span></button>`;
+  return `<div class="item${g ? " g" : ""}${v ? " done" : ""}" id="i-${x.id}">${num ? `<div class="num" aria-hidden="true">${num}</div>` : ""}<div class="irow">` +
+    (g ? `<div class="nm" id="n-${x.id}">${esc(label(x))}</div>` : `<label class="tick"><input type="checkbox" data-k="t-${x.id}" data-tick="${x.id}"${v ? " checked" : ""}><span>${esc(label(x))}</span></label>`) + gain(x) + `</div>` +
+    `${(o ? x.done : x.sdone) ? `<p class="sub">${esc(o ? x.done : x.sdone)}</p>` : ""}${note ? `<p class="sub warn">${esc(note)}</p>` : ""}` +
+    (g ? `<div class="grades" role="group" aria-labelledby="n-${x.id}">${GRADES.slice(1).map((n, i) => `<button type="button" data-k="g-${x.id}-${i + 1}" data-grade="${x.id}" data-v="${i + 1}" aria-pressed="${v === i + 1}"${v > i + 1 ? ' class="in"' : ""}>${n}</button>`).join("")}</div>` : "") +
+    `<div class="more">${btn}${reveal}</div>${list}${ask && ask.id === x.id ? asking() : ""}</div>`;
+}
+const asking = () => `<div class="ask"><p>${esc(ask.text)}</p><div>${ask.ids.map(i => `<button class="sbtn" type="button" data-also="${i}">${esc(label(IT.get(i)))}</button>`).join("")}<button class="sbtn" type="button" data-noask>Dismiss</button></div></div>`;
+function sets(ids, extra = []) {                   // awards for the whole group
+  const s = new Set(ids), a = ACHIEVEMENTS.filter(a => extra.includes(a.id) || (a.req.ids.length > 1 && a.req.need > 1 && a.req.ids.length === ids.length && a.req.ids.every(i => s.has(i))));
+  return a.length ? `<ul class="sets">${a.map(a => `<li><button class="link" type="button" data-ach="${a.id}">${esc(aTitle(a))}</button><span>${prog(a)}</span><span>${a.points}G</span></li>`).join("")}</ul>` : "";
+}
+function card(gid, {shield = "", all = false, cls = "", title = true} = {}) {
+  const g = GR.get(gid), xs = inGroup(gid), n = xs.filter(x => val(x.id)).length, ticks = xs.filter(x => x.kind === "tick"), s = sets(xs.map(x => x.id)) || sets(ticks.map(x => x.id));
+  const mark = all && ticks.some(x => !val(x.id)) ? `<button class="sbtn" type="button" data-k="a-${gid}" data-all="${gid}">Mark all<span class="vh"> in ${esc(g.title)}</span></button>` : "";
+  return `<section class="card ${cls}" id="g-${gid}" aria-label="${esc(g.title)}">${title ? `<div class="chead">${shield ? `<span class="shield s-${gid}" aria-hidden="true">${shield}</span>` : ""}<div><h3>${esc(g.title)}</h3><p>${esc(g.blurb)}</p></div><span class="count${n === xs.length ? " all" : ""}">${n} of ${xs.length}</span></div>` : ""}` +
+    `<div class="items">${xs.map(x => item(x)).join("")}</div>${s || mark ? `<div class="cfoot">${s}${mark}</div>` : ""}</section>`;
+}
+const head = (t, p, tag) => `<div class="vhead"><h1 tabindex="-1">${t}${tag ? `<span class="tag">${tag}</span>` : ""}</h1><p class="lead">${p}</p></div>`, sect = (t, p) => `<div class="sect"><h2>${t}</h2>${p ? `<p class="lead">${p}</p>` : ""}</div>`;
+const partG = p => ACHIEVEMENTS.filter(a => a.part === p).reduce((n, a) => n + a.points, 0);
+const DRAW = {
+  campaign: () => head("Imperial Campaign", "Pick a side and take the map. The road is the main story, and it is the same road for all three Houses.") + card("prologue") +
+    sect("The Road to Rome", esc(GR.get("road").blurb)) + `<section class="card" id="g-road" aria-label="The Road to Rome"><div class="road">${inGroup("road").map((x, i) => item(x, ["I", "II", "III", "IV"][i])).join("")}</div><div class="cfoot">${sets(inGroup("road").map(x => x.id))}</div></section>` +
+    sect("The three Houses", "Your first campaign is one of these. A short campaign asks for 15 provinces and the family enemy gone. The long one is the road above.") + `<div class="cards three">${card("julii", {shield: "J"})}${card("brutii", {shield: "B"})}${card("scipii", {shield: "S"})}</div>` +
+    sect("Everyone else", "Win any campaign as a House and these all open up. A short campaign is enough here: 15 provinces and the named rivals gone. The long one asks for 50 provinces including Rome.") + `<div class="cards">${[["carthage", "C"], ["egypt", "E"], ["seleucid", "Se"], ["greek", "Gr"], ["gaul", "Ga"], ["germania", "Ge"], ["britannia", "Br"], ["parthia", "P"]].map(([k, l]) => card(k, {shield: l})).join("")}</div>` +
+    sect("Difficulty") + `<div class="cards">${card("dials")}<section class="card" aria-label="Difficulty awards"><div class="chead"><div><h3>Across all eleven</h3><p>Any one Imperial Campaign win is enough for each.</p></div></div>${sets([], ACHIEVEMENTS.filter(a => a.cat === "Campaign Difficulty" && a.req.ids.length > 1).map(a => a.id))}</section></div>`,
+  battles: () => head("Historical battles", esc(GR.get("battles").blurb)) + card("battles", {cls: "two", title: false}),
+  targets: () => head("Conquests", "Powers to end and wonders to own, in any Imperial Campaign. Nobody can do all of this in one.") + sect("Fallen factions", "One counts when you take its last settlement or kill the last of its family, and the game announces the end. You cannot destroy your own House, so the Roman powers need at least two campaigns.") +
+    `<div class="cards">${["f-barb", "f-greek", "f-east", "f-south", "f-rome"].map(k => card(k, {all: k !== "f-rome"})).join("")}<section class="card" aria-label="All of them"><div class="chead"><div><h3>All of them</h3><p>Twenty names. Bring sandwiches.</p></div></div>${sets(ITEMS.filter(x => x.id.startsWith("rtw-fall-")).map(x => x.id))}</section></div>` + sect("The Seven Wonders", esc(GR.get("wonders").blurb)) + card("wonders", {all: true, cls: "two", title: false}),
+  tryit: () => head("Try it", "One of each and move on. None of these needs grinding.") + `<div class="cards">${["senate", "field", "agents", "modes"].map(k => card(k)).join("")}</div>`,
+  bi: () => head("Barbarian Invasion", "Ten factions, each with its own shopping list. The campaign runs from 363 to 476 AD. A win logs any listed cities you had not ticked yet.", `Expansion · ${partG("bi")}G`) + `<div class="cards">${BI.map(([k, l]) => card(k, {shield: l})).join("")}</div>` +
+    sect("Across the campaigns") + `<section class="card" aria-label="Across the campaigns">${sets([], ACHIEVEMENTS.filter(a => a.part === "bi" && a.req.ids.length > 2 && new Set(a.req.ids.map(i => IT.get(i).group)).size > 1).map(a => a.id))}</section>` + sect("Everything else") + `<div class="cards">${card("bi-battles")}${card("bi-try")}</div>`,
+  alex: () => head("Alexander", "One man, one hundred turns. A win logs any listed cities you had not ticked yet.", `Expansion · ${partG("alex")}G`) + card("alex-campaign", {all: true, cls: "two"}) + `<div class="sect"></div>` + card("alex-battles", {cls: "two"}),
+  achievements: () => {
+    const e = earned(), n = ACHIEVEMENTS.filter(on).length, base = ACHIEVEMENTS.filter(a => a.part === "base"), keep = a => filter === "all" || (filter === "earned") === on(a);
+    let body; const row = xs => `<div class="card">${xs.map(ach).join("")}</div>`;
+    if (sort === "list") body = CATS.map(c => { const all = ACHIEVEMENTS.filter(a => a.cat === c), xs = all.filter(keep); return xs.length ? `<div class="sect"><h2>${esc(c)}</h2><p class="lead">${all.filter(on).length} of ${all.length} · ${all.filter(on).reduce((s, a) => s + a.points, 0)} of ${all.reduce((s, a) => s + a.points, 0)}G</p></div>${row(xs)}` : ""; }).join("");
+    else { const xs = ACHIEVEMENTS.filter(keep).map((a, i) => [a, i]).sort(([a, i], [b, j]) => sort === "points" ? b.points - a.points || i - j : (S.awards[b.id] || "").localeCompare(S.awards[a.id] || "") || i - j).map(x => x[0]); body = xs.length ? `<div class="sect"></div>` + row(xs) : ""; }
+    return head("Achievements", "Every tick in the tracker moves at least one of these.") + `<section class="card" aria-label="Score"><div class="sum"><div class="big">${e}G <small>of ${TOTAL}G</small></div><div><div class="meter" role="progressbar" aria-label="Gamerscore" aria-valuemin="0" aria-valuemax="${TOTAL}" aria-valuenow="${e}"><svg width="100%" height="10" aria-hidden="true"><rect class="fill" width="${e / TOTAL * 100}%" height="10" rx="5"/></svg></div></div><p>${n} of ${ACHIEVEMENTS.length} earned</p><p>${base.filter(on).reduce((s, a) => s + a.points, 0)} of ${partG("base")}G without the expansions</p></div></section>` +
+      `<div class="tools" role="group" aria-label="Filter">${[["all", "All"], ["earned", "Earned"], ["unearned", "Unearned"]].map(([k, t]) => `<button class="pill" type="button" data-k="f-${k}" data-filter="${k}" aria-pressed="${filter === k}">${t}</button>`).join("")}<label>Sort by <select data-k="sort" id="sort">${[["list", "List order"], ["points", "Points"], ["recent", "Recently earned"]].map(([k, t]) => `<option value="${k}"${sort === k ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>` + (body || `<p class="empty">${filter === "earned" ? "Nothing earned yet. Tick something off and it will turn up here." : "Nothing left to earn. That is all 1000G."}</p>`);
+  }
+};
+function ach(a) {
+  const e = on(a), is = shown.has(a.id), o = openA(a), many = a.req.ids.length;
+  return `<div class="ach${e ? " on" : ""}" id="i-${a.id}"><span class="pts">${a.points}G</span><b>${esc(aTitle(a))}</b><span class="meta">${e ? new Date(S.awards[a.id]).toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"}) : prog(a)}</span><p>${esc(aDesc(a))}</p>${e ? `<p class="line">${esc(a.toast)}</p>` : ""}` +
+    `<div class="more"><button class="link" type="button" data-k="m-${a.id}" data-more="${a.id}" aria-expanded="${is}">${is ? "Hide" : many === 1 ? "What counts" : "What counts (" + many + ")"}<span class="vh"> for ${esc(aTitle(a))}</span></button>${o ? "" : `<button class="link" type="button" data-k="r-${a.id}" data-reveal="${a.id}">Reveal<span class="vh"> ${esc(a.safe)}</span></button>`}</div>` +
+    (is ? `<ul class="feeds">${a.req.ids.map(i => { const x = IT.get(i), v = val(i); return `<li><button class="link" type="button" data-item="${i}">${esc(label(x))}</button><small>${v ? x.kind === "grade" ? GRADES[v] : "logged" : a.req.min > 1 ? "needs " + GRADES[a.req.min] : "not yet"}</small></li>`; }).join("")}</ul>` : "") + `</div>`;
+}
+function render() {
+  const a = document.activeElement, k = app.contains(a) ? a.dataset.k : null, y = scrollY;
+  const name = VIEWS.find(v => v[0] === view)[1];
+  document.querySelector(".crumb").innerHTML = `Rome: Total War / <b>${esc(name)}</b>`;
+  $("tabs").innerHTML = VIEWS.slice(0, -1).map(([v, n]) => `<button class="pill" type="button" data-view="${v}"${v === view ? ' aria-current="page"' : ""}>${n}</button>`).join("");
+  $("score").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/></svg><span class="vh">Achievements, </span>${earned()}G<span class="lg"> of ${TOTAL}G</span>`;
+  view === "achievements" ? $("score").setAttribute("aria-current", "page") : $("score").removeAttribute("aria-current");
+  app.innerHTML = DRAW[view]();
+  if (k) { const el = app.querySelector(`[data-k="${k}"]`) || app.querySelector("h1"); el.focus({preventScroll: true}); }
+  if (scrollY !== y) scrollTo(0, y);
+}
+
+// ---- moving about. The address never changes, and a host that forbids history just loses Back.
+const here = () => ({rtw: 1, view, filter, sort, q: lastQ, y: scrollY});
+const keep = () => { try { history.replaceState(here(), ""); } catch {} };
+function top() { const y = document.querySelector(".hero").getBoundingClientRect().bottom + scrollY - 47; if (scrollY > y) scrollTo(0, y); }
+function go(v, {id, focus = true} = {}) {
+  if (v !== view || id) { keep(); view = v; ask = null; render(); try { history.pushState(here(), ""); } catch {} } else render();
+  if (id) return find(id);
+  top(); const t = $("tabs").querySelector("[aria-current]"); if (t) t.scrollIntoView({block: "nearest", inline: "nearest"});
+  if (focus) ($("tabs").querySelector("[aria-current]") || $("score")).focus({preventScroll: true});
+}
+function find(id) {
+  const el = $("i-" + id); if (!el) return;
+  el.scrollIntoView({block: "center"}); const f = el.querySelector("input,[aria-pressed=true]") || el.querySelector("[data-grade],[data-more]"); if (f) f.focus({preventScroll: true});
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  const t = $("tabs").querySelector("[aria-current]"); if (t) $("tabs").scrollLeft = t.offsetLeft - 60;
+}
+const toItem = id => go(GR.get(IT.get(id).group).view, {id}), toAch = id => { filter = "all"; sort = "list"; go("achievements", {id}); };
+addEventListener("popstate", e => { const s = e.state; if (!s || !s.rtw) return; for (const d of document.querySelectorAll("dialog[open]")) d.close(); view = s.view; filter = s.filter; sort = s.sort; lastQ = s.q || ""; ask = null; render(); scrollTo(0, s.y || 0); });
+
+// ---- windows. Focus and scroll go back where they were.
+function show(d, from) { const y = scrollY; d.showModal(); d.addEventListener("close", () => { if (d.dataset.jump) { delete d.dataset.jump; return; } from?.focus({preventScroll: true}); scrollTo(0, y); }, {once: true}); }
+document.addEventListener("click", e => { const c = e.target.closest("[data-close]"); if (c) c.closest("dialog").close(); else if (e.target.classList?.contains("dlg")) e.target.close(); });
+function confirmBox(title, text, yes, act) { $("ask-h").textContent = title; $("ask-p").textContent = text; const b = $("ask-yes"); b.textContent = yes; b.onclick = () => { $("dlg-ask").close(); act(); }; show($("dlg-ask"), document.activeElement); }
+
+function results() {
+  const q = plain(lastQ.trim()), out = $("s-list"); if (!q) { out.innerHTML = ""; $("s-n").textContent = ""; return; }
+  const hit = (...t) => q.split(/\s+/).every(w => plain(t.join(" ")).includes(w)), vn = v => VIEWS.find(x => x[0] === v)[1];
+  const a = ITEMS.filter(x => hit(label(x), GR.get(x.group).title, (open(x) ? x.done : x.sdone) || "")), b = ACHIEVEMENTS.filter(x => hit(aTitle(x), aDesc(x)));
+  $("s-n").textContent = a.length + b.length ? `${a.length} to log, ${b.length} achievement${b.length === 1 ? "" : "s"}` : "Nothing matches. Try a shorter word.";
+  out.innerHTML = a.slice(0, 60).map(x => `<li><button class="hit" type="button" data-hit="i" data-id="${x.id}"><b>${esc(label(x))}</b><small>${esc(vn(GR.get(x.group).view))}, ${esc(GR.get(x.group).title)}${val(x.id) ? ", logged" : ""}</small></button></li>`).join("") + b.slice(0, 60).map(x => `<li><button class="hit" type="button" data-hit="a" data-id="${x.id}"><b>${esc(aTitle(x))}</b><small>Achievement, ${x.points}G${on(x) ? ", earned" : ""}. ${esc(aDesc(x))}</small></button></li>`).join("");
+}
+$("s-q").addEventListener("input", e => { lastQ = e.target.value; results(); });
+$("s-list").addEventListener("click", e => { const h = e.target.closest("[data-hit]"); if (!h) return; const d = $("dlg-search"); d.dataset.jump = 1; d.close(); h.dataset.hit === "i" ? toItem(h.dataset.id) : toAch(h.dataset.id); });
+const [menuBtn, searchBtn] = document.querySelectorAll(".topbar .sq");
+searchBtn.addEventListener("click", () => { $("s-q").value = lastQ; results(); show($("dlg-search"), searchBtn); $("s-q").focus(); $("s-q").select(); });
+document.querySelector(".resume").addEventListener("click", () => { const id = S.resume?.id || R("prologue"); toItem(id); });
+
+// ---- settings
+let cq = "", note = "";
+function fixes() {
+  const q = plain(cq.trim()), xs = ITEMS.filter(x => val(x.id) && (!q || plain(label(x) + " " + GR.get(x.group).title).includes(q)));
+  return xs.length ? xs.map(x => `<li><span>${esc(label(x))}<small>${esc(GR.get(x.group).title)}${x.kind === "grade" ? ", " + GRADES[val(x.id)] : ""}</small></span><button class="sbtn" type="button" data-fix="${x.id}">Clear<span class="vh"> ${esc(label(x))}</span></button></li>`).join("") : `<li>${logged() ? "Nothing logged matches that." : "Nothing logged yet."}</li>`;
+}
+function settings() {
+  const art = HeroArt.state(), has = art.wall || art.logo;
+  $("set-body").innerHTML = `<div class="row"><h3>Hero art</h3><p>Add a wallpaper and a logo, or change how the page is coloured.</p><div class="btns"><button class="sbtn" type="button" data-art-open>${has ? "Change art" : "Import art"}</button><button class="sbtn" type="button" data-look-open>Dark mode and colours</button></div></div>
+  <div class="row"><label class="sw"><input type="checkbox" id="o-notify"${S.notify ? " checked" : ""}>Show a pop-up when I unlock something</label><label class="sw"><input type="checkbox" id="o-names"${S.showNames ? " checked" : ""}>Show every covered name (spoilers)</label></div>
+  <div class="row"><h3>Corrections</h3><p>Clear anything logged by mistake. Its achievements go with it, and come back if you earn them again.</p><input class="in-t" type="text" inputmode="search" id="c-q" value="${esc(cq)}" placeholder="Search what you have logged" aria-label="Search what you have logged"><ul class="list" id="c-list" tabindex="0" aria-label="Logged so far">${fixes()}</ul></div>
+  <div class="row"><h3>Backup</h3><p>Save your progress to a file, or bring it back from one. Importing replaces what is here.</p><div class="btns"><button class="sbtn" type="button" id="b-exp">Export progress</button><button class="sbtn" type="button" id="b-imp">Import progress</button><button class="sbtn" type="button" id="b-res">Reset everything</button></div><p class="msg" id="b-msg" role="status">${esc(note)}</p></div>
+  <div class="row"><h3>About</h3><p>Rome: Total War for PC, final patch, with Barbarian Invasion and Alexander. ${ITEMS.length} things to log and ${ACHIEVEMENTS.length} achievements for exactly ${TOTAL}G, of which ${partG("base")}G needs no expansion, ${partG("bi")}G is Barbarian Invasion and ${partG("alex")}G is Alexander. These are custom achievements, not official ones. Researched 28 December 2026.</p><details><summary>Sources</summary><ul class="src">${SOURCES.map(([, n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul></details></div>`;
+}
+menuBtn.addEventListener("click", () => { note = ""; cq = ""; settings(); show($("dlg-set"), menuBtn); });
+const redo = f => { const d = $("dlg-set"), y = d.scrollTop; settings(); d.scrollTop = y; (f && $(f) || d.querySelector("[data-close]")).focus({preventScroll: true}); };
+$("set-body").addEventListener("input", e => { if (e.target.id === "c-q") { cq = e.target.value; $("c-list").innerHTML = fixes(); } });
+$("set-body").addEventListener("change", e => { if (e.target.id === "o-notify") { S.notify = e.target.checked; save(); } if (e.target.id === "o-names") { S.showNames = e.target.checked; save(); render(); } });
+$("set-body").addEventListener("click", e => {
+  const f = e.target.closest("[data-fix]"), id = e.target.id;
+  if (f) { put(f.dataset.fix, 0); redo("c-q"); }
+  else if (id === "b-exp") {
+    const blob = new Blob([JSON.stringify({kind: "rtw-tracker-backup", exportedAt: new Date().toISOString(), ...S}, null, 2)], {type: "application/json"}), a = document.createElement("a"), u = URL.createObjectURL(blob);
+    a.href = u; a.download = "rtw-progress.json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); note = "Sent to your downloads as rtw-progress.json."; $("b-msg").textContent = note;
+  } else if (id === "b-imp") $("imp-f").click();
+  else if (id === "b-res") confirmBox("Reset everything?", "This clears every tick, difficulty and achievement in this tracker. Export first if you might want them back. Hero art stays.", "Reset everything", () => { const n = S.notify; S = fresh(); S.notify = n; ask = null; wipe(); commit(true); note = "Everything is cleared."; redo("b-res"); });
+});
+$("imp-f").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return; let o;
+  const say = t => { note = t; redo("b-imp"); };
+  try { o = JSON.parse(await f.text()); } catch { return say("That file is not a readable backup. Nothing changed."); }
+  if (!o || typeof o !== "object" || o.game !== "rtw" || !o.values || typeof o.values !== "object") return say("That backup belongs to something else. Nothing changed.");
+  const [s, unknown] = clean(o); S = s; ask = null; wipe(); commit(true);
+  say(`Progress imported: ${logged()} logged, ${earned()}G.` + (unknown.length ? ` Skipped ${unknown.length} unknown ${unknown.length === 1 ? "entry" : "entries"}: ${unknown.slice(0, 5).join(", ")}${unknown.length > 5 ? "…" : ""}.` : ""));
+});
+
+// ---- the page itself
+document.querySelector(".bar").addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (v) go(v.dataset.view); });
+app.addEventListener("change", e => { const t = e.target; if (t.dataset.tick) put(t.dataset.tick, t.checked ? 1 : 0); else if (t.id === "sort") { sort = t.value; render(); keep(); } });
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.grade) put(d.grade, val(d.grade) === +d.v ? 0 : +d.v);
+  else if (d.more) { shown.has(d.more) ? shown.delete(d.more) : shown.add(d.more); render(); }
+  else if (d.reveal) { S.revealed[d.reveal] = 1; save(); render(); }
+  else if (d.ach) toAch(d.ach); else if (d.item) toItem(d.item);
+  else if (d.filter) { filter = d.filter; render(); keep(); }
+  else if (d.also) { const x = IT.get(d.also), was = ask; if (x.kind === "grade") return toItem(x.id); put(x.id, 1); const left = was.ids.filter(i => !val(i)); ask = left.length ? {...was, ids: left} : null; render(); const el = $("i-" + was.id); el?.querySelector("[data-also]")?.focus({preventScroll: true}) ?? el?.querySelector("input,button")?.focus({preventScroll: true}); }
+  else if ("noask" in d) { const id = ask.id; ask = null; render(); $("i-" + id)?.querySelector("input,button")?.focus({preventScroll: true}); }
+  else if (d.all) { const g = GR.get(d.all), xs = inGroup(d.all).filter(x => x.kind === "tick" && !val(x.id)); confirmBox("Mark all?", `This logs ${xs.length} more in ${g.title}: ${xs.map(label).join(", ")}.`, `Log ${xs.length}`, () => { for (const x of xs) S.values[x.id] = 1; S.resume = {id: xs[xs.length - 1].id}; ask = null; commit(); }); }
+});
+
+score(); save(); render(); publish(); keep();
+})();
+
+</script>
+</body>
+</html>
