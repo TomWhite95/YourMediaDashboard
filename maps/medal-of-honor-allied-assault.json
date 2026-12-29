@@ -1,0 +1,1407 @@
+{
+ "checked": true,
+ "format": "save-map",
+ "v": 1,
+ "game": "Medal of Honor: Allied Assault",
+ "platform": "PC (GOG)",
+ "store": "GOG",
+ "build": "War Chest edition, version 1.11",
+ "tested": "hardly",
+ "notes": "",
+ "by": [
+  "TomWhite95"
+ ],
+ "cites": [],
+ "exe": "moh_breakthrough.exe",
+ "sources": [
+  {
+   "file": "main/configs/unnamedsoldier.cfg",
+   "format": "text",
+   "read": {
+    "one": {
+     "at": [],
+     "values": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "file": "main/save/unnamedsoldier/*.ssv",
+   "format": "lines",
+   "all": true,
+   "read": {
+    "line": {
+     "match": "part"
+    }
+   }
+  }
+ ],
+ "facts": {
+  "story/complete-mission-1-level-1": {
+   "name": "Complete Mission 1, Level 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m2l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m1l2a",
+      "\u0000m1l2b",
+      "\u0000m1l3a",
+      "\u0000m1l3b",
+      "\u0000m1l3c",
+      "\u0000briefing/briefing2",
+      "\u0000m2l1",
+      "\u0000m2l2a",
+      "\u0000m2l2b",
+      "\u0000m2l2c",
+      "\u0000m2l3",
+      "\u0000briefing/briefing3",
+      "\u0000m3l1a",
+      "\u0000m3l1b",
+      "\u0000m3l2",
+      "\u0000m3l3",
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 1, Level 1: Objective 1",
+    "Mission 1, Level 1: Objective 2",
+    "Complete a Key Objective in Mission 1, Level 1"
+   ]
+  },
+  "story/complete-mission-1-level-2": {
+   "name": "Complete Mission 1, Level 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m2l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m1l2b",
+      "\u0000m1l3a",
+      "\u0000m1l3b",
+      "\u0000m1l3c",
+      "\u0000briefing/briefing2",
+      "\u0000m2l1",
+      "\u0000m2l2a",
+      "\u0000m2l2b",
+      "\u0000m2l2c",
+      "\u0000m2l3",
+      "\u0000briefing/briefing3",
+      "\u0000m3l1a",
+      "\u0000m3l1b",
+      "\u0000m3l2",
+      "\u0000m3l3",
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 1, Level 2: Objective 1",
+    "Mission 1, Level 2: Objective 2",
+    "Mission 1, Level 2: Objective 3",
+    "Mission 1, Level 2: Objective 4",
+    "Complete a Key Objective in Mission 1, Level 2"
+   ]
+  },
+  "story/complete-mission-1-level-3": {
+   "name": "Complete Mission 1, Level 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m2l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m1l3a",
+      "\u0000m1l3b",
+      "\u0000m1l3c",
+      "\u0000briefing/briefing2",
+      "\u0000m2l1",
+      "\u0000m2l2a",
+      "\u0000m2l2b",
+      "\u0000m2l2c",
+      "\u0000m2l3",
+      "\u0000briefing/briefing3",
+      "\u0000m3l1a",
+      "\u0000m3l1b",
+      "\u0000m3l2",
+      "\u0000m3l3",
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 1, Level 3: Objective 1",
+    "Mission 1, Level 3: Objective 2",
+    "Mission 1, Level 3: Objective 3",
+    "Mission 1, Level 3: Objective 4",
+    "Complete a Key Objective in Mission 1, Level 3"
+   ]
+  },
+  "story/mission-1-level-4-objective-1": {
+   "name": "Mission 1, Level 4: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m2l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m1l3b",
+      "\u0000m1l3c",
+      "\u0000briefing/briefing2",
+      "\u0000m2l1",
+      "\u0000m2l2a",
+      "\u0000m2l2b",
+      "\u0000m2l2c",
+      "\u0000m2l3",
+      "\u0000briefing/briefing3",
+      "\u0000m3l1a",
+      "\u0000m3l1b",
+      "\u0000m3l2",
+      "\u0000m3l3",
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/mission-1-level-4-objective-2": {
+   "name": "Mission 1, Level 4: Objective 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m2l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m1l3c",
+      "\u0000briefing/briefing2",
+      "\u0000m2l1",
+      "\u0000m2l2a",
+      "\u0000m2l2b",
+      "\u0000m2l2c",
+      "\u0000m2l3",
+      "\u0000briefing/briefing3",
+      "\u0000m3l1a",
+      "\u0000m3l1b",
+      "\u0000m3l2",
+      "\u0000m3l3",
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/complete-mission-1": {
+   "name": "Complete Mission 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m2l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000briefing/briefing2",
+      "\u0000m2l1",
+      "\u0000m2l2a",
+      "\u0000m2l2b",
+      "\u0000m2l2c",
+      "\u0000m2l3",
+      "\u0000briefing/briefing3",
+      "\u0000m3l1a",
+      "\u0000m3l1b",
+      "\u0000m3l2",
+      "\u0000m3l3",
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 1, Level 4: Objective 3",
+    "Mission 1, Level 4: Objective 4",
+    "Mission 1, Level 4: Objective 5",
+    "Complete a Key Objective in Mission 1, Level 4",
+    "Complete Mission 1, Level 4"
+   ]
+  },
+  "story/complete-mission-2-level-1": {
+   "name": "Complete Mission 2, Level 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m3l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m2l2a",
+      "\u0000m2l2b",
+      "\u0000m2l2c",
+      "\u0000m2l3",
+      "\u0000briefing/briefing3",
+      "\u0000m3l1a",
+      "\u0000m3l1b",
+      "\u0000m3l2",
+      "\u0000m3l3",
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 2, Level 1: Objective 1",
+    "Mission 2, Level 1: Objective 2",
+    "Mission 2, Level 1: Objective 3",
+    "Complete a Key Objective in Mission 2, Level 1"
+   ]
+  },
+  "story/mission-2-level-2-objective-1": {
+   "name": "Mission 2, Level 2: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m3l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m2l2b",
+      "\u0000m2l2c",
+      "\u0000m2l3",
+      "\u0000briefing/briefing3",
+      "\u0000m3l1a",
+      "\u0000m3l1b",
+      "\u0000m3l2",
+      "\u0000m3l3",
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 2, Level 2: Objective 2",
+    "Mission 2, Level 2: Objective 3"
+   ]
+  },
+  "story/mission-2-level-2-objective-4": {
+   "name": "Mission 2, Level 2: Objective 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m3l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m2l2c",
+      "\u0000m2l3",
+      "\u0000briefing/briefing3",
+      "\u0000m3l1a",
+      "\u0000m3l1b",
+      "\u0000m3l2",
+      "\u0000m3l3",
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Complete a Key Objective in Mission 2, Level 2"
+   ]
+  },
+  "story/complete-mission-2-level-2": {
+   "name": "Complete Mission 2, Level 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m3l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m2l3",
+      "\u0000briefing/briefing3",
+      "\u0000m3l1a",
+      "\u0000m3l1b",
+      "\u0000m3l2",
+      "\u0000m3l3",
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 2, Level 2: Objective 5"
+   ]
+  },
+  "story/complete-mission-2": {
+   "name": "Complete Mission 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m3l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000briefing/briefing3",
+      "\u0000m3l1a",
+      "\u0000m3l1b",
+      "\u0000m3l2",
+      "\u0000m3l3",
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 2, Level 3: Objective 1",
+    "Mission 2, Level 3: Objective 2",
+    "Complete a Key Objective in Mission 2, Level 3",
+    "Complete Mission 2, Level 3"
+   ]
+  },
+  "story/mission-3-level-1-objective-1": {
+   "name": "Mission 3, Level 1: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_medal5"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m3l1b",
+      "\u0000m3l2",
+      "\u0000m3l3",
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 3, Level 1: Objective 2",
+    "Mission 3, Level 1: Objective 3",
+    "Complete a Key Objective in Mission 3, Level 1"
+   ]
+  },
+  "story/complete-mission-3-level-1": {
+   "name": "Complete Mission 3, Level 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_medal5"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m3l2",
+      "\u0000m3l3",
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 3, Level 1: Objective 4",
+    "Mission 3, Level 1: Objective 5"
+   ]
+  },
+  "story/complete-mission-3-level-2": {
+   "name": "Complete Mission 3, Level 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m4l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m3l3",
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 3, Level 2: Objective 1",
+    "Mission 3, Level 2: Objective 2",
+    "Mission 3, Level 2: Objective 3",
+    "Mission 3, Level 2: Objective 4",
+    "Mission 3, Level 2: Objective 5",
+    "Complete a Key Objective in Mission 3, Level 2"
+   ]
+  },
+  "story/complete-mission-3": {
+   "name": "Complete Mission 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m4l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000briefing/briefing4",
+      "\u0000m4l1",
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 3, Level 3: Objective 1",
+    "Mission 3, Level 3: Objective 2",
+    "Complete a Key Objective in Mission 3, Level 3",
+    "Complete Mission 3, Level 3"
+   ]
+  },
+  "story/complete-mission-4-level-1": {
+   "name": "Complete Mission 4, Level 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m5l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m4l2",
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 4, Level 1: Objective 1",
+    "Mission 4, Level 1: Objective 2",
+    "Complete a Key Objective in Mission 4, Level 1"
+   ]
+  },
+  "story/complete-mission-4-level-2": {
+   "name": "Complete Mission 4, Level 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m5l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m4l3",
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 4, Level 2: Objective 1",
+    "Mission 4, Level 2: Objective 2",
+    "Mission 4, Level 2: Objective 3",
+    "Mission 4, Level 2: Objective 4",
+    "Mission 4, Level 2: Objective 5",
+    "Complete a Key Objective in Mission 4, Level 2"
+   ]
+  },
+  "story/complete-mission-4": {
+   "name": "Complete Mission 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m5l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000briefing/briefing5",
+      "\u0000m5l1a",
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 4, Level 3: Objective 1",
+    "Mission 4, Level 3: Objective 2",
+    "Mission 4, Level 3: Objective 3",
+    "Mission 4, Level 3: Objective 4",
+    "Mission 4, Level 3: Objective 5",
+    "Complete a Key Objective in Mission 4, Level 3",
+    "Complete Mission 4, Level 3"
+   ]
+  },
+  "story/mission-5-level-1-objective-1": {
+   "name": "Mission 5, Level 1: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m6l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m5l1b",
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 5, Level 1: Objective 2"
+   ]
+  },
+  "story/complete-mission-5-level-1": {
+   "name": "Complete Mission 5, Level 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m6l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m5l2a",
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 5, Level 1: Objective 3",
+    "Mission 5, Level 1: Objective 4",
+    "Mission 5, Level 1: Objective 5",
+    "Complete a Key Objective in Mission 5, Level 1"
+   ]
+  },
+  "story/mission-5-level-2-objective-1": {
+   "name": "Mission 5, Level 2: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m6l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m5l2b",
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Complete a Key Objective in Mission 5, Level 2"
+   ]
+  },
+  "story/complete-mission-5-level-2": {
+   "name": "Complete Mission 5, Level 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m6l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000m5l3",
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 5, Level 2: Objective 2"
+   ]
+  },
+  "story/complete-mission-5": {
+   "name": "Complete Mission 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_m6l1"
+    ],
+    [
+     1,
+     "line",
+     [
+      "\u0000briefing/briefing6",
+      "\u0000m6l1a",
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 5, Level 3: Objective 1",
+    "Mission 5, Level 3: Objective 2",
+    "Mission 5, Level 3: Objective 3",
+    "Mission 5, Level 3: Objective 4",
+    "Complete a Key Objective in Mission 5, Level 3",
+    "Complete Mission 5, Level 3"
+   ]
+  },
+  "story/complete-mission-6": {
+   "name": "Complete Mission 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_eogmedal1"
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 6, Level 5: Objective 4",
+    "Complete Mission 6, Level 5",
+    "Medium Rare Courage",
+    "Mission Accomplished, Lieutenant"
+   ]
+  },
+  "story/earn-the-hidden-objective-medal-in-mission-1-level-2": {
+   "name": "Earn the Hidden-Objective Medal in Mission 1, Level 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_medal2"
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Hidden-objective medal (Mission 1, Level 2)"
+   ]
+  },
+  "story/earn-the-hidden-objective-medal-in-mission-2-level-2": {
+   "name": "Earn the Hidden-Objective Medal in Mission 2, Level 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_medal4"
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Hidden-objective medal (Mission 2, Level 2)"
+   ]
+  },
+  "story/earn-the-hidden-objective-medal-in-mission-4-level-3": {
+   "name": "Earn the Hidden-Objective Medal in Mission 4, Level 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_medal3"
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Hidden-objective medal (Mission 4, Level 3)"
+   ]
+  },
+  "story/earn-the-hidden-objective-medal-in-mission-5-level-1": {
+   "name": "Earn the Hidden-Objective Medal in Mission 5, Level 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_medal1"
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Hidden-objective medal (Mission 5, Level 1)"
+   ]
+  },
+  "story/earn-the-hidden-objective-medal-in-mission-6-level-5": {
+   "name": "Earn the Hidden-Objective Medal in Mission 6, Level 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "one",
+     "g_medal0"
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Hidden-objective medal (Mission 6, Level 5)"
+   ]
+  },
+  "side/basic-training-wheels": {
+   "name": "Basic Training Wheels",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "one",
+     "g_eogmedal2"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/hard-tack": {
+   "name": "Hard Tack",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "one",
+     "g_eogmedal0"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/mission-6-level-1-objective-1": {
+   "name": "Mission 6, Level 1: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     1,
+     "line",
+     [
+      "\u0000m6l1b",
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Complete a Key Objective in Mission 6, Level 1"
+   ]
+  },
+  "story/complete-mission-6-level-1": {
+   "name": "Complete Mission 6, Level 1",
+   "kind": "story",
+   "places": [
+    [
+     1,
+     "line",
+     [
+      "\u0000m6l1c",
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 6, Level 1: Objective 2"
+   ]
+  },
+  "story/complete-mission-6-level-2": {
+   "name": "Complete Mission 6, Level 2",
+   "kind": "story",
+   "places": [
+    [
+     1,
+     "line",
+     [
+      "\u0000m6l2a",
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 6, Level 2: Objective 1",
+    "Mission 6, Level 2: Objective 2",
+    "Mission 6, Level 2: Objective 3",
+    "Mission 6, Level 2: Objective 4",
+    "Mission 6, Level 2: Objective 5",
+    "Complete a Key Objective in Mission 6, Level 2"
+   ]
+  },
+  "story/complete-mission-6-level-3": {
+   "name": "Complete Mission 6, Level 3",
+   "kind": "story",
+   "places": [
+    [
+     1,
+     "line",
+     [
+      "\u0000m6l2b",
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 6, Level 3: Objective 1",
+    "Mission 6, Level 3: Objective 2",
+    "Complete a Key Objective in Mission 6, Level 3"
+   ]
+  },
+  "story/complete-mission-6-level-4": {
+   "name": "Complete Mission 6, Level 4",
+   "kind": "story",
+   "places": [
+    [
+     1,
+     "line",
+     [
+      "\u0000m6l3a",
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 6, Level 4: Objective 1",
+    "Mission 6, Level 4: Objective 2",
+    "Mission 6, Level 4: Objective 3",
+    "Complete a Key Objective in Mission 6, Level 4"
+   ]
+  },
+  "story/mission-6-level-5-objective-1": {
+   "name": "Mission 6, Level 5: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     1,
+     "line",
+     [
+      "\u0000m6l3b",
+      "\u0000m6l3d",
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/mission-6-level-5-objective-2": {
+   "name": "Mission 6, Level 5: Objective 2",
+   "kind": "story",
+   "places": [
+    [
+     1,
+     "line",
+     [
+      "\u0000m6l3c",
+      "\u0000m6l3e"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 6, Level 5: Objective 3",
+    "Complete a Key Objective in Mission 6, Level 5"
+   ]
+  }
+ }
+}

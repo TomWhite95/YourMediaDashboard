@@ -97,6 +97,10 @@ A guide can read your game's save and tick what you've done. **This is experimen
 
 **What can be read?** Many saves with names in them, including those of Unreal Engine, Unity and RPG Maker, and the settings files of older games. Some games lock their saves, and nothing can read those. Others have no names in them. For those there's **Learn while I play**: tick things by hand while you play, and your dashboard notes what the game wrote each time, for your AI to work out.
 
+**It may be worked out already (experimental).** If somebody has mapped the game, the page chooses **Yes, it's already worked out**. Your AI is told what can tick itself and designs your guide around it, in your own style. It doesn't need your save, and nothing has to be learnt first. **Build without AI** has the same things ready to add. A ready-made guide that ticks itself has a button **Make my own version**, for the same ticking in your own style. [More about save maps](SAVE-MAPS.md).
+
+**It goes on learning (experimental).** Also when your guide ticks itself already. Each time the game saves, your dashboard notes what changed, even in saves where everything moves around. Around everything you tick, or unlock on Steam, it keeps a copy of the save from just before and just after. The longer you play, the more an AI can add to the map later. Press **Learning…** above the guide to see how much it has, to pause it, or to use it for a better map. Nothing is ticked by this alone, and only **Forget what was learnt** deletes it. Would you rather not? **Settings → Guides** has a switch for every game at once.
+
 **If it gets something wrong:**
 
 - Untick it, and it stays unticked.

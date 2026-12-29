@@ -14,17 +14,17 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import artwork, bulk, clubs, covers, episodes, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, playsync, releases, retro, rooms, samples, savekit, learn, whereabouts, fairplay, undo, several, sharing, shelf, steam, theme, updates, voices
+import artwork, bulk, clubs, covers, episodes, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, playsync, releases, retro, rooms, samples, savekit, learn, gamemap, mapping, whereabouts, fairplay, undo, several, sharing, shelf, steam, theme, updates, voices
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='5.0.3'
+VERSION='5.1.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
 PAGE_FILES=frozenset(re.findall(r'(?:src|href)="(/static/[\w-]+\.(?:js|css))[?"]',(STATIC/'index.html').read_text(encoding='utf-8')))  # what the sign-in page loads: the only files that anyone gets before signing in
 HOST=os.environ.get('MEDIA_HOST','127.0.0.1'); PORT=int(os.environ.get('MEDIA_PORT','8790')); PEER_PORT=int(os.environ.get('MEDIA_PEER_PORT','8791'))
 guides.HOME=f'http://127.0.0.1:{PORT}'
-artwork.ART_CONFIG=DATA/'art-config.json';steam.FILE=DATA/'steam.json';playsync.FILE=DATA/'play-sync.json';learn.FOLDER=DATA/'play-learn';whereabouts.FILE=DATA/'save-places.gz';fairplay.FILE=DATA/'anticheat.json';undo.FOLDER=DATA/'play-undo';retro.FILE=DATA/'retro.json';retro.CACHE=DATA/'retro-lists.json'  # none of them is ever part of a backup
+artwork.ART_CONFIG=DATA/'art-config.json';steam.FILE=DATA/'steam.json';playsync.FILE=DATA/'play-sync.json';learn.FOLDER=DATA/'play-learn';gamemap.FOLDER=DATA/'play-maps';whereabouts.FILE=DATA/'save-places.gz';fairplay.FILE=DATA/'anticheat.json';undo.FOLDER=DATA/'play-undo';retro.FILE=DATA/'retro.json';retro.CACHE=DATA/'retro-lists.json'  # none of them is ever part of a backup
 PROFILE=Profile(DATA,STATIC/'icons')
 artwork.own_of=lambda kind:own_lib(kind) if ownlibs.ID.fullmatch(str(kind)) else None
 artwork.shape_of=lambda kind:covers.nearest(PROFILE.get()['covers'],kind)  # so a search on SteamGridDB asks for the size that is shown
@@ -367,7 +367,13 @@ def ruled(item):
   return fairplay.why(row['title'],what) if kind=='no' else ''
 def still_there(item):
   with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(item,)).fetchone()
-  return bool(row and guide_file(row)) and not ruled(item)
+  return None if not row else bool(guide_file(row)) and not ruled(item)  # None: the game itself is gone, and what was learnt goes too
+def guide_of(item):
+  """The guide of a game, for the map of its save."""
+  with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(int(item) if str(item).isdigit() else 0,)).fetchone()
+  file=guide_file(row) if row else None
+  if not file or not file.is_file():return None
+  raw=file.read_bytes();return {'title':row['title'],'platform':json.loads(row['attrs'] or '{}').get('platform') or '','raw':raw,'code':(guide_code(raw) or b'guide').decode('ascii','ignore'),'file':file}
 def waits_for(key):
   with db() as c:rows=c.execute("SELECT * FROM items WHERE type='games' AND walkthrough_dir IS NOT NULL").fetchall()
   return next((r['id'] for r in rows if learn.plain(r['title'])==key and guide_file(r) and guide_file(r).is_file() and playsync.slot(guide_file(r).read_bytes()) is None),None)
@@ -998,6 +1004,7 @@ def steam_guides():
 def steam_update(appid,have,entries=None):
  """Record what Steam has, and tick it off everywhere. The first look at a game is what you already had, not news."""
  entries=steam_guides().get(appid,[]) if entries is None else entries;now=int(time.time())
+ told=[]
  with db() as c:
   c.execute('BEGIN IMMEDIATE')
   known={r['api'] for r in c.execute('SELECT api FROM steam_unlocks WHERE appid=?',(appid,))}
@@ -1019,6 +1026,8 @@ def steam_update(appid,have,entries=None):
     c.execute('UPDATE items SET guide_progress=? WHERE id=?',(json.dumps(after),row['id']))
    for r in rows:
     if r['api'] in news:steam.add_news({'item':row['id'],'game':row['title'],**{k:r[k] for k in ('id','title','points','toast','at')}})
+   if '' in known:told.append((row['id'],[(r['id'],r['title'],have.get(r['api']) or now) for r in rows if r['api'] in fresh]))
+ for item,new in told:learn.ticked(item,new,by='steam' if appid>0 else 'retro')  # an unlock says exactly when something happened
 
 def note_played(games):
  """Remember when Steam says each game was last played, so it can be offered even when Steam is out of reach."""
@@ -1822,7 +1831,8 @@ class App(BaseHTTPRequestHandler):
       if row['type']!='games':self.error('Achievements are only supported for games');return
       achievements=progress['achievements']
       if data.get('play') is not True and learn.state(item_id):
-       had={r[0] for r in c.execute('SELECT objective_id FROM achievement_unlocks WHERE item_id=? AND checked=1',(item_id,))};ids={a['id'] for a in achievements};fresh=[(a['id'],a['title']) for a in achievements if a['id'] not in had]
+       had={r[0] for r in c.execute('SELECT objective_id FROM achievement_unlocks WHERE item_id=? AND checked=1',(item_id,))};ids={a['id'] for a in achievements};chart=playsync.guide_map(guide_file(row)) if row['type']=='games' else None;told=(playsync.look(item_id,chart) or {}).get('items') or {} if chart else {}
+       fresh=[(a['id'],a['title']) for a in achievements if a['id'] not in had and not told.get(a['id'])]  # what the save itself ticked says nothing new
        if len(fresh)<=20:learn.ticked(item_id,fresh,had-ids)
       record_achievements(c,item_id,achievements,undated=data.get('play') is True and playsync.first(item_id))
      c.execute('UPDATE items SET guide_state=?,guide_progress=? WHERE id=?',(json.dumps(storage,ensure_ascii=False),json.dumps(progress) if progress else None,item_id))
@@ -1861,6 +1871,7 @@ class App(BaseHTTPRequestHandler):
       try:previous=guide_file(row).read_bytes()
       except (OSError,AttributeError):previous=b''
       now=fresh.read_bytes()
+      if row['type']=='games' and (full:=gamemap.complete(now,row['title']))!=now:fresh.write_bytes(full);now=full  # it only said which achievement is what: the places come from the game's map here
       if data.get('reset') is True:state=progress=None;kept=False
       elif previous and guide_code(previous) and guide_code(now) and guide_code(previous)!=guide_code(now):
        progress=None;kept=False  # a guide to something else: its score starts fresh, and the old ticks wait in case the old guide comes back
@@ -2198,7 +2209,7 @@ class App(BaseHTTPRequestHandler):
    if 'name' in data and not str(data.get('name') or '').strip():self.error('Your name can’t be empty');return True
    if 'avatar_data' in data:PROFILE.set_avatar(data['avatar_data'])
    before=PROFILE.on('friends')
-   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','tell_updates','completion','completion_off') if k in data}
+   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','learn_saves','tell_updates','completion','completion_off') if k in data}
    if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
    PROFILE.save(changes)
    if 'theme' in changes or 'name' in changes:icons.settle(PROFILE,DATA.parent)
@@ -2283,6 +2294,7 @@ class App(BaseHTTPRequestHandler):
     name,files,_=self.guide_upgrade(lambda k:q.get(k,[''])[0],ai);self.send_file(guides.zipped(files),'application/zip',name);return True
    extra,saves=self.guide_choices(lambda k:q.get(k,[''])[0],ai,controller);self.send_file(guides.pack(choice,ai,controller,extra,saves),'application/zip',guides.file_name(choice));return True
   if p.startswith('/api/guides'):return self.guide_routes(p,method)
+  if p=='/api/maps' or p.startswith('/api/maps/'):return self.map_routes(p.removeprefix('/api/maps').strip('/'),method,lambda k:q.get(k,[''])[0])
   rev=re.fullmatch(r'/api/episodes/rev/(\d{1,12})',p)
   if rev and method=='GET':self.result({'rev':tick_rev(int(rev.group(1)))});return True
   if p.startswith('/api/episodes/') and method=='POST':return self.episode_routes(p[14:])
@@ -2441,11 +2453,11 @@ class App(BaseHTTPRequestHandler):
   title=self.game_title(item_id);fairplay.check(title,0,[known['folder']] if known and known['folder'] else [])
   if do=='on':
    wait=self.CHECKING.get(item_id)
-   if wait and wait['program'] is not None and d.get('offline') is not True:raise ValueError('Tick first that you play this offline or in single player.')
+   if wait and wait['program'] is not None and wait['single'] and d.get('offline') is not True:raise ValueError('Tick first that you play this in single player.')
    if not wait or wait['mark']!=chart['mark']:raise ValueError('Check the matches again first.')
-   ids={i for s in chart['sources'] for i in (s['items'] or ())}|wait['ids'];skip=[x for x in (d.get('skip') if isinstance(d.get('skip'),list) else []) if isinstance(x,str) and x in ids]
+   ids=set(playsync.covers(chart))|wait['ids'];skip=[x for x in (d.get('skip') if isinstance(d.get('skip'),list) else []) if isinstance(x,str) and x in ids]
    if wait['program'] is None:playsync.leave_out(item_id,skip)
-   else:playsync.turn_on(item_id,chart,wait['program'],skip);learn.stop(item_id)
+   else:playsync.turn_on(item_id,chart,wait['program'],skip);self.go_on_learning(item_id,chart,wait['program'],d.get('learn') is not False)
    self.CHECKING.pop(item_id,None);return {'on':True}
   if do=='matches':
    if not known:raise ValueError('Turn it on first.')
@@ -2466,7 +2478,7 @@ class App(BaseHTTPRequestHandler):
     folder=str(playsync.folder_of(chart,program));playsync.remember(title,program)
   kind,what=fairplay.look(title,0,[folder] if folder else [])
   if kind=='no':raise ValueError(fairplay.why(title,what))
-  rows=playsync.check(chart,folder);self.CHECKING[item_id]={'mark':chart['mark'],'program':program,'ids':{r['id'] for r in rows}}
+  rows=playsync.check(chart,folder);self.CHECKING[item_id]={'mark':chart['mark'],'program':program,'single':kind=='ask','ids':{r['id'] for r in rows}}
   return {'matches':rows,'skip':(known or {}).get('skip') or [],'game':chart['game'],'warning':fairplay.warning(title,what) if kind=='ask' else '','place':' › '.join(Path(folder).parts[-2:]) if folder else ''}
  def game_title(self,item_id):
   with db() as c:row=c.execute('SELECT title FROM items WHERE id=?',(item_id,)).fetchone()
@@ -2474,20 +2486,32 @@ class App(BaseHTTPRequestHandler):
  def auto_ids(self,item_id,chart,now):
   """What the guide's map covers, apart from the matches the owner left out."""
   skip=set((playsync.choice(item_id,chart) or {}).get('skip') or [])
-  return [i for i in dict.fromkeys([*(i for s in chart['sources'] for i in (s['items'] or ())),*(now['items'] if now else ())]) if i not in skip][:3000]
+  return [i for i in dict.fromkeys([*playsync.covers(chart),*(now['items'] if now else ())]) if i not in skip][:3000]
+ def go_on_learning(self,item_id,chart,program=None,wanted=True):
+  """A guide that ticks itself goes on learning from the files its map reads, unless its owner would rather not. What was noted before stays either way."""
+  if not learn.ALLOWED():return False
+  if not wanted:learn.rest(item_id);return False
+  known=playsync.choice(item_id,chart);program=program if program and Path(program).is_file() else str(Path(known['folder']).joinpath(*chart['exe'])) if known and known['folder'] and chart['exe'] else None
+  try:return learn.follow_map(item_id,self.game_title(item_id),chart,known['folder'] if known else '',program)
+  except ValueError:return False
  def learning(self,item_id,row,here):
-  """What is being learnt, until a guide with a map of the save comes. What was learnt is kept until that is turned on."""
-  now=learn.state(item_id) if here else None;came=False
-  if now:
-   try:came=playsync.slot(guide_file(row).read_bytes()) is not None and guide_file(row).stat().st_mtime*1000>now['since']
-   except (OSError,AttributeError):pass
-  return {'learning':None if came else now,'learnt':bool(now),'waiting':(('locked' if one.get('locked') else True) if here and row and (one:=learn.waits().get(learn.plain(row['title']))) else False)}
+  """What is being learnt from the save, whether or not the guide ticks itself."""
+  now=learn.state(item_id) if here else None
+  return {'learning':now,'learns':learn.ALLOWED(),'learnt':bool(now),'waiting':(('locked' if one.get('locked') else True) if here and row and (one:=learn.waits().get(learn.plain(row['title']))) else False)}
  BODY=None
  def play_first(self,item_id,row):
   """The steps that work without a map in the guide: learning from play, and a map that came by itself."""
   d=self.parse_body(6*1024*1024);self.BODY=d;do=d.get('do')
   if do!='did' and not self.at_this_pc():raise ValueError('Do this on the PC you play on.')
-  if do=='unlearn':learn.stop(item_id);learn.unwait(row['title']);return {'learning':None}
+  if do=='unlearn':learn.forget(item_id);mapping.forget(row['title']);learn.unwait(row['title']);return {'learning':None}
+  if do=='rest':learn.rest(item_id);return {'learning':learn.state(item_id)}
+  if do=='learn':
+   learn.allowed()
+   chart=playsync.guide_map(guide_file(row));fairplay.check(row['title'],0,[])
+   if learn.there(item_id):learn.rest(item_id,False)
+   if chart and playsync.choice(item_id,chart):self.go_on_learning(item_id,chart)
+   if not learn.there(item_id):raise ValueError('There’s nothing in this game’s save to learn from. It may be locked, or the game hasn’t saved yet.')
+   return {'learning':learn.state(item_id)}
   if do=='did':
    title=row['title'];chart=playsync.guide_map(guide_file(row));before,after=d.get('before'),d.get('after')
    if chart and all(isinstance(x,dict) and len(x)<=40 and all(isinstance(k,str) and isinstance(v,str) for k,v in x.items()) for x in (before,after)):undo.note(item_id,title,before,after,self.auto_ids(item_id,chart,playsync.look(item_id,chart)))
@@ -2513,7 +2537,7 @@ class App(BaseHTTPRequestHandler):
    if row and row['walkthrough_dir'] and (first:=self.play_first(item_id,row)) is not None:self.result(first);return True
    if not chart:self.error('That game has no guide that can read its save.',404);return True
    d=self.BODY;do=d.get('do')
-   if do=='off':playsync.turn_off(item_id)
+   if do=='off':playsync.turn_off(item_id);learn.rest(item_id)
    elif do in ('check','on','matches'):self.result(self.play_check(item_id,chart,do,d));return True
    elif do=='choose':
     if playsync.refused(chart):raise ValueError(playsync.WHY_NOT)
@@ -2522,7 +2546,7 @@ class App(BaseHTTPRequestHandler):
    else:raise ValueError('Unknown request')
   why=ruled(item_id) if row else ''
   now=playsync.look(item_id,chart) if chart and not why else None
-  self.result({'follows':bool(chart),'on':bool(now),'here':here,'refused':why if chart and why else playsync.WHY_NOT if chart and playsync.refused(chart) else '','items':now['items'] if now else {},'dates':now['dates'] if now else {},'first':bool(now) and playsync.first(item_id),
+  self.result({'title':row['title'] if row else '','better':mapping.better(item_id) if here and row and not why else 0,'newer':mapping.newer(row['title']) if here and row and chart and not why else 0,'follows':bool(chart),'on':bool(now),'here':here,'refused':why if chart and why else playsync.WHY_NOT if chart and playsync.refused(chart) else '','items':now['items'] if now else {},'dates':now['dates'] if now else {},'first':bool(now) and playsync.first(item_id),
                **self.learning(item_id,row,here),'ids':self.auto_ids(item_id,chart,now) if chart else [],'ruled':why,'paused':{**now['paused'],'text':playsync.WHY_PAUSED[now['paused']['why']]} if now and now.get('paused') else None,'undo':undo.told(item_id,row['title'],chart['names'] if chart else {}) if row and here else None,'read':now['read'] if now else None,'problem':now['problem'] if now else '','several':now['several'] if now else 0});return True
  def at_this_pc(self):
   """True only for a browser on this computer. Requests through a tunnel or proxy also arrive from 127.0.0.1, so look at the rest too."""
@@ -2676,6 +2700,55 @@ class App(BaseHTTPRequestHandler):
     if b'id="guide-data"' in guide_file(row).read_bytes():found.append({'id':row['id'],'title':row['title']})
    except OSError:pass
   return found
+ def map_routes(self,part,method,get):
+  """One save map for each game: what's in it, what's still missing, and where it came from."""
+  if method=='GET':
+   game=guides.one_line(get('game'),150)
+   if part=='':self.result({**mapping.told(game),'offer':mapping.offer(game,guides.one_line(get('platform'),60),get('look')=='1')});return True
+   if part=='offer':self.result({'offer':None if fairplay.look(game,0,[])[0]=='no' else mapping.offer(game,guides.one_line(get('platform'),60))});return True
+   if part=='waiting':self.result({'games':mapping.waiting() if self.at_this_pc() else []});return True
+   if part=='mine':self.result({'maps':mapping.mine()});return True
+   if part=='list':self.result({'maps':list(mapping.shelf(get('fresh')=='1').values())});return True
+   if part=='values':self.result({'values':mapping.values(game) if self.at_this_pc() else {}});return True
+   if part=='ai':self.result({'text':mapping.ask_ai(game,gamemap.load(game))});return True
+   return False
+  if part or method!='POST':return False
+  d=self.parse_body(gamemap.MOST_BYTES+100000);do=d.get('do');game=guides.one_line(d.get('game'),150);told=None
+  if do=='take' or do=='better':
+   guide=guide_of(d.get('item'))
+   if not guide:raise ValueError('That game has no guide yet.')
+   game=guide['title']
+   if do=='take':told=mapping.take(guide)[1]
+   else:
+    many,full=mapping.improved(guide)
+    if not full:raise ValueError('This guide has everything the map knows already.')
+    kept=((playsync.saved()['games'].get(str(d.get('item'))) or {}).get('skip') or [])
+    with LOCK:playsync.put_map(guide['file'],full)
+    playsync.turn_off(int(d['item']));told={'more':many,'skip':kept}  # the matches are looked at again before anything new is ticked
+  elif do=='mode':mapping.change(game,mode='mapping' if d.get('mode')=='mapping' else None,**({'asked':time.time(),'news':[]} if d.get('mode')=='mapping' else {'news':[]}))
+  elif do=='get':told=mapping.fetch(game)[1]
+  elif do=='no':mapping.no_thanks(d.get('item'),d.get('shared') is True);self.result({'ok':True});return True
+  elif do=='ready':mapping.from_ready(d['n'] if type(d.get('n')) is int else 0,game)
+  elif do=='finished':
+   if not self.at_this_pc():raise ValueError('Do this on the PC you play on.')
+   good,wrong=mapping.finished(game);told={'surer':good,'wrong':wrong}
+  elif do=='paste':told=mapping.bring(game,d.get('text'))[1]
+  elif do=='reply':mapping.reply(game,d.get('n'),d.get('fact') if isinstance(d.get('fact'),str) else '',gamemap.line(d.get('name'),160))
+  elif do=='share':self.result(mapping.share(game,d.get('by'),d.get('tested'),d.get('store'),d.get('build')));return True
+  elif do=='drop':gamemap.drop(game);mapping.change(game,links=None,news=None,files=None,**{'from':None})
+  elif do in ('settle','rename','wrong'):
+   with gamemap.LOCK:
+    m=gamemap.load(game);f=m and m['facts'].get(d.get('fact'))
+    if not f:raise ValueError('That one isn’t in the map any more.')
+    if do=='settle':gamemap.settle(m,d['fact'],d.get('n'))
+    elif do=='rename':
+     name,safe=gamemap.line(d.get('name'),160),gamemap.line(d.get('safe'),160)
+     if not name:raise ValueError('It needs a name.')
+     f['name']=name;f.pop('safe',None);f.update({'safe':safe} if safe else {})
+    else:gamemap.not_there(m,d['fact'])
+    gamemap.save(m)
+  else:raise ValueError('Unknown request')
+  self.result({**mapping.told(game),'told':told});return True
  def build_routes(self,part,method,q):
   """Build without AI. Everything happens here, by rules; see noai.py."""
   if part=='' and method=='GET':self.result({'steam':steam.ready(),'retro':bool(retro.key()),'retro_name':retro.name(),'kinds':noai.KINDS,'types':[{'id':k,'name':v[0],'text':v[1]} for k,v in guides.TYPES.items()],'voices':[{'id':k,'name':guides.VOICES[k][0],'text':guides.VOICES[k][1]} for k in noai.VOICES],'choice':PROFILE.get()['guide'],'built':self.built_here(),
@@ -2689,6 +2762,10 @@ class App(BaseHTTPRequestHandler):
    if not re.fullmatch(r'\d{1,5}',console):raise ValueError('Choose the console first.')
    self.result({'games':retro.search(console,q.get('q',[''])[0][:150])});return True
   if part=='steam' or part.startswith('steam/'):return self.bulk_routes(part[6:],method)
+  if part=='map' and method=='GET':
+   game=noai.line(q.get('game',[''])[0],150);fairplay.check(game,0,[]);m=mapping.ready(game)
+   if not m or not gamemap.mapped(m):raise ValueError('Nobody has mapped that game yet.')
+   rows=noai.identify(mapping.rows(m),noai.code_for(game));self.result({'game':game,'platform':m['platform'],'appid':0,'rows':noai.share(rows,'creators-vision',False)});return True
   opened=re.fullmatch(r'open/(\d{1,12})',part)
   if opened and method=='GET':
    with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(int(opened.group(1)),)).fetchone()
@@ -2751,9 +2828,10 @@ class App(BaseHTTPRequestHandler):
      if game['appid']:out['appid']=game['appid'];noai.link_steam(out['rows'],steam.achievements(game['appid']))
     except ValueError:pass  # not on Steam, or Steam is busy: the guide is ticked by hand
   elif part=='make':
-   self.result(noai.page(d.get('game'),noai.clean(d.get('rows')),kind,d.get('voice'),d.get('byPoints') is True,d['appid'] if type(d.get('appid')) is int and 0<abs(d['appid'])<2**32 else 0,d.get('platform'),d.get('code')));return True
+   self.result(noai.page(d.get('game'),noai.clean(d.get('rows')),kind,d.get('voice'),d.get('byPoints') is True,d['appid'] if type(d.get('appid')) is int and 0<abs(d['appid'])<2**32 else 0,d.get('platform'),d.get('code'),chart=mapping.chart(noai.line(d.get('game'),150))));return True
   else:return False
   if part not in ('sort','match','spice') or d.get('resort') is True:noai.sort(out['rows'],kind,online)
+  if m:=gamemap.load(noai.line(d.get('game') or out.get('game'),150)):mapping.attach(out['rows'],m)
   noai.identify(out['rows'],noai.code_for(d.get('game') or out.get('game'),d.get('code')))
   noai.share(out['rows'],kind,d.get('byPoints') is True);out['check']=packs.check(out['rows']);self.result(out);return True
  def bulk_routes(self,part,method):
@@ -2891,6 +2969,10 @@ class App(BaseHTTPRequestHandler):
  def guide_choices(self,get,ai='other',controller=False):
   """(the extra file for a guide that differs from the usual recipe or '', {name: contents} of saves that go along whole)."""
   online=get('online') in (True,'1');choice=guides.clean({'type':get('type'),'voice':get('voice')},PROFILE.get()['guide']);kind=choice['type'];what=get('achievements');blend=what=='blend';token=str(get('save') or '')
+  if what in ('custom','blend') and get('map') in (True,'1'):
+   game=guides.one_line(get('game'),150);fairplay.check(game,0,[]);m=mapping.ready(game)
+   if not m or not gamemap.mapped(m):raise ValueError('Nobody has mapped that game yet. Choose another way for it to tick itself.')
+   return self.guide_text(get,online,kind,what,blend,mapping.brief(m,blend)),{}
   token=token if what in ('custom','blend') and self.at_this_pc() else '';saves=guides.that_fit(choice,ai,controller,{**savekit.attachments(token),**({'playsync.py':(BASE/'playsync.py').read_bytes()} if guides.AIS.get(ai,{}).get('zip',True) else {})}) if token else {}
   if token:fairplay.check(savekit.get(token)['title'],0,[savekit.folder_of_game(savekit.get(token)['program'])] if savekit.get(token)['program'] else [])
   return self.guide_text(get,online,kind,what,blend,savekit.brief(token,blend,saves,'playsync.py' in saves) if token else ''),saves
@@ -2957,7 +3039,10 @@ class App(BaseHTTPRequestHandler):
    savekit.program(token,path);playsync.remember(savekit.get(token)['title'],path)
   elif do=='options':savekit.options(token,d.get('n',0),d.get('newest'),d.get('words'),d.get('skip'),d.get('send'))
   elif do=='drop':savekit.drop(token,d.get('n'))
-  elif do=='learnt':token=learn.to_token(int(d['item']) if str(d.get('item')).isdigit() else 0,title)
+  elif do=='learnt':
+   item=int(d['item']) if str(d.get('item')).isdigit() else 0
+   with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(item,)).fetchone()
+   token=learn.to_token(item,title,playsync.guide_map(guide_file(row)) if row and row['walkthrough_dir'] else None)
   elif do=='wait':
    item=d.get('item');row=self.game_with_guide(item) if item else None;appid=str(d.get('appid') or '');learn.wait(row['title'] if row else title,'' if row else called,int(appid) if re.fullmatch(r'\d{1,10}',appid) else 0);return {'waiting':True}
   elif do=='unwait':learn.unwait(title);return {'waiting':False}
@@ -2975,7 +3060,7 @@ class App(BaseHTTPRequestHandler):
    listing=lambda source:[{'id':k,'name':v[0],'text':v[1]} for k,v in source.items()]
    self.result({'types':listing(guides.TYPES),'voices':listing(guides.VOICES),'ais':[{'id':k,**{x:v[x] for x in ('name','fit','text','url','zip')}} for k,v in guides.AIS.items()],'choice':PROFILE.get()['guide'],'kind':PROFILE.get()['guide_ai'],'where':PROFILE.get()['guide_where'],'can_open':can_open,'here':self.at_this_pc(),'retro':retro.name() if retro.following() else '','retro_key':bool(retro.key()),'ai':LAUNCHER.public() if can_open else None});return True
   if p=='/api/guides/message' and method=='POST':
-   d=self.parse_body(65536);self.result({'message':(self.guide_upgrade(d.get,d.get('ai'))[2] if d.get('upgrade') else '') or guides.message(guides.called(d.get('game'),d.get('scope'),d.get('dlc')),d.get('platform'),d.get('controller') is True,d.get('separate') is True,d.get('ai'),d.get('online') is True or d.get('achievements') in ('steam','retro','blend') or bool(d.get('save')) or bool(d.get('scope')))});return True
+   d=self.parse_body(65536);self.result({'message':(self.guide_upgrade(d.get,d.get('ai'))[2] if d.get('upgrade') else '') or guides.message(guides.called(d.get('game'),d.get('scope'),d.get('dlc')),d.get('platform'),d.get('controller') is True,d.get('separate') is True,d.get('ai'),d.get('online') is True or d.get('achievements') in ('steam','retro','blend') or bool(d.get('save')) or bool(d.get('map')) or bool(d.get('scope')))});return True
   if p=='/api/guides/official' and method=='GET':
    q=parse_qs(urlsplit(self.path).query);name,rows=self.official_list(q.get('site',[''])[0],q.get('id',[''])[0]);self.result({'name':name,'rows':[{x:r[x] for x in ('k','name','description','hidden','percent','type') if r.get(x) not in (None,'')} for r in rows]});return True
   # Finished guides coming in.
@@ -2997,6 +3082,11 @@ class App(BaseHTTPRequestHandler):
    if not re.fullmatch('[0-9a-f]{24}',one):self.error('Not found',404);return True
    if method=='GET':self.result(guidein.find((),one));return True
    if method=='DELETE':set_setting('guides_seen',json.dumps([x for x in done if x!=one][-300:]+[one]));self.result({'ok':True});return True
+  if p=='/api/guides/learning' and self.at_this_pc():
+   if method=='POST' and self.parse_body(1000).get('forget') is True:
+    for item in learn.items():learn.forget(item)
+    mapping.forget()
+   kept=[x for x in map(learn.state,learn.items()) if x];self.result({'games':len(kept),'room':sum(x['room'] for x in kept)});return True
   if p=='/api/guides/save' and method=='POST':
    if not self.at_this_pc():self.error('Do this on the PC the game is on.',403);return True
    self.result(self.save_routes(self.parse_body(100000)));return True
@@ -3204,7 +3294,7 @@ if __name__=='__main__':
  except OSError as e:
   raise SystemExit(f'\nCould not start at http://{HOST}:{PORT}: {e}\nAnother program is probably using that port.')
  start_peers();start_phone();new_overlay_key()
- threading.Thread(target=steam.watch,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();threading.Thread(target=steam.watch_files,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();learn.KNOWN=still_there;learn.RULED=lambda title,program:fairplay.check(title,0,[savekit.folder_of_game(program)] if program else []);learn.FIND=waits_for;threading.Thread(target=learn.watch,daemon=True).start();threading.Thread(target=retro.watch,args=(lambda:[-a for a in steam_guides() if a<0],lambda game,have:steam_update(-game,have)),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=guide_maker,daemon=True).start();threading.Thread(target=steam_hours,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start();os.environ.get('MEDIA_WATCH')=='0' or threading.Thread(target=release_watcher,daemon=True).start()
+ threading.Thread(target=steam.watch,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();threading.Thread(target=steam.watch_files,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();learn.KNOWN=still_there;learn.AFTER=mapping.after;mapping.GUIDE=guide_of;learn.ALLOWED=lambda:PROFILE.get()['learn_saves'];learn.RULED=lambda title,program:fairplay.check(title,0,[savekit.folder_of_game(program)] if program else []);learn.FIND=waits_for;threading.Thread(target=learn.watch,daemon=True).start();threading.Thread(target=retro.watch,args=(lambda:[-a for a in steam_guides() if a<0],lambda game,have:steam_update(-game,have)),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=guide_maker,daemon=True).start();threading.Thread(target=steam_hours,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start();os.environ.get('MEDIA_WATCH')=='0' or threading.Thread(target=release_watcher,daemon=True).start()
  with server as http:
   print(f'\n{PROFILE.owner()} dashboard (Your Media Dashboard {VERSION}) is ready: http://{HOST}:{PORT}',flush=True)
   if os.environ.get('MEDIA_OPEN_BROWSER')=='1':

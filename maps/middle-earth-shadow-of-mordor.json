@@ -1,0 +1,2761 @@
+{
+ "checked": true,
+ "format": "save-map",
+ "v": 1,
+ "game": "Middle-earth: Shadow of Mordor",
+ "platform": "PC (Steam)",
+ "store": "Steam",
+ "build": "build 7348332",
+ "tested": "partly",
+ "notes": "",
+ "by": [
+  "TomWhite95"
+ ],
+ "cites": [],
+ "exe": null,
+ "sources": [
+  {
+   "in": "steam",
+   "file": "*/241930/remote/GameData.sav",
+   "format": "bytes",
+   "read": {
+    "missionDone": {
+     "after": "QSTD\u0012\u0000\u0000\u0000\u00190\u0000\u0000\u0000\u0000\u0000\u0000\u00150\u0000\u0000\u0004",
+     "at": 10,
+     "size": 1,
+     "step": 23,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "missionReached": {
+     "after": "QSTD\u0012\u0000\u0000\u0000\u00190\u0000\u0000\u0000\u0000\u0000\u0000\u00150\u0000\u0000\u0004",
+     "at": 14,
+     "size": 1,
+     "step": 23,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "mission": {
+     "after": "QSTD\u0012\u0000\u0000\u0000",
+     "at": 23,
+     "step": 23,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "struggle": {
+     "after": "QSTD\u0012\u0000\u0000\u0000",
+     "at": 11597,
+     "step": 25,
+     "size": 4,
+     "values": [
+      1,
+      2147483647
+     ]
+    },
+    "challenge": {
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 28,
+     "step": 12,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m365": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8418,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m366": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8441,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m367": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8464,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m368": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8487,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m369": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8510,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m370": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8533,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m371": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8556,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m372": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8579,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m373": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8602,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m374": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8625,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m375": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8648,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m376": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8671,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m377": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8694,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m378": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8717,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m306": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 7061,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m307": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 7084,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m308": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 7107,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m424": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 9775,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m232": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 5359,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m233": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 5382,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m213": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 4922,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m214": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 4945,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m215": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 4968,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m216": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 4991,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m364": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8395,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m440": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 10143,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m451": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 10396,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "tower": {
+     "after": "IVGD\u0001\u0000\u0000\u0000",
+     "at": 0,
+     "step": 1,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "trial": {
+     "after": "CNQ2\n\u0000\u0000\u0000",
+     "at": 67,
+     "step": 53,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "t5": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 332,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "t7": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 438,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "t1": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 120,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "t3": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 226,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "t0": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 67,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "t6": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 385,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "t2": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 173,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    }
+   }
+  }
+ ],
+ "facts": {
+  "story/udun-story-mission-1": {
+   "name": "Udûn story mission 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "missionReached",
+     204
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/udun-story-mission-2": {
+   "name": "The Slaver",
+   "safe": "Udûn story mission 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "missionDone",
+     204
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/udun-story-mission-3": {
+   "name": "The Spirit of Mordor",
+   "safe": "Udûn story mission 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "missionDone",
+     172
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/udun-story-mission-5": {
+   "name": "Climbing the Ranks",
+   "safe": "Udûn story mission 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "missionDone",
+     173
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/udun-story-mission-6": {
+   "name": "The Outcasts",
+   "safe": "Udûn story mission 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "missionDone",
+     206
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/udun-story-mission-7": {
+   "name": "Shattered Memories",
+   "safe": "Udûn story mission 7",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "missionDone",
+     455
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/nurn-story-mission-1": {
+   "name": "Núrn story mission 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "missionReached",
+     91
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/nurn-story-mission-2": {
+   "name": "Núrn story mission 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "missionReached",
+     422
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/nurn-story-mission-3": {
+   "name": "Big Game",
+   "safe": "Núrn story mission 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "missionDone",
+     91
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/nurn-story-mission-4": {
+   "name": "Hunting Partners",
+   "safe": "Núrn story mission 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "missionDone",
+     92
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/nurn-story-mission-7": {
+   "name": "The Rescue",
+   "safe": "Núrn story mission 7",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "missionDone",
+     423
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/rescue-the-fallen": {
+   "name": "Rescue: The Fallen",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     26
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast udun the fallen"
+   ]
+  },
+  "story/rescue-shattered": {
+   "name": "Rescue: Shattered",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     27
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast udun shattered"
+   ]
+  },
+  "story/rescue-hold-your-tongue": {
+   "name": "Rescue: Hold Your Tongue",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     28
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast udun hold your tongue"
+   ]
+  },
+  "story/rescue-unleashed": {
+   "name": "Rescue: Unleashed",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     29
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast udun unleashed"
+   ]
+  },
+  "story/rescue-worked-to-death": {
+   "name": "Rescue: Worked to Death",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     30
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast udun worked to death"
+   ]
+  },
+  "story/rescue-drink-up": {
+   "name": "Rescue: Drink Up",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     31
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast udun drink up"
+   ]
+  },
+  "story/rescue-over-the-edge": {
+   "name": "Rescue: Over the Edge",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     32
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast udun over the edge"
+   ]
+  },
+  "story/rescue-borrowed-blades": {
+   "name": "Rescue: Borrowed Blades",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     33
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast udun borrowed blades"
+   ]
+  },
+  "story/rescue-the-watcher": {
+   "name": "Rescue: The Watcher",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     34
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast udun the watcher"
+   ]
+  },
+  "story/rescue-venom": {
+   "name": "Rescue: Venom",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     35
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast udun venom"
+   ]
+  },
+  "story/rescue-the-uprising": {
+   "name": "Rescue: The Uprising",
+   "safe": "Rescue: The Uprising",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     36
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/rescue-resistance": {
+   "name": "Rescue: Resistance",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     37
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast udun resistance"
+   ]
+  },
+  "story/rescue-the-evil-eye": {
+   "name": "Rescue: The Evil Eye",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     488
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast nurn the evil eye"
+   ]
+  },
+  "story/rescue-unchained": {
+   "name": "Rescue: Unchained",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     489
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast nurn unchained"
+   ]
+  },
+  "story/rescue-the-name-of-power": {
+   "name": "Rescue: The Name of Power",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     490
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast nurn the name of power"
+   ]
+  },
+  "story/rescue-the-hunger": {
+   "name": "Rescue: The Hunger",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     491
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast nurn the hunger"
+   ]
+  },
+  "story/rescue-unbroken": {
+   "name": "Rescue: Unbroken",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     492
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast nurn unbroken"
+   ]
+  },
+  "story/rescue-in-the-flesh": {
+   "name": "Rescue: In the Flesh",
+   "safe": "Rescue: In the Flesh",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     493
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/rescue-last-hope": {
+   "name": "Rescue: Last Hope",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     494
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast nurn last hope"
+   ]
+  },
+  "story/rescue-the-stand": {
+   "name": "Rescue: The Stand",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     495
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast nurn the stand"
+   ]
+  },
+  "story/rescue-light-in-the-darkness": {
+   "name": "Rescue: Light in the Darkness",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     496
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast nurn light in the darkness"
+   ]
+  },
+  "story/rescue-weapons-of-war": {
+   "name": "Rescue: Weapons of War",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     497
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast nurn weapons of war"
+   ]
+  },
+  "story/rescue-nowhere-to-hide": {
+   "name": "Rescue: Nowhere to Hide",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     498
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast nurn nowhere to hide"
+   ]
+  },
+  "story/rescue-to-freedom": {
+   "name": "Rescue: To Freedom",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     499
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Outcast nurn to freedom"
+   ]
+  },
+  "story/sword-mission-into-the-pit": {
+   "name": "Sword mission: Into the Pit",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     140
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend sword into the pit"
+   ]
+  },
+  "story/sword-mission-cutting-the-lines": {
+   "name": "Sword mission: Cutting the Lines",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     141
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend sword cutting the lines"
+   ]
+  },
+  "story/sword-mission-nameless-things": {
+   "name": "Sword mission: Nameless Things",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     142
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend sword nameless things"
+   ]
+  },
+  "story/sword-mission-arise": {
+   "name": "Sword mission: Arise",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     143
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend sword arise"
+   ]
+  },
+  "story/sword-mission-the-fell-beast": {
+   "name": "Sword mission: The Fell Beast",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     144
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend sword the fell beast"
+   ]
+  },
+  "story/sword-mission-the-dark-rider": {
+   "name": "Sword mission: The Dark Rider",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     145
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend sword the dark rider"
+   ]
+  },
+  "story/sword-mission-they-shall-not-pass": {
+   "name": "Sword mission: They Shall Not Pass",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     146
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend sword they shall not pass"
+   ]
+  },
+  "story/sword-mission-the-red-tide": {
+   "name": "Sword mission: The Red Tide",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     147
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend sword the red tide"
+   ]
+  },
+  "story/sword-mission-the-power-of-the-one": {
+   "name": "Sword mission: The Power of the One",
+   "safe": "Sword mission: The Power of the One",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     148
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/sword-mission-bane-of-shadow": {
+   "name": "Sword mission: Bane of Shadow",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     358
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend sword bane of shadow"
+   ]
+  },
+  "story/dagger-mission-the-mithril-blade": {
+   "name": "Dagger mission: The Mithril Blade",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     149
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend dagger the mithril blade"
+   ]
+  },
+  "story/dagger-mission-display-of-power": {
+   "name": "Dagger mission: Display of Power",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     150
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend dagger display of power"
+   ]
+  },
+  "story/dagger-mission-deathly-whisper": {
+   "name": "Dagger mission: Deathly Whisper",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     151
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend dagger deathly whisper"
+   ]
+  },
+  "story/dagger-mission-clear-the-skies": {
+   "name": "Dagger mission: Clear the Skies",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     152
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend dagger clear the skies"
+   ]
+  },
+  "story/dagger-mission-the-wraith": {
+   "name": "Dagger mission: The Wraith",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     153
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend dagger the wraith"
+   ]
+  },
+  "story/dagger-mission-a-knife-in-the-dark": {
+   "name": "Dagger mission: A Knife in the Dark",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     154
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend dagger a knife in the dark"
+   ]
+  },
+  "story/dagger-mission-fatal-secrets": {
+   "name": "Dagger mission: Fatal Secrets",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     155
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend dagger fatal secrets"
+   ]
+  },
+  "story/dagger-mission-shadow-and-steel": {
+   "name": "Dagger mission: Shadow and Steel",
+   "safe": "Dagger mission: Shadow and Steel",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     156
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/dagger-mission-the-darkness-within": {
+   "name": "Dagger mission: The Darkness Within",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     157
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend dagger the darkness within"
+   ]
+  },
+  "story/dagger-mission-the-scouring-of-the-shadow": {
+   "name": "Dagger mission: The Scouring of the Shadow",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     450
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend dagger the scouring of the shadow"
+   ]
+  },
+  "story/bow-mission-swift-mercy": {
+   "name": "Bow mission: Swift Mercy",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     461
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend bow swift mercy"
+   ]
+  },
+  "story/bow-mission-the-eye-of-vengeance": {
+   "name": "Bow mission: The Eye of Vengeance",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     462
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend bow the eye of vengeance"
+   ]
+  },
+  "story/bow-mission-the-storm-of-war": {
+   "name": "Bow mission: The Storm of War",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     463
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend bow the storm of war"
+   ]
+  },
+  "story/bow-mission-a-elbereth-gilthoniel": {
+   "name": "Bow mission: A Elbereth Gilthoniel",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     464
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend bow a elbereth gilthoniel"
+   ]
+  },
+  "story/bow-mission-shadow-under-siege": {
+   "name": "Bow mission: Shadow Under Siege",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     465
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend bow shadow under siege"
+   ]
+  },
+  "story/bow-mission-there-is-no-escape": {
+   "name": "Bow mission: There Is No Escape",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     466
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend bow there is no escape"
+   ]
+  },
+  "side/bow-mission-the-secret-flame": {
+   "name": "Bow mission: The Secret Flame",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     467
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend bow the secret flame"
+   ]
+  },
+  "story/bow-mission-jaws-of-steel": {
+   "name": "Bow mission: Jaws of Steel",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     468
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend bow jaws of steel"
+   ]
+  },
+  "story/bow-mission-shadow-and-flame": {
+   "name": "Bow mission: Shadow and Flame",
+   "safe": "Bow mission: Shadow and Flame",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     469
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/bow-mission-the-spirit-of-fire": {
+   "name": "Bow mission: The Spirit of Fire",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     501
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Legend bow the spirit of fire"
+   ]
+  },
+  "side/beastmaster-warchief-call-of-the-caragath": {
+   "name": "Beastmaster Warchief: Call of the Caragath",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     365
+    ],
+    [
+     0,
+     "m365",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Loth beastmaster call of the caragath"
+   ]
+  },
+  "story/torvin-mission-3": {
+   "name": "Lord of the Hunt: Matrons Rising",
+   "safe": "Torvin mission 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     366
+    ],
+    [
+     0,
+     "m366",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/beastmaster-warchief-stronghold-uprising": {
+   "name": "Beastmaster Warchief: Stronghold Uprising",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     367
+    ],
+    [
+     0,
+     "m367",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Loth beastmaster stronghold uprising"
+   ]
+  },
+  "story/torvin-mission-2": {
+   "name": "Lord of the Hunt: Unwarranted Aggression",
+   "safe": "Torvin mission 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     368
+    ],
+    [
+     0,
+     "m368",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/beastmaster-warchief-no-rest-for-the-wretched": {
+   "name": "Beastmaster Warchief: No Rest for the Wretched",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     369
+    ],
+    [
+     0,
+     "m369",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Loth beastmaster no rest for the wretched"
+   ]
+  },
+  "story/torvin-mission-1": {
+   "name": "Lord of the Hunt: Swift Tracking",
+   "safe": "Torvin mission 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     370
+    ],
+    [
+     0,
+     "m370",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/beastmaster-warchief-blasted-uruks": {
+   "name": "Beastmaster Warchief: Blasted Uruks!",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     371
+    ],
+    [
+     0,
+     "m371",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Loth beastmaster blasted uruks"
+   ]
+  },
+  "story/torvin-mission-4": {
+   "name": "Lord of the Hunt: Hypocritical Oath",
+   "safe": "Torvin mission 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     372
+    ],
+    [
+     0,
+     "m372",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/beastmaster-warchief-homewrecker": {
+   "name": "Beastmaster Warchief: Homewrecker",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     373
+    ],
+    [
+     0,
+     "m373",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Loth beastmaster homewrecker"
+   ]
+  },
+  "side/heaving-rampage": {
+   "name": "Heaving Rampage",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     374
+    ],
+    [
+     0,
+     "m374",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Loth hunter heaving rampage"
+   ]
+  },
+  "side/belching-monstrosity": {
+   "name": "Belching Monstrosity",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     375
+    ],
+    [
+     0,
+     "m375",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Loth hunter belching monstrosity"
+   ]
+  },
+  "side/from-hunter-to-hunted": {
+   "name": "From Hunter to Hunted",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     376
+    ],
+    [
+     0,
+     "m376",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Loth hunter from hunter to hunted"
+   ]
+  },
+  "side/a-feast-of-flesh": {
+   "name": "A Feast of Flesh",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     377
+    ],
+    [
+     0,
+     "m377",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Loth hunter a feast of flesh"
+   ]
+  },
+  "side/beast-master": {
+   "name": "Beast Master",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     378
+    ],
+    [
+     0,
+     "m378",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Loth hunter beast master"
+   ]
+  },
+  "story/bright-lord-mission-1": {
+   "name": "Bright Lord, tower mission: Tools for the Task",
+   "safe": "Bright Lord mission 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     306
+    ],
+    [
+     0,
+     "m306",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/bright-lord-mission-2": {
+   "name": "Bright Lord, tower mission: Petty Minds",
+   "safe": "Bright Lord mission 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     307
+    ],
+    [
+     0,
+     "m307",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/bright-lord-mission-3": {
+   "name": "Bright Lord, tower mission: Press the Advantage",
+   "safe": "Bright Lord mission 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     308
+    ],
+    [
+     0,
+     "m308",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/bright-lord-mission-4": {
+   "name": "Bright Lord, warchief mission: Lawless Disorder",
+   "safe": "Bright Lord mission 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     424
+    ],
+    [
+     0,
+     "m424",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/bright-lord-mission-5": {
+   "name": "Bright Lord, warchief mission: Hearts and Minds",
+   "safe": "Bright Lord mission 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     232
+    ],
+    [
+     0,
+     "m232",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/bright-lord-mission-6": {
+   "name": "Bright Lord, warchief mission: Servants in Chains",
+   "safe": "Bright Lord mission 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     233
+    ],
+    [
+     0,
+     "m233",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/one-ring-mission-dont-shoot-the-messenger": {
+   "name": "One Ring mission: Don't Shoot the Messenger",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     213
+    ],
+    [
+     0,
+     "m213",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Tbl ring don t shoot the messenger"
+   ]
+  },
+  "story/one-ring-mission-shoddy-construction": {
+   "name": "One Ring mission: Shoddy Construction",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     214
+    ],
+    [
+     0,
+     "m214",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Tbl ring shoddy construction"
+   ]
+  },
+  "story/one-ring-mission-strength-in-numbers": {
+   "name": "One Ring mission: Strength in Numbers",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     215
+    ],
+    [
+     0,
+     "m215",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Tbl ring strength in numbers"
+   ]
+  },
+  "story/one-ring-mission-silver-persuasion": {
+   "name": "One Ring mission: Silver Persuasion",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     216
+    ],
+    [
+     0,
+     "m216",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Tbl ring silver persuasion"
+   ]
+  },
+  "side/ambush-power-struggle": {
+   "name": "Ambush Power Struggle",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "struggle",
+     21
+    ],
+    [
+     0,
+     "struggle",
+     11
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Struggle ambush"
+   ]
+  },
+  "side/beast-hunt-power-struggle": {
+   "name": "Beast Hunt Power Struggle",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "struggle",
+     7
+    ],
+    [
+     0,
+     "struggle",
+     5
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Struggle beast hunt"
+   ]
+  },
+  "side/duel-power-struggle": {
+   "name": "Duel Power Struggle",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "struggle",
+     8
+    ],
+    [
+     0,
+     "struggle",
+     6
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Struggle duel"
+   ]
+  },
+  "side/execution-power-struggle": {
+   "name": "Execution Power Struggle",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "struggle",
+     18
+    ],
+    [
+     0,
+     "struggle",
+     12
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Struggle execution"
+   ]
+  },
+  "side/trial-by-ordeal-power-struggle": {
+   "name": "Trial by Ordeal Power Struggle",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "struggle",
+     15
+    ],
+    [
+     0,
+     "struggle",
+     4
+    ]
+   ],
+   "sure": "twice",
+   "also": [
+    "Struggle trial by ordeal"
+   ]
+  },
+  "side/hunting-challenge-1-3-spiders": {
+   "name": "Hunting Challenge 1: 3 spiders",
+   "safe": "Hunting 01",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     0
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/hunting-challenge-2-5-birds": {
+   "name": "Hunting Challenge 2: 5 birds",
+   "safe": "Hunting 02",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     1
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/hunting-challenge-3-3-caragors": {
+   "name": "Hunting Challenge 3: 3 caragors",
+   "safe": "Hunting 03",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     2
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/hunting-challenge-4-4-rats": {
+   "name": "Hunting Challenge 4: 4 rats",
+   "safe": "Hunting 04",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     3
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/hunting-challenge-5-8-ghuls": {
+   "name": "Hunting Challenge 5: 8 ghûls",
+   "safe": "Hunting 05",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     4
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/hunting-challenge-6-3-bats": {
+   "name": "Hunting Challenge 6: 3 bats",
+   "safe": "Hunting 06",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     5
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/hunting-challenge-7-a-graug": {
+   "name": "Hunting Challenge 7: A graug",
+   "safe": "Hunting 07",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     6
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/hunting-challenge-8-a-dire-caragor": {
+   "name": "Hunting Challenge 8: A dire caragor",
+   "safe": "Hunting 08",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     7
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/hunting-challenge-9-a-ghul-matron": {
+   "name": "Hunting Challenge 9: A ghûl matron",
+   "safe": "Hunting 09",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     8
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/hunting-challenge-10-a-horned-graug": {
+   "name": "Hunting Challenge 10: A horned graug",
+   "safe": "Hunting 10",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     59
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/prologue": {
+   "name": "Prologue",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     47
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/an-interested-party": {
+   "name": "An Interested Party",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     454
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/the-one-truth": {
+   "name": "The One Truth",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     456
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/the-warchief": {
+   "name": "The Warchief",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     174
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/kill-the-warchiefs": {
+   "name": "Kill the Warchiefs",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     7
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/the-dark-monument": {
+   "name": "The Dark Monument",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     207
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/the-messenger": {
+   "name": "The Messenger",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     221
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/queen-of-the-shore": {
+   "name": "Queen of the Shore",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     222
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/the-power-of-the-wraith": {
+   "name": "The Power of the Wraith",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     41
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/the-great-white-graug": {
+   "name": "The Great White Graug",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     74
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/brand-the-warchiefs": {
+   "name": "Brand the Warchiefs",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     246
+    ],
+    [
+     0,
+     "mission",
+     305
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/the-cure": {
+   "name": "The Cure",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     422
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/mordor-in-flames": {
+   "name": "Mordor in Flames",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     248
+    ],
+    [
+     0,
+     "mission",
+     402
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/warband-guardians-of-the-flaming-eye": {
+   "name": "Warband: Guardians of the Flaming Eye",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     441
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/warband-the-blood-hunters": {
+   "name": "Warband: The Blood Hunters",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     442
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/warband-the-berserks": {
+   "name": "Warband: The Berserks",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     443
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/warband-the-skull-crushers": {
+   "name": "Warband: The Skull Crushers",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     444
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/warband-the-flesh-burners": {
+   "name": "Warband: The Flesh Burners",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     445
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/loth-story-lord-of-the-hunt": {
+   "name": "Lord of the Hunt: Lord of the Hunt",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     364
+    ],
+    [
+     0,
+     "m364",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/tbl-warchief-the-dark-lord-answers": {
+   "name": "Bright Lord, warchief mission: The Dark Lord Answers",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "mission",
+     440
+    ],
+    [
+     0,
+     "m440",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/tbl-story-the-true-lord-of-the-rings": {
+   "name": "Bright Lord: The True Lord of the Rings",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "mission",
+     451
+    ],
+    [
+     0,
+     "m451",
+     "QSTD\u0012\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/struggle-feast": {
+   "name": "Power Struggle: Feast",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "struggle",
+     2
+    ],
+    [
+     0,
+     "struggle",
+     22
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/struggle-recruitment": {
+   "name": "Power Struggle: Recruitment",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "struggle",
+     10
+    ],
+    [
+     0,
+     "struggle",
+     9
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/survival-01": {
+   "name": "Survival challenge 1",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     97
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/survival-02": {
+   "name": "Survival challenge 2",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     98
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/survival-03": {
+   "name": "Survival challenge 3",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     99
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/survival-04": {
+   "name": "Survival challenge 4",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     100
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/survival-05": {
+   "name": "Survival challenge 5",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     101
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/survival-06": {
+   "name": "Survival challenge 6",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     102
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/survival-07": {
+   "name": "Survival challenge 7",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     103
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/survival-08": {
+   "name": "Survival challenge 8",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     104
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/survival-09": {
+   "name": "Survival challenge 9",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     105
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/survival-10": {
+   "name": "Survival challenge 10",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "challenge",
+     13
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/tower-barrows-of-udun": {
+   "name": "Tower: Barrows of Udun",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "tower",
+     8155
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/tower-durthang-outskirts": {
+   "name": "Tower: Durthang Outskirts",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "tower",
+     8164
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/tower-udun-foothills": {
+   "name": "Tower: Udun Foothills",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "tower",
+     8173
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/tower-udun-crossing": {
+   "name": "Tower: Udun Crossing",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "tower",
+     8182
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/tower-the-black-road": {
+   "name": "Tower: The Black Road",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "tower",
+     8191
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/tower-southern-udun-pass": {
+   "name": "Tower: Southern Udun Pass",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "tower",
+     8200
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/tower-cape-of-nurn": {
+   "name": "Tower: Cape of Nurn",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "tower",
+     8380
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/tower-fort-morn": {
+   "name": "Tower: Fort Morn",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "tower",
+     8389
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/tower-tirith-mesas": {
+   "name": "Tower: Tirith Mesas",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "tower",
+     8398
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/tower-cab-gwanath-bluff": {
+   "name": "Tower: Cab Gwanath Bluff",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "tower",
+     8407
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/tower-harad-basin": {
+   "name": "Tower: Harad Basin",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "tower",
+     8416
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/tower-fern-outskirts": {
+   "name": "Tower: Fern Outskirts",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "tower",
+     8425
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/trial-test-of-speed-1": {
+   "name": "Trial of War: Test of Speed",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "trial",
+     5
+    ],
+    [
+     0,
+     "t5",
+     "CNQ2\n\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/trial-test-of-power-1": {
+   "name": "Trial of War: Test of Power",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "trial",
+     7
+    ],
+    [
+     0,
+     "t7",
+     "CNQ2\n\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/trial-test-of-wisdom-1": {
+   "name": "Trial of War: Test of Wisdom",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "trial",
+     1
+    ],
+    [
+     0,
+     "t1",
+     "CNQ2\n\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/trial-test-of-defiance-1": {
+   "name": "Trial of War: Test of Defiance",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "trial",
+     3
+    ],
+    [
+     0,
+     "t3",
+     "CNQ2\n\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/trial-test-of-the-wild-1": {
+   "name": "Trial of War: Test of the Wild",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "trial",
+     0
+    ],
+    [
+     0,
+     "t0",
+     "CNQ2\n\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/trial-test-of-the-ring-1": {
+   "name": "Trial of War: Test of the Ring",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "trial",
+     6
+    ],
+    [
+     0,
+     "t6",
+     "CNQ2\n\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/endless-run": {
+   "name": "Endless Challenge run",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "trial",
+     2
+    ],
+    [
+     0,
+     "t2",
+     "CNQ2\n\u0000\u0000\u0000"
+    ]
+   ],
+   "sure": "taken"
+  }
+ }
+}

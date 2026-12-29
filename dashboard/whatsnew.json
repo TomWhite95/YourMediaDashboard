@@ -1,4 +1,32 @@
 [
+ {"version": "5.1.0", "date": "2026-12-29", "title": "Any guide can tick itself", "parts": [
+  {"name": "Already worked out (experimental)", "points": [
+   "Making a guide for a game somebody has mapped? One answer is chosen for you: Yes, it’s already worked out. Your guide ticks itself, in your own style, and your AI doesn’t need your save.",
+   "It works without AI too. What can tick itself is ready to add in Build without AI.",
+   "The first seven games: Gamble With Your Friends, LEGO Star Wars: The Complete Saga, Medal of Honor: Allied Assault, Middle-earth: Shadow of Mordor, Project Gotham Racing 2, Rome: Total War, and Sniper: Art of Victory.",
+   "Not your style? A guide that ticks itself now has a button: Make my own version. It keeps the automatic ticking.",
+   "You still check the matches against your own save before anything is ticked. This is experimental, so download a backup first. It’s new and may have bugs."
+  ]},
+  {"name": "Your playing maps your games (experimental)", "points": [
+   "What you tick, and what you unlock on Steam, now gives names to what changes in your save. When a guide could tick more by itself, it says so once, and you choose.",
+   "It never asks you anything. If you’d like to help it along, choose Mapping for a game under Guides → What ticks itself. After you’ve played, it may ask what a few new things were.",
+   "That page also shows what’s known about each game, takes a map out of a guide you have, joins two maps, and makes a file you can share. Half done is welcome.",
+   "Nothing is shared by itself, and a file you share has names and places in it, never anything from your save."
+  ]},
+  {"name": "Learning while you play (experimental)", "points": [
+   "A guide that ticks itself from your save now goes on learning while you play. The longer you play, the more can tick itself later. You don’t have to do anything.",
+   "It notes everything that changes in the save, not only what your guide asks about. Around each thing you tick, or unlock on Steam or RetroAchievements, it keeps a copy of your save from just before and just after.",
+   "It works for saves in which everything moves around, such as Shadow of Mordor’s. What changes all the time, like the clock, is left out.",
+   "Turning on a better map no longer throws anything away. Only Forget what was learnt does.",
+   "Do you have a guide that follows your save already? Open it on the PC you play on, and press Learn while I play.",
+   "Would you rather not? Switch it off for every game under Settings → Guides, or pause it for one. Nothing is ever shared by itself.",
+   "The copies stay on this PC, take up to 100 MB for each game, and are in no backup. This is experimental, so download a backup first. It’s new and may have bugs."
+  ]},
+  {"name": "Online games can tick themselves too", "points": [
+   "A guide that reads your save no longer asks whether you play offline. Online with friends is fine, as in Gamble With Your Friends.",
+   "Games with anti-cheat stay ruled out. If a game’s anti-cheat only guards its online matches, it still asks whether you play in single player."
+  ]}
+ ]},
  {"version": "5.0.3", "date": "2026-12-29", "title": "Steam achievements, straight away", "parts": [
   {"name": "Guides that follow Steam", "points": [
    "An achievement you earn on this PC now ticks itself, and pops up in Your Overlay, about a second after Steam writes it down. It no longer waits for Steam’s website, which can be minutes behind.",

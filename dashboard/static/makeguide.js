@@ -10,7 +10,7 @@ function forgetSave(){theSave=saveFound=saveAll=null;savePart=saveError=learnTex
 function forgetGame(title){make.retro=null;Object.assign(retroPick,{q:title||'',hits:null,tried:'',self:false,none:false,error:'',console:''});forgetSave()}
 const scopeNames=()=>make.scope==='base'?'':make.dlc.trim();
 function makeChoice(){
- const s=officialFrom(),g=officialGame(),save=canReadSave()&&make.save&&theSave?.usable?theSave.token:'',more={scope:make.upgrade?'':make.scope,dlc:scopeNames(),save,upgrade:make.upgrade?String(make.upgrade.id):''};
+ const s=officialFrom(),g=officialGame(),save=canReadSave()&&make.save&&theSave?.usable?theSave.token:'',map=canReadSave()&&!make.upgrade&&make.map&&offerFor(make.game,make.platform)?{map:'1',game:make.game.trim()}:{},more={...map,scope:make.upgrade?'':make.scope,dlc:scopeNames(),save,upgrade:make.upgrade?String(make.upgrade.id):''};
  if(!s)return {achievements:'custom',appid:'',...more};
  const own=Boolean(make.own&&g);return {achievements:make.achievements,site:s,appid:String(g?.id||''),own,leave:own?[...listOf(g).left].join(','):'',...more};
 }
@@ -36,6 +36,7 @@ const big=(name,value,on,title,text)=>`<label class="guide-card"><input type="ra
 function stepAnswer(k){
  if(k==='game')return H([make.game,make.platform].filter(x=>x.trim()).join(', '))+({base:'',with:`, with ${H(make.dlc.trim()||'all its DLC')}`,only:`, only ${H(make.dlc.trim())}`}[make.scope]);
  if(k==='ach'){const g=officialGame(),l=make.own&&g?listOf(g):null;return KINDS[make.achievements]+(make.achievements==='blend'?`: ${SITE[make.site]} and custom`:'')+(l?.rows?`, ${fmt(l.rows.length-l.left.size)} of ${fmt(l.rows.length)} official ones`:'')}
+ if(k==='save'&&make.map&&offerFor(make.game,make.platform))return 'Yes, it’s already worked out';
  if(k==='save')return make.save&&theSave?`Yes, from ${theSave.files.length===1?H(theSave.files[0].name):`${theSave.files.length} files`}${theSave.played?', and what it learnt while you played':''}`:make.later?'Later, once there’s a save':'No, I’ll tick it myself';
  return '';
 }
@@ -56,6 +57,9 @@ function makePage(){
  if(!make.upgrade&&make.step===1)fillPlatform();
  const u=(()=>{try{const id=localStorage.getItem('make-upgrade');if(id)localStorage.removeItem('make-upgrade');return id}catch{return null}})();
  if(u){const i=state.items.find(x=>String(x.id)===u.replace(/\D/g,''));if(i){Object.assign(make,{upgrade:{id:i.id,title:i.title},game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,save:true,sent:false,learnt:u.endsWith('!')});forgetGame(i.title);makeJob=makeJob?.state==='working'?makeJob:null}}
+ const v=(()=>{try{const id=localStorage.getItem('make-own');if(id)localStorage.removeItem('make-own');return id}catch{return null}})();
+ if(v){const i=state.items.find(x=>String(x.id)===v);if(i){Object.assign(make,{game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,upgrade:null,save:false,later:false,map:true,mapFor:'',achievements:'custom',sent:false});forgetGame(i.title);mapOffer={key:'',is:null}}}
+ if(make.game.trim()&&!make.upgrade)offerFor(make.game,make.platform);
  const up=make.upgrade,top=up?heading('Make it read your save',`${up.title} ticks itself from then on. Everything else in the guide stays.`,'✦ — GUIDE BUILDER —','<div class="heading-actions"><button type="button" class="button button-outline" id="make-fresh">Make a new guide instead</button></div>')
   :heading('Make a guide','A few questions, and your AI builds you a checklist for your game.','✦ — GUIDE BUILDER —');
  if(!guideInfo){loadGuideInfo();return top}
@@ -74,7 +78,12 @@ function stepGame(){
  return `<div class="make-row"><div class="form-field"><label for="make-game">Game</label>${combo('make-game','name="game" maxlength="150" placeholder="Start typing"',make.game,[['Your games',games]])}</div>
   <div class="form-field"><label for="make-platform">Platform</label><input id="make-platform" name="platform" maxlength="60" value="${H(make.platform)}" placeholder="PC, PS5, Switch…" autocomplete="off"></div></div>
   <p class="tick-title">DLC and expansions</p><div class="where-tabs" role="radiogroup" aria-label="DLC and expansions">${[['base','Leave them out'],['with','Include them'],['only','Only an expansion']].map(([k,l])=>`<label><input type="radio" name="scope" value="${k}" ${make.scope===k?'checked':''}><span>${l}</span></label>`).join('')}</div>
-  ${make.scope==='base'?'':`<div class="form-field dlc-name"><label for="make-dlc">${make.scope==='only'?'Which expansion?':'Which ones do you have?'}</label><input id="make-dlc" name="dlc" maxlength="300" value="${H(make.dlc)}" placeholder="${make.scope==='only'?'Spearhead':'Their names, or leave it blank for all of them'}" autocomplete="off"></div>`}`;
+  ${make.scope==='base'?'':`<div class="form-field dlc-name"><label for="make-dlc">${make.scope==='only'?'Which expansion?':'Which ones do you have?'}</label><input id="make-dlc" name="dlc" maxlength="300" value="${H(make.dlc)}" placeholder="${make.scope==='only'?'Spearhead':'Their names, or leave it blank for all of them'}" autocomplete="off"></div>`}<div id="make-ready">${readyLine()}</div>`;
+}
+// Somebody may have made it already. Looked up on this PC, in the list that "Find a ready-made one" shows.
+function readyLine(){
+ if(shared.list===null&&!shared.busy&&!shared.error)loadShared().then(()=>{const b=$('#make-ready');if(b)b.innerHTML=readyLine()});
+ const g=make.game.trim()&&(shared.list||[]).find(x=>x.ready&&sameTitle(make.game,x.game)>=3);return g?`<p class="small muted">There’s a ready-made guide for this. <button type="button" class="subtle-link" data-make-ready>Have a look</button></p>`:'';
 }
 // ------------------------------------------------------------------ 2. the achievements
 function stepAch(){
@@ -161,9 +170,12 @@ async function loadOfficial(){
 const EXP='<i class="fit exp">Experimental</i>';
 const ago=at=>{const d=new Date(at),same=d.toDateString()===new Date().toDateString();return same?'today, '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
 function stepSave(){
+ const o=make.upgrade?null:offerFor(make.game,make.platform),key=sameGame(make.game);
+ if(o&&make.mapFor!==key){make.mapFor=key;make.map=true;make.save=make.later=false}else if(!o&&!mapOffer.busy)make.map=false;
  if(make.save&&guideInfo.here&&!theSave&&!saveFound&&!saveBusy&&!saveRuled)setTimeout(lookForSave);
- return `${make.upgrade?'':`<div class="guide-cards ${guideInfo.here?'three':'two'}" role="radiogroup" aria-label="Should it tick itself?">${big('save','1',make.save,'Read my save '+EXP,`${make.achievements==='blend'?'Your custom ones tick':'It ticks'} itself from what the game saves. For games you play offline on this PC.`.replace('ones tick itself','ones tick themselves'))}${guideInfo.here?big('save','later',make.later,'I haven’t played it yet '+EXP,'Make the guide now. Once you play, your dashboard finds the save by itself.'):''}${big('save','',!make.save&&!make.later,'I’ll tick it myself','You can still turn this on later, from the guide.')}</div>`}
- ${make.later&&!make.upgrade?'<div class="make-note good"><b>Your dashboard keeps looking.</b><p>Add the finished guide to the game here, and play as usual. When your first save turns up, the guide says so, and you can make it tick itself from then on. If the game is on another PC, this doesn’t work.</p></div>':''}${make.save||make.later?'<p class="small muted"><b>Experimental.</b> It’s new and may have bugs, so check what it ticks. It only ever reads your save, and never changes it or the game. For single player and offline games. Games that run with anti-cheat are ruled out.</p>':''}${make.save?`<div class="make-note ${theSave?.usable?'good':''}" id="save-box">${saveBox()}</div>`:''}`;
+ return `${make.upgrade?'':`<div class="guide-cards ${o?'two':guideInfo.here?'three':'two'}" role="radiogroup" aria-label="Should it tick itself?">${o?big('save','map',make.map,'Yes, it’s already worked out <i class="fit fit-claude">Recommended</i> '+EXP,`Somebody has mapped this game. ${things(o.mapped)} can tick themselves.`):''}${big('save','1',make.save,'Read my save '+EXP,`${make.achievements==='blend'?'Your custom ones tick':'It ticks'} itself from what the game saves. For games on this PC.`.replace('ones tick itself','ones tick themselves'))}${guideInfo.here?big('save','later',make.later,'I haven’t played it yet '+EXP,'Make the guide now. Once you play, your dashboard finds the save by itself.'):''}${big('save','',!make.save&&!make.later&&!make.map,'I’ll tick it myself','You can still turn this on later, from the guide.')}</div>`}
+ ${make.map&&o?`<div class="make-note good"><b>Nothing to look for.</b><p>Your AI is told what can tick itself, and designs your guide around it. It doesn’t need your save. Once the guide is in your dashboard, press <b>Turn on</b> there and check the matches against your own game.</p>${mapNote(o)}</div>`:''}
+ ${make.later&&!make.upgrade?'<div class="make-note good"><b>Your dashboard keeps looking.</b><p>Add the finished guide to the game here, and play as usual. When your first save turns up, the guide says so, and you can make it tick itself from then on. If the game is on another PC, this doesn’t work.</p></div>':''}${make.save||make.later||make.map?'<p class="small muted"><b>Experimental.</b> It’s new and may have bugs, so check what it ticks. It only ever reads your save, and never changes it or the game. Games that run with anti-cheat are ruled out.</p>':''}${make.save?`<div class="make-note ${theSave?.usable?'good':''}" id="save-box">${saveBox()}</div>`:''}`;
 }
 const partFiles=()=>(saveFound||[]).filter(f=>!f.part||savePart==='*'||f.part===savePart);
 async function lookForSave(){
@@ -243,6 +255,7 @@ function stepAi(){
 // ------------------------------------------------------------------ events
 document.addEventListener('click',e=>{
  const hit=s=>e.target.closest?.(s);let b;if(!hit('#make-form')&&!hit('#make-fresh'))return;
+ if(hit('[data-make-ready]')){readMake();findGuide(make.game);return}
  if(hit('#make-fresh')){make.upgrade=null;make.step=1;make.sent=false;forgetGame(make.game);render();return}
  if(b=hit('[data-wiz]')){const to=b.dataset.wiz;readMake();if(makeSteps()[make.step-1]==='game')fillPlatform();if(to==='back')goStep(make.step-1);else if(to==='next'){const no=stepProblem(makeSteps()[make.step-1]);if(no){$('#wiz-error').textContent=no;return}if(makeSteps()[make.step-1]==='save'&&guideInfo.here&&!make.upgrade){busyButton(b,async()=>{const r=await api('/guides/save',{method:'POST',body:JSON.stringify({do:make.later?'wait':'unwait',game:make.game,scope:make.scope,dlc:scopeNames(),appid:make.steam?.appid||''})}).catch(()=>null);if(r?.ruled){saveRuled=r.ruled;make.save=true;make.later=false;render();return}goStep(make.step+1)});return}goStep(make.step+1)}else goStep(+to);return}
  if(hit('#make-zip')||hit('#make-copy')){make.sent=true;$('#make-after').hidden=false}
@@ -274,6 +287,6 @@ document.addEventListener('change',e=>{
  else if(t.dataset.saveWords)saveStep({do:'options',n:+t.dataset.saveWords,words:!t.checked});
  else if(t.dataset.savePart){const [n,k]=t.dataset.savePart.split(':').map(Number),all=theSave.files[n].sections;all[k].on=t.checked;saveStep({do:'options',n,skip:all.filter(y=>!y.on).map(y=>y.name)})}
 });
-document.addEventListener('input',e=>{if(e.target.id==='make-game'){make.game=e.target.value;if(platformOf(make.game))fillPlatform();return}if(e.target.id==='make-platform'){make.platformMine=Boolean(e.target.value.trim());make.platform=e.target.value;return}if(e.target.id!=='pick-find')return;showOnly=e.target.value;const q=showOnly.trim().toLowerCase();for(const li of document.querySelectorAll('.pick-list li'))li.hidden=Boolean(q)&&!li.textContent.toLowerCase().includes(q)});
+document.addEventListener('input',e=>{if(e.target.id==='make-game'){make.game=e.target.value;const r=$('#make-ready');if(r)r.innerHTML=readyLine();if(platformOf(make.game))fillPlatform();return}if(e.target.id==='make-platform'){make.platformMine=Boolean(e.target.value.trim());make.platform=e.target.value;return}if(e.target.id!=='pick-find')return;showOnly=e.target.value;const q=showOnly.trim().toLowerCase();for(const li of document.querySelectorAll('.pick-list li'))li.hidden=Boolean(q)&&!li.textContent.toLowerCase().includes(q)});
 // Enter in one of these boxes means the button next to it, not the whole form.
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const go={'make-retro-q':'#make-retro-find','make-retro-key':'#make-retro-connect','make-retro-user':'#make-retro-connect','save-what':'[data-save="learn"]','pick-find':'','make-game':'[data-wiz=next]','make-platform':'[data-wiz=next]','make-dlc':'[data-wiz=next]'}[e.target.id];if(go===undefined)return;e.preventDefault();if(go)$(go)?.click()});

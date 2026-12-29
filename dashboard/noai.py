@@ -455,6 +455,13 @@ def dealt(r):
     return out
 
 
+def fact_of(f):
+    """Which thing in the game's save map an achievement stands for: its ID, or {"fact": ID, "least": how many}."""
+    good = lambda i: isinstance(i, str) and len(i) <= 120 and re.fullmatch(r'[a-z0-9/-]+', i)
+    if good(f): return f
+    return {'fact': f['fact'], 'least': f['least']} if isinstance(f, dict) and good(f.get('fact')) and type(f.get('least')) is int and 0 < f['least'] < 2 ** 53 else None
+
+
 def clean(rows):
     """Rows as they come back from the page, checked."""
     if not isinstance(rows, list) or len(rows) > MOST: raise ValueError(f'A guide can have up to {MOST} achievements.')
@@ -465,7 +472,7 @@ def clean(rows):
         out.append({'id': r['id'] if isinstance(r.get('id'), str) and re.fullmatch(r'[\w.:-]{1,140}', r['id']) else '', 'title': line(r['title'], 90), 'desc': line(r.get('desc'), 180), 'kind': r.get('kind') if r.get('kind') in KINDS else 'side', 'worth': r.get('worth') if r.get('worth') in (1, 2, 3) else 2,
                     'on': r.get('on') is True, 'mine': r.get('mine') is True, 'why': line(r.get('why'), 60), 'parts': [p for p in (line(p, 110) for p in (r.get('parts') if isinstance(r.get('parts'), list) else [])[:200]) if p],
                     'missable': r.get('missable') is True, 'hidden': r.get('hidden') is True, 'win': r.get('win') is True and r.get('kind') == 'story', 'api': str(r.get('api') or '')[:200], 'ref': line(r.get('ref'), 60),
-                    'official': official if type(official) is int and 0 < official <= 2000 else None, 'percent': percent if type(percent) in (int, float) and 0 <= percent <= 100 else None, 'points': 0, **dealt(r)})
+                    'official': official if type(official) is int and 0 < official <= 2000 else None, 'percent': percent if type(percent) in (int, float) and 0 <= percent <= 100 else None, 'points': 0, **dealt(r), **({'fact': f} if (f := fact_of(r.get('fact'))) else {})})
     return out
 
 
@@ -515,7 +522,7 @@ def identify(rows, code):
     return rows
 
 
-def page(game, rows, kind, voice, official=False, appid=0, platform='', code='', bulk=False):
+def page(game, rows, kind, voice, official=False, appid=0, platform='', code='', bulk=False, chart=None):
     game = tidy_name(game)[:150]; voice = voice if voice in TOASTS else 'neutral'
     if not game: raise ValueError('Enter the name of the game.')
     rows = share(rows, kind, official); chosen = [r for r in rows if r['on']]
@@ -523,13 +530,15 @@ def page(game, rows, kind, voice, official=False, appid=0, platform='', code='',
     code = code_for(game, code); out = []; identify(rows, code); said = packs.toasts(chosen, voice, game, code, TOASTS[voice])
     for r in chosen:
         out.append({'id': r['id'], 'title': r['title'], 'desc': r['desc'], 'points': r['points'], 'kind': r['kind'], 'toast': said[len(out)], 'parts': r['parts'],
-                    **{k: r[k] for k in ('missable', 'hidden', 'win', 'ref', 'official', 'percent', 'worth', 'about', 'dare', 'sealed', 'spare') if r.get(k) and not (k == 'worth' and r[k] == 2)}, **({'api': r['api']} if r['api'] and appid else {})})
+                    **{k: r[k] for k in ('missable', 'hidden', 'win', 'ref', 'official', 'percent', 'worth', 'about', 'dare', 'sealed', 'spare', 'fact') if r.get(k) and not (k == 'worth' and r[k] == 2)}, **({'api': r['api']} if r['api'] and appid else {})})
     data = {'game': game, 'platform': line(platform, 60), 'type': kind, 'typeName': guides.TYPES[kind][0], 'voice': voice, 'byPoints': bool(official), 'appid': appid, 'kinds': KINDS, 'total': 1000, 'achievements': out, **({'bulk': True} if bulk else {})}
     full = lambda a: f'{a["title"]} - {a["desc"]}' if a['desc'] else a['title']
     linked = [{'api': a['api'], 'id': a['id'], 'title': full(a), 'points': a['points'], 'toast': a['toast']} for a in out if a.get('api')]
     blocks = {'guide-data': data, **({'steam-achievements' if appid > 0 else 'retro-achievements': {'appid' if appid > 0 else 'game': abs(appid), 'total': 1000, 'count': len(out), 'achievements': linked}} if linked else {})}
-    text = guides.wrap('no-ai', 'tracker', game, code, blocks, 'Made with “Build without AI” in Your Media Dashboard.', lambda script: script.replace('/*STEAM*/', guides.STEAM_JS))
-    return {'html': text, 'file': f'{code}-tracker.html', 'count': len(out), 'linked': len(linked), 'total': sum(a['points'] for a in out), 'code': code, 'rows': rows}
+    save = chart and chart({a['id']: a['fact'] for a in out if a.get('fact')}, {a['id']: full(a) for a in out})  # the places in the game's save, for the ones that are known
+    if save: blocks['play-sync'] = save
+    text = guides.wrap('no-ai', 'tracker', game, code, blocks, 'Made with “Build without AI” in Your Media Dashboard.', lambda script: script.replace('/*STEAM*/', guides.STEAM_JS).replace('/*SAVE*/', (guides.ROOT / 'save-sync.js').read_text(encoding='utf-8').strip()))
+    return {'html': text, 'file': f'{code}-tracker.html', 'count': len(out), 'linked': len(linked), 'saved': len(save['links']) if save else 0, 'total': sum(a['points'] for a in out), 'code': code, 'rows': rows}
 
 
 def reopen(raw):

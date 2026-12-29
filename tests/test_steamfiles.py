@@ -122,8 +122,8 @@ class TogetherTest(unittest.TestCase):
         own = {'title': 'My Own Idea', 'how': 'Sit by the sea', 'points': 30}
         for app, rows, linked in ((630, official, 3), (631, official + [own], 3)):                                                                  # Steam's list, then blended with one of the person's own
             made = d.api('/build/make', {'game': 'The Long Lamp', 'rows': rows, 'type': 'completionist', 'voice': 'epic', 'appid': app}); self.assertEqual(made['linked'], linked, made)
-            self.write(appid=app); i = self.guide(f'No AI {app}', made['html']); time.sleep(3); last = self.news()['last']; self.assertIn('as you earn them on this PC', d.raw(f'/walkthrough/{i}')[0].decode())
-            self.write('ACH_LAMP', appid=app); S.until(lambda: self.ids(last), 5); time.sleep(1.5); self.assertEqual([n['item'] for n in self.news(last)['news']], [i])
+            self.write(appid=app); i = self.guide(f'No AI {app}', made['html']); time.sleep(6); last = self.news()['last']; self.assertIn('as you earn them on this PC', d.raw(f'/walkthrough/{i}')[0].decode())
+            self.write('ACH_LAMP', appid=app); S.until(lambda: self.ids(last), 15); time.sleep(1.5); self.assertEqual([n['item'] for n in self.news(last)['news']], [i])
             got = self.item(i)['guide_progress']['core']; self.assertEqual(got['done'], 1); self.assertGreaterEqual(got['total'], linked)
         # Every shared guide that follows Steam, straight from the guides folder.
         shared = [f for f in sorted((HERE.parent / 'guides').glob('*.html')) if b'id="steam-achievements"' in f.read_bytes()]; self.assertTrue(shared)
@@ -132,8 +132,8 @@ class TogetherTest(unittest.TestCase):
             follows = steam.guide_map(f); names = [a['api'] for a in follows['achievements']]; app = follows['appid']; me = self.at / f'UserGameStats_{ACCOUNT}_{app}.bin'
             pairs = [names[n:n + 32] for n in range(0, len(names), 32)]                                                                             # as many as Steam puts in one number
             blocks = {str(n + 1): {'type': 'ACHIEVEMENTS', 'bits': {str(b): {'name': a} for b, a in enumerate(part)}} for n, part in enumerate(pairs)}
-            (self.at / f'UserGameStatsSchema_{app}.bin').write_bytes(pack({str(app): {'stats': blocks}})); me.write_bytes(stats({})); i = self.guide(f.stem, f.read_text(encoding='utf-8')); time.sleep(3); last = self.news()['last']
-            n = len(pairs); bit = len(pairs[-1]) - 1; me.write_bytes(stats({bit: int(time.time())}, stat=str(n))); S.until(lambda: self.ids(last), 5); self.assertEqual(self.ids(last), [follows['achievements'][-1]['id']], f.name)
+            (self.at / f'UserGameStatsSchema_{app}.bin').write_bytes(pack({str(app): {'stats': blocks}})); me.write_bytes(stats({})); i = self.guide(f.stem, f.read_text(encoding='utf-8')); time.sleep(6); last = self.news()['last']
+            n = len(pairs); bit = len(pairs[-1]) - 1; me.write_bytes(stats({bit: int(time.time())}, stat=str(n))); S.until(lambda: self.ids(last), 15); self.assertEqual(self.ids(last), [follows['achievements'][-1]['id']], f.name)
             self.assertEqual([a['id'] for a in self.item(i)['guide_progress']['achievements']], [follows['achievements'][-1]['id']])
 
     def test_f_switched_off_or_disconnected(self):

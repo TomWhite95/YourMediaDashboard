@@ -165,13 +165,18 @@ def listing(fresh=False):
 def public(guide): return {**{k: v for k, v in guide.items() if k not in ('file', 'name')}, 'ready': bool(guide['file']), 'url': f'https://github.com/{REPO}/issues/{guide["n"]}'}
 
 
-def take(number):
-    """Fetch one guide and look at it the same way as a file someone chose."""
+def raw_of(number):
+    """(what the list says about a guide, its file as it is)."""
     guide = next((g for g in listing() if g['n'] == number), None)
     if not guide: raise ValueError('That guide isn’t in the list any more.')
     if not guide['file']: raise ValueError('That guide has no file that can be used. Open its page on GitHub to see more.')
     raw = fetch(re.sub(r'^https://(?:raw\.githubusercontent|github)\.com', _TEST, guide['file']) if _TEST else guide['file'], guidein.LIMIT)
-    out = guidein.read(guide['name'], raw)
+    return guide, raw
+
+
+def take(number):
+    """Fetch one guide and look at it the same way as a file someone chose."""
+    guide, raw = raw_of(number); out = guidein.read(guide['name'], raw)
     if not out['whole']: raise ValueError('The end of that guide is missing, so it was not added. Its page on GitHub may say more.')
     playsync.came_from(raw, guide['verified'])  # a map from a guide nobody has checked is not used
     return {**out, 'game': out['game'] or guide['game'], 'by': guide['by']}

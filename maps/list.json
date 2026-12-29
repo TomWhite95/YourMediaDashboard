@@ -1,0 +1,103 @@
+{
+ "v": 1,
+ "maps": [
+  {
+   "id": "gamble-with-your-friends",
+   "game": "Gamble With Your Friends",
+   "platform": "PC (Steam)",
+   "store": "Steam",
+   "build": "version 1.0.30, build 24806572",
+   "tested": "partly",
+   "by": [
+    "TomWhite95"
+   ],
+   "mapped": 15,
+   "facts": 15,
+   "rev": "63b2c5c814d3"
+  },
+  {
+   "id": "lego-star-wars-complete-saga",
+   "game": "LEGO Star Wars: The Complete Saga",
+   "platform": "PC (Steam)",
+   "store": "Steam",
+   "build": "build 1017673",
+   "tested": "partly",
+   "by": [
+    "TomWhite95"
+   ],
+   "mapped": 218,
+   "facts": 218,
+   "rev": "068230c624af"
+  },
+  {
+   "id": "medal-of-honor-allied-assault",
+   "game": "Medal of Honor: Allied Assault",
+   "platform": "PC (GOG)",
+   "store": "GOG",
+   "build": "War Chest edition, version 1.11",
+   "tested": "hardly",
+   "by": [
+    "TomWhite95"
+   ],
+   "mapped": 38,
+   "facts": 38,
+   "rev": "0913314f7af2"
+  },
+  {
+   "id": "middle-earth-shadow-of-mordor",
+   "game": "Middle-earth: Shadow of Mordor",
+   "platform": "PC (Steam)",
+   "store": "Steam",
+   "build": "build 7348332",
+   "tested": "partly",
+   "by": [
+    "TomWhite95"
+   ],
+   "mapped": 156,
+   "facts": 156,
+   "rev": "d0f4fd0f22cf"
+  },
+  {
+   "id": "project-gotham-racing-2",
+   "game": "Project Gotham Racing 2",
+   "platform": "PC (XBE Recomp port)",
+   "store": "XBE Recomp by hk21x",
+   "build": "version 1.6.4",
+   "tested": "partly",
+   "by": [
+    "TomWhite95"
+   ],
+   "mapped": 460,
+   "facts": 460,
+   "rev": "62aaf9155c12"
+  },
+  {
+   "id": "rome-total-war",
+   "game": "Rome: Total War",
+   "platform": "PC (Steam)",
+   "store": "Steam",
+   "build": "build 1002324",
+   "tested": "hardly",
+   "by": [
+    "TomWhite95"
+   ],
+   "mapped": 8,
+   "facts": 8,
+   "rev": "9731d3e43e93"
+  },
+  {
+   "id": "sniper-art-of-victory",
+   "game": "Sniper: Art of Victory",
+   "platform": "PC (Steam)",
+   "store": "Steam",
+   "build": "build 160898",
+   "tested": "hardly",
+   "by": [
+    "TomWhite95"
+   ],
+   "mapped": 24,
+   "facts": 24,
+   "rev": "2522a171d24e"
+  }
+ ]
+}

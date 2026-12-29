@@ -2,20 +2,23 @@
 /* The guide. Everything it knows is in the guide-data block; everything ticked is kept under one storage key. */
 const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent);
 /*STEAM*/
+/*SAVE*/
 (() => {
   const A = GUIDE_DATA.achievements, BY = new Map(A.map(a => [a.id, a])), KEY = document.documentElement.dataset.code + "-tracker-v1";
   const el = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const full = a => a.desc ? `${a.title} - ${a.desc}` : a.title, num = n => String(Math.round(n * 1000) / 1000);
   const POPUPS = window.MediaDashboardGuide?.popups !== false;   // off to begin with where Your Overlay shows them
-  let S = {done: {}, parts: {}, open: {}, swap: {}, last: "", notify: POPUPS}, view = "path", show = "all", query = "", shown = new Set();
+  let S = {done: {}, parts: {}, open: {}, swap: {}, save: {}, last: "", notify: POPUPS}, view = "path", show = "all", query = "", shown = new Set();
 
   // ---- keeping and checking what is ticked
   function tidy(raw) {
-    const out = {done: {}, parts: {}, open: {}, swap: {}, last: "", notify: typeof raw.notify === "boolean" ? raw.notify : POPUPS}; let skipped = 0;
+    const out = {done: {}, parts: {}, open: {}, swap: {}, save: {}, last: "", notify: typeof raw.notify === "boolean" ? raw.notify : POPUPS}; let skipped = 0;
     for (const [id, at] of Object.entries(raw.done || {})) { if (BY.has(id) && Number.isFinite(Date.parse(at))) out.done[id] = new Date(at).toISOString(); else skipped++; }
     for (const [id, list] of Object.entries(raw.parts || {})) { const a = BY.get(id); if (a && Array.isArray(list)) out.parts[id] = [...new Set(list.filter(n => Number.isInteger(n) && n >= 0 && n < a.parts.length))]; }
     for (const k of ["open", "swap"]) for (const id of Object.keys(raw[k] || {})) if (BY.get(id)?.sealed && raw[k][id] === true) out[k][id] = true;
     if (BY.has(raw.last)) out.last = raw.last;
+    const read = raw.save?.read, off = Object.entries(raw.save?.off || {}).filter(([id, v]) => BY.has(id) && Number.isFinite(v));   // what the game's save said, and what was unticked by hand
+    if (typeof read === "string" && read.length < 40) out.save.read = read; if (off.length) out.save.off = Object.fromEntries(off);
     return [out, skipped];
   }
   try { const raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") S = tidy(raw)[0]; } catch {}
@@ -84,16 +87,16 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
   // ---- controls
   document.addEventListener("change", e => {
     const t = e.target;
-    if (t.dataset.id) { t.checked ? earn(t.dataset.id, null, true) : lose(t.dataset.id, true); S.last = t.dataset.id; after(); }
+    if (t.dataset.id) { if (t.checked) { SaveSync.on(t.dataset.id); earn(t.dataset.id, null, true); } else { lose(t.dataset.id, true); if (!locked(t.dataset.id)) SaveSync.off(t.dataset.id, 1); } S.last = t.dataset.id; after(); }
     else if (t.dataset.part) {
       const id = t.dataset.part, a = BY.get(id), have = new Set(S.parts[id] || []); t.checked ? have.add(+t.dataset.n) : have.delete(+t.dataset.n); S.parts[id] = [...have].sort((x, y) => x - y); opened.add(id); S.last = id;
-      if (have.size === a.parts.length) earn(id, null, true); else lose(id, false);
+      if (have.size === a.parts.length) { SaveSync.on(id); earn(id, null, true); } else { if (S.done[id] && !locked(id)) SaveSync.off(id, 1); lose(id, false); }
       after();
     } else if (t.id === "set-file" && t.files[0]) {
       t.files[0].text().then(text => {
         let raw; try { raw = JSON.parse(text); } catch { throw Error("That file isn’t a progress file."); }
         if (!raw || raw.code !== KEY || !raw.state) throw Error("That file belongs to another guide.");
-        const [state, skipped] = tidy(raw.state); S = state; faces(); for (const id of SteamSync.has) earn(id); after(); say(`Progress brought back.${skipped ? ` ${skipped} ticks no longer exist in this guide.` : ""}`);
+        const [state, skipped] = tidy(raw.state); S = state; faces(); for (const id of SteamSync.has) earn(id); after(); SaveSync.again(S.save); say(`Progress brought back.${skipped ? ` ${skipped} ticks no longer exist in this guide.` : ""}`);
       }).catch(err => say(err.message)); t.value = "";
     }
   });
@@ -115,7 +118,7 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
       else if (act === "notify") { S.notify = !S.notify; b.textContent = S.notify ? "On" : "Off"; b.setAttribute("aria-pressed", S.notify); publish(); }
       else if (act === "import") el("set-file").click();
       else if (act === "export") { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([JSON.stringify({code: KEY, state: S}, null, 1)], {type: "application/json"})); a.href = u; a.download = KEY + "-progress.json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); say("Saved to your downloads."); }
-      else if (act === "reset" && confirm("Clear every tick in this guide?")) { S.done = {}; S.parts = {}; S.open = {}; S.swap = {}; S.last = ""; faces(); for (const id of SteamSync.has) earn(id); after(); say(SteamSync.has.size ? `Cleared. What ${SITE} has unlocked stays.` : "Cleared."); }
+      else if (act === "reset" && confirm("Clear every tick in this guide?")) { S.done = {}; S.parts = {}; S.open = {}; S.swap = {}; S.save = {}; S.last = ""; faces(); for (const id of SteamSync.has) earn(id); after(); SaveSync.again(S.save); say(SteamSync.has.size ? `Cleared. What ${SITE} has unlocked stays.` : "Cleared."); }
     }
   });
   document.addEventListener("toggle", e => { const id = e.target.dataset?.open; if (id) e.target.open ? opened.add(id) : opened.delete(id); }, true);
@@ -124,4 +127,6 @@ const GUIDE_DATA = JSON.parse(document.getElementById("guide-data").textContent)
 
   faces(); unseal(false); publish(); draw();
   SteamSync.start((id, at, fresh) => { if (!BY.has(id)) return; const had = !!S.done[id]; if (at) delete S.done[id]; earn(id, at, fresh && !had); after(); });
+  SaveSync.start({kept: S.save, level: id => BY.has(id) ? (S.done[id] ? 1 : 0) : undefined, set: (id, value, at) => earn(id, at),
+    finish: (ids, quiet) => { if (!quiet) for (const id of ids) toast(BY.get(id)); after(); }});
 })();
