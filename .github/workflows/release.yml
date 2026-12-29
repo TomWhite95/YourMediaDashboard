@@ -28,6 +28,7 @@ jobs:
       - run: python tests/test_noai.py
       - run: python tests/test_play.py
       - run: python tests/test_saves.py
+      - run: python tests/test_learn.py
       - run: python tests/test_packs.py
       - run: python tests/test_bulk.py
       - run: python tests/test_covers.py

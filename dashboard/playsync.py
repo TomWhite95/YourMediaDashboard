@@ -698,8 +698,8 @@ def from_tree(tree, s):
     return items, dates
 
 
-def from_bytes(b, s):
-    out = {}
+def spots(b, s):
+    """(item, how it's read, the bit it starts at, how many bits) for everything a map of tables or fixed places covers, as far as it's in this save."""
     if s['format'] == 'tables':
         t = s['tables']; at, tables = t['start'], {}
         for name, size in t['order']:
@@ -709,11 +709,9 @@ def from_bytes(b, s):
             if name is not None: tables[name] = {int.from_bytes(b[at + 4 + i * size:][:4], 'little'): at + 4 + i * size for i in range(n)}
             at += 4 + n * size
         for item, (table, key, _) in s['items'].items():
-            row = tables[table].get(key)
-            if row is None: continue
-            w = s['read'][table]; v = int.from_bytes(b[row + w['at']:row + w['at'] + w['size']], 'little')
-            if w['values'][0] <= v <= w['values'][1]: out[item] = v
-        return out
+            row = tables[table].get(key); w = s['read'][table]
+            if row is not None: yield item, w, (row + w['at']) * 8, w['size'] * 8
+        return
     base = {}
     for name, w in s['read'].items():
         if w['after'] is None: base[name] = 0
@@ -727,17 +725,18 @@ def from_bytes(b, s):
             mark = key.encode(); at = b.find(mark, at)
             if at < 0: continue
             at += len(mark); key = 0
-        at += w['at']
-        if w['size']:
-            at += key * w['step']
-            if at < 0 or at + w['size'] > len(b): continue
-            v = int.from_bytes(b[at:at + w['size']], 'big' if w['big'] else 'little')
+        at += w['at']; first, many = ((at + key * w['step']) * 8, w['size'] * 8) if w['size'] else (at * 8 + key * w['step'], w['bits'])
+        if first >= 0 and first + many <= len(b) * 8: yield item, w, first, many
+
+
+def from_bytes(b, s):
+    out = {}
+    for item, w, first, many in spots(b, s):
+        chunk = b[first // 8:(first + many + 7) // 8]
+        if w['size']: v = int.from_bytes(chunk, 'big' if w.get('big') else 'little')
         else:  # some bits: counted from the top of each byte when "big", else from the bottom
-            first = at * 8 + key * w['step']; end = first + w['bits']
-            if first < 0 or end > len(b) * 8: continue
-            chunk = b[first // 8:(end + 7) // 8]
-            v = (int.from_bytes(chunk, 'big') >> len(chunk) * 8 - (first % 8 + w['bits']) if w['big'] else int.from_bytes(chunk, 'little') >> first % 8) & (1 << w['bits']) - 1
-        if w['values'][0] <= v <= w['values'][1]: out[item] = max(v, 1)
+            v = (int.from_bytes(chunk, 'big') >> len(chunk) * 8 - (first % 8 + many) if w['big'] else int.from_bytes(chunk, 'little') >> first % 8) & (1 << many) - 1
+        if w['values'][0] <= v <= w['values'][1]: out[item] = v if s['format'] == 'tables' else max(v, 1)
     return out
 
 

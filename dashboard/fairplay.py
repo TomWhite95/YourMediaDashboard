@@ -2,8 +2,8 @@
 
 Reading a save doesn't touch a running game. Still, a game with anti-cheat software is no place for a tool that watches its
 files, so those are ruled out: by a public list (Are We Anti-Cheat Yet?, MIT licence, Starz0r and Curve), and by what is in the
-game's own folder. Anti-cheat that only guards online matches, such as VAC, leaves single player alone. There the owner has to
-say that single player is what they play.
+game's own folder. Anti-cheat that only guards online matches, such as VAC, leaves single player alone. There, and only there, the
+owner has to say that single player is what they play. Playing online in a game without anti-cheat is fine.
 """
 import json, os, re, threading, time, urllib.request
 from pathlib import Path
@@ -115,7 +115,7 @@ def why(title, what):
 
 
 def warning(title, what):
-    return f'{title} has {" and ".join(what[:2])}. That is for playing online. Only turn this on if you play it in single player.'
+    return f'{title} has {" and ".join(what[:2])}. That guards its online matches, so only turn this on if you play it in single player.'
 
 
 def check(title, appid=0, folders=()):

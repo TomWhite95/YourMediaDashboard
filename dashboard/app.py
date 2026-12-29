@@ -17,7 +17,7 @@ from suite import Profile
 import artwork, bulk, clubs, covers, episodes, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, playsync, releases, retro, rooms, samples, savekit, learn, whereabouts, fairplay, undo, several, sharing, shelf, steam, theme, updates, voices
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='5.0.3'
+VERSION='5.1.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -367,7 +367,7 @@ def ruled(item):
   return fairplay.why(row['title'],what) if kind=='no' else ''
 def still_there(item):
   with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(item,)).fetchone()
-  return bool(row and guide_file(row)) and not ruled(item)
+  return None if not row else bool(guide_file(row)) and not ruled(item)  # None: the game itself is gone, and what was learnt goes too
 def waits_for(key):
   with db() as c:rows=c.execute("SELECT * FROM items WHERE type='games' AND walkthrough_dir IS NOT NULL").fetchall()
   return next((r['id'] for r in rows if learn.plain(r['title'])==key and guide_file(r) and guide_file(r).is_file() and playsync.slot(guide_file(r).read_bytes()) is None),None)
@@ -998,6 +998,7 @@ def steam_guides():
 def steam_update(appid,have,entries=None):
  """Record what Steam has, and tick it off everywhere. The first look at a game is what you already had, not news."""
  entries=steam_guides().get(appid,[]) if entries is None else entries;now=int(time.time())
+ told=[]
  with db() as c:
   c.execute('BEGIN IMMEDIATE')
   known={r['api'] for r in c.execute('SELECT api FROM steam_unlocks WHERE appid=?',(appid,))}
@@ -1019,6 +1020,8 @@ def steam_update(appid,have,entries=None):
     c.execute('UPDATE items SET guide_progress=? WHERE id=?',(json.dumps(after),row['id']))
    for r in rows:
     if r['api'] in news:steam.add_news({'item':row['id'],'game':row['title'],**{k:r[k] for k in ('id','title','points','toast','at')}})
+   if '' in known:told.append((row['id'],[(r['id'],r['title'],have.get(r['api']) or now) for r in rows if r['api'] in fresh]))
+ for item,new in told:learn.ticked(item,new,by='steam' if appid>0 else 'retro')  # an unlock says exactly when something happened
 
 def note_played(games):
  """Remember when Steam says each game was last played, so it can be offered even when Steam is out of reach."""
@@ -2441,11 +2444,11 @@ class App(BaseHTTPRequestHandler):
   title=self.game_title(item_id);fairplay.check(title,0,[known['folder']] if known and known['folder'] else [])
   if do=='on':
    wait=self.CHECKING.get(item_id)
-   if wait and wait['program'] is not None and d.get('offline') is not True:raise ValueError('Tick first that you play this offline or in single player.')
+   if wait and wait['program'] is not None and wait['single'] and d.get('offline') is not True:raise ValueError('Tick first that you play this in single player.')
    if not wait or wait['mark']!=chart['mark']:raise ValueError('Check the matches again first.')
    ids={i for s in chart['sources'] for i in (s['items'] or ())}|wait['ids'];skip=[x for x in (d.get('skip') if isinstance(d.get('skip'),list) else []) if isinstance(x,str) and x in ids]
    if wait['program'] is None:playsync.leave_out(item_id,skip)
-   else:playsync.turn_on(item_id,chart,wait['program'],skip);learn.stop(item_id)
+   else:playsync.turn_on(item_id,chart,wait['program'],skip);self.go_on_learning(item_id,chart,wait['program'],d.get('learn') is not False)
    self.CHECKING.pop(item_id,None);return {'on':True}
   if do=='matches':
    if not known:raise ValueError('Turn it on first.')
@@ -2466,7 +2469,7 @@ class App(BaseHTTPRequestHandler):
     folder=str(playsync.folder_of(chart,program));playsync.remember(title,program)
   kind,what=fairplay.look(title,0,[folder] if folder else [])
   if kind=='no':raise ValueError(fairplay.why(title,what))
-  rows=playsync.check(chart,folder);self.CHECKING[item_id]={'mark':chart['mark'],'program':program,'ids':{r['id'] for r in rows}}
+  rows=playsync.check(chart,folder);self.CHECKING[item_id]={'mark':chart['mark'],'program':program,'single':kind=='ask','ids':{r['id'] for r in rows}}
   return {'matches':rows,'skip':(known or {}).get('skip') or [],'game':chart['game'],'warning':fairplay.warning(title,what) if kind=='ask' else '','place':' › '.join(Path(folder).parts[-2:]) if folder else ''}
  def game_title(self,item_id):
   with db() as c:row=c.execute('SELECT title FROM items WHERE id=?',(item_id,)).fetchone()
@@ -2475,19 +2478,29 @@ class App(BaseHTTPRequestHandler):
   """What the guide's map covers, apart from the matches the owner left out."""
   skip=set((playsync.choice(item_id,chart) or {}).get('skip') or [])
   return [i for i in dict.fromkeys([*(i for s in chart['sources'] for i in (s['items'] or ())),*(now['items'] if now else ())]) if i not in skip][:3000]
+ def go_on_learning(self,item_id,chart,program=None,wanted=True):
+  """A guide that ticks itself goes on learning from the files its map reads, unless its owner would rather not. What was noted before stays either way."""
+  if not wanted:learn.rest(item_id);return False
+  known=playsync.choice(item_id,chart);program=program if program and Path(program).is_file() else str(Path(known['folder']).joinpath(*chart['exe'])) if known and known['folder'] and chart['exe'] else None
+  try:return learn.follow_map(item_id,self.game_title(item_id),chart,known['folder'] if known else '',program)
+  except ValueError:return False
  def learning(self,item_id,row,here):
-  """What is being learnt, until a guide with a map of the save comes. What was learnt is kept until that is turned on."""
-  now=learn.state(item_id) if here else None;came=False
-  if now:
-   try:came=playsync.slot(guide_file(row).read_bytes()) is not None and guide_file(row).stat().st_mtime*1000>now['since']
-   except (OSError,AttributeError):pass
-  return {'learning':None if came else now,'learnt':bool(now),'waiting':(('locked' if one.get('locked') else True) if here and row and (one:=learn.waits().get(learn.plain(row['title']))) else False)}
+  """What is being learnt from the save, whether or not the guide ticks itself."""
+  now=learn.state(item_id) if here else None
+  return {'learning':now,'learnt':bool(now),'waiting':(('locked' if one.get('locked') else True) if here and row and (one:=learn.waits().get(learn.plain(row['title']))) else False)}
  BODY=None
  def play_first(self,item_id,row):
   """The steps that work without a map in the guide: learning from play, and a map that came by itself."""
   d=self.parse_body(6*1024*1024);self.BODY=d;do=d.get('do')
   if do!='did' and not self.at_this_pc():raise ValueError('Do this on the PC you play on.')
-  if do=='unlearn':learn.stop(item_id);learn.unwait(row['title']);return {'learning':None}
+  if do=='unlearn':learn.forget(item_id);learn.unwait(row['title']);return {'learning':None}
+  if do=='rest':learn.rest(item_id);return {'learning':learn.state(item_id)}
+  if do=='learn':
+   chart=playsync.guide_map(guide_file(row));fairplay.check(row['title'],0,[])
+   if learn.there(item_id):learn.rest(item_id,False)
+   if chart and playsync.choice(item_id,chart):self.go_on_learning(item_id,chart)
+   if not learn.there(item_id):raise ValueError('There’s nothing in this game’s save to learn from. It may be locked, or the game hasn’t saved yet.')
+   return {'learning':learn.state(item_id)}
   if do=='did':
    title=row['title'];chart=playsync.guide_map(guide_file(row));before,after=d.get('before'),d.get('after')
    if chart and all(isinstance(x,dict) and len(x)<=40 and all(isinstance(k,str) and isinstance(v,str) for k,v in x.items()) for x in (before,after)):undo.note(item_id,title,before,after,self.auto_ids(item_id,chart,playsync.look(item_id,chart)))
@@ -2513,7 +2526,7 @@ class App(BaseHTTPRequestHandler):
    if row and row['walkthrough_dir'] and (first:=self.play_first(item_id,row)) is not None:self.result(first);return True
    if not chart:self.error('That game has no guide that can read its save.',404);return True
    d=self.BODY;do=d.get('do')
-   if do=='off':playsync.turn_off(item_id)
+   if do=='off':playsync.turn_off(item_id);learn.rest(item_id)
    elif do in ('check','on','matches'):self.result(self.play_check(item_id,chart,do,d));return True
    elif do=='choose':
     if playsync.refused(chart):raise ValueError(playsync.WHY_NOT)
@@ -2957,7 +2970,10 @@ class App(BaseHTTPRequestHandler):
    savekit.program(token,path);playsync.remember(savekit.get(token)['title'],path)
   elif do=='options':savekit.options(token,d.get('n',0),d.get('newest'),d.get('words'),d.get('skip'),d.get('send'))
   elif do=='drop':savekit.drop(token,d.get('n'))
-  elif do=='learnt':token=learn.to_token(int(d['item']) if str(d.get('item')).isdigit() else 0,title)
+  elif do=='learnt':
+   item=int(d['item']) if str(d.get('item')).isdigit() else 0
+   with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(item,)).fetchone()
+   token=learn.to_token(item,title,playsync.guide_map(guide_file(row)) if row and row['walkthrough_dir'] else None)
   elif do=='wait':
    item=d.get('item');row=self.game_with_guide(item) if item else None;appid=str(d.get('appid') or '');learn.wait(row['title'] if row else title,'' if row else called,int(appid) if re.fullmatch(r'\d{1,10}',appid) else 0);return {'waiting':True}
   elif do=='unwait':learn.unwait(title);return {'waiting':False}

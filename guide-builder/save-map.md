@@ -162,7 +162,7 @@ If the IDs are achievements rather than things to tick (as in a list of unlocks)
 
 - Off until it's turned on, for each game, on the PC the game is on. If a newer guide wants other files, it asks again.
 - It only reads. It never changes, moves or locks anything.
-- Offline games only.
+- Never a game with anti-cheat. Playing online with friends in a game without it is fine.
 - If any part of a map is wrong, the whole map is ignored. A map from a ready-made guide that isn't verified is ignored too.
 - Which folder the game is in stays on that PC. It isn't in a backup, and no guide, friend or phone gets it.
 - It ticks while the guide is open, and catches up the next time it's opened.
