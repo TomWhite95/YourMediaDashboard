@@ -2100,7 +2100,6 @@ function createGuidePad(cfg) {
   return {cmd, tip};
 }
 
-const lookBox = () => $("[data-look-holder]")?.shadowRoot?.querySelector("dialog[open]") || null;   // dark mode and colours
 const Pad = createGuidePad({
   views: () => VIEWS.map(([key, name]) => ({key, name})),
   currentView: () => UI.view,
@@ -2108,8 +2107,8 @@ const Pad = createGuidePad({
   openSearch: () => btnSearch.click(),
   openSettings: () => btnMenu.click(),
   resume: () => resume(),
-  modal: () => lookBox() || ($("#art-dlg").open ? $("#art-dlg") : shade.hidden ? null : modal),
-  closeModal: () => { const d = lookBox() || $("#art-dlg"); if (d.open) d.close(); else closeModal(); },
+  modal: () => $("#art-dlg").open ? $("#art-dlg") : shade.hidden ? null : modal,
+  closeModal: () => { const d = $("#art-dlg"); if (d.open) d.close(); else closeModal(); },
   content: () => main,
   header: () => $(".nav"),
   units: ".row, .ach, .results li, .card-head, .sub, .offer, .filters, .btns, .switch",
