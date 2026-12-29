@@ -1,6 +1,6 @@
 **The features are there. Using them isn't obvious or simple.** This tidies up everything around guides that tick themselves: the strip above a guide, the windows it opens, the pages **What ticks itself** (`#maps`) and **Make it read your save** (`#make`), the **Guides** page itself, and the **Ready-made guides** list.
 
-It has grown since: the library pages, the home page and the achievement feed are in here too (sections 10 to 12). Each section can be built by itself.
+It has grown since: the library pages, the home page, the achievement feed and the sidebar are in here too (sections 10 to 13). Each section can be built by itself.
 
 **The rules for all of it:**
 
@@ -193,6 +193,14 @@ Now every unlock is a row of its own, so six in one evening are six rows with th
 - A single unlock says its name straight away.
 
 ![One opened](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/24-unlocks-open.png)
+
+## 13. The sidebar
+
+**What next?** and **Calendar** go. Both are on the library pages already: **What should I watch?** as a button, and **Calendar** as a tab.
+
+- The Calendar page shows every library at once, and the tabs show one. Keep that: the tab gets an **Everything** choice, and the settings for looking up dates come along.
+- Old links and bookmarks to both keep working.
+- #83 is about what What next? suggests.
 
 ## Wrong today
 
