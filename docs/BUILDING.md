@@ -99,6 +99,7 @@ python tests/test_rooms.py         # clubs, contests and personal challenges, wi
 python tests/test_voices.py        # voices people add, against a stand-in for GitHub
 python tests/test_icons.py         # icons in your own colours, and the shortcuts on a real Windows desktop
 node --test tests/moods.test.js     # What next?: how it chooses, and the prompt it writes
+node --test tests/titles.test.js    # finding guides: the same game under another title, and typing mistakes
 python tests/test_steam.py         # sign-in, import, undo and self-ticking guides, against a stand-in for Steam
 ```
 

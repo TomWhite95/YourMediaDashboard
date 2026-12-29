@@ -6,19 +6,21 @@ An automatic guide ticks itself while you play, by reading your game's save. It 
 
 ## Before you get one
 
-Each guide's page has a table that says how far to trust it. Check two things first:
+Each guide's page has a table that says what's been tested so far. Check two things first:
 
 1. **Exact version.** A save can be written differently in another store's version, or after an update. If yours isn't the one that was tested, check every match before you turn it on.
 2. **Still by hand.** Some things aren't in the save, so you tick those yourself.
 
-## How well it's been tested
+## How much has been tested
+
+This isn't a mark for how well a guide works. **Hardly** only means that nobody has tried all of it yet. It may well work from start to finish.
 
 | | What it means |
 |---|---|
 | 🟢 **Finished** | Somebody played to 100% with it, and everything it should tick was ticked |
 | 🟡 **Mostly** | The main story was played to the end with it, but not everything else |
 | 🟠 **Partly** | It read a real save correctly, partway through the game |
-| 🔴 **Hardly** | It's new. It works on paper, or was only tried at the start of the game |
+| 🔴 **Hardly** | It's new, so it's only been tried at the start of the game, or with made-up saves |
 
 ## For whoever adds one
 
@@ -76,4 +78,4 @@ For **Still by hand**, count the ticks, not the achievements. One tick can unloc
 
 For the exact version, give the store, the edition and the version number. The number is usually on the game's title screen. If it isn't, right-click the game's `.exe` and look under **Properties → Details**.
 
-If the game gets an update, change **Tested** to 🔴 **Hardly** until somebody has checked it again.
+If the game gets an update, change **Tested** to 🔴 **Hardly** until somebody has tried it again.
