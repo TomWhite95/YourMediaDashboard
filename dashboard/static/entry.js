@@ -230,7 +230,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('entry-fold')&&e.target.open)for(const x of document.querySelectorAll('.entry-fold[open]'))if(x!==e.target)x.open=false},true);
 
 // ------------------------------------------------------------------ finished, but nobody knows when
-const undated=()=>state.items.filter(i=>isCompleted(i)&&!cardDate(i)&&!state.samples?.includes(i.id));
+const undated=()=>state.items.filter(i=>isCompleted(i)&&!cardDate(i)&&i.attrs.date_unknown!=='yes'&&!state.samples?.includes(i.id));
 const undatedAway=()=>{try{return +localStorage.getItem('undated-away')||0}catch{return 0}};
 const undatedSay=n=>`${fmt(n)} finished without a date, so ${n===1?'it isn’t':'they’re not'} in your rewind.`;
 function undatedBar(always=false){const n=undated().length;if(!n||!always&&undatedAway()>=n)return '';return `<div class="sample-banner undated" role="note"><div><b>${undatedSay(n)}</b><span>Add ${n===1?'it':'them'}? A month or a year will do.</span></div><div class="sample-actions"><button type="button" class="button button-primary" data-undated>Add the dates</button>${always?'':'<button type="button" class="subtle-link" data-undated-away>Not now</button>'}</div></div>`}

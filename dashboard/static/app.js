@@ -226,14 +226,14 @@ function walkthroughButton(i,cls='rotation-walkthrough'){
 }
 function backdrop(i){return i?.hero?` style="--wallpaper:url('${H(i.hero)}')"`:''}
 function daySeed(salt=0){const n=Math.floor(Date.parse(localDate()+'T00:00:00Z')/86400000);let x=Math.imul((n+salt)^0x9e3779b9,0x85ebca6b)>>>0;return (x^(x>>>16))>>>0}
-function memoryCard(){const items=state.items.filter(i=>isCompleted(i)&&i.attrs.completed_date).sort((a,b)=>a.type.localeCompare(b.type)||a.id-b.id);
+function memoryCard(){const items=state.items.filter(i=>isCompleted(i)&&i.attrs.completed_date&&atHome(i)).sort((a,b)=>a.type.localeCompare(b.type)||a.id-b.id);
  if(!items.length)return '';const complete=items.filter(i=>i.attrs.creator&&i.attrs.genre&&completionFacts(i)[1]&&!/not recorded/i.test(completionFacts(i)[1])&&(i.hero||i.cover));const decorated=items.filter(i=>i.hero||i.cover);const pool=complete.length?complete:decorated.length?decorated:items;
  let selected=daySeed(719)%pool.length;if(pool.length>1&&selected===daySeed(719-1)%pool.length)selected=(selected+1)%pool.length;const item=pool[selected];const a=item.attrs;const date=localDate(),displayDate=new Date(date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
  const creatorLabel={games:'Developed by',books:'Written by',movies:'Directed by',shows:'Network / creator'}[item.type];const length=completionFacts(item)[1];
  return `<section class="memory-panel ${item.hero||item.cover?'has-wallpaper':''}"${item.hero||item.cover?` style="--wallpaper:url('${H(item.hero||item.cover)}')"`:''} aria-label="Memory of the day"><div class="memory-inner"><div class="memory-text"><div class="eyebrow">✦ MEMORY OF THE DAY <span class="memory-date">· ${H(displayDate)}</span></div><h2>${H(item.title)}</h2><span class="memory-category">${H(singular[item.type])} from your collection</span><div class="memory-facts"><span>✓ Completed ${H(labelDate(a.completed_date))}</span>${a.creator?`<span>${H(creatorLabel)} ${H(a.creator)}</span>`:''}${length&&!/not recorded/i.test(length)?`<span>${mark('clock')} ${H(length)}</span>`:''}${a.genre?`<span>${mark('tag')} ${H(a.genre)}</span>`:''}</div><button class="memory-open" data-entry="${item.id}">Relive this memory ↗</button></div>${cover(item,'memory-cover')||''}</div></section>`;
 }
 function quoteCard(){
- const quotes=state.items.filter(i=>String(i.attrs.quote||'').trim()).sort((a,b)=>a.type.localeCompare(b.type)||a.id-b.id);
+ const quotes=state.items.filter(i=>String(i.attrs.quote||'').trim()&&atHome(i)).sort((a,b)=>a.type.localeCompare(b.type)||a.id-b.id);
  const day=localDate(), displayDate=new Date(day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  if(!quotes.length)return `<section class="quote-panel"><div class="quote-head"><span class="eyebrow">✦ QUOTE OF THE DAY</span><time datetime="${day}">${H(displayDate)}</time></div><p>Add favourite quotes to your entries to see one here each day.</p></section>`;
  const dayNumber=Math.floor(Date.parse(day+'T00:00:00Z')/86400000);
@@ -269,12 +269,12 @@ document.addEventListener('toggle',e=>{const type=e.target.dataset?.deck;if(!typ
  try{localStorage.setItem('folded-decks',JSON.stringify(foldedDecks))}catch{}
 },true);
 function upNextCard(i){return `<article class="rotation-card up-next-card" data-entry="${i.id}" role="button" tabindex="0" aria-label="View ${H(i.title)}"><div class="rotation-cover-wrap">${cover(i,'rotation-cover')||`<div class="rotation-placeholder">${typeMark(i.type)}</div>`}</div><div class="rotation-content"><span class="mini-label">UP NEXT · ${H(names[i.type])}</span><strong>${H(i.title)}</strong><small>${H(itemSub(i))}</small><div class="rotation-bottom"><div class="rotation-progress-slot"></div><div class="rotation-action-slot"><span class="mini-tag up-next-tag">Queued</span></div></div></div></article>`}
-function upNextShelf(){const picks=TYPES().flatMap(t=>upNextEntries(t));if(!picks.length)return '';return `${section('Up next','A neat queue for the titles you want to tackle soon')}<div class="rotation-grid up-next">${picks.slice(0,8).map(upNextCard).join('')}</div>`;}
+function upNextShelf(){const picks=TYPES().flatMap(t=>upNextEntries(t)).filter(atHome);if(!picks.length)return '';return `${section('Up next','A neat queue for the titles you want to tackle soon')}<div class="rotation-grid up-next">${picks.slice(0,8).map(upNextCard).join('')}</div>`;}
 function genreBars(items){const by={};items.filter(isCompleted).forEach(i=>{let g=i.attrs.genre||'Other';by[g]=(by[g]||0)+1});return Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>`<div class="bar-row"><span title="${H(k)}">${H(k.length>21?k.slice(0,20)+'…':k)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/Math.max(...Object.values(by))*100)}%"></div></div><strong>${n}</strong></div>`).join('')||'<p class="small muted">Complete a title to start tracking your genres.</p>'}
 // The collage behind the welcome: covers of everything finished, individually crossfaded.
 let collageTimer=null;
 // One list per library, so a few finished books show up among hundreds of games.
-function finishedArt(){return TYPES().map(t=>totals(t).filter(i=>isCompleted(i)&&i.cover).map(i=>i.cover)).filter(list=>list.length)}
+function finishedArt(){return TYPES().map(t=>totals(t).filter(i=>isCompleted(i)&&i.cover&&atHome(i)).map(i=>i.cover)).filter(list=>list.length)}
 function heroMosaic(){const artwork=finishedArt();if(!artwork.length)return '';
  // Shuffle each library, then take one from each in turn. Keep the actual 600×900 portraits intact;
  // CSS tiles use the same 2:3 aspect ratio instead of square crops.
@@ -623,6 +623,7 @@ $('#modal-root').addEventListener('submit',async e=>{
  if(id&&type==='games'&&form.querySelector('[name="length"]')?.defaultValue===attrs.length)delete attrs.length; // not touched here: Steam may have added hours in the meantime
  if(form.elements.private)attrs.private=form.elements.private.checked?'yes':'';
  if(type==='shows'&&attrs.scope!=='One season')attrs.series_number='';
+ if(attrs.completed_date)attrs.date_unknown='';else if($('#completed_date-mode')?.value==='none')attrs.date_unknown='yes';  // asked and answered, so the home page doesn't ask again
  const title=String(f.get('title')||'').trim();if(!title){entryProblem('It needs a title.','about','#edit-title');return}
  if(!attrs.status){entryProblem('Where are you with it? Press one of the buttons at the top.','','[data-set-status]');return}
  if(type==='books'&&attrs.progress_percent.trim()!==''){const n=Number(attrs.progress_percent);if(!Number.isInteger(n)||n<0||n>100){entryProblem('How far you are is a whole number from 0 to 100.',...entryPlace('#field-progress_percent'));return}}

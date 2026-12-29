@@ -166,6 +166,7 @@ class HomePage(unittest.TestCase):
     def test_blocks_and_championships(self):
         d = T.Dashboard('Jess'); self.addCleanup(d.close); self.assertEqual((d.api('/profile')['home'], d.api('/profile')['feed']['away']), ([], []))
         got = d.api('/profile', {'home': [{'key': 'friends', 'off': True}, {'key': 'totals'}, {'key': 'friends'}, {'key': '<script>'}, 'x', {'key': 'recent', 'off': 'yes'}]})['home']; self.assertEqual(got, [{'key': 'friends', 'off': True}, {'key': 'totals', 'off': False}, {'key': 'recent', 'off': False}])
+        self.assertEqual(d.api('/profile')['home_hide'], []); self.assertEqual(d.api('/profile', {'home_hide': ['Kids', 'kids ', 5, 'Work\nHome', '']})['home_hide'], ['Kids', 'Work', 'Home']); d.api('/statuses', {'action': 'category', 'old': 'work', 'name': 'Office'}); self.assertEqual(d.api('/profile')['home_hide'], ['Kids', 'Office', 'Home']); d.api('/statuses', {'action': 'category', 'old': 'Kids', 'name': ''}); self.assertEqual(d.api('/profile')['home_hide'], ['Office', 'Home'])  # hidden by category (#71)
         self.assertEqual(d.api('/profile', {'name': 'Jess'})['home'], got); self.assertEqual(d.api('/profile', {'home': None})['home'], [])
         self.assertEqual(d.api('/profile', {'feed': {'away': ['0123456789abcdef', 'x', 7, '0123456789abcdef']}})['feed'], {'libraries': None, 'who': '', 'away': ['0123456789abcdef']})
 

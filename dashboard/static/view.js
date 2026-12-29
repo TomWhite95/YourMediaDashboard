@@ -8,7 +8,7 @@ const VIEW_FACTS={
  movies:{creator:'Director',genre:'Genre',platform:'Watching on',year:'Year',series:'Series',series_number:'Number in series',ownership:'Ownership'},
  shows:{series_number:'Season',creator:'Network',genre:'Genre',platform:'Watching on',year:'Year',series:'Franchise',ownership:'Ownership'}};
 // These have a block of their own, or were never meant to be read.
-const VIEW_APART=new Set(['status','rating','quote','notes','review','comments','links','walkthrough_url','episode_guide_url','extra_genre','extra_series','total_minutes','progress_percent','progress','overall_completion','dlc_completed','categories','private','scope','start_date','completed_date','stopped_date','release_date']);
+const VIEW_APART=new Set(['status','date_unknown','rating','quote','notes','review','comments','links','walkthrough_url','episode_guide_url','extra_genre','extra_series','total_minutes','progress_percent','progress','overall_completion','dlc_completed','categories','private','scope','start_date','completed_date','stopped_date','release_date']);
 const longDate=v=>/^\d{4}-\d\d-\d\d$/.test(v)?new Date(v+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):/^\d{4}-\d\d$/.test(v)?new Date(v+'-15T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}):labelDate(v);
 function viewFacts(i){
  const a=i.attrs||{},own=isOwn(i.type)?Object.fromEntries((fields[i.type]||[]).map(f=>[f[0],f[1]])):null,names_=own||VIEW_FACTS[i.type]||{},audio=i.type!=='books'||bookFormat(a)==='Audiobook',out=[];

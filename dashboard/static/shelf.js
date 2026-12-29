@@ -129,13 +129,13 @@ function openModal(html){$('#modal-root').innerHTML=html;$('#modal-root').classL
 const modalTop=(eyebrow,title)=>`<div class="modal-head"><div><div class="eyebrow">${eyebrow}</div><h2>${title}</h2></div><button type="button" class="close-modal" data-close="1" aria-label="Close">×</button></div>`;
 const entries=n=>`${fmt(n)} ${n===1?'entry':'entries'}`;
 function editPicked(){
- const list=picked(),known=k=>list.filter(i=>state.known[i.id]?.[k]).length,got=known('got'),played=known('played'),inUse=everyCategory(list);
+ const list=picked(),known=k=>list.filter(i=>state.known[i.id]?.[k]).length,got=known('got'),played=known('played'),inUse=everyCategory(list),films=list.filter(i=>i.type==='movies').length,shows=list.filter(i=>i.type==='shows').length,out=(one,many)=>films||shows?`<option value="${one}">${shows?many+(films?', or the film came out':''):'The day it came out'}${films+shows<list.length?` (${fmt(films+shows)} of them)`:''}</option>`:'';
  openModal(`<div class="modal bulk-modal" role="dialog" aria-modal="true" aria-label="Edit several">${modalTop('SEVERAL AT ONCE',`Edit ${entries(list.length)}`)}<form id="bulk-form"><p class="small muted">Only what you change here is changed. You can undo it straight afterwards.</p>
  <div class="form-grid"><div class="form-field wide"><label for="bulk-status">Status</label><select id="bulk-status" name="status"><option value="">Leave as it is</option>${allStatuses(new Set(list.map(i=>i.type)).size===1?list[0].type:'').map(s=>`<option value="${H(s)}">${H(s==='Wishlist'&&new Set(list.map(i=>i.type)).size>1?'Wishlist, Watchlist or Reading List':s)}</option>`).join('')}</select></div>
  ${categoryField('','Put in these categories')}
  ${inUse.length?`<div class="form-field wide"><label>Take out of</label><div class="bulk-out">${inUse.map(c=>`<label class="tick"><input type="checkbox" name="remove" value="${H(c.name)}"><span>${H(c.name)} (${fmt(c.items.length)})</span></label>`).join('')}</div></div>`:''}
- <div class="form-field"><label for="bulk-start">Start date</label><select id="bulk-start" name="start_date"><option value="">Leave as it is</option>${got?`<option value="got">The day I got it on Steam (known for ${fmt(got)})</option>`:''}<option value="here">The day I added it here</option><option value="day">Choose a day</option><option value="clear">Empty it</option></select><input type="date" name="start_date_day" aria-label="Start date: day" hidden></div>
- <div class="form-field"><label for="bulk-end">Completion date</label><select id="bulk-end" name="completed_date"><option value="">Leave as it is</option>${played?`<option value="played">The day I last played, from Steam (known for ${fmt(played)})</option>`:''}<option value="day">Choose a day</option><option value="clear">Empty it</option></select><input type="date" name="completed_date_day" aria-label="Completion date: day" hidden><p class="small muted">Only used on finished ones.</p></div>
+ <div class="form-field"><label for="bulk-start">Start date</label><select id="bulk-start" name="start_date"><option value="">Leave as it is</option>${got?`<option value="got">The day I got it on Steam (known for ${fmt(got)})</option>`:''}${out('first','When it first aired')}<option value="here">The day I added it here</option><option value="same">Same as the day finished</option><option value="day">Choose a day</option><option value="clear">I don’t know (empties it)</option></select><input type="date" name="start_date_day" aria-label="Start date: day" hidden></div>
+ <div class="form-field"><label for="bulk-end">Completion date</label><select id="bulk-end" name="completed_date"><option value="">Leave as it is</option>${played?`<option value="played">The day I last played, from Steam (known for ${fmt(played)})</option>`:''}${out('last','When it finished airing')}<option value="day">Choose a day</option><option value="clear">I don’t know (empties it)</option></select><input type="date" name="completed_date_day" aria-label="Completion date: day" hidden><p class="small muted">Only used on finished ones.</p></div>
  <label class="tick wide" id="bulk-keep" hidden><input type="checkbox" name="keep" checked><span>Leave dates I’ve already filled in</span></label></div>
  ${feature('friends')||list.some(isPrivate)?`<div class="form-field"><label for="bulk-private">Friends</label><select id="bulk-private" name="private"><option value="">Leave as it is</option><option value="yes">Private: hide from friends</option><option value="no">Show to friends</option></select></div>`:''}
  <div class="field-error" role="alert"></div><div class="modal-footer"><div></div><div class="right-actions"><button type="button" class="button button-outline" data-close="1">Cancel</button><button type="submit" class="button button-primary">Change ${entries(list.length)}</button></div></div></form></div>`);
@@ -145,6 +145,21 @@ function deletePicked(){
  const list=picked(),guides=list.filter(i=>i.walkthrough_file).length;
  openModal(`<div class="modal" style="max-width:560px" role="dialog" aria-modal="true" aria-label="Delete entries">${modalTop('DELETE',`Delete ${entries(list.length)}?`)}<p>${list.slice(0,6).map(i=>H(i.title)).join(', ')}${list.length>6?` and ${fmt(list.length-6)} more`:''}.</p><p>${guides?`This takes ${guides===1?'a guide':fmt(guides)+' guides'} with all progress too. `:''}<b>It can’t be undone.</b> <a href="/api/backup" class="subtle-link">Download a backup first</a></p><form id="delete-form"><label for="delete-word">Type <b>DELETE</b> to go ahead</label><input id="delete-word" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="field-error" role="alert"></div><div class="modal-footer"><div></div><div class="right-actions"><button type="button" class="button button-outline" data-close="1">Keep them</button><button type="submit" class="button button-danger" disabled>Delete ${entries(list.length)}</button></div></div></form></div>`);
  $('#delete-word').focus();
+}
+// When shows and films came out, looked up one by one: {id: {first, last}}. A wrong match is worse than no match, so only the very same name counts.
+const airedDays=new Map();
+async function lookAired(list,say){
+ const groups=new Map(),plain=t=>moodKey(t),today=localDate(),out={},missing=[];
+ for(const i of list){const maze=i.type==='shows'&&String(i.attrs.links||'').match(/tvmaze\.com\/shows\/(\d{1,9})/)?.[1]||'',k=[i.type,maze||plain(i.title),i.type==='movies'?i.attrs.year||'':''].join('|');groups.set(k,{maze,items:[...(groups.get(k)?.items||[]),i]})}
+ let n=0;for(const [k,{maze,items}] of groups){
+  const i=items[0];say(++n,groups.size,i.title);let got=airedDays.get(k);
+  if(!got){
+   let id=maze;if(!id){const hits=(await api('/several/find',{method:'POST',body:JSON.stringify({type:i.type,line:i.title,quick:true})})).hits.filter(h=>plain(h.title)===plain(i.title)),year=Number(i.attrs.year)||0,near=hits.filter(h=>!year||!h.year||Math.abs(h.year-year)<2),same=near.filter(h=>+h.year===year);
+    id=String((hits.length===1&&(i.type==='shows'||near.length)?hits:near.length===1?near:same.length===1?same:[])[0]?.id||'')}
+   got=id?await api('/lookup/pick?'+new URLSearchParams({type:i.type,id,title:i.title})):{};airedDays.set(k,got)}
+  for(const x of items){const season=x.type==='shows'&&isSeason(x.attrs)?got.seasons?.find(s=>s.number===Number(x.attrs.series_number))||{}:got.released||{},days={};for(const w of ['first','last'])if(season[w]&&season[w]<=today)days[w]=season[w];if(days.first||days.last)out[x.id]=days;else missing.push(x)}
+ }
+ return {out,missing};
 }
 let changedLast=null;
 async function changeMany(body){
@@ -232,7 +247,7 @@ document.addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='status-bold'){state.statusOpen=true;saveStatusLook({style:t.checked?'bold':'soft',tones:{}}).catch(x=>toast(x.message,true))}
  if(t.closest('#bulk-form'))$('#bulk-form>.field-error').textContent='';
- if(t.id==='bulk-start'||t.id==='bulk-end'){t.nextElementSibling.hidden=t.value!=='day';$('#bulk-keep').hidden=![$('#bulk-start'),$('#bulk-end')].some(s=>s.value&&s.value!=='clear')}
+ if(t.id==='bulk-start'||t.id==='bulk-end'){t.nextElementSibling.hidden=t.value!=='day';$('#bulk-keep').hidden=![$('#bulk-start'),$('#bulk-end')].some(s=>s.value&&s.value!=='clear');delete $('#bulk-form').dataset.told}
 });
 document.addEventListener('submit',e=>{
  const form=e.target,button=form.querySelector('[type=submit]'),slot=form.querySelector('.field-error');
@@ -242,6 +257,14 @@ document.addEventListener('submit',e=>{
    const f=new FormData(form),body={ids:picked().map(i=>i.id),status:f.get('status'),add:splitCategories(f.get('categories')),remove:f.getAll('remove'),keep:f.get('keep')==='on',...(f.get('private')?{private:f.get('private')}:{})};
    for(const k of ['start_date','completed_date'])if(f.get(k)){body[k]={how:f.get(k),day:f.get(k+'_day')};if(f.get(k)==='day'&&!f.get(k+'_day'))throw Error('Choose the day first.')}
    if(!body.status&&!body.add.length&&!body.remove.length&&!body.start_date&&!body.completed_date&&!body.private)throw Error('Nothing to change yet. Choose something above.');
+   const wants=[body.start_date?.how==='first'&&'first',body.completed_date?.how==='last'&&'last'].filter(Boolean);
+   if(wants.length){
+    const list=picked().filter(i=>['movies','shows'].includes(i.type)),was=button.textContent;
+    try{const {out,missing}=await lookAired(list,(n,of,title)=>{if(button.isConnected)button.textContent=`Looking up ${n} of ${of}…`});if(!form.isConnected)return;body.aired=out;
+     if(missing.length&&form.dataset.told!==String(missing.length)){form.dataset.told=missing.length;button.textContent=was;throw Error(`No date was found for ${missing.slice(0,5).map(i=>i.title+(seasonName(i)?`, ${seasonName(i).toLowerCase()}`:'')).join('; ')}${missing.length>5?` and ${fmt(missing.length-5)} more`:''}. ${Object.keys(out).length?`Press the button again to change the rest. ${missing.length===1?'That one keeps the date it has':'Those keep the dates they have'}.`:'Choose something else for the date.'}`)}
+     if(!Object.keys(out).length&&!body.status&&!body.add.length&&!body.remove.length&&!body.private&&!['start_date','completed_date'].some(k=>body[k]&&!['first','last'].includes(body[k].how)))throw Error('There’s nothing to change: no dates were found. Choose something else for the date.');
+    }finally{if(button.isConnected)button.textContent=was}
+   }
    const r=await changeMany(body);closeModal();stopPicking();render();if(!r.changed)toast('They were like that already');
   },
   'delete-form':async()=>{const r=await api('/items/bulk',{method:'POST',body:JSON.stringify({action:'delete',confirm:$('#delete-word').value.trim(),ids:picked().map(i=>i.id)})});takeItems(await api('/items'));closeModal();stopPicking();render();toast(`${entries(r.deleted.length)} deleted`)},

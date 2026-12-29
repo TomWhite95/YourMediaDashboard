@@ -100,21 +100,27 @@ def join(names): return ', '.join(categories('\n'.join(names)))
 def day(value): return value if isinstance(value, str) and re.fullmatch(r'(19|20)\d\d(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?', value) else ''
 
 
-KEEP = ('status', 'categories', 'start_date', 'completed_date', 'private')  # all that editing several at once can change
+KEEP = ('status', 'categories', 'start_date', 'completed_date', 'date_unknown', 'private')  # all that editing several at once can change
 
 
 def change(attrs, want, own, known):
-    """One entry's fields after an edit of several at once. known: {'here', 'got', 'played'}, the days we can tell."""
+    """One entry's fields after an edit of several at once. known: {'here', 'got', 'played', 'first', 'last'}, the days we can tell.
+    date_unknown: somebody said they don't know when they finished it, so nobody asks again."""
     out = dict(attrs)
     if status := named(want.get('status'), own): out['status'] = status
     drop = {c.casefold() for c in categories(join(want.get('remove') or []))}; now = categories(out.get('categories'))
     kept = [c for c in now if c.casefold() not in drop]
     if want.get('add') or kept != now: out['categories'] = join(kept + [str(c) for c in want.get('add') or []])
     if want.get('private') in ('yes', 'no'): out['private'] = 'yes' if want['private'] == 'yes' else ''
-    for field, allowed in (('start_date', ('here', 'got')), ('completed_date', ('played',))):
+    for field, allowed in (('completed_date', ('played', 'last')), ('start_date', ('here', 'got', 'first'))):
         how = want.get(field) if isinstance(want.get(field), dict) else {}
         if field == 'completed_date' and base(out.get('status'), own) != 'Completed': continue
-        if how.get('how') == 'clear': out[field] = ''; continue
-        found = day(known.get(how['how'])) if how.get('how') in allowed else day(how.get('day')) if how.get('how') == 'day' else ''
-        if found and not (want.get('keep') is not False and str(out.get(field) or '').strip()): out[field] = found
+        if how.get('how') == 'clear':
+            out[field] = ''
+            if field == 'completed_date': out['date_unknown'] = 'yes'
+            continue
+        found = day(out.get('completed_date')) if how.get('how') == 'same' and field == 'start_date' else day(known.get(how['how'])) if how.get('how') in allowed else day(how.get('day')) if how.get('how') == 'day' else ''
+        if found and not (want.get('keep') is not False and str(out.get(field) or '').strip()):
+            out[field] = found
+            if field == 'completed_date': out.pop('date_unknown', None)
     return out

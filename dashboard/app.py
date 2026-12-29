@@ -2306,7 +2306,7 @@ class App(BaseHTTPRequestHandler):
    if 'name' in data and not str(data.get('name') or '').strip():self.error('Your name can’t be empty');return True
    if 'avatar_data' in data:PROFILE.set_avatar(data['avatar_data'])
    before=PROFILE.on('friends')
-   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','learn_saves','tell_updates','completion','completion_off','score_hidden','icon_style','tick_style','home') if k in data}
+   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','learn_saves','tell_updates','completion','completion_off','score_hidden','icon_style','tick_style','home','home_hide') if k in data}
    if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
    PROFILE.save(changes)
    if 'theme' in changes or 'name' in changes:icons.settle(PROFILE,DATA.parent)
@@ -2487,7 +2487,7 @@ class App(BaseHTTPRequestHandler):
   """Edit or delete several entries at once."""
   undo=d.get('undo');ids=[u.get('id') for u in undo if isinstance(u,dict)] if isinstance(undo,list) else d.get('ids')
   if not isinstance(ids,list) or not ids or len(ids)>20000 or any(type(i) is not int for i in ids):raise ValueError('Choose at least one entry.')
-  own=PROFILE.get()['statuses'];known=known_days();rows=[]
+  own=PROFILE.get()['statuses'];known=known_days();rows=[];aired=d.get('aired') if isinstance(d.get('aired'),dict) and all(isinstance(x,dict) for x in d['aired'].values()) else {}  # looked up by the page, before it asks for the change
   with LOCK,db() as c:
    c.execute('BEGIN IMMEDIATE')
    for i in dict.fromkeys(ids):
@@ -2502,7 +2502,7 @@ class App(BaseHTTPRequestHandler):
      attrs=json.loads(row['attrs'] or '{}')
      if undo:
       old=clean_attrs({k:v for k,v in (before[row['id']] or {}).items() if k in shelf.KEEP});new={**{k:v for k,v in attrs.items() if k not in shelf.KEEP},**old}
-     else:new=fitted(row['type'],shelf.change(attrs,d,own,{'here':day_added(row),**known.get(str(row['id']),{})}))
+     else:new=fitted(row['type'],shelf.change(attrs,d,own,{'here':day_added(row),**known.get(str(row['id']),{}),**{k:x for k,x in (aired.get(str(row['id'])) or {}).items() if k in ('first','last')}}))
      if new==attrs:continue
      back.append({'id':row['id'],'attrs':{k:attrs[k] for k in shelf.KEEP if k in attrs}});changed.append(row['id'])
      c.execute('UPDATE items SET attrs=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(json.dumps(new,ensure_ascii=False),row['id']))
@@ -2522,7 +2522,7 @@ class App(BaseHTTPRequestHandler):
    mine.pop(old,None);icons.pop(old,None);icons.pop(name,None)
    if name:mine[name]=tone
    if name and icon:icons[name]=icon
-   PROFILE.save({'category_tones':mine,'category_icons':icons,**({'rotation':layout.renamed(PROFILE.get()['rotation'],d['old'],name and shelf.line(d.get('name'),shelf.MAX_NAME+10))} if d.get('old') else {})});self.result({'profile':{**PROFILE.public(),**art_keys()},'moved':0});return True
+   PROFILE.save({'category_tones':mine,'category_icons':icons,**({'rotation':layout.renamed(PROFILE.get()['rotation'],d['old'],name and shelf.line(d.get('name'),shelf.MAX_NAME+10)),'home_hide':[x for c in PROFILE.get()['home_hide'] if (x:=(name and shelf.line(d.get('name'),shelf.MAX_NAME+10)) if c.casefold()==str(d['old']).casefold() else c)]} if d.get('old') else {})});self.result({'profile':{**PROFILE.public(),**art_keys()},'moved':0});return True
   if action=='look':look=shelf.look({**(d.get('look') if isinstance(d.get('look'),dict) else {}),'hidden':look['hidden']})
   elif action=='hide':  # only out of sight on your own library pages: nothing is changed, counted differently or kept from friends
    name=shelf.named(d.get('name'),own)

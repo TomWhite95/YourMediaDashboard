@@ -18,7 +18,7 @@ async function saveRotation(rows){
 const changeRow=(key,change)=>saveRotation(rotationRows().map(r=>r.key===key?{...r,...change}:r));
 
 function rowEntries(row){
- const all=rowIsCategory(row.key)?state.items.filter(i=>hasCategory(i,row.key.slice(4))&&(row.which==='all'||(row.which==='active'?statusBase(i.attrs.status)==='In-Progress':!['Completed','Abandoned'].includes(statusBase(i.attrs.status))))):activeEntries(row.key);
+ const all=rowIsCategory(row.key)?state.items.filter(i=>hasCategory(i,row.key.slice(4))&&(row.which==='all'||(row.which==='active'?statusBase(i.attrs.status)==='In-Progress':!['Completed','Abandoned'].includes(statusBase(i.attrs.status))))):activeEntries(row.key).filter(atHome);
  const place=i=>{const n=row.order.indexOf(i.id);return n<0?1e9:n};return all.map((i,n)=>[i,n]).sort((a,b)=>place(a[0])-place(b[0])||a[1]-b[1]).map(([i])=>i);
 }
 

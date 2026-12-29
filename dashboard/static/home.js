@@ -11,6 +11,8 @@ function homeBlocks(){
  for(const key of all)if(!kept.some(b=>b.key===key)){const before=all.slice(0,all.indexOf(key)).reverse().find(k=>kept.some(b=>b.key===k));kept.splice(before?kept.findIndex(b=>b.key===before)+1:0,0,{key,off:false})}
  return kept.filter(b=>BLOCKS[b.key][1]());
 }
+// Entries in these categories stay off the home page. Nowhere else, and they still count in the totals and the charts.
+const atHome=i=>{const away=state.profile.home_hide;return !away?.length||!categoriesOf(i).some(c=>away.some(a=>a.toLowerCase()===c.toLowerCase()))},ownAtHome=g=>g.p.id!=='self'||(i=>!i||atHome(i))(state.items.find(i=>i.id===Number(g.game.id)));
 const homeHas=key=>homeBlocks().some(b=>b.key===key&&!b.off);
 async function saveHome(blocks){
  const away=(state.profile.home||[]).filter(b=>BLOCKS[b.key]&&!BLOCKS[b.key][1]());
@@ -30,7 +32,7 @@ function home(){
 function homeWelcome(){const games=TYPES().length===1&&names.games;return `<div class="hero hero-games">${heroMosaic()}<div class="hero-copy"><div class="eyebrow">✦ &nbsp; ${games?'PLAY / PROGRESS / ACHIEVE':'PLAY / READ / WATCH'}</div><h1>Welcome home,<br>${H(state.profile.name)}<span class="hero-accent">.</span></h1><p>${games?'Every game, every achievement, every challenge. Your gaming world, all in one place.':'Every game played, page turned and story watched. All together in one beautiful place.'}</p></div></div>`}
 const homeTotals=()=>`<div class="stat-grid">${TYPES().map(t=>`<button type="button" class="stat-card stat-link" data-finished="${t}"><span class="stat-icon">${typeMark(t)}</span><span><strong>${fmt(totals(t).filter(isCompleted).length)}</strong><small>${H(doneWords(t))}</small></span></button>`).join('')}</div>`;
 const homeGenres=()=>`${section('Your favourite genres','Based on completed titles')}<div class="panel"><h3>The stories you love</h3><p class="panel-caption">Most represented genres in your finished collection</p>${genreBars(state.items)}</div>`;
-function homeRecent(){const recent=state.items.filter(i=>isCompleted(i)&&cardDate(i)).sort((a,b)=>cardDate(b).localeCompare(cardDate(a))).slice(0,5);return `${section('Recently finished','The latest additions to your completed list')}<div class="panel">${recent.length?`<div class="recent-list">${recent.map(drawRecent).join('')}</div>`:'<p class="small muted">Your recent entries will appear here.</p>'}</div>`}
+function homeRecent(){const recent=state.items.filter(i=>isCompleted(i)&&cardDate(i)&&atHome(i)).sort((a,b)=>cardDate(b).localeCompare(cardDate(a))).slice(0,5);return `${section('Recently finished','The latest additions to your completed list')}<div class="panel">${recent.length?`<div class="recent-list">${recent.map(drawRecent).join('')}</div>`:'<p class="small muted">Your recent entries will appear here.</p>'}</div>`}
 const seeAll=(attr,label='See all →')=>`<button type="button" class="subtle-link see-all" ${attr}>${label}</button>`;
 
 // ---- challenges, with the championships in the same row
@@ -55,14 +57,20 @@ function friendHome(){
 }
 const latestHome=()=>`<div id="latest-home">${latestHomeBody()}</div>`;
 function latestHomeBody(){
- const groups=latest.people?latestGroups().slice(0,3):null;if(groups&&!groups.length)return '';
+ const groups=latest.people?latestGroups().filter(ownAtHome).slice(0,3):null;if(groups&&!groups.length)return '';
  return `${section(latestName(),'What you’ve all been up to',seeAll('data-to="unlocks"'))}<div id="latest-rows">${groups?`<div class="latest-box">${groups.map(g=>latestRow(g,true)).join('')}</div>`:latestWait}</div>`;
 }
 
 // ------------------------------------------------------------------ Arrange this page
+function homeAway(){
+ const away=state.profile.home_hide||[],all=everyCategory(),gone=away.filter(a=>!all.some(c=>c.name.toLowerCase()===a.toLowerCase())),n=state.items.filter(i=>!atHome(i)).length;
+ if(!all.length&&!gone.length)return '<p class="small muted home-away-none">Want to keep some things off this page? Put them in a category under <b>My categories</b>, and you can hide that here.</p>';
+ return `<details class="home-away" ${away.length?'open':''}><summary><b>Hide by category</b> <small id="home-away-n">${homeAwaySay(n,away.length)}</small></summary><div class="bulk-out" role="group" aria-label="Hide by category">${[...all.map(c=>[c.name,c.items.length]),...gone.map(g=>[g,0])].map(([name,many])=>`<label class="tick"><input type="checkbox" data-home-away="${H(name)}" ${away.some(a=>a.toLowerCase()===name.toLowerCase())?'checked':''}><span>${ownIcon(name)}${H(name)} (${fmt(many)})</span></label>`).join('')}</div><p class="small muted">What’s in the ones you tick isn’t shown on your home page. It stays in your libraries, and still counts in the totals and charts. If you gave a category a row of its own in Current Rotation, that row stays.</p></details>`;
+}
+const homeAwaySay=(n,many)=>many?`${entries(n)} hidden`:'Nothing is hidden';
 function homeDialog(){
  openModal(`<div class="modal deck-modal home-modal" role="dialog" aria-modal="true" aria-labelledby="home-title"><div class="modal-head"><h2 id="home-title">Arrange your home page</h2><button type="button" class="close-modal" data-close="1" aria-label="Close">×</button></div><p>Drag to move. Switch off what you don’t want.</p>
- <ul class="sort-list flips" data-sort="home">${homeBlocks().map(b=>`<li data-block="${b.key}" class="${b.off?'off':''}"><button type="button" class="grip" data-grip aria-label="Move ${H(BLOCKS[b.key][0])}. Use the arrow keys, or drag.">⠿</button><label for="flip-${b.key}"><b>${H(b.key==='unlocks'?latestName():BLOCKS[b.key][0])}</b></label>${b.key==='rotation'?'<button type="button" class="subtle-link" data-deck-arrange>Which ones</button>':''}<input type="checkbox" role="switch" class="flip" id="flip-${b.key}" data-block-on="${b.key}" ${b.off?'':'checked'}></li>`).join('')}</ul>
+ <ul class="sort-list flips" data-sort="home">${homeBlocks().map(b=>`<li data-block="${b.key}" class="${b.off?'off':''}"><button type="button" class="grip" data-grip aria-label="Move ${H(BLOCKS[b.key][0])}. Use the arrow keys, or drag.">⠿</button><label for="flip-${b.key}"><b>${H(b.key==='unlocks'?latestName():BLOCKS[b.key][0])}</b></label>${b.key==='rotation'?'<button type="button" class="subtle-link" data-deck-arrange>Which ones</button>':''}<input type="checkbox" role="switch" class="flip" id="flip-${b.key}" data-block-on="${b.key}" ${b.off?'':'checked'}></li>`).join('')}</ul>${homeAway()}
  <div class="field-error" role="alert"></div><div class="make-actions"><button type="button" class="button button-primary" data-close="1">Done</button><button type="button" class="subtle-link" data-home-usual>Put everything back</button></div></div>`);
 }
 document.addEventListener('click',e=>{
@@ -71,6 +79,8 @@ document.addEventListener('click',e=>{
  else if(hit('[data-home-usual]'))rowSaved(saveHome(null),()=>{homeDialog();$('[data-home-usual]')?.focus()});
  else if(hit('#to-top')){window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});$('#content').querySelector('h1,button,a')?.focus?.({preventScroll:true})}
 });
+document.addEventListener('change',e=>{if(e.target.dataset?.homeAway===undefined)return;const list=[...document.querySelectorAll('[data-home-away]:checked')].map(x=>x.dataset.homeAway);
+ rowSaved(api('/profile',{method:'POST',body:JSON.stringify({home_hide:list})}).then(applyProfile),()=>{const s=$('#home-away-n');if(s)s.textContent=homeAwaySay(state.items.filter(i=>!atHome(i)).length,list.length)})});
 document.addEventListener('change',e=>{const key=e.target.dataset?.blockOn;if(!key)return;const on=e.target.checked;e.target.closest('li').classList.toggle('off',!on);rowSaved(saveHome(homeBlocks().map(b=>b.key===key?{...b,off:!on}:b)).then(()=>{if(on&&(key==='unlocks'||key==='friends'))loadFriends()}))});
 // A way back up, on any page that's longer than a screen.
 let topTimer=0;

@@ -50,7 +50,7 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Your own categories.** Put anything in as many as you like: Cosy, Co-op, Lent out. They show next to the status, in grey or a colour you pick, with an emoji of your own if you like. Show only one, hide one, or open **My categories**, where each has a page of its own with games, books, films and shows together. Friends see your statuses, but never your categories.
 
-**Select several.** It's behind **Filters** on a library page. Tick several entries, or all that are shown, and change their status, categories and dates in one go, with an **Undo**. Deleting several asks you to type `DELETE` first.
+**Select several.** It's behind **Filters** on a library page. Tick several entries, or all that are shown, and change their status, categories and dates in one go, with an **Undo**. For films and shows the dates can be **When it aired** and **When it finished airing**: each show, season or film is looked up, and what isn't found for certain keeps the date it has. **I don't know** empties the date, and your home page stops asking for it. Deleting several asks you to type `DELETE` first.
 
 **Import what you already have.** On a library page, press **Add games** (or books, movies, shows), then **From a spreadsheet**, and choose a CSV, Excel (`.xlsx`) or JSON file, or a ZIP with any of those inside. It works out what each column holds, from the headings and the contents, and which library each sheet belongs to. It understands your own spreadsheets and exports from sites such as Goodreads, StoryGraph, Letterboxd, IMDb, Trakt, Backloggd and HowLongToBeat. A title that is in several lists of one ZIP, such as watched and ratings, becomes one entry. You check the result and correct anything before it is saved. Things you own but haven't started go into **Backlog**, and things you'd like to have into **Wishlist**, **Watchlist** or **Reading List**. Entries you already have are skipped, and one button undoes the whole import.
 
@@ -91,6 +91,8 @@ Wikipedia keeps most covers small, so they can look a little soft. Add keys duri
 
 ## Your home page
 Your home page is made of parts: the picture at the top, totals, what's on the go, challenges, friends and more. Press **Arrange this page** to switch parts off, or drag them into another order. The arrow keys work too. What's off isn't looked up either. **Put everything back** does what it says.
+
+**Hide by category**, in the same window, keeps things off your home page. Tick one of your categories, or several. What's in them stays in your libraries and still counts in the totals and charts. A row you gave a category yourself in Current Rotation stays.
 
 **Current Rotation** is what you have on the go, with a tab for each library. Next to it under **Arrange this page**, press **Which ones**:
 
