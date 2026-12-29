@@ -63,6 +63,8 @@ def check(raw):
         if no: one['no'] = no
         if isinstance(f.get('also'), list) and (also := [x for x in (line(a, 160) for a in f['also'][:8]) if x and x != name]): one['also'] = also
         out['facts'][i] = one
+    together(out)
+    if out['sources'] and all(s.get('in', 'game') != 'game' for s in out['sources']): out['exe'] = None  # nothing is read from the game's own folder, so nobody has to say where that is
     try: play.explain(as_reader(out, {i: f['places'] for i, f in out['facts'].items() if f['places']})) if any(f['places'] for f in out['facts'].values()) else None
     except play.Bad as why: raise ValueError(f'That map has a mistake: {why}.') from None
     # Guesses are held to the same rules, so that saying yes to one can't bring in anything else.
@@ -86,6 +88,27 @@ def spots(raw, fact, sources):
     return [list(p) for p in raw]
 
 
+def together(m):
+    """A file that is named more than once is one file."""
+    first, moved, kept = {}, {}, []
+    for n, s in enumerate(m['sources']):
+        read = s.get('read') if isinstance(s.get('read'), dict) else {}; head = same({k: v for k, v in s.items() if k != 'read'})
+        if head not in first: first[head] = len(kept); kept.append({**s, 'read': dict(read)}); moved.update({(n, k): (first[head], k) for k in read}); continue
+        at = first[head]; into = kept[at]['read']
+        for k, w in read.items():
+            name = next((x for x, v in into.items() if same(v) == same(w)), None)
+            if name is None:
+                name, i = k, 2
+                while name in into: name = f'{k[:50]}~{i}'; i += 1
+                into[name] = w
+            moved[(n, k)] = (at, name)
+    if len(kept) == len(m['sources']): return
+    m['sources'] = kept
+    for f in m['facts'].values():
+        for places in (f['places'], *(x['places'] for x in f.get('maybe', [])), *f.get('argue', [])):
+            for p in places: p[0], p[1] = moved[(p[0], p[1])]
+
+
 def tidy(m):
     """Nothing in it that no fact uses any more."""
     used = {}
@@ -100,8 +123,12 @@ def as_reader(m, places):
     """The places of some facts as a map playsync.py can use. places: {fact: [place]}."""
     sources = []
     for n, s in enumerate(m['sources']):
-        items = {i: p[1:] for i, spots_ in places.items() for p in spots_ if p[0] == n}
-        if items: sources.append({**{k: v for k, v in s.items() if k != 'read'}, 'read': {k: v for k, v in s['read'].items() if k in {p[0] for p in items.values()}}, 'items': items})
+        layers = []  # any one of several places will do, and a guide's map takes one for each time it names a file
+        for i, many in places.items():
+            for k, p in enumerate([p for p in many if p[0] == n]):
+                if k == len(layers): layers.append({})
+                layers[k][i] = p[1:]
+        for items in layers: sources.append({**{k: v for k, v in s.items() if k != 'read'}, 'read': {k: v for k, v in s['read'].items() if k in {p[0] for p in items.values()}}, 'items': items})
     return {'version': 2, 'game': m['game'], **({'exe': m['exe']} if m.get('exe') else {}), 'sources': sources}
 
 

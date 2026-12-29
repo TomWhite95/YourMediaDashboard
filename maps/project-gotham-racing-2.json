@@ -88,18 +88,6 @@
      "date": []
     }
    }
-  },
-  {
-   "file": "play/achievements.toml",
-   "format": "text",
-   "read": {
-    "unlocks": {
-     "at": [
-      "unlocked"
-     ],
-     "date": []
-    }
-   }
   }
  ],
  "facts": {
@@ -5597,7 +5585,7 @@
      "pgr2-a-gw-play"
     ],
     [
-     2,
+     1,
      "unlocks",
      "gw_play"
     ]

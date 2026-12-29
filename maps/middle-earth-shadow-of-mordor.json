@@ -12,7 +12,7 @@
   "TomWhite95"
  ],
  "cites": [],
- "exe": "steamapps/common/ShadowOfMordor/x64/ShadowOfMordor.exe",
+ "exe": null,
  "sources": [
   {
    "in": "steam",
@@ -49,36 +49,6 @@
       1
      ]
     },
-    "m364": {
-     "named": true,
-     "after": "PDCC\u0003\u0000\u0000\u0000",
-     "at": 8395,
-     "size": 1,
-     "values": [
-      1,
-      1
-     ]
-    },
-    "m440": {
-     "named": true,
-     "after": "PDCC\u0003\u0000\u0000\u0000",
-     "at": 10143,
-     "size": 1,
-     "values": [
-      1,
-      1
-     ]
-    },
-    "m451": {
-     "named": true,
-     "after": "PDCC\u0003\u0000\u0000\u0000",
-     "at": 10396,
-     "size": 1,
-     "values": [
-      1,
-      1
-     ]
-    },
     "struggle": {
      "after": "QSTD\u0012\u0000\u0000\u0000",
      "at": 11597,
@@ -99,157 +69,6 @@
       1
      ]
     },
-    "tower": {
-     "after": "IVGD\u0001\u0000\u0000\u0000",
-     "at": 0,
-     "step": 1,
-     "size": 1,
-     "values": [
-      1,
-      1
-     ]
-    },
-    "trial": {
-     "after": "CNQ2\n\u0000\u0000\u0000",
-     "at": 67,
-     "step": 53,
-     "size": 1,
-     "values": [
-      1,
-      1
-     ]
-    },
-    "t5": {
-     "named": true,
-     "after": "PDCC\u0003\u0000\u0000\u0000",
-     "at": 332,
-     "size": 1,
-     "values": [
-      1,
-      1
-     ]
-    },
-    "t7": {
-     "named": true,
-     "after": "PDCC\u0003\u0000\u0000\u0000",
-     "at": 438,
-     "size": 1,
-     "values": [
-      1,
-      1
-     ]
-    },
-    "t1": {
-     "named": true,
-     "after": "PDCC\u0003\u0000\u0000\u0000",
-     "at": 120,
-     "size": 1,
-     "values": [
-      1,
-      1
-     ]
-    },
-    "t3": {
-     "named": true,
-     "after": "PDCC\u0003\u0000\u0000\u0000",
-     "at": 226,
-     "size": 1,
-     "values": [
-      1,
-      1
-     ]
-    },
-    "t0": {
-     "named": true,
-     "after": "PDCC\u0003\u0000\u0000\u0000",
-     "at": 67,
-     "size": 1,
-     "values": [
-      1,
-      1
-     ]
-    },
-    "t6": {
-     "named": true,
-     "after": "PDCC\u0003\u0000\u0000\u0000",
-     "at": 385,
-     "size": 1,
-     "values": [
-      1,
-      1
-     ]
-    },
-    "t2": {
-     "named": true,
-     "after": "PDCC\u0003\u0000\u0000\u0000",
-     "at": 173,
-     "size": 1,
-     "values": [
-      1,
-      1
-     ]
-    }
-   }
-  },
-  {
-   "in": "steam",
-   "file": "*/241930/remote/GameData.sav",
-   "format": "bytes",
-   "read": {
-    "mission": {
-     "after": "QSTD\u0012\u0000\u0000\u0000",
-     "at": 23,
-     "step": 23,
-     "size": 1,
-     "values": [
-      1,
-      1
-     ]
-    },
-    "struggle": {
-     "after": "QSTD\u0012\u0000\u0000\u0000",
-     "at": 11597,
-     "step": 25,
-     "size": 4,
-     "values": [
-      1,
-      2147483647
-     ]
-    },
-    "challenge": {
-     "after": "PDCC\u0003\u0000\u0000\u0000",
-     "at": 28,
-     "step": 12,
-     "size": 1,
-     "values": [
-      1,
-      1
-     ]
-    }
-   }
-  },
-  {
-   "in": "steam",
-   "file": "*/241930/remote/GameData.sav",
-   "format": "bytes",
-   "read": {
-    "struggle": {
-     "after": "QSTD\u0012\u0000\u0000\u0000",
-     "at": 11597,
-     "step": 25,
-     "size": 4,
-     "values": [
-      1,
-      2147483647
-     ]
-    }
-   }
-  },
-  {
-   "in": "steam",
-   "file": "*/241930/remote/GameData.sav",
-   "format": "bytes",
-   "read": {
     "m365": {
      "named": true,
      "after": "PDCC\u0003\u0000\u0000\u0000",
@@ -489,6 +308,126 @@
       1,
       1
      ]
+    },
+    "m364": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 8395,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m440": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 10143,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "m451": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 10396,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "tower": {
+     "after": "IVGD\u0001\u0000\u0000\u0000",
+     "at": 0,
+     "step": 1,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "trial": {
+     "after": "CNQ2\n\u0000\u0000\u0000",
+     "at": 67,
+     "step": 53,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "t5": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 332,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "t7": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 438,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "t1": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 120,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "t3": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 226,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "t0": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 67,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "t6": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 385,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "t2": {
+     "named": true,
+     "after": "PDCC\u0003\u0000\u0000\u0000",
+     "at": 173,
+     "size": 1,
+     "values": [
+      1,
+      1
+     ]
     }
    }
   }
@@ -639,7 +578,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      26
     ]
@@ -654,7 +593,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      27
     ]
@@ -669,7 +608,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      28
     ]
@@ -684,7 +623,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      29
     ]
@@ -699,7 +638,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      30
     ]
@@ -714,7 +653,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      31
     ]
@@ -729,7 +668,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      32
     ]
@@ -744,7 +683,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      33
     ]
@@ -759,7 +698,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      34
     ]
@@ -774,7 +713,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      35
     ]
@@ -790,7 +729,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      36
     ]
@@ -802,7 +741,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      37
     ]
@@ -817,7 +756,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      488
     ]
@@ -832,7 +771,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      489
     ]
@@ -847,7 +786,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      490
     ]
@@ -862,7 +801,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      491
     ]
@@ -877,7 +816,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      492
     ]
@@ -893,7 +832,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      493
     ]
@@ -905,7 +844,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      494
     ]
@@ -920,7 +859,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      495
     ]
@@ -935,7 +874,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      496
     ]
@@ -950,7 +889,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      497
     ]
@@ -965,7 +904,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      498
     ]
@@ -980,7 +919,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      499
     ]
@@ -995,7 +934,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      140
     ]
@@ -1010,7 +949,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      141
     ]
@@ -1025,7 +964,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      142
     ]
@@ -1040,7 +979,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      143
     ]
@@ -1055,7 +994,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      144
     ]
@@ -1070,7 +1009,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      145
     ]
@@ -1085,7 +1024,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      146
     ]
@@ -1100,7 +1039,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      147
     ]
@@ -1116,7 +1055,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      148
     ]
@@ -1128,7 +1067,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      358
     ]
@@ -1143,7 +1082,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      149
     ]
@@ -1158,7 +1097,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      150
     ]
@@ -1173,7 +1112,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      151
     ]
@@ -1188,7 +1127,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      152
     ]
@@ -1203,7 +1142,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      153
     ]
@@ -1218,7 +1157,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      154
     ]
@@ -1233,7 +1172,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      155
     ]
@@ -1249,7 +1188,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      156
     ]
@@ -1261,7 +1200,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      157
     ]
@@ -1276,7 +1215,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      450
     ]
@@ -1291,7 +1230,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      461
     ]
@@ -1306,7 +1245,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      462
     ]
@@ -1321,7 +1260,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      463
     ]
@@ -1336,7 +1275,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      464
     ]
@@ -1351,7 +1290,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      465
     ]
@@ -1366,7 +1305,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      466
     ]
@@ -1381,7 +1320,7 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "mission",
      467
     ]
@@ -1396,7 +1335,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      468
     ]
@@ -1412,7 +1351,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      469
     ]
@@ -1424,7 +1363,7 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      501
     ]
@@ -1439,12 +1378,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "mission",
      365
     ],
     [
-     3,
+     0,
      "m365",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1460,12 +1399,12 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      366
     ],
     [
-     3,
+     0,
      "m366",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1477,12 +1416,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "mission",
      367
     ],
     [
-     3,
+     0,
      "m367",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1498,12 +1437,12 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      368
     ],
     [
-     3,
+     0,
      "m368",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1515,12 +1454,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "mission",
      369
     ],
     [
-     3,
+     0,
      "m369",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1536,12 +1475,12 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      370
     ],
     [
-     3,
+     0,
      "m370",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1553,12 +1492,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "mission",
      371
     ],
     [
-     3,
+     0,
      "m371",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1574,12 +1513,12 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      372
     ],
     [
-     3,
+     0,
      "m372",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1591,12 +1530,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "mission",
      373
     ],
     [
-     3,
+     0,
      "m373",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1611,12 +1550,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "mission",
      374
     ],
     [
-     3,
+     0,
      "m374",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1631,12 +1570,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "mission",
      375
     ],
     [
-     3,
+     0,
      "m375",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1651,12 +1590,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "mission",
      376
     ],
     [
-     3,
+     0,
      "m376",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1671,12 +1610,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "mission",
      377
     ],
     [
-     3,
+     0,
      "m377",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1691,12 +1630,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "mission",
      378
     ],
     [
-     3,
+     0,
      "m378",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1712,12 +1651,12 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      306
     ],
     [
-     3,
+     0,
      "m306",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1730,12 +1669,12 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      307
     ],
     [
-     3,
+     0,
      "m307",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1748,12 +1687,12 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      308
     ],
     [
-     3,
+     0,
      "m308",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1766,12 +1705,12 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      424
     ],
     [
-     3,
+     0,
      "m424",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1784,12 +1723,12 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      232
     ],
     [
-     3,
+     0,
      "m232",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1802,12 +1741,12 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      233
     ],
     [
-     3,
+     0,
      "m233",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1819,12 +1758,12 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      213
     ],
     [
-     3,
+     0,
      "m213",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1839,12 +1778,12 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      214
     ],
     [
-     3,
+     0,
      "m214",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1859,12 +1798,12 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      215
     ],
     [
-     3,
+     0,
      "m215",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1879,12 +1818,12 @@
    "kind": "story",
    "places": [
     [
-     1,
+     0,
      "mission",
      216
     ],
     [
-     3,
+     0,
      "m216",
      "QSTD\u0012\u0000\u0000\u0000"
     ]
@@ -1899,12 +1838,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "struggle",
      21
     ],
     [
-     2,
+     0,
      "struggle",
      11
     ]
@@ -1919,12 +1858,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "struggle",
      7
     ],
     [
-     2,
+     0,
      "struggle",
      5
     ]
@@ -1939,12 +1878,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "struggle",
      8
     ],
     [
-     2,
+     0,
      "struggle",
      6
     ]
@@ -1959,12 +1898,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "struggle",
      18
     ],
     [
-     2,
+     0,
      "struggle",
      12
     ]
@@ -1979,12 +1918,12 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "struggle",
      15
     ],
     [
-     2,
+     0,
      "struggle",
      4
     ]
@@ -2000,7 +1939,7 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "challenge",
      0
     ]
@@ -2013,7 +1952,7 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "challenge",
      1
     ]
@@ -2026,7 +1965,7 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "challenge",
      2
     ]
@@ -2039,7 +1978,7 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "challenge",
      3
     ]
@@ -2052,7 +1991,7 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "challenge",
      4
     ]
@@ -2065,7 +2004,7 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "challenge",
      5
     ]
@@ -2078,7 +2017,7 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "challenge",
      6
     ]
@@ -2091,7 +2030,7 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "challenge",
      7
     ]
@@ -2104,7 +2043,7 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "challenge",
      8
     ]
@@ -2117,7 +2056,7 @@
    "kind": "side",
    "places": [
     [
-     1,
+     0,
      "challenge",
      59
     ]

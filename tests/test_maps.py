@@ -56,6 +56,10 @@ class Maps(unittest.TestCase):
             self.assertNotIn('calc.exe', json.dumps(out)); self.assertIn('run', bad['sources'][0])  # what isn't known never gets in
         sly = copy.deepcopy(good); sly['facts']['story/comet-9'] = {'name': 'Nine', 'kind': 'story', 'maybe': [{'places': [[0, 'mission', 'x']], 'why': [{'by': 'hand', 'of': 'x'}]}]}; self.assertNotIn('maybe', G.check(sly)['facts']['story/comet-9'])  # guesses are held to the same rules
 
+    def test_any_of_several_places_will_do(self):
+        raw = chart((1,)); raw['sources'].append({**SOURCE, 'read': {'other': {**READ, 'at': 16}}, 'items': {'m-1': ['other', 7]}}); m, links = G.from_guide(raw); self.assertEqual(len(m['sources']), 1); f = m['facts'][links['m-1']]; self.assertEqual(len(f['places']), 2); full = G.block(m, links, {})
+        self.assertEqual(said(full, self.g.raw()), {'m-1': 1}); self.g.done = {8}; self.assertEqual(said(full, self.g.raw()), {'m-1': 1}); self.g.done = {2}; self.assertEqual(said(full, self.g.raw()), {})
+
     def test_out_of_a_guide(self):
         raw = chart((1, 2)); raw['sources'][0]['read'].update(few={'after': 'STAT', 'at': 4, 'size': 4, 'values': [5, 10 ** 6]}, many={'after': 'STAT', 'at': 4, 'size': 4, 'values': [60, 10 ** 6]}); raw['sources'][0]['items'].update({'m-ach-7': ['mission', 1], 'gold-5': ['few', 0], 'gold-60': ['many', 0]}); raw['names'].update({'m-ach-7': 'Up and Away', 'gold-5': 'Pocket Money - Earn 5 gold', 'gold-60': 'Rich - Earn 60 gold'})
         m, links = G.from_guide(raw); self.assertEqual(len(m['facts']), 3); self.assertEqual(links['m-1'], links['m-ach-7']); self.assertEqual(m['facts'][links['m-1']]['also'], ['Up and Away'])
