@@ -82,7 +82,7 @@ Nothing is final: open it again and every setting is where you left it. Guides y
 **Colours and dark mode.** Press **Colours** above a guide to give it its own main colour and background, or light or dark. Until you do, it follows your dashboard.
 
 ## Guides that tick themselves (experimental)
-A guide can read your game's save and tick what you've done. **This is experimental, so download a backup first. It's new and may have bugs.** It's for games on this PC that you play offline or in single player.
+A guide can read your game's save and tick what you've done. **This is experimental, so download a backup first. It's new and may have bugs.** It's for games on this PC that you play alone, or online with friends when the game has no anti-cheat.
 
 **Get one that's ready.** The [automatic guides](AUTOMATIC-GUIDES.md) say how much has been tested so far, for which exact version of the game, and what you still tick by hand.
 
@@ -103,7 +103,7 @@ A guide can read your game's save and tick what you've done. **This is experimen
 - **Undo** takes back what the save ticked, the last time or everything. What you ticked by hand stays.
 - When a save suddenly looks different, or the game was updated, the guide pauses and asks you first.
 
-**It never touches your game.** It only reads. Games that run with anti-cheat are ruled out, from a public list of over 1,000 games and by what's in the game's folder. That can't be complete, so don't use it for games you play online. [What happens to your save](PRIVACY.md#your-saves).
+**It never touches your game.** It only reads. Games that run with anti-cheat are ruled out, from a public list of over 1,000 games and by what's in the game's folder. That can't be complete, so never use it for a game with anti-cheat, or one where you compete against other people online. [What happens to your save](PRIVACY.md#your-saves).
 
 **RetroAchievements.** Connect it with your username and key in **Make a guide**, and what you unlock in your emulator ticks your guide. We recommend switching the emulator's own pop-ups off, as they say the same. The page shows where, for each emulator. Yours comes a little later than theirs, usually within a minute while your guide is open.
 

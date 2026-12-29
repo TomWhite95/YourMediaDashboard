@@ -21,7 +21,7 @@
 - It works on the PC the game is on, and only from a browser on that PC.
 - A guide gets the ids of what is done, and nothing else. The folder and what is in the save don't go to guides, friends, your phone, logs or backups.
 - Your AI gets a list of what's in the save when you make a guide, and you see that list first. The save itself goes along only if you tick **Give my AI my save**.
-- Games with anti-cheat are ruled out. Use it for games you play offline or in single player. There's no promise that a game's maker is fine with it.
+- Games with anti-cheat are ruled out. Use it for games you play alone, or online with friends when the game has no anti-cheat. Never use it where you compete against other people online. There's no promise that a game's maker is fine with it.
 
 ## Steam and your privacy
 
