@@ -61,7 +61,7 @@ WIKI = """== Episodes ==
 class PartsTest(unittest.TestCase):
     def test_dates_and_what_is_out(self):
         out = lambda **e: episodes.is_out({'date': '', **e}); soon = (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat(timespec='seconds'); ago = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat(timespec='seconds')
-        self.assertEqual([out(date=ahead(-1)), out(date=ahead(0)), out(date=ahead(1)), out(), out(out=True), out(date=ahead(0), at=soon), out(date=ahead(0), at=ago), out(date=ahead(-1), at='rubbish')], [True, True, False, False, True, False, True, True])
+        self.assertEqual([out(date=ahead(-1)), out(date=ahead(0)), out(date=ahead(1)), out(), out(out=True), out(date=ahead(0), **{'from': soon}), out(date=ahead(0), **{'from': ago}), out(date=ahead(-1), **{'from': 'rubbish'})], [True, True, False, False, True, False, True, True])
 
     def test_next(self):
         rows = [{'id': f'tvm-{i}', 's': 1, 'n': i, 'title': 'x', 'date': d} for i, d in enumerate(('2020-01-01', '2020-01-08', '2020-01-15', ahead(5)), 1)]; data = {'maze': 7, 'status': 'Running', 'episodes': rows}
@@ -118,7 +118,7 @@ class EpisodesTest(unittest.TestCase):
         p = r['item']['guide_progress']; self.assertEqual((p['episodes'], p['episodes_pct'], p['next']), ({'done': 0, 'total': 6}, 0, [{'id': 'tvm-101', 's': 1, 'n': 1, 'title': 'Low Water', 'date': '2020-01-05'}]))
         page = self.file(i).read_text(encoding='utf-8'); self.assertNotIn('<script>alert(1)', page); self.assertNotIn('onerror=alert', page); self.assertIn('may contain inaccuracies', page); self.assertNotIn('Game Name', page); self.assertNotIn('SteamGridDB', page); facts = self.guide(i); self.assertEqual((facts['episodes'][0]['title'], facts['episodes'][0]['about'], facts['episodes'][1]['about']), ('Low Water', 'A boat comes in & nobody is aboard.', 'Fog.'))
         self.tick(i, 101, 102, 201); p = self.item(i)['guide_progress']; self.assertEqual((p['episodes'], p['episodes_pct'], p['next'][0]['n'], p['next'][0]['s']), ({'done': 3, 'total': 6}, 50, 2, 2))   # counted from the ticks, not from what the page claims
-        self.tick(i, 101, 102, 201, 202); p = self.item(i)['guide_progress']; self.assertEqual((p['next'][0]['date'], p['ended']), (ahead(6), False)); self.assertIn('at', p['next'][0])
+        self.tick(i, 101, 102, 201, 202); p = self.item(i)['guide_progress']; self.assertEqual((p['next'][0]['date'], p['ended']), (ahead(6), False)); self.assertNotIn('from', p['next'][0])   # no real time, so no moment
         view = d.raw(f'/walkthrough/{i}')[0].decode(); self.assertIn('id="find-art"', view); self.assertIn('"maze": "7"', view); self.assertIn('=false?', view.replace(' ', ''))
 
     def test_3_newer_list_keeps_ticks_and_art(self):
@@ -130,6 +130,18 @@ class EpisodesTest(unittest.TestCase):
             facts = {e['n']: e for e in self.guide(i)['episodes']}; self.assertEqual((facts[3]['id'], facts[3]['title'], facts[3]['date'], facts[4]['title']), ('tvm-203', 'Renamed', ahead(8), 'Named now')); self.assertIn(art['wall'].encode(), self.file(i).read_bytes())
             again = d.api('/episodes/save', {'id': '7', 'seasons': 'all', 'item': i}); self.assertEqual((again['item']['guide_progress']['episodes']['done'], again['art_wanted']), (1, False)); self.assertIn(art['wall'].encode(), self.file(i).read_bytes())   # made again from nothing: 999 is its own episode
             FakeTV.harbour = keep[:1]; self.restart(); before = self.file(i).read_bytes(); self.assertIn('far fewer', d.fails('/episodes/fresh', {'item': i})[1]); self.assertEqual(self.file(i).read_bytes(), before)
+        finally: FakeTV.harbour = keep; self.restart()
+
+    def test_3b_out_on_its_day_when_nobody_knows_the_time(self):
+        """TVmaze gives a streaming episode without a time a stand-in one: noon where the show is from, 17:00 here for an American one."""
+        d = self.d; keep = FakeTV.harbour; late = (datetime.now(timezone.utc) + timedelta(hours=5)).replace(microsecond=0); early = late - timedelta(hours=10); air = lambda x: x.date().isoformat()
+        try:
+            FakeTV.harbour = keep[:2] + [ep(201, 2, 1, ahead(0), airstamp=late.isoformat()), ep(202, 2, 2, air(late), airtime='21:00', airstamp=late.isoformat()), ep(203, 2, 3, air(early), airtime='09:00', airstamp=early.isoformat())]; self.restart()
+            i = self.add('Harbour Lights'); d.api('/episodes/save', {'id': '7', 'seasons': 'all', 'item': i}); g = {e['id']: e for e in self.guide(i)['episodes']}; now = datetime.now().astimezone()
+            self.assertEqual([('from' in g[k], episodes.is_out(g[k], now)) for k in ('tvm-201', 'tvm-202', 'tvm-203')], [(False, True), (True, False), (True, True)])
+            self.tick(i, 101, 102); self.assertEqual(self.item(i)['guide_progress']['next'][0]['id'], 'tvm-201')
+            f = self.file(i); f.write_text(f.read_text(encoding='utf-8').replace('"from": ', '"at": '), encoding='utf-8'); self.assertTrue(episodes.stale(self.guide(i)))   # one made before 5.0.1, checked today already
+            self.assertEqual([x['id'] for x in d.api('/episodes/fresh', {})['items'] if x['id'] == i], [i]); self.assertFalse(episodes.stale(self.guide(i))); self.assertEqual(self.item(i)['guide_progress']['episodes']['done'], 2)
         finally: FakeTV.harbour = keep; self.restart()
 
     def test_4_once_a_day_by_itself(self):

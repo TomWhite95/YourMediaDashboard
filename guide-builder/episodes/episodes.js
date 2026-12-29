@@ -9,7 +9,7 @@ const SHOW = JSON.parse(document.getElementById("episode-data").textContent);
 
   // ---- dates
   const pad = n => String(n).padStart(2, "0"), today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-  const isOut = e => e.out ? true : !e.date ? false : e.at && Number.isFinite(Date.parse(e.at)) ? Date.now() >= Date.parse(e.at) : today() >= e.date;
+  const isOut = e => e.out ? true : !e.date ? false : e.from && Number.isFinite(Date.parse(e.from)) ? Date.now() >= Date.parse(e.from) : today() >= e.date;
   function longDate(value, weekday) {
     const d = new Date(value + "T12:00:00"), n = d.getDate(), th = n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th";
     return `${weekday ? d.toLocaleDateString("en-GB", {weekday: "long"}) + " " : ""}${n}${weekday ? th : ""} ${d.toLocaleDateString("en-GB", {month: "long"})} ${d.getFullYear()}`;

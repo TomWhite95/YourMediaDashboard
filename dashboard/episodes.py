@@ -41,8 +41,9 @@ def episodes_of(maze):
         number = e.get('number') if type(e.get('number')) is int else None; when = day(e.get('airdate'))
         row = {'id': f'tvm-{e["id"]}', 's': e['season'], 'n': number, 'title': plain(e.get('name'), 160) or (f'Episode {number}' if number else 'Special'), 'date': when, 'about': plain(e.get('summary'))}
         if type(e.get('runtime')) in (int, float) and 0 < e['runtime'] < 2000: row['min'] = round(e['runtime'])
-        # The exact moment, only where it still matters: so "available" starts when it does, whatever the time zone.
-        if when and when >= (date.today() - timedelta(days=2)).isoformat() and re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d', str(e.get('airstamp') or '')) and abs((date.fromisoformat(e['airstamp'][:10]) - date.fromisoformat(when)).days) <= 1: row['at'] = e['airstamp']
+        # The exact moment, only where it still matters: so "available" starts when it does, whatever the time zone. Most streaming
+        # shows have no time on TVmaze, which then fills in noon where the show is from. That isn't when it's out, so the date counts.
+        if when and re.fullmatch(r'\d\d:\d\d', str(e.get('airtime') or '')) and when >= (date.today() - timedelta(days=2)).isoformat() and re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d', str(e.get('airstamp') or '')) and abs((date.fromisoformat(e['airstamp'][:10]) - date.fromisoformat(when)).days) <= 1: row['from'] = e['airstamp']
         out.append(row)
     out = [e for _, e in sorted(enumerate(out), key=lambda x: (x[1]['s'], x[0]))]
     # An old episode nobody wrote a date for is out, if a later one in its season is.
@@ -181,7 +182,7 @@ def is_out(e, now=None):
     now = now or datetime.now().astimezone()
     if e.get('out'): return True
     if not e.get('date'): return False
-    try: moment = datetime.fromisoformat(e['at']) if e.get('at') else None
+    try: moment = datetime.fromisoformat(e['from']) if e.get('from') else None
     except ValueError: moment = None
     return now >= moment if moment else now.date().isoformat() >= e['date']
 
@@ -197,7 +198,7 @@ def progress(data, storage):
     picks = dict.fromkeys(([i for i in left if i > furthest][:1]) + left[:1])
     whole = count == len(rows) and (data['status'] == 'Ended' or data.get('seasons') != 'all')   # nothing left, now or later
     return {'mode': 'episodes', 'core': None, 'core_pct': None, 'optional': None, 'optional_pct': None, 'episodes': {'done': count, 'total': len(rows)}, 'episodes_pct': 100 * count // len(rows),
-            'next': [{k: rows[i][k] for k in ('id', 's', 'n', 'title', 'date', 'at', 'out') if k in rows[i]} for i in picks], 'ended': data['status'] == 'Ended', 'finished': whole}
+            'next': [{k: rows[i][k] for k in ('id', 's', 'n', 'title', 'date', 'from', 'out') if k in rows[i]} for i in picks], 'ended': data['status'] == 'Ended', 'finished': whole}
 
 
 def upcoming(data, storage, now=None):
@@ -221,9 +222,10 @@ def tick(data, storage, wanted, on=True):
 
 
 def stale(data):
-    """Whether a list may have grown since it was last checked. Once a day at most."""
+    """Whether a list may have grown since it was last checked. Once a day at most, and once more for a guide from 5.0.0 or
+    older: its times ("at") can be the noon TVmaze fills in, and its own page still goes by them."""
     now = datetime.now().astimezone()
-    return data['fresh'] and data.get('checked') != date.today().isoformat() and (data['status'] != 'Ended' or not all(is_out(e, now) for e in data['episodes']))
+    return data['fresh'] and (any('at' in e for e in data['episodes']) or data.get('checked') != date.today().isoformat() and (data['status'] != 'Ended' or not all(is_out(e, now) for e in data['episodes'])))
 
 
 def renew(raw):

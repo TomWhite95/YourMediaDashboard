@@ -6,7 +6,7 @@ let ep=freshEpisodes(),epRun=0;
 // ---- what comes next, in words. The two candidates come from the guide; which one counts depends on today.
 function ordinal(n){return n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th')}
 const dueDay=value=>{const d=new Date(value+'T12:00:00');return `${d.toLocaleDateString('en-GB',{weekday:'long'})} ${ordinal(d.getDate())} ${d.toLocaleDateString('en-GB',{month:'long'})} ${d.getFullYear()}`};
-const episodeOut=e=>e.out?true:!e.date?false:e.at&&Number.isFinite(Date.parse(e.at))?Date.now()>=Date.parse(e.at):localDate()>=e.date;
+const episodeOut=e=>e.out?true:!e.date?false:e.from&&Number.isFinite(Date.parse(e.from))?Date.now()>=Date.parse(e.from):localDate()>=e.date;
 const ownEpisodes=i=>Boolean(i?.walkthrough_file&&Array.isArray(i.guide_progress?.next));
 function nextEpisode(i){
  if(!ownEpisodes(i))return '';const p=i.guide_progress,e=p.next.find(episodeOut)||p.next[0];
