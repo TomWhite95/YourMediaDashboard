@@ -215,6 +215,17 @@ Now every unlock is a row of its own, so six in one evening are six rows with th
 - Old links and bookmarks to both keep working.
 - #83 is about what What next? suggests.
 
+**The icons** are a mix: some are emoji, which Windows shows in colour, and some are plain symbols in one colour. And a chess rook for games, a square for shows and a diamond for categories don't say what they are.
+
+<img src="https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/39-sidebar.png" alt="The sidebar" width="280">
+
+- One set, drawn the same way, in the colour of the text. So they follow light, dark and your own colours.
+- Each one is the thing itself: a controller, an open book, a strip of film, a TV, a label.
+- The set comes with the dashboard as SVG. Nothing depends on which emoji a PC has.
+- The same set is used everywhere the dashboard picks an icon: buttons, headings, tabs and empty pages. **Emoji you picked yourself,** for a category or a library, stay as they are.
+- The arrow next to **Home** goes.
+- With the two items gone, the sidebar should fit without its own scrollbar on an ordinary screen.
+
 ## 14. Adding and editing, in every library
 
 The form is one long list of more than 20 boxes, all as important as each other. Only two are needed: the title and the status. The save button is at the very bottom. It's the same for games, books, movies and shows.
@@ -320,6 +331,15 @@ This window is close already, so the shape stays: the cover on the left, the fac
 The blocks, in this order: status and stars, facts, dates and hours, how far you are, notes, review, quote, links.
 
 ![A finished game](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/37-view-finished.png)
+
+**A show is the same window,** with the season first, and the episodes in one block: how many you've seen, and whether the next one is out.
+
+![A show](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/40-view-show.png)
+
+- The main button is **Open episode guide**, or **Add an episode guide**.
+- **Check for new episodes** moves into the episode guide. It's looked up by itself once a day anyway.
+- "Links & episode guides" is just the link.
+- The wallpaper at the top stays, and is less tall. No wallpaper means no empty strip.
 
 ![On a phone](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/38-view-phone.png)
 
