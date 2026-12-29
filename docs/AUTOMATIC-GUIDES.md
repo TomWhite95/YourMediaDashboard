@@ -43,7 +43,7 @@ Each guide's page has a table that says how far to trust it. Check two things fi
 | **Other versions** | Not tested: GOG, Epic |
 | **Program it needs** | Game.exe |
 | **Ticks itself** | 150 of 194 achievements |
-| **Still by hand** | 44: all the collectibles, and "Photo Finish" |
+| **Still by hand** | 12 ticks: all the collectibles, and "Photo Finish". They unlock the last 44 achievements |
 | **When it ticks** | After the game saves, at each checkpoint |
 | **Saves you already have** | Work. What you've done is ticked when you turn it on |
 | **More than one save** | It uses the newest |
@@ -52,6 +52,8 @@ Each guide's page has a table that says how far to trust it. Check two things fi
 | **Dashboard version** | 5.0 or newer |
 | **Last checked** | 29 December 2026, by TomWhite95 |
 ```
+
+For **Still by hand**, count the ticks, not the achievements. One tick can unlock several achievements, or it can take several to unlock one.
 
 For the exact version, give the store, the edition and the version number. The number is usually on the game's title screen. If it isn't, right-click the game's `.exe` and look under **Properties → Details**.
 
