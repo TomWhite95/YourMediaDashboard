@@ -1,4 +1,4 @@
-**The features are there. Using them isn't obvious or simple.** This tidies up everything around guides that tick themselves: the strip above a guide, the windows it opens, the pages **What ticks itself** (`#maps`) and **Make it read your save** (`#make`), and the **Guides** page itself.
+**The features are there. Using them isn't obvious or simple.** This tidies up everything around guides that tick themselves: the strip above a guide, the windows it opens, the pages **What ticks itself** (`#maps`) and **Make it read your save** (`#make`), the **Guides** page itself, and the **Ready-made guides** list.
 
 **The rules for all of it:**
 
@@ -113,6 +113,30 @@ Two loud bars, six choices that all look as important as each other, icons at di
 
 ![Getting a guide on a phone](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/12-getting-a-guide-phone.png)
 
+## 9. Ready-made guides
+
+Now every card says everything at once: up to seven tags, a paragraph and three buttons, all at different heights. Above them are nine filters and two menus.
+
+![The list now](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/now-ready-made.png)
+
+The list is for picking one. The rest waits until you open it.
+
+![Ready-made guides](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/13-ready-made.png)
+
+- **The ones you haven't got a guide for come first.** The rest are underneath, with **Look** in place of **Add it**.
+- **Each card has** the cover, the name, the platform, the number of achievements, and **Ticks itself** or **Tick by hand**. Nothing else, and every card in a row is as tall as its neighbour.
+- **Three filters stay out:** All, For games I have, Ticks itself. The other ones, the platform and the order go behind **Filters**, which says how many there'd be.
+- **Look again** moves to the bottom of the list, as a small link.
+- The real covers go where the coloured tiles are.
+
+![Filters](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/14-filters.png)
+
+**Opening one** shows the rest as a short list: what ticks itself, how much was tested, what you need, controller, online, and who made it. **Make my own version** is here, and not on every card. For a game that has a guide already, **Add it** says **Use this one**, and says what happens to your ticks. "Connect Steam" shows here, for guides that need it.
+
+![One guide, opened](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/15-one-guide.png)
+
+![On a phone](https://raw.githubusercontent.com/TomWhite95/YourMediaDashboard/mockups/guide-tidy-up/16-ready-made-phone.png)
+
 ## Wrong today
 
 - [ ] **What ticks itself** says "Nothing is known about this game's save yet" for a game whose guide already ticks 85 things from that save. It should use the guide's own map without being asked.
@@ -153,6 +177,7 @@ These are simulated runs, not somebody playing.
 - [ ] It says by itself when more is ready, for guides ticked by hand too.
 - [ ] Shadow of Mordor can get there by playing.
 - [ ] From **Guides**, typing a game gets you a guide, or a way to make one.
+- [ ] In the ready-made list, you can tell at a glance what's new for you and what ticks itself.
 - [ ] Works on a phone, by keyboard, and in dark mode.
 
 Belongs with #77 and #79.
