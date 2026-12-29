@@ -5,9 +5,11 @@
 <div id="auth" class="auth-wrap hidden"><div class="auth-ornament orb-a"></div><div class="auth-ornament orb-b"></div><form id="auth-form" class="auth-card">
  <div class="brand-symbol"><img src="/static/favicon.svg?v={{ICON}}" width="43" height="43" alt=""></div><div class="eyebrow">YOUR PRIVATE SPACE</div><h1>{{OWNER}} {{KIND}}<br><em>Dashboard.</em></h1>
  <p id="auth-description">{{TAGLINE}}</p>
- <label for="auth-pass">Password</label><input id="auth-pass" name="password" type="password" autocomplete="current-password" required minlength="12" placeholder="Enter your password"/>
- <p class="setup-hint hidden" id="setup-hint">Welcome! Choose a password of at least 12 characters. This protects the dashboard on this computer.</p>
+ <p class="setup-hint hidden" id="setup-hint"></p>
+ <label for="auth-pass" id="auth-label">Password</label><div class="pass"><input id="auth-pass" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"/><button type="button" class="pass-show" data-pass="auth-pass auth-again" aria-pressed="false">Show</button></div>
+ <div id="auth-twice" class="hidden"><label for="auth-again">Type it again</label><input id="auth-again" name="again" type="password" autocomplete="new-password" placeholder="The same password"/></div>
  <button type="submit" class="button button-primary auth-submit" id="auth-submit">Enter my dashboard <span>↗</span></button><div id="auth-error" class="field-error" role="alert"></div>
+ <details class="auth-forgot hidden" id="auth-forgot"><summary>Forgot your password?</summary><p>On the PC it’s installed on, open the Start menu and choose <b>Your Media Dashboard → Reset my password</b>. Everything in your dashboard stays.</p></details>
  <p class="auth-foot">PRIVATE COLLECTION · LOCAL DATA · NO ACCOUNT SERVICE</p></form></div>
 <div id="app" class="app-shell hidden">
  <aside class="sidebar" id="sidebar"><button type="button" class="sidebar-header" id="go-home" title="Back to your home page"><span class="logo-mark"><img src="/static/favicon.svg?v={{ICON}}" width="43" height="43" alt="" aria-hidden="true"></span><span class="logo-type"><b>{{OWNER_UPPER}}</b><small>{{KIND_UPPER}} DASHBOARD</small></span></button>

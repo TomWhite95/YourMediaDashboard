@@ -68,7 +68,7 @@ class PhoneTest(unittest.TestCase):
         self.assertEqual(page[2].get('Server'), 'web')
         for path in ('/static/app.js', '/static/styles.css', '/favicon.ico', '/static/apple-touch-icon.png', '/static/apple-touch-icon.png?k=x', '/app.webmanifest', '/walkthrough/1', '/api/status', '/api/items', '/api/phone', '/api/backup', '/peer/v1/hello', '//api/items', '/api/../api/items', '/link/', '/%6cink/x'):
             status, body, _ = v.ask(path); self.assertEqual(status, 403, path); self.assertLess(len(body), 1600, path); self.assertNotIn('Jess', body)
-        for path, data in (('/api/login', {'password': T.PASSWORD}), ('/api/setup', {'password': 'x' * 14}), ('/api/overlay-login', {'key': (Path(d.data) / 'overlay.key').read_text()}), ('/api/phone', {'do': 'code'})):
+        for path, data in (('/api/login', {'password': T.PASSWORD}), ('/api/setup', {'password': 'x' * 14}), ('/api/overlay-login', {'key': (Path(d.data) / 'overlay.key').read_text()}), ('/api/reset-link', {'key': (Path(d.data) / 'overlay.key').read_text()}), ('/api/reset', {'code': 'a' * 64, 'password': 'x' * 14}), ('/api/phone', {'do': 'code'})):
             self.assertEqual(v.ask(path, 'POST', data)[0], 403, path)
         self.assertEqual(v.ask('/walkthrough-files/1/' + '1' * 10 + '-' + 'a' * 64 + '/index.html')[0], 404)
         # a sign-in for the ordinary dashboard isn't a key to this door

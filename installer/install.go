@@ -595,6 +595,7 @@ func addShortcuts(ch Choices) {
 	if ch.GameVault {
 		add(folder, "Your Wishlist", "--wishlist", icon, "Open Your Wishlist")
 	}
+	add(folder, "Reset my password", "--reset-password", installedExe(), "Forgot your dashboard password? Choose a new one. Everything stays")
 	add(folder, "Update", "--update", installedExe(), "Look for a newer version and install it")
 	add(folder, "Control panel", "", installedExe(), "Start, stop, back up or uninstall Your Media Dashboard")
 	if ch.Shortcut {
