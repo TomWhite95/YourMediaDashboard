@@ -57,7 +57,7 @@
    "The menu is shorter. What next? is the button What should I play? on a library page, and the calendar is a tab there, with Everything to see all your libraries in one. Old links still work."
   ]},
   {"name": "Small fixes", "points": [
-   "The box to tick an episode off on your home page is a little smaller. Rather have circles? Settings → Look → Episode ticks.",
+   "The box to tick an episode off on your home page is smaller, in the colours of the bar above it. Rather have circles? Settings → Look → Episode ticks.",
    "Something you delete is gone at once and stays gone. It could come back until you refreshed.",
    "Build without AI starts empty once a guide is saved. If one is half done, it asks whether to carry on.",
    "The icon in the tab of a guide follows your colours.",

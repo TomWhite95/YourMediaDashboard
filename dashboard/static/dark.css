@@ -3,3 +3,4 @@
 .auth-ornament{border-color:#ffffff14}.hero-orb{border-color:#ffffff12}
 .game-rating-filled{color:#e0b04a}.breadcrumb span{color:#7c7c6e}
 .ach-tab.selected,.mode-pick button[aria-checked=true]{background:#43463f;color:#e8f0ea}
+:is(.next-tick,.unw-tick) input:not(:checked){border-color:#86b397}
