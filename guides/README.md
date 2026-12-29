@@ -25,7 +25,7 @@ Guides to add to your dashboard. The easy way: open **Guides → Find a ready-ma
 | [Mass Effect Legendary Edition](mass-effect-legendary-edition-tracker.html) | PC | Offline | Creator's Vision | No. The story add-ons already come with the Legendary Edition. | Custom | Yes, built in |
 | [Medal of Honor: Allied Assault](medal-of-honor-allied-assault-tracker.html) | PC | Offline | Creator's Vision | Yes: the Spearhead and Breakthrough expansions. | Custom | No |
 | [Metro Exodus](metro-exodus-tracker.html) | PC | Offline | Creator's Vision | Yes: The Two Colonels and Sam's Story. | Custom | No |
-| [Project Gotham Racing 2](project-gotham-racing-2-tracker.html) | Xbox (original) | Offline | Creator's Vision | Yes: the Paris and Long Beach Booster Packs. | Custom. Automatic: yes, but for dev build only (not public) | Yes, built in |
+| [Project Gotham Racing 2](project-gotham-racing-2-tracker.html) | Xbox (original) | Offline | Creator's Vision | Yes: the Paris and Long Beach Booster Packs. | Custom. 180 of 183 tick themselves, on the Windows port | Yes, built in |
 | [Sniper Ghost Warrior Contracts](sniper-ghost-warrior-contracts-tracker.html) | PC | Offline | Creator's Vision | No. The DLC adds no single-player missions. | Custom | No |
 | [Star Wars Jedi: Fallen Order](star-wars-jedi-fallen-order-tracker.html) | PC | Offline | Creator's Vision | No. The game has no story DLC, and the paid extras are only cosmetic. | Custom | Yes, built in |
 | [Star Wars: Squadrons](star-wars-squadrons-tracker.html) | PC, version 4.0 or later | Offline | Creator's Vision | No. The game only had free updates. | Custom | Yes, built in |
