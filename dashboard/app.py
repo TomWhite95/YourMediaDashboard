@@ -2201,7 +2201,7 @@ class App(BaseHTTPRequestHandler):
    if 'name' in data and not str(data.get('name') or '').strip():self.error('Your name can’t be empty');return True
    if 'avatar_data' in data:PROFILE.set_avatar(data['avatar_data'])
    before=PROFILE.on('friends')
-   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','tell_updates','completion','completion_off') if k in data}
+   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','learn_saves','tell_updates','completion','completion_off') if k in data}
    if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
    PROFILE.save(changes)
    if 'theme' in changes or 'name' in changes:icons.settle(PROFILE,DATA.parent)
@@ -2480,6 +2480,7 @@ class App(BaseHTTPRequestHandler):
   return [i for i in dict.fromkeys([*(i for s in chart['sources'] for i in (s['items'] or ())),*(now['items'] if now else ())]) if i not in skip][:3000]
  def go_on_learning(self,item_id,chart,program=None,wanted=True):
   """A guide that ticks itself goes on learning from the files its map reads, unless its owner would rather not. What was noted before stays either way."""
+  if not learn.ALLOWED():return False
   if not wanted:learn.rest(item_id);return False
   known=playsync.choice(item_id,chart);program=program if program and Path(program).is_file() else str(Path(known['folder']).joinpath(*chart['exe'])) if known and known['folder'] and chart['exe'] else None
   try:return learn.follow_map(item_id,self.game_title(item_id),chart,known['folder'] if known else '',program)
@@ -2487,7 +2488,7 @@ class App(BaseHTTPRequestHandler):
  def learning(self,item_id,row,here):
   """What is being learnt from the save, whether or not the guide ticks itself."""
   now=learn.state(item_id) if here else None
-  return {'learning':now,'learnt':bool(now),'waiting':(('locked' if one.get('locked') else True) if here and row and (one:=learn.waits().get(learn.plain(row['title']))) else False)}
+  return {'learning':now,'learns':learn.ALLOWED(),'learnt':bool(now),'waiting':(('locked' if one.get('locked') else True) if here and row and (one:=learn.waits().get(learn.plain(row['title']))) else False)}
  BODY=None
  def play_first(self,item_id,row):
   """The steps that work without a map in the guide: learning from play, and a map that came by itself."""
@@ -2496,6 +2497,7 @@ class App(BaseHTTPRequestHandler):
   if do=='unlearn':learn.forget(item_id);learn.unwait(row['title']);return {'learning':None}
   if do=='rest':learn.rest(item_id);return {'learning':learn.state(item_id)}
   if do=='learn':
+   learn.allowed()
    chart=playsync.guide_map(guide_file(row));fairplay.check(row['title'],0,[])
    if learn.there(item_id):learn.rest(item_id,False)
    if chart and playsync.choice(item_id,chart):self.go_on_learning(item_id,chart)
@@ -3013,6 +3015,10 @@ class App(BaseHTTPRequestHandler):
    if not re.fullmatch('[0-9a-f]{24}',one):self.error('Not found',404);return True
    if method=='GET':self.result(guidein.find((),one));return True
    if method=='DELETE':set_setting('guides_seen',json.dumps([x for x in done if x!=one][-300:]+[one]));self.result({'ok':True});return True
+  if p=='/api/guides/learning' and self.at_this_pc():
+   if method=='POST' and self.parse_body(1000).get('forget') is True:
+    for item in learn.items():learn.forget(item)
+   kept=[x for x in map(learn.state,learn.items()) if x];self.result({'games':len(kept),'room':sum(x['room'] for x in kept)});return True
   if p=='/api/guides/save' and method=='POST':
    if not self.at_this_pc():self.error('Do this on the PC the game is on.',403);return True
    self.result(self.save_routes(self.parse_body(100000)));return True
@@ -3220,7 +3226,7 @@ if __name__=='__main__':
  except OSError as e:
   raise SystemExit(f'\nCould not start at http://{HOST}:{PORT}: {e}\nAnother program is probably using that port.')
  start_peers();start_phone();new_overlay_key()
- threading.Thread(target=steam.watch,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();threading.Thread(target=steam.watch_files,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();learn.KNOWN=still_there;learn.RULED=lambda title,program:fairplay.check(title,0,[savekit.folder_of_game(program)] if program else []);learn.FIND=waits_for;threading.Thread(target=learn.watch,daemon=True).start();threading.Thread(target=retro.watch,args=(lambda:[-a for a in steam_guides() if a<0],lambda game,have:steam_update(-game,have)),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=guide_maker,daemon=True).start();threading.Thread(target=steam_hours,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start();os.environ.get('MEDIA_WATCH')=='0' or threading.Thread(target=release_watcher,daemon=True).start()
+ threading.Thread(target=steam.watch,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();threading.Thread(target=steam.watch_files,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();learn.KNOWN=still_there;learn.ALLOWED=lambda:PROFILE.get()['learn_saves'];learn.RULED=lambda title,program:fairplay.check(title,0,[savekit.folder_of_game(program)] if program else []);learn.FIND=waits_for;threading.Thread(target=learn.watch,daemon=True).start();threading.Thread(target=retro.watch,args=(lambda:[-a for a in steam_guides() if a<0],lambda game,have:steam_update(-game,have)),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=guide_maker,daemon=True).start();threading.Thread(target=steam_hours,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start();os.environ.get('MEDIA_WATCH')=='0' or threading.Thread(target=release_watcher,daemon=True).start()
  with server as http:
   print(f'\n{PROFILE.owner()} dashboard (Your Media Dashboard {VERSION}) is ready: http://{HOST}:{PORT}',flush=True)
   if os.environ.get('MEDIA_OPEN_BROWSER')=='1':

@@ -18,6 +18,7 @@ import lineup, playsync as play, savekit
 FOLDER = None  # set by app.py: data/play-learn
 KNOWN = lambda item: True  # set by app.py: True to go on, False to leave it for now (no guide, or anti-cheat), None when the game is gone
 RULED = lambda title, program: None  # set by app.py: stops with the reason for a game with anti-cheat
+ALLOWED = lambda: True  # set by app.py: the owner's switch for all games, under Settings
 LOCK = threading.RLock()
 ROOM = int(os.environ.get('MEDIA_LEARN_ROOM', 100 * 1024 * 1024))  # for each game
 MOST_TICKS, MOST_PLACES, MOST_NAMES, MOST_FILES = 5000, 400, 30000, 12
@@ -115,8 +116,13 @@ def keep_copy(item, raw):
 
 # ---------------------------------------------------------------- starting, resting and forgetting
 
+def allowed():
+    if not ALLOWED(): raise ValueError('Learning is switched off for every game. You can switch it on in Settings, under Guides.')
+
+
 def start(item, token, alone=False):
     """Learn from these files. What was learnt before stays, and goes on with them."""
+    allowed()
     p = savekit.get(token); RULED(p['title'], p['program'])
     if any(not f['spot'] for f in p['files']): raise ValueError('Choose the game’s program first.')
     with LOCK:
@@ -163,7 +169,7 @@ def follow_map(item, title, chart, folder, program):
 
 def ticked(item, fresh, gone=(), by='hand'):
     """Things ticked just now, as [(id, title)] or [(id, title, when)], and ids that were unticked again. Only written down here: the next round makes sense of it."""
-    if not (fresh or gone) or not there(item) or (state(item) or {}).get('off'): return
+    if not (fresh or gone) or not ALLOWED() or not there(item) or (state(item) or {}).get('off'): return
     lines = [json.dumps({'tick': x[0], 'name': str(x[1])[:200], 'by': by, 'at': x[2] if len(x) > 2 and x[2] else time.time()}, ensure_ascii=False) for x in list(fresh)[:60]] + [json.dumps({'gone': i}) for i in list(gone)[:500]]
     try:
         with open(home(item) / 'ticks.new', 'a', encoding='utf-8') as f: f.write('\n'.join(lines) + '\n')
@@ -250,7 +256,7 @@ def quiet(item):
 
 def look(item):
     """Has the game written any of its files since last time? And has anything been ticked?"""
-    if quiet(item): return
+    if not ALLOWED() or quiet(item): return
     with LOCK:
         d = load(item)
         if not d or d.get('off'): return
@@ -568,6 +574,7 @@ def likely(called, appid, title, since):
 
 def seek():
     """One round for the games that wait, and for what was found lately: a settings file often comes before the save itself."""
+    if not ALLOWED(): return
     for key, w in waits().items():
         item = FIND(key)
         if not item: continue

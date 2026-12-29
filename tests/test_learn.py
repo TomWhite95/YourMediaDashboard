@@ -212,6 +212,13 @@ class InTheDashboard(unittest.TestCase):
         self.play(do='unlearn'); self.assertIsNone(self.play()['learning']); self.assertFalse((self.d.data / f'play-learn/{self.id}').exists()); self.assertTrue(self.play()['on']); self.play(do='learn'); self.saves(1)
         self.d.api(f'/items/{self.id}', method='DELETE', body={}); T_until(lambda: not (self.d.data / f'play-learn/{self.id}').exists())
 
+    def test_switched_off_for_everything(self):
+        i = self.d.add('Quiet Comets'); self.d.api(f'/items/{i}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(Play.page(self.chart((1, 2)))).decode()}); play = lambda **b: self.d.api(f'/items/{i}/play', b or None); folder = self.d.data / f'play-learn/{i}'
+        self.assertTrue(self.d.api('/profile', {'learn_saves': False})['learn_saves'] is False); play(do='check'); play(do='on', skip=[], learn=True); now = play(); self.assertEqual((now['on'], now['learns'], now['learning']), (True, False, None)); self.assertIn('switched off', self.d.fails(f'/items/{i}/play', {'do': 'learn'})[1]); self.assertFalse(folder.exists())
+        self.d.api('/profile', {'learn_saves': True}); play(do='learn'); T_until(lambda: play()['learning']['saves'] == 1); self.d.api('/profile', {'learn_saves': False}); self.g.play(); self.write(); time.sleep(3); self.assertEqual(play()['learning']['saves'], 1); self.assertGreaterEqual(self.d.api('/guides/learning')['games'], 1)
+        self.assertEqual(self.d.api('/guides/learning', {'forget': True})['games'], 0); self.assertFalse(folder.exists()); self.assertTrue(play()['on']); self.d.api('/profile', {'learn_saves': True})
+        with self.assertRaises(Exception): self.d.raw('/api/guides/learning', headers={'X-Forwarded-For': '100.64.0.9'})
+
     def test_only_anti_cheat_asks_about_single_player(self):
         def turn_on(title, **more):
             i = self.d.add(title); self.d.api(f'/items/{i}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(Play.page(self.chart((1, 2)))).decode()}); check = lambda: self.d.api(f'/items/{i}/play', {'do': 'check'}); on = lambda **k: self.d.fails(f'/items/{i}/play', {'do': 'on', 'skip': [], **k})[1]
