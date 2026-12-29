@@ -1,5 +1,18 @@
 [
- {"version": "5.1.0", "date": "2026-12-29", "title": "Your guide goes on learning", "parts": [
+ {"version": "5.1.0", "date": "2026-12-29", "title": "Any guide can tick itself", "parts": [
+  {"name": "Already worked out (experimental)", "points": [
+   "Making a guide for a game somebody has mapped? One answer is chosen for you: Yes, it’s already worked out. Your guide ticks itself, in your own style, and your AI doesn’t need your save.",
+   "It works without AI too. What can tick itself is ready to add in Build without AI.",
+   "The first seven games: Gamble With Your Friends, LEGO Star Wars: The Complete Saga, Medal of Honor: Allied Assault, Middle-earth: Shadow of Mordor, Project Gotham Racing 2, Rome: Total War, and Sniper: Art of Victory.",
+   "Not your style? A guide that ticks itself now has a button: Make my own version. It keeps the automatic ticking.",
+   "You still check the matches against your own save before anything is ticked. This is experimental, so download a backup first. It’s new and may have bugs."
+  ]},
+  {"name": "Your playing maps your games (experimental)", "points": [
+   "What you tick, and what you unlock on Steam, now gives names to what changes in your save. When a guide could tick more by itself, it says so once, and you choose.",
+   "It never asks you anything. If you’d like to help it along, choose Mapping for a game under Guides → What ticks itself. After you’ve played, it may ask what a few new things were.",
+   "That page also shows what’s known about each game, takes a map out of a guide you have, joins two maps, and makes a file you can share. Half done is welcome.",
+   "Nothing is shared by itself, and a file you share has names and places in it, never anything from your save."
+  ]},
   {"name": "Learning while you play (experimental)", "points": [
    "A guide that ticks itself from your save now goes on learning while you play. The longer you play, the more can tick itself later. You don’t have to do anything.",
    "It notes everything that changes in the save, not only what your guide asks about. Around each thing you tick, or unlock on Steam or RetroAchievements, it keeps a copy of your save from just before and just after.",

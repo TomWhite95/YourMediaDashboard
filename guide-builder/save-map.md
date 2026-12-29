@@ -135,6 +135,20 @@ python playsync.py try my-tracker.html save-file
 2. `compare` shows exactly what changed, in the form a map needs.
 3. Write the map and `try` it. It lists every item with what it found, or says what's wrong with the map.
 
+## A map that belongs to the game
+
+With `"version": 3`, the places belong to **facts** about the game, and the guide says which of its achievements means which fact. Two different guides can then use one [save map](../docs/SAVE-MAPS.md).
+
+```json
+{"version": 3, "game": "My Game", "links": {
+  "mg-ach-0001": "story/the-slaver",
+  "mg-ach-0002": {"all": ["side/rescues/the-fallen", "side/rescues/unleashed"]},
+  "mg-ach-0003": {"some": ["collect/one", "collect/two", "collect/three"], "least": 2},
+  "mg-ach-0004": {"fact": "number/towers", "least": 10}}, "names": {"mg-ach-0001": "Case Closed"}}
+```
+
+That's all a guide needs. When it's added, the dashboard puts `facts` and `sources` in from the map it has of that game, with only what the guide uses. In those, `items` are facts instead of achievements. `{"any": […]}` is done when one of them is. An achievement made of several facts gets its date when the last one that counts was done.
+
 ## The guide's side
 
 Copy `save-sync.js` into the tracker's main script. It adds and raises, leaves alone what you untick, keeps the first sync free of made-up dates and pop-ups, and does nothing outside a dashboard. The tracker gives it four small things:

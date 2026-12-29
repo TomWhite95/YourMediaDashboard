@@ -109,6 +109,12 @@ PASSED = re.compile(r'\b(?:mission|chapter|level|act|episode|stage|part|objectiv
 
 
 def kind_for(name): return 'story' if PASSED.search(name) else noai.kind_of(name)
+def grades(m, f):
+    """5 for something with five medals or levels to it, or 0 for what is only done or not."""
+    tops = [v[1] for p in f['places'] if isinstance(v := m['sources'][p[0]]['read'][p[1]].get('values'), list) and len(v) == 2 and v[0] == 1 and type(v[1]) is int]
+    return max(tops) if tops and f['kind'] != 'number' and 1 < max(tops) <= 100 and m['sources'][f['places'][0][0]]['read'][f['places'][0][1]].get('kind') in (None, 'medal') and m['sources'][f['places'][0][0]].get('format') != 'bytes' else 0
+
+
 def ticks(m): return {i: f for i, f in m['facts'].items() if f['places']}
 def mapped(m): return sum(bool(f['places']) for f in m['facts'].values())
 def rev(m): return hashlib.sha256(same({'s': m['sources'], 'f': {i: f['places'] for i, f in m['facts'].items()}}).encode()).hexdigest()[:12]
@@ -326,7 +332,7 @@ def meanings(*maps):
         if any(plain(x) == plain(y) for x in (f['name'], *f.get('also', [])) for y in (g['name'], *g.get('also', []))): return 'same'
         x, y = own(f), own(g)
         if x & y: return 'same'
-        if not x and not y and digits(f) != digits(g): return 'other'
+        if not x and not y and digits(f) != digits(g): return 'other' if digits(f) and digits(g) else 'first' if digits(f) else 'second'
         return 'first' if not x else 'second' if not y else 'other'  # which one is the vague one
     return compare
 
@@ -342,7 +348,7 @@ def join(a, b, raws=None):
     mine = {i: spans(a, f['places'], raws) for i, f in a['facts'].items()}; taken = set(); compare = meanings(a, b)
     for j, f in b['facts'].items():
         theirs = spans(b, f['places'], raws); by_place = next((i for i, s in mine.items() if i not in taken and s & theirs), None) if theirs else None
-        fits = [i for i, x in a['facts'].items() if i not in taken and compare(x, f) == 'same'] if not by_place else []; exact = [i for i in fits if i == j or any(plain(x) == plain(f['name']) for x in (a['facts'][i]['name'], *a['facts'][i].get('also', [])))]; by_name = exact[0] if exact else fits[0] if len(fits) == 1 else None
+        fits = [i for i, x in a['facts'].items() if i not in taken and compare(x, f) == 'same'] if not by_place else []; exact = [i for i in fits if i == j or any(plain(x) == plain(f['name']) for x in (a['facts'][i]['name'], *a['facts'][i].get('also', [])))]; by_name = exact[0] if exact else fits[0] if len(fits) == 1 and not (f['places'] and a['facts'][fits[0]]['places']) else None  # names that are only alike, in two places, are two things
         if by_place:
             i = by_place; one = m['facts'][i]
             if (how := compare(a['facts'][i], f)) != 'other':
@@ -481,6 +487,11 @@ def clues(m, got, files, links=None, titles=None, raws=None):
         why = [{'by': t['by'], 'at': int(t['at']), 'of': line(t['name'], 160)}] + ([{'by': 'row', 'at': 0, 'of': f'{len(rows)} of a kind'}] if in_row else [])
         if named := says(top, m['facts'][i]['name']): why.append({'by': 'name', 'at': 0, 'of': named})
         if suggest(m, i, [spot], why, raws): fresh.append(i)
+    # A name in the save that fits one thing on the checklist, and nothing else, is a clue as well.
+    named = [u for u in got.get('unknown', []) if not u.get('read') and not u.get('mapped') and like_a_switch(u)][:400]; spare = [i for i, f in m['facts'].items() if not f['places'] and not f.get('argue')]
+    for u in named:
+        fits = [i for i in spare if says(u, m['facts'][i]['name'])]
+        if len(fits) == 1 and sum(bool(says(v, m['facts'][fits[0]]['name'])) for v in named) == 1 and (spot := entry(m, files, u)) and suggest(m, fits[0], [spot], [{'by': 'name', 'at': 0, 'of': says(u, m['facts'][fits[0]]['name'])}], raws): fresh.append(fits[0])
     return fresh
 
 

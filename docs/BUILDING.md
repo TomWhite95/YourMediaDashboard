@@ -65,6 +65,7 @@ To try the wizard on Linux or macOS, build the program for your system (`go buil
 | `guide-builder/` | The AI instructions: `shared/`, then one folder per type, then one per voice |
 | `dashboard/samples/` | The sample entries, their guides and covers |
 | `guides/` | Ready-made guides. Each has an issue with the label `guide`, which is what the dashboard lists |
+| `maps/` | Save maps of games. `python tools/maps.py` checks them and writes `list.json`, which is what the dashboard fetches |
 | `voices/` | Voices to choose from. `python tools/voices.py` checks them and writes `list.json`, which is what the dashboard fetches |
 | `installer/` | Setup, control panel and background runner: Go standard library |
 | `phone/` | The phone link: gives your PC an https address through Tailscale. Go, with Tailscale's own library |
@@ -81,6 +82,7 @@ python tests/test_own.py           # Experimental: libraries people make themsel
 python tests/test_noai.py          # Build without AI: reading lists and walkthroughs, 1000 G, and the finished guide
 python tests/test_play.py          # guides that tick themselves: what is read, and what never leaves the PC
 python tests/test_saves.py         # finding saves, leaving anti-cheat games alone, undo and pausing
+python tests/test_maps.py         # one save map for each game: names from clues, two maps in one, guides that share it
 python tests/test_learn.py         # learning how a game saves, over a whole made-up playthrough
 python tests/test_packs.py         # Deal me a guide: every deck and pack, the dealing, sealed achievements and the fun meter
 python tests/test_ready.py         # ready-made guides, against a stand-in for GitHub

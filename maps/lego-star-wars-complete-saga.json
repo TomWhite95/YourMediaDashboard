@@ -1,0 +1,3360 @@
+{
+ "checked": true,
+ "format": "save-map",
+ "v": 1,
+ "game": "LEGO Star Wars: The Complete Saga",
+ "platform": "PC (Steam)",
+ "store": "Steam",
+ "build": "build 1017673",
+ "tested": "partly",
+ "notes": "",
+ "by": [
+  "TomWhite95"
+ ],
+ "cites": [],
+ "exe": null,
+ "sources": [
+  {
+   "in": "localappdata",
+   "file": "LucasArts/LEGO Star Wars - The Complete Saga/SavedGames/SaveGame*.LEGO Star Wars - The Complete Saga_SavedGame",
+   "format": "bytes",
+   "read": {
+    "finished": {
+     "at": 38997,
+     "size": 1,
+     "step": 12,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "true jedi": {
+     "at": 38998,
+     "size": 1,
+     "step": 12,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "power brick": {
+     "at": 39002,
+     "size": 1,
+     "step": 12,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "challenge": {
+     "at": 39003,
+     "size": 1,
+     "step": 12,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "bonus under five minutes": {
+     "at": 39004,
+     "size": 4,
+     "step": 12,
+     "values": [
+      1,
+      1133903871
+     ]
+    },
+    "bounty": {
+     "at": 40204,
+     "size": 1,
+     "step": 1,
+     "values": [
+      1,
+      1
+     ]
+    },
+    "minikits-number": {
+     "at": 39001,
+     "size": 1,
+     "step": 12,
+     "values": [
+      1,
+      9007199254740992
+     ]
+    }
+   }
+  }
+ ],
+ "facts": {
+  "story/story-episode-i-chapter-1": {
+   "name": "Story: Episode I, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     0
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode I, Chapter 1"
+   ]
+  },
+  "story/true-jedi-episode-i-chapter-1": {
+   "name": "True Jedi: Episode I, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     0
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 1: True Jedi"
+   ]
+  },
+  "number/minikits-episode-i-chapter-1": {
+   "name": "Minikits: Episode I, Chapter 1",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     0
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 1: Minikits"
+   ]
+  },
+  "story/power-brick-episode-i-chapter-1": {
+   "name": "Power Brick: Episode I, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     0
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 1: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-i-chapter-1": {
+   "name": "Challenge Mode: Episode I, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     0
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 1: Challenge Mode"
+   ]
+  },
+  "story/story-episode-i-chapter-2": {
+   "name": "Story: Episode I, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     1
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode I, Chapter 2"
+   ]
+  },
+  "story/true-jedi-episode-i-chapter-2": {
+   "name": "True Jedi: Episode I, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     1
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 2: True Jedi"
+   ]
+  },
+  "number/minikits-episode-i-chapter-2": {
+   "name": "Minikits: Episode I, Chapter 2",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     1
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 2: Minikits"
+   ]
+  },
+  "story/power-brick-episode-i-chapter-2": {
+   "name": "Power Brick: Episode I, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     1
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 2: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-i-chapter-2": {
+   "name": "Challenge Mode: Episode I, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     1
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 2: Challenge Mode"
+   ]
+  },
+  "story/story-episode-i-chapter-3": {
+   "name": "Story: Episode I, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     2
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode I, Chapter 3"
+   ]
+  },
+  "story/true-jedi-episode-i-chapter-3": {
+   "name": "True Jedi: Episode I, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     2
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 3: True Jedi"
+   ]
+  },
+  "number/minikits-episode-i-chapter-3": {
+   "name": "Minikits: Episode I, Chapter 3",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     2
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 3: Minikits"
+   ]
+  },
+  "story/power-brick-episode-i-chapter-3": {
+   "name": "Power Brick: Episode I, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     2
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 3: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-i-chapter-3": {
+   "name": "Challenge Mode: Episode I, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     2
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 3: Challenge Mode"
+   ]
+  },
+  "story/story-episode-i-chapter-4": {
+   "name": "Story: Episode I, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     3
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode I, Chapter 4"
+   ]
+  },
+  "story/true-jedi-episode-i-chapter-4": {
+   "name": "True Jedi: Episode I, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     3
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 4: True Jedi"
+   ]
+  },
+  "number/minikits-episode-i-chapter-4": {
+   "name": "Minikits: Episode I, Chapter 4",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     3
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 4: Minikits"
+   ]
+  },
+  "story/power-brick-episode-i-chapter-4": {
+   "name": "Power Brick: Episode I, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     3
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 4: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-i-chapter-4": {
+   "name": "Challenge Mode: Episode I, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     3
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 4: Challenge Mode"
+   ]
+  },
+  "story/story-episode-i-chapter-5": {
+   "name": "Story: Episode I, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     5
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode I, Chapter 5"
+   ]
+  },
+  "story/true-jedi-episode-i-chapter-5": {
+   "name": "True Jedi: Episode I, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     5
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 5: True Jedi"
+   ]
+  },
+  "number/minikits-episode-i-chapter-5": {
+   "name": "Minikits: Episode I, Chapter 5",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     5
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 5: Minikits"
+   ]
+  },
+  "story/power-brick-episode-i-chapter-5": {
+   "name": "Power Brick: Episode I, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     5
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 5: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-i-chapter-5": {
+   "name": "Challenge Mode: Episode I, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     5
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 5: Challenge Mode"
+   ]
+  },
+  "story/story-episode-i-chapter-6": {
+   "name": "Story: Episode I, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     6
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode I, Chapter 6"
+   ]
+  },
+  "story/true-jedi-episode-i-chapter-6": {
+   "name": "True Jedi: Episode I, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     6
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 6: True Jedi"
+   ]
+  },
+  "number/minikits-episode-i-chapter-6": {
+   "name": "Minikits: Episode I, Chapter 6",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     6
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 6: Minikits"
+   ]
+  },
+  "story/power-brick-episode-i-chapter-6": {
+   "name": "Power Brick: Episode I, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     6
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 6: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-i-chapter-6": {
+   "name": "Challenge Mode: Episode I, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     6
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode I, Chapter 6: Challenge Mode"
+   ]
+  },
+  "story/story-episode-ii-chapter-1": {
+   "name": "Story: Episode II, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     10
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode II, Chapter 1"
+   ]
+  },
+  "story/true-jedi-episode-ii-chapter-1": {
+   "name": "True Jedi: Episode II, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     10
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 1: True Jedi"
+   ]
+  },
+  "number/minikits-episode-ii-chapter-1": {
+   "name": "Minikits: Episode II, Chapter 1",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     10
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 1: Minikits"
+   ]
+  },
+  "story/power-brick-episode-ii-chapter-1": {
+   "name": "Power Brick: Episode II, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     10
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 1: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-ii-chapter-1": {
+   "name": "Challenge Mode: Episode II, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     10
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 1: Challenge Mode"
+   ]
+  },
+  "story/story-episode-ii-chapter-2": {
+   "name": "Story: Episode II, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     11
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode II, Chapter 2"
+   ]
+  },
+  "story/true-jedi-episode-ii-chapter-2": {
+   "name": "True Jedi: Episode II, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     11
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 2: True Jedi"
+   ]
+  },
+  "number/minikits-episode-ii-chapter-2": {
+   "name": "Minikits: Episode II, Chapter 2",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     11
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 2: Minikits"
+   ]
+  },
+  "story/power-brick-episode-ii-chapter-2": {
+   "name": "Power Brick: Episode II, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     11
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 2: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-ii-chapter-2": {
+   "name": "Challenge Mode: Episode II, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     11
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 2: Challenge Mode"
+   ]
+  },
+  "story/story-episode-ii-chapter-3": {
+   "name": "Story: Episode II, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     12
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode II, Chapter 3"
+   ]
+  },
+  "story/true-jedi-episode-ii-chapter-3": {
+   "name": "True Jedi: Episode II, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     12
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 3: True Jedi"
+   ]
+  },
+  "number/minikits-episode-ii-chapter-3": {
+   "name": "Minikits: Episode II, Chapter 3",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     12
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 3: Minikits"
+   ]
+  },
+  "story/power-brick-episode-ii-chapter-3": {
+   "name": "Power Brick: Episode II, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     12
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 3: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-ii-chapter-3": {
+   "name": "Challenge Mode: Episode II, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     12
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 3: Challenge Mode"
+   ]
+  },
+  "story/story-episode-ii-chapter-4": {
+   "name": "Story: Episode II, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     13
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode II, Chapter 4"
+   ]
+  },
+  "story/true-jedi-episode-ii-chapter-4": {
+   "name": "True Jedi: Episode II, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     13
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 4: True Jedi"
+   ]
+  },
+  "number/minikits-episode-ii-chapter-4": {
+   "name": "Minikits: Episode II, Chapter 4",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     13
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 4: Minikits"
+   ]
+  },
+  "story/power-brick-episode-ii-chapter-4": {
+   "name": "Power Brick: Episode II, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     13
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 4: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-ii-chapter-4": {
+   "name": "Challenge Mode: Episode II, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     13
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 4: Challenge Mode"
+   ]
+  },
+  "story/story-episode-ii-chapter-5": {
+   "name": "Story: Episode II, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     14
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode II, Chapter 5"
+   ]
+  },
+  "story/true-jedi-episode-ii-chapter-5": {
+   "name": "True Jedi: Episode II, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     14
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 5: True Jedi"
+   ]
+  },
+  "number/minikits-episode-ii-chapter-5": {
+   "name": "Minikits: Episode II, Chapter 5",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     14
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 5: Minikits"
+   ]
+  },
+  "story/power-brick-episode-ii-chapter-5": {
+   "name": "Power Brick: Episode II, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     14
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 5: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-ii-chapter-5": {
+   "name": "Challenge Mode: Episode II, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     14
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 5: Challenge Mode"
+   ]
+  },
+  "story/story-episode-ii-chapter-6": {
+   "name": "Story: Episode II, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     16
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode II, Chapter 6"
+   ]
+  },
+  "story/true-jedi-episode-ii-chapter-6": {
+   "name": "True Jedi: Episode II, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     16
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 6: True Jedi"
+   ]
+  },
+  "number/minikits-episode-ii-chapter-6": {
+   "name": "Minikits: Episode II, Chapter 6",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     16
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 6: Minikits"
+   ]
+  },
+  "story/power-brick-episode-ii-chapter-6": {
+   "name": "Power Brick: Episode II, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     16
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 6: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-ii-chapter-6": {
+   "name": "Challenge Mode: Episode II, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     16
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode II, Chapter 6: Challenge Mode"
+   ]
+  },
+  "story/story-episode-iii-chapter-1": {
+   "name": "Story: Episode III, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     20
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode III, Chapter 1"
+   ]
+  },
+  "story/true-jedi-episode-iii-chapter-1": {
+   "name": "True Jedi: Episode III, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     20
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 1: True Jedi"
+   ]
+  },
+  "number/minikits-episode-iii-chapter-1": {
+   "name": "Minikits: Episode III, Chapter 1",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     20
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 1: Minikits"
+   ]
+  },
+  "story/power-brick-episode-iii-chapter-1": {
+   "name": "Power Brick: Episode III, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     20
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 1: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-iii-chapter-1": {
+   "name": "Challenge Mode: Episode III, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     20
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 1: Challenge Mode"
+   ]
+  },
+  "story/story-episode-iii-chapter-2": {
+   "name": "Story: Episode III, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     21
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode III, Chapter 2"
+   ]
+  },
+  "story/true-jedi-episode-iii-chapter-2": {
+   "name": "True Jedi: Episode III, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     21
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 2: True Jedi"
+   ]
+  },
+  "number/minikits-episode-iii-chapter-2": {
+   "name": "Minikits: Episode III, Chapter 2",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     21
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 2: Minikits"
+   ]
+  },
+  "story/power-brick-episode-iii-chapter-2": {
+   "name": "Power Brick: Episode III, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     21
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 2: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-iii-chapter-2": {
+   "name": "Challenge Mode: Episode III, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     21
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 2: Challenge Mode"
+   ]
+  },
+  "story/story-episode-iii-chapter-3": {
+   "name": "Story: Episode III, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     22
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode III, Chapter 3"
+   ]
+  },
+  "story/true-jedi-episode-iii-chapter-3": {
+   "name": "True Jedi: Episode III, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     22
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 3: True Jedi"
+   ]
+  },
+  "number/minikits-episode-iii-chapter-3": {
+   "name": "Minikits: Episode III, Chapter 3",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     22
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 3: Minikits"
+   ]
+  },
+  "story/power-brick-episode-iii-chapter-3": {
+   "name": "Power Brick: Episode III, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     22
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 3: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-iii-chapter-3": {
+   "name": "Challenge Mode: Episode III, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     22
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 3: Challenge Mode"
+   ]
+  },
+  "story/story-episode-iii-chapter-4": {
+   "name": "Story: Episode III, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     23
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode III, Chapter 4"
+   ]
+  },
+  "story/true-jedi-episode-iii-chapter-4": {
+   "name": "True Jedi: Episode III, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     23
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 4: True Jedi"
+   ]
+  },
+  "number/minikits-episode-iii-chapter-4": {
+   "name": "Minikits: Episode III, Chapter 4",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     23
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 4: Minikits"
+   ]
+  },
+  "story/power-brick-episode-iii-chapter-4": {
+   "name": "Power Brick: Episode III, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     23
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 4: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-iii-chapter-4": {
+   "name": "Challenge Mode: Episode III, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     23
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 4: Challenge Mode"
+   ]
+  },
+  "story/story-episode-iii-chapter-5": {
+   "name": "Story: Episode III, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     24
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode III, Chapter 5"
+   ]
+  },
+  "story/true-jedi-episode-iii-chapter-5": {
+   "name": "True Jedi: Episode III, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     24
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 5: True Jedi"
+   ]
+  },
+  "number/minikits-episode-iii-chapter-5": {
+   "name": "Minikits: Episode III, Chapter 5",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     24
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 5: Minikits"
+   ]
+  },
+  "story/power-brick-episode-iii-chapter-5": {
+   "name": "Power Brick: Episode III, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     24
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 5: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-iii-chapter-5": {
+   "name": "Challenge Mode: Episode III, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     24
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 5: Challenge Mode"
+   ]
+  },
+  "story/story-episode-iii-chapter-6": {
+   "name": "Story: Episode III, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     25
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode III, Chapter 6"
+   ]
+  },
+  "story/true-jedi-episode-iii-chapter-6": {
+   "name": "True Jedi: Episode III, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     25
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 6: True Jedi"
+   ]
+  },
+  "number/minikits-episode-iii-chapter-6": {
+   "name": "Minikits: Episode III, Chapter 6",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     25
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 6: Minikits"
+   ]
+  },
+  "story/power-brick-episode-iii-chapter-6": {
+   "name": "Power Brick: Episode III, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     25
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 6: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-iii-chapter-6": {
+   "name": "Challenge Mode: Episode III, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     25
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode III, Chapter 6: Challenge Mode"
+   ]
+  },
+  "story/story-episode-iv-chapter-1": {
+   "name": "Story: Episode IV, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     30
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode IV, Chapter 1"
+   ]
+  },
+  "story/true-jedi-episode-iv-chapter-1": {
+   "name": "True Jedi: Episode IV, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     30
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 1: True Jedi"
+   ]
+  },
+  "number/minikits-episode-iv-chapter-1": {
+   "name": "Minikits: Episode IV, Chapter 1",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     30
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 1: Minikits"
+   ]
+  },
+  "story/power-brick-episode-iv-chapter-1": {
+   "name": "Power Brick: Episode IV, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     30
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 1: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-iv-chapter-1": {
+   "name": "Challenge Mode: Episode IV, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     30
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 1: Challenge Mode"
+   ]
+  },
+  "story/story-episode-iv-chapter-2": {
+   "name": "Story: Episode IV, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     31
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode IV, Chapter 2"
+   ]
+  },
+  "story/true-jedi-episode-iv-chapter-2": {
+   "name": "True Jedi: Episode IV, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     31
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 2: True Jedi"
+   ]
+  },
+  "number/minikits-episode-iv-chapter-2": {
+   "name": "Minikits: Episode IV, Chapter 2",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     31
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 2: Minikits"
+   ]
+  },
+  "story/power-brick-episode-iv-chapter-2": {
+   "name": "Power Brick: Episode IV, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     31
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 2: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-iv-chapter-2": {
+   "name": "Challenge Mode: Episode IV, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     31
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 2: Challenge Mode"
+   ]
+  },
+  "story/story-episode-iv-chapter-3": {
+   "name": "Story: Episode IV, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     32
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode IV, Chapter 3"
+   ]
+  },
+  "story/true-jedi-episode-iv-chapter-3": {
+   "name": "True Jedi: Episode IV, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     32
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 3: True Jedi"
+   ]
+  },
+  "number/minikits-episode-iv-chapter-3": {
+   "name": "Minikits: Episode IV, Chapter 3",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     32
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 3: Minikits"
+   ]
+  },
+  "story/power-brick-episode-iv-chapter-3": {
+   "name": "Power Brick: Episode IV, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     32
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 3: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-iv-chapter-3": {
+   "name": "Challenge Mode: Episode IV, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     32
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 3: Challenge Mode"
+   ]
+  },
+  "story/story-episode-iv-chapter-4": {
+   "name": "Story: Episode IV, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     33
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode IV, Chapter 4"
+   ]
+  },
+  "story/true-jedi-episode-iv-chapter-4": {
+   "name": "True Jedi: Episode IV, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     33
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 4: True Jedi"
+   ]
+  },
+  "number/minikits-episode-iv-chapter-4": {
+   "name": "Minikits: Episode IV, Chapter 4",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     33
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 4: Minikits"
+   ]
+  },
+  "story/power-brick-episode-iv-chapter-4": {
+   "name": "Power Brick: Episode IV, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     33
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 4: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-iv-chapter-4": {
+   "name": "Challenge Mode: Episode IV, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     33
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 4: Challenge Mode"
+   ]
+  },
+  "story/story-episode-iv-chapter-5": {
+   "name": "Story: Episode IV, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     34
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode IV, Chapter 5"
+   ]
+  },
+  "story/true-jedi-episode-iv-chapter-5": {
+   "name": "True Jedi: Episode IV, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     34
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 5: True Jedi"
+   ]
+  },
+  "number/minikits-episode-iv-chapter-5": {
+   "name": "Minikits: Episode IV, Chapter 5",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     34
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 5: Minikits"
+   ]
+  },
+  "story/power-brick-episode-iv-chapter-5": {
+   "name": "Power Brick: Episode IV, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     34
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 5: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-iv-chapter-5": {
+   "name": "Challenge Mode: Episode IV, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     34
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 5: Challenge Mode"
+   ]
+  },
+  "story/story-episode-iv-chapter-6": {
+   "name": "Story: Episode IV, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     35
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode IV, Chapter 6"
+   ]
+  },
+  "story/true-jedi-episode-iv-chapter-6": {
+   "name": "True Jedi: Episode IV, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     35
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 6: True Jedi"
+   ]
+  },
+  "number/minikits-episode-iv-chapter-6": {
+   "name": "Minikits: Episode IV, Chapter 6",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     35
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 6: Minikits"
+   ]
+  },
+  "story/power-brick-episode-iv-chapter-6": {
+   "name": "Power Brick: Episode IV, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     35
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 6: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-iv-chapter-6": {
+   "name": "Challenge Mode: Episode IV, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     35
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode IV, Chapter 6: Challenge Mode"
+   ]
+  },
+  "story/story-episode-v-chapter-1": {
+   "name": "Story: Episode V, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     39
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode V, Chapter 1"
+   ]
+  },
+  "story/true-jedi-episode-v-chapter-1": {
+   "name": "True Jedi: Episode V, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     39
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 1: True Jedi"
+   ]
+  },
+  "number/minikits-episode-v-chapter-1": {
+   "name": "Minikits: Episode V, Chapter 1",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     39
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 1: Minikits"
+   ]
+  },
+  "story/power-brick-episode-v-chapter-1": {
+   "name": "Power Brick: Episode V, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     39
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 1: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-v-chapter-1": {
+   "name": "Challenge Mode: Episode V, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     39
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 1: Challenge Mode"
+   ]
+  },
+  "story/story-episode-v-chapter-2": {
+   "name": "Story: Episode V, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     40
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode V, Chapter 2"
+   ]
+  },
+  "story/true-jedi-episode-v-chapter-2": {
+   "name": "True Jedi: Episode V, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     40
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 2: True Jedi"
+   ]
+  },
+  "number/minikits-episode-v-chapter-2": {
+   "name": "Minikits: Episode V, Chapter 2",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     40
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 2: Minikits"
+   ]
+  },
+  "story/power-brick-episode-v-chapter-2": {
+   "name": "Power Brick: Episode V, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     40
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 2: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-v-chapter-2": {
+   "name": "Challenge Mode: Episode V, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     40
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 2: Challenge Mode"
+   ]
+  },
+  "story/story-episode-v-chapter-3": {
+   "name": "Story: Episode V, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     41
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode V, Chapter 3"
+   ]
+  },
+  "story/true-jedi-episode-v-chapter-3": {
+   "name": "True Jedi: Episode V, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     41
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 3: True Jedi"
+   ]
+  },
+  "number/minikits-episode-v-chapter-3": {
+   "name": "Minikits: Episode V, Chapter 3",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     41
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 3: Minikits"
+   ]
+  },
+  "story/power-brick-episode-v-chapter-3": {
+   "name": "Power Brick: Episode V, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     41
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 3: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-v-chapter-3": {
+   "name": "Challenge Mode: Episode V, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     41
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 3: Challenge Mode"
+   ]
+  },
+  "story/story-episode-v-chapter-4": {
+   "name": "Story: Episode V, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     42
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode V, Chapter 4"
+   ]
+  },
+  "story/true-jedi-episode-v-chapter-4": {
+   "name": "True Jedi: Episode V, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     42
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 4: True Jedi"
+   ]
+  },
+  "number/minikits-episode-v-chapter-4": {
+   "name": "Minikits: Episode V, Chapter 4",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     42
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 4: Minikits"
+   ]
+  },
+  "story/power-brick-episode-v-chapter-4": {
+   "name": "Power Brick: Episode V, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     42
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 4: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-v-chapter-4": {
+   "name": "Challenge Mode: Episode V, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     42
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 4: Challenge Mode"
+   ]
+  },
+  "story/story-episode-v-chapter-5": {
+   "name": "Story: Episode V, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     43
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode V, Chapter 5"
+   ]
+  },
+  "story/true-jedi-episode-v-chapter-5": {
+   "name": "True Jedi: Episode V, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     43
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 5: True Jedi"
+   ]
+  },
+  "number/minikits-episode-v-chapter-5": {
+   "name": "Minikits: Episode V, Chapter 5",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     43
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 5: Minikits"
+   ]
+  },
+  "story/power-brick-episode-v-chapter-5": {
+   "name": "Power Brick: Episode V, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     43
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 5: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-v-chapter-5": {
+   "name": "Challenge Mode: Episode V, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     43
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 5: Challenge Mode"
+   ]
+  },
+  "story/story-episode-v-chapter-6": {
+   "name": "Story: Episode V, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     44
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode V, Chapter 6"
+   ]
+  },
+  "story/true-jedi-episode-v-chapter-6": {
+   "name": "True Jedi: Episode V, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     44
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 6: True Jedi"
+   ]
+  },
+  "number/minikits-episode-v-chapter-6": {
+   "name": "Minikits: Episode V, Chapter 6",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     44
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 6: Minikits"
+   ]
+  },
+  "story/power-brick-episode-v-chapter-6": {
+   "name": "Power Brick: Episode V, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     44
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 6: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-v-chapter-6": {
+   "name": "Challenge Mode: Episode V, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     44
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode V, Chapter 6: Challenge Mode"
+   ]
+  },
+  "story/story-episode-vi-chapter-1": {
+   "name": "Story: Episode VI, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     48
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode VI, Chapter 1"
+   ]
+  },
+  "story/true-jedi-episode-vi-chapter-1": {
+   "name": "True Jedi: Episode VI, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     48
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 1: True Jedi"
+   ]
+  },
+  "number/minikits-episode-vi-chapter-1": {
+   "name": "Minikits: Episode VI, Chapter 1",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     48
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 1: Minikits"
+   ]
+  },
+  "story/power-brick-episode-vi-chapter-1": {
+   "name": "Power Brick: Episode VI, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     48
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 1: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-vi-chapter-1": {
+   "name": "Challenge Mode: Episode VI, Chapter 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     48
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 1: Challenge Mode"
+   ]
+  },
+  "story/story-episode-vi-chapter-2": {
+   "name": "Story: Episode VI, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     49
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode VI, Chapter 2"
+   ]
+  },
+  "story/true-jedi-episode-vi-chapter-2": {
+   "name": "True Jedi: Episode VI, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     49
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 2: True Jedi"
+   ]
+  },
+  "number/minikits-episode-vi-chapter-2": {
+   "name": "Minikits: Episode VI, Chapter 2",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     49
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 2: Minikits"
+   ]
+  },
+  "story/power-brick-episode-vi-chapter-2": {
+   "name": "Power Brick: Episode VI, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     49
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 2: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-vi-chapter-2": {
+   "name": "Challenge Mode: Episode VI, Chapter 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     49
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 2: Challenge Mode"
+   ]
+  },
+  "story/story-episode-vi-chapter-3": {
+   "name": "Story: Episode VI, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     50
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode VI, Chapter 3"
+   ]
+  },
+  "story/true-jedi-episode-vi-chapter-3": {
+   "name": "True Jedi: Episode VI, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     50
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 3: True Jedi"
+   ]
+  },
+  "number/minikits-episode-vi-chapter-3": {
+   "name": "Minikits: Episode VI, Chapter 3",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     50
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 3: Minikits"
+   ]
+  },
+  "story/power-brick-episode-vi-chapter-3": {
+   "name": "Power Brick: Episode VI, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     50
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 3: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-vi-chapter-3": {
+   "name": "Challenge Mode: Episode VI, Chapter 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     50
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 3: Challenge Mode"
+   ]
+  },
+  "story/story-episode-vi-chapter-4": {
+   "name": "Story: Episode VI, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     51
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode VI, Chapter 4"
+   ]
+  },
+  "story/true-jedi-episode-vi-chapter-4": {
+   "name": "True Jedi: Episode VI, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     51
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 4: True Jedi"
+   ]
+  },
+  "number/minikits-episode-vi-chapter-4": {
+   "name": "Minikits: Episode VI, Chapter 4",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     51
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 4: Minikits"
+   ]
+  },
+  "story/power-brick-episode-vi-chapter-4": {
+   "name": "Power Brick: Episode VI, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     51
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 4: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-vi-chapter-4": {
+   "name": "Challenge Mode: Episode VI, Chapter 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     51
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 4: Challenge Mode"
+   ]
+  },
+  "story/story-episode-vi-chapter-5": {
+   "name": "Story: Episode VI, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     52
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode VI, Chapter 5"
+   ]
+  },
+  "story/true-jedi-episode-vi-chapter-5": {
+   "name": "True Jedi: Episode VI, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     52
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 5: True Jedi"
+   ]
+  },
+  "number/minikits-episode-vi-chapter-5": {
+   "name": "Minikits: Episode VI, Chapter 5",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     52
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 5: Minikits"
+   ]
+  },
+  "story/power-brick-episode-vi-chapter-5": {
+   "name": "Power Brick: Episode VI, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     52
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 5: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-vi-chapter-5": {
+   "name": "Challenge Mode: Episode VI, Chapter 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     52
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 5: Challenge Mode"
+   ]
+  },
+  "story/story-episode-vi-chapter-6": {
+   "name": "Story: Episode VI, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "finished",
+     53
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret: Episode VI, Chapter 6"
+   ]
+  },
+  "story/true-jedi-episode-vi-chapter-6": {
+   "name": "True Jedi: Episode VI, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "true jedi",
+     53
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 6: True Jedi"
+   ]
+  },
+  "number/minikits-episode-vi-chapter-6": {
+   "name": "Minikits: Episode VI, Chapter 6",
+   "kind": "number",
+   "places": [
+    [
+     0,
+     "minikits-number",
+     53
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 6: Minikits"
+   ]
+  },
+  "story/power-brick-episode-vi-chapter-6": {
+   "name": "Power Brick: Episode VI, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "power brick",
+     53
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 6: Power Brick"
+   ]
+  },
+  "story/challenge-mode-episode-vi-chapter-6": {
+   "name": "Challenge Mode: Episode VI, Chapter 6",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "challenge",
+     53
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Episode VI, Chapter 6: Challenge Mode"
+   ]
+  },
+  "side/smash-and-grab": {
+   "name": "Smash and Grab",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bonus under five minutes",
+     8
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Character Bonus: Episode I"
+   ]
+  },
+  "side/million-stud-baby": {
+   "name": "Million Stud Baby",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bonus under five minutes",
+     9
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Minikit Bonus: Episode I"
+   ]
+  },
+  "side/clone-rangers": {
+   "name": "Clone Rangers",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bonus under five minutes",
+     18
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Character Bonus: Episode II"
+   ]
+  },
+  "side/flying-fortune": {
+   "name": "Flying Fortune",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bonus under five minutes",
+     19
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Minikit Bonus: Episode II"
+   ]
+  },
+  "side/sith-youre-buying": {
+   "name": "Sith You're Buying",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bonus under five minutes",
+     27
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Character Bonus: Episode III"
+   ]
+  },
+  "side/dogfight-dividend": {
+   "name": "Dogfight Dividend",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bonus under five minutes",
+     28
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Minikit Bonus: Episode III"
+   ]
+  },
+  "side/spaceport-spree": {
+   "name": "Spaceport Spree",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bonus under five minutes",
+     37
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Character Bonus: Episode IV"
+   ]
+  },
+  "side/small-moon-big-money": {
+   "name": "Small Moon, Big Money",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bonus under five minutes",
+     38
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Minikit Bonus: Episode IV"
+   ]
+  },
+  "side/the-empire-strikes-cash": {
+   "name": "The Empire Strikes Cash",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bonus under five minutes",
+     46
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Character Bonus: Episode V"
+   ]
+  },
+  "side/strafe-earner": {
+   "name": "Strafe Earner",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bonus under five minutes",
+     47
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Minikit Bonus: Episode V"
+   ]
+  },
+  "side/ewok-this-way": {
+   "name": "Ewok This Way",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bonus under five minutes",
+     55
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Character Bonus: Episode VI"
+   ]
+  },
+  "story/minikit-bonus-episode-vi": {
+   "name": "Minikit Bonus: Episode VI",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "bonus under five minutes",
+     56
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Last Orders at the Stud Bar"
+   ]
+  },
+  "side/old-school-run": {
+   "name": "Old-School Run",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "finished",
+     4
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Pod Race (Original) bonus level"
+   ]
+  },
+  "side/spinning-is-a-good-trick": {
+   "name": "Spinning Is a Good Trick",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "finished",
+     58
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Anakin's Flight bonus level"
+   ]
+  },
+  "side/vintage-cavalry": {
+   "name": "Vintage Cavalry",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "finished",
+     15
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Gunship Cavalry (Original) bonus level"
+   ]
+  },
+  "side/corridors-of-power": {
+   "name": "Corridors of Power",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "finished",
+     29
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "A New Hope bonus level"
+   ]
+  },
+  "side/city-break": {
+   "name": "City Break",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "finished",
+     59
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "LEGO City bonus level"
+   ]
+  },
+  "side/new-town-bonus-level": {
+   "name": "New Town bonus level",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "finished",
+     57
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "New Town, Same Crimes"
+   ]
+  },
+  "side/qui-gon-jinn-bounty": {
+   "name": "Qui-Gon Jinn bounty",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     0
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Here Today, Qui-Gon Tomorrow"
+   ]
+  },
+  "side/queens-ransom": {
+   "name": "Queen's Ransom",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     1
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Queen Amidala bounty"
+   ]
+  },
+  "side/jar-today": {
+   "name": "Jar Today",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     2
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Jar Jar Binks bounty"
+   ]
+  },
+  "side/open-the-windu": {
+   "name": "Open the Windu",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     3
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mace Windu bounty"
+   ]
+  },
+  "side/kit-fisto-bounty": {
+   "name": "Kit Fisto bounty",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     4
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Fistful of Credits"
+   ]
+  },
+  "side/luminara-bounty": {
+   "name": "Luminara bounty",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     5
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Luminara Than Air"
+   ]
+  },
+  "side/ki-adi-mundi-bounty": {
+   "name": "Ki-Adi-Mundi bounty",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     6
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Thank Force It's Mundi"
+   ]
+  },
+  "side/rebel-trooper-bounty": {
+   "name": "Rebel Trooper bounty",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     7
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Rebel Without a Pause"
+   ]
+  },
+  "side/shaak-ti-bounty": {
+   "name": "Shaak Ti bounty",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     8
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Nice Cup of Shaak Ti"
+   ]
+  },
+  "side/cody-red": {
+   "name": "Cody Red",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     9
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Commander Cody bounty"
+   ]
+  },
+  "side/bin-day": {
+   "name": "Bin Day",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     10
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "R2-D2 bounty"
+   ]
+  },
+  "side/big-ben": {
+   "name": "Big Ben",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     11
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Ben Kenobi bounty"
+   ]
+  },
+  "side/hair-today": {
+   "name": "Hair Today",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     12
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Chewbacca bounty"
+   ]
+  },
+  "side/cell-mate": {
+   "name": "Cell Mate",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     13
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Princess Leia bounty"
+   ]
+  },
+  "side/admiral-ackbar-bounty": {
+   "name": "Admiral Ackbar bounty",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     14
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "It Was, in Fact, a Trap"
+   ]
+  },
+  "side/yoda-bounty": {
+   "name": "Yoda bounty",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     15
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Little Green Bag"
+   ]
+  },
+  "side/c-3po-bounty": {
+   "name": "C-3PO bounty",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     16
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Goldenrod Rush"
+   ]
+  },
+  "side/lando-grab": {
+   "name": "Lando Grab",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     17
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Lando Calrissian bounty"
+   ]
+  },
+  "side/pot-luke": {
+   "name": "Pot Luke",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     18
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Luke Skywalker bounty"
+   ]
+  },
+  "side/solo-project": {
+   "name": "Solo Project",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "bounty",
+     19
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Han Solo bounty"
+   ]
+  }
+ }
+}

@@ -2546,7 +2546,7 @@ class App(BaseHTTPRequestHandler):
    else:raise ValueError('Unknown request')
   why=ruled(item_id) if row else ''
   now=playsync.look(item_id,chart) if chart and not why else None
-  self.result({'better':mapping.better(item_id) if here and row and not why else 0,'follows':bool(chart),'on':bool(now),'here':here,'refused':why if chart and why else playsync.WHY_NOT if chart and playsync.refused(chart) else '','items':now['items'] if now else {},'dates':now['dates'] if now else {},'first':bool(now) and playsync.first(item_id),
+  self.result({'title':row['title'] if row else '','better':mapping.better(item_id) if here and row and not why else 0,'newer':mapping.newer(row['title']) if here and row and chart and not why else 0,'follows':bool(chart),'on':bool(now),'here':here,'refused':why if chart and why else playsync.WHY_NOT if chart and playsync.refused(chart) else '','items':now['items'] if now else {},'dates':now['dates'] if now else {},'first':bool(now) and playsync.first(item_id),
                **self.learning(item_id,row,here),'ids':self.auto_ids(item_id,chart,now) if chart else [],'ruled':why,'paused':{**now['paused'],'text':playsync.WHY_PAUSED[now['paused']['why']]} if now and now.get('paused') else None,'undo':undo.told(item_id,row['title'],chart['names'] if chart else {}) if row and here else None,'read':now['read'] if now else None,'problem':now['problem'] if now else '','several':now['several'] if now else 0});return True
  def at_this_pc(self):
   """True only for a browser on this computer. Requests through a tunnel or proxy also arrive from 127.0.0.1, so look at the rest too."""
@@ -2727,8 +2727,11 @@ class App(BaseHTTPRequestHandler):
     playsync.turn_off(int(d['item']));told={'more':many,'skip':kept}  # the matches are looked at again before anything new is ticked
   elif do=='mode':mapping.change(game,mode='mapping' if d.get('mode')=='mapping' else None,**({'asked':time.time(),'news':[]} if d.get('mode')=='mapping' else {'news':[]}))
   elif do=='get':told=mapping.fetch(game)[1]
-  elif do=='no':mapping.no_thanks(d.get('item'));self.result({'ok':True});return True
+  elif do=='no':mapping.no_thanks(d.get('item'),d.get('shared') is True);self.result({'ok':True});return True
   elif do=='ready':mapping.from_ready(d['n'] if type(d.get('n')) is int else 0,game)
+  elif do=='finished':
+   if not self.at_this_pc():raise ValueError('Do this on the PC you play on.')
+   good,wrong=mapping.finished(game);told={'surer':good,'wrong':wrong}
   elif do=='paste':told=mapping.bring(game,d.get('text'))[1]
   elif do=='reply':mapping.reply(game,d.get('n'),d.get('fact') if isinstance(d.get('fact'),str) else '',gamemap.line(d.get('name'),160))
   elif do=='share':self.result(mapping.share(game,d.get('by'),d.get('tested'),d.get('store'),d.get('build')));return True

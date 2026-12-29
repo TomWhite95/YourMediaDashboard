@@ -40,6 +40,7 @@ Achievements, friends, the overlay and the wishlist are all optional.
 | | |
 |---|---|
 | [Everything it does](docs/USING-IT.md) | Setup, the dashboard, settings, calendar, championships, overlay, wishlist, updating and backups |
+| [Save maps](docs/SAVE-MAPS.md) | How any guide can tick itself, and how to share what you know about a game |
 | [How to make a voice](docs/MAKING-A-VOICE.md) | Write your own pop-up lines, and share them |
 | [Guides and achievements](docs/GUIDES.md) | Ways to get a guide, guide types, which AI to use, and episode guides for TV |
 | [Making a good guide](docs/MAKING-A-GOOD-GUIDE.md) | Tips, writing your own dares, and making a pack for a game |

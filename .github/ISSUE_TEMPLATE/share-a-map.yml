@@ -1,0 +1,69 @@
+name: Share a save map
+description: You know where a game's save keeps things, so that guides for it can tick themselves.
+title: "Save map: "
+labels: ["maps-pending"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A save map lets any guide for a game tick itself. Half done is welcome: somebody else may know the rest.
+
+        In your dashboard, open **Guides → What ticks itself**, choose the game, and press **Make the file**. It has names and places in it, and nothing from your save. It's checked before it's offered to anyone. Everything here is public.
+  - type: checkboxes
+    id: warning
+    attributes:
+      label: "⚠ Not verified yet"
+      description: This stays on the page as a warning to other people.
+      options:
+        - label: Nobody has checked this map yet. Anyone who uses it does so at their own risk.
+          required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      placeholder: "Middle-earth: Shadow of Mordor"
+    validations:
+      required: true
+  - type: input
+    id: by
+    attributes:
+      label: Made by
+      description: The name you'd like shown with it. Everybody who worked on a map stays named in it.
+    validations:
+      required: true
+  - type: input
+    id: store
+    attributes:
+      label: Store
+      placeholder: Steam, GOG, Epic, a disc…
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Exact version
+      placeholder: build 7348332
+  - type: dropdown
+    id: tested
+    attributes:
+      label: Tested so far
+      description: How much of the game it has been tried with. It isn't a mark for how well it works.
+      options:
+        - Hardly. The start of the game
+        - Partly. With a real save, partway through
+        - Mostly. The main story to the end
+        - Fully. A finished game
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: The save map
+      description: Drag the .txt file in here.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything to know
+      placeholder: Other versions, mods, things you weren't sure about.

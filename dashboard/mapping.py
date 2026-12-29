@@ -3,7 +3,7 @@
 Two ways, for each game: "playing" asks nothing, ever. "mapping" may ask, after a session, what a few new things were.
 Which guide's achievement stands for which fact, what was asked before and what was skipped is kept in ways.json, on this PC.
 """
-import json, os, re, time, urllib.parse
+import json, os, re, threading, time, urllib.parse
 from pathlib import Path
 
 import gamemap, learn, noai, playsync as play, savekit, sharing
@@ -135,7 +135,24 @@ def improved(guide):
     return len(can - now), gamemap.block(m, links, titles_of(guide['raw'])) if can - now else None
 
 
-_better = {}
+_better, _newer, _asked = {}, {}, {'at': 0}
+
+
+def newer(title):
+    """How many more things the shared map of this game knows than the one here, once its owner has one. The list is asked for once a day at most, in the background."""
+    if time.time() - max(_asked['at'], _list['at']) > 86400:
+        _asked['at'] = time.time()
+        def ask():
+            try: shelf()
+            except ValueError: pass
+        threading.Thread(target=ask, daemon=True).start()
+    one = (_list['maps'] or {}).get(gamemap.key_of(title)); file = gamemap.file(title)
+    if not one or not file.is_file(): return 0
+    here = way(title)
+    if here.get('from') == one['rev'] or here.get('no') == 'shared ' + one['rev']: return 0
+    key = (file.stat().st_mtime_ns, one['rev'])
+    if _newer.get(one['id'], (None,))[0] != key: m = gamemap.load(title); _newer[one['id']] = (key, max(0, one['mapped'] - gamemap.mapped(m)) if m else 0)
+    return _newer[one['id']][1]
 
 
 def better(item):
@@ -149,16 +166,18 @@ def better(item):
     return _better[item][1]
 
 
-def no_thanks(item):
+def no_thanks(item, shared=False):
     guide = GUIDE(item); m = gamemap.load(guide['title']) if guide else None
-    if m: change(guide['title'], no=f'{guide["code"]} {gamemap.rev(m)}')
+    if m and shared: change(guide['title'], no='shared ' + (_list['maps'] or {}).get(gamemap.key_of(guide['title']), {}).get('rev', ''))
+    elif m: change(guide['title'], no=f'{guide["code"]} {gamemap.rev(m)}')
 
 
 # ---------------------------------------------------------------- for making a guide
 
 def rows(m):
     """What a map can tick, as rows for the guide builder without AI."""
-    return [noai.row(f['name'], f'Reach {MANY} of these.' if f['kind'] == 'number' else '', 'build' if f['kind'] == 'number' else f['kind'], why='', ref=f'map {i}'[:60], fact={'fact': i, 'least': MANY} if f['kind'] == 'number' else i) for i, f in gamemap.ticks(m).items()]
+    many = lambda f: MANY if f['kind'] == 'number' else 1 if gamemap.grades(m, f) else 0
+    return [noai.row(f['name'], f'Reach {MANY} of these.' if f['kind'] == 'number' else '', 'build' if f['kind'] == 'number' else f['kind'], why='', ref=f'map {i}'[:60], fact={'fact': i, 'least': many(f)} if many(f) else i) for i, f in gamemap.ticks(m).items()]
 
 
 def attach(rows_, m):
@@ -292,6 +311,14 @@ def reply(game, n, fact='', name=''):
         change(game, news=news, skip=[*(now.get('skip') or []), *([] if fact or name else [spot_name(q['place'])])][-400:], asked=now.get('asked') if news else max([now.get('asked') or 0, q['when'], *(x['when'] for x in news)]))
 
 
+def finished(game):
+    """The save is from a finished game, so everything in it is done: a guess that says it isn't was wrong, and one that says so has a second clue. (now matches, wrong ones)."""
+    with gamemap.LOCK:
+        seen = values(game); m = gamemap.load(game)
+        if not seen: raise ValueError('There’s no save here to look at. Open the guide on the PC you play on first, and let it learn.')
+        done = {(i, n): v == 1 for i, vs in seen.items() if m['facts'][i].get('maybe') for n, v in enumerate(vs) if v in (0, 1)}; good, wrong = gamemap.finished(m, done); gamemap.save(m); return len(good), wrong
+
+
 def values(game):
     """{fact: [what each of its places says in the save as it is now]} for the ones two maps disagree about, or that are only guessed."""
     m = gamemap.load(game); now = way(game)
@@ -320,7 +347,7 @@ def says(m, places, raws):
 def brief(m, blend=False):
     """The part of "My choices" for a game whose save is known already. No save, no learning and no map to work out."""
     placed = gamemap.mapped(m); n = len(m['facts']); clean_ = lambda t: t.replace('|', '/').replace('```', "'''")
-    rows_ = [f'{i} | {clean_(f["name"])} | {clean_(f.get("safe") or "")} | {f["kind"]} | {"ticks itself" if f["places"] else "by hand"}' for i, f in m['facts'].items()]
+    rows_ = [f'{i} | {clean_(f["name"])} | {clean_(f.get("safe") or "")} | {f["kind"]}{f", 1 to {g}" if (g := gamemap.grades(m, f)) else ""} | {"ticks itself" if f["places"] else "by hand"}' for i, f in m['facts'].items()]
     shape = {'version': 3, 'game': m['game'], 'links': {'[code]-ach-0001': 'story/one-fact', '[code]-ach-0002': {'all': ['side/one', 'side/two']}, '[code]-ach-0003': {'some': ['collect/one', 'collect/two', 'collect/three'], 'least': 2}, '[code]-ach-0004': {'fact': 'number/a-number', 'least': 10}}, 'names': {'[code]-ach-0001': 'The title of that achievement'}}
     return '\n'.join(['## Ticking itself: it’s already worked out', '', f'My dashboard already knows where this game’s save keeps {placed} of the {n} things in the checklist at the end of this section. ' + ('The official achievements tick themselves another way, so this is for your own ones only. ' if blend else '') + 'So you need no save from me, and nothing has to be learnt first.', '',
         '- Design around the ones that say “ticks itself” first. Where two ideas are equally good, choose the one that ticks itself. The guide is still yours to design, in my style: titles, points, order and which ones deserve a place.',
@@ -333,6 +360,7 @@ def brief(m, blend=False):
         '```html', '<script type="application/json" id="play-sync" data-guide>', json.dumps(shape, ensure_ascii=False, indent=1), '</script>', '```', '',
         '- `links`: the ID of each achievement, or of a part you list under one, exactly as the tracker uses it. It points at one fact, or at several: `{"all": […]}` for every one of them, `{"any": […]}` for one of them, `{"some": […], "least": 3}` for at least so many.',
         '- A fact of the kind `number` counts something. `{"fact": "…", "least": 10}` is done when the count is 10 or more, so you choose how many.',
+        *(['- One with a range, such as `side, 1 to 5`, has medals or levels. `{"fact": "…", "least": 3}` asks for the third. Pointing at the fact alone passes on the medal itself, for a tracker that shows medals.'] if any(gamemap.grades(m, f) for f in m['facts'].values()) else []),
         '- Use the IDs from the checklist exactly as they are, and never make one up. Several achievements may use the same fact.', '- Leave out achievements that no fact stands for.',
         '- `names`: the title of each of those achievements, so I can check them in my dashboard. Use a hidden, story-safe name where the page does.', '',
         '### The script', '', 'Copy this into the tracker’s main script word for word, after the code that recomputes awards and publishes. Then call `SaveSync.start({…})` once, after the page has loaded its progress and published for the first time. Its first lines say what it needs. It never unticks and never lowers anything, and what I untick by hand stays unticked. Mark what came from the save with a small “From my save” label.', '',

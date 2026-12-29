@@ -99,6 +99,23 @@ class Maps(unittest.TestCase):
         with self.assertRaises(ValueError): M.share('Paper Comets')
 
 
+class NamesInTheSave(unittest.TestCase):
+    def test_a_name_is_a_clue_and_a_finished_save_another(self):
+        m = G.check({**G.blank('Salt'), 'facts': {'side/a': {'name': 'Finish Harbour Lights', 'kind': 'side'}, 'side/b': {'name': 'Finish The Old Mill', 'kind': 'side'}}}); files = [{'in': 'documents', 'file': 'Salt/save.json', 'format': 'json'}]
+        spot = lambda *at: {'file': 0, 'say': json.dumps(at), 'was': 'False', 'now': 'True', 'times': 1, 'mapped': False}; got = {'ticks': [], 'unknown': [spot('levels', 'harbour_lights', 'done'), spot('options', 'seen_intro'), {**spot('levels', 'oldMill', 'time'), 'times': 3}]}
+        self.assertEqual(G.clues(m, got, files), []); m = G.check(m); self.assertEqual([len(f.get('maybe', [])) for f in m['facts'].values()], [1, 0]); self.assertFalse(G.mapped(m)); w = copy.deepcopy(m); self.assertEqual(G.finished(m, {('side/a', 0): True}), (['side/a'], 0)); self.assertEqual(G.mapped(m), 1)
+        self.assertEqual(G.finished(w, {('side/a', 0): False}), ([], 1)); self.assertEqual((G.mapped(w), 'maybe' in w['facts']['side/a']), (0, False)); self.assertEqual(G.clues(w, got, files), []); self.assertNotIn('maybe', w['facts']['side/a'])  # said to be wrong once, never suggested again
+
+
+class TheOnesWeShare(unittest.TestCase):
+    def test_they_are_sound_and_the_list_is_up_to_date(self):
+        sys.path.insert(0, str(ROOT / 'tools')); import maps as tool
+        for path, (m, ok) in tool.everything().items():
+            self.assertTrue(ok, path.name); self.assertTrue(m['by']); self.assertTrue(G.mapped(m)); self.assertFalse([f['name'] for f in m['facts'].values() if f.get('rough')], path.name)
+            for i, f in m['facts'].items(): P.explain(G.block(m, {'x': i}, {})) if f['places'] else None
+        for name, now in (('list.json', tool.text()), ('README.md', tool.page())): self.assertEqual((ROOT / 'maps' / name).read_text(encoding='utf-8'), now, 'Run python tools/maps.py')
+
+
 class Clues(Learn.Playing):
     """Just playing: names without a single question."""
     def test_a_whole_playthrough(self):
@@ -173,6 +190,10 @@ class InTheDashboard(unittest.TestCase):
         while state()['news']: d.api('/maps', {'do': 'reply', 'game': 'Paper Comets', 'n': 0})
         self.assertEqual(d.api('/maps/waiting')['games'], []); d.api('/maps', {'do': 'mode', 'game': 'Paper Comets', 'mode': 'playing'}); import io, zipfile
         with zipfile.ZipFile(io.BytesIO(d.raw('/api/backup')[0])) as z: self.assertFalse([n for n in z.namelist() if 'play-maps' in n])
+
+    def test_f_somebody_knows_more(self):
+        d = self.d; i = d.add('Paper Comets'); mine = {**chart((1, 2)), 'game': 'Paper Comets'}; d.api(f'/items/{i}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(Play.page(mine)).decode()}); d.api('/maps', {'do': 'drop', 'game': 'Paper Comets'}); d.api('/maps', {'do': 'take', 'item': i}); now = lambda: d.api(f'/items/{i}/play')
+        self.assertEqual(now()['newer'], 6); d.api('/maps', {'do': 'no', 'item': i, 'shared': True}); self.assertEqual(now()['newer'], 0); got = d.api('/maps', {'do': 'get', 'game': 'Paper Comets'}); self.assertEqual((got['mapped'], got['told']['new']), (8, 6)); self.assertEqual(now()['newer'], 0)
 
     def test_e_out_of_an_old_guide(self):
         d = self.d; i = d.add('Salt Harbour'); raw = {**chart((1, 2, 3)), 'game': 'Salt Harbour'}; d.api(f'/items/{i}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(Play.page(raw)).decode()}); got = d.api('/maps', {'do': 'take', 'item': i}); self.assertEqual((got['mapped'], got['game']), (3, 'Salt Harbour'))

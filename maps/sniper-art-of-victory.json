@@ -1,0 +1,802 @@
+{
+ "checked": true,
+ "format": "save-map",
+ "v": 1,
+ "game": "Sniper: Art of Victory",
+ "platform": "PC (Steam)",
+ "store": "Steam",
+ "build": "build 160898",
+ "tested": "hardly",
+ "notes": "",
+ "by": [
+  "TomWhite95"
+ ],
+ "cites": [],
+ "exe": "Sniper.exe",
+ "sources": [
+  {
+   "file": "Save/Save*.sav.lev",
+   "format": "lines",
+   "all": true,
+   "read": {
+    "line": {
+     "match": "part"
+    }
+   }
+  },
+  {
+   "file": "Save/restart.sav.lev",
+   "format": "lines",
+   "read": {
+    "line": {
+     "match": "part"
+    }
+   }
+  },
+  {
+   "file": "Save/Save*.sav",
+   "format": "lines",
+   "unpack": [
+    {
+     "skip": 34
+    },
+    "deflate"
+   ],
+   "all": true,
+   "read": {
+    "line": {
+     "match": "part"
+    }
+   }
+  }
+ ],
+ "facts": {
+  "story/mission-1-objective-1": {
+   "name": "Mission 1: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     2,
+     "line",
+     [
+      "Y%\n\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective01\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0000\u0000",
+      "c%\n\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective02\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000",
+      "€‚\t\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000+\u0000\u0000\u0000n\u0000\u0000\u0000!\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\b\u0000samochod\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/mission-1-objective-2": {
+   "name": "Mission 1: Objective 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     2,
+     "line",
+     [
+      "€‚\t\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000+\u0000\u0000\u0000n\u0000\u0000\u0000!\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\b\u0000samochod\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret achievement: Complete an Objective in Mission 1"
+   ]
+  },
+  "story/mission-1-objective-3": {
+   "name": "Mission 1: Objective 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M05-B-099&",
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret achievement: Complete Mission 1"
+   ]
+  },
+  "story/mission-2-objective-1": {
+   "name": "Mission 2: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     2,
+     "line",
+     [
+      "\n¬\u0011\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective08\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret achievement: Complete an Objective in Mission 2"
+   ]
+  },
+  "story/mission-2-objective-2": {
+   "name": "Mission 2: Objective 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M06-B-099&",
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret achievement: Complete Mission 2"
+   ]
+  },
+  "story/mission-3-objective-1": {
+   "name": "Mission 3: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     2,
+     "line",
+     [
+      "&\u001e\u000e\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000)\u0000\u0000\u0000n\u0000\u0000\u0000\u001f\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0006\u0000dziala\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000",
+      ")\u001e\u000e\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000(\u0000\u0000\u0000n\u0000\u0000\u0000\u001e\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0005\u0000okopy\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000",
+      "-\u001e\u000e\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000*\u0000\u0000\u0000n\u0000\u0000\u0000 \u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0007\u0000kontakt\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/mission-3-objective-2": {
+   "name": "Mission 3: Objective 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     2,
+     "line",
+     [
+      ")\u001e\u000e\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000(\u0000\u0000\u0000n\u0000\u0000\u0000\u001e\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0005\u0000okopy\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000",
+      "-\u001e\u000e\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000*\u0000\u0000\u0000n\u0000\u0000\u0000 \u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0007\u0000kontakt\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret achievement: Complete an Objective in Mission 3"
+   ]
+  },
+  "story/mission-3-objective-3": {
+   "name": "Mission 3: Objective 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     2,
+     "line",
+     [
+      "-\u001e\u000e\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000*\u0000\u0000\u0000n\u0000\u0000\u0000 \u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0007\u0000kontakt\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/the-long-way-home": {
+   "name": "The Long Way Home",
+   "kind": "side",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M02-B-099&",
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 3: Objective 4",
+    "Secret achievement: Complete Mission 3"
+   ]
+  },
+  "story/mission-4-objective-1": {
+   "name": "Mission 4: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M10-B-099&",
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Mission 4: Objective 2",
+    "Mission 4: Objective 3",
+    "Secret achievement: Complete an Objective in Mission 4",
+    "Secret achievement: Complete Mission 4"
+   ]
+  },
+  "story/mission-5-objective-1": {
+   "name": "Mission 5: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     2,
+     "line",
+     [
+      "nG\t\u0000\u0001\t\u0000Objective†\u0004\u0000\u00003\u0000\u0000\u0000n\u0000\u0000\u0000)\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0010\u0000ObjectiveStart03\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0000\u0000",
+      "S`\b\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective01\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/mission-5-objective-2": {
+   "name": "Mission 5: Objective 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     2,
+     "line",
+     [
+      "qG\t\u0000\u0001\t\u0000Objective†\u0004\u0000\u00004\u0000\u0000\u0000n\u0000\u0000\u0000*\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0011\u0000ObjectiveCzekaj05\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000",
+      "pG\t\u0000\u0001\t\u0000Objective†\u0004\u0000\u00002\u0000\u0000\u0000n\u0000\u0000\u0000(\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000f\u0000ObjectiveKill04\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000",
+      "X`\b\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective02\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/mission-5-objective-3": {
+   "name": "Mission 5: Objective 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     2,
+     "line",
+     [
+      "pG\t\u0000\u0001\t\u0000Objective†\u0004\u0000\u00002\u0000\u0000\u0000n\u0000\u0000\u0000(\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000f\u0000ObjectiveKill04\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000",
+      "X`\b\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective02\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/mission-5-objective-4": {
+   "name": "Mission 5: Objective 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     2,
+     "line",
+     [
+      "X`\b\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective02\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret achievement: Complete an Objective in Mission 5"
+   ]
+  },
+  "story/mission-5-objective-5": {
+   "name": "Mission 5: Objective 5",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M03-B-099&",
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret achievement: Complete Mission 5"
+   ]
+  },
+  "story/mission-6-objective-1": {
+   "name": "Mission 6: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     2,
+     "line",
+     [
+      "(”\u0007\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000/\u0000\u0000\u0000n\u0000\u0000\u0000%\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\f\u0000BronBarykady\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/mission-6-objective-2": {
+   "name": "Mission 6: Objective 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     [
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ],
+    [
+     1,
+     "line",
+     [
+      "&M07-B-099&",
+      "&M08-B-099&"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret achievement: Complete an Objective in Mission 6",
+    "Secret achievement: Complete Mission 6",
+    "Secret achievement: Complete Missions 4 to 6"
+   ]
+  },
+  "story/mission-7-objective-1": {
+   "name": "Mission 7: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     "&M08-B-099&"
+    ],
+    [
+     1,
+     "line",
+     "&M08-B-099&"
+    ],
+    [
+     2,
+     "line",
+     [
+      "y\u0012\u0003\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective01\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0000\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/mission-7-objective-2": {
+   "name": "Mission 7: Objective 2",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     "&M08-B-099&"
+    ],
+    [
+     1,
+     "line",
+     "&M08-B-099&"
+    ],
+    [
+     2,
+     "line",
+     [
+      "™\u001d\u0003\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective04\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000",
+      "š\u001d\u0003\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective05\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000",
+      "œ\u001d\u0003\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective07\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret achievement: Complete an Objective in Mission 7"
+   ]
+  },
+  "story/mission-7-objective-3": {
+   "name": "Mission 7: Objective 3",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     "&M08-B-099&"
+    ],
+    [
+     1,
+     "line",
+     "&M08-B-099&"
+    ],
+    [
+     2,
+     "line",
+     [
+      "œ\u001d\u0003\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective07\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret achievement: Complete an Objective in Mission 7"
+   ]
+  },
+  "story/mission-7-objective-4": {
+   "name": "Mission 7: Objective 4",
+   "kind": "story",
+   "places": [
+    [
+     0,
+     "line",
+     "&M08-B-099&"
+    ],
+    [
+     1,
+     "line",
+     "&M08-B-099&"
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret achievement: Complete Mission 7"
+   ]
+  },
+  "story/mission-8-objective-1": {
+   "name": "Mission 8: Objective 1",
+   "kind": "story",
+   "places": [
+    [
+     2,
+     "line",
+     [
+      "|a\u0006\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective02\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000",
+      " h\u0006\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective03\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000",
+      "Íh\u0006\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective04\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000",
+      "=¥\u0006\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective10\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000",
+      "F¥\u0006\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective13\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/mission-8-objective-2": {
+   "name": "Mission 8: Objective 2",
+   "kind": "story",
+   "places": [
+    [
+     2,
+     "line",
+     [
+      "=¥\u0006\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective10\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000",
+      "F¥\u0006\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective13\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Secret achievement: Complete an Objective in Mission 8"
+   ]
+  },
+  "story/mission-8-objective-3": {
+   "name": "Mission 8: Objective 3",
+   "kind": "story",
+   "places": [
+    [
+     2,
+     "line",
+     [
+      "F¥\u0006\u0000\u0001\t\u0000Objective†\u0004\u0000\u0000.\u0000\u0000\u0000n\u0000\u0000\u0000$\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u000b\u0000Objective13\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001ÿÿÿÿ\u0001\u0000"
+     ]
+    ]
+   ],
+   "sure": "taken"
+  }
+ }
+}
