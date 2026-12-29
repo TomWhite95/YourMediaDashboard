@@ -196,7 +196,7 @@ class Whole(unittest.TestCase):
         self.assertEqual([r['api'] for r in d.api('/build/match', {'game': 'Not On Steam', 'rows': linked['rows']})['rows']], ['', '', ''])
         made = d.api('/build/make', {'game': 'The Long Lamp', 'rows': linked['rows'], 'type': 'completionist', 'voice': 'epic', 'appid': 620}); self.assertEqual((made['count'], made['linked'], made['total']), (3, 2, 1000))
         item = d.add('The Long Lamp', status='In-Progress'); d.api(f'/items/{item}/walkthrough', {'filename': made['file'], 'data': base64.b64encode(made['html'].encode()).decode()})
-        self.assertIn('2 of its 3 achievements tick themselves', d.raw(f'/walkthrough/{item}')[0].decode())
+        self.assertIn('"ticking": 2, "whole": 3', d.raw(f'/walkthrough/{item}')[0].decode())
         S.FakeSteam.playing = 620; time.sleep(6); S.FakeSteam.have = {'ACH_LAMP': int(time.time())}
         progress = S.until(lambda: next(x for x in d.api('/items')['items'] if x['id'] == item)['guide_progress'], 20); lamp = next(r for r in made_rows(made) if r['title'] == 'Lamplighter')
         self.assertEqual((progress['gamerscore'], progress['core']), ({'earned': lamp['points'], 'total': 1000}, {'done': 1, 'total': 3})); self.assertEqual(d.api('/steam/news?after=0')['news'][-1]['toast'], lamp['toast'])

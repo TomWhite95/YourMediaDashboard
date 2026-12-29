@@ -204,7 +204,7 @@ class InTheDashboard(unittest.TestCase):
         self.assertTrue(self.play(do='rest')['learning']['off']); self.g.play(); self.write(); time.sleep(3); self.assertEqual(self.play()['learning']['saves'], 4); self.assertFalse(self.play(do='learn')['learning']['off']); self.saves(5)
         self.play(do='off'); self.assertTrue(self.play()['learning']['off']); self.play(do='check'); self.play(do='on', skip=[], offline=True, learn=False); self.assertTrue(self.play()['on']); self.assertTrue(self.play()['learning']['off'])
         # Nobody else gets to see or do any of it, and it's in no backup.
-        away = {'X-Forwarded-For': '100.64.0.9'}; self.assertIsNone(json.loads(self.d.raw(f'/api/items/{self.id}/play', headers=away)[0])['learning']); self.assertEqual(self.d.fails(f'/items/{self.id}/play', {'do': 'unlearn'}, headers=away)[0], 403)
+        away = {'X-Forwarded-For': '100.64.0.9'}; self.assertEqual(json.loads(self.d.raw(f'/api/items/{self.id}/play', headers=away)[0])['learning']['names'], []); self.assertEqual(self.d.fails(f'/items/{self.id}/play', {'do': 'unlearn'}, headers=away)[0], 403)
         import io, zipfile
         with zipfile.ZipFile(io.BytesIO(self.d.raw('/api/backup')[0])) as z: self.assertFalse([n for n in z.namelist() if 'learn' in n])
         self.assertTrue((self.d.data / f'play-learn/{self.id}/learnt.z').is_file()); self.assertNotIn('Secret Place', (self.d.data.parent / 'log.txt').read_text())

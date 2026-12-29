@@ -66,9 +66,9 @@ This is based on each company's help pages in December 2026, not on a finished g
 1. Open **Guides → Make one with my AI**. It asks one thing at a time: which game, which achievements, whether it should tick itself, and which AI, on the web or an app on your PC.
 2. Press **Open**. The guide builder is put on your clipboard. Paste it into a new chat, paste the message, and press Enter.
 3. Save the finished guide. Your dashboard finds it and offers to add it. See [Adding a finished guide](#adding-a-finished-guide).
-4. Press **Open walkthrough** and tick things off as you play. With a SteamGridDB key, the guide picks up a wallpaper and logo when you upload it. Press **Find art** to choose others, or **Import art** for your own files. Your AI never sees the key.
+4. Press **Open walkthrough** and tick things off as you play. With a SteamGridDB key, the guide picks up a wallpaper and logo when you upload it. Under **Options → Art and colours** you can choose others with **Find art**, or use your own files with **Import art**. Your AI never sees the key.
 
-**Make the banner yours.** Press **Import art**, or **Change art** in the guide's settings. You see a computer and a phone at once, and drag things where you want them:
+**Make the banner yours.** Press **Options → Art and colours → Import art**, or **Change art** in the guide's settings. You see a computer and a phone at once, and drag things where you want them:
 
 | Tab | What you can change |
 |---|---|
@@ -79,7 +79,22 @@ This is based on each company's help pages in December 2026, not on a finished g
 
 Nothing is final: open it again and every setting is where you left it. Guides you made earlier have it too when you open them in your dashboard.
 
-**Colours and dark mode.** Press **Colours** above a guide to give it its own main colour and background, or light or dark. Until you do, it follows your dashboard.
+**Colours and dark mode.** Press **Options → Art and colours → Colours** above a guide to give it its own main colour and background, or light or dark. Until you do, it follows your dashboard.
+
+## The strip above a guide
+The strip above a guide says one thing at a time: the most pressing one. If there's something for you to do, there's one button for it. If there isn't, there's no button.
+
+| It says | What it means |
+|---|---|
+| **Ticking itself** | All is well. Nothing to do |
+| **You tick this one by hand** | It doesn't read your save, or can't |
+| **This guide can tick itself** | Press **Turn it on**. It shows you a few things your save says are done, and asks if that's right |
+| **3 more can tick themselves now** | More was worked out, here or by somebody else. Press **Add them**, and untick any that look wrong |
+| **Your AI could work out more** | You ticked new things that your dashboard can't place by itself. It isn't offered again until there's something new |
+| **Paused: is this your own save?** | The save looks very different. Nothing is ticked until you've had a look |
+| **Can't find your save** | It keeps trying. Press **Find it** if you moved the game |
+
+Everything else is under **Options**: switches for **Ticks itself** and **Learns while I play**, **Something ticked wrong**, **Make my own version**, and **Art and colours**. In a guide you tick by hand, **Make it tick itself** takes the place of the switch. It works the same on your phone. Only choosing the game, pasting something from your AI and deleting what was learnt need the PC you play on.
 
 ## Guides that tick themselves (experimental)
 A guide can read your game's save and tick what you've done. **This is experimental, so download a backup first. It's new and may have bugs.** It's for games on this PC that you play alone, or online with friends when the game has no anti-cheat.
@@ -91,20 +106,20 @@ A guide can read your game's save and tick what you've done. **This is experimen
 1. Your dashboard looks for the save. It knows where thousands of games keep theirs. If it isn't found, save in the game and press **I've just saved: find it**, or paste the place yourself. Haven't played yet? Make the guide now, and it finds the save later.
 2. It lists what's in the save, and shows you what your AI will get.
 3. Your AI makes the guide, with a **map** that says which part of the save belongs to which achievement. The map is plain data. Nothing in it can run.
-4. Add the guide and press **Turn on**. You see every match first, and can untick the wrong ones.
+4. Add the guide and press **Turn it on**. It shows a few things your save says are done. If they're right, that's all. If not, **No, something's off** shows everything it reads, and you untick the wrong ones.
 
-**A guide you already have.** Press **Make it read my save**, above the guide.
+**A guide you already have.** Press **Options → Make it tick itself**, above the guide.
 
-**What can be read?** Many saves with names in them, including those of Unreal Engine, Unity and RPG Maker, and the settings files of older games. Some games lock their saves, and nothing can read those. Others have no names in them. For those there's **Learn while I play**: tick things by hand while you play, and your dashboard notes what the game wrote each time, for your AI to work out.
+**What can be read?** Many saves with names in them, including those of Unreal Engine, Unity and RPG Maker, and the settings files of older games. Some games lock their saves, and nothing can read those. Others have no names in them. For those there's **Learns while I play**: tick things by hand while you play, and your dashboard notes what the game wrote each time. It works out what it can by itself, tells you when that's enough, and leaves the rest for your AI.
 
 **It may be worked out already (experimental).** If somebody has mapped the game, the page chooses **Yes, it's already worked out**. Your AI is told what can tick itself and designs your guide around it, in your own style. It doesn't need your save, and nothing has to be learnt first. **Build without AI** has the same things ready to add. It also works from a guide you like: press **Make my own version**, then **Make a new one with my AI**. [More about save maps](SAVE-MAPS.md).
 
-**It goes on learning (experimental).** Also when your guide ticks itself already. Each time the game saves, your dashboard notes what changed, even in saves where everything moves around. Around everything you tick, or unlock on Steam, it keeps a copy of the save from just before and just after. The longer you play, the more an AI can add to the map later. Press **Learning…** above the guide to see how much it has, to pause it, or to use it for a better map. Nothing is ticked by this alone, and only **Forget what was learnt** deletes it. Would you rather not? **Settings → Guides** has a switch for every game at once.
+**It goes on learning (experimental).** Also when your guide ticks itself already. Each time the game saves, your dashboard notes what changed, even in saves where everything moves around. Around everything you tick, or unlock on Steam, it keeps a copy of the save from just before and just after. The longer you play, the more of it can tick itself. The strip above the guide says when there's more. **Options** shows how much of what you ticked is worked out, and has the switch. When you switch it off, you can keep what it learnt or have it forgotten. Nothing is ticked by this alone. Would you rather not? **Settings → Guides** has a switch for every game at once.
 
 **If it gets something wrong:**
 
-- Untick it, and it stays unticked.
-- **Undo** takes back what the save ticked, the last time or everything. What you ticked by hand stays.
+- **Options → Something ticked wrong** shows what ticked itself last. Press **That's wrong**, and it unticks and stays that way. Unticking it in the guide does the same.
+- **Undo the last lot**, in the same place, takes back what the save ticked, the last time or everything. What you ticked by hand stays.
 - When a save suddenly looks different, or the game was updated, the guide pauses and asks you first.
 
 **It never touches your game.** It only reads. Games that run with anti-cheat are ruled out, from a public list of over 1,000 games and by what's in the game's folder. That can't be complete, so never use it for a game with anti-cheat, or one where you compete against other people online. [What happens to your save](PRIVACY.md#your-saves).
@@ -121,7 +136,7 @@ Any game guide can be made your own, without AI. Press **Make my own version** a
 
 - **What needs something you left out goes too.** "Finish every chapter with every minikit" can't be earned without the minikits. The page says which ones went and why, and you can keep them anyway.
 - **Nothing is lost.** What you've earned stays earned. The guide it came from is kept, so **Change it** starts from the whole guide again, with your choices as you left them. You can also go back.
-- **It still ticks itself** if the guide did. You check the matches against your own save before turning it on.
+- **It still ticks itself** if the guide did. It asks whether what your save says looks right before you turn it on.
 - **It only uses what's in the guide.** It never makes anything up. If a guide's list can't be read, it says so.
 - **Adding things** works with guides that carry them. When you make a guide with your AI, tick **Keep what's left out in a box** (experimental). What the guide doesn't use then comes along, out of sight, and you can tick it here later.
 

@@ -1,0 +1,51 @@
+/* The strip above a guide, its Options and its windows. The strip and the switches look the same day and night, in the owner's own colours. */
+.strip{flex:none;display:flex;align-items:center;gap:10px 18px;padding:12px 24px;background:#2e463a;color:#fdf7ed}
+.strip-what{flex:1 1 auto;min-width:0}.strip-what h1{margin:0;font-size:17px;line-height:1.3;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip-what p{display:flex;align-items:baseline;gap:8px;margin:2px 0 0;font-size:13px;line-height:1.45;color:#dbe8df}
+.strip-what i{flex:none;width:8px;height:8px;border-radius:50%;background:#8fc7a4}.strip-what [data-tone=do] i{background:#f0b95c}.strip-what [data-tone=bad] i{background:#f09a8c}.strip-what [data-tone=hand] i{background:none;border:1.5px solid #b9cdc0}
+.strip-do{flex:none;display:flex;align-items:center;gap:12px}
+.strip button{min-height:42px;padding:8px 18px;border:1px solid #ffffff80;border-radius:11px;background:none;color:#fdf7ed;font:inherit;cursor:pointer;white-space:nowrap}.strip button:hover{background:#ffffff1f}
+.strip #strip-act{background:#c2d6ca;border-color:#c2d6ca;color:#22382c}.strip #strip-act:hover{background:#d8e6dd}
+.strip #strip-no{border:0;padding:8px 6px;text-decoration:underline;text-underline-offset:3px}
+.strip a{color:#dbe8df;text-underline-offset:3px;white-space:nowrap}.strip .strip-back{display:none}
+.strip button:focus-visible,.strip a:focus-visible{outline:3px solid #f7deb6;outline-offset:2px;border-radius:9px}
+#strip-options::after{content:'';display:inline-block;width:7px;height:7px;margin:0 0 3px 9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.opts-row[role=switch]::after{content:'';flex:none;width:44px;height:26px;border-radius:26px;background:radial-gradient(circle at 13px 13px,#fff 9px,#0000 9.6px) #9fab9f}.opts-row[aria-checked=true]::after{background:radial-gradient(circle at 31px 13px,#fff 9px,#0000 9.6px) #436050}.opts-row[role=switch]:disabled::after{opacity:.5}
+/* ---- from here on, theme.py makes the dark colours out of the light ones */
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;height:100dvh;background:#fdf7ed;color:#304337;font:600 14px/1.45 'Quicksand','Avenir Next','Trebuchet MS',system-ui,sans-serif}
+#guide-frame{flex:1 1 auto;min-height:0;width:100%;border:0;background:#fff}
+[hidden]{display:none!important}
+#guide-note{position:fixed;z-index:9;right:22px;bottom:18px;margin:0;padding:14px 18px;border-radius:12px;color:#fff;max-width:min(420px,80vw);box-shadow:0 8px 30px #0006}
+
+.win,.opts{border:1px solid #e8e9df;background:#fffcf6;color:#304337;font:inherit;padding:0;box-shadow:0 18px 60px #1a28234d}
+.win::backdrop{background:#1a28238c}.win :focus-visible,.opts :focus-visible{outline:3px solid #7fa58d;outline-offset:2px}
+.win{width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 28px);border-radius:20px;overflow:auto}.win-in{padding:24px}
+.win-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.win h2{margin:0 0 6px;font-size:21px;line-height:1.25;color:#2e463a}.win p{margin:0 0 14px;font-weight:500}.win .small{font-size:13px;color:#5b6a5e}.win a{color:#436050}
+.win-x{flex:none;width:40px;height:40px;margin:-8px -8px 0 0;padding:0;border:0;border-radius:10px;background:none;color:inherit;font:600 18px system-ui;cursor:pointer}.win-x:hover{background:#eef1e8}
+.win-list{list-style:none;margin:0 0 16px;padding:0;border:1px solid #dfe5d9;border-radius:14px;overflow:auto;max-height:min(44vh,400px)}.win-list li{border-bottom:1px solid #e8e9df}.win-list li:last-child{border-bottom:0}
+.win-row{display:flex;align-items:center;gap:12px;padding:11px 14px}label.win-row{cursor:pointer}.win-row>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.win-row small{display:block;font-size:12.5px;font-weight:500;color:#5b6a5e}
+.win-ok{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e2ece4;color:#2e5a43;font-size:13px}.win-gone .win-ok{background:#eef1e8;color:#5b6a5e}
+.win-is{flex:none;font-size:13px;color:#5b6a5e}.win-is.done{color:#2e6a45}.win-is.lost{color:#8a5a10}
+.win input[type=checkbox],.win input[type=radio]{flex:none;width:19px;height:19px;margin:0;accent-color:#436050}
+.win-do{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.win-do .far{margin-left:auto}
+.win-do button,.win-row button,.win-tools button{min-height:42px;padding:8px 17px;border:1px solid #cfdbd0;border-radius:11px;background:#fff;color:#2e463a;font:inherit;cursor:pointer}.win-row button{min-height:38px;padding:6px 13px;font-size:13px}
+.win-do button:hover,.win-row button:hover,.win-tools button:hover{background:#eef4ee}.win-do button.main,.win-do button.main:hover{background:#436050;border-color:#436050;color:#fff}.win-do button.link{border:0;background:none;padding:8px 6px;color:#436050;text-decoration:underline;text-underline-offset:3px}.win button:disabled{opacity:.5;cursor:default}
+.win-warn{padding:12px 14px;border-radius:12px;background:#fbeed5;color:#6b4710}.win-tick{display:flex;gap:11px;align-items:flex-start;margin:0 0 14px;cursor:pointer}.win-tick small{display:block;font-weight:500;color:#5b6a5e}
+.win-bad{color:#a34e47;font-weight:700!important}.win details{margin-top:14px}.win summary{cursor:pointer;padding:8px 0;color:#436050}.win details ul{margin:4px 0 10px;padding-left:20px;font-weight:500;font-size:13px}.win-tools{display:flex;flex-wrap:wrap;gap:10px}
+.win textarea{width:100%;margin:0 0 14px;padding:11px;border:1px solid #cfdbd0;border-radius:12px;background:#fff;color:inherit;font:12px/1.5 ui-monospace,Consolas,monospace}
+
+.opts{position:fixed;inset:auto;margin:0;width:372px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 90px);border-radius:18px;overflow:auto}.opts::backdrop{background:none}
+.opts-row{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:12px 18px;border:0;border-bottom:1px solid #e8e9df;background:none;color:inherit;font:inherit;text-align:left}.opts-row:last-child{border-bottom:0}button.opts-row{cursor:pointer}button.opts-row:hover{background:#f3f6ee}button.opts-row:disabled{cursor:default;background:none}
+.opts :focus-visible,.win-list .opts-row:focus-visible{outline-offset:-4px;border-radius:14px}
+.opts-row>span:first-child{flex:1;min-width:0}.opts-row small{display:block;font-size:12.5px;font-weight:500;color:#5b6a5e}
+.opts-row em{flex:none;font-style:normal;font-size:13px;color:#5b6a5e}
+.opts-go::after{content:'';flex:none;width:8px;height:8px;margin-right:4px;border:solid #5b6a5e;border-width:2px 2px 0 0;transform:rotate(45deg)}
+@media(max-width:640px){
+ .strip{flex-wrap:wrap;padding:10px 14px;gap:10px 8px}.strip .strip-home{display:none}.strip .strip-back{display:grid;place-items:center;flex:none;width:38px;height:44px;margin-left:-8px;text-decoration:none}.strip-back::before{content:'';width:11px;height:11px;margin-left:5px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(45deg)}
+ .strip-what{flex:1 1 0}.strip-what h1{font-size:16px}.strip-do{gap:8px}#strip-options::after{display:none}.strip button{min-height:44px;padding:8px 15px}
+ .strip.acts .strip-what{flex-basis:calc(100% - 170px)}.strip.acts .strip-do{display:contents}.strip.acts #strip-act{order:5;flex:1 1 60%}.strip.acts #strip-no{order:6}
+ .opts{inset:auto 0 0;width:100%;max-width:none;max-height:86dvh;border-radius:20px 20px 0 0;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom)}.opts::backdrop{background:#1a28238c}.opts-row{min-height:62px}
+ .win-in{padding:20px 18px}.win-do button:not(.link){flex:1 1 auto}.win-do .far{margin-left:0}
+}
+@media(prefers-reduced-motion:no-preference){@media(max-width:640px){.opts[open]{animation:sheet .18s ease-out}}@keyframes sheet{from{transform:translateY(40px);opacity:.4}}}

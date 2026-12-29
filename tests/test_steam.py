@@ -169,7 +169,7 @@ class SteamTest(unittest.TestCase):
         self.assertEqual(self.item(lamp)['guide_progress']['gamerscore']['earned'], 900)
         self.assertEqual([r['id'] for r in self.d.api(f'/items/{lamp}/steam')['unlocked']], ['lamp-ach-0001', 'lamp-ach-0002'])
         # The guide saves without them (it was open somewhere else): what Steam has still counts, and a hand-made tick stays.
-        page = self.d.raw(f'/walkthrough/{lamp}')[0].decode(); self.assertIn('Follows Steam', page)
+        page = self.d.raw(f'/walkthrough/{lamp}')[0].decode(); self.assertIn('"steam": {"site": "Steam", "live": true', page)
         src = re.search(r'src="(/walkthrough-files/[^"]+)"', page).group(1); self.assertIn('lamp-ach-0002', self.d.raw(src)[0].decode().split('const steam=')[1][:400])
         self.d.api(f'/items/{lamp}/guide-progress', {'storage': {}, 'progress': {'mode': 'game', 'core': {'done': 1, 'total': 3}, 'optional': None, 'episodes': None, 'core_pct': 33, 'gamerscore': {'earned': 100, 'total': 1000}, 'achievements': [{'id': 'lamp-ach-0003', 'title': 'Home Again', 'points': 100}]}})
         got = self.item(lamp)['guide_progress']; self.assertEqual((got['gamerscore']['earned'], got['core']['done'], len(got['achievements'])), (1000, 3, 3))

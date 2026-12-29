@@ -1,4 +1,21 @@
 [
+ {"version": "6.1.0", "date": "2026-12-29", "title": "A tidy strip above your guides", "beta": true, "parts": [
+  {"name": "Above a guide", "points": [
+   "One line that says one thing: the most pressing one. If there’s something to do, there’s one button for it. If there isn’t, there’s no button.",
+   "Everything else is under Options: switches for Ticks itself and Learns while I play, Something ticked wrong, Make my own version, and Art and colours.",
+   "Turning a guide on takes one question. You see a few things your save says are done: does this look right?",
+   "Something ticked wrong? What ticked itself last comes first. Press That’s wrong, and it unticks and stays that way, also when you turn it off and on again.",
+   "When more can tick itself, you only see the new ones.",
+   "It works on your phone too, and by keyboard. This is experimental, so download a backup first. It’s new and may have bugs."
+  ]},
+  {"name": "Learning while you play (experimental)", "points": [
+   "It now works in games that keep several places for one thing, such as Middle-earth: Shadow of Mordor. Before, it never got anywhere there.",
+   "It learns whether you tick just before the game saves or just after, so it can tell apart things you do right after each other.",
+   "It tells you when enough was learnt, also for guides you tick by hand. Options shows how much of what you ticked is worked out.",
+   "Ask my AI is only offered when there’s something new for it to work with.",
+   "What ticks itself uses what your guide already knows, without being asked."
+  ]}
+ ]},
  {"version": "6.0.0", "date": "2026-12-29", "title": "Make any guide your own", "beta": true, "parts": [
   {"name": "Make my own version", "points": [
    "Love a guide, but not all of it? Press Make my own version, on any game guide you have or in the ready-made list. Untick the minikits, build it, and it’s yours. Still 1000 G, and no AI.",

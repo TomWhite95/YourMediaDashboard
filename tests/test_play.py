@@ -211,7 +211,7 @@ class Pages(unittest.TestCase):
         report([]); report(['one', 'two'], play=True); self.assertEqual(dates(), {'one': None, 'two': None}); self.assertFalse(get()['first'])
         report(['one', 'two', 'three'], play=True); self.assertIsNone(dates()['one']); self.assertTrue(dates()['three'])
         self.g.put(save(events=((2001, 5),)), ago=5); self.assertEqual(get()['items'], {'ev-1': 5, 'route-1': 1})
-        html = d.raw(f'/walkthrough/{self.id}')[0].decode(); self.assertIn('id="play-line"', html); self.assertIn('Racers.exe', html); seen.append(html)
+        html = d.raw(f'/walkthrough/{self.id}')[0].decode(); self.assertIn('id="strip-say"', html); self.assertIn('Racers.exe', html); seen.append(html)
         # the folder is told to nobody, and is in no copy
         place = self.g.root.parent.name; self.assertIn(place, (d.data / 'play-sync.json').read_text())
         backup, _ = d.raw('/api/backup')
@@ -222,7 +222,7 @@ class Pages(unittest.TestCase):
         log = (d.data.parent / 'log.txt').read_text(); self.assertNotIn(place, log)
         # a guide without a map, and another one that isn't checked yet
         self.assertFalse(d.api(at, {'do': 'off'})['on']); self.put(b'<!DOCTYPE html><html><body>plain</body></html>'); now = get(); self.assertEqual((now['follows'], now['on']), (False, False))
-        html = d.raw(f'/walkthrough/{self.id}')[0].decode(); self.assertIn('"plain": true', html); self.assertNotIn('Racers.exe', html)           # it only offers to read a save
+        html = d.raw(f'/walkthrough/{self.id}')[0].decode(); self.assertIn('id="strip-options"', html); self.assertNotIn('Racers.exe', html)           # it only offers to read a save
         with self.assertRaises(Exception): d.api(at, {'do': 'choose'})
 
     def test_game_box_opens_its_own_list(self):

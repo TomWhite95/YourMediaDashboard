@@ -11,6 +11,13 @@
   frame.addEventListener('load',send);return;
  }
  if(parent===window)return;
+ // Art: the strip above the guide has one place for it, so the guide's own button isn't needed twice. It still opens the guide's own window.
+ const opener=()=>document.querySelector('[data-art-open]');let hosted=false;
+ addEventListener('message',e=>{
+  if(e.source!==parent)return;
+  if(e.data?.kind==='your-media-dashboard-art-host-v1'){const has=Boolean(opener());if(has&&!hosted){hosted=true;const s=document.createElement('style');s.textContent='[data-art-open]:not(:is(dialog,[role=dialog],[id*="set" i],[class*="set" i]) *){display:none!important}';document.head.append(s)}parent.postMessage({kind:'your-media-dashboard-has-art-v1',has},'*')}
+  if(e.data?.kind==='your-media-dashboard-open-art-v1')opener()?.click();
+ });
  let marks=new Map(),soon=0;
  const known=v=>v&&v.length<150?marks.has(v)?v:marks.has(v=v.replace(/^[a-z]{1,8}[-:_]/i,''))?v:'':'';
  function idOf(e){

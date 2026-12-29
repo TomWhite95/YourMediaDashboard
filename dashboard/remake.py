@@ -40,13 +40,14 @@ def base(i): return re.sub(r'(?:[@:].*)$', '', i.split(':', 1)[1] if re.match(r'
 
 class Guide:
     """What a guide says about itself."""
-    def __init__(self, raw):
+    def __init__(self, raw, known=None):
         page = raw.decode('utf-8', 'replace'); head = re.search(r'<html\b[^>]*>', page[:5000]); head = head.group() if head else ''; attr = lambda k: (m.group(1) if (m := re.search(k + r'="([^"]{1,200})"', head)) else '')
         self.tables = guidedata.tables(page); self.list, self.rest = achievements_in(self.tables)
         if len(self.list) < 2: raise ValueError('The list of achievements in this guide can’t be read, so it can’t be changed here.')
         self.game, self.code = line(html.unescape(attr('data-game')), 150), attr('data-code'); self.ids = {a['id'] for a in self.list}; self.box = self.tables.get('guide-box') if isinstance(self.tables.get('guide-box'), dict) else {}
         own = self.tables.get('guide-data'); self.own = own if isinstance(own, dict) else {}
         self.slot = mapping.slot_of(raw); self.names(); self.sites(); self.map()
+        if known and not self.slot: self.facts, self.links = known  # what was learnt about the game, for a guide without a map of its own
         self.rows = [self.row(a, n) for n, a in enumerate(self.list)]; self.sections()
 
     # ---- the things that get ticked, and the lists they're in
@@ -282,6 +283,6 @@ def build(g, out, anyway=(), add=(), voice='own', game='', platform='', by='', t
         if r.get('safe'):
             names[r['id']] = r['safe']['title'] + (f': {r["safe"]["desc"]}' if r['safe']['desc'] else '')
             for n, _ in enumerate(r['parts']): names[f'{r["id"]}/{n}'] = f'{names[r["id"]]}, {n + 1}'
-    chart = (lambda *_: {**gamemap.block(g.facts, links, names), **({'exe': g.slot['exe']} if g.slot.get('exe') and any(s.get('in', 'game') == 'game' for s in g.facts['sources']) else {})} if links else None) if g.facts else None
+    chart = (lambda *_: {**gamemap.block(g.facts, links, names), **({'exe': g.slot['exe']} if g.slot and g.slot.get('exe') and any(s.get('in', 'game') == 'game' for s in g.facts['sources']) else {})} if links else None) if g.facts else None
     made = noai.page(game or g.game, rows, 'completionist', voice if voice in noai.TOASTS else 'neutral', appid=g.appid, platform=platform, code=noai.code_for(f'{game or g.game} {g.code}'), chart=chart, more={'own': voice == 'own', 'based': {'by': line(by, 60), 'of': g.code, 'out': sorted(i for i in out if i in g.ids), 'anyway': sorted(i for i in anyway if i in g.ids), 'add': sorted(add), 'voice': voice}})
     auto = sum(1 for r in rows if r['id'] in links or r.get('api')); return {**{k: made[k] for k in ('html', 'file', 'count', 'total', 'code')}, 'auto': auto, 'gone': gone}

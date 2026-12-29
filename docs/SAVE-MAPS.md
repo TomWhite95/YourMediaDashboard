@@ -24,6 +24,16 @@ A save from a finished game helps too: everything in it is done, so a suggestion
 
 One clue makes a suggestion. A second one that agrees, or your word, makes a match. A suggestion never ticks anything.
 
+**Several places for one thing.** Many games flip a few places at once when you finish something, in a list where every row has the same length. Those places count as one thing. When several of the things you ticked point into the same list, at the same spot in its rows, that list is where the game keeps them. A list of what you can do next, which changes at the same moments, is told apart: in a row that has both, being done comes last.
+
+**When it says nothing.** A wrong match is worse than none, so these stay open:
+
+- Two things done between two saves. Which is which can't be said.
+- Something two ticks could both have been.
+- A game where a lot was done without being ticked. Then something else you ticked could match one of those by chance.
+
+It helps to tick things soon after you do them, and always the same way: just after the game saves, or just before.
+
 ## Getting one, and sharing yours
 
 - **From others.** The [maps people shared](../maps) come from this project's page on GitHub, and only the checked ones are offered.

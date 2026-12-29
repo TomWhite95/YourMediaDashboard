@@ -17,7 +17,7 @@ from suite import Profile
 import artwork, bulk, clubs, covers, episodes, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, playsync, releases, retro, rooms, samples, savekit, learn, gamemap, mapping, remake, whereabouts, fairplay, undo, several, sharing, shelf, steam, theme, updates, voices
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='6.0.0'
+VERSION='6.1.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
@@ -2137,32 +2137,30 @@ class App(BaseHTTPRequestHandler):
    title=html.escape(row['title'],quote=True)
    try:raw=guide_file(row).read_bytes();has_place=guide_art(raw) is not None;facts=episodes.read(raw) if row['type']=='shows' else None
    except OSError:has_place=False;facts=None
-   find_art=('<button type="button" id="find-art">Find art</button>' if has_place else '')+'<button type="button" id="guide-look">Colours</button>'
    follows=steam.guide_map(guide_file(row)) if row['type']=='games' and PROFILE.on('achievements') else None;live=bool(follows) and watching(follows);site=follows['site'] if follows else '';soon='as you earn them on this PC' if site=='Steam' and steam.public()['here'] else 'usually within a minute'
    if site=='RetroAchievements':retro.nudge(-follows['appid'])
    chart=playsync.guide_map(guide_file(row)) if row['type']=='games' else None;mine_own=row['type']=='games' and bool((remake.guidedata.block(guide_file(row).read_bytes(),'guide-data') or {}).get('based'))
-   pace=2000 if site=='Steam' else 4000;ticking,whole=(len(follows['achievements']),follows['count']) if follows else (0,0);here=self.at_this_pc() and row['type']=='games' and PROFILE.on('achievements') and not (follows and ticking==whole);others='The line below is about the others.' if chart else 'Tick the others by hand.'
-   how='Connect Steam in your dashboard' if site=='Steam' else 'Connect RetroAchievements on the page Make a guide'
-   broken='' if chart or row['type']!='games' else playsync.mistake(guide_file(row))
+   pace=2000 if site=='Steam' else 4000;ticking,whole=(len(follows['achievements']),follows['count']) if follows else (0,0);reads=row['type']=='games' and (PROFILE.on('achievements') or bool(chart))
+   broken='' if chart or row['type']!='games' else playsync.mistake(guide_file(row));js=lambda x:json.dumps(x).replace('<','\\u003c')
+   find_art='<button type="button" id="find-art" hidden>Find art</button>' if has_place else ''
+   bar={'id':item_id,'type':row['type'],'csrf':self.session()['csrf'],'broken':broken,'reads':reads,'steam':{'site':site,'live':live,'ticking':ticking,'whole':whole,'soon':soon} if follows else None,'own':{'can':row['type']=='games' and PROFILE.on('achievements'),'mine':mine_own},'art':{'find':has_place},
+    'game':{'exe':chart['exe'][-1] if chart and chart['exe'] else '','files':list(dict.fromkeys(playsync.shown(x) for x in chart['sources'])) if chart and self.at_this_pc() else []}}
    art_script=json.dumps({'id':item_id,'name':facts['show'] if facts else row['title'],'type':row['type'],'maze':str(facts['maze']) if facts else '','csrf':self.session()['csrf']}).replace('<','\\u003c')
-   page=theme.paint((f'<!DOCTYPE html><html lang="en" style="color-scheme:{scheme()}"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
-         f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Guide · {title}</title>'
-         '<style>body{margin:0;background:#1a2823;color:#fdf7ed;font-family:system-ui}header{padding:12px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between}header a{color:#c2d6ca}nav{display:flex;gap:18px;align-items:center;white-space:nowrap}#find-art,#guide-look{border:1px solid #fff5;border-radius:9px;background:none;color:inherit;font:600 13px system-ui;padding:7px 13px;cursor:pointer}#find-art:hover,#guide-look:hover{background:#ffffff1f}#find-art:focus-visible,#guide-look:focus-visible{outline:3px solid #9fc4af}iframe{box-sizing:border-box;width:100%;height:calc(100dvh - '+str(86+20*bool(follows)+30*bool(chart or broken or here))+'px);border:0;background:white;background:light-dark(white,#211d18)}small{opacity:.8}@media(max-width:600px){header{padding:10px 16px}header>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wide{display:none}nav{gap:12px;font-size:14px}}</style></head>'
-         f'<body><header><div><b>{title}</b> <small class="wide">· saved HTML guide</small></div><nav>{find_art}<a href="/">Back to dashboard</a></nav></header>'
-         +(f'<p style="padding:0 24px 4px;margin:0;font-size:12px;color:#c2d6ca">{(f"● Follows {site}: achievements tick themselves, {soon}." if ticking==whole else f"● Follows {site}: {ticking} of its {whole} achievements tick themselves. {others}") if live else f"This guide uses {site} achievements. {how} and they tick themselves. Until then, tick them by hand."}</p>' if follows else '')+
-         ('<style>#play-line button{margin-left:4px;border:1px solid #fff6;border-radius:8px;background:none;color:inherit;font:600 12px system-ui;padding:3px 10px;cursor:pointer}#play-line button:hover{background:#ffffff1f}#play-line button:focus-visible{outline:3px solid #9fc4af}</style><p id="play-line" role="status" style="padding:0 24px 4px;margin:0;font-size:12px;line-height:26px;min-height:26px;color:#c2d6ca"></p>' if chart or broken or here else '')+
-         (f'<p id="play-own" style="padding:0 24px 4px;margin:0;font-size:12px;line-height:26px;color:#c2d6ca">{"This is your own version." if mine_own else "<b>Not your style?</b> Untick what you don’t want, and keep the rest."} <button type="button" id="own-version" style="margin-left:4px;border:1px solid #fff6;border-radius:8px;background:none;color:inherit;font:600 12px system-ui;padding:3px 10px;cursor:pointer">{"Change it" if mine_own else "Make my own version"}</button></p><script>document.getElementById("own-version").onclick=()=>{{try{{localStorage.setItem("remake","{item_id}")}}catch{{}}location.href="/#remake"}}</script>' if row['type']=='games' and PROFILE.on('achievements') else '')+
-         f'<p id="guide-save" role="status" style="padding:0 24px;margin:0;font-size:12px;color:#c2d6ca">Checking the live progress…</p>'
-         '<p id="guide-note" role="status" hidden style="position:fixed;z-index:9;right:22px;bottom:18px;margin:0;padding:14px 18px;border-radius:12px;color:#fff;font-weight:600;max-width:min(420px,80vw);box-shadow:0 8px 30px #0006"></p>'
+   look=PROFILE.get()['theme'];page=theme.paint((f'<!DOCTYPE html><html lang="en" style="color-scheme:{scheme()}"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
+         f'<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Guide · {title}</title><link rel="stylesheet" href="/static/guidebar.css?look={theme.tag(look)}&amp;mode={PROFILE.get()["mode"]}&amp;v={VERSION}"></head>'
+         f'<body><header class="strip" id="strip"><a class="strip-back" href="/" aria-label="Back to dashboard"></a><div class="strip-what"><h1>{title}</h1><p id="strip-line" role="status" data-tone="hand"><i aria-hidden="true"></i><span id="strip-say"></span></p></div>'
+         f'<div class="strip-do"><button type="button" id="strip-act" hidden></button><button type="button" id="strip-no" hidden>Not now</button><button type="button" id="strip-options" aria-haspopup="dialog" aria-expanded="false">Options</button><a class="strip-home" href="/">Back to dashboard</a></div></header>'
+         f'<button type="button" id="guide-look" hidden>Colours</button>{find_art}'
+         '<p id="guide-note" role="status" hidden></p>'
          f'<iframe id="guide-frame" title="Guide for {title}" sandbox="allow-scripts allow-forms allow-downloads allow-modals" src="{html.escape(src,quote=True)}"></iframe>'
          f'<script src="/static/guideart.js?v={VERSION}"></script><script src="/static/guidelinks.js?v={VERSION}"></script><script src="/static/autotick.js?v={VERSION}"></script>'
          +(f'<script>AutoTick.set({json.dumps(site)},{json.dumps([a["id"] for a in follows["achievements"]]).replace("<",chr(92)+"u003c")},{json.dumps(live)})</script>' if follows else '')
-         +(f'<script src="/static/playsync.js?v={VERSION}"></script><script>PlaySync.start({json.dumps({"id":item_id,"csrf":self.session()["csrf"],"broken":broken,"plain":not chart and not broken,"game":{"exe":chart["exe"][-1] if chart and chart["exe"] else "","files":list(dict.fromkeys(playsync.shown(x) for x in chart["sources"])) if chart else [],"home":f"http://127.0.0.1:{PORT}"}}).replace("<",chr(92)+"u003c")});</script>' if chart or broken or here else '')
+         +f'<script src="/static/guidebar.js?v={VERSION}"></script>'
          +(f'<script>let rev={tick_rev(item_id)};window.addEventListener("focus",async()=>{{try{{await pending.catch(()=>{{}});const r=await(await fetch("/api/episodes/rev/{item_id}",{{credentials:"same-origin"}})).json();if(r.rev>rev){{rev=r.rev;frame.src=frame.src}}}}catch{{}}}});'
            f'const doneBar=(total)=>{{const key="finish-asked",asked=(()=>{{try{{return JSON.parse(localStorage.getItem(key)||"{{}}")}}catch{{return {{}}}}}})();if(asked[{item_id}]===total||document.getElementById("guide-done"))return;const box=document.createElement("div");box.id="guide-done";box.setAttribute("role","dialog");box.style.cssText="position:fixed;z-index:8;left:50%;bottom:22px;transform:translateX(-50%);background:light-dark(#fffdf8,#28261f);color:light-dark(#26302a,#ece7da);border-radius:16px;padding:18px 22px;box-shadow:0 14px 50px #0008;max-width:min(460px,86vw);font:15px/1.5 system-ui";'
            f'box.innerHTML="<b style=\\"font-size:17px\\">Looks like you’ve finished this one.</b><p style=\\"margin:4px 0 14px\\">Mark it as complete?</p>";const keep=()=>{{asked[{item_id}]=total;try{{localStorage.setItem(key,JSON.stringify(asked))}}catch{{}}box.remove()}},b=(t,main,go)=>{{const x=document.createElement("button");x.textContent=t;x.style.cssText="font:600 14px system-ui;padding:10px 16px;border-radius:10px;cursor:pointer;margin-right:8px;border:1px solid #3f5e4f;"+(main?"background:#3f5e4f;color:#fff":"background:none;color:light-dark(#3f5e4f,#b9d6c5)");x.onclick=go;box.append(x)}};'
            f'b("Yes, mark it complete",true,async()=>{{try{{const r=await fetch("/api/episodes/complete",{{method:"POST",credentials:"same-origin",headers:{{"Content-Type":"application/json","X-CSRF-Token":"{self.session()["csrf"]}"}},body:JSON.stringify({{item:{item_id}}})}});if(!r.ok)throw Error();keep();say("✓ Marked as complete")}}catch{{say("⚠ That didn’t work. Try it from your dashboard.",true)}}}});b("Not yet",false,keep);document.body.append(box)}};</script>' if row['type']=='shows' else '')+
-         f'<script>const frame=document.getElementById("guide-frame"),label=document.getElementById("guide-save");'
+         f'<script>const frame=document.getElementById("guide-frame");'
          f'const note=document.getElementById("guide-note");let noteTimer;const say=(text,bad)=>{{note.textContent=text;note.style.background=bad?"#7d3f38":"#2e5a43";note.hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>note.hidden=true,9000)}};'
          f'window.addEventListener("message",async event=>{{if(event.source!==frame.contentWindow||!event.data||event.data.kind!=="your-media-dashboard-guide-art-v1")return;'
          f'const answer={{kind:"your-media-dashboard-guide-art-saved-v1",id:event.data.id,ok:false,error:""}};'
@@ -2177,11 +2175,11 @@ class App(BaseHTTPRequestHandler):
          f'pending=pending.catch(()=>{{}}).then(async()=>{{'
          f'const res=await fetch("/api/items/{item_id}/guide-progress",{{method:"POST",credentials:"same-origin",'
          f'headers:{{"Content-Type":"application/json","X-CSRF-Token":"{self.session()["csrf"]}"}},body:payload}});'
-         f'if(!res.ok){{const reason=await res.json().catch(()=>null);throw Error(reason?.error||("Save failed ("+res.status+")"))}}{"const said=await res.json().catch(()=>null);if(said?.finished)doneBar(said.finished);" if row["type"]=="shows" else ""}label.textContent={str(PROFILE.on("achievements") and row["type"]=="games").lower()}?(score?"✓ Gamerscore synchronised: "+score.earned+" / "+score.total+" G":recognised?"⚠ Progress saved, but no Gamerscore was detected ("+provider+")":"⚠ Saved checkmarks only; this guide reports no progress or Gamerscore ("+provider+")"):"✓ Progress saved";'
-         f'}}).catch(err=>{{label.textContent="⚠ Guide progress not saved — "+err.message;lastPayload=""}});'
+         f'if(!res.ok){{const reason=await res.json().catch(()=>null);throw Error(reason?.error||("Save failed ("+res.status+")"))}}{"const said=await res.json().catch(()=>null);if(said?.finished)doneBar(said.finished);" if row["type"]=="shows" else ""}GuideBar.saved({str(PROFILE.on("achievements") and row["type"]=="games").lower()}&&!score?(recognised?"But this guide shows no Gamerscore":"But this guide doesn’t say how far you are"):"");'
+         f'}}).catch(err=>{{GuideBar.failed(err.message);lastPayload=""}});'
          f'}});'
          +(f'const told=new Set();setInterval(async()=>{{try{{const r=await fetch("/api/items/{item_id}/steam",{{credentials:"same-origin"}});if(!r.ok)return;const now=(await r.json()).unlocked,fresh=now.filter(x=>!told.has(x.id));if(fresh.length){{fresh.forEach(x=>told.add(x.id));frame.contentWindow.postMessage({{kind:"your-media-dashboard-steam-v1",unlocked:fresh}},"*")}}}}catch{{}}}},{pace});frame.addEventListener("load",()=>told.clear());' if live else '')+
-         f'</script></body></html>'),PROFILE.get()['theme']).encode()
+         f'GuideBar.start({{...{js(bar)},findArt}});</script></body></html>'),look).encode()
    self.send_response(200)
    for key,val in [('Content-Security-Policy',"frame-src 'self'"),('Content-Type','text/html; charset=utf-8'),('Content-Length',str(len(page))),('Cache-Control','no-store'),('X-Robots-Tag','noindex, nofollow, noarchive'),('X-Content-Type-Options','nosniff'),('Referrer-Policy','no-referrer')]:self.send_header(key,val)
    self.end_headers();self.wfile.write(page);return
@@ -2222,11 +2220,12 @@ class App(BaseHTTPRequestHandler):
   if not p.startswith('/static/') or '..' in p:self.error('Not found',404);return
   if not self.session() and p not in PAGE_FILES:
    self.error('Please sign in',401);return
-  if p in ('/static/styles.css','/static/suite.css','/static/makeguide.css','/static/guideart.js','/static/guidelinks.js'):
+  if p in ('/static/styles.css','/static/suite.css','/static/makeguide.css','/static/guidebar.css','/static/guideart.js','/static/guidelinks.js'):
    # The colours are in the address, so Settings can show a scheme before it is saved.
    asked=re.fullmatch(r'([0-9a-f]{6})-([0-9a-f]{6})',parse_qs(url.query).get('look',[''])[0]);look=theme.clean({'main':'#'+asked.group(1),'back':'#'+asked.group(2)}) if asked else None if 'look' in parse_qs(url.query) else PROFILE.get()['theme'];how=theme.mode(parse_qs(url.query).get('mode',['light'])[0]) if p.endswith('.css') else 'light'
    if look or how!='light':
-    raw=theme.wear((BASE/p.lstrip('/')).read_text(encoding='utf-8'),look,how,(STATIC/'dark.css').read_text(encoding='utf-8') if p.endswith('suite.css') else '').encode();self.send_response(200)
+    text=(BASE/p.lstrip('/')).read_text(encoding='utf-8');same,_,text=text.partition('/* ---- from here on') if p.endswith('guidebar.css') else ('','',text)
+    raw=(theme.paint(same,look)+theme.wear(('/* '+text) if same else text,look,how,(STATIC/'dark.css').read_text(encoding='utf-8') if p.endswith('suite.css') else '')).encode();self.send_response(200)
     for k,v in [('Content-Type','text/css; charset=utf-8' if p.endswith('.css') else 'text/javascript; charset=utf-8'),('Content-Length',str(len(raw))),('Cache-Control','no-store'),('X-Robots-Tag','noindex, nofollow, noarchive'),('Referrer-Policy','no-referrer'),('X-Content-Type-Options','nosniff')]:self.send_header(k,v)
     self.end_headers();self.wfile.write(raw);return
   self.static_file(p)
@@ -2477,18 +2476,34 @@ class App(BaseHTTPRequestHandler):
   PROFILE.save({'statuses':own,'status_look':look});self.result({'profile':{**PROFILE.public(),**art_keys()},'moved':moved});return True
  CHECKING={}
  def play_check(self,item_id,chart,do,d):
-  """Which program it is, what the save says about each match, and only then: on."""
+  """Which program it is, what the save says about each match, and only then: on. more, add: only what the guide gets on top of that."""
+  full=None
+  if do=='more':
+   guide=guide_of(item_id);_,full=mapping.improved(guide) if guide else (0,None)
+   if not full:raise ValueError('This guide has everything already.')
+   old,chart=chart,playsync.understand(full);chart['mark']='more '+gamemap.rev(gamemap.load(guide['title']))
+   if not playsync.choice(item_id,old):raise ValueError('Turn it on first.')
   if playsync.refused(chart):raise ValueError(playsync.WHY_NOT)
   known=playsync.choice(item_id,chart)
   title=self.game_title(item_id);fairplay.check(title,0,[known['folder']] if known and known['folder'] else [])
   if do=='on':
    wait=self.CHECKING.get(item_id)
    if wait and wait['program'] is not None and wait['single'] and d.get('offline') is not True:raise ValueError('Tick first that you play this in single player.')
-   if not wait or wait['mark']!=chart['mark']:raise ValueError('Check the matches again first.')
+   if not wait or wait['mark']!=chart['mark']:raise ValueError('It has to look at your save again first.')
    ids=set(playsync.covers(chart))|wait['ids'];skip=[x for x in (d.get('skip') if isinstance(d.get('skip'),list) else []) if isinstance(x,str) and x in ids]
    if wait['program'] is None:playsync.leave_out(item_id,skip)
    else:playsync.turn_on(item_id,chart,wait['program'],skip);self.go_on_learning(item_id,chart,wait['program'],d.get('learn') is not False)
    self.CHECKING.pop(item_id,None);return {'on':True}
+  if do=='add':
+   wait=self.CHECKING.get(item_id);guide=guide_of(item_id)
+   if not wait or not wait.get('full') or not guide or wait['mark']!='more '+gamemap.rev(gamemap.load(guide['title']) or {'sources':[],'facts':{}}):raise ValueError('It has to look at your save again first.')
+   skip=[x for x in (d.get('skip') if isinstance(d.get('skip'),list) else []) if isinstance(x,str) and x in wait['ids']]
+   with LOCK:playsync.put_map(guide['file'],wait['full'])
+   playsync.go_on(item_id,playsync.guide_map(guide['file']),[*playsync.left_out(item_id),*skip]);self.CHECKING.pop(item_id,None);return {'on':True}
+  if do=='more':
+   if known is None:known=playsync.choice(item_id,old)
+   folder=known['folder'];have={*playsync.covers(old),*((playsync.look(item_id,old) or {}).get('items') or ())};rows=[r for r in playsync.check(chart,folder) if r['id'] not in have]
+   self.CHECKING[item_id]={'mark':chart['mark'],'program':None,'single':False,'ids':{r['id'] for r in rows},'full':full};read_=lambda m:list(dict.fromkeys(playsync.shown(x) for x in m['sources']));return {'matches':rows,'also':[x for x in read_(chart) if x not in read_(old)] if self.at_this_pc() else []}
   if do=='matches':
    if not known:raise ValueError('Turn it on first.')
    program,folder=None,known['folder']
@@ -2503,13 +2518,14 @@ class App(BaseHTTPRequestHandler):
      if spot.joinpath(*chart['exe']).is_file() and spot not in [a for _,a in spots]:spots.append((x,spot))
     if len(spots)==1:program,folder=spots[0][0],str(spots[0][1])
    if not program:
+    if not self.at_this_pc():raise ValueError('Your dashboard can’t tell which game it is by itself. Do this on the PC you play on, and choose it there.')
     program=LAUNCHER.ask_program('Choose '+chart['exe'][-1],False)
     if not program:return {'closed':True}
     folder=str(playsync.folder_of(chart,program));playsync.remember(title,program)
   kind,what=fairplay.look(title,0,[folder] if folder else [])
   if kind=='no':raise ValueError(fairplay.why(title,what))
   rows=playsync.check(chart,folder);self.CHECKING[item_id]={'mark':chart['mark'],'program':program,'single':kind=='ask','ids':{r['id'] for r in rows}}
-  return {'matches':rows,'skip':(known or {}).get('skip') or [],'game':chart['game'],'warning':fairplay.warning(title,what) if kind=='ask' else '','place':' › '.join(Path(folder).parts[-2:]) if folder else ''}
+  return {'matches':rows,'skip':playsync.left_out(item_id),'game':chart['game'],'warning':fairplay.warning(title,what) if kind=='ask' else '','place':' › '.join(Path(folder).parts[-2:]) if folder and self.at_this_pc() else ''}
  def game_title(self,item_id):
   with db() as c:row=c.execute('SELECT title FROM items WHERE id=?',(item_id,)).fetchone()
   return row['title'] if row else ''
@@ -2526,13 +2542,14 @@ class App(BaseHTTPRequestHandler):
   except ValueError:return False
  def learning(self,item_id,row,here):
   """What is being learnt from the save, whether or not the guide ticks itself."""
-  now=learn.state(item_id) if here else None
-  return {'learning':now,'learns':learn.ALLOWED(),'learnt':bool(now),'waiting':(('locked' if one.get('locked') else True) if here and row and (one:=learn.waits().get(learn.plain(row['title']))) else False)}
+  now=learn.state(item_id) if row else None
+  if now and not here:now['names']=[]  # where the save is stays on this PC
+  return {'learning':now,'learns':learn.ALLOWED(),'learnt':bool(now),'waiting':(('locked' if one.get('locked') else True) if row and (one:=learn.waits().get(learn.plain(row['title']))) else False)}
  BODY=None
  def play_first(self,item_id,row):
   """The steps that work without a map in the guide: learning from play, and a map that came by itself."""
   d=self.parse_body(6*1024*1024);self.BODY=d;do=d.get('do')
-  if do!='did' and not self.at_this_pc():raise ValueError('Do this on the PC you play on.')
+  if do in ('map','unlearn') and not self.at_this_pc():self.error(self.NEEDS_PC,403);return True
   if do=='unlearn':learn.forget(item_id);mapping.forget(row['title']);learn.unwait(row['title']);return {'learning':None}
   if do=='rest':learn.rest(item_id);return {'learning':learn.state(item_id)}
   if do=='learn':
@@ -2552,32 +2569,50 @@ class App(BaseHTTPRequestHandler):
     kept=json.loads(c.execute('SELECT guide_state FROM items WHERE id=?',(item_id,)).fetchone()[0] or '{}');fresh,many=undo.take_back(item_id,row['title'],kept,d.get('last') is True)
     c.execute('UPDATE items SET guide_state=? WHERE id=?',(json.dumps(fresh,ensure_ascii=False),item_id))
    playsync.turn_off(item_id);return {'undone':many}
+  if do=='sent':mapping.sent(item_id);return {'ok':True}
+  if do=='last':
+   chart=playsync.guide_map(guide_file(row));names={**mapping.titles_of(guide_file(row).read_bytes()),**({k:v for k,v in chart['names'].items() if v} if chart else {})}
+   return {'ticks':undo.recent(item_id,row['title'],names,playsync.left_out(item_id))}
+  if do=='wrong':return self.play_wrong(item_id,row,d.get('id'))
   if do=='carry':playsync.carry_on(item_id);return {'ok':True}
   if do=='map':
    with LOCK:playsync.new_map(guide_file(row),d.get('text'))
    return {'ok':True}
   return None
+ NEEDS_PC='Do this on the PC you play on.'
+ def play_wrong(self,item_id,row,i):
+  """One thing ticked itself and shouldn't have: it unticks, and stays that way. What was learnt about it is thrown away too, so no other guide gets it."""
+  chart=playsync.guide_map(guide_file(row));known=undo.recent(item_id,row['title'],{},(),5000)
+  if not isinstance(i,str) or i not in {x['id'] for x in known} and i not in (playsync.covers(chart) if chart else ()):raise ValueError('That one isn’t in this guide any more.')
+  with LOCK,db() as c:
+   kept=json.loads(c.execute('SELECT guide_state FROM items WHERE id=?',(item_id,)).fetchone()[0] or '{}');fresh,found=undo.untick(item_id,row['title'],kept,i)
+   if found:c.execute('UPDATE items SET guide_state=? WHERE id=?',(json.dumps(fresh,ensure_ascii=False),item_id))
+  if chart and playsync.choice(item_id,chart):playsync.leave_out(item_id,sorted({*playsync.left_out(item_id),i}))
+  mapping.wrong(item_id,i);return {'unticked':found}
  def play_routes(self,item_id,method):
   """What a game's own save says is done, for a guide that brings a map of it. Which folder that save is in is never told."""
   here=self.at_this_pc()
   with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(item_id,)).fetchone()
   chart=playsync.guide_map(guide_file(row)) if row and row['walkthrough_dir'] else None
   if method=='POST':
-   if not here and not self.path.endswith('/play?did'):self.error('Do this on the PC you play on.',403);return True
-   if row and row['walkthrough_dir'] and (first:=self.play_first(item_id,row)) is not None:self.result(first);return True
+   if row and row['walkthrough_dir'] and (first:=self.play_first(item_id,row)) is not None:
+    if first is not True:self.result(first)
+    return True
    if not chart:self.error('That game has no guide that can read its save.',404);return True
    d=self.BODY;do=d.get('do')
    if do=='off':playsync.turn_off(item_id);learn.rest(item_id)
-   elif do in ('check','on','matches'):self.result(self.play_check(item_id,chart,do,d));return True
+   elif do in ('check','on','matches','more','add'):self.result(self.play_check(item_id,chart,do,d));return True
    elif do=='choose':
+    if not here:self.error(self.NEEDS_PC,403);return True
     if playsync.refused(chart):raise ValueError(playsync.WHY_NOT)
     program=LAUNCHER.ask_program('Choose '+chart['exe'][-1],False) if chart['exe'] else 'none needed'
     if program:playsync.turn_on(item_id,chart,program)
    else:raise ValueError('Unknown request')
   why=ruled(item_id) if row else ''
   now=playsync.look(item_id,chart) if chart and not why else None
-  self.result({'title':row['title'] if row else '','better':mapping.better(item_id) if here and row and not why else 0,'newer':mapping.newer(row['title']) if here and row and chart and not why else 0,'follows':bool(chart),'on':bool(now),'here':here,'refused':why if chart and why else playsync.WHY_NOT if chart and playsync.refused(chart) else '','items':now['items'] if now else {},'dates':now['dates'] if now else {},'first':bool(now) and playsync.first(item_id),
-               **self.learning(item_id,row,here),'ids':self.auto_ids(item_id,chart,now) if chart else [],'ruled':why,'paused':{**now['paused'],'text':playsync.WHY_PAUSED[now['paused']['why']]} if now and now.get('paused') else None,'undo':undo.told(item_id,row['title'],chart['names'] if chart else {}) if row and here else None,'read':now['read'] if now else None,'problem':now['problem'] if now else '','several':now['several'] if now else 0});return True
+  how=mapping.progress(item_id) if row and row['walkthrough_dir'] and not why else {'ticks':0,'worked':0,'hand':0,'ask':False}
+  self.result({'title':row['title'] if row else '','better':mapping.better(item_id) if row and not why else 0,'newer':mapping.newer(row['title']) if row and chart and not why else 0,'ready':how['hand'],'ask':how['ask'],'worked':how['worked'],'noted':how['ticks'],'follows':bool(chart),'on':bool(now),'here':here,'refused':why if chart and why else playsync.WHY_NOT if chart and playsync.refused(chart) else '','items':now['items'] if now else {},'dates':now['dates'] if now else {},'first':bool(now) and playsync.first(item_id),
+               **self.learning(item_id,row,here),'ids':self.auto_ids(item_id,chart,now) if chart else [],'ruled':why,'paused':{**now['paused'],'text':playsync.WHY_PAUSED[now['paused']['why']]} if now and now.get('paused') else None,'undo':undo.told(item_id,row['title'],chart['names'] if chart else {}) if row else None,'read':now['read'] if now else None,'problem':now['problem'] if now else '','several':now['several'] if now else 0});return True
  def at_this_pc(self):
   """True only for a browser on this computer. Requests through a tunnel or proxy also arrive from 127.0.0.1, so look at the rest too."""
   host=urlsplit('//'+self.headers.get('Host','')).hostname
@@ -2734,7 +2769,7 @@ class App(BaseHTTPRequestHandler):
  REMADE={}
  def remake_source(self,item,ready):
   """(the guide, read; who made it; whether its map may be used; the choices made before; the game's row)."""
-  before={};row=None
+  before={};row=None;known=None
   if ready:
    listed,raw=sharing.raw_of(int(ready));page=guidein.read(listed['name'],raw)
    if page['filename'].endswith('.zip'):raise ValueError('That guide has several files, so it can’t be changed here.')
@@ -2744,10 +2779,12 @@ class App(BaseHTTPRequestHandler):
    if isinstance(now.get('based'),dict):before=now['based'];first=original_file(row['id']);raw=first.read_bytes() if first else raw
    if before and not original_file(row['id']):before={**before,'out':[],'anyway':[],'add':[]}
    slot=playsync.slot(raw);trusted=not(slot and playsync.refused({'mark':hashlib.sha256(slot).hexdigest()}));by=before.get('by') or guide_credit(raw)
-  key=hashlib.sha256(raw).hexdigest()
+   # A guide that can't read a save gets what was learnt about the game while it was ticked by hand.
+   if not slot and (m:=gamemap.load(row['title'])) and gamemap.ticks(m):known=(m,mapping.links_for(guide_of(row['id']),m))
+  key=hashlib.sha256(raw).hexdigest()+(gamemap.rev(known[0])+str(len(known[1])) if known else '')
   if key not in self.REMADE:
    if len(self.REMADE)>5:self.REMADE.clear()
-   self.REMADE[key]=remake.Guide(raw)
+   self.REMADE[key]=remake.Guide(raw,known)
   self.SOURCE=raw;return self.REMADE[key],str(by or ''),trusted,before,row
  def remake_routes(self,method,get):
   """Make my own version: what's in a finished guide, what goes when something is left out, and the new guide."""
@@ -2809,7 +2846,10 @@ class App(BaseHTTPRequestHandler):
   """One save map for each game: what's in it, what's still missing, and where it came from."""
   if method=='GET':
    game=guides.one_line(get('game'),150)
-   if part=='':self.result({**mapping.told(game),'offer':mapping.offer(game,guides.one_line(get('platform'),60),get('look')=='1')});return True
+   if part=='':
+    with db() as c:mine=next((r['id'] for r in c.execute("SELECT id,title FROM items WHERE type='games' AND walkthrough_dir IS NOT NULL ORDER BY id") if gamemap.key_of(r['title'])==gamemap.key_of(game)),None)
+    if mine and (g:=guide_of(mine)) and not ((chart:=playsync.guide_map(g['file'])) and playsync.refused(chart)):mapping.known(mine)
+    self.result({**mapping.told(game),'offer':mapping.offer(game,guides.one_line(get('platform'),60),get('look')=='1')});return True
    if part=='offer':self.result({'offer':None if fairplay.look(game,0,[])[0]=='no' else mapping.offer(game,guides.one_line(get('platform'),60))});return True
    if part=='waiting':self.result({'games':mapping.waiting() if self.at_this_pc() else []});return True
    if part=='mine':self.result({'maps':mapping.mine()});return True
@@ -3094,7 +3134,7 @@ class App(BaseHTTPRequestHandler):
   if limits.get('most'):saves=dict(list(saves.items())[-(limits['most']-2):])
   text=savekit.brief(token,bool(steam.guide_map(file)),saves,'playsync.py' in saves,{'file':name,'map':ready})
   files={'Read_My_Save.md':text.encode(),name+('' if limits['zip'] else '.txt'):page.encode(),**saves}
-  return f'Read my save - {savekit.words_of(row["title"]) and re.sub(chr(91)+"^A-Za-z0-9 "+chr(93),"",row["title"])[:60] or name}.zip',files,guides.upgrade_message(row['title'],name,ai,ready)
+  mapping.sent(row['id']);return f'Read my save - {savekit.words_of(row["title"]) and re.sub(chr(91)+"^A-Za-z0-9 "+chr(93),"",row["title"])[:60] or name}.zip',files,guides.upgrade_message(row['title'],name,ai,ready)
  def guide_text(self,get,online,kind,what,blend,save):
   if what not in ('steam','retro','blend'):return guides.choices(online,save=save,box=get('box') in (True,'1'),scope=get('scope') if get('scope') in ('base','with','only') else '',dlc=get('dlc'))
   scope=get('scope') if get('scope') in ('base','with','only') else ''

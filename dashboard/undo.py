@@ -113,6 +113,56 @@ def take_back(item, title, storage, last=False):
         store(item, title, [] if not last else batches[:-1]); return out, len({i for b in some for i in b['ids']})
 
 
+def recent(item, title, names, leave=(), most=60):
+    """What ticked itself, the last one first: [{id, name, at}]."""
+    out = {}
+    for b in reversed(load(item, title)):
+        for i in reversed(b['ids']):
+            if i not in out and i not in leave: out[i] = {'id': i, 'name': names.get(i) or '', 'at': b['at']}
+    return list(out.values())[:most]
+
+
+def without(now, path, new, i):
+    """One thing out of what the save added at a place. (what's there now, what of the change is left, whether it was in it)"""
+    mine = lambda x: isinstance(x, list) and len(x) == 2 and x[0] == '+' and x[1] in ('id:' + i, json.dumps(i))
+    if any(x == i or mine(x) for x in path): return put_back(now, path, GONE, new), None, True
+    at = now
+    for step in path:
+        at = next((x for x in at if name_of(x) == step[1]), None) if isinstance(step, list) and isinstance(at, list) else at.get(step) if isinstance(at, dict) and not isinstance(step, list) else None
+    if isinstance(new, dict) and i in new:
+        if isinstance(at, dict): at.pop(i, None)
+        return now, {k: v for k, v in new.items() if k != i}, True
+    if isinstance(new, list) and any(name_of(x) in ('id:' + i, json.dumps(i)) for x in new):
+        if isinstance(at, list): at[:] = [x for x in at if name_of(x) not in ('id:' + i, json.dumps(i))]
+        return now, [x for x in new if name_of(x) not in ('id:' + i, json.dumps(i))], True
+    if isinstance(new, dict):  # the save's first tick can make several lists in one go
+        found = False
+        for k, v in list(new.items()):
+            now, rest, here = without(now, (*path, k), v, i)
+            if here: new = {**new, k: rest}; found = True
+        return now, new, found
+    return now, new, False
+
+
+def untick(item, title, storage, i):
+    """(the guide's progress without one thing the save ticked, whether it was found)"""
+    with LOCK:
+        batches = load(item, title); out = dict(storage); found = False
+        for b in batches:
+            if i not in b['ids']: continue
+            keep = []
+            for key, path, old, new, how in b['changes']:
+                now = parse(out[key]) if how != 'text' and key in out else None
+                if new == GONE or now is None or isinstance(now, str): keep.append([key, path, old, new, how]); continue
+                if old != GONE and any(x == i or isinstance(x, list) and x[1:] in (['id:' + i], [json.dumps(i)]) for x in path): out[key] = json.dumps(put_back(now, path, old, new), ensure_ascii=False, separators=(',', ':')); found = True; continue
+                now, rest, here = without(now, path, new, i)
+                if not here: keep.append([key, path, old, new, how]); continue
+                found = True; out[key] = json.dumps(now, ensure_ascii=False, separators=(',', ':'))
+                if rest is not None: keep.append([key, path, old, rest, how])
+            b['changes'] = keep; b['ids'] = [x for x in b['ids'] if x != i]
+        store(item, title, [b for b in batches if b['ids']]); return out, found
+
+
 def told(item, title, names):
     """What the page shows: the last time, and everything together."""
     batches = load(item, title)

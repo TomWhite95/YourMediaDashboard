@@ -99,6 +99,12 @@ def state(item):
     return dict(_told[item])
 
 
+def ticks_of(item):
+    """The IDs that were ticked while a save was there to learn from."""
+    with LOCK:
+        d = load(item) if there(item) else None; return list(dict.fromkeys(e['tick'] for e in d['events'] if e.get('from') and e.get('to') is not None)) if d else []
+
+
 def room(item):
     try: return sum(x.stat().st_size for x in home(item).rglob('*') if x.is_file())
     except OSError: return 0
@@ -474,9 +480,9 @@ def notes(item, chart=None):
                     except ValueError: pass
             spans, names = covered(f, chart, raw); files.append({'b': b, 'where': lineup.Names(b, [(x, lineup.Moves(lineup.line_up(b, x))) for x in others], f['moved'] or 0) if b is not None else None, 'spans': spans, 'names': names})
         def in_map(n, at, size): return any(x < at + size and at < y for x, y in files[n]['spans'])
-        def place(n, at, size, was, now, times):
+        def place(n, at, size, was, now, times, last=0):
             got = files[n]['where'].reach(at); way = files[n]['where'].reach(at, True) if got and 'after' not in got[0] else None
-            return {**({'better': [way[0], way[1]]} if way and way[2] else {}), 'file': n, 'at': at, 'size': size, 'say': lineup.told(got, at), 'read': got and got[0], 'key': got and got[1], 'sure': bool(got and got[2]), 'was': was, 'now': now, 'times': times, 'mapped': in_map(n, at, size)}
+            return {**({'better': [way[0], way[1]]} if way and way[2] else {}), 'file': n, 'at': at, 'size': size, 'say': lineup.told(got, at), 'read': got and got[0], 'key': got and got[1], 'sure': bool(got and got[2]), 'was': was, 'now': now, 'times': times, 'mapped': in_map(n, at, size), **({'when': d['when'][last - 1]} if 0 < last <= len(d['when']) else {})}
         seen = {}
         for w in [*d['windows'].values(), *[x for x in extra.values() if x]]:
             for n, got in w['files'].items():
@@ -518,7 +524,7 @@ def notes(item, chart=None):
         for i, (e, w, rows, more) in enumerate(sets):
             rows.sort(key=lambda r: r[0] + (5 if spot(r) in used and mine.get(i) != spot(r) else 0)); more += max(0, len(rows) - 60)
             ticks.append({'at': e['at'], 'tick': e['tick'], 'name': e['name'], 'by': e['by'], 'saved': e['to'] is not None, 'copies': bool(w) and not w.get('thin'), 'more': more, 'clear': i in mine,
-                          'places': [place(n, at, size, was, now, times) if k is None else {'file': n, 'say': k, 'was': was, 'now': now, 'times': times, 'mapped': k in files[n]['names']} for _, times, size, at, n, was, now, k in rows[:60]]})
+                          'places': [place(n, at, size, was, now, times, d['files'][n]['L']['last'][at] if d['files'][n].get('L') and at < len(d['files'][n]['L']['last']) else 0) if k is None else {'file': n, 'say': k, 'was': was, 'now': now, 'times': times, 'mapped': k in files[n]['names']} for _, times, size, at, n, was, now, k in rows[:60]]})
         unknown, noise = [], 0
         for n, f in enumerate(d['files']):
             L, b = f.get('L'), files[n]['b']

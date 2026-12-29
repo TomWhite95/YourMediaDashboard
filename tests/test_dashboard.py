@@ -297,7 +297,7 @@ class SuiteTest(unittest.TestCase):
         d = self.guest; page = lambda slot: '<!DOCTYPE html><html data-code="x"><body>' + slot + '</body></html>'; slot = '<script type="application/json" id="hero-art-data" data-guide>%s</script>'
         send = lambda item, html: d.api(f'/items/{item}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(html.encode()).decode()})['art_wanted']
         item = d.add('Slate'); self.assertTrue(send(item, page(slot % '{}'))); self.assertFalse(send(item, page(slot % '{"savedAt":"2026-12-26T10:00:00.000Z"}'))); self.assertFalse(send(item, page('')))
-        self.assertNotIn('id="find-art">', d.raw(f'/walkthrough/{item}')[0].decode()); send(item, page(slot % '{}')); self.assertIn('id="find-art">', d.raw(f'/walkthrough/{item}')[0].decode()); self.assertIn('findArt', d.raw(re.search(r'src="(/walkthrough-files/[^"]+)"', d.raw(f'/walkthrough/{item}')[0].decode()).group(1))[0].decode())
+        self.assertNotIn('id="find-art"', d.raw(f'/walkthrough/{item}')[0].decode()); send(item, page(slot % '{}')); self.assertIn('id="find-art"', d.raw(f'/walkthrough/{item}')[0].decode()); self.assertIn('findArt', d.raw(re.search(r'src="(/walkthrough-files/[^"]+)"', d.raw(f'/walkthrough/{item}')[0].decode()).group(1))[0].decode())
 
     def test_ea_where_achievements_come_from(self):
         d = Dashboard('Kay')

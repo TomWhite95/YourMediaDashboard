@@ -819,7 +819,7 @@ def saved():
     except (OSError, ValueError, AttributeError): value = {}
     if not isinstance(value, dict): value = {}
     games, waiting = value.get('games'), value.get('unverified')
-    return {'games': games if isinstance(games, dict) else {}, 'unverified': [x for x in waiting if isinstance(x, str)] if isinstance(waiting, list) else [], 'programs': value['programs'] if isinstance(value.get('programs'), dict) else {}}
+    return {'games': games if isinstance(games, dict) else {}, 'unverified': [x for x in waiting if isinstance(x, str)] if isinstance(waiting, list) else [], 'programs': value['programs'] if isinstance(value.get('programs'), dict) else {}, 'left': value['left'] if isinstance(value.get('left'), dict) else {}}
 
 
 def write(value):
@@ -916,6 +916,14 @@ def turn_on(item, m, program, skip=()):
         write(value); _last.pop(str(item), None)
 
 
+def go_on(item, m, skip):
+    """The guide got a better map, and goes on with the game that was chosen before."""
+    with LOCK:
+        value = saved(); one = value['games'].get(str(item))
+        if not isinstance(one, dict) or not m or one.get('exe') != asked(m)['exe']: raise ValueError('Turn it on first.')
+        one.update(asked(m)); one['skip'] = sorted(set(skip)); one.pop('paused', None); one.pop('seen', None); write(value); _last.pop(str(item), None)
+
+
 def leave_out(item, skip):
     """The matches the owner doesn't want, for a game that is on already."""
     with LOCK:
@@ -954,9 +962,17 @@ def check(m, folder):
 
 def turn_off(item):
     with LOCK:
-        value = saved()
-        if value['games'].pop(str(item), None) is not None: write(value)
+        value = saved(); one = value['games'].pop(str(item), None)
+        if one is not None:
+            left = value.setdefault('left', {}); left.pop(str(item), None)
+            if isinstance(one, dict) and one.get('skip'): left[str(item)] = one['skip'][:5000]
+            value['left'] = dict(list(left.items())[-300:]); write(value)
         _last.pop(str(item), None)
+
+
+def left_out(item):
+    """What the owner said is wrong. Turning it off and on again doesn't bring that back."""
+    value = saved(); one = value['games'].get(str(item)); return list((one or {}).get('skip') or (value.get('left') or {}).get(str(item)) or [])
 
 
 def settled(item):

@@ -205,7 +205,8 @@ class InTheDashboard(unittest.TestCase):
     def test_e_out_of_an_old_guide(self):
         d = self.d; i = d.add('Salt Harbour'); raw = {**chart((1, 2, 3)), 'game': 'Salt Harbour'}; d.api(f'/items/{i}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(Play.page(raw)).decode()}); got = d.api('/maps', {'do': 'take', 'item': i}); self.assertEqual((got['mapped'], got['game']), (3, 'Salt Harbour'))
         self.assertEqual(d.api('/maps/offer?game=Salt%20Harbour')['offer']['mapped'], 3); self.assertIn('Salt Harbour', [m['game'] for m in d.api('/maps/mine')['maps']]); d.api('/maps', {'do': 'wrong', 'game': 'Salt Harbour', 'fact': got['facts'][0]['id']}); self.assertEqual(d.api('/maps?game=Salt%20Harbour')['mapped'], 2)
-        self.assertEqual(d.fails('/maps', {'do': 'take', 'item': 99999})[0], 400); d.api('/maps', {'do': 'drop', 'game': 'Salt Harbour'}); self.assertFalse(d.api('/maps?game=Salt%20Harbour')['known'])
+        self.assertEqual(d.fails('/maps', {'do': 'take', 'item': 99999})[0], 400); d.api('/maps', {'do': 'drop', 'game': 'Salt Harbour'}); again = d.api('/maps?game=Salt%20Harbour'); self.assertEqual((again['known'], again['mapped']), (True, 3))  # what a guide already knows is used without being asked for
+        d.api(f'/items/{i}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(b'<html><body>plain</body></html>').decode()}); d.api('/maps', {'do': 'drop', 'game': 'Salt Harbour'}); self.assertFalse(d.api('/maps?game=Salt%20Harbour')['known'])
 
 
 if __name__ == '__main__': unittest.main()

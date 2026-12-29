@@ -13,7 +13,7 @@ The format is explained in docs/SAVE-MAPS.md.
 import copy, hashlib, json, math, os, re, threading, time, unicodedata
 from pathlib import Path
 
-import noai, playsync as play, savekit
+import noai, playsync as play, savekit, saverows
 
 FOLDER = None  # set by app.py: data/play-maps
 LOCK = threading.RLock()
@@ -421,10 +421,16 @@ def settle(m, fact, n):
 
 # ---------------------------------------------------------------- names from what happened: clues
 
+def file_of(files, place):
+    """The first lines of the source a place belongs to. A save full of numbers can have words in it as well: those are read one way, and the numbers another."""
+    src = files[place['file']] if place['file'] < len(files) else None
+    return {**src, 'format': 'bytes'} if src and place.get('read') and src['format'] not in ('bytes', 'tables') else src
+
+
 def entry(m, files, place, wide=1):
     """A place from the notes, said the way a map does. files: [the first lines of each file's source]."""
     if not place.get('read') and not isinstance(place.get('say'), str): return None
-    src = files[place['file']] if place['file'] < len(files) else None
+    src = file_of(files, place)
     if not src: return None
     n = next((i for i, s in enumerate(m['sources']) if same({k: v for k, v in s.items() if k != 'read'}) == same(src)), None)
     if n is None:
@@ -453,31 +459,6 @@ def entry(m, files, place, wide=1):
 def like_a_switch(p): return p.get('size', 1) == 1 and p['times'] == 1 and str(p['was']) in ('0', 'False', 'not there', 'None') and str(p['now']) not in ('0', 'False', 'gone', 'None')
 
 
-def row_of(sets):
-    """The list that several ticks point into: {tick: place}. Things of one kind are the same distance apart, or a number of times that.
-
-    sets: {tick: [places that look like a switch]}. Only believed when it could hardly be chance.
-    """
-    best = (math.log(1e-4), None)
-    for home in {(p['file'], (p['read'] or {}).get('after'), p.get('key')) for places in sets.values() for p in places if p.get('read')}:
-        mine = {t: [p for p in places if p.get('read') and (p['file'], p['read'].get('after'), p.get('key')) == home] for t, places in sets.items()}; mine = {t: ps for t, ps in mine.items() if ps}
-        if len(mine) < 3: continue
-        for step in range(4, 257):
-            left = {}
-            for t, ps in mine.items():
-                for p in ps: left.setdefault(p['read']['at'] % step, {}).setdefault(t, []).append(p)
-            for hits in left.values():
-                once = {t: ps[0] for t, ps in hits.items() if len(ps) == 1}
-                if len(once) < 3 or len(once) < .6 * len(mine): continue
-                spread = max(p['read']['at'] for p in once.values()) - min(p['read']['at'] for p in once.values())
-                if spread > step * 5000 or spread == 0: continue
-                chance = sum(math.log(max(1e-9, 1 - (1 - 1 / step) ** len(mine[t]))) for t in list(once)[1:]) + math.log(step * 256)  # so many steps and places were tried
-                if chance < best[0]: best = (chance, once, step, mine)
-    if not best[1]: return {}
-    # Something that isn't in the save at all can still have a byte that happens to fit the list, so each one has to stand out by itself as well.
-    return {t: p for t, p in best[1].items() if len(best[3][t]) <= .03 * best[2] or p.get('top')}
-
-
 def clues(m, got, files, links=None, titles=None, raws=None):
     """What a playthrough says about facts without a place. Changes the map; gives the facts that became a match.
 
@@ -495,23 +476,29 @@ def clues(m, got, files, links=None, titles=None, raws=None):
         f = m['facts'].get(aim.get(t['tick']) or '')
         if f and f['places']:
             here = spans(m, f['places'], raws); hits = [p for p in t['places'] if p.get('read') and f'{where_of(files[p["file"]])}@{p["at"] * 8}' in here]
-            if len(hits) == 1: sets[t['tick']] = [{**hits[0], 'top': True, 'anchor': True}]; anchors.add(t['tick'])
-    owners = {}
+            if len(hits) == 1: sets[t['tick']] = [{**p, 'top': p is hits[0], 'anchor': p is hits[0]} for p in t['places'] if p is hits[0] or like_a_switch(p) and p.get('read') and saverows.home_of(p) == saverows.home_of(hits[0]) and abs(p['at'] - hits[0]['at']) < saverows.NEAR]; anchors.add(t['tick'])
+            else: sets[t['tick']] = [{**p, 'top': False} for p in t['places'] if like_a_switch(p)]; anchors.add(t['tick'])  # known, but not seen here: what changed with it may still be its own
+    owners, moment = {}, {t['tick']: (t['at'], t['by']) for t in order}
     for t, ps in sets.items():
-        for p in ps: owners.setdefault((p['file'], p.get('at', p['say'])), set()).add(t)
-    sets = {t: [p for p in ps if p.get('anchor') or len(owners[(p['file'], p.get('at', p['say']))]) == 1] for t, ps in sets.items()}  # two ticks, one place: whose it is can't be said
-    kinds = {t['tick']: m['facts'][aim[t['tick']]]['kind'] if aim.get(t['tick']) else kind_for(about(t['name'])) for t in order if t['tick'] in sets}; rows = {}
+        for p in ps: p['when'] = p.get('when') or moment[t][0]; owners.setdefault((p['file'], p.get('at', p['say'])), set()).add(t)
+    seen = {(p['file'], p.get('at', p['say'])) for t in got['ticks'] for p in t['places']}; loose = [u for u in got.get('unknown', []) if u.get('read') and like_a_switch(u) and (u['file'], u['at']) not in seen]
+    for ps in sets.values():
+        for p in ps: p['shared'] = not p.get('anchor') and len(owners[(p['file'], p.get('at', p['say']))]) > 1  # two ticks, one place: whose it is can't be said
+    kinds = {t['tick']: m['facts'][aim[t['tick']]]['kind'] if aim.get(t['tick']) else kind_for(about(t['name'])) for t in order if t['tick'] in sets}; rows, open_ = {}, set()
     for kind in {*kinds.values(), None}:
-        for t, p in row_of({t: ps for t, ps in sets.items() if kind in (None, kinds[t])}).items(): rows.setdefault(t, p)
+        got_, left = saverows.rows_of({t: ps for t, ps in sets.items() if kind in (None, kinds[t])}, loose, got.get('saves', 0), set(sets) - anchors, kinds, moment); open_ |= left
+        for t, p in got_.items():
+            if rows.setdefault(t, p) is not p and (rows[t]['file'], rows[t]['at']) != (p['file'], p['at']): open_.add(t)
+    rows = {t: p for t, p in rows.items() if t not in open_}
     for t in order:
         if t['tick'] not in sets or t['tick'] in anchors: continue
-        in_row = rows.get(t['tick']); top = in_row or next((p for p in sets[t['tick']] if p.get('top')), None)
+        in_row = rows.get(t['tick']); top = in_row or t['tick'] not in open_ and next((p for p in sets[t['tick']] if p.get('top') and not p['shared']), None)
         if not top: continue
         i = aim[t['tick']] or new_id(m, kinds[t['tick']], about(t['name']))
         spot = entry(m, files, top)
         if not spot or any(spans(m, [spot], raws) & s for s in placed): continue
         if i not in m['facts']: m['facts'][i] = {'name': line(about(t['name']), 160), 'kind': kinds[t['tick']], 'places': []}; aim[t['tick']] = i
-        why = [{'by': t['by'], 'at': int(t['at']), 'of': line(t['name'], 160)}] + ([{'by': 'row', 'at': 0, 'of': f'{len(rows)} of a kind'}] if in_row else [])
+        why = [{'by': t['by'], 'at': int(t['at']), 'of': line(t['name'], 160)}] + ([{'by': 'row', 'at': 0, 'of': f'{len(rows)} of a kind' + (f', {in_row["agree"]} places each' if in_row['agree'] > 1 else '')}] if in_row else [])
         if named := says(top, m['facts'][i]['name']): why.append({'by': 'name', 'at': 0, 'of': named})
         if suggest(m, i, [spot], why, raws): fresh.append(i)
     # A name in the save that fits one thing on the checklist, and nothing else, is a clue as well.
@@ -597,7 +584,7 @@ def probably(m, u, files, rows):
     if type(u.get('at')) is not int or not u.get('read') or u['file'] >= len(files): return '', [], None
     for r in rows:
         s = m['sources'][r['source']]
-        if not one_file(s, files[u['file']]): continue
+        if not one_file(s, file_of(files, u)): continue
         if r['base'] is not None: at = u['at'] - r['base']
         elif (r['after'], r['key']) == (u['read'].get('after'), u.get('key')): at = u['read']['at']
         else: continue

@@ -119,7 +119,7 @@ class EpisodesTest(unittest.TestCase):
         page = self.file(i).read_text(encoding='utf-8'); self.assertNotIn('<script>alert(1)', page); self.assertNotIn('onerror=alert', page); self.assertIn('may contain inaccuracies', page); self.assertNotIn('Game Name', page); self.assertNotIn('SteamGridDB', page); facts = self.guide(i); self.assertEqual((facts['episodes'][0]['title'], facts['episodes'][0]['about'], facts['episodes'][1]['about']), ('Low Water', 'A boat comes in & nobody is aboard.', 'Fog.'))
         self.tick(i, 101, 102, 201); p = self.item(i)['guide_progress']; self.assertEqual((p['episodes'], p['episodes_pct'], p['next'][0]['n'], p['next'][0]['s']), ({'done': 3, 'total': 6}, 50, 2, 2))   # counted from the ticks, not from what the page claims
         self.tick(i, 101, 102, 201, 202); p = self.item(i)['guide_progress']; self.assertEqual((p['next'][0]['date'], p['ended']), (ahead(6), False)); self.assertNotIn('from', p['next'][0])   # no real time, so no moment
-        view = d.raw(f'/walkthrough/{i}')[0].decode(); self.assertIn('id="find-art"', view); self.assertIn('"maze": "7"', view); self.assertIn('=false?', view.replace(' ', ''))
+        view = d.raw(f'/walkthrough/{i}')[0].decode(); self.assertIn('id="find-art"', view); self.assertIn('"maze": "7"', view); self.assertIn('"reads": false', view); self.assertIn('"own": {"can": false', view)
 
     def test_3_newer_list_keeps_ticks_and_art(self):
         d = self.d; i = self.add('Harbour Lights', series_number='2', scope='One season'); d.api('/episodes/save', {'id': '7', 'seasons': [2], 'item': i}); self.assertEqual(self.guide(i)['one'], 'Season 2'); self.tick(i, 201, 203)

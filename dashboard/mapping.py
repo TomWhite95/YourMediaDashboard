@@ -40,7 +40,7 @@ def forget(title=None):
     with gamemap.LOCK:
         d = ways(); keys = [gamemap.key_of(title)] if title else list(d)
         for key in keys:
-            if isinstance(d.get(key), dict): d[key] = {k: v for k, v in d[key].items() if k not in ('news', 'files', 'item', 'skip', 'asked')}
+            if isinstance(d.get(key), dict): d[key] = {k: v for k, v in d[key].items() if k not in ('news', 'files', 'item', 'skip', 'asked', 'sent')}
         if d: keep(d)
 
 
@@ -170,6 +170,54 @@ def no_thanks(item, shared=False):
     guide = GUIDE(item); m = gamemap.load(guide['title']) if guide else None
     if m and shared: change(guide['title'], no='shared ' + (_list['maps'] or {}).get(gamemap.key_of(guide['title']), {}).get('rev', ''))
     elif m: change(guide['title'], no=f'{guide["code"]} {gamemap.rev(m)}')
+
+
+# ---------------------------------------------------------------- how it's getting on
+
+ENOUGH = 5  # so many things that can tick themselves are worth a word to somebody who ticks a guide by hand
+NEW = 3     # so many ticks without a place are worth asking an AI about
+_how = {}
+
+
+def progress(item):
+    """What the learning has come to, for the line above the guide: {'ticks', 'worked' (how many of those have a place now), 'hand' (how many
+    things could tick themselves in a guide that can't read a save yet, once that's enough), 'ask' (whether an AI has something new to work with)}."""
+    try: guide = GUIDE(item)
+    except (OSError, TypeError, KeyError): guide = None
+    if not guide: return {'ticks': 0, 'worked': 0, 'hand': 0, 'ask': False}
+    stamp = lambda f: (lambda x: x.stat().st_mtime_ns if x.is_file() else 0)(f); now = learn.state(item) or {}; key = (stamp(guide['file']), stamp(gamemap.file(guide['title'])), stamp(_file()), now.get('saves'), now.get('ticks'))
+    if _how.get(item, (None,))[0] == key: return _how[item][1]
+    m = gamemap.load(guide['title']); done = learn.ticks_of(item); here = way(guide['title']); can = set()
+    if m: placed = gamemap.ticks(m); can = {i for i, r in links_for(guide, m).items() if play.could(play.rule(r, m['facts']), placed)}
+    own = play.guide_map(guide['file']); can |= set(play.covers(own)) if own else set()
+    left = [i for i in done if i not in can]; new = set(left) - set((here.get('sent') or {}).get(guide['code']) or [])
+    hand = len(can) if b'SaveSync' not in guide['raw'] and not own else 0
+    if hand < ENOUGH or here.get('no') == f'{guide["code"]} {gamemap.rev(m)}': hand = 0
+    out = {'ticks': len(done), 'worked': len(done) - len(left), 'hand': hand, 'ask': len(new) >= NEW and not now.get('blind') and bool(own or done)}
+    _how[item] = (key, out); return out
+
+
+def sent(item):
+    """An AI got everything learnt so far, or its owner would rather not. It's offered again when there's something new."""
+    guide = GUIDE(item)
+    if guide: had = way(guide['title']).get('sent') or {}; had[guide['code']] = learn.ticks_of(item)[-3000:]; change(guide['title'], sent=dict(list(had.items())[-6:]))
+
+
+def wrong(item, i):
+    """The owner says this shouldn't have ticked itself. A place that was only learnt from play is thrown away. One that somebody checked stays: it may be right for everybody else."""
+    guide = GUIDE(item)
+    if not guide: return
+    with gamemap.LOCK:
+        m = gamemap.load(guide['title']); f = ((way(guide['title']).get('links') or {}).get(guide['code']) or {}).get(i)
+        if m and isinstance(f, str) and (m['facts'].get(f) or {}).get('sure') == 'twice' and m['facts'][f]['places']: gamemap.save(gamemap.not_there(m, f))
+
+
+def known(item):
+    """The map of a game somebody has a guide for. One that its guide brings is used without being asked for."""
+    guide = GUIDE(item)
+    if not guide or gamemap.load(guide['title']): return False
+    try: take(guide); return True
+    except (ValueError, OSError): return False
 
 
 # ---------------------------------------------------------------- for making a guide

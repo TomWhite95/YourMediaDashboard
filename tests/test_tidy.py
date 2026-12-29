@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Issue 80: learning where a game keeps several places for one thing, and the strip above a guide. Run: python tests/test_tidy.py"""
+import base64, json, os, random, struct, sys, time, unittest
+from pathlib import Path
+
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent / 'dashboard')]
+import gamemap as G, playsync as P, savekit as K, saverows as R, undo as U
+import test_learn as Learn, test_maps as X, test_play as Play, test_remake as Own
+
+
+class Quests:
+    """A list the way Shadow of Mordor has one: rows of 23 bytes. Finishing a quest flips some places in its row, and may open up others."""
+    def __init__(self, seed, done=(0, 10, 14), opens=(4, 8, 16), noise=40, words=False):
+        self.r = random.Random(seed); self.done, self.opens, self.noise = done, opens, noise; self.clock, self.bag = 100, []
+        self.rows = [bytearray((b'\0\x0c' * 9)[:18] + b'\0' + self.r.randbytes(4)) for _ in range(200)]; self.world, self.rock = bytearray(self.r.randbytes(9000)), self.r.randbytes(5000)
+        self.words = b'\0\1'.join(f'Mission {a} {b} completed'.encode() for a in ('Forest', 'Harbour', 'Mountain', 'Castle', 'River', 'Desert') for b in ('North', 'South', 'East', 'West', 'Tower', 'Gate')) if words else b''  # a file full of numbers can have words in it as well
+        if words: self.world, self.rock = bytearray(x % 9 for x in self.world), bytes(x % 5 for x in self.rock)
+
+    def play(self):
+        self.clock += 300 + self.r.randrange(60)
+        for _ in range(self.noise): self.world[self.r.randrange(9000)] = self.r.randrange(9 if self.words else 256)
+        for _ in range(self.r.randrange(3)): self.bag.insert(self.r.randrange(len(self.bag) + 1), self.r.randrange(1000, 9999))
+
+    def flip(self, n, places):
+        for c in places: self.rows[n][c] = 1
+
+    def raw(self):
+        part = lambda tag, b: tag + struct.pack('<I', len(b)) + b
+        return b'MADEUPSV\1\0\0\0' + part(b'CLCK', struct.pack('<Qff', self.clock, self.r.uniform(-9, 9), self.r.uniform(-9, 9))) + part(b'BAGS', b''.join(struct.pack('<HHI', x, 1, 0) for x in self.bag)) + part(b'NAME', self.words) + part(b'ROCK', self.rock) + part(b'QSTD', b''.join(map(bytes, self.rows))) + part(b'WRLD', bytes(self.world)) + b'ENDS'
+
+
+class Learning(unittest.TestCase):
+    def playthrough(self, seed, quests=30, others=10, unticked=0, go=1, **shape):
+        """(right, wrong) after a playthrough. others: things ticked that the save knows nothing about. go: so many quests between two saves."""
+        c = Learn.Playing('test_a_whole_playthrough'); c.setUp(); self.addCleanup(c.doCleanups); g, r, N = Quests(seed, **shape), random.Random(seed), Learn.N; c.begin(g.raw()); m = G.blank('Made Up')
+        pick = r.sample(range(200), quests + unticked); todo = [('quest', q) for q in pick[:quests]] + [('other', i) for i in range(others)] + [('quiet', q) for q in pick[quests:]] + [('', 0)] * quests; r.shuffle(todo); left = [q for k, q in todo if k in ('quest', 'quiet')]; wait = []
+        for n, (k, q) in enumerate(todo):
+            g.play()
+            if k in ('quest', 'quiet'):
+                left.remove(q); g.flip(q, g.done)
+                for x in r.sample(left, min(len(left), r.randrange(3))) if g.opens else (): g.flip(x, g.opens)
+            if k == 'quest': wait.append((f'q-{q}', f'Quest number {q}'))
+            if k == 'other': wait.append((f'x-{q}', f'{r.choice(["Kill 20 of them", "Win the long race", "A quest of another sort"])} {q}'))
+            if go > 1 and 0 < sum(w[0][0] == 'q' for w in wait) < go and n < len(todo) - 1: continue
+            c.save(g.raw())
+            for w in wait: c.tick(*w, by='steam' if r.random() < .3 else 'hand')
+            wait = []
+            if n % 12 == 11 or n == len(todo) - 1:
+                files = [K.source(f) for f in K.get(N.to_token(1))['files']]; raw = c.file.read_bytes(); G.clues(m, N.notes(1), files, raws={G.where_of(files[0]): raw}); m = G.check(m)
+        if shape.get('words'): self.assertEqual(files[0]['format'], 'lines')  # and its places still have to be read as numbers
+        right = wrong = 0; start = raw.index(b'QSTD') + 8
+        for i, f in m['facts'].items():
+            if not f['places']: continue
+            at = {a for s in P.explain(G.as_reader(m, {i: f['places']}))['sources'] for _, _, a, _ in P.spots(P.unpack(raw, s['unpack']), s)}; q = int(f['name'].split()[-1])
+            if f['name'].startswith('Quest number') and at and at <= {(start + q * 23 + c) * k for c in g.done for k in (1, 8)}: right += 1
+            else: wrong += 1
+        return right, wrong
+
+    def test_several_places_for_one_quest(self):
+        for seed in (3, 8):
+            right, wrong = self.playthrough(seed); self.assertEqual(wrong, 0, seed); self.assertGreaterEqual(right, 20, seed)
+        right, wrong = self.playthrough(5, done=(0, 4, 10, 14), opens=(), words=True); self.assertEqual(wrong, 0); self.assertGreaterEqual(right, 20)
+
+    def test_never_a_guess(self):
+        self.assertEqual(self.playthrough(4, unticked=6)[1], 0)  # some quests are never ticked
+        self.assertEqual(self.playthrough(6, go=3), (0, 0))      # three quests between two saves: which is which can't be said
+
+    def test_which_comes_last(self):
+        """In a row that has "can be done" as well as "is done", being done is what comes last."""
+        when = {n * 20 + 3: n for n in range(1, 9)} | {n * 20 + 9: n + r for n, r in zip(range(1, 9), (3, 1, 5, 2, 4, 6, 2, 3))}; self.assertEqual((R.earlier(23, 29, 20, when), R.earlier(29, 23, 20, when)), (1, -1)); self.assertEqual(R.earlier(23, 29, 20, {23: 1, 29: 2}), 0)
+
+    def test_taking_back_one(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as t:
+            U.FOLDER = Path(t); names = ['a-1', 'a-2', 'b-1']; now = {'k': json.dumps({'done': {'mine': 1, 'a-1': 5, 'a-2': 6}, 'list': ['x', 'a-1', 'a-2']})}
+            U.note(1, 'T', {'k': json.dumps({'done': {'mine': 1}, 'list': ['x']})}, now, names); after = {'k': json.dumps({**json.loads(now['k']), 'more': {'b-1': True}})}; U.note(1, 'T', now, after, names)
+            self.assertEqual([x['id'] for x in U.recent(1, 'T', {})], ['b-1', 'a-2', 'a-1']); self.assertEqual([x['id'] for x in U.recent(1, 'T', {}, ['b-1'])], ['a-2', 'a-1'])
+            got, found = U.untick(1, 'T', after, 'a-1'); self.assertTrue(found); self.assertEqual(json.loads(got['k']), {'done': {'mine': 1, 'a-2': 6}, 'list': ['x', 'a-2'], 'more': {'b-1': True}})
+            got, found = U.untick(1, 'T', got, 'b-1'); self.assertTrue(found); self.assertNotIn('b-1', got['k']); self.assertEqual(U.untick(1, 'T', got, 'mine'), (got, False)); got, many = U.take_back(1, 'T', got); self.assertEqual((json.loads(got['k'])['done'], many), ({'mine': 1}, 1))
+            U.note(2, 'T', {}, {'k': json.dumps({'done': {'a-1': 1, 'a-2': 1}, 'v': 1})}, names); got, found = U.untick(2, 'T', {'k': json.dumps({'done': {'a-1': 1, 'a-2': 1}, 'v': 1})}, 'a-2'); self.assertEqual((json.loads(got['k'])['done'], found), ({'a-1': 1}, True))  # everything came in one go
+
+
+class InTheDashboard(X.InTheDashboard):
+    test_a_without_ai = test_b_with_ai = test_c_a_better_map_is_offered_once = test_d_mapping_asks_and_playing_does_not = test_e_out_of_an_old_guide = test_f_somebody_knows_more = None
+
+    def put(self, i, page): self.d.api(f'/items/{i}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(page).decode()})
+
+    def test_the_strip(self):
+        d = self.d; full = G.check({**self.shared, 'facts': {**self.shared['facts'], 'side/kite': {'name': 'A kite', 'kind': 'side', 'places': [[0, 'mission', 4]]}, 'side/owl': {'name': 'Find the owl', 'kind': 'side', 'places': [[0, 'mission', 21]]}}}); d.api('/maps', {'do': 'paste', 'game': 'Paper Comets', 'text': json.dumps(self.shared)})
+        rows = d.api('/build/map?game=Paper%20Comets')['rows'] + d.api('/build/read', {'game': 'Paper Comets', 'what': 'list', 'text': 'Kite - A kite\nOwl - Find the owl'})['rows']; made = d.api('/build/make', {'game': 'Paper Comets', 'type': 'completionist', 'voice': 'epic', 'rows': rows}); i = d.add('Paper Comets'); self.put(i, made['html'].encode()); play = lambda **b: d.api(f'/items/{i}/play', b or None)
+        page = d.raw(f'/walkthrough/{i}')[0].decode(); self.assertIn('id="strip-options"', page); self.assertIn('/static/guidebar.css?look=', page); self.assertEqual(page.count('role="status"'), 2)  # one line, and the short messages
+        css = lambda q: d.raw('/static/guidebar.css?' + q)[0].decode(); light, dark, plum = css('look=creator&mode=light'), css('look=creator&mode=dark'), css('look=7a3b69-f3eef8&mode=light'); self.assertIn('background:#2e463a', dark); self.assertNotIn('.win,.opts{border:1px solid #e8e9df;background:#fffcf6', dark); self.assertNotIn('#2e463a', plum); self.assertIn('#2e463a', light)
+        away = {'X-Forwarded-For': '100.64.0.9'}; got = json.loads(d.raw(f'/api/items/{i}/play', {'do': 'check'}, headers=away)[0]); self.assertEqual((sum(x['value'] for x in got['matches']), got['place']), (2, ''))  # from a phone too, and it isn't told where the game is
+        ids = {x['name']: x['id'] for x in got['matches']}; play(do='on', skip=[ids['The 1 comet']]); self.assertEqual(set(play()['items']), {ids['The 2 comet']}); play(do='off'); self.assertEqual(play(do='check')['skip'], [ids['The 1 comet']]); play(do='on', skip=[ids['The 1 comet']])
+        # one that ticked wrong: it unticks, and stays that way
+        key = made['code'] + '-tracker-v1'; two = ids['The 2 comet']; before, after = ({key: json.dumps({'done': x})} for x in ({'mine': 1}, {'mine': 1, two: 2})); d.api(f'/items/{i}/guide-progress', {'storage': after, 'progress': {'mode': 'game', 'core': None, 'optional': None, 'episodes': None, 'core_pct': 1, 'gamerscore': {'earned': 1, 'total': 10}, 'achievements': [{'id': two, 'title': 'x', 'points': 1}]}, 'play': True})
+        play(do='did', before=before, after=after); last = play(do='last')['ticks']; self.assertEqual([(x['id'], x['name']) for x in last], [(two, 'The 2 comet')]); self.assertEqual(play(do='wrong', id=two), {'unticked': True}); now = play(); self.assertEqual((now['on'], now['items']), (True, {})); self.assertEqual(play(do='last')['ticks'], [])
+        self.assertEqual(d.fails(f'/items/{i}/play', {'do': 'wrong', 'id': 'nothing'})[0], 400); self.assertEqual(d.fails(f'/items/{i}/play', {'do': 'unlearn'}, headers=away)[0], 403); self.assertEqual(d.fails(f'/items/{i}/play', {'do': 'map', 'text': '{}'}, headers=away)[0], 403)
+        # more is ready: only the new ones, and it goes on ticking whatever the answer is
+        self.assertEqual(d.fails(f'/items/{i}/play', {'do': 'more'})[0], 400); d.api('/maps', {'do': 'paste', 'game': 'Paper Comets', 'text': json.dumps(full)}); self.assertEqual(play()['better'], 2); new = play(do='more')['matches']; self.assertEqual(sorted(x['name'].split(' - ')[0] for x in new), ['Kite', 'Owl']); self.assertTrue(play()['on'])
+        self.g.done = {1, 2, 4, 21}; self.write(); owl = next(x['id'] for x in new if x['name'].startswith('Owl')); play(do='add', skip=[owl]); now = play(); self.assertEqual((now['on'], now['better']), (True, 0)); self.assertTrue(Learn.T_until(lambda: any(x['name'].startswith('Kite') and play()['items'].get(x['id']) for x in new))); now = play(); self.assertNotIn(owl, now['items']); self.assertNotIn(two, now['items'])
+        self.assertEqual(d.fails(f'/items/{i}/play', {'do': 'add', 'skip': []})[0], 400)
+
+    def test_ticked_by_hand(self):
+        """Enough is known about the game, but its guide can't read a save. It's said, and there's a way to one that can, without AI."""
+        d = self.d; i = d.add('Hand Comets'); page = Own.guide(); start = page.index(b'<script type="application/json" id="play-sync"'); page = page[:start] + page[page.index(b'</script>', start) + 9:]; self.put(i, page.replace(b'SaveSync', b'Other')); play = lambda **b: d.api(f'/items/{i}/play', b or None)
+        now = play(); self.assertEqual((now['follows'], now['ready'], now['ask']), (False, 0, False)); m = X.game_map(range(1, 7), 'Comet {}'); d.api('/maps', {'do': 'paste', 'game': 'Hand Comets', 'text': json.dumps({**m, 'game': 'Hand Comets'})}); ways = d.data / 'play-maps/ways/ways.json'; ways.parent.mkdir(parents=True, exist_ok=True); had = json.loads(ways.read_text()) if ways.is_file() else {}
+        ways.write_text(json.dumps({**had, G.key_of('Hand Comets'): {'links': {'pc': {f'pc-ach-{n:04}': f'story/comet-{n}' for n in range(1, 7)}}}}))  # as it is written down when what was ticked is worked out
+        self.assertEqual(play()['ready'], 6)
+        got = d.api('/remake', {'item': i, 'do': 'count', 'out': [], 'anyway': [], 'add': []}); self.assertGreaterEqual(got['auto'], 5); d.api('/remake', {'item': i, 'do': 'build', 'out': [], 'anyway': [], 'add': [], 'voice': 'own'}); self.assertGreaterEqual(len(play(do='check')['matches']), 5)
+        self.put(i, page.replace(b'SaveSync', b'Other')); d.api('/maps', {'do': 'no', 'item': i}); self.assertEqual(play()['ready'], 0)
+
+
+if __name__ == '__main__': unittest.main(verbosity=2)
