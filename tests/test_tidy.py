@@ -110,5 +110,21 @@ class InTheDashboard(X.InTheDashboard):
         got = d.api('/remake', {'item': i, 'do': 'count', 'out': [], 'anyway': [], 'add': []}); self.assertGreaterEqual(got['auto'], 5); d.api('/remake', {'item': i, 'do': 'build', 'out': [], 'anyway': [], 'add': [], 'voice': 'own'}); self.assertGreaterEqual(len(play(do='check')['matches']), 5)
         self.put(i, page.replace(b'SaveSync', b'Other')); d.api('/maps', {'do': 'no', 'item': i}); self.assertEqual(play()['ready'], 0)
 
+    def test_how_each_game_is_doing_and_what_an_ai_gives_back(self):
+        d = self.d; d.api('/maps', {'do': 'paste', 'game': 'Paper Comets', 'text': json.dumps(self.shared)}); i = d.add('Paper Comets'); away = {'X-Forwarded-For': '100.64.0.9'}; play = lambda **b: d.api(f'/items/{i}/play', b or None); got = lambda n=i: (d.api(f'/maps/games?item={n}')['games'] or [None])[0]
+        self.assertIsNone(got())  # no guide yet
+        rows = d.api('/build/map?game=Paper%20Comets')['rows'] + d.api('/build/read', {'game': 'Paper Comets', 'what': 'list', 'text': 'Kite - A kite\nOwl - Find the owl\nBell - Ring it'})['rows']; made = d.api('/build/make', {'game': 'Paper Comets', 'type': 'completionist', 'voice': 'epic', 'rows': rows}); self.put(i, made['html'].encode())
+        ids = [a['id'] for a in Own.D.block(made['html'].encode(), 'guide-data')['achievements']]; old = json.loads(P.SLOT.search(made['html'].encode()).group(1)); auto = set(P.covers(P.understand(old))); new = [x for x in ids if x not in auto]; can = len(auto)
+        now = got(); self.assertEqual((now['state'], now['auto'], now['total'], now['on'], now['can']), ('off', can, len(ids), False, True)); hand = d.add('By Hand'); page = Own.guide(); start = page.index(b'<script type="application/json" id="play-sync"'); page = page[:start] + page[page.index(b'</script>', start) + 9:]; self.put(hand, page.replace(b'SaveSync', b'Other')); self.assertEqual((got(hand)['state'], got(hand)['auto']), ('hand', 0))
+        self.assertLessEqual({'Paper Comets', 'By Hand'}, {x['title'] for x in d.api('/maps/games')['games']}); self.assertFalse(json.loads(d.raw('/api/maps/games', headers=away)[0])['here'])
+        play(do='check'); play(do='on', skip=[], learn=True); now = got(); self.assertEqual((now['state'], now['auto']), ('learning', can))
+        # what an AI gives back has to have everything that was in the old one, and only what's new is looked at
+        full = G.check({**self.shared, 'facts': {**self.shared['facts'], 'side/kite': {'name': 'A kite', 'kind': 'side', 'places': [[0, 'mission', 4]]}, 'side/owl': {'name': 'Find the owl', 'kind': 'side', 'places': [[0, 'mission', 21]]}}}); block = lambda links: json.dumps(G.block(full, links, {k: k for k in links})); more = {**old['links'], new[0]: 'side/kite', new[1]: 'side/owl'}
+        ask = lambda text, **k: d.fails(f'/items/{i}/play', {'do': 'got', 'text': text}, **k); self.assertEqual([ask(block(more), headers=away)[0], ask('no map here')[0], ask('{"version": 3}')[0]], [400] * 3); self.assertIn('leaves out 1 that ticks itself', str(ask(block(dict(list(more.items())[1:])))))
+        self.assertEqual(d.fails(f'/items/{i}/play', {'do': 'add', 'skip': []})[0], 400)  # nothing was looked at so far
+        self.assertEqual({x['id'] for x in play(do='got', text='Here you go:\n```json\n' + block(more) + '\n```')['matches']}, set(new[:2])); self.assertEqual(got()['auto'], can); play(do='add', skip=[new[1]]); now = got(); self.assertEqual((now['auto'], now['on'], now['state']), (can + 1, True, 'learning'))
+        play(do='off'); self.assertEqual(play(do='got', text=block(more)), {'off': True}); self.assertEqual((got()['state'], play()['on']), ('off', False))  # not on: it goes in, and turning it on asks the usual question
+        d.api('/maps', {'do': 'drop', 'game': 'Paper Comets'})
+
 
 if __name__ == '__main__': unittest.main(verbosity=2)

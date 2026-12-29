@@ -96,6 +96,20 @@ The strip above a guide says one thing at a time: the most pressing one. If ther
 
 Everything else is under **Options**: switches for **Ticks itself** and **Learns while I play**, **Something ticked wrong**, **Make my own version**, and **Art and colours**. In a guide you tick by hand, **Make it tick itself** takes the place of the switch. It works the same on your phone. Only choosing the game, pasting something from your AI and deleting what was learnt need the PC you play on.
 
+**Ask my AI** opens a page with three steps. Give your AI the one file and the message, save the file it gives you and add it there, then check the new ones. Your ticks and your guide stay as they are. If your AI left out something that ticks itself now, your dashboard doesn't use it and tells you what to ask for. It uses some of your own AI plan.
+
+**Guides → What ticks itself** lists your games, with how much of each guide ticks itself:
+
+| It says | What it means |
+|---|---|
+| **2 ready** | There's something to add. Open the guide |
+| **Learning** | It's watching while you play. Nothing to do |
+| **On** | It ticks itself, and learns nothing new |
+| **Off** | It can tick itself, once you turn it on |
+| **By hand** | You tick it yourself |
+
+Pick a game to see more. Everything you may never need is under **Advanced** there.
+
 ## Guides that tick themselves (experimental)
 A guide can read your game's save and tick what you've done. **This is experimental, so download a backup first. It's new and may have bugs.** It's for games on this PC that you play alone, or online with friends when the game has no anti-cheat.
 

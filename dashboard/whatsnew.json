@@ -13,6 +13,11 @@
    "Making your own is two choices: without AI, or with it. Everything else is in a short list underneath.",
    "“A finished guide is waiting” is gone from your home page. Your dashboard only looks in Downloads and on your Desktop while Add one I already have is open, and leaves out guides your games have already."
   ]},
+  {"name": "Ask my AI, and What ticks itself", "points": [
+   "Ask my AI has its own page with three steps: give your AI one file, add what it gives you back, and check the new ones. If it leaves out something that ticks itself now, it isn’t used, and you’re told what to ask for.",
+   "What ticks itself is a list of your games now: how much of each one ticks itself, and whether there’s something for you to do.",
+   "Everything else about a game is on its own page, under Advanced: the full list, renaming, taking out a wrong one, sharing, and whether it may ask you about new things."
+  ]},
   {"name": "Learning while you play (experimental)", "points": [
    "It now works in games that keep several places for one thing, such as Middle-earth: Shadow of Mordor. Before, it never got anywhere there.",
    "It learns whether you tick just before the game saves or just after, so it can tell apart things you do right after each other.",

@@ -883,14 +883,20 @@ def remember(title, program):
 def remembered(title): return [x for x in saved()['programs'].get(' '.join(re.findall(r'\w+', str(title or '').lower()))[:150], []) if isinstance(x, str) and Path(x).is_file()]
 
 
-def new_map(file, text):
-    """Put a map that came by itself into a guide's file, in the place of the old one. ValueError, in plain words, when it can't be used."""
+def pasted(text):
+    """A map that came by itself, from an AI. ValueError, in plain words, when it can't be used."""
     text = str(text or ''); start, end = text.find('{'), text.rfind('}')
     if start < 0 or end < start: raise ValueError('There is no map in that. It starts with { and ends with }.')
     try: raw = json.loads(text[start:end + 1])
     except (ValueError, RecursionError) as error: raise ValueError(f'That isn’t complete, or has a typing mistake in it: {error}. Copy it again, or ask your AI for it once more.'[:300]) from None
     try: explain(raw)
     except Bad as why: raise ValueError(f'That map has a mistake: {why}. Tell your AI, and paste the new one.') from None
+    return raw
+
+
+def new_map(file, text):
+    """Put a map that came by itself into a guide's file, in the place of the old one."""
+    raw = pasted(text)
     page = file.read_bytes(); found = SLOT.search(page)
     if not found: raise ValueError('This guide has no place for a map yet.')
     fresh = b'\n' + json.dumps(raw, ensure_ascii=False).replace('<', '\\u003c').encode() + b'\n'; part = file.with_name(file.name + '.part'); part.write_bytes(page[:found.start(1)] + fresh + page[found.end(1):]); os.replace(part, file)

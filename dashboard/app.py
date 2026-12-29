@@ -2491,6 +2491,26 @@ class App(BaseHTTPRequestHandler):
       if shelf.plain(attrs.get('status'))==shelf.plain(move[0]):attrs['status']=move[1];moved+=1;c.execute('UPDATE items SET attrs=? WHERE id=?',(json.dumps(attrs,ensure_ascii=False),row['id']))
   PROFILE.save({'statuses':own,'status_look':look});self.result({'profile':{**PROFILE.public(),**art_keys()},'moved':moved});return True
  CHECKING={}
+ def map_learnt(self,item_id):
+  """What an AI worked out belongs to the game, so its other guides get it too."""
+  try:mapping.take(guide_of(item_id))
+  except (ValueError,OSError):pass
+ COUNTED={}
+ def standing(self,row):
+  """How one game's guide is doing: how much of it ticks itself, and whether there's something to do. For the pages What ticks itself and Ask my AI."""
+  item=row['id'];file=guide_file(row);chart=playsync.guide_map(file);follows=steam.guide_map(file) if PROFILE.on('achievements') else None;live=bool(follows) and watching(follows);why=ruled(item) if chart else ''
+  chart=None if why or chart and playsync.refused(chart) else chart;on=bool(chart and playsync.choice(item,chart));now=learn.state(item);learning=bool(now and not now['off'] and not now['blind'] and learn.ALLOWED());how=mapping.progress(item)
+  more=0 if why else mapping.better(item) or (mapping.newer(row['title']) if chart else 0) or how['hand'];auto=total=0
+  if chart or live:
+   key=(str(file),file.stat().st_mtime_ns,live,tuple(playsync.left_out(item)))
+   if self.COUNTED.get(item,(None,))[0]!=key:
+    try:
+     g=remake.Guide(file.read_bytes());rows,_=remake.picked(g,[]);links=remake.links_of(g,rows) if chart else {};out=set(key[3]);got=(sum(r['id'] in links and r['id'] not in out or live and bool(r.get('api')) for r in rows),len(rows))
+    except (ValueError,KeyError,TypeError,OSError):got=(len(playsync.covers(chart)) if chart else len(follows['achievements']),0)
+    self.COUNTED[item]=(key,got)
+   auto,total=self.COUNTED[item][1]
+  return {'id':item,'title':row['title'],'auto':auto,'total':total,'more':more,'learning':learning,'on':on or live,'can':bool(chart),'left':how['ticks']-how['worked'],'reads':bool(chart),
+   'state':'ready' if more else 'off' if chart and not on and not live else 'learning' if learning else 'on' if on or live else 'hand'}
  def play_check(self,item_id,chart,do,d):
   """Which program it is, what the save says about each match, and only then: on. more, add: only what the guide gets on top of that."""
   full=None
@@ -2510,12 +2530,25 @@ class App(BaseHTTPRequestHandler):
    if wait['program'] is None:playsync.leave_out(item_id,skip)
    else:playsync.turn_on(item_id,chart,wait['program'],skip);self.go_on_learning(item_id,chart,wait['program'],d.get('learn') is not False)
    self.CHECKING.pop(item_id,None);return {'on':True}
+  if do=='got':
+   # What an AI gave back for a guide that reads the save already. Only what's new is looked at, and nothing may get lost.
+   if not self.at_this_pc():raise ValueError(self.NEEDS_PC)
+   raw=playsync.pasted(d.get('text'));guide=guide_of(item_id);names={**mapping.titles_of(guide['raw']),**{k:v for k,v in chart['names'].items() if v}};fresh=playsync.understand(raw)
+   lost=set(playsync.covers(chart))-set(playsync.covers(fresh))-set(playsync.left_out(item_id))
+   if lost:raise ValueError(f'It leaves out {len(lost)} that tick{"s itself" if len(lost)==1 else " themselves"} now. Ask your AI: “Give me the complete map again, with everything that was in it already.”')
+   if not known or playsync.asked(fresh)['exe']!=known.get('exe'):
+    with LOCK:playsync.put_map(guide['file'],raw)
+    playsync.turn_off(item_id);self.map_learnt(item_id);return {'off':True}
+   have={*playsync.covers(chart),*((playsync.look(item_id,chart) or {}).get('items') or ())};rows=[{**r,'name':r['name'] or names.get(r['id'],'')} for r in playsync.check(fresh,known['folder']) if r['id'] not in have]
+   self.CHECKING[item_id]={'mark':'got','program':None,'single':False,'ids':{r['id'] for r in rows},'full':raw};return {'matches':rows}
   if do=='add':
    wait=self.CHECKING.get(item_id);guide=guide_of(item_id)
-   if not wait or not wait.get('full') or not guide or wait['mark']!='more '+gamemap.rev(gamemap.load(guide['title']) or {'sources':[],'facts':{}}):raise ValueError('It has to look at your save again first.')
+   if not wait or not wait.get('full') or not guide or wait['mark']!='got' and wait['mark']!='more '+gamemap.rev(gamemap.load(guide['title']) or {'sources':[],'facts':{}}):raise ValueError('It has to look at your save again first.')
    skip=[x for x in (d.get('skip') if isinstance(d.get('skip'),list) else []) if isinstance(x,str) and x in wait['ids']]
    with LOCK:playsync.put_map(guide['file'],wait['full'])
-   playsync.go_on(item_id,playsync.guide_map(guide['file']),[*playsync.left_out(item_id),*skip]);self.CHECKING.pop(item_id,None);return {'on':True}
+   playsync.go_on(item_id,playsync.guide_map(guide['file']),[*playsync.left_out(item_id),*skip])
+   if self.CHECKING.pop(item_id)['mark']=='got':self.map_learnt(item_id)
+   return {'on':True}
   if do=='more':
    if known is None:known=playsync.choice(item_id,old)
    folder=known['folder'];have={*playsync.covers(old),*((playsync.look(item_id,old) or {}).get('items') or ())};rows=[r for r in playsync.check(chart,folder) if r['id'] not in have]
@@ -2617,7 +2650,7 @@ class App(BaseHTTPRequestHandler):
    if not chart:self.error('That game has no guide that can read its save.',404);return True
    d=self.BODY;do=d.get('do')
    if do=='off':playsync.turn_off(item_id);learn.rest(item_id)
-   elif do in ('check','on','matches','more','add'):self.result(self.play_check(item_id,chart,do,d));return True
+   elif do in ('check','on','matches','more','got','add'):self.result(self.play_check(item_id,chart,do,d));return True
    elif do=='choose':
     if not here:self.error(self.NEEDS_PC,403);return True
     if playsync.refused(chart):raise ValueError(playsync.WHY_NOT)
@@ -2866,6 +2899,9 @@ class App(BaseHTTPRequestHandler):
     with db() as c:mine=next((r['id'] for r in c.execute("SELECT id,title FROM items WHERE type='games' AND walkthrough_dir IS NOT NULL ORDER BY id") if gamemap.key_of(r['title'])==gamemap.key_of(game)),None)
     if mine and (g:=guide_of(mine)) and not ((chart:=playsync.guide_map(g['file'])) and playsync.refused(chart)):mapping.known(mine)
     self.result({**mapping.told(game),'offer':mapping.offer(game,guides.one_line(get('platform'),60),get('look')=='1')});return True
+   if part=='games':
+    with db() as c:rows=c.execute("SELECT * FROM items WHERE type='games' AND walkthrough_dir IS NOT NULL ORDER BY title COLLATE NOCASE").fetchall()
+    self.result({'games':[self.standing(r) for r in rows if (get('item') in ('',str(r['id']))) and (f:=guide_file(r)) and f.is_file()],'here':self.at_this_pc()});return True
    if part=='offer':self.result({'offer':None if fairplay.look(game,0,[])[0]=='no' else mapping.offer(game,guides.one_line(get('platform'),60))});return True
    if part=='waiting':self.result({'games':mapping.waiting() if self.at_this_pc() else []});return True
    if part=='mine':self.result({'maps':mapping.mine()});return True

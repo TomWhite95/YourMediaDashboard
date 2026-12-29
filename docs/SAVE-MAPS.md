@@ -15,10 +15,10 @@ It's experimental: it's new and may have bugs, so download a backup first, and c
 
 ## Where names come from
 
-Open **Guides → What ticks itself** to see what's known about a game. There are two ways, for each game:
+Open **Guides → What ticks itself** to see how each of your games is doing, and pick one to see more. Under **Advanced**, **Everything it knows** has the full list, where you can rename things or take out a wrong one.
 
-- **Just playing** never asks anything. Names come from what you tick, from Steam and RetroAchievements unlocks, from names in the save itself, and from lists: if five missions are stored the same way, the sixth is too.
-- **Mapping** may ask, after you've played: "3 new things happened. Know what they were?" Pick from a short list, or skip.
+- **It never asks you anything**, unless you want it to. Names come from what you tick, from Steam and RetroAchievements unlocks, from names in the save itself, and from lists: if five missions are stored the same way, the sixth is too.
+- **Ask me about new things**, also under **Advanced**, is for helping it along. After you've played, it may ask: "3 new things happened. Know what they were?" Pick from a short list, or skip.
 
 A save from a finished game helps too: everything in it is done, so a suggestion that says otherwise was wrong.
 
@@ -37,10 +37,11 @@ It helps to tick things soon after you do them, and always the same way: just af
 ## Getting one, and sharing yours
 
 - **From others.** The [maps people shared](../maps) come from this project's page on GitHub, and only the checked ones are offered.
-- **From a guide.** **Take the save map from this guide** gets it out of a guide that reads a save already.
-- **From your AI.** **Copy the request for my AI** gets you a checklist with proper names. It doesn't need your save.
+- **From a guide.** What a guide of yours knows is used by itself. **Add what its guide knows** does it again, for one you changed.
+- **From your AI.** **Ask my AI**, above a guide, has your AI work on what your dashboard couldn't place. **Let my AI fill in the names** gets you a checklist with proper names, and doesn't need your save.
+- **From a friend.** **Add a file somebody sent you** joins it with what you have.
 - **Two maps of one game** are joined. The same place with the same meaning makes both surer. If they disagree, both are kept and neither ticks, until your save tells them apart.
-- **Sharing.** **Make the file** gives you a file with names and places, and nothing from your save. Then you add it to a page on GitHub yourself. Nothing is ever shared by itself, and everybody who worked on a map stays named in it.
+- **Sharing.** **Share what's been worked out** gives you a file with names and places, and nothing from your save. Then you add it to a page on GitHub yourself. Nothing is ever shared by itself, and everybody who worked on a map stays named in it.
 
 A guide carries its own copy of what it uses, so it works anywhere and never changes by itself. If the map gets better, the guide says so once, and you choose. The matches are always checked against your own save first.
 

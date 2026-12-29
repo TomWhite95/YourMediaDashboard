@@ -56,11 +56,11 @@ function makePage(){
  if(typeof draft!=='undefined'&&draft?.type==='games'&&draft.title&&usedDraft!==draft){usedDraft=draft;if(sameGame(make.game)!==sameGame(draft.title)){Object.assign(make,{game:draft.title,platform:'',platformMine:false,step:1,scope:'base',dlc:'',upgrade:null,sent:false,later:false});forgetGame(draft.title)}}
  if(!make.upgrade&&make.step===1)fillPlatform();
  const u=(()=>{try{const id=localStorage.getItem('make-upgrade');if(id)localStorage.removeItem('make-upgrade');return id}catch{return null}})();
- if(u){const i=state.items.find(x=>String(x.id)===u.replace(/\D/g,''));if(i){Object.assign(make,{upgrade:{id:i.id,title:i.title},game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,save:true,sent:false,learnt:u.endsWith('!')});forgetGame(i.title);makeJob=makeJob?.state==='working'?makeJob:null}}
+ if(u){const i=state.items.find(x=>String(x.id)===u.replace(/\D/g,''));if(i){Object.assign(make,{upgrade:{id:i.id,title:i.title,again:u.endsWith('=')},game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,save:true,sent:false});forgetGame(i.title);makeJob=makeJob?.state==='working'?makeJob:null}}
  const v=(()=>{try{const id=localStorage.getItem('make-own');if(id)localStorage.removeItem('make-own');return id}catch{return null}})();
  if(v){const i=state.items.find(x=>String(x.id)===v);if(i){Object.assign(make,{game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,upgrade:null,save:false,later:false,map:true,mapFor:'',achievements:'custom',sent:false});forgetGame(i.title);mapOffer={key:'',is:null}}}
  if(make.game.trim()&&!make.upgrade)offerFor(make.game,make.platform);
- const up=make.upgrade,top=up?heading('Make it read your save',`${up.title} ticks itself from then on. Everything else in the guide stays.`,'✦ — GUIDE BUILDER —','<div class="heading-actions"><button type="button" class="button button-outline" id="make-fresh">Make a new guide instead</button></div>')
+ const up=make.upgrade,top=up?heading(up.again?'Start again with your save':'Make it tick itself',up.again?`Your AI has another look at what ticks itself in ${up.title}. Everything else in the guide stays.`:`${up.title} ticks itself from your save from then on. Everything else in the guide stays.`,'✦ — GUIDE BUILDER —','<div class="heading-actions"><button type="button" class="button button-outline" id="make-fresh">Make a new guide instead</button></div>')
   :heading('Make a guide','A few questions, and your AI builds you a checklist for your game.','✦ — GUIDE BUILDER —');
  if(!guideInfo){loadGuideInfo();return top}
  if(guideInfo.error)return top+`<p class="field-error">${H(guideInfo.error)}</p>`;
@@ -179,7 +179,6 @@ function stepSave(){
 }
 const partFiles=()=>(saveFound||[]).filter(f=>!f.part||savePart==='*'||f.part===savePart);
 async function lookForSave(){
- if(make.learnt){make.learnt=false;await saveStep({do:'learnt',item:make.upgrade.id},'find');if(theSave)return}
  await saveStep({do:'find'},'find');
 }
 function saveBox(){

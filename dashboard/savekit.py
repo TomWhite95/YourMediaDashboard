@@ -854,7 +854,7 @@ def HOW_OLD(old):
     return [f'# {"Correct the map in my guide" if only else "Make my guide read my save"}', '',
         f'`{old["file"]}` is a guide I use already. ' + ('It reads my save through a map, which is out of date or incomplete. Make a better one.' if only else 'I tick it by hand. Make it tick itself from the files this game writes, and **change nothing else**: no texts, IDs, points, order or looks.'), '',
         '- Find out from the guide what it can tick: its achievements and the parts under them, with their exact IDs. Map as many as you can be sure of.',
-        *(['- **Give me only the map**, as one JSON object in a code block, not the whole guide. My dashboard puts it in for me.'] if only else
+        *(['- **Give me only the map**, as one JSON object, not the whole guide: as a file I can download, called `ticks-itself.json`, or else in a code block. My dashboard puts it in for me. Keep what the guide’s map has already, so nothing stops ticking itself.'] if only else
           ['- Change the file with code, in place. Don’t write the page out again: it is long, and parts would get lost. Compare it with the original afterwards, and check that only the two additions differ.', f'- Give the changed guide back as one file to download, called `{old["file"]}`. Then tell me: “Go back to your dashboard, to the page Add a finished guide. It finds the file by itself.”', '- Its artwork was taken out of this copy to keep it small. My dashboard puts that back.']), '']
 
 

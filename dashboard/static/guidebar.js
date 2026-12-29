@@ -13,8 +13,8 @@ const GuideBar=(()=>{
   const ask=async(url,body)=>{const r=await fetch(url,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(body)}),d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.error||'That didn’t work. Try again.');return d};
   const post=body=>ask(`/api/items/${id}/play`,body),maps=body=>ask('/api/maps',body);
   const copy=async text=>{try{await navigator.clipboard.writeText(text)}catch{const t=document.createElement('textarea');t.value=text;(document.querySelector('dialog[open]')||document.body).append(t);t.select();document.execCommand('copy');t.remove()}};
-  // The page Make a guide takes it from here: it finds the save, and makes the pack for the AI.
-  const build=learnt=>{remember('make-upgrade',id+(learnt?'!':''));location.href='/#make'},ownVersion=()=>{remember('remake',String(id));location.href='/#remake'};
+  // Ask my AI has what was learnt already. Without that, Make a guide finds the save first.
+  const build=learnt=>{if(learnt){remember('ask-ai',String(id));location.href='/#ask-ai'}else{remember('make-upgrade',id+(now?.follows?'=':''));location.href='/#make'}},ownVersion=()=>{remember('remake',String(id));location.href='/#remake'};
   const learnt=()=>Boolean(now?.learnt),learning=()=>now?.learning&&!now.learning.off&&now.learns!==false&&!now.learning.blind;
 
   // ---------------------------------------------------------------- the one line. The first that's true is the most pressing.

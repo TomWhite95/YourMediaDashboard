@@ -9,7 +9,7 @@ async function readGuide(blob,before=''){
 function addGuideFor(id){inbox={...inbox,item:String(id),card:null,done:null,error:'',before:''};navigate('add-guide');watchGuides()}
 
 // ---- one page for every way to get a guide
-const GUIDE_PAGES=['find-guide','make','build','steam-guides','add-guide','episodes','maps','remake'];
+const GUIDE_PAGES=['find-guide','make','ask-ai','build','steam-guides','add-guide','episodes','maps','remake'];
 const drawn=d=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const GUIDE_ICONS={build:drawn('<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01"/>'),make:drawn('<path d="M12 3.5l2.1 6.4 6.4 2.1-6.4 2.1L12 20.5l-2.1-6.4L3.5 12l6.4-2.1z"/>'),'add-guide':drawn('<path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7z"/><path d="M14 3v4h4"/>'),episodes:drawn('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20.5h8"/>'),'steam-guides':drawn('<path d="M12 3.5l9 4.5-9 4.5L3 8z"/><path d="M3 12.5l9 4.5 9-4.5"/>')};
 // It starts with the game. What was typed and what was looked for stay while you're on this page.
@@ -39,7 +39,7 @@ function guidesPage(){
  <form id="seek" class="seek"><label for="seek-q">What are you playing?</label><div class="seek-row">${combo('seek-q','maxlength="150" placeholder="Type a game"',seek.q,[['Your games',totals('games').map(i=>i.title).sort((a,b)=>a.localeCompare(b))]])}<button class="button button-primary" type="submit">Find a guide</button></div><p id="seek-top" role="status">${seekTop()}</p></form>
  <div id="seek-body">${seekBody()}</div>${also('end')}`;
 }
-const guidesBack=()=>'<button type="button" class="subtle-link guides-back" data-to="guides">← Guides</button>';
+const guidesBack=()=>state.page==='ask-ai'&&ask.id?`<a class="subtle-link guides-back" href="/walkthrough/${ask.id}">← Back to the guide</a>`:state.page==='maps'&&mapShown.game?'<button type="button" class="subtle-link guides-back" data-map-list>← What ticks itself</button>':'<button type="button" class="subtle-link guides-back" data-to="guides">← Guides</button>';
 
 // ---- guides waiting in Downloads
 function foundGuides(){
