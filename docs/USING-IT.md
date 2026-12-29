@@ -54,19 +54,23 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 ![Importing a spreadsheet](images/import.webp)
 
-**Fill in an entry from Wikipedia.** Type a title, press the button and pick the right one. The developer, author or director, genre, year and series are filled in where Wikipedia has them, along with a film's running time or a book's pages. It never replaces what you wrote.
+**Add something.** Type its name and pick it from the list. The details and the first cover fill in by themselves, and it says when you have it already. Isn't it there, or no internet? It's added just as you typed it. A show asks whether you want the whole show, one season or several. Then say where you are with it, and press **Add it**.
+
+**Change something.** Where you are with it is a row of buttons at the top, and what comes next follows from that. **Finished** asks for the day, with today filled in, your rating and the hours. **In progress** asks when you started. Everything else is folded underneath, and each line says what's in it. Press a star for your rating, or its left half for a half. Close it with something changed, and it asks first.
+
+**Fill in an entry from Wikipedia.** For something you have already, it's under **About the game**. Press the button and pick the right one. The developer, author or director, genre, year and series are filled in where Wikipedia has them, along with a film's running time or a book's pages. It never replaces what you wrote.
 
 **Add your Steam games (optional).** Sign in on Steam's own website, see your whole library, and tick what you want: everything, only games you've played, or only those over an hour. They join your **Backlog** with the hours Steam has, then Steam's own covers follow, with genre, developer and year from Wikipedia. If you already have a game, Steam only fills in its hours; your rating, notes and everything else stay. From then on, hours that came from Steam keep themselves up to date every 15 minutes, while hours you typed yourself are never replaced. You can switch that off under **Settings → Connections**. A bar at the top of every page shows how far it is and tells you when it's done. One button undoes it. You don't need a website: where Steam's form asks for a domain name, [type `localhost`](YOUR-OWN-ADDRESS.md#steams-domain-box). See [Steam and your privacy](PRIVACY.md#steam-and-your-privacy).
 
 ![Choosing games from Steam](images/steam.webp)
 
-**Dates you half remember.** Give the exact day, just the month, just the year, or, for films and TV, the day it came out. For Steam games you can also choose the day you last played or your first achievement. Steam doesn't tell apps which day you got a game, but its own licences page shows you: copy that page into **Add from Steam → Dates from Steam**, and you can choose that day too.
+**Dates you half remember.** Press **Not sure of the day?** and give just the month, just the year, or, for films and TV, the day it came out. For Steam games you can also choose the day you last played or your first achievement. Steam doesn't tell apps which day you got a game, but its own licences page shows you: copy that page into **Add from Steam → Dates from Steam**, and you can choose that day too. If some of what you finished has no date, your home page says so once, and **Add the dates** shows them all in one list.
 
 **TV your way.** Add a whole show, or one season at a time. Either way, the year and total watching time are filled in.
 
 **Covers in your shape.** They're 600 × 900 posters, and stay that way unless you change it. Under **Settings → Look → Cover size and fit**, choose 660 × 930, square, SteamGridDB's wide 920 × 430, or a size of your own, for everything or for one library. Then say what happens to a picture of another shape: stretch it, cut it to fit, or show all of it with a blurred copy behind. Your pictures aren't changed, so you can go back.
 
-**Find covers.** Search without leaving the page. SteamGridDB is asked for the size you chose, or the nearest it has.
+**Find covers.** Open **Pictures** while you're changing something. **Change** finds one online or takes a file. Nothing is final until you press **Save**. SteamGridDB is asked for the size you chose, or the nearest it has.
 
 | For | Source | What you need |
 |---|---|---|

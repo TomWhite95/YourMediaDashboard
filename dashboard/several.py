@@ -78,7 +78,7 @@ def seasons(show_id):
     return lookup.season_rows(tv(f'/shows/{show_id}/episodes').get('rows'))
 
 
-def find(kind, line):
+def find(kind, line, with_seasons=True):
     """What one typed line could mean: {'line', 'title', 'wanted', 'hits', 'seasons'}. The first hit is the likeliest."""
     title, wanted = split(line, kind); out = {'line': text(line), 'title': title, 'wanted': wanted, 'hits': [], 'seasons': []}
     if not title: return out
@@ -86,7 +86,7 @@ def find(kind, line):
         rows = [r['show'] for r in tv('/search/shows', {'q': title[:150]}).get('rows', []) if isinstance(r, dict) and isinstance(r.get('show'), dict) and type(r['show'].get('id')) is int]
         same = [s for s in rows if lookup.words(s.get('name', '')) == lookup.words(title)]
         out['hits'] = [show_card(s) for s in (same + [s for s in rows if s not in same])[:8]]
-        if out['hits']: out['seasons'] = seasons(out['hits'][0]['id'])
+        if out['hits'] and with_seasons: out['seasons'] = seasons(out['hits'][0]['id'])
         return out
     for page in articles(kind, title)[:6]:
         about = str(page.get('description') or ''); year = re.search(r'\b(1[89]\d\d|20\d\d)\b', about)
@@ -135,6 +135,24 @@ def first_cover(kind, title, item):
         for image in artwork.images(kind, found['id'], 'cover', 0, artwork.key_for(source), source)['images'][:3]:
             if raw := fetch(image['url'], source) or fetch(image['thumb'], source): return raw
     return None
+
+
+def facts(kind, title, item):
+    """What is known about the one that was picked, in the shape of lookup.details. A show comes from TVmaze, with its seasons."""
+    if kind != 'shows':
+        if not re.fullmatch(r'Q\d{1,12}', item): raise ValueError('Unknown entry')
+        return once('details', lookup.details, kind, item, title)
+    found = fill(kind, title, item, has_cover=True)
+    if found['again']: raise ValueError(found['again'])
+    rows = seasons(item); hours = [float(r['hours']) for r in rows if r['hours']]; attrs = found['attrs']
+    if rows and len(hours) == len(rows): attrs['length'] = lookup.hours(sum(hours) * 60)
+    return {'title': title, 'attrs': attrs, 'platforms': [], 'seasons': rows, 'steam': [], 'released': {'first': rows[0]['first'] if rows else '', 'last': rows[-1]['last'] if rows else ''}}
+
+
+def cover(kind, title, item, number=None):
+    """The picture's bytes, or None. A busy website is a ValueError, as everywhere."""
+    if kind == 'shows': return show_cover(tv(f'/shows/{item}'), number) if re.fullmatch(r'\d{1,9}', item) else None
+    return first_cover(kind, title, item) if kind in artwork.SOURCES and re.fullmatch(r'Q\d{1,12}', item) else None
 
 
 def fill(kind, title, item, number=None, has_cover=False):

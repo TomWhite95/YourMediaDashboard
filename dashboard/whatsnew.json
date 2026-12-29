@@ -8,6 +8,7 @@
    "When more can tick itself, you only see the new ones.",
    "It works on your phone too, and by keyboard. This is experimental, so download a backup first. It’s new and may have bugs."
   ]},
+  {"name": "Start again", "points": ["Playing a game a second time? Options, above its guide, has Start again. It wipes what’s ticked and begins from nothing.", "If the guide reads your save, your dashboard waits for your next save and carries on by itself, in the background. Your old save doesn’t count any more.", "For Steam and RetroAchievements it says what you need to reset there. If a guide has a mix, you choose whether to keep those ticked.", "Changed your mind? Go back to before brings back what you had."]},
   {"name": "Getting a guide", "points": [
    "Guides starts with the game now. Type it and press Find a guide. If somebody made one, add it there. If nobody has, make your own, with the game filled in.",
    "Making your own is two choices: without AI, or with it. Everything else is in a short list underneath.",
@@ -45,6 +46,7 @@
    "The window only shows what there is to show, with the right names: Developer, Author, Director or Network. The main button is at the bottom: Open guide, or Add a guide with the game filled in.",
    "A show says how many episodes you’ve seen and whether the next one is out. Check for new episodes moved to Options, above the episode guide."
   ]},
+  {"name": "Adding and changing", "points": ["Type a name and pick it from the list. The details and the cover fill in by themselves, and it says when you have it already.", "Where you are with it is a row of buttons. Press Finished, and it asks for the day with today filled in, your rating and the hours. Everything else is folded, and each line says what’s in it.", "Your rating is real stars. Press one, or its left half for a half.", "Not sure of the day? A month or a year will do. If some of what you finished has no date, your home page says so once and lets you add them all in one list.", "Close it with something changed, and it asks first. Nothing you typed is lost by accident."]},
   {"name": "The menu", "points": [
    "Everything in the menu has an emoji of its own now, the same ones as on the pages. Games is a controller, not a chess piece.",
    "Rather have drawn icons, in the colour of the text? Settings → Look → Icons.",

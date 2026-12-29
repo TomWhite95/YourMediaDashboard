@@ -258,7 +258,8 @@ def kind_of(name):
 
 def file_name(choice):
     choice = clean(choice)
-    return f'Guide Builder - {TYPES[choice["type"]][0]} - {re.sub(r'[^\w .-]', '', VOICES[choice["voice"]][0])}.zip'.replace('’', '')
+    voice = re.sub(r'[^\w .-]', '', VOICES[choice['voice']][0])
+    return f'Guide Builder - {TYPES[choice["type"]][0]} - {voice}.zip'.replace('’', '')
 
 
 def one_line(value, limit): return ' '.join(re.sub(r'[\x00-\x1f\x7f\u2028\u2029]', ' ', str(value or '')).split())[:limit]

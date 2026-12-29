@@ -85,6 +85,16 @@ class SeveralTest(unittest.TestCase):
         self.assertTrue(several_before['hits']); d.api('/items/' + str(self.items()[('Harbour Lights: Origins', '')]['id']), method='DELETE')   # deleted while it waits
         self.assertEqual(d.api('/several/filling')['left'], 0); self.assertIn(('Never Heard Of It', ''), self.items()); FakeTV.busy = 0
 
+    def test_6_one_that_was_picked(self):
+        """Adding one thing: a quick list, then its facts and its cover on their own."""
+        d = self.d; FakeTV.asked.clear(); several._kept.clear(); quick = d.api('/several/find', {'type': 'shows', 'line': 'Room 104 season 2', 'quick': True}); self.assertEqual((quick['hits'][0]['id'], quick['wanted'], quick['seasons']), ('9', [2], []))
+        r = d.api('/lookup/pick?type=shows&id=7&title=Harbour%20Lights'); self.assertEqual((r['attrs']['creator'], r['attrs']['year'], r['attrs']['length'], len(r['seasons']), r['released']), ('Channel 9', '1984', '100', 40, {'first': '1984-03-01', 'last': '2023-03-03'}))
+        get = lambda **q: d.open_.open(f'http://127.0.0.1:{d.port}/api/lookup/cover?' + '&'.join(f'{k}={v}' for k, v in q.items()))
+        for season, shade in (('3', 3), ('2', 200), ('', 200)):   # its own poster, or else the show's
+            with get(type='shows', id='7', title='x', season=season) as reply: self.assertEqual((reply.headers['Content-Type'], reply.read()), ('image/png', png(shade)))
+        for bad in ('/lookup/cover?type=shows&id=../x', '/lookup/cover?type=shows&id=8', '/lookup/cover?type=cars&id=Q5'): self.assertEqual(d.fails(bad)[0], 404, bad)
+        self.assertEqual(d.fails('/lookup/pick?type=books&id=../x')[0], 400)
+
     def test_5_checked(self):
         d = self.d
         for bad in ({'type': 'shows', 'entries': []}, {'type': 'shows', 'entries': [{'title': 'x', 'season': '2'}]}, {'type': 'shows', 'entries': [{'title': 'x', 'season': -1}]}, {'type': 'cars', 'entries': [{'title': 'x'}]}, {'type': 'shows', 'status': 'Nonsense', 'entries': [{'title': 'x'}]}, {'type': 'shows', 'entries': [{'title': 'x'}] * 501}):

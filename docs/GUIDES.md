@@ -110,6 +110,21 @@ Everything else is under **Options**: switches for **Ticks itself** and **Learns
 
 Pick a game to see more. Everything you may never need is under **Advanced** there.
 
+## Start again
+Playing a game a second time? Open its guide and press **Options → Start again**. It wipes what's ticked, after asking you. Your status, dates, notes and rating stay as they are.
+
+| The guide | What happens |
+|---|---|
+| **You tick it yourself** | Everything goes back to nothing, and you tick it again as you go |
+| **It reads your save** | The same. Then start a new game: your dashboard waits for your next save and carries on by itself, in the background. What your old save says doesn't count any more. If your new game still looks like the old one, it asks you instead of guessing |
+| **Steam's achievements** | They untick here, but Steam keeps them, and has no button to reset them. Programs from other people can, such as Steam Achievement Manager (SAM). That isn't ours, and we take no responsibility for it. It may go against Steam's rules, and in some games an achievement never unlocks twice. Never use it for a game with anti-cheat, or one you play online |
+| **RetroAchievements** | They untick here. The site can reset them itself: sign in there, open [Settings](https://retroachievements.org/settings) and find **Reset Game Progress**. It takes that game's points off your account |
+| **A mix** | You choose: keep the ones from Steam or RetroAchievements ticked, or start those again too |
+
+If you do reset them on Steam or RetroAchievements, do it before you play on. Each one ticks here again when you earn it a second time.
+
+Changed your mind? **Options → Go back to before** brings back what you had, and you can switch between the two.
+
 ## Guides that tick themselves (experimental)
 A guide can read your game's save and tick what you've done. **This is experimental, so download a backup first. It's new and may have bugs.** It's for games on this PC that you play alone, or online with friends when the game has no anti-cheat.
 

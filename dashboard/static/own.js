@@ -104,7 +104,7 @@ const ownLookupBox=type=>{const s=ownLib(type)?.source;return !s||s==='none'?'':
 const OWN_PLACES={wikipedia:'Wikipedia',musicbrainz:'MusicBrainz',openlibrary:'Open Library',anime:'AniList',manga:'AniList',tvmaze:'TVmaze',bgg:'BoardGameGeek',tmdb:'TMDB',steamgriddb:'SteamGridDB'};
 function ownLookupMount(type){
  const go=$('#lookup-go'),title=$('#edit-title'),list=$('#lookup-list'),note=$('#lookup-note'),source=ownLib(type)?.source;if(!go)return;
- if(source==='steamgriddb'){go.closest('.lookup').remove();return}  // pictures only: those are under Cover artwork
+ if(source==='steamgriddb'){go.closest('.lookup').remove();return}  // pictures only: those are under Pictures
  const put={};let ticket=0,cover=null;const say=(text,bad=false)=>{note.textContent=text;note.classList.toggle('art-bad',bad)};
  const use=async(hit,button)=>{
   const mine=++ticket;for(const b of list.children)b.classList.toggle('selected',b===button);say('One moment…');
@@ -118,7 +118,7 @@ function ownLookupMount(type){
     if(cover){input.value='';artChosen(box,null);cover=null}
     if(hit.cover)try{artType=type;const file=await artFile(hit.cover,'cover',source);if(mine!==ticket||!go.isConnected)return;artPut(box,'cover',file,`From ${OWN_PLACES[source]}. Save the entry to keep it.`,true);cover=input.files[0];art=' The cover is in place too.'}catch{art=' Its cover couldn’t be fetched.'}
    }
-   say((did.length?`Filled in ${did.join(', ')}.`:'It had nothing to add to what you have.')+art+' Check it, then save.');
+   say((did.length?`Filled in ${did.join(', ')}.`:'It had nothing to add to what you have.')+art+' Check it, then save.');entrySync();
   }catch(e){if(mine===ticket)say(e.message,true)}
  };
  go.addEventListener('click',async()=>{
@@ -131,4 +131,5 @@ function ownLookupMount(type){
    list.hidden=false;say('Which one is it?');
   }catch(e){if(mine===ticket)say(e.message,true)}finally{setTimeout(()=>{go.disabled=false},1200)}
  });
+ return hit=>use(hit,null);
 }

@@ -88,12 +88,6 @@ function gameStars(value){
  const width=(n/5*100).toFixed(0);
  return `<div class="game-rating-line" aria-label="Rated ${n} out of 5 stars"><span class="game-rating-stars" aria-hidden="true">★★★★★<span class="game-rating-filled" style="width:${width}%">★★★★★</span></span></div>`;
 }
-function gameRatingField(value){
- const current=String(value??'').trim(),normal=numericGameRating(current);
- const previous=current&&normal===null?`<option value="${H(current)}" selected>Existing value: ${H(current)}</option>`:'';
- const options=Array.from({length:10},(_,i)=>((i+1)/2)).map(n=>`<option value="${n}" ${normal===n?'selected':''}>${n.toFixed(1)} out of 5 stars</option>`).join('');
- return `<div class="form-field"><label for="field-rating">My star rating</label><select id="field-rating" name="rating"><option value="" ${!current?'selected':''}>Not rated</option>${previous}${options}</select></div>`;
-}
 function sortMetric(item,field){
  let raw=field==='rating'?(item.attrs?.rating??item.rating):(item.attrs?.length??item.length);
  if(field==='rating')return numericGameRating(raw);
@@ -358,7 +352,7 @@ function searchAll(){return `${heading('Search your libraries','Find any game, b
 function rewind(){const y=state.year;const items=state.items.filter(i=>isCompleted(i)&&String(cardDate(i)).startsWith(String(y)));
  const types=TYPES();const metric=(t)=>items.filter(i=>i.type===t);const years=[...new Set(state.items.map(i=>String(cardDate(i)).slice(0,4)).filter(y=>/^20\d\d$/.test(y)))].sort().reverse();if(!years.includes(String(y)))years.unshift(String(y));
  return `<div class="reel-header"><div class="eyebrow">✦ &nbsp; THE STORIES THAT MADE YOUR YEAR</div><div style="display:flex;justify-content:space-between;gap:13px;align-items:center"><h1>${H(y)} Rewind<span style="color:#d78173">!</span></h1><select id="rewind-year" class="rewind-year" aria-label="Select rewind year">${years.map(yy=>`<option ${String(y)===yy?'selected':''}>${H(yy)}</option>`).join('')}</select></div><p>Every victory, last page, cinematic moment and binge-worthy season.</p></div>
- <div class="rewind-stats">${types.map(t=>`<div class="rewind-stat"><span class="emoji">${typeMark(t)}</span><strong>${fmt(metric(t).length)}</strong><small>${isOwn(t)?H(doneWords(t).toUpperCase()):t==='games'?'GAMES COMPLETED':t==='books'?'BOOKS READ':t==='movies'?'MOVIES WATCHED':'SEASONS WATCHED'}</small><p class="small muted">${Math.round(metric(t).reduce((n,i)=>n+(Number(i.attrs.length)||0),0)*10)/10} ${t==='books'?'pages':H(amountUnit(t,0))}</p></div>`).join('')}</div>
+ ${undatedBar(true)}<div class="rewind-stats">${types.map(t=>`<div class="rewind-stat"><span class="emoji">${typeMark(t)}</span><strong>${fmt(metric(t).length)}</strong><small>${isOwn(t)?H(doneWords(t).toUpperCase()):t==='games'?'GAMES COMPLETED':t==='books'?'BOOKS READ':t==='movies'?'MOVIES WATCHED':'SEASONS WATCHED'}</small><p class="small muted">${Math.round(metric(t).reduce((n,i)=>n+(Number(i.attrs.length)||0),0)*10)/10} ${t==='books'?'pages':H(amountUnit(t,0))}</p></div>`).join('')}</div>
  <div class="two-col"><div class="panel"><h3>Your ${y} genres</h3><p class="panel-caption">Most common genres this year</p>${genreBars(items)}</div><div class="panel"><h3>Your year in numbers</h3><p class="panel-caption">Combined progress across your libraries</p><div style="font-size:45px;letter-spacing:-.05em;color:var(--green-tx,var(--green))">${fmt(items.length)}</div><p class="small muted">Finished entries in ${y}</p><div class="section-divider"></div><div class="small muted">The rewind updates automatically when you complete entries and assign completion dates.</div></div></div>
  ${section('The '+y+' collection',`${items.length} finished entries`)}<div class="media-grid">${items.slice().sort((a,b)=>cardDate(b).localeCompare(cardDate(a))).map(i=>drawCard(i,true)).join('')||'<div class="empty-state">No completed entries with dates for this year yet.</div>'}</div>`;
 }
@@ -442,20 +436,17 @@ const HINTS={platform:{movies:'e.g. DVD, Netflix, Cinema',shows:'e.g. DVD, Netfl
 const NOTES={length:{movies:'Wikipedia fills in the running time. Change it if yours was different.',shows:'Filled in with the running time of the episodes. Change it if yours was different.'}};
 function scopeField(a){
  const season=isSeason(a);
- return `<fieldset class="form-field wide scope-field"><legend>What are you adding?</legend><div class="scope-choice"><label><input type="radio" name="scope" value="Whole show" ${season?'':'checked'}><span><b>The whole show</b>One entry for all of it</span></label><label><input type="radio" name="scope" value="One season" ${season?'checked':''}><span><b>One season</b>An entry for each season you watch</span></label>${a.status?'':'<button type="button" class="scope-several" data-sev-open="shows"><b>Several seasons</b>Tick them from a list, all in one go</button>'}</div><div class="season-row" ${season?'':'hidden'}><label for="field-series_number">Season</label><input id="field-series_number" name="series_number" type="number" min="0" max="999" step="1" value="${H(a.series_number||'')}" placeholder="e.g. 2" list="season-options"><datalist id="season-options"></datalist></div></fieldset>`;
+ return `<fieldset class="form-field wide scope-field"><legend>What is this?</legend><div class="scope-choice"><label><input type="radio" name="scope" value="Whole show" ${season?'':'checked'}><span><b>The whole show</b>One entry for all of it</span></label><label><input type="radio" name="scope" value="One season" ${season?'checked':''}><span><b>One season</b>An entry for each season you watch</span></label></div><div class="season-row" ${season?'':'hidden'}><label for="field-series_number">Season</label><input id="field-series_number" name="series_number" type="number" min="0" max="999" step="1" value="${H(a.series_number||'')}" placeholder="e.g. 2" list="season-options"><datalist id="season-options"></datalist></div></fieldset>`;
 }
 // ---- a date, or as much of one as you remember
 const MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const dateKeys=['completed_date','start_date','stopped_date','release_date'];
 for(const list of Object.values(fields))list.splice(list.findIndex(f=>f[0]==='start_date')+1,0,['release_date','Release date (for your calendar)','date']);
-// The day you stopped is only asked for when that is what the status says.
-const stoppedNow=()=>['Abandoned','On Hold'].includes(statusBase($('#field-status')?.value));
-function stoppedSync(){const box=$('[data-date=stopped_date]');if(box)box.hidden=!stoppedNow()}
 function dateField(key,label,type,value){
- const v=PARTIAL.test(value)?value:'',mode=v.length===4?'year':v.length===7?'month':'day',stopped=key==='stopped_date',screen=['movies','shows'].includes(type)&&!stopped&&key!=='release_date',start=key==='start_date';
- const modes=[['day','Exact day'],['month','Just the month'],['year','Just the year'],...(screen?[['released',type==='movies'?'The day it came out':start?'When it first aired':'When it finished airing']]:[]),...(start?[['same','Same as the day finished']]:[]),...(stopped?[['today','Today']]:[]),['none','I don’t know']];
- return `<div class="form-field date-field" data-date="${key}"><label for="${key}-mode">${H(label)}</label><div class="date-row"><select id="${key}-mode" class="date-mode">${modes.map(([k,l])=>`<option value="${k}" ${k==='today'?`data-day="${localDate()}"`:''} ${k===mode?'selected':''}>${l}</option>`).join('')}</select>
-  <input class="date-day" type="date" min="1900-01-01" max="2100-12-31" value="${v.length===10?v:''}" aria-label="${H(label)}: day"><select class="date-month" aria-label="${H(label)}: month">${MONTH_NAMES.map((m,n)=>`<option value="${String(n+1).padStart(2,'0')}" ${v.slice(5,7)===String(n+1).padStart(2,'0')?'selected':''}>${m}</option>`).join('')}</select><input class="date-year" type="number" min="1900" max="2100" step="1" placeholder="Year" value="${v.slice(0,4)}" aria-label="${H(label)}: year"></div><p class="date-note small muted" role="status"></p><input type="hidden" id="field-${key}" name="${key}" value="${H(v)}"></div>`;
+ const v=PARTIAL.test(value)?value:'',mode=v.length===4?'year':v.length===7?'month':'day',screen=['movies','shows'].includes(type)&&key!=='stopped_date'&&key!=='release_date',start=key==='start_date';
+ const modes=[['day','Exact day'],['month','Just the month'],['year','Just the year'],...(screen?[['released',type==='movies'?'The day it came out':start?'When it first aired':'When it finished airing']]:[]),...(start?[['same','Same as the day finished']]:[]),['none','I don’t know']];
+ return `<div class="form-field date-field" data-date="${key}"><label for="${key}-day">${H(label)}</label><div class="date-row"><select id="${key}-mode" class="date-mode" aria-label="${H(label)}: how much you know" ${mode==='day'?'hidden':''}>${modes.map(([k,l])=>`<option value="${k}" ${k===mode?'selected':''}>${l}</option>`).join('')}</select>
+  <input id="${key}-day" class="date-day" type="date" min="1900-01-01" max="2100-12-31" value="${v.length===10?v:''}"><select class="date-month" aria-label="${H(label)}: month">${MONTH_NAMES.map((m,n)=>`<option value="${String(n+1).padStart(2,'0')}" ${v.slice(5,7)===String(n+1).padStart(2,'0')?'selected':''}>${m}</option>`).join('')}</select><input class="date-year" type="number" min="1900" max="2100" step="1" placeholder="Year" value="${v.slice(0,4)}" aria-label="${H(label)}: year"></div><p class="date-note small muted" role="status"></p><button type="button" class="subtle-link date-unsure" ${mode==='day'?'':'hidden'}>Not sure of the day?</button><input type="hidden" id="field-${key}" name="${key}" value="${H(v)}"></div>`;
 }
 function dateRead(box){
  const q=c=>box.querySelector(c),mode=q('.date-mode').value,year=q('.date-year').value.trim(),out=q('[type=hidden]');
@@ -494,10 +485,11 @@ function dateMount(){
 }
 const dateAgain=()=>{for(const box of document.querySelectorAll('.date-field'))if(box.querySelector('.date-mode').value==='released')dateReleased(box)};
 function dateCheck(){
- for(const box of document.querySelectorAll('.date-field:not([hidden])')){const mode=box.querySelector('.date-mode').value,name=box.querySelector('label').textContent.toLowerCase(),year=box.querySelector('.date-year').value.trim(),out=box.querySelector('[type=hidden]').value;
-  if(['month','year'].includes(mode)&&!out)return `Enter a year for the ${name}, or choose “I don’t know”.`;
-  if(mode==='released'&&!out)return `There is no date for the ${name} yet. Choose the month or year instead, or “I don’t know”.`}
- return '';
+ for(const box of document.querySelectorAll('.date-field:not([hidden])')){const mode=box.querySelector('.date-mode').value,name=box.querySelector('label').textContent.toLowerCase(),out=box.querySelector('[type=hidden]').value,at=entryPlace(`#${box.dataset.date}-mode`);
+  if(['month','year'].includes(mode)&&!out)return [`Which year, for the ${name}? Or choose “I don’t know”.`,...at];
+  if(mode==='released'&&!out)return [`There is no date for the ${name} yet. Choose the month or year instead, or “I don’t know”.`,...at];
+  if(mode==='day'&&box.querySelector('.date-day').validity.badInput)return [`The ${name} isn’t a whole date yet.`,at[0],`#${box.dataset.date}-day`]}
+ return null;
 }
 function formField([key,label,kind],i){let v=filled(i||{attrs:{}},key);if(kind==='scope')return scopeField(i?.attrs||{});if(kind==='with-scope')return '';
  if(dateKeys.includes(key))return dateField(key,label,i?.type,String(v||''));
@@ -505,14 +497,9 @@ function formField([key,label,kind],i){let v=filled(i||{attrs:{}},key);if(kind==
  if(kind==='format'){const now=bookFormat(i?.attrs);return `<div class="form-field"><label for="field-platform">${H(label)}</label><select id="field-platform" name="platform"><option value="">Choose…</option>${FORMATS.map(f=>`<option ${f===now?'selected':''}>${f}</option>`).join('')}${now&&!FORMATS.includes(now)?`<option selected>${H(now)}</option>`:''}</select></div>`}
  if(['narrator','listening_platform'].includes(key))return `<div class="form-field audio-only" ${bookFormat(i?.attrs)==='Audiobook'?'':'hidden'}><label for="field-${key}">${H(label)}</label><input id="field-${key}" name="${key}" value="${H(v)}" ${key==='narrator'?'placeholder="Who reads it"':`placeholder="e.g. Audible, Libby, Spotify" list="listening-options"`}>${key==='narrator'?'':`<datalist id="listening-options">${LISTENING.map(p=>`<option value="${p}">`).join('')}</datalist>`}</div>`;
 if(key==='year'&&v==='0')v='';if(kind==='percent')v=bookProgress(v)??'';let id='field-'+key;
- if(kind==='percent')return `<div class="form-field"><label for="${id}">${H(label)}</label><input id="${id}" name="${key}" type="number" min="0" max="100" step="1" value="${H(v)}" placeholder="e.g. 42"><p class="small muted">Enter the percentage shown on your e-reader. This is updated manually and appears on Current Rotation.</p></div>`;
- if(key==='rating')return gameRatingField(v);
+ if(kind==='percent')return `<div class="form-field"><label for="${id}">${H(label)}</label><input id="${id}" name="${key}" type="number" min="0" max="100" step="1" value="${H(v)}" placeholder="e.g. 42"><p class="small muted">What your e-reader says. It shows on Current Rotation.</p></div>`;
  if(kind==='textarea')return `<div class="form-field wide"><label for="${id}">${H(label)}</label><textarea id="${id}" name="${key}" rows="3">${H(v)}</textarea></div>`;
- if(kind==='status'){
-  const now=statusChoice(v),known=allStatuses(type).includes(now);
-  return `<div class="form-field"><label for="${id}">${H(label)} *</label><select id="${id}" name="${key}" required><option value="">Choose…</option>${allStatuses(type).map(s=>`<option value="${H(s)}" ${s===now?'selected':''}>${H(s)}${s==='Backlog'?` (${{books:'to read',movies:'to watch',shows:'to watch'}[type]||'to play'})`:''}</option>`).join('')}${now&&!known?`<option value="${H(now)}" selected>${H(now)}</option>`:''}</select><button type="button" class="subtle-link" data-new-status>${mark('plus')} Make your own status</button><div class="new-status" hidden></div></div>`}
- if(kind==='categories')return categoryField(v);
- return `<div class="form-field ${['walkthrough_url','episode_guide_url'].includes(key)?'walkthrough-field wide':''}"><label for="${id}">${H(label)}${['walkthrough_url','episode_guide_url'].includes(key)?' (Home Page button)':''}</label><input id="${id}" name="${key}" type="${kind==='date'?'date':kind==='number'?'number':['walkthrough_url','episode_guide_url'].includes(key)?'url':'text'}" ${kind==='number'?'step="any"':''} value="${H(v)}" ${kind==='date'?'max="2100-12-31"':''} placeholder="${['walkthrough_url','episode_guide_url'].includes(key)?'https://example.com/my-guide':H(hint||label)}">${note}${['walkthrough_url','episode_guide_url'].includes(key)?'<p class="small muted">Optional online alternative. Upload the HTML/ZIP guide below for automatic progress tracking; external links cannot report progress.</p>':''}</div>`;
+ return `<div class="form-field ${['walkthrough_url','episode_guide_url'].includes(key)?'walkthrough-field wide':''}"><label for="${id}">${H(label)}</label><input id="${id}" name="${key}" type="${kind==='date'?'date':kind==='number'?'number':['walkthrough_url','episode_guide_url'].includes(key)?'url':'text'}" ${kind==='number'?'step="any"':''} value="${H(v)}" ${kind==='date'?'max="2100-12-31"':''} placeholder="${['walkthrough_url','episode_guide_url'].includes(key)?'https://example.com/my-guide':H(i?.asks||hint)}">${note}${['walkthrough_url','episode_guide_url'].includes(key)?'<p class="small muted">If your guide is a web page, put its address here. A web page can’t keep your ticks here.</p>':''}</div>`;
 }
 // From the home page and the menu: which kind of entry is it?
 function chooseType(){
@@ -521,17 +508,6 @@ function chooseType(){
  $('#modal-root').classList.remove('hidden');$('#modal-root').setAttribute('aria-hidden','false');$('.type-choices button').focus();
 }
 const formScope=()=>$('[name="scope"]:checked')?.value||'';
-function editItem(id,type,prefillTitle=''){let i=id?state.items.find(it=>it.id===id):null;if(i)type=i.type;
- if(!names[type])type='games';const copy=i?.attrs||{};const displayTitle=i?.title||prefillTitle;const flds=fields[type];
- $('#modal-root').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="${i?'Edit':'Add'} entry"><div class="modal-head"><div><div class="eyebrow">${i?'EDITING YOUR COLLECTION':'A NEW CHAPTER'}</div><h2>${H((i?'Edit ':'Add ')+singular[type])}</h2></div><button class="close-modal" data-close="1" aria-label="Close">×</button></div><form id="entry-form"><div class="form-grid"><div class="form-field wide"><label for="edit-title">Title *</label><input id="edit-title" name="title" value="${H(displayTitle)}" required maxlength="300" placeholder="Enter a ${H(singular[type].toLowerCase())} name">${isOwn(type)?ownLookupBox(type):lookupBox()}</div>${flds.map(f=>formField(f,{attrs:copy,type})).join('')}<div class="form-field wide"><label for="edit-cover">Cover artwork (${coverSize(coverLook(type)).join(' × ')})</label><input id="edit-cover" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><p class="small muted">${coverHint(type)}</p>${i?.cover?`${coverPicture(i.cover,'Current cover',type,'modal-cover-preview')}<label style="letter-spacing:0;margin:12px 0"><input type="checkbox" style="width:auto" id="remove-cover"> Remove current cover</label>`:''}</div><div class="form-field wide wallpaper-upload"><label for="edit-hero">Hero / wallpaper artwork (landscape)</label><input id="edit-hero" name="hero" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><p class="small muted">A separate landscape image (16:9 recommended). It appears subtly behind Current Rotation, Quote of the Day and item details; also features in Memory of the Day. Other sizes are stretched to fit 1600 × 900.</p>${i?.hero?`<img class="wallpaper-preview" src="${H(i.hero)}" alt="Current wallpaper"/><label style="letter-spacing:0;margin:12px 0"><input type="checkbox" style="width:auto" id="remove-hero"> Remove wallpaper</label>`:''}</div>${['games','shows'].includes(type)?`<div class="form-field wide walkthrough-upload"><label for="edit-walkthrough">${type==='shows'?'HTML episode guide':'Offline HTML walkthrough'} (.html or .zip)</label><input id="edit-walkthrough" name="walkthrough" type="file" accept=".html,.htm,.zip,text/html,application/zip"><p class="small muted">Upload your existing HTML page, or a ZIP with its images, CSS and scripts. The button on your home page opens it.</p>${type==='games'?guideArtTick(i)+readyMade():episodeGuide(i)}${i?.walkthrough_file?`<p class="small"><b>✓ Guide attached.</b> Upload a replacement or <a target="_blank" href="/walkthrough/${i.id}" rel="noopener noreferrer">open it ↗</a>.</p><p class="small">Your progress and imported art are kept when you upload a new version.</p><label style="letter-spacing:0;margin:10px 0"><input type="checkbox" style="width:auto" id="reset-walkthrough"> Start again from zero with the new file</label><label style="letter-spacing:0;margin:10px 0"><input type="checkbox" style="width:auto" id="remove-walkthrough"> Remove existing guide</label>`:''}</div>`:''}${feature('friends')||isPrivate(i)?`<label class="tick wide private-tick"><input type="checkbox" name="private" ${isPrivate(i)?'checked':''}><span><b>${mark('lock')} Private.</b> Your linked friends don’t see this entry, its guide or its score.</span></label>`:''}</div><div class="source-data">${i?.source_sheet?`Imported from ${H(i.source_sheet)}, row ${i.source_row}.`:'This will save a new entry in your private collection.'}</div><div class="field-error" id="entry-error"></div><div class="modal-footer"><div>${i?`<button type="button" class="button button-danger" data-delete="${i.id}">Delete</button>`:''}</div><div class="right-actions"><button type="button" data-close="1" class="button button-outline">Cancel</button><button type="submit" class="button button-primary" id="entry-submit">${i?'Save changes':'Add to collection'} ↗</button></div></div></form></div>`;
- $('#modal-root').classList.remove('hidden');$('#modal-root').setAttribute('aria-hidden','false');$('#entry-form').dataset.itemId=id||'';$('#entry-form').dataset.type=type;
- artMount(type);isOwn(type)?ownLookupMount(type):lookupMount(type);dateMount();stoppedSync();$('#field-status').addEventListener('change',stoppedSync);
- $('#field-platform')?.addEventListener('change',e=>{if(type==='books')for(const x of document.querySelectorAll('.audio-only'))x.hidden=e.target.value!=='Audiobook'});
- for(const radio of document.querySelectorAll('[name="scope"]'))radio.addEventListener('change',()=>{$('.season-row').hidden=formScope()!=='One season';lookupSeason();dateAgain();if(formScope()==='One season')$('#field-series_number').focus()});
- $('#field-series_number')?.addEventListener('change',()=>{lookupSeason();dateAgain()});
- $('#edit-title').focus();if(i)dateKnown(i);
-}
-
 // Update the active book's reading percentage directly from Current Rotation.
 // Only progress_percent is patched; all other attributes, covers and notes remain unchanged.
 function editBookProgress(id){
@@ -545,7 +521,7 @@ function editBookProgress(id){
  $('#quick-book-percent').select();
 }
 
-// A half-filled entry is never lost: going off to get a guide, or a click next to the window, only puts it aside, exactly as it was.
+// A half-filled entry is never lost: going off to get a guide only puts it aside, exactly as it was. Closing it asks first (entry.js).
 let draft=null;
 const draftTitle=()=>draft.title||(draft.id?'an entry':`a ${singular[draft.type].toLowerCase()}`);
 function parkDraft(wantsGuide=false){
@@ -559,12 +535,13 @@ function resumeDraft(){
 function draftGuide(file,{watched=false,saved=false}={}){
  resumeDraft();const input=$('#edit-walkthrough');if(!input)return;
  if(!saved){const files=new DataTransfer();files.items.add(file);input.files=files.files;if(watched)$('#entry-form').dataset.watched='yes'}
- const note=$('#draft-guide')||document.createElement('p');note.id='draft-guide';note.className='make-note good';note.setAttribute('role','status');note.innerHTML=saved?'<b>✓ Your guide is attached.</b>':`<b>✓ Guide ready: ${H(file.name)}</b> It’s saved with this entry when you press <b>${$('#entry-form').dataset.itemId?'Save changes':'Add to collection'}</b>.`;
- input.after(note);note.scrollIntoView({block:'center'});toast('Your guide is in. Carry on where you left off');
+ const note=$('#draft-guide')||document.createElement('p');note.id='draft-guide';note.className='make-note good';note.setAttribute('role','status');note.innerHTML=saved?'<b>✓ Your guide is attached.</b>':`<b>✓ Guide ready: ${H(file.name)}</b> It’s saved with this entry when you press <b>${$('#entry-form').dataset.itemId?'Save':'Add it'}</b>.`;
+ if(saved){const now=state.items.find(x=>x.id===+$('#entry-form').dataset.itemId);if(now)entryItem(now)}
+ $('.guide-now').after(note);entryOpen('guide');entryTouched();toast('Your guide is in. Carry on where you left off');
 }
 const draftBar=()=>draft?`<div class="job done draft-bar"><span><b>You were ${draft.id?'editing':'adding'} ${H(draftTitle())}.</b> Everything you filled in is still there.</span><button type="button" class="button button-primary" data-draft-back>Go back to it</button><button type="button" class="button button-outline" data-draft-drop>Throw it away</button></div>`:'';
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-draft-back]'))resumeDraft();else if(e.target.closest?.('[data-draft-drop]')){draft=null;jobBar()}});
-for(const kind of ['input','change'])document.addEventListener(kind,e=>{const form=e.target.closest?.('#entry-form');if(form&&e.isTrusted)form.dataset.touched='yes'});
+for(const kind of ['input','change'])document.addEventListener(kind,e=>{const form=e.target.closest?.('#entry-form');if(form&&e.isTrusted){form.dataset.touched='yes';$('#entry-error').textContent=''}});
 const setAside=()=>Boolean($('#entry-form')?.dataset.touched)&&parkDraft();
 function closeModal(){$('#modal-root').classList.add('hidden');$('#modal-root').setAttribute('aria-hidden','true');$('#modal-root').innerHTML=''}
 // Selecting text and letting go outside the window also ends in a "click" there, so the press has to start there too.
@@ -572,15 +549,15 @@ let pressedOutside=false;
 $('#modal-root').addEventListener('pointerdown',e=>{pressedOutside=e.target===$('#modal-root')});
 $('#modal-root').addEventListener('click',e=>{
  if(episodesClick(e))return;
- if(e.target===$('#modal-root')&&pressedOutside){setAside()||closeModal();return}
- if(e.target.closest('[data-close]')){closeModal();return}
+ if(e.target===$('#modal-root')&&pressedOutside){leaveModal();return}
+ if(e.target.closest('[data-close]')){leaveModal();return}
  const kind=e.target.closest('[data-new-type]');if(kind){editItem(null,kind.dataset.newType);return}
  const ed=e.target.closest('[data-edit]');if(ed){editItem(+ed.dataset.edit);return}
  const guide=e.target.closest('[data-make-guide]');if(guide){addWalkthrough(+guide.dataset.makeGuide);return}
  const hide=e.target.closest('[data-private]');if(hide){setPrivate(+hide.dataset.private,hide);return}
  const del=e.target.closest('[data-delete]');if(del)removeItem(+del.dataset.delete);
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#modal-root').classList.contains('hidden')&&picks.on){stopPicking();render()}else setAside()||closeModal()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;if($('#modal-root').classList.contains('hidden')&&picks.on){stopPicking();render()}else{e.preventDefault();leaveModal()}}); // else the browser gives this same Escape to the question it opens
 async function setPrivate(id,button){
  const i=state.items.find(x=>x.id===id);if(!i)return;button.disabled=true;
  try{const r=await api('/items/'+id,{method:'PATCH',body:JSON.stringify({attrs:{private:isPrivate(i)?'':'yes'}})});state.items[state.items.findIndex(x=>x.id===id)]=r.item;render();viewItem(id);toast(isPrivate(r.item)?'Private. Your friends don’t see it any more.':'Your friends can see it again')}
@@ -637,23 +614,19 @@ $('#modal-root').addEventListener('submit',async e=>{
  if(id&&type==='games'&&form.querySelector('[name="length"]')?.defaultValue===attrs.length)delete attrs.length; // not touched here: Steam may have added hours in the meantime
  if(form.elements.private)attrs.private=form.elements.private.checked?'yes':'';
  if(type==='shows'&&attrs.scope!=='One season')attrs.series_number='';
- if(type==='books' && attrs.progress_percent.trim()!==''){
-   const n=Number(attrs.progress_percent);
-   if(!Number.isInteger(n)||n<0||n>100){$('#entry-error').textContent='Reading progress must be a whole percentage from 0 to 100.';return}
- }
- const title=String(f.get('title')||'').trim();if(!title){$('#entry-error').textContent='Please enter a title';return}
- if(!attrs.status){$('#entry-error').textContent='Choose a status, such as Completed or Backlog.';$('#field-status').focus();return}
- const dateProblem=dateCheck();if(dateProblem){$('#entry-error').textContent=dateProblem;return}
- if($('#reset-walkthrough')?.checked&&f.get('walkthrough')?.size&&!confirm('Start this guide again from zero? Every tick and all of its score go back to nothing.'))return;
+ const title=String(f.get('title')||'').trim();if(!title){entryProblem('It needs a title.','about','#edit-title');return}
+ if(!attrs.status){entryProblem('Where are you with it? Press one of the buttons at the top.','','[data-set-status]');return}
+ if(type==='books'&&attrs.progress_percent.trim()!==''){const n=Number(attrs.progress_percent);if(!Number.isInteger(n)||n<0||n>100){entryProblem('How far you are is a whole number from 0 to 100.',...entryPlace('#field-progress_percent'));return}}
+ const dateProblem=dateCheck();if(dateProblem){entryProblem(...dateProblem);return}
+ const odd=[...form.querySelectorAll('input:invalid,textarea:invalid')][0];if(odd){entryProblem(`${odd.closest('.form-field')?.querySelector('label')?.textContent||'One of the boxes'}: ${odd.type==='url'?'that isn’t a web address. It starts with https://':'that isn’t a number.'}`,...entryPlace('#'+odd.id));return}
  try{const img=await readImage(f.get('image'));const hero=await readImage(f.get('hero'),'hero');const walkthroughUpload=['games','shows'].includes(type)?await readWalkthrough(f.get('walkthrough')):null;const body={type,title,attrs,...(img?{image_data:img}:{}),...(hero?{hero_data:hero}:{}),remove_cover:Boolean($('#remove-cover')?.checked),remove_hero:Boolean($('#remove-hero')?.checked)};
   let b=$('#entry-submit');b.disabled=true;b.textContent='Saving…';
   const d=await api('/items'+(id?'/'+id:''),{method:id?'PATCH':'POST',body:JSON.stringify(body)});
   const savedId=d.item.id;let wantsArt=null;
-  if(walkthroughUpload){const watched=form.dataset.watched==='yes';const changed=await api(`/items/${savedId}/walkthrough`,{method:'POST',body:JSON.stringify({...walkthroughUpload,reset:Boolean($('#reset-walkthrough')?.checked)})});d.item=changed.item;if(changed.art_wanted&&$('#guide-art-auto')?.checked)wantsArt={id:savedId,name:title};if(watched&&type==='shows')d.item=(await api('/episodes/tick',{method:'POST',body:JSON.stringify({item:savedId,all:true})})).item}
-  else if(['games','shows'].includes(type)&&id&&$('#remove-walkthrough')?.checked){const changed=await api(`/items/${savedId}/walkthrough`,{method:'DELETE',body:'{}'});d.item=changed.item}
+  if(walkthroughUpload){const watched=form.dataset.watched==='yes';const changed=await api(`/items/${savedId}/walkthrough`,{method:'POST',body:JSON.stringify(walkthroughUpload)});d.item=changed.item;if(changed.art_wanted&&$('#guide-art-auto')?.checked)wantsArt={id:savedId,name:title};if(watched&&type==='shows')d.item=(await api('/episodes/tick',{method:'POST',body:JSON.stringify({item:savedId,all:true})})).item}
   if(id){let at=state.items.findIndex(x=>x.id===+id);state.items[at]=d.item;}else state.items.unshift(d.item);
   closeModal();render();toast(id?'Changes saved':'New entry added');if(wantsArt)addGuideArt(wantsArt);
- }catch(err){$('#entry-error').textContent=err.message;let b=$('#entry-submit');if(b){b.disabled=false;b.textContent=id?'Save changes':'Add to collection'}}
+ }catch(err){$('#entry-error').textContent=err.message;let b=$('#entry-submit');if(b){b.disabled=false;b.textContent=id?'Save':'Add it'}}
 });
 {const code=location.hash.match(/^#reset-([0-9a-f]{64})$/)?.[1];if(code){resetCode=code;history.replaceState(null,'','/')}}  // it works once, so it doesn't stay in the address bar
 {const to=fromHash(location.hash);if(to){state.page=to[0];if(names[to[0]])state.libTab=to[1]||'all';else state.arrive=to[1];if(to[0]==='settings')state.section=to[1]||'you'}}
@@ -1015,7 +988,7 @@ $('#content').addEventListener('change',e=>{if(e.target?.id==='ach-year'){const 
 
 /* V6.1: destructive reset is explicit, password-verified and local to this dashboard. */
 function openAchievementReset(){
- $('#modal-root').innerHTML=`<div class="modal" style="max-width:580px" role="dialog" aria-modal="true" aria-label="Wipe my achievements"><div class="modal-head"><div><div class="eyebrow">ACHIEVEMENT HQ · RESET</div><h2>Wipe my achievements?</h2></div><button type="button" class="close-modal" data-close="1" aria-label="Close">×</button></div><p class="small" style="line-height:1.8"><strong>This permanently resets ALL your game achievement records and earned Gamerscore.</strong> It also clears your stored game walkthrough checkmarks and guide completion progress so they do not immediately restore your old score. Your games, uploaded HTML files, artwork, statuses, books and other libraries stay untouched. The other person's dashboard is unaffected.${steam?.connected&&steam.sync?' Achievements Steam unlocked come back at the next check, because Steam still has them.':''}</p><p class="small muted">An automatic copy of your current database is saved on this PC before the reset. Close open walkthrough tabs first, and keep a separate full backup before using this.</p><form id="achievement-reset-form"><div class="form-field"><label for="ach-reset-confirm">Type WIPE to confirm</label><input id="ach-reset-confirm" name="confirmation" autocomplete="off" spellcheck="false" required placeholder="WIPE"></div><div class="form-field"><label for="ach-reset-password">Your dashboard password</label><input id="ach-reset-password" name="password" type="password" autocomplete="current-password" required></div><p class="field-error" id="ach-reset-error" role="alert"></p><div class="modal-footer"><button type="button" class="button button-outline" data-close="1">Cancel</button><button type="submit" class="button button-danger" id="ach-reset-submit">Wipe my achievements</button></div></form></div>`;
+ $('#modal-root').innerHTML=`<div class="modal" style="max-width:580px" role="dialog" aria-modal="true" aria-label="Wipe my achievements"><div class="modal-head"><div><div class="eyebrow">ACHIEVEMENT HQ · RESET</div><h2>Wipe my achievements?</h2></div><button type="button" class="close-modal" data-close="1" aria-label="Close">×</button></div><p class="small" style="line-height:1.8"><strong>This permanently resets ALL your game achievement records and earned Gamerscore.</strong> It also clears your stored game walkthrough checkmarks and guide completion progress so they do not immediately restore your old score. Your games, uploaded HTML files, artwork, statuses, books and other libraries stay untouched. The other person's dashboard is unaffected.${steam?.connected&&steam.sync?' Achievements Steam unlocked come back at the next check, because Steam still has them.':''} Guides that read your save wait for a new one.</p><p class="small muted">An automatic copy of your current database is saved on this PC before the reset. Close open walkthrough tabs first, and keep a separate full backup before using this.</p><form id="achievement-reset-form"><div class="form-field"><label for="ach-reset-confirm">Type WIPE to confirm</label><input id="ach-reset-confirm" name="confirmation" autocomplete="off" spellcheck="false" required placeholder="WIPE"></div><div class="form-field"><label for="ach-reset-password">Your dashboard password</label><input id="ach-reset-password" name="password" type="password" autocomplete="current-password" required></div><p class="field-error" id="ach-reset-error" role="alert"></p><div class="modal-footer"><button type="button" class="button button-outline" data-close="1">Cancel</button><button type="submit" class="button button-danger" id="ach-reset-submit">Wipe my achievements</button></div></form></div>`;
  $('#modal-root').classList.remove('hidden');$('#modal-root').setAttribute('aria-hidden','false');$('#ach-reset-confirm').focus();
 }
 async function submitAchievementReset(e){

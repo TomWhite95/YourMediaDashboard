@@ -88,7 +88,7 @@ function artGoogle(box,kind){
 function artPut(box,kind,file,text,quiet){
  const input=$('#edit-'+kind),transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;
  const remove=$('#remove-'+kind);if(remove)remove.checked=false;
- artChosen(box,URL.createObjectURL(file),text);if(!quiet)box.querySelector('.art-open').click();
+ artChosen(box,URL.createObjectURL(file),text);document.dispatchEvent(new CustomEvent('picture',{detail:kind}));if(!quiet){entryTouched();box.querySelector('.art-open').click()}
 }
 function artSearchView(box,kind){
  const panel=box.querySelector('.art-panel'),site=ART_SITES[box.source],ask=ART_ASK[artType];
@@ -177,7 +177,7 @@ document.addEventListener('submit',e=>{
  busyButton(form.querySelector('[type=submit]'),async()=>{await api(`/art/key?type=${id==='tmdb'?'movies':'games'}&source=${id}`,{method:'POST',body:JSON.stringify({key:form.key.value})});state.profile[id]=true;render();toast(ART_SITES[id].name+' connected')});
 },true);
 document.addEventListener('click',e=>{
- const away=e.target.closest('[data-to-settings]');if(away){closeModal();navigate('settings',away.dataset.toSettings);return}
+ const away=e.target.closest('[data-to-settings]');if(away){setAside()||closeModal();navigate('settings',away.dataset.toSettings);return}
  const b=e.target.closest('[data-art-forget]');if(!b||!confirm(`Remove your ${ART_SITES[b.dataset.artForget].name} key from this PC?`))return;const id=b.dataset.artForget;
  busyButton(b,async()=>{await api(`/art/key?type=${id==='tmdb'?'movies':'games'}&source=${id}`,{method:'DELETE',body:'{}'});state.profile[id]=false;render()});
 });
@@ -194,6 +194,30 @@ function lookupSeason(){
  for(const key of ['year','length']){const input=$('#field-'+key);if(!input.value||input.value===look.filled[key]){input.value=values[key]||'';look.filled[key]=input.value}}
  look.say(season?`Season ${season.number}: ${season.episodes} ${season.episodes===1?'episode':'episodes'}${season.hours?', '+hoursText(season.hours):''}, ${season.year}. Check them, then save.`:'Back to the whole show. Check the year and length, then save.');
 }
+// Puts what was found in the boxes. filled: what an earlier search put there, which may be replaced; the person's own words never are.
+function lookupPut(type,r,filled,say){
+ const labels=[];$('#edit-title').value=r.title;
+ for(const [key] of fields[type]){
+  const input=$('#field-'+key);if(!input)continue;
+  const mineBefore=filled[key]!==undefined&&input.value===filled[key];
+  if(input.value&&!mineBefore)continue;
+  const value=r.attrs[key]||'';if(!value&&!mineBefore)continue;
+  input.value=value;filled[key]=input.value;
+  if(input.value)labels.push(fields[type].find(f=>f[0]===key)[1].replace(/ \(.*/,'').toLowerCase());
+ }
+ if(type==='movies'){lookedUp={released:r.released,title:r.title};dateAgain()}
+ if(type==='shows'){
+  lookedUp={released:r.released,title:r.title,seasons:r.seasons,whole:{year:r.attrs.year,length:r.attrs.length},filled,say};
+  $('#season-options').replaceChildren(...r.seasons.map(x=>{const o=document.createElement('option');o.value=x.number;o.label=`Season ${x.number} · ${x.year} · ${x.episodes} episodes`;return o}));
+  dateAgain();
+  if(r.seasons.length){const max=r.seasons.at(-1).number;$('#field-series_number').placeholder=`1 to ${max}`}
+  if(formScope()==='One season'&&$('#field-series_number').value&&r.seasons.length){lookupSeason();return}
+ }
+ const platform=$('#field-platform');
+ if(platform&&r.platforms.length){$('#platform-options')?.remove();const options=document.createElement('datalist');options.id='platform-options';for(const p of r.platforms){const o=document.createElement('option');o.value=p;options.append(o)}platform.after(options);platform.setAttribute('list','platform-options')}
+ say(labels.length?`Filled in ${labels.join(', ')}. Check them, then save.${platform&&r.platforms.length?' Pick your platform from its list.':''}`:'Wikipedia had nothing to add to what you have.');
+ entrySync();
+}
 function lookupMount(type){
  const go=$('#lookup-go'),title=$('#edit-title'),list=$('#lookup-list'),note=$('#lookup-note');if(!go)return;
  const filled={};let ticket=0;lookedUp=null;  // what this search put in, so a second choice can replace it but never the person's own words
@@ -202,26 +226,7 @@ function lookupMount(type){
   const mine=++ticket;for(const b of list.children)b.classList.toggle('selected',b===button);say('Fetching the details…');
   try{
    const r=await api('/lookup/entry?'+new URLSearchParams({type,id:hit.id,title:hit.title}));if(mine!==ticket||!go.isConnected)return;
-   const labels=[];title.value=r.title;
-   for(const [key] of fields[type]){
-    const input=$('#field-'+key);if(!input)continue;
-    const mineBefore=filled[key]!==undefined&&input.value===filled[key];
-    if(input.value&&!mineBefore)continue;
-    const value=r.attrs[key]||'';if(!value&&!mineBefore)continue;
-    input.value=value;filled[key]=input.value;
-    if(input.value)labels.push(fields[type].find(f=>f[0]===key)[1].replace(/ \(.*/,'').toLowerCase());
-   }
-   if(type==='movies'){lookedUp={released:r.released,title:r.title};dateAgain()}
-   if(type==='shows'){
-    lookedUp={released:r.released,title:r.title,seasons:r.seasons,whole:{year:r.attrs.year,length:r.attrs.length},filled,say};
-    $('#season-options').replaceChildren(...r.seasons.map(x=>{const o=document.createElement('option');o.value=x.number;o.label=`Season ${x.number} · ${x.year} · ${x.episodes} episodes`;return o}));
-    dateAgain();
-    if(r.seasons.length){const max=r.seasons.at(-1).number;$('#field-series_number').placeholder=`1 to ${max}`}
-    if(formScope()==='One season'&&$('#field-series_number').value&&r.seasons.length){lookupSeason();return}
-   }
-   const platform=$('#field-platform');
-   if(platform&&r.platforms.length){$('#platform-options')?.remove();const options=document.createElement('datalist');options.id='platform-options';for(const p of r.platforms){const o=document.createElement('option');o.value=p;options.append(o)}platform.after(options);platform.setAttribute('list','platform-options')}
-   say(labels.length?`Filled in ${labels.join(', ')}. Check them, then save.${platform&&r.platforms.length?' Pick your platform from its list.':''}`:'Wikipedia had nothing to add to what you have.');
+   lookupPut(type,r,filled,say);
   }catch(e){if(mine===ticket)say(e.message,true)}
  };
  const search=async()=>{
@@ -234,5 +239,5 @@ function lookupMount(type){
    list.hidden=false;say('Which one is it?');
   }catch(e){if(mine===ticket)say(e.message,true)}
  };
- go.addEventListener('click',search);
+ go.addEventListener('click',search);return filled;
 }

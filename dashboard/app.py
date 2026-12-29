@@ -2420,6 +2420,12 @@ class App(BaseHTTPRequestHandler):
   if p=='/api/own' or p.startswith('/api/own/'):return self.own_routes(p.removeprefix('/api/own').strip('/'),method,q)
   if p=='/api/lookup' and method=='GET':self.result({'found':lookup.search(q.get('type',[''])[0],q.get('q',[''])[0])});return True
   if p=='/api/lookup/entry' and method=='GET':self.result(lookup.details(q.get('type',[''])[0],q.get('id',[''])[0],q.get('title',[''])[0][:300]));return True
+  if p in ('/api/lookup/pick','/api/lookup/cover') and method=='GET':
+   kind,item,title,number=q.get('type',[''])[0],q.get('id',[''])[0],q.get('title',[''])[0][:300],q.get('season',[''])[0]
+   if p.endswith('pick'):self.result(several.facts(kind,title,item));return True
+   raw=several.cover(kind,title,item,int(number) if re.fullmatch(r'\d{1,4}',number) else None)
+   if not raw:self.error('No cover was found',404);return True
+   self.send_file(raw,'image/png' if raw[:4]==b'\x89PNG' else 'image/webp' if raw[:4]==b'RIFF' else 'image/jpeg','cover',attachment=False);return True
   if not p.startswith('/api/friends/'):return False
   if not PROFILE.on('friends'):self.error('Friends are switched off in Settings',409);return True
   try:
@@ -3377,7 +3383,7 @@ class App(BaseHTTPRequestHandler):
   if p=='/api/several/find' and method=='POST':
    d=self.parse_body(4096);kind=d.get('type')
    if kind not in PROFILE.get()['libraries']:raise ValueError('Switch that library on in Settings → You first.')
-   found=several.find(kind,d.get('line'))
+   found=several.find(kind,d.get('line'),d.get('quick') is not True)
    for hit in found['hits']:hit['have']=already_here(kind,hit['title'])
    self.result({**found,'have':already_here(kind,found['title'])});return True
   if p=='/api/several/seasons' and method=='GET':self.result({'seasons':several.seasons(q.get('id',[''])[0])});return True

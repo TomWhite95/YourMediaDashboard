@@ -34,12 +34,6 @@ const makeKind=()=>makeWhere()==='app'?(guideInfo.ai?.kind||'other'):(make.ai||g
 const makeAi=()=>guideInfo.ais.find(a=>a.id===makeKind());
 const makeUrl=()=>makeWhere()==='web'?makeAi().url:'';
 const looseFiles=()=>!makeAi().zip||makeKind()==='other'&&make.separate;
-function readyMade(full=false){
- const tip='<b>Tip:</b> changing an existing guide is much easier than building one from scratch. Give your AI the <b>-tracker.html</b> file and say what you want different.';
- return full?`<h2>Ready-made guides</h2><p>Someone may have made it already. No AI needed: find it, press <b>Add it</b>, and play.</p><button type="button" class="button button-outline" data-find-guide>Search ready-made guides</button><p>${tip}</p>`
-  :`<p class="small ready-made"><button type="button" class="button button-outline" data-find-guide>Search ready-made guides</button><br>Guides other people have shared. ${tip}</p>`;
-}
-const episodeGuide=i=>`<p class="small ready-made"><button type="button" class="button button-outline" data-make-episodes="${i?.id||0}">${i?.walkthrough_file?'Make a new episode guide':'Make an episode guide'}</button><br>Lists every episode, with its date and a short description, and marks your progress as you tick them off. What you’ve typed here stays.</p>`;
 function makeApp(){
  const ai=guideInfo.ai,open=!ai||make.changing,kind=ai&&makeAi();
  return `${ai?`<div class="make-ai"><span>Opens <b>${H(ai.name)}</b>${kind&&kind.id!=='other'?` <i class="fit fit-${kind.id}">${H(kind.fit)}</i><br><small>${H(kind.text)}</small>`:''}</span>${make.changing?'':'<button type="button" class="button button-outline" id="ai-change">Change</button>'}</div>`:'<p>Choose the AI app on this PC that you want to use. You only do this once.</p>'}

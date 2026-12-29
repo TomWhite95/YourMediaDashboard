@@ -89,7 +89,7 @@ function addWalkthrough(id){
 <p class="small muted">Only have a web page? <button type="button" class="subtle-link" data-guide-link="${i.id}">Add its address instead</button></p></div>`;
  $('#modal-root').classList.remove('hidden');$('#modal-root').setAttribute('aria-hidden','false');$('.guide-ways .way').focus();
 }
-document.addEventListener('click',e=>{let b;if(!e.target.closest('#modal-root'))return;if(b=e.target.closest('[data-have-guide]')){closeModal();addGuideFor(+b.dataset.haveGuide)}else if(b=e.target.closest('[data-build-own]')){closeModal();buildFor(+b.dataset.buildOwn)}else if(b=e.target.closest('[data-build-guide]')){closeModal();makeFor(+b.dataset.buildGuide)}else if(b=e.target.closest('[data-guide-link]'))editItem(+b.dataset.guideLink)});
+document.addEventListener('click',e=>{let b;if(!e.target.closest('#modal-root'))return;if(b=e.target.closest('[data-have-guide]')){closeModal();addGuideFor(+b.dataset.haveGuide)}else if(b=e.target.closest('[data-build-own]')){closeModal();buildFor(+b.dataset.buildOwn)}else if(b=e.target.closest('[data-build-guide]')){closeModal();makeFor(+b.dataset.buildGuide)}else if(b=e.target.closest('[data-guide-link]')){editItem(+b.dataset.guideLink);$('#field-episode_guide_url')?entryOpen('guide','#field-episode_guide_url'):entryOpen('notes','#field-links')}});
 document.addEventListener('change',async e=>{
  const t=e.target;
  if(t.name==='steam-show'){steamView.show=t.value;steamView.more=100;redrawList();return}
