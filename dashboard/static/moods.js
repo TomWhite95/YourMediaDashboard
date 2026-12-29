@@ -3,7 +3,7 @@
 'use strict';
 // Words that turn up in genres and categories. Every mood looks for some, and backs away from others.
 const MOOD_LIST={
- cosy:{icon:'sofa',name:'Familiar and cosy',about:'Gentle, or an old favourite',yes:/\b(co[sz]y|farm\w*|life sim\w*|social sim\w*|gardening|cooking|relax\w*|slice of life|feel[- ]?good|wholesome|famil\w*|children\w*|romance|romantic|rom[- ]?com|sitcom|fairy ?tale\w*|animat\w+|platform\w*|puzzle|musical|holiday|christmas|baking|nature)\b/i,no:/\b(horror|gore|war|slasher|souls\w*|thriller|survival|crime|dystopia\w*|tragedy)\b/i,say:'sounds cosy'},
+ cosy:{icon:'sofa',name:'Familiar and cosy',about:'Gentle and warm',yes:/\b(co[sz]y|farm\w*|life sim\w*|social sim\w*|gardening|cooking|relax\w*|slice of life|feel[- ]?good|wholesome|famil\w*|children\w*|romance|romantic|rom[- ]?com|sitcom|fairy ?tale\w*|animat\w+|platform\w*|puzzle|musical|holiday|christmas|baking|nature)\b/i,no:/\b(horror|gore|war|slasher|souls\w*|thriller|survival|crime|dystopia\w*|tragedy)\b/i,say:'sounds cosy'},
  fresh:{icon:'compass',name:'Something different',about:'Not your usual'},
  short:{icon:'timer',name:'Something short',about:'Done in a sitting or two',yes:/\b(arcade|puzzle|short\w*|novella|visual novel|walking sim\w*|episodic|minigame\w*|party|poetry|essays?|comics?|stand[- ]?up)\b/i,no:/\b(rpg|role[- ]?playing|mmo\w*|open[- ]world|4x|grand strategy|epic)\b/i,say:'usually means a short one'},
  long:{icon:'mountain',name:'Something to sink into',about:'Weeks of it',yes:/\b(rpg|role[- ]?playing|mmo\w*|open[- ]world|4x|strategy|simulation|management|survival|sandbox|city[- ]build\w*|epic|saga|historical|high fantasy)\b/i,say:'usually keeps you busy for a while'},
@@ -11,8 +11,15 @@ const MOOD_LIST={
  scary:{icon:'ghost',name:'Something scary',about:'Lights off',yes:/\b(horror|gothic|ghost\w*|supernatural|slasher|zombie\w*|vampire\w*|occult|haunted|psychological|dark fantasy|monster\w*)\b/i,no:/\b(famil\w*|children\w*|comedy|sitcom|romance)\b/i,say:'should give you the creeps'},
  think:{icon:'learn',name:'Something to think about',about:'Puzzles, mysteries and facts',yes:/\b(puzzle|strategy|tactic\w*|myster\w*|detective|whodunn?it|documentar\w*|biograph\w*|histor\w*|science\b(?! fiction)|philosoph\w*|politic\w*|non[- ]?fiction|essays?|turn[- ]based|4x|programming|logic|crime|true crime|memoir)\b/i,say:'will make you think'},
  story:{icon:'scroll',name:'A good story',about:'Characters and plot first',yes:/\b(drama|narrative|story\w*|adventure|rpg|role[- ]?playing|interactive (?:film|fiction|drama|movie)|visual novel|fantasy|science fiction|sci[- ]?fi|literary|saga|epic|myster\w*|classic\w*|romance|historical fiction|coming[- ]of[- ]age)\b/i,no:/\b(sport\w*|racing|arcade|party|reference)\b/i,say:'tends to come with a good story'},
- laugh:{icon:'laugh',name:'A good laugh',about:'Nothing serious',yes:/\b(comed\w*|sitcom|humou?r\w*|satir\w*|parody|farce|funny|party|stand[- ]?up|rom[- ]?com|sketch show|absurd\w*)\b/i,no:/\b(tragedy|horror|war|true crime)\b/i,say:'should make you laugh'},
- finish:{icon:'finish',name:'Finish what I started',about:'You know the ones'}};
+ laugh:{icon:'laugh',name:'A good laugh',about:'Nothing serious',yes:/\b(comed\w*|sitcom|humou?r\w*|satir\w*|parody|farce|funny|party|stand[- ]?up|rom[- ]?com|sketch show|absurd\w*)\b/i,no:/\b(tragedy|horror|war|true crime)\b/i,say:'should make you laugh'}};
+// What's waiting, and nothing else: the Watchlist for films and shows, the Reading List for books. A game on the Wishlist isn't there to be played yet, so for games, and for libraries of your own, it's the backlog and what's up next.
+const WAITS={movies:['Wishlist'],shows:['Wishlist'],books:['Wishlist']},waitsHere=i=>(WAITS[i.type]||['Backlog','Up Next']).includes(i.like);
+// Of a show with several seasons here, only the first one that hasn't been watched: season 1 before season 3, also when only season 3 is on the Watchlist. While an earlier season is still going, the next one waits for it.
+function waitingOnes(items){
+ const shows=new Map(),out=[];for(const i of items)if(i.type==='shows'&&i.season){const k=moodKey(i.title);shows.set(k,[...(shows.get(k)||[]),i])}
+ for(const i of items){const all=i.type==='shows'&&i.season?shows.get(moodKey(i.title)):null;if(!all){if(waitsHere(i))out.push(i);continue}if(!all.some(waitsHere))continue;const next=all.filter(x=>['Wishlist','Backlog','Up Next'].includes(x.like)).sort((a,b)=>a.season-b.season)[0];if(i===next&&!all.some(x=>x.season<i.season&&['In-Progress','On Hold'].includes(x.like)))out.push(i)}
+ return out;
+}
 const MOOD_SHORT={games:8,books:220,movies:1.7,shows:6,other:null},MOOD_LONG={games:35,books:500,movies:2.6,shows:30,other:null};
 const moodDays=(a,b)=>{const at=d=>Date.parse((String(d||'')+'-07-01').slice(0,10).replace(/^(\d{4}-\d\d)-07$/,'$1-15')+'T12:00:00Z');const n=(at(b)-at(a))/864e5;return Number.isFinite(n)?n:null};
 const moodAgo=n=>n<60?`${Math.round(n/7)} weeks`:n<700?`${Math.round(n/30.4)} months`:n/365.25<1.9?'over a year':`${Math.round(n/365.25)} years`;
@@ -27,11 +34,10 @@ function moodTaste(all){
  return {genres,makers,series,mean:e=>e&&e.rated?e.sum/e.rated:null};
 }
 // items: {id,type,title,genre,categories,creator,series,rating,like,length,unit,pct,added,stopped,finished,started}. Best first, each with its reasons.
-function moodScores(items,{moods=[],done=false,waiting=false,today,seed=''}={}){
+function moodScores(items,{moods=[],today,seed=''}={}){
  const taste=moodTaste(items),out=[];
- for(const i of items){
-  const cosy=moods.includes('cosy'),again=i.like==='Completed';
-  if(i.like==='Abandoned'||i.like==='Wishlist'&&!waiting||again&&!done&&!(cosy&&(i.rating||0)>=4))continue;
+ for(const i of waitingOnes(items)){
+  const cosy=moods.includes('cosy');
   let score=0,met=0;const why=[],say=(n,text,at=1)=>{score+=n;if(text&&n>0)why.push([at*n,text])};
   const text=i.genre+', '+i.categories,found=re=>re?(text.match(re)||[])[0]:'',genres=moodWords(i.genre);
   if(i.like==='Up Next')say(1.1,'You put it in Up Next',.6);
@@ -40,21 +46,18 @@ function moodScores(items,{moods=[],done=false,waiting=false,today,seed=''}={}){
   if(liked)say(Math.max(-1.2,(liked[0]-3.2)*.7),liked[0]>=3.9?`You give ${liked[1].name.toLowerCase()} ${liked[0].toFixed(1)} stars on average`:'');
   const maker=moodWords(i.creator).map(m=>taste.makers.get(moodKey(m))).find(e=>e?.best&&e.best.id!==i.id&&e.best.rating>=4);if(maker)say(1,`From ${maker.name}, who also made ${maker.best.title}. You gave that ${maker.best.rating} stars`);
   const line=i.series&&taste.series.get(moodKey(i.series));if(line?.best&&line.best.id!==i.id&&line.best.rating>=4)say(cosy?1.8:.8,`Same series as ${line.best.title}, which you liked`);
-  const wait=moodDays(i.added,today);if(!again&&wait>180)say(Math.min(.6,wait/1500),`It’s been waiting for ${moodAgo(wait)}`,.5);
+  const wait=moodDays(i.added,today);if(wait>180)say(Math.min(.6,wait/1500),`It’s been waiting for ${moodAgo(wait)}`,.5);
   for(const m of moods){const mood=MOOD_LIST[m];if(!mood)continue;let n=0;
    if(m==='fresh'){
     const known=genres.map(g=>taste.genres.get(moodKey(g))).filter(Boolean),most=Math.max(0,...known.map(e=>e.done));
-    if(genres.length&&!most&&!again){n=2.4;say(n,`You’ve never finished anything in ${genres[0].toLowerCase()}`)}else if(genres.length&&most<3&&!again){n=1.2;say(n,`You’ve only finished ${most===1?'one':'two'} in ${genres[0].toLowerCase()}`)}else say(-Math.min(2.2,.35*most));
+    if(genres.length&&!most){n=2.4;say(n,`You’ve never finished anything in ${genres[0].toLowerCase()}`)}else if(genres.length&&most<3){n=1.2;say(n,`You’ve only finished ${most===1?'one':'two'} in ${genres[0].toLowerCase()}`)}else say(-Math.min(2.2,.35*most));
     if(i.creator&&!moodWords(i.creator).some(c=>taste.makers.get(moodKey(c))?.done))say(.4,`Nothing by ${moodWords(i.creator)[0]} on your finished pile yet`,.6);
-   }else if(m==='finish'){
-    if(['In-Progress','On Hold'].includes(i.like)){n=2;const gone=moodDays(i.stopped||i.started,today);say(2+(i.pct||0)/45,i.pct?`You’re ${i.pct}% of the way`:i.like==='On Hold'?`On hold${gone>40?` for ${moodAgo(gone)}`:''}`:`You’ve started it${gone>40?`, ${moodAgo(gone)} ago`:''}`)}else say(-2.5);
    }else if(m==='short'||m==='long'){
     const edge=(m==='short'?MOOD_SHORT:MOOD_LONG)[i.type],size=i.length>0&&edge?`${i.length.toLocaleString('en-GB')} ${i.unit}`:'';
-    if(size){const fits=m==='short'?i.length<=edge:i.length>=edge,off=m==='short'?i.length>edge*2:i.length<edge/2;if(fits){n=2.6;say(n,again?`It took you ${size}`:`${size[0].toUpperCase()+size.slice(1)} from start to finish`)}else say(off?-2.4:-.6)}
+    if(size){const fits=m==='short'?i.length<=edge:i.length>=edge,off=m==='short'?i.length>edge*2:i.length<edge/2;if(fits){n=2.6;say(n,`${size[0].toUpperCase()+size.slice(1)} from start to finish`)}else say(off?-2.4:-.6)}
     else{const w=found(mood.yes);if(w){n=1.3;say(n,`“${w}” ${mood.say}`)}else if(found(mood.no))say(-1.6)}
    }else{
     const w=found(mood.yes);if(w){n=2.5;say(n,`“${w}” ${mood.say}`)}if(found(mood.no))say(-2.6);
-    if(m==='cosy'&&again&&i.rating>=4){n=2.4;const ago=moodDays(i.finished,today);say(ago===null||ago>150?2.3:.3,`You gave it ${i.rating} stars${ago>150?`, and it’s been ${moodAgo(ago)}`:''}`)}
    }
    if(n>0)met++;
   }
@@ -80,4 +83,4 @@ function newPrompt(items,{type='games',one='',many='',kind='sure',known='any',ge
   `For each suggestion, give the title, the year and who made it, then one or two sentences on why it suits me, and one thing that might put me off. No spoilers. Only suggest ${things} that really exist and are out already. If you can search the web, check that. If you’re not sure about one, leave it out.`,
   `At the very end, list just the five titles, one on each line, with nothing else, so I can paste them into my dashboard.`].filter(Boolean).join('\n\n')+'\n';
 }
-if(typeof module!=='undefined')module.exports={MOOD_LIST,moodScores,moodTaste,newPrompt,moodDays,moodAgo};
+if(typeof module!=='undefined')module.exports={MOOD_LIST,moodScores,waitingOnes,moodTaste,newPrompt,moodDays,moodAgo};

@@ -1,12 +1,12 @@
 /* Your Media Dashboard: "What next?". One at random, something for your mood, or a question for your AI about something new.
    How it chooses is in moods.js. Loaded before app.js; everything here runs once app.js has started. */
 'use strict';
-const ahead={tab:'mood',type:'',moods:[],done:false,waiting:false,seed:'',shown:[],past:[],asked:false,kind:'sure',known:'any',genres:[],wish:'',size:'usual',named:false,edited:'',friends:{},fill:null,answer:''};
+const ahead={tab:'mood',type:'',moods:[],seed:'',shown:[],past:[],asked:false,kind:'sure',known:'any',genres:[],wish:'',size:'usual',named:false,edited:'',friends:{},fill:null,answer:''};
 const aheadType=()=>names[ahead.type]?ahead.type:(ahead.type=TYPES()[0]);
 const nextVerb=t=>({games:'play',books:'read',movies:'watch',shows:'watch'})[t]||'pick';
 const nextUnit=(t,n)=>t==='books'?'pages':isOwn(t)?amountUnit(t,n):n===1?'hour':'hours';
 // Sample entries are only there to look at.
-const nextItems=t=>totals(t).filter(i=>!state.samples?.includes(i.id)).map(i=>({id:i.id,type:MOOD_SHORT[i.type]!==undefined?i.type:'other',title:i.title,genre:String(filled(i,'genre')||''),categories:categoriesOf(i).join(', '),creator:isOwn(t)||['games','books','movies'].includes(t)?String(filled(i,'creator')||''):'',series:String(filled(i,'series')||''),year:String(filled(i,'year')||''),rating:numericGameRating(i.attrs.rating),like:statusBase(i.attrs.status),length:Number(i.attrs.length)||0,unit:nextUnit(t,Number(i.attrs.length)),pct:i.type==='games'?gameOverallPercent(i)||0:Number(i.attrs.progress_percent)||0,added:String(i.created_at||'').slice(0,10),stopped:i.attrs.stopped_date||'',finished:i.attrs.completed_date||'',started:i.attrs.start_date||'',private:isPrivate(i)}));
+const nextItems=t=>totals(t).filter(i=>!state.samples?.includes(i.id)).map(i=>({id:i.id,type:MOOD_SHORT[i.type]!==undefined?i.type:'other',title:i.title,season:i.type==='shows'&&isSeason(i.attrs)?Number(i.attrs.series_number)||0:0,genre:String(filled(i,'genre')||''),categories:categoriesOf(i).join(', '),creator:isOwn(t)||['games','books','movies'].includes(t)?String(filled(i,'creator')||''):'',series:String(filled(i,'series')||''),year:String(filled(i,'year')||''),rating:numericGameRating(i.attrs.rating),like:statusBase(i.attrs.status),length:Number(i.attrs.length)||0,unit:nextUnit(t,Number(i.attrs.length)),pct:i.type==='games'?gameOverallPercent(i)||0:Number(i.attrs.progress_percent)||0,added:String(i.created_at||'').slice(0,10),stopped:i.attrs.stopped_date||'',finished:i.attrs.completed_date||'',started:i.attrs.start_date||'',private:isPrivate(i)}));
 
 // ------------------------------------------------------------------ one at random
 function showDrawn(i,of){
@@ -25,29 +25,31 @@ function nextPage(){
  <div class="where-tabs" role="radiogroup" aria-label="From which library">${TYPES().map(k=>`<label><input type="radio" name="next-type" value="${k}" ${t===k?'checked':''}><span>${typeMark(k)} ${H(names[k])}</span></label>`).join('')}</div></section>
  ${what?nextNew(t):ahead.tab==='random'?nextRandom(t,verb):nextMood(t,verb)}`;
 }
-function nextRandom(t,verb){const n=nextItems(t).filter(i=>['Backlog','Up Next'].includes(i.like)).length,all=totals(t).length;
- return `<section class="panel make-part"><h2>Leave it to chance</h2><p>${all?`One ${H(singular[t].toLowerCase())}, completely at random. No arguing.`:`There’s nothing in ${H(names[t])} yet.`}</p><div class="make-actions"><button type="button" class="button button-primary" data-next-draw="todo" ${n?'':'disabled'}>${mark('dice')} From my backlog (${fmt(n)})</button><button type="button" class="button button-outline" data-next-draw="all" ${all?'':'disabled'}>From all ${fmt(all)}</button></div></section>`}
+// Only what's waiting: see moods.js.
+const nextWaits=t=>waitingOnes(nextItems(t)),nextWhere=t=>WAITS[t]?waitName(t):'backlog';
+function nextNone(t){const one=lowOne(t),where=nextWhere(t);return `<div class="empty-state"><div class="empty-symbol">✦</div><h3>${WAITS[t]?`Your ${H(where)} is empty`:'Nothing is waiting'}</h3><p>${WAITS[t]?`Put a ${H(one)} on it that you’d like to ${nextVerb(t)}, and it’s suggested here.`:'Only your backlog and what’s up next are looked at.'}</p><div class="make-actions" style="justify-content:center"><button type="button" class="button button-primary" data-next-fill="${t}">Add to my ${H(where)}</button><button type="button" class="button button-outline" data-next-new>Find something new</button></div></div>`}
+function nextRandom(t){const n=nextWaits(t).length,all=totals(t).length;if(!n)return nextNone(t);
+ return `<section class="panel make-part"><h2>Leave it to chance</h2><p>One ${H(singular[t].toLowerCase())}, completely at random. No arguing.</p><div class="make-actions"><button type="button" class="button button-primary" data-next-draw="todo">${mark('dice')} From my ${H(nextWhere(t))} (${fmt(n)})</button>${WAITS[t]?'':`<button type="button" class="button button-outline" data-next-draw="all">From all ${fmt(all)}</button>`}</div></section>`}
 function nextMood(t,verb){
- const list=nextItems(t),blank=list.filter(i=>!i.genre&&!i.categories&&!['Completed','Abandoned','Wishlist'].includes(i.like)).length;
- return `<section class="panel make-part"><h2>What do you fancy?</h2><p>Choose up to three, or none at all.</p><div class="mood-grid" role="group" aria-label="Moods">${Object.entries(MOOD_LIST).map(([k,m])=>`<button type="button" class="mood" data-mood="${k}" aria-pressed="${ahead.moods.includes(k)}"><span aria-hidden="true">${mark(m.icon)}</span><b>${m.name}</b><small>${m.about}</small></button>`).join('')}</div>
- <label class="tick"><input type="checkbox" id="next-done" ${ahead.done?'checked':''}><span>Include what I’ve finished</span></label><label class="tick"><input type="checkbox" id="next-waiting" ${ahead.waiting?'checked':''}><span>Include my ${H(waitName(t).toLowerCase())}, which I don’t have yet</span></label>
+ const list=nextWaits(t),blank=list.filter(i=>!i.genre&&!i.categories).length;if(!list.length)return nextNone(t);
+ return `<section class="panel make-part"><h2>What do you fancy?</h2><p>Choose up to three, or none at all. It picks from ${WAITS[t]?`your ${H(waitName(t))}`:'your backlog and what’s up next'}.</p><div class="mood-grid" role="group" aria-label="Moods">${Object.entries(MOOD_LIST).map(([k,m])=>`<button type="button" class="mood" data-mood="${k}" aria-pressed="${ahead.moods.includes(k)}"><span aria-hidden="true">${mark(m.icon)}</span><b>${m.name}</b><small>${m.about}</small></button>`).join('')}</div>
  <div class="make-actions"><button type="button" class="button button-primary" id="next-go">What should I ${verb}?</button></div>${nextFill(t,blank)}</section><div id="next-out" aria-live="polite">${ahead.asked?nextOut(t):''}</div>`;
 }
 function nextFill(t,blank){
  const f=ahead.fill;if(f?.type===t)return `<p class="small muted" role="status">${f.busy?`Looking up ${fmt(f.at)} of ${fmt(f.of)}…`:f.error?H(f.error):f.sent?`Found ${fmt(f.sent)}. Their genres, and anything else that was empty, arrive over the next few minutes.`:'None of those could be found by name. Edit an entry to add its genre yourself.'}</p>`;
  return blank?`<p class="small muted">${fmt(blank)} ${blank===1?'entry has':'entries have'} no genre or category, so there’s little to go on.${isOwn(t)?'':` <button type="button" class="subtle-link" id="next-fill">Look ${blank===1?'it':blank>25?'25 of them':'them'} up on ${t==='shows'?'TVmaze':'Wikipedia'}</button>`}</p>`:'';
 }
-function nextRank(t){return moodScores(nextItems(t),{moods:ahead.moods,done:ahead.done,waiting:ahead.waiting,today:localDate(),seed:ahead.seed})}
+function nextRank(t){return moodScores(nextItems(t),{moods:ahead.moods,today:localDate(),seed:ahead.seed})}
 function nextOut(t){
  const ranked=nextRank(t),fresh=ranked.filter(r=>!ahead.past.includes(r.id)),top=fresh.slice(0,3);ahead.shown=top.map(r=>r.id);
- if(!ranked.length)return `<div class="empty-state"><div class="empty-symbol">✦</div><h3>Nothing to choose from</h3><p>Only what you haven’t finished is looked at. Tick the boxes above to include more.</p></div>`;
+ if(!ranked.length)return nextNone(t);
  if(!top.length)return `<div class="empty-state"><div class="empty-symbol">✦</div><h3>That was all of them</h3><p>You’ve turned down all ${fmt(ranked.length)}. Impressive.</p><button type="button" class="button button-primary" id="next-restart">Start again</button></div>`;
  const poor=ahead.moods.length&&!top[0].met;
- return `<section class="panel make-part"><h2>${poor?'Nothing quite fits, but there’s always…':ahead.past.length?'How about these, then?':'I’d go for…'}</h2><ol class="next-picks">${top.map((r,n)=>{const i=state.items.find(x=>x.id===r.id);return `<li class="${n?'':'first'}"><button type="button" class="next-cover" data-entry="${i.id}" aria-label="Open ${H(i.title)}">${cover(i,'next-img')||`<span class="detail-empty">${typeMark(i.type)}</span>`}</button><div><b>${H(i.title)}</b><small>${H(itemSub(i))}</small>${pillRow(i,true)}<ul>${r.why.map(w=>`<li>${H(w)}</li>`).join('')||`<li>${r.blank?'It has no genre, so this one’s a guess':'You haven’t finished it yet, and that’s reason enough'}</li>`}</ul><button type="button" class="button button-outline" data-next-take="${i.id}">${statusBase(i.attrs.status)==='Up Next'?'It’s in Up Next':'Put it in Up Next'}</button></div></li>`}).join('')}</ol><div class="make-actions"><button type="button" class="button button-outline" id="next-more">None of these. Show me others</button></div></section>`;
+ return `<section class="panel make-part"><h2>${poor?'Nothing quite fits, but there’s always…':ahead.past.length?'How about these, then?':'I’d go for…'}</h2><ol class="next-picks">${top.map((r,n)=>{const i=state.items.find(x=>x.id===r.id);return `<li class="${n?'':'first'}"><button type="button" class="next-cover" data-entry="${i.id}" aria-label="Open ${H(i.title)}">${cover(i,'next-img')||`<span class="detail-empty">${typeMark(i.type)}</span>`}</button><div><b>${H(i.title)}</b><small>${H(itemSub(i))}</small>${pillRow(i,true)}<ul>${r.why.map(w=>`<li>${H(w)}</li>`).join('')||`<li>${r.blank?'It has no genre, so this one’s a guess':'It’s waiting, and that’s reason enough'}</li>`}</ul><button type="button" class="button button-outline" data-next-take="${i.id}">${statusBase(i.attrs.status)==='Up Next'?'It’s in Up Next':'Put it in Up Next'}</button></div></li>`}).join('')}</ol><div class="make-actions"><button type="button" class="button button-outline" id="next-more">None of these. Show me others</button></div></section>`;
 }
 const nextShow=()=>{const box=$('#next-out');if(box)box.innerHTML=nextOut(aheadType())};
 async function nextLookUp(t){
- const list=nextItems(t).filter(i=>!i.genre&&!i.categories&&!['Completed','Abandoned','Wishlist'].includes(i.like)).slice(0,25),f=ahead.fill={type:t,busy:true,at:0,of:list.length,sent:0,error:''},send=[];render();
+ const list=nextWaits(t).filter(i=>!i.genre&&!i.categories).slice(0,25),f=ahead.fill={type:t,busy:true,at:0,of:list.length,sent:0,error:''},send=[];render();
  try{for(const i of list){f.at++;if(state.page==='what-next')render();const r=await api('/several/find',{method:'POST',body:JSON.stringify({type:t,line:i.title})}),hit=r.hits.find(h=>moodKey(h.title)===moodKey(i.title)&&(!i.year||!h.year||Math.abs(h.year-i.year)<2));if(hit?.id)send.push({id:i.id,found:String(hit.id)})}}catch(e){f.error=e.message}
  try{if(send.length){f.sent=(await api('/next/fill',{method:'POST',body:JSON.stringify({items:send})})).queued;f.error=''}}catch(e){f.error=e.message}
  f.busy=false;if(state.page==='what-next')render();
@@ -80,13 +82,15 @@ document.addEventListener('click',e=>{
  if(hit('#draw-again'))drawAgain(drawPool)
  else if(b=hit('[data-drawn-open]'))viewItem(+b.dataset.drawnOpen);
  else if(b=hit('[data-next-open]'))openNext(b.dataset.nextOpen);
- else if(b=hit('[data-next-draw]')){const t=aheadType(),ids=nextItems(t).filter(i=>b.dataset.nextDraw==='all'||['Backlog','Up Next'].includes(i.like)).map(i=>i.id);drawAgain({ids:b.dataset.nextDraw==='all'?totals(t).map(i=>i.id):ids,last:null})}
+ else if(b=hit('[data-next-draw]')){const t=aheadType(),ids=nextWaits(t).map(i=>i.id);drawAgain({ids:b.dataset.nextDraw==='all'?totals(t).map(i=>i.id):ids,last:null})}
  else if(b=hit('[data-mood]')){const k=b.dataset.mood,on=ahead.moods.includes(k);if(!on&&ahead.moods.length>2){toast('Three moods at once is plenty',true);return}ahead.moods=on?ahead.moods.filter(m=>m!==k):[...ahead.moods,k];b.setAttribute('aria-pressed',String(!on));ahead.past=[];if(ahead.asked)nextShow()}
  else if(hit('#next-go')){ahead.asked=true;ahead.past=[];ahead.seed=String(Date.now());nextShow();$('#next-out')?.scrollIntoView({behavior:'smooth',block:'start'})}
  else if(hit('#next-more')){ahead.past.push(...ahead.shown);nextShow();$('#next-out')?.scrollIntoView({block:'start'})}
  else if(hit('#next-restart')){ahead.past=[];nextShow()}
+ else if(b=hit('[data-next-fill]')){const t=b.dataset.nextFill;if(isOwn(t))return editItem(null,t);several.status=WAITS[t]?waitName(t):'Backlog';sevStart(t)}
+ else if(hit('[data-next-new]')){ahead.tab='new';render();$('[name=next-tab]:checked')?.focus()}
  else if(hit('#next-fill'))nextLookUp(aheadType());
- else if(b=hit('[data-next-take]'))busyButton(b,async()=>{const id=+b.dataset.nextTake,i=state.items.find(x=>x.id===id);if(statusBase(i.attrs.status)!=='Up Next'){const r=await api('/items/'+id,{method:'PATCH',body:JSON.stringify({attrs:{status:'Up Next'}})});state.items[state.items.findIndex(x=>x.id===id)]=r.item;toast(`${i.title} is up next`)}nextShow()});
+ else if(b=hit('[data-next-take]'))busyButton(b,async()=>{const id=+b.dataset.nextTake,i=state.items.find(x=>x.id===id);if(statusBase(i.attrs.status)!=='Up Next'){const r=await api('/items/'+id,{method:'PATCH',body:JSON.stringify({attrs:{status:'Up Next'}})});state.items[state.items.findIndex(x=>x.id===id)]=r.item;toast(`${i.title} is up next`)}b.textContent='It’s in Up Next'});
  else if(b=hit('#next-copy'))busyButton(b,async()=>{await copyText($('#next-prompt').value);toast('Copied. Paste it in your AI')});
  else if(hit('#next-reset')){ahead.edited='';render()}
  else if(hit('#next-add')){const text=$('#next-answer').value.split('\n').map(l=>l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').replace(/\*\*/g,'').trim()).filter(Boolean).join('\n');if(!text){toast('Paste at least one title first',true);return}const t=aheadType();ahead.answer='';several.status=waitName(t);sevStart(t,text)}
@@ -101,7 +105,6 @@ function drawAgain(pool){
 document.addEventListener('change',e=>{const t=e.target,n=t.name;
  if(n==='next-tab'){ahead.tab=t.value;ahead.edited='';render();$('[name=next-tab]:checked')?.focus()}
  else if(n==='next-type'){Object.assign(ahead,{type:t.value,past:[],asked:false,edited:'',genres:[]});render();$('[name=next-type]:checked')?.focus()}
- else if(t.id==='next-done'||t.id==='next-waiting'){ahead[t.id.slice(5)]=t.checked;ahead.past=[];if(ahead.asked)nextShow()}
  else if(['next-kind','next-known','next-genre'].includes(n)||['next-size','next-named'].includes(t.id)){
   if(n==='next-kind')ahead.kind=t.value;else if(n==='next-known')ahead.known=t.value;else if(n==='next-genre')ahead.genres=[...document.querySelectorAll('[name=next-genre]:checked')].map(x=>x.value);else if(t.id==='next-size')ahead.size=t.value;else ahead.named=t.checked;
   ahead.edited='';if(n==='next-kind'){render();$('[name=next-kind]:checked')?.focus()}else nextPromptShow();

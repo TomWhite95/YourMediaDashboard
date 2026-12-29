@@ -110,8 +110,8 @@ Dates are looked up once a day. Under the calendar you can make that twice a day
 ## What next?
 For when you can't decide. Press **What should I play?** (or read, or watch) on a library page.
 
-- **For my mood.** Choose up to three moods, such as **Familiar and cosy** or **Finish what I started**, and it suggests three things you already have, with its reasons. It goes by genre, categories, length, your ratings and how long something has been waiting. Entries with no genre can be looked up from there.
-- **Surprise me.** One at random from your backlog.
+- **For my mood.** Choose up to three moods, such as **Familiar and cosy** or **Something short**, and it suggests three things that are waiting, with its reasons. For films and shows that's your **Watchlist**, and for books your **Reading List**. For games it's your backlog and **Up Next**, as your Wishlist is what you don't have yet. Nothing you've started, paused or finished is suggested. Of a show with several seasons, it suggests the first one you haven't watched. It goes by genre, categories, length, your ratings and how long something has been waiting. Entries with no genre can be looked up from there.
+- **Surprise me.** One at random, from the same list.
 - **Something new.** Answer a few questions, and it writes a prompt for your AI, with what you like and what you already have. You see all of it before you copy it, and private entries are left out. Paste the titles you like underneath to add them to your wishlist.
 
 ## Add several at once

@@ -11,7 +11,7 @@ const MARKS={
  // settings, and ways to do something
  switches:'🎛️',palette:'🎨',image:'🖼️',user:'👤',update:'⬆️',archive:'🗄️',plug:'🔌',flask:'🧪',news:'📰',cards:'🗂️',inbox:'📥',sparkles:'✨',tool:'🧹',info:'🌿',learn:'🧠',bug:'🐞',bulb:'💡',file:'📄',hammer:'🛠️',stack:'📚',style:'📖',medal:'🏅',
  // what you're in the mood for
- sofa:'🛋️',compass:'🧭',timer:'⏱️',mountain:'🏔️',burst:'💥',ghost:'👻',scroll:'📜',laugh:'😂',finish:'🏁'};
+ sofa:'🛋️',compass:'🧭',timer:'⏱️',mountain:'🏔️',burst:'💥',ghost:'👻',scroll:'📜',laugh:'😂'};
 // The same ones, drawn.
 const DRAWN={
  home:'<path d="M3.5 11 12 3.8 20.5 11"/><path d="M5.8 9.4V20h12.4V9.4M9.8 20v-5.6h4.4V20"/>',
@@ -70,8 +70,7 @@ const DRAWN={
  burst:'<path d="m12 2.5 2 5.3 4.9-2.7-2 5.3 5.1 1.6-5.1 2.2 1.8 5-5-2.4L12 21.5l-2-4.7-4.9 2.4 1.8-5L2 12l5.1-1.6-2-5.3L10 7.8z"/>',
  ghost:'<path d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.4-2-2.3 2-2.3-2-2.3 2-2.3-2zM9.5 11h.01M14.5 11h.01"/>',
  scroll:'<path d="M7 4h11v13.5a2.5 2.5 0 0 1-2.5 2.5H6a2.5 2.5 0 0 1-2.5-2.5V16H13v1.5a2.5 2.5 0 0 0 2.5 2.5M7 16V4M10 8h5M10 11.5h5"/>',
- laugh:'<circle cx="12" cy="12" r="8.7"/><path d="M7.5 13.5h9a4.5 4.5 0 0 1-9 0zM8.5 9.5h.01M15.5 9.5h.01"/>',
- finish:'<path d="M5 21V4M5 4.5h14v9H5M9.7 4.5v9M14.3 4.5v9M5 9h14"/>'};
+ laugh:'<circle cx="12" cy="12" r="8.7"/><path d="M7.5 13.5h9a4.5 4.5 0 0 1-9 0zM8.5 9.5h.01M15.5 9.5h.01"/>'};
 for(const [name,like] of Object.entries({label:'tag',add:'plus',switches:'settings',sparkles:'spark',style:'guides',medal:'trophy',timer:'clock'}))DRAWN[name]=DRAWN[like];
 const markIn=(name,cls='')=>[`<span class="mark${cls}" aria-hidden="true">${MARKS[name]}</span>`,`<svg class="mark${cls}" viewBox="0 0 24 24" aria-hidden="true">${DRAWN[name]}</svg>`];
 const mark=name=>MARKS[name]?markIn(name).join(''):'';
