@@ -22,7 +22,9 @@ const mapBanner=()=>mapWaiting.length&&names.games?`<div class="sample-banner gu
 setTimeout(loadMapWaiting,4000);setInterval(()=>{if(!document.hidden&&!$('#app').classList.contains('hidden'))loadMapWaiting()},120000);
 
 // ---- the page
-function openMap(game){mapShown={...mapShown,open:new Set(),adv:false,game,d:null,values:null,ask:'',shared:null,show:'all',q:'',error:''};navigate('maps','game')}
+// The same game can be there twice, on two platforms, each with a guide of its own.
+const mapItem=()=>state.items.find(i=>i.id===mapShown.item&&i.title===mapShown.game)||ownedGame(mapShown.game);
+function openMap(game,item=0){mapShown={...mapShown,item:+item||0,open:new Set(),adv:false,game,d:null,values:null,ask:'',shared:null,show:'all',q:'',error:''};navigate('maps','game')}
 async function loadMaps(){try{const [r,g]=await Promise.all([api('/maps/mine'),api('/maps/games')]);mapShown.mine=r.maps;mapShown.games=g.games}catch(e){mapShown.error=e.message;mapShown.games=mapShown.games||[]}if(state.page==='maps')render()}
 async function loadMap(){const game=mapShown.game;if(!game)return;try{const d=await api('/maps?'+new URLSearchParams({game,look:'1'}));if(game!==mapShown.game)return;mapShown.d=d;mapShown.error='';if(d.facts.some(f=>f.argue))api('/maps/values?'+new URLSearchParams({game})).then(r=>{mapShown.values=r.values;if(state.page==='maps')drawMap()}).catch(()=>{})}catch(e){mapShown.error=e.message;mapShown.d={known:false,facts:[],news:[],mapped:0,total:0,mode:'playing'}}if(state.page==='maps')render()}
 const BY_CLUE={hand:'something you ticked',steam:'a Steam unlock',retro:'a RetroAchievements unlock',row:'others like it, in the same list',name:'its name in the save',finished:'a finished save'};
@@ -43,13 +45,14 @@ const mapQuestion=x=>`<li class="map-new"><p><b>${x.hint?`“${H(x.hint)}”`:'S
 // How each game is doing, in a word. The pages say what it means.
 const TICKS={ready:x=>[`${fmt(x.more)} ready`,'ready','there’s something to add'],learning:()=>['Learning','','it’s watching while you play'],on:()=>['On','','it ticks itself, and learns nothing new'],off:()=>['Off','off','it can tick itself, once you turn it on'],hand:()=>['By hand','off','you tick it yourself']};
 const ticksText=x=>x.total&&(x.auto||x.state!=='hand')?`${fmt(x.auto)} of ${fmt(x.total)} ${x.auto===1?'ticks itself':'tick themselves'}`:x.can?`${things(x.auto)} can tick ${x.auto===1?'itself':'themselves'}`:'You tick this one by hand';
-function gameRow(x){const [word,kind]=TICKS[x.state](x),part=x.total?Math.round(100*x.auto/x.total):0;return `<li><button type="button" data-map-open="${H(x.title)}"><span><b>${H(x.title)}</b><small>${ticksText(x)}</small></span>${x.total?`<i class="tick-bar" aria-hidden="true"><i style="width:${part}%"></i></i>`:'<i></i>'}<em class="fit ${kind}">${word}</em></button></li>`}
+const itemPlatform=id=>state.items.find(i=>i.id===id)?.attrs.platform||'';
+function gameRow(x){const [word,kind]=TICKS[x.state](x),part=x.total?Math.round(100*x.auto/x.total):0;return `<li><button type="button" data-map-open="${H(x.title)}" data-item="${x.id}"><span><b>${H(x.title)}${mapShown.games.filter(y=>y.title===x.title).length>1&&itemPlatform(x.id)?` <small>${H(itemPlatform(x.id))}</small>`:''}</b><small>${ticksText(x)}</small></span>${x.total?`<i class="tick-bar" aria-hidden="true"><i style="width:${part}%"></i></i>`:'<i></i>'}<em class="fit ${kind}">${word}</em></button></li>`}
 function mapPick(){
  const with_=new Set((mapShown.games||[]).map(x=>x.title)),known=mapShown.mine.map(x=>x.game).filter(g=>!with_.has(g)),games=totals('games').map(i=>i.title).filter(g=>!with_.has(g)&&!known.includes(g));
  return `<details class="tick-else" ${mapShown.mine.length&&!with_.size?'open':''}><summary>A game that isn’t here</summary><p class="small muted">For one without a guide. What’s known about it is ready for the guide you make.</p><form id="map-form"><div class="seek-row"><label class="visually-hidden" for="map-game">Game</label>${combo('map-game','maxlength="150" placeholder="Type a game"','',[['Known here',known],['Your games',games]])}<button class="button button-outline" type="submit">Show it</button></div></form></details>`;
 }
 function mapsPage(){
- const from=(()=>{try{const id=localStorage.getItem('map-game');if(id)localStorage.removeItem('map-game');return id}catch{return null}})(),told=from&&state.items.find(x=>String(x.id)===from);if(told)Object.assign(mapShown,{game:told.title,d:null,values:null,shared:null,error:'',open:new Set(),adv:false});
+ const from=(()=>{try{const id=localStorage.getItem('map-game');if(id)localStorage.removeItem('map-game');return id}catch{return null}})(),told=from&&state.items.find(x=>String(x.id)===from);if(told)Object.assign(mapShown,{game:told.title,item:told.id,d:null,values:null,shared:null,error:'',open:new Set(),adv:false});
  if(!mapShown.asked){mapShown.asked=true;loadMaps()}
  return mapShown.game?gamePage():ticksPage();
 }
@@ -60,7 +63,7 @@ function ticksPage(){
  return `${top}${mapShown.error?`<p class="field-error" role="alert">${H(mapShown.error)}</p>`:''}${rows.length?`<ul class="tick-games">${rows.map(gameRow).join('')}</ul><p class="tick-means">${here.map(k=>{const [w,,m]=TICKS[k](rows.find(x=>x.state===k));return `<b>${w}</b> means ${m}.`}).join(' ')}</p>`:`<section class="panel seek-none"><h2>No game has a guide yet</h2><p>Once one does, you see here how much of it ticks itself.</p><div class="make-actions"><button type="button" class="button button-primary" data-to="guides">Get a guide</button></div></section>`}${mapPick()}`;
 }
 function gamePage(){
- const item=ownedGame(mapShown.game),x=mapShown.games?.find(g=>g.id===item?.id),name=x?.title||mapShown.d?.game||mapShown.game,rest=x?x.total-x.auto:0,top=heading(name,x?`${ticksText(x)}.${x.can&&x.total&&rest>0?` The other ${rest===1?'one':fmt(rest)} you tick by hand for now.`:''}`:'It has no guide yet.','✦ — GUIDES —');
+ const item=mapItem(),x=mapShown.games?.find(g=>g.id===item?.id),name=x?.title||mapShown.d?.game||mapShown.game,rest=x?x.total-x.auto:0,top=heading(name,x?`${ticksText(x)}.${x.can&&x.total&&rest>0?` The other ${rest===1?'one':fmt(rest)} you tick by hand for now.`:''}`:'It has no guide yet.','✦ — GUIDES —');
  if(!mapShown.d||!mapShown.games){if(!mapShown.d)loadMap();return `${top}<p class="guide-look"><i aria-hidden="true"></i>Looking…</p>`}
  const d=mapShown.d,o=d.offer,open=item&&x?`<a class="button button-primary" href="/walkthrough/${item.id}">Open my guide</a>`:'',card=(h,p,b=open)=>`<section class="panel tick-card"><div><h2>${h}</h2><p>${p}</p></div>${b}</section>`;
  const say=!x?d.mapped||o?card('It’s worked out already',`${things(Math.max(d.mapped,o?.mapped||0))} can tick themselves in any guide you make for it.`,'<button type="button" class="button button-primary" data-map-own>Make a guide</button>'):card('Nothing to see yet','Get a guide for it first. It learns from what you tick while you play.','<button type="button" class="button button-primary" data-to="guides">Get a guide</button>')
@@ -83,12 +86,12 @@ function gamePage(){
 const mapDone=(r,text)=>{const t=r.told;mapShown.d={...r,offer:mapShown.d?.offer};mapShown.values=null;loadMap();loadMaps();toast(text||(t?[t.surer&&`${fmt(t.surer)} confirmed`,(t.placed||t.new)&&`${fmt(t.placed+t.new)} new`,t.named+(t.renamed||0)&&`${fmt(t.named+(t.renamed||0))} better names`,t.argue&&`${fmt(t.argue)} with two answers`,t.wrong&&`${fmt(t.wrong)} wrong guesses taken out`].filter(Boolean).join(', ')||'Nothing new in that one':'Saved'))};
 document.addEventListener('click',e=>{
  const hit=s=>e.target.closest?.(s);let b;
- if(b=hit('[data-map-open]'))return openMap(b.dataset.mapOpen);
+ if(b=hit('[data-map-open]'))return openMap(b.dataset.mapOpen,b.dataset.item);
  if(b=hit('[data-map-stop]')){const game=b.dataset.mapStop;busyButton(b,async()=>{await mapPost({do:'mode',game,mode:'playing'});mapWaiting=mapWaiting.filter(x=>x.game!==game);const box=$('#map-banner');if(box)box.innerHTML=mapBanner();toast('It won’t ask for this game any more')});return}
  if(hit('[data-map-list]')){Object.assign(mapShown,{game:'',d:null,error:'',asked:false});render();window.scrollTo({top:0});return}
  if(state.page!=='maps')return;const game=mapShown.game,go=(body,text)=>busyButton(b,async()=>{try{mapDone(await mapPost({game,...body}),text);loadMapWaiting()}catch(err){mapShown.error=err.message;toast(err.message,true)}});
- if(b=hit('[data-map-do]')){const k=b.dataset.mapDo;if(k==='drop'&&!confirm('Delete everything that’s known about this game’s save? Guides keep their own copy, so they go on ticking themselves, and what yours brings is used again.'))return;return go({do:k,...(k==='take'?{item:ownedGame(game)?.id}:{})},k==='drop'?'Deleted':'')}
- if(hit('[data-map-own]'))return ownVersion(game,ownedGame(game)?.attrs.platform||mapShown.d.platform||'');
+ if(b=hit('[data-map-do]')){const k=b.dataset.mapDo;if(k==='drop'&&!confirm('Delete everything that’s known about this game’s save? Guides keep their own copy, so they go on ticking themselves, and what yours brings is used again.'))return;return go({do:k,...(k==='take'?{item:mapItem()?.id}:{})},k==='drop'?'Deleted':'')}
+ if(hit('[data-map-own]'))return ownVersion(game,mapItem()?.attrs.platform||mapShown.d.platform||'');
  if(hit('[data-map-more]')){mapShown.more+=200;return drawMap()}
  if(b=hit('[data-map-settle]'))return go({do:'settle',fact:b.dataset.mapSettle,n:+b.dataset.n},'Settled');
  if(b=hit('[data-map-wrong]')){if(confirm('Take its place in the save away? It won’t tick itself any more, until a better one is found.'))go({do:'wrong',fact:b.dataset.mapWrong},'Taken away');return}
