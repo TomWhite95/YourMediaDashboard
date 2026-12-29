@@ -22,7 +22,7 @@ Each guide's page has a table that says how far to trust it. Check two things fi
 
 ## For whoever adds one
 
-1. Paste this at the end of the guide's page, and fill it in.
+1. Paste this into the guide's page, after the list that ends with the artwork, and fill it in. Every guide's page has the first table, automatic or not. In one you only tick by hand, **Achievements** says "Custom, ticked off by hand".
 2. Add the label `guide-automatic`. A guide can have more than one label, and an automatic one has all three:
    - `guide` puts it in the dashboard's list.
    - `guide-verified` means the project's owner has checked it. Without it, the dashboard won't let it read a save.
@@ -30,6 +30,10 @@ Each guide's page has a table that says how far to trust it. Check two things fi
 3. Add a line for it to the table on the [main guides page](https://github.com/TomWhite95/YourMediaDashboard/issues/1).
 
 ```
+| Online or offline | Achievements | Controller support |
+|---|---|---|
+| Offline only | Custom. 150 of 194 tick themselves, the rest by hand | Yes, built in |
+
 ## Automatic achievements
 
 **Experimental.** This guide ticks itself from your game's save. Download a backup before you turn it on.
