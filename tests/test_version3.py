@@ -28,7 +28,7 @@ class PartsTest(unittest.TestCase):
         rows = layout.rotation([{'key': 'movies', 'show': ['sub', 'x', 'button'], 'hidden': [3, 3, 'a', -1, True]}, {'key': 'cat:  Cosy   nights ', 'which': 'all'}, {'key': 'CAT:x'}, {'key': 'cat:cosy nights'}, {'key': 'cat: '}, {'key': 'vinyl'}, 5, {'key': 'movies'}])
         self.assertEqual([(r['key'], r['show'], r['which'], r['hidden']) for r in rows], [('movies', ['sub', 'button'], 'open', [3]), ('cat:Cosy nights', None, 'all', [])])
         self.assertEqual([r['key'] for r in layout.renamed(rows, 'COSY nights', 'Snug')], ['movies', 'cat:Snug']); self.assertEqual([r['key'] for r in layout.renamed(rows, 'cosy nights', '')], ['movies'])
-        self.assertEqual(layout.rotation('x'), []); self.assertEqual(layout.calendar({'every': 'minute', 'country': 'XX'}), {'every': 'day', 'country': ''}); self.assertEqual(layout.feed({'libraries': ['movies', 'x'], 'who': '../'}), {'libraries': ['movies'], 'who': ''})
+        self.assertEqual(layout.rotation('x'), []); self.assertEqual(layout.calendar({'every': 'minute', 'country': 'XX'}), {'every': 'day', 'country': ''}); self.assertEqual(layout.feed({'libraries': ['movies', 'x'], 'who': '../'}), {'libraries': ['movies'], 'who': '', 'away': []})
 
     def test_release_day_per_country(self):
         def claim(day, *places, precision=11, rank='normal'): return {'rank': rank, 'mainsnak': {'snaktype': 'value', 'datavalue': {'value': {'time': f'+{day}T00:00:00Z', 'precision': precision}}}, 'qualifiers': {'P291': [{'datavalue': {'value': {'id': p}}} for p in places]} if places else {}}
