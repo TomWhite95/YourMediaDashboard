@@ -53,7 +53,7 @@ Every guide's page starts the same way, automatic or not. Keep it on one line, o
 
 Then, for an automatic guide:
 
-1. Paste this into the guide's page, after the list that ends with the artwork, and fill it in. Every guide's page has the first table, automatic or not. In one you only tick by hand, **Achievements** says "Custom, ticked off by hand".
+1. Paste this into the guide's page, after the list that ends with the artwork, and fill it in. Every guide's page has the first table, automatic or not. In one you only tick by hand, **Achievements** says "Custom, ticked off by hand". In one with official achievements too, it says how many of each, like "Blended: 48 from Steam and 27 custom. 63 of 75 tick themselves, the rest by hand".
 2. Add the label `guide-automatic`. A guide can have more than one label, and an automatic one has all three:
    - `guide` puts it in the dashboard's list.
    - `guide-verified` means the project's owner has checked it. Without it, the dashboard won't let it read a save.

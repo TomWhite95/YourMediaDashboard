@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="en" data-code="gwyf" data-game="Gamble With Your Friends" data-file="gwyf-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gamble With Your Friends: tracker</title>
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-name{max-width:52%;font-size:26px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .hero-art canvas,.art-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero-art i,.art-stage i{position:absolute;inset:0}
+  .hero .art-lg,.art-stage .art-lg{position:absolute;inset:0;height:auto;padding:0;display:block;--p:40px;--w:min(440px,100% - 40px);--h:170px;--f:44px}
+  .hero .art-lg>*,.art-stage .art-lg>*{position:absolute;display:block;width:auto;height:auto;margin:0;left:calc(var(--p) + (100% - 2*var(--p))*var(--lx));top:calc(20px + (100% - 40px)*var(--ly));
+    transform:translate(calc(var(--lx)*-100%),calc(var(--ly)*-100%));max-width:calc(var(--w)*var(--ls));max-height:calc(var(--h)*var(--ls))}
+  .hero .art-lg .hero-name,.art-stage .art-lg .hero-name{max-height:none;width:max-content;font-size:calc(var(--f)*var(--ls));text-shadow:none}
+  .art-stage.small .art-lg{--p:24px;--w:58%;--h:120px;--f:26px}
+  .art-dlg{width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:14px}
+  .art-top,.art-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .art-top h2{margin:0 auto 0 0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:10px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.31fr);gap:12px;align-items:start}
+  .art-view{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#0b0b0d;touch-action:none}
+  .art-view.phone{aspect-ratio:35/24;pointer-events:none}
+  .art-view.can-drag{cursor:grab}
+  .art-stage{position:absolute;left:0;top:0;width:1000px;height:300px;transform-origin:0 0;overflow:hidden}
+  .art-stage.small{width:350px;height:240px}
+  .art-stage>div{position:absolute;inset:0}
+  .art-ring{position:absolute;border:2px dashed #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4);transform:translate(-50%,-50%);pointer-events:none}
+  .art-tabs{display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--page);border:1px solid var(--line)}
+  .art-tabs button,.art-opts button{flex:1;min-height:38px;padding:0 8px;border:1px solid transparent;border-radius:9px;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+  .art-tabs [aria-pressed=true],.art-opts [aria-pressed=true]{background:var(--accent);color:#fff}
+  .art-ctl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input[type=range]{width:100%;min-height:28px;margin:0;accent-color:var(--accent)}
+  .art-ctl input[type=color]{width:52px;height:38px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer}
+  .art-opts{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none!important}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .hero .art-lg{--p:24px;--w:58%;--h:120px;--f:26px}
+    .art-in{padding:14px}
+    .art-picks{gap:8px}.art-pick{padding:9px 11px}
+    .art-views{position:sticky;top:0;z-index:2;background:var(--card);padding:6px 0;grid-template-columns:1fr .44fr;gap:8px}
+    .art-ctl{grid-template-columns:minmax(84px,auto) 1fr;font-size:14px}.art-tabs button{font-size:14px;padding:0 4px}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+
+  /* ---- Tracker: the casino tower ---- */
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  [hidden]{display:none!important}
+  main{padding-bottom:120px}
+  h1,h2,h3,p{margin:0}
+  h1{font:700 30px/1.15 var(--display);letter-spacing:-.015em}
+  h2{font:700 19px/1.25 var(--display)}
+  h3{font:600 15px/1.35 var(--text)}
+  .muted{color:var(--muted)}
+  .btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+  .btn:hover{border-color:#d3bfae}
+  .btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .link{border:0;padding:4px 0;background:none;color:var(--accent);font-weight:600;font-size:13px;cursor:pointer;text-align:left}
+  .link:hover{text-decoration:underline}
+
+  .bar{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+  .tabs{flex:none;display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+  .tabs button{min-height:38px;padding:0 18px;border:0;border-radius:999px;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+  .tabs [aria-current]{background:var(--accent);color:#fff}
+  .total{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;font-variant-numeric:tabular-nums}
+  .total b{font:700 17px/1 var(--display)}
+  .meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+  .meter i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+
+  .tower{display:grid;grid-template-columns:104px minmax(0,1fr);gap:22px;align-items:start}
+  .lift{position:sticky;top:78px;display:grid;gap:2px;max-height:calc(100vh - 90px);overflow:auto;padding:8px;border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:var(--shadow)}
+  .lift button{display:grid;justify-items:center;gap:2px;padding:3px 2px;border:0;border-radius:14px;background:none;color:var(--ink);cursor:pointer}
+  .ring{width:42px;height:42px;padding:3px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0)}
+  .ring b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--card);font:700 18px/1 var(--display)}
+  .lift [aria-current] .ring b{background:var(--accent);color:#fff}
+  .lift button:hover .ring b{background:var(--page)}
+  .lift [aria-current]:hover .ring b{background:var(--accent)}
+  .ring svg{width:20px;height:20px}
+  .lift small{font-size:12px;line-height:1.2;color:var(--muted)}
+  .lift [aria-current] small{color:var(--ink);font-weight:600}
+  .lift hr{width:60%;margin:4px auto;border:0;border-top:1px solid var(--line)}
+
+  .floor{display:grid;gap:26px}
+  .floor-top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:6px 20px}
+  .floor-top p{margin-top:4px;color:var(--muted)}
+  .floor-top strong{font:700 17px/1.2 var(--display);font-variant-numeric:tabular-nums}
+  .sec{display:grid;gap:12px}
+  .sec-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+  .sec-top span{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+  .sec-top p{flex:0 0 100%;padding-right:max(0px,calc(100% - 640px));color:var(--muted);font-size:14px}
+  .card{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
+
+  .tick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;cursor:pointer;font-weight:600}
+  .tick>span{flex:1;min-width:0}
+  input[type=checkbox].box,input[type=radio].box{flex:none;appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;border:2px solid #b9a796;border-radius:8px;background:var(--page) center/16px no-repeat;cursor:pointer}
+  input[type=radio].box{border-radius:50%}
+  input.box:checked{border-color:var(--accent);background-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.5 3.2 3.2L13 4.8'/%3E%3C/svg%3E")}
+  input.box:disabled{cursor:default}
+
+  .quotas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .quota{display:flex;flex-direction:column;gap:10px;padding:16px}
+  .quota .big{display:flex;justify-content:space-between;align-items:start;font:700 38px/1 var(--display);letter-spacing:-.03em}
+  .quota .aim{color:var(--muted);font-size:14px}
+  .quota .warn{margin-top:auto}
+  .is-on{background:#fbf0ee}
+
+  .rows{overflow:hidden}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 16px;border-top:1px solid var(--line)}
+  .row:first-child{border-top:0}
+  .row .body{grid-column:1;padding-left:38px;display:grid;gap:4px}
+  .row .pts{grid-column:2;grid-row:1}
+  .row .how{color:var(--muted);font-size:14px;max-width:66ch}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .tag{padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;line-height:1.65;background:#f1e8de;color:#574a40}
+  .tag.steam{background:#e4ecf0;color:#2f4d5c}
+  .tag.custom{background:#f7e3e7;color:#8a2541}
+  .tag.online{background:#e3eee6;color:#2b563f}
+  .pts{align-self:start;padding:2px 11px;border:1px solid var(--line);border-radius:99px;background:var(--page);font:700 13px/1.6 var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pts.got{border-color:var(--accent);background:var(--accent);color:#fff}
+  .warn{padding:9px 12px;border-radius:12px;background:#fbeedb;color:#6d4513;font-size:13px;line-height:1.45}
+  .near{color:var(--accent);font-weight:600}
+
+  .set{padding:16px;display:grid;gap:12px}
+  .set-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+  .chip{padding:9px 12px;border:1px solid var(--line);border-radius:13px;background:var(--page)}
+  .chip.is-on{background:#fbf0ee}
+  .ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .pick{margin:0;padding:0;border:0;display:flex;flex-wrap:wrap;gap:8px}
+  .pick .chip{flex:1;min-width:130px}
+
+  .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .seg{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+  .seg button{min-height:34px;padding:0 14px;border:0;border-radius:99px;background:none;color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+  .seg [aria-pressed=true]{background:var(--accent);color:#fff}
+  select,.field{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+  .ach-sum{padding:20px;display:grid;gap:12px}
+  .ach-sum .nums{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 22px;font-variant-numeric:tabular-nums}
+  .ach-sum .nums b{font:700 34px/1.1 var(--display);letter-spacing:-.02em}
+  .ach{display:grid;grid-template-columns:60px minmax(0,1fr);gap:4px 14px;padding:15px 16px;border-top:1px solid var(--line)}
+  .ach:first-child{border-top:0}
+  .ach .pts{justify-self:start}
+  .ach .body{display:grid;gap:4px}
+  .ach .line{font-size:13px;color:var(--muted)}
+  .ach .meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
+  .ach blockquote{margin:2px 0 0;font-style:italic;color:var(--ink);max-width:66ch}
+  details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:13px;width:max-content;max-width:100%}
+  .feeds{display:flex;flex-wrap:wrap;gap:2px 16px;padding-top:4px}
+  .empty{padding:26px;text-align:center;color:var(--muted)}
+
+  .dlg{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .dlg::backdrop{background:rgba(31,20,16,.5)}
+  .dlg-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+  .dlg-in{display:grid;gap:24px;padding:20px}
+  .dlg-in section{display:grid;gap:10px}
+  .dlg-in .field{width:100%}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .list{display:grid;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:14px}
+  .list:empty{display:none}
+  .hitrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left}
+  button.hitrow{cursor:pointer}
+  button.hitrow:hover{background:var(--page)}
+  .hitrow:first-child{border-top:0}
+  .hitrow small{color:var(--muted);font-size:13px}
+  #find .list{max-height:none;border:0;border-radius:0}
+  .note{font-size:14px;color:var(--muted);max-width:66ch}
+  .note.bad{color:var(--accent);font-weight:600}
+  .dlg a{color:var(--accent)}
+
+  #toasts{position:fixed;right:18px;bottom:18px;z-index:60;display:grid;gap:10px;width:min(370px,calc(100vw - 36px));pointer-events:none}
+  .toast{pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 12px 36px rgba(40,25,15,.22);animation:rise .28s ease-out}
+  .toast .pts{grid-row:1/4}
+  .toast p{grid-column:2/4;font-size:13px}
+  .toast .say{font-size:14px;font-style:italic}
+  .toast button{width:28px;height:28px;margin:-4px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}}
+  .hit{animation:hit 1.8s ease-out}
+  @keyframes hit{0%,60%{box-shadow:inset 0 0 0 3px var(--accent)}100%{box-shadow:inset 0 0 0 3px rgba(163,48,79,0)}}
+  @media (prefers-reduced-motion:reduce){.toast,.hit{animation-duration:.01s}.hit{outline:3px solid var(--accent);outline-offset:-3px}}
+
+  @media (max-width:760px){
+    h1{font-size:25px}
+    .bar{display:grid;gap:12px}
+    .tabs button{flex:1}
+    .tower{grid-template-columns:minmax(0,1fr);gap:18px}
+    .lift{top:65px;max-height:none;overflow:visible;z-index:10;display:flex;gap:0;padding:7px 4px;border-radius:16px}
+    .lift button{flex:1;min-width:0;padding:0}
+    .lift hr{display:none}
+    .ring{width:36px;height:36px;padding:3px}
+    .ring b{font-size:14px}.ring svg{width:15px;height:15px}
+    .lift small{font-size:11px}
+    .quotas{grid-template-columns:minmax(0,1fr)}
+    .quota .big{font-size:30px}
+    .row .body{padding-left:0}
+    .chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .chip{padding:9px}
+    .pick{display:grid}
+    .chip .tick{gap:4px 8px;font-size:14px}
+    .ach{grid-template-columns:52px minmax(0,1fr);gap:4px 10px;padding:14px 12px}
+    #toasts{bottom:76px}
+    .toast{padding:11px}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb">Gamble With Your Friends / <b>The Tower</b></div>
+    <button class="sq" type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="Gamble With Your Friends">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo"><span class="hero-name">Gamble With Your Friends</span></div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+
+<main id="main"></main>
+
+<dialog class="dlg" id="find" aria-labelledby="find-h"><div class="dlg-top"><h2 id="find-h">Search</h2><button class="btn" type="button" data-close>Close</button></div>
+  <div class="dlg-in"><section><label class="sr" for="find-q">Search this guide</label><input type="text" role="searchbox" class="field" id="find-q" placeholder="Blackjack, Quota 5, streak" autocomplete="off"><p class="note" id="find-n" role="status"></p><div class="list" id="find-list"></div></section></div></dialog>
+
+<dialog class="dlg" id="settings" aria-labelledby="set-h"><div class="dlg-top"><h2 id="set-h">Settings &amp; corrections</h2><button class="btn" type="button" data-close>Close</button></div>
+  <div class="dlg-in">
+    <section><h3>Pop-ups</h3><label class="tick"><input class="box" type="checkbox" id="set-notify"><span>Show a pop-up when something unlocks</span></label></section>
+    <section id="art-row"><h3>Hero art</h3><div class="opts"><button class="btn" type="button" data-art-open>Import art</button><button class="btn" type="button" data-look-open>Dark mode and colours</button></div></section>
+    <section><h3>Your progress</h3><div class="opts"><button class="btn" type="button" id="export">Export</button><button class="btn" type="button" id="import">Import</button><button class="btn" type="button" id="hide-names">Hide revealed names again</button><button class="btn" type="button" id="reset">Reset</button></div>
+      <input type="file" id="import-f" accept=".json,application/json" hidden aria-label="Progress file">
+      <div class="warn" id="reset-ask" hidden><p>Clear every tick and date? Export first if you might want them back. Anything Steam has unlocked, or your save still shows, comes straight back.</p><div class="opts"><button class="btn main" type="button" id="reset-yes">Clear my progress</button><button class="btn" type="button" id="reset-no">Keep it</button></div></div>
+      <p class="note" id="file-n" role="status"></p></section>
+    <section><h3>Corrections</h3><p class="note" id="fix-n"></p><label class="sr" for="fix-q">Search your ticks</label><input type="text" role="searchbox" class="field" id="fix-q" placeholder="Find a tick to undo" autocomplete="off"><div class="list" id="fix-list"></div></section>
+    <section><h3>About</h3><p class="note">Gamble With Your Friends on PC (Steam), version 1.0.30, researched on 28 December 2026. 75 achievements worth 1000G: 48 from Steam and 27 custom. The only DLC is the soundtrack, so the total without DLC is also 1000G. This is custom Gamerscore, and the guide isn’t connected with the game’s makers.</p>
+      <p class="note">Left out of Steam’s 55: HARDER, BETTER, FASTER, STRONGER, WORK IS NEVER OVER! (money totals), Not Feeling It (pressing No), Real Gambling Is Not Cool. (a page to read).</p>
+      <p class="note">Sources: <a href="https://store.steampowered.com/app/3892270/Gamble_With_Your_Friends/" target="_blank" rel="noopener">Steam store page</a>, <a href="https://steamcommunity.com/app/3892270/allnews/" target="_blank" rel="noopener">Developer news</a>, <a href="https://gwyfguides.com/challenges" target="_blank" rel="noopener">GWYF Guides, fan database</a>, <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3721901485" target="_blank" rel="noopener">Player’s 100% guide</a>.</p></section>
+  </div></dialog>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" data-art-version="3" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Artwork</h2><button class="art-btn" type="button" data-look-open aria-label="Dark mode and colours">Colours</button><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-views"><div class="art-view" id="art-prev" role="img" aria-label="Preview on a computer"></div><div class="art-view phone" id="art-prev-m" role="img" aria-label="Preview on a phone"></div></div>
+    <div class="art-tabs" id="art-tabs" role="group" aria-label="What to change"></div>
+    <div class="art-ctl" id="art-ctl"></div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="reset">Reset this tab</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script type="application/json" id="steam-achievements" data-guide>
+{
+ "appid": 3892270,
+ "total": 1000,
+ "count": 75,
+ "achievements": [
+  {
+   "api": "ACH_MISC_YESTOGAMBLEWIN",
+   "id": "gwyf-ach-0001",
+   "title": "The Gambler's Blessing - Win the Coin Flip on the Start-Up Screen",
+   "points": 4,
+   "toast": "One coin, one win, and already you're insufferable. This is how it starts, you know."
+  },
+  {
+   "api": "ACH_MISC_YESTOGAMBLELOSE",
+   "id": "gwyf-ach-0002",
+   "title": "Unlucky :( - Lose the Coin Flip on the Start-Up Screen",
+   "points": 4,
+   "toast": "Thrown out before you'd got your coat off. The house didn't even have to open."
+  },
+  {
+   "api": "ACH_MISC_PEAK",
+   "id": "gwyf-ach-0003",
+   "title": "You reached...PEAK! - Climb to the Top of the Jungle Gym Outside the Casino",
+   "points": 10,
+   "toast": "Millions in debt and you're up a climbing frame. Priorities, magnificent ones."
+  },
+  {
+   "api": "ACH_CHA_F1_HIGHROLLER",
+   "id": "gwyf-ach-0007",
+   "title": "High Roller - Place a very big bet on Floor 1.",
+   "points": 3,
+   "toast": "Big money, bigger swagger. Your mates have gone very quiet."
+  },
+  {
+   "api": "ACH_CHA_F1_BIGSPENDER",
+   "id": "gwyf-ach-0008",
+   "title": "Big Spender - Spend a lot of money on Floor 1.",
+   "points": 4,
+   "toast": "Splashing it about like it's yours. It is very much not yours."
+  },
+  {
+   "api": "ACH_CHA_F1_ROULETTE",
+   "id": "gwyf-ach-0009",
+   "title": "All on Red - Bet a lot of money on Roulette on Floor 1.",
+   "points": 4,
+   "toast": "Little ball, large consequences. You didn't blink once, you maniac."
+  },
+  {
+   "api": "ACH_CHA_F1_LUCKYSTREAK",
+   "id": "gwyf-ach-0012",
+   "title": "Lucky Streak - Win 3 games in a row on Floor 1.",
+   "points": 5,
+   "toast": "Three on the trot. Go on, tell everyone it's a system."
+  },
+  {
+   "api": "ACH_CHA_F1_DUCKRACE",
+   "id": "gwyf-ach-0013",
+   "title": "YARLL!!! - Bet on YARL and win on Duck Race on Floor 1.",
+   "points": 5,
+   "toast": "What a duck. Statues have been built for less."
+  },
+  {
+   "api": "ACH_CHA_F1_CRAPS",
+   "id": "gwyf-ach-0014",
+   "title": "Lucky 7 - Get 7 on your first roll on Street Craps on Floor 1.",
+   "points": 4,
+   "toast": "First throw, straight in. Blow on the dice all you like, that was pure jam."
+  },
+  {
+   "api": "ACH_CHA_F1_WHEELOFFORTUNE",
+   "id": "gwyf-ach-0015",
+   "title": "Spin The Wheel - Win 3 games by betting a lot of money on Wheel of Fortune on Floor 1.",
+   "points": 5,
+   "toast": "Three good spins and not a sequinned assistant in sight. Standards are slipping."
+  },
+  {
+   "api": "ACH_CHA_F1_BLACKJACK2",
+   "id": "gwyf-ach-0016",
+   "title": "Risky Move - Win on Blackjack with a hand value less than 10 on Floor 1.",
+   "points": 5,
+   "toast": "You stood on that? And it worked? Disgusting. Well played."
+  },
+  {
+   "api": "ACH_CHA_F1_SLOTS",
+   "id": "gwyf-ach-0018",
+   "title": "Jackpot Hunter - Win with 10X on Slot Machine on Floor 1.",
+   "points": 6,
+   "toast": "All those lights and noises, and for once they were for you."
+  },
+  {
+   "api": "ACH_CHA_F1_BLACKJACK",
+   "id": "gwyf-ach-0019",
+   "title": "No Bust Run - Win 4 games in a row on Blackjack on Floor 1.",
+   "points": 7,
+   "toast": "Four straight hands. The dealer's asking for a break and a stiff drink."
+  },
+  {
+   "api": "ACH_CHA_F2_HIGHROLLER2",
+   "id": "gwyf-ach-0022",
+   "title": "High Roller 2 - Place a very big bet on Floor 2.",
+   "points": 4,
+   "toast": "The sequel nobody's bank balance asked for."
+  },
+  {
+   "api": "ACH_CHA_F2_BIGSPENDER2",
+   "id": "gwyf-ach-0023",
+   "title": "Big Spender 2 - Spend a lot of money on Floor 2.",
+   "points": 5,
+   "toast": "You've gone through that like a stag do through a minibar."
+  },
+  {
+   "api": "ACH_CHA_F2_LUCKYSTREAK2",
+   "id": "gwyf-ach-0024",
+   "title": "Lucky Streak 2 - Win 4 games in a row on Floor 2.",
+   "points": 6,
+   "toast": "Four in a row. Someone check your sleeves."
+  },
+  {
+   "api": "ACH_CHA_F2_KENO",
+   "id": "gwyf-ach-0025",
+   "title": "Spot On - Bet a lot of money on Keno on Floor 2.",
+   "points": 6,
+   "toast": "Bingo for people with a death wish. Your nan would be proud, then furious."
+  },
+  {
+   "api": "ACH_CHA_F2_CROSSYROAD",
+   "id": "gwyf-ach-0026",
+   "title": "Winner Winner Penguin Dinner - Win at least \"3X\" 2 times in a row on Penguin Cross on Floor 2.",
+   "points": 7,
+   "toast": "Two safe crossings. That penguin has better road sense than most cyclists."
+  },
+  {
+   "api": "ACH_CHA_F2_DICE",
+   "id": "gwyf-ach-0028",
+   "title": "Roll the Odds - Profit a lot of money on HiLo on Floor 2.",
+   "points": 8,
+   "toast": "Higher, lower, richer. Brucie would've wept."
+  },
+  {
+   "api": "ACH_CHA_F2_CRASH",
+   "id": "gwyf-ach-0029",
+   "title": "Greed Test - Win at least 10X on Crash on Floor 2.",
+   "points": 8,
+   "toast": "Technically you failed the test. Handsomely."
+  },
+  {
+   "api": "ACH_CHA_F2_MONEYWHEEL",
+   "id": "gwyf-ach-0030",
+   "title": "Spin Streak - Win 3 games in a row with a lot of money on Money Wheel on Floor 2.",
+   "points": 11,
+   "toast": "Three times round and still standing. You've a stomach like a sailor."
+  },
+  {
+   "api": "ACH_CHA_F2_PLINKO",
+   "id": "gwyf-ach-0031",
+   "title": "Clean Fall - Win 24X on Plinko on Floor 2.",
+   "points": 11,
+   "toast": "One small ball, one enormous scream. The whole street heard that."
+  },
+  {
+   "api": "ACH_CHA_F3_HIGHROLLER3",
+   "id": "gwyf-ach-0035",
+   "title": "High Roller 3 - Place a very big bet on Floor 3.",
+   "points": 5,
+   "toast": "That was somebody's deposit on a house. Never mind."
+  },
+  {
+   "api": "ACH_CHA_F3_BIGSPENDER3",
+   "id": "gwyf-ach-0036",
+   "title": "Big Spender 3 - Bet a lot of money across all games on Floor 3.",
+   "points": 6,
+   "toast": "A bit on everything, like a plate at a wedding buffet."
+  },
+  {
+   "api": "ACH_CHA_F3_WHEELOFFORTUNE",
+   "id": "gwyf-ach-0037",
+   "title": "Keep It Spinning - Spend a lot of money on Wheel of Fortune on Floor 3.",
+   "points": 7,
+   "toast": "Round and round went the wheel. Down and down went the savings."
+  },
+  {
+   "api": "ACH_CHA_F3_CRAPS",
+   "id": "gwyf-ach-0038",
+   "title": "Natural Roller - Win on Street Craps during the point phase on Floor 3.",
+   "points": 8,
+   "toast": "You even understood the rules. Suspicious."
+  },
+  {
+   "api": "ACH_CHA_F3_CROSSYROAD",
+   "id": "gwyf-ach-0039",
+   "title": "Traffic Monster - Win at least 4X on Penguin Cross on Floor 3.",
+   "points": 8,
+   "toast": "Rush hour never stood a chance. Neither did the Highway Code."
+  },
+  {
+   "api": "ACH_CHA_F3_LUCKYSTREAK3",
+   "id": "gwyf-ach-0040",
+   "title": "Lucky Streak 3 - Win 5 games in a row on Floor 3.",
+   "points": 8,
+   "toast": "Five. In a row. Buy a lottery ticket. Actually, don't."
+  },
+  {
+   "api": "ACH_CHA_F3_DRAGONTOWER",
+   "id": "gwyf-ach-0043",
+   "title": "Step Into Fire - Lose 4 times in a row on Dragon Tower on Floor 3.",
+   "points": 8,
+   "toast": "Four times. The dragon's put your photo on the wall."
+  },
+  {
+   "api": "ACH_CHA_F3_DICE",
+   "id": "gwyf-ach-0044",
+   "title": "No Safe Rolls - Win 10x on HiLo on Floor 3.",
+   "points": 11,
+   "toast": "Common sense said no. You said tenfold. Common sense can do one."
+  },
+  {
+   "api": "ACH_CHA_F3_POKER",
+   "id": "gwyf-ach-0045",
+   "title": "Poker Face - Don't lock cards and win with a hand equal to or better than Two of a Kind on 1P Poker on Floor 3.",
+   "points": 13,
+   "toast": "You binned the lot and it came good. Genius, or a clear cry for help."
+  },
+  {
+   "api": "ACH_CHA_F3_MINESWEEPER",
+   "id": "gwyf-ach-0046",
+   "title": "Perfect Sweep - Win at least 20X on Mine Sweeper on Floor 3.",
+   "points": 16,
+   "toast": "Tiptoed through the lot like a cat on a mantelpiece. Bloody marvellous."
+  },
+  {
+   "api": "ACH_CHA_F4_HIGHROLLER4",
+   "id": "gwyf-ach-0050",
+   "title": "High Roller 4 - Place a very big bet on Floor 4.",
+   "points": 6,
+   "toast": "There are countries with smaller budgets. You did it with a shrug."
+  },
+  {
+   "api": "ACH_CHA_F4_BIGSPENDER4",
+   "id": "gwyf-ach-0051",
+   "title": "Big Spender 4 - Bet a lot of money across all games on Floor 4.",
+   "points": 7,
+   "toast": "Four floors, four sprees. Somewhere, an accountant has fainted."
+  },
+  {
+   "api": "ACH_CHA_F4_ROULETTE",
+   "id": "gwyf-ach-0052",
+   "title": "Ball in Motion - Spend a lot of money on Roulette on Floor 4.",
+   "points": 8,
+   "toast": "You and that little ball have been through a lot. Mostly money."
+  },
+  {
+   "api": "ACH_CHA_F4_CROSSYROAD",
+   "id": "gwyf-ach-0053",
+   "title": "No Hesitation - Spend a lot of money on Penguin Cross on Floor 4.",
+   "points": 8,
+   "toast": "You didn't look left. You didn't look right. The penguin has lodged a complaint."
+  },
+  {
+   "api": "ACH_CHA_F4_KENO",
+   "id": "gwyf-ach-0054",
+   "title": "Marked to Win - Profit a lot of money on Keno on Floor 4.",
+   "points": 9,
+   "toast": "Eyes down, wallet up. Full house, no housework."
+  },
+  {
+   "api": "ACH_CHA_F4_LUCKYSTREAK4",
+   "id": "gwyf-ach-0055",
+   "title": "Lucky Streak 4 - Win 5 games in a row on Floor 4.",
+   "points": 9,
+   "toast": "Security would like a word. Several words, actually."
+  },
+  {
+   "api": "ACH_CHA_F4_PLINKO",
+   "id": "gwyf-ach-0057",
+   "title": "Straight Down - Lose 7 games in a row on Plinko on Floor 4.",
+   "points": 10,
+   "toast": "Seven on the bounce, in the worst possible sense."
+  },
+  {
+   "api": "ACH_CHA_F4_CRASH",
+   "id": "gwyf-ach-0058",
+   "title": "Safe Exit - Win 4 times in a row on Crash on Floor 4.",
+   "points": 12,
+   "toast": "Out the door every time, coat on, taxi waiting. Who raised you so well?"
+  },
+  {
+   "api": "ACH_CHA_F4_BLACKJACK",
+   "id": "gwyf-ach-0059",
+   "title": "House Breaker - Win a lot of money on Blackjack on Floor 4.",
+   "points": 13,
+   "toast": "You broke the house. They'll be invoicing you for the door."
+  },
+  {
+   "api": "ACH_CHA_F4_DUCKRACE",
+   "id": "gwyf-ach-0060",
+   "title": "Unstoppable Quack - Win 2 games in a row on Duck Race on Floor 4.",
+   "points": 13,
+   "toast": "Two races, two winners, and a lifelong emotional bond with waterfowl."
+  },
+  {
+   "api": "ACH_CHA_F4_MONEYWHEEL",
+   "id": "gwyf-ach-0061",
+   "title": "High Risk Wedge - Lose 5 games in a row on Money Wheel on Floor 4.",
+   "points": 13,
+   "toast": "Losing five straight takes talent. Awful, expensive talent."
+  },
+  {
+   "api": "ACH_CHA_F4_DRAGONTOWER",
+   "id": "gwyf-ach-0062",
+   "title": "Flameproof - Win at least \"3x\" 3 times in a row on Dragon Tower on Floor 4.",
+   "points": 14,
+   "toast": "Up the tower, past the dragon, back for tea. Three times."
+  },
+  {
+   "api": "ACH_CHA_F4_MINESWEEPER",
+   "id": "gwyf-ach-0063",
+   "title": "No Detonations - Win \"5X\" 3 times in a row on Mine Sweeper on Floor 4.",
+   "points": 20,
+   "toast": "Hardly anyone on Steam has this one. Go outside and shout it at a neighbour."
+  },
+  {
+   "api": "ACH_ENDING_DEBT_PAID",
+   "id": "gwyf-ach-0065",
+   "title": "...And They Lived Happily After - Pay Off the Debt at the Final Choice",
+   "points": 100,
+   "toast": "Paid in full. You could have been boring from the start, but where's the fun in that? Now go and hug your friends. The ones you didn't sell."
+  },
+  {
+   "api": "ACH_ENDING_COINFLIP_WON",
+   "id": "gwyf-ach-0066",
+   "title": "Let It Ride! - Risk It All on the Final Coin Flip and Win",
+   "points": 44,
+   "toast": "The whole lot on one coin, and it landed your way. You reckless, beautiful idiot."
+  },
+  {
+   "api": "ACH_ENDING_COINFLIP_LOST",
+   "id": "gwyf-ach-0067",
+   "title": "End of the Line - Risk It All on the Final Coin Flip and Lose",
+   "points": 44,
+   "toast": "So close you could smell the freedom. That was, in fact, the river."
+  }
+ ]
+}
+</script>
+<script type="application/json" id="play-sync" data-guide>
+{
+ "version": 2,
+ "game": "Gamble With Your Friends",
+ "sources": [
+  {
+   "in": "locallow",
+   "file": "TENSTACK/Gamble With Your Friends/Saves/Save_*.json",
+   "all": true,
+   "format": "json",
+   "read": {
+    "on": {
+     "at": []
+    },
+    "quota1": {
+     "at": [],
+     "is": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50"
+     ]
+    },
+    "quota2": {
+     "at": [],
+     "is": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51"
+     ]
+    },
+    "quota3": {
+     "at": [],
+     "is": [
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52"
+     ]
+    },
+    "quota4": {
+     "at": [],
+     "is": [
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53"
+     ]
+    },
+    "quota5": {
+     "at": [],
+     "is": [
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54"
+     ]
+    },
+    "quota6": {
+     "at": [],
+     "is": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55"
+     ]
+    },
+    "quota7": {
+     "at": [],
+     "is": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56"
+     ]
+    },
+    "quota8": {
+     "at": [],
+     "is": [
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57"
+     ]
+    },
+    "quota9": {
+     "at": [],
+     "is": [
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "58"
+     ]
+    },
+    "quota10": {
+     "at": [],
+     "is": [
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "58",
+      "59"
+     ]
+    },
+    "quota11": {
+     "at": [],
+     "is": [
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "58",
+      "59",
+      "60"
+     ]
+    },
+    "quota12": {
+     "at": [],
+     "is": [
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "58",
+      "59",
+      "60",
+      "61"
+     ]
+    },
+    "quota15": {
+     "at": [],
+     "is": [
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "58",
+      "59",
+      "60",
+      "61",
+      "62",
+      "63",
+      "64"
+     ]
+    }
+   },
+   "items": {
+    "gwyf-ach-0006": [
+     "quota1",
+     [
+      "successfulQuota"
+     ]
+    ],
+    "gwyf-ach-0011": [
+     "quota2",
+     [
+      "successfulQuota"
+     ]
+    ],
+    "gwyf-ach-0020": [
+     "quota3",
+     [
+      "successfulQuota"
+     ]
+    ],
+    "gwyf-ach-0021": [
+     "quota4",
+     [
+      "successfulQuota"
+     ]
+    ],
+    "gwyf-ach-0027": [
+     "quota5",
+     [
+      "successfulQuota"
+     ]
+    ],
+    "gwyf-ach-0033": [
+     "quota6",
+     [
+      "successfulQuota"
+     ]
+    ],
+    "gwyf-ach-0034": [
+     "quota7",
+     [
+      "successfulQuota"
+     ]
+    ],
+    "gwyf-ach-0041": [
+     "quota8",
+     [
+      "successfulQuota"
+     ]
+    ],
+    "gwyf-ach-0048": [
+     "quota9",
+     [
+      "successfulQuota"
+     ]
+    ],
+    "gwyf-ach-0049": [
+     "quota10",
+     [
+      "successfulQuota"
+     ]
+    ],
+    "gwyf-ach-0056": [
+     "quota11",
+     [
+      "successfulQuota"
+     ]
+    ],
+    "gwyf-ach-0064": [
+     "quota12",
+     [
+      "successfulQuota"
+     ]
+    ],
+    "gwyf-ach-0071": [
+     "quota15",
+     [
+      "successfulQuota"
+     ]
+    ],
+    "gwyf-ach-0070": [
+     "on",
+     [
+      "rules",
+      "endlessMode"
+     ]
+    ],
+    "gwyf-ach-0072": [
+     "on",
+     [
+      "profitHistory",
+      1,
+      "steamId"
+     ]
+    ]
+   }
+  }
+ ],
+ "names": {
+  "gwyf-ach-0006": "First Instalment",
+  "gwyf-ach-0011": "Good for It",
+  "gwyf-ach-0020": "Going Up",
+  "gwyf-ach-0021": "Second-Storey Job",
+  "gwyf-ach-0027": "Robbing Peter to Pay the Shark",
+  "gwyf-ach-0033": "Lift Etiquette",
+  "gwyf-ach-0034": "Altitude Sickness",
+  "gwyf-ach-0041": "Interest Rates Apply",
+  "gwyf-ach-0048": "Top Button",
+  "gwyf-ach-0049": "Penthouse and Pavement",
+  "gwyf-ach-0056": "Squeaky Bum Time",
+  "gwyf-ach-0064": "Balance Brought Forward",
+  "gwyf-ach-0070": "No Closing Time",
+  "gwyf-ach-0071": "Unpaid Overtime",
+  "gwyf-ach-0072": "Misery Loves Company"
+ }
+}
+</script>
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * [data-look-open] opens dark mode and colours, from GuideLook below. That one can sit in Settings too.
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * The slot holds {savedAt, wall, logo, set}: the picture and the logo as chosen, and set, how they are placed and shaded.
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+/* ===== LOOK START ===== Dark mode and colours for a guide: finished, tested code. It reads the page's own styles, works
+ * out a dark version and other colours from them, and puts those beside the originals, which stay untouched.
+ *   GuideLook.open()  the window (any [data-look-open] button does this too)
+ * The choice is kept with the guide. Inside a dashboard it follows the dashboard until something else is chosen. */
+window.GuideLook = window.GuideLook || (() => {
+  const page = typeof document === "undefined" ? null : document, root = page && page.documentElement;
+  const {hypot, atan2, cos, sin, min, max, PI, cbrt, round} = Math, clamp = (v, a, b) => min(max(v, a), b);
+  // ---- colour, as the eye sees it: lightness, strength, hue
+  const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const lum = c => .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+  function lch(c) {
+    const [r, g, b] = c.map(lin), l = cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+    const x = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, y = .0259040371 * l + .7827717662 * m - .808675766 * s;
+    return [.2104542553 * l + .793617785 * m - .0040720468 * s, hypot(x, y), (atan2(y, x) * 180 / PI + 360) % 360];
+  }
+  function rgb(L, C, H) {
+    for (;;) {
+      const a = C * cos(H * PI / 180), b = C * sin(H * PI / 180), l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3;
+      const o = [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
+      if (C < .002 || o.every(v => v >= -.0005 && v <= 1.0005)) return o.map(v => round(255 * clamp(v <= .0031308 ? 12.92 * v : 1.055 * max(v, 0) ** (1 / 2.4) - .055, 0, 1)));
+      C *= .94;
+    }
+  }
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), text = c => "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+  // ---- after dark: light surfaces turn dark, dark words turn light, buttons keep their colour
+  function night(c, alpha, job) {
+    const [L, C, H] = lch(c); let M = L;
+    if (job === "shadow") return L < .8 || alpha < .5 ? c : rgb(.3, min(C, .03), H);
+    if (job === "fill") job = L < .7 || L > .985 ? "text" : "line";
+    if (job === "star") { if (L >= .7 && L < .93) return rgb(.5, min(C, .05), H); job = "text"; }  // faint on a light page: faint on a dark one
+    if (job === "text") M = L < .3 ? .93 : L < .7 ? .93 - (L - .3) * .85 : L;
+    else if (job === "line") M = alpha < .5 && L > .9 ? L : L < .62 ? max(L, .55) : .32 + max(0, .96 - L) * .5;
+    else if (L >= .62) M = alpha < .35 ? L : L >= .96 ? .205 + (L - .96) * 1.25 : .255 + (.96 - L);
+    else if (L < .4 && alpha > .25 && alpha <= .9) M = min(L, .13);
+    else if (L >= .2 && L < .36 && alpha > .9 && job !== "picture") M = .36 + (L - .2) * .1;
+    return M === L ? c : rgb(M, min(C * (job === "text" ? .9 : L >= .96 ? .55 : .75), job === "text" ? .13 : .055), H);
+  }
+  // ---- other colours: every shade keeps its brightness, so words stay readable, and takes the picked hue and strength
+  function family(css) {
+    const find = n => { const m = css.match(RegExp("--" + n + "\\s*:\\s*(#[0-9a-f]{6}|#[0-9a-f]{3})\\b", "i")); return m && (m[1].length < 7 ? "#" + [...m[1].slice(1)].map(x => x + x).join("") : m[1]).toLowerCase(); };
+    return {main: find("accent"), back: find("page") || find("bg")};
+  }
+  const apart = (a, b) => { const d = Math.abs(a - b) % 360; return min(d, 360 - d); };
+  function painter(own, pick) {
+    const part = k => own[k] && pick[k] && pick[k] !== own[k] ? {own: lch(hex(own[k])), to: lch(hex(pick[k]))} : null, main = part("main"), back = part("back"), done = new Map();
+    const move = (c, p) => {
+      const [L, C, H] = lch(c), grey = p.to[1] < .004, hue = grey ? H : p.to[2], s = grey ? 0 : min(max(C, p.own[1] < .012 ? p.to[1] * .5 : 0) * min(p.to[1] / max(p.own[1], .008), 3.6), .2), want = lum(c);
+      let lo = max(0, L - .14), hi = min(1, L + .14), out = c;
+      for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; out = rgb(m, s, hue); lum(out) < want ? (lo = m) : (hi = m); }
+      return out;
+    };
+    return c => {
+      const k = c.join(); if (done.has(k)) return done.get(k);
+      const [L, C, H] = lch(c); let o = c;
+      if (main && C >= .03 && apart(H, main.own[2]) <= 30) o = move(c, main);
+      else if (back && L >= .72 && C < .06 && (C < .004 ? L < .995 : apart(H, back.own[2]) <= 50)) o = move(c, back);
+      done.set(k, o); return o;
+    };
+  }
+  // ---- a stylesheet, read declaration by declaration
+  const PIECE = /\/\*[\s\S]*?\*\/|url\(\s*"[^"]*"\s*\)|url\(\s*'[^']*'\s*\)|url\([^)]*\)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[{};]/g;
+  const COLOUR = /url\([^)]*\)|#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|rgba?\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})(?:\s*[,/]\s*([\d.]+%?))?\s*\)|(?<![\w#.-])(?:white|black)(?![\w(-])/g;
+  const INKED = /((fill|stroke)=\\?["']%23)([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g;  // drawings kept inside a stylesheet
+  const has = v => v.search(COLOUR) >= 0;
+  function css(source, {dark = false, own = {}, pick = null} = {}) {
+    const paint = pick ? painter(own, pick) : null;
+    const swap = (value, job) => value.replace(COLOUR, (found, r, g, b, a) => {
+      if (found.startsWith("url(")) return found.includes("svg") ? found.replace(INKED, (_, a, k, h) => a + swap("#" + h, k === "fill" ? "surface" : "text").slice(1)) : found;
+      let c, alpha = 1, tail = "";
+      if (found === "white" || found === "black") c = found === "white" ? [255, 255, 255] : [0, 0, 0];
+      else if (found[0] === "#") { let d = found.slice(1); if (d.length < 5) d = [...d].map(x => x + x).join(""); c = hex("#" + d.slice(0, 6)); tail = d.slice(6); if (tail) alpha = parseInt(tail, 16) / 255; }
+      else { c = [r, g, b].map(v => min(255, +v)); if (a) alpha = a.endsWith("%") ? parseFloat(a) / 100 : +a; }
+      let o = paint && job !== "shadow" ? paint(c) : c; if (dark) o = night(o, alpha, job);
+      return o.join() === c.join() ? found : found.startsWith("rgb") ? `rgba(${o},${a || 1})` : text(o) + tail;
+    });
+    const names = (v, t) => dark ? v.replace(/var\(\s*(--[\w-]+)\s*(\)|,)/g, (_, n, e) => e === ")" ? `var(${n}${t},var(${n}))` : `var(${n}${t},`) : v;
+    const declare = (s, star) => {
+      const at = s.indexOf(":"); if (at < 0) return s;
+      const name = s.slice(0, at), value = s.slice(at + 1), prop = name.replace(/\/\*[\s\S]*?\*\//g, "").trim().toLowerCase();
+      if (value.includes("light-dark(")) return s;
+      if (prop.startsWith("--")) {
+        if (/\d(?:px|em)\b/.test(value)) return name + ":" + swap(value, "shadow");
+        if (!has(value) && !value.includes("var(")) return s;
+        const v = value.trimEnd(); return dark ? `${name}:${swap(v, "surface")};${prop}-tx:${names(swap(v, "text"), "-tx")};${prop}-ln:${names(swap(v, "line"), "-ln")};${prop}-fl:${names(swap(v, "fill"), "-fl")}` : name + ":" + swap(value, "surface");
+      }
+      if (/^(?:(?:-webkit-text-fill-|-webkit-text-stroke-|text-decoration-|caret-)?color|text-decoration)$/.test(prop)) return name + ":" + names(swap(value, star ? "star" : "text"), "-tx");
+      if (prop === "fill" || prop === "stroke") return name + ":" + names(swap(value, "fill"), "-fl");
+      if (/^(?:border|outline|column-rule|text-emphasis)/.test(prop)) return name + ":" + names(swap(value, "line"), "-ln");
+      if (/^(?:-webkit-)?(?:box-shadow|text-shadow|filter|backdrop-filter)$/.test(prop)) return name + ":" + swap(value, "shadow");
+      return /^(?:background|accent-color|scrollbar-color)/.test(prop) ? name + ":" + swap(value, value.includes("gradient(") ? "picture" : "surface") : s;
+    };
+    let out = "", start = 0, star = false;
+    for (const m of source.matchAll(PIECE)) {
+      if (m[0].length > 1) continue;
+      const part = source.slice(start, m.index); if (m[0] === "{") star = part.toLowerCase().includes("star"); out += (m[0] === "{" ? part : declare(part, star)) + m[0]; start = m.index + 1;
+    }
+    // Words coloured on the spot, style="color:var(--muted)", are pointed at the after-dark version too.
+    const spots = [...new Set([...out.matchAll(/(--[\w-]+)-tx:/g)].map(m => m[1]))].map(n => ['^="', '*=";', '*=" '].map(w => `[style${w}color:var(${n})"]`).join() + `{color:var(${n}-tx)!important}`).join("");
+    return out + source.slice(start) + (dark ? "\n:root{color-scheme:dark}" + spots + "\n" : "");
+  }
+  if (!page) return {css, family, night, lch};
+
+  // ---- what was chosen, and wearing it
+  const KEY = (root.dataset.code || "guide") + "-look-v1", host = () => window.GuideLookHost || null;  // set by a dashboard: {mode, main, back, guides}
+  const device = matchMedia("(prefers-color-scheme: dark)"), COLOR = /^#[0-9a-f]{6}$/;
+  let pick = {}, worn = "", own = {};
+  for (const read of [() => localStorage.getItem(KEY), () => root.dataset.lookDefault]) try { const p = JSON.parse(read()); if (p && typeof p === "object") { pick = p; break; } } catch {}  // a saved copy can bring a look of its own
+  const now = () => {
+    const h = host() || {}, mode = ["light", "dark", "auto"].includes(pick.mode) ? pick.mode : h.mode || "light";
+    const mine = COLOR.test(pick.main) && COLOR.test(pick.back) ? pick : pick.own ? null : h.guides && h.main ? h : null;
+    return {dark: mode === "dark" || (mode === "auto" && device.matches), main: mine && mine.main, back: mine && mine.back};
+  };
+  const styles = () => [...page.querySelectorAll("style:not([data-look]):not([data-look-keep])")];
+  function dress(el, look) {              // the worn copy sits right after the original, which is switched off
+    const next = el.nextElementSibling && el.nextElementSibling.hasAttribute("data-look") ? el.nextElementSibling : null;
+    if (!look.dark && !look.main) { if (next) next.remove(); if (el.dataset.lookMedia !== undefined) { el.dataset.lookMedia ? el.setAttribute("media", el.dataset.lookMedia) : el.removeAttribute("media"); delete el.dataset.lookMedia; } return; }
+    const copy = next || Object.assign(page.createElement("style")), was = el.dataset.lookMedia ?? (el.getAttribute("media") || "");
+    copy.setAttribute("data-look", ""); if (was) copy.setAttribute("media", was);
+    copy.textContent = css(el.textContent, {dark: look.dark, own, pick: look.main ? look : null});
+    if (!next) el.after(copy); el.dataset.lookMedia = was; el.setAttribute("media", "not all");
+  }
+  let extra = null;                       // shapes the page draws with a colour written on them
+  function drawn(look) {
+    if (extra) extra.remove(); extra = null; if (!look.dark && !look.main) return;
+    const found = new Set(); for (const s of page.querySelectorAll("script:not([type]),svg")) for (const m of (s.nodeName === "SCRIPT" ? s.textContent : s.outerHTML).matchAll(/(fill|stroke)=\\?["'](#[0-9a-fA-F]{3,8})\b/g)) found.add(m[1] + m[2].toLowerCase());
+    if (!found.size) return;
+    extra = page.createElement("style"); extra.setAttribute("data-look", ""); (page.head || root).append(extra);
+    extra.textContent = css([...found].map(f => { const k = f.split("#")[0], c = "#" + f.split("#")[1]; return `[${k}="${c}" i]{${k}:${c}}`; }).join(""), {dark: look.dark, own, pick: look.main ? look : null});
+  }
+  function wear(force) {
+    const look = now(), tag = JSON.stringify(look), all = styles(); if (!own.main) own = family(all.map(s => s.textContent).join("\n"));
+    if (tag !== worn || force) { for (const s of all) dress(s, look); drawn(look); } worn = tag; root.dataset.look = look.dark ? "dark" : "light";
+  }
+  function choose(change) {
+    pick = {...pick, ...change}; for (const k in pick) if (pick[k] == null) delete pick[k];
+    try { localStorage.setItem(KEY, JSON.stringify(pick)); } catch {}
+    wear(); page.dispatchEvent(new CustomEvent("guide-look"));
+  }
+  // Takes the worn copies out of a copy of the page, so what gets saved is the guide as it was written.
+  function clean(doc) {
+    doc.querySelectorAll("style[data-look]").forEach(s => s.remove());
+    doc.querySelectorAll("style[data-look-media]").forEach(s => { s.dataset.lookMedia ? s.setAttribute("media", s.dataset.lookMedia) : s.removeAttribute("media"); s.removeAttribute("data-look-media"); });
+    doc.removeAttribute && doc.removeAttribute("data-look"); return doc;
+  }
+  // ---- the window: in a corner of its own, so the page's styles and this one leave each other alone
+  let box = null;
+  function open() {
+    if (!box) {
+      const holder = page.createElement("div"); holder.setAttribute("data-look-holder", ""); const shade = holder.attachShadow({mode: "open"}); page.body.append(holder);
+      shade.innerHTML = `<style>:host{all:initial}dialog{width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;border:1px solid var(--l);border-radius:20px;padding:20px;background:var(--c);color:var(--i);font:15px/1.5 "Segoe UI",system-ui,sans-serif;box-shadow:0 18px 60px #0007;--c:#fffdf9;--p:#f7f0e7;--i:#1f2a2e;--m:#5f6669;--l:#e6dbcf}
+        dialog.d{color-scheme:dark;--c:#25272b;--p:#303338;--i:#f0ece7;--m:#b3b0ac;--l:#45484e}dialog::backdrop{background:#0009}h2{margin:0;font-size:20px}h3{margin:18px 0 8px;font-size:14px}p{margin:8px 0 0;font-size:13px;color:var(--m)}.t{display:flex;justify-content:space-between;align-items:center}
+        button{min-height:42px;padding:0 15px;border:1px solid var(--l);border-radius:11px;background:var(--c);color:inherit;font:600 14px "Segoe UI",system-ui,sans-serif;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #7aa7d8;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+        .s{display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--p)}.s button{flex:1;padding:0 6px;border-color:transparent;background:none}.s [aria-pressed=true]{background:var(--c);border-color:var(--l);box-shadow:0 1px 4px #0003}
+        .c{display:grid;grid-template-columns:1fr 1fr;gap:10px}.c label{display:flex;align-items:center;gap:11px;padding:9px 11px;border:1px solid var(--l);border-radius:13px;font-weight:600;font-size:14px;cursor:pointer}.c input{width:40px;height:36px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}.r{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}</style>
+        <dialog aria-labelledby="h"><div class="t"><h2 id="h">Dark mode and colours</h2><button type="button" data-x>Close</button></div><h3 id="a">Light or dark</h3><div class="s" role="group" aria-labelledby="a"></div>
+        <div class="k"><h3>Colours of this guide</h3><div class="c"><label><input type="color" data-k="main">Main colour</label><label><input type="color" data-k="back">Background</label></div><p>Shades are adjusted so words stay easy to read.</p><div class="r"><button type="button" data-own>This guide’s own colours</button><button type="button" data-dash>My dashboard’s colours</button></div></div></dialog>`;
+      box = shade.querySelector("dialog"); const q = s => box.querySelector(s);
+      const paint = () => {
+        const h = host(), look = now(), mode = pick.mode || (h ? "" : "light");
+        q(".s").innerHTML = [...(h ? [["", "Dashboard"]] : []), ["light", "Light"], ["dark", "Dark"], ["auto", "Device"]].map(([k, n]) => `<button type="button" data-m="${k}" aria-pressed="${mode === k}">${n}</button>`).join("");
+        box.classList.toggle("d", look.dark); q(".k").hidden = !own.main || !own.back; for (const i of box.querySelectorAll("[data-k]")) if (box.getRootNode().activeElement !== i) i.value = look[i.dataset.k] || own[i.dataset.k] || "#000000";
+        q("[data-own]").disabled = !look.main; q("[data-dash]").hidden = !(h && h.main);
+      };
+      box.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (e.target === box || (b && b.dataset.x !== undefined)) return box.close(); if (!b) return;
+        if (b.dataset.m !== undefined) { choose({mode: b.dataset.m || null}); q(`[data-m="${b.dataset.m}"]`).focus(); }
+        else if (b.dataset.own !== undefined) choose({main: null, back: null, own: host() && host().guides ? true : null}); else if (b.dataset.dash !== undefined) choose({main: host().main, back: host().back, own: null});
+      });
+      addEventListener("keydown", e => { if (box.open) e.stopPropagation(); }, true);  // keys belong to this window while it is open
+      let wait; const colours = () => choose({own: null, ...Object.fromEntries([...box.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value]))});
+      box.addEventListener("input", e => { if (e.target.dataset.k) { clearTimeout(wait); wait = setTimeout(colours, 80); } });
+      page.addEventListener("guide-look", paint); box.paint = paint;
+    }
+    box.getRootNode().host.inert = false; box.paint(); if (!box.open) box.showModal();  // a guide's own window may have switched the rest of the page off
+  }
+  device.addEventListener?.("change", () => { wear(); page.dispatchEvent(new CustomEvent("guide-look")); });
+  page.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-look-open]")) open(); });
+  // Styles are dressed as they arrive, so a dark guide never flashes white. Once the page is read, only new ones are looked at.
+  addEventListener("message", e => { if (parent !== window && e.source === parent && e.data && e.data.kind === "your-media-dashboard-look-open-v1") open(); });
+  if (page.readyState === "loading") page.addEventListener("DOMContentLoaded", () => { own = {}; wear(true); });
+  wear(true); new MutationObserver(list => { if (list.some(m => [...m.addedNodes].some(n => n.nodeName === "STYLE" && !n.hasAttribute("data-look")))) { own = {}; wear(true); } }).observe(root, {childList: true, subtree: true});
+  return {open, css, clean, choose, state: () => ({...now(), pick: {...pick}}), family: () => ({...own})};
+})();
+/* ===== LOOK END ===== */
+
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev"), msgEl = $("art-msg");
+  // How a banner looks before anyone touches it. A saved banner only keeps what differs.
+  const BASE = {tone: "dark", edge: "blur", blur: 0, light: 100, colour: 100, side: "left", shade: 82, reach: 68, tint: "", sx: 78, sy: 50, ss: 45, clear: 0, dim: 0, glow: 0,
+    lx: 0, ly: 50, ls: 100, look: "as", shadow: 45, halo: "dark", fade: 100};
+  let art = {}, set = {...BASE};                 // art = what the page has; set and the rest are the draft in the window
+  let img = null, tiny = null, pos = null, auto = null, logo = null, fresh = null, busy = false, tab = "wall";
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v));
+  const tidy = s => { const o = {...BASE}; for (const k in BASE) if (s && typeof s[k] === typeof BASE[k] && (typeof s[k] === "string" ? /^[#\w]{0,8}$/.test(s[k]) : isFinite(s[k]))) o[k] = s[k]; return o; };
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  // ---- showing it. The same code paints the banner and both previews.
+  const dark = s => s.tone === "auto" ? GuideLook.state().dark : s.tone !== "light";
+  const ink = (s, a) => { const c = /^#[0-9a-f]{6}$/i.test(s.tint) ? [1, 3, 5].map(i => parseInt(s.tint.slice(i, i + 2), 16)) : dark(s) ? [0, 0, 0] : [255, 253, 249]; return `rgba(${c},${Math.round(a * 1000) / 1000})`; };
+  function place(s, w, h) {                       // narrow screens see part of the picture: keep the spotlight in it
+    const v = Math.min(1, w / h / (W / H)), at = v >= 1 ? 1 : clamp((s.sx / 100 - v / 2) / (1 - v), 0, 1);
+    return {at, x: (s.sx / 100 - at * (1 - v)) / v * 100, r: h * (.25 + s.ss / 60)};
+  }
+  function dress(el, s, w, h, picture) {          // el = {frame, wall, glow, shade, box}
+    const {at, x, r} = place(s, w, h), k = s.shade / 100, d = dark(s), R = s.reach, spot = `${x}% ${s.sy}%`;
+    const slope = to => `linear-gradient(${to},${ink(s, k)} 0%,${ink(s, k * .756)} ${R * .47}%,${ink(s, k * .22)} ${R * .824}%,${ink(s, 0)} ${R}%)`;
+    const sides = {left: ["90deg"], right: ["270deg"], both: ["90deg", "270deg"], bottom: ["0deg"], top: ["180deg"]}[s.side] || ["90deg"];
+    el.frame.style.background = d ? "#0b0b0d" : "#f6f0e8";
+    if (picture) { picture.style.objectPosition = `${at * 100}% 50%`; picture.style.filter = s.blur || s.light !== 100 || s.colour !== 100 ? `blur(${s.blur * h / 300 / 2}px) brightness(${s.light}%) saturate(${s.colour}%)` : ""; picture.style.transform = s.blur ? `scale(${1 + s.blur / 300})` : ""; }
+    el.wall.style.backgroundImage = picture ? "none" : d ? "" : "radial-gradient(ellipse 46% 120% at 82% 50%,rgba(163,48,79,.16),transparent 72%),linear-gradient(100deg,#fbf6ef,#f1e4d8)";
+    el.glow.style.background = s.glow ? `radial-gradient(ellipse ${r * 1.15}px ${r * 1.25}px at ${spot},rgba(255,246,226,${s.glow / 130}),rgba(255,246,226,0) 100%)` : "none";
+    el.shade.style.background = [...(s.dim ? [`radial-gradient(ellipse ${r * 1.9}px ${r * 1.9}px at ${spot},${ink(s, 0)} 38%,${ink(s, s.dim / 100)} 100%)`] : []), ...sides.map(slope)].join(",");
+    const m = s.clear ? `radial-gradient(ellipse ${r}px ${r * 1.1}px at ${spot},rgba(0,0,0,${1 - s.clear / 100}) 35%,#000 100%)` : "";
+    el.shade.style.maskImage = m; el.shade.style.webkitMaskImage = m;
+    const b = el.box, o = b.firstElementChild; b.classList.add("art-lg");
+    for (const [n, v] of [["--lx", s.lx / 100], ["--ly", s.ly / 100], ["--ls", s.ls / 100]]) b.style.setProperty(n, v);
+    if (!o) return;
+    const c = s.halo === "light" ? "255,255,255" : "0,0,0", q = s.shadow, cast = q ? ` drop-shadow(0 ${s.halo === "light" ? 0 : 2}px ${4 + q * .133}px rgba(${c},${q / 100}))` + (q > 70 ? ` drop-shadow(0 0 ${q / 8}px rgba(${c},${(q - 60) / 60}))` : "") : "";
+    o.style.filter = (s.look === "white" ? "brightness(0) invert(1)" : s.look === "black" ? "brightness(0)" : "") + cast || "none"; o.style.opacity = s.fade / 100;
+    if (o.className === "hero-name") o.style.color = d ? "#f6efe9" : "#1f2a2e";
+  }
+  const name = logo => { const el = document.createElement(logo ? "img" : "span"); if (logo) { el.src = logo; el.alt = GAME; el.draggable = false; } else { el.className = "hero-name"; el.textContent = GAME; } return el; };
+  const parts = {frame: hero, wall: hero.querySelector(".hero-art"), shade: hero.querySelector(".hero-shade"), box: hero.querySelector(".hero-logo"), glow: document.createElement("i")};
+  let shown = null, turn = 0;                     // the banner's own canvas
+  const fit = () => { const s = tidy(art.set); dress(parts, s, hero.clientWidth || 1000, hero.clientHeight || 300, shown); const d = dark(s), b = hero.querySelector(".hero-import"); if (b) b.style.cssText = d ? "" : "color:#1f2a2e;background:rgba(255,255,255,.66);border-color:rgba(31,42,46,.35)"; };
+  async function show(a) {
+    const mine = ++turn; art = a; parts.box.replaceChildren(name(a.logo)); hero.classList.toggle("has-wall", !!a.wall);
+    if (!a.wall) { shown = null; parts.wall.replaceChildren(parts.glow); return fit(); }
+    fit();
+    try { const i = await picture(a.wall), c = canvas(W, H); if (mine !== turn) return; const s = tidy(a.set), full = s.edge === "fill"; draw(c, i, s_at(a) ? unpack(a.set.at, i.c, full) : first(i, false, full), s); shown = c; parts.wall.replaceChildren(c, parts.glow); fit(); } catch {}
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function picture(url) {                   // a saved wallpaper, ready to draw
+    const i = new Image(); i.src = url; await i.decode(); const c = canvas(i.naturalWidth, i.naturalHeight); c.getContext("2d").drawImage(i, 0, 0); return ready(c);
+  }
+  function ready(c) {
+    const t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+    return {c, tiny: t, auto: measure(c)};
+  }
+  async function read(file, most) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, most / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  // full: the picture always covers the whole banner. Otherwise there can be room on its left, which draw() fills.
+  const covers = () => set.edge === "fill", s_at = a => a.set && a.set.at;
+  const limits = (z, c = img, full = covers()) => { const w = c.width * z, h = c.height * z; return {w, h, x0: W - w, x1: full ? 0 : Math.max(0, W - w) + 700, y0: H - h, y1: 0}; };
+  const zMin = (c = img, full = covers()) => full ? Math.max(W / c.width, H / c.height) : H / c.height, zMax = (c = img) => 3 * Math.max(W / c.width, H / c.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  const held = (p, c = img, full = covers()) => { const z = clamp(p.z, zMin(c, full), zMax(c)), l = limits(z, c, full); return {z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip}; };
+  // A place is kept in parts of the banner, so it stays true whatever size the picture is.
+  const pack = (p, c) => ({x: +(p.x / W).toFixed(4), y: +(p.y / H).toFixed(4), w: +(c.width * p.z / W).toFixed(4), flip: p.flip});
+  const unpack = (a, c, full) => held({x: +a.x * W || 0, y: +a.y * H || 0, z: (+a.w || 1) * W / c.width, flip: a.flip === true}, c, full);
+  function first({c, auto}, flip, full) {               // a good starting place: the subject near the right. Older banners fill it exactly
+    if (Math.abs(c.width / c.height - W / H) < .05) return held({z: W / c.width, x: 0, y: 0, flip}, c, full);
+    const z = Math.max(zMin(c, full), Math.min(W / c.width, 1.5 * zMin(c, full))), f = flip ? 1 - auto.fx : auto.fx;
+    return held({z, x: W * .78 - f * c.width * z, y: H / 2 - auto.fy * c.height * z, flip}, c, full);
+  }
+  function draw(c, {c: img, tiny}, pos, s = set) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    const plain = s.edge === "plain"; g.fillStyle = plain ? ink(s, 1) : "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      if (!plain) { g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore(); }
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      if (!plain) put(g, tiny, x);                                                   // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- the window: two previews, and four tabs of controls. Each control is [key, label, from, to] or [key, label, choices]
+  const TABS = {
+    wall: ["Picture", [["edge", "Beside the picture", {blur: "Blurred copy", plain: "Plain colour", fill: "No gap"}], ["px", "Left and right", 0, 1000], ["py", "Up and down", 0, 1000], ["pz", "Zoom", 0, 1000], ["blur", "Blur", 0, 40], ["light", "Brightness", 30, 160], ["colour", "Colour", 0, 180]]],
+    logo: ["Logo", [["lx", "Left and right", 0, 100], ["ly", "Up and down", 0, 100], ["ls", "Size", 30, 200], ["look", "Colour", {as: "As it is", white: "White", black: "Black"}], ["shadow", "Shadow", 0, 100], ["halo", "Shadow is", {dark: "Dark", light: "A light glow"}], ["fade", "Opacity", 10, 100]]],
+    shade: ["Shading", [["tone", "Banner", {dark: "Dark", light: "Light", auto: "Same as the guide"}], ["side", "Gradient from", {left: "Left", right: "Right", both: "Both", bottom: "Bottom", top: "Top"}], ["shade", "Strength", 0, 100], ["reach", "Reach", 15, 130], ["tint", "Gradient colour", "color"]]],
+    spot: ["Spotlight", [["who", "The character is", {l: "On the left", m: "In the middle", r: "On the right"}], ["sx", "Left and right", 0, 100], ["sy", "Up and down", 0, 100], ["ss", "Size", 10, 100], ["clear", "Clear the shading", 0, 100], ["dim", "Darken around it", 0, 90], ["glow", "Light it up", 0, 100]]]
+  };
+  const WHO = {l: {sx: 24, side: "right", lx: 100}, m: {sx: 50, side: "left", lx: 0}, r: {sx: 78, side: "left", lx: 0}};
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  const views = [[prev, 1000, 300], [$("art-prev-m"), 350, 240]].map(([view, w, h]) => {
+    const frame = document.createElement("div"); frame.className = "art-stage" + (w < 500 ? " small" : ""); frame.innerHTML = "<div></div><div></div><div></div>"; view.replaceChildren(frame);
+    const [wall, shade, box] = frame.children, glow = document.createElement("i"), c = canvas(1000, 300), ring = document.createElement("div"); ring.className = "art-ring"; ring.hidden = true; if (w > 500) view.append(ring);
+    wall.style.background = getComputedStyle(parts.wall).background; wall.style.backgroundImage = "none"; return {view, w, h, c, ring, frame, wall, shade, box, glow};
+  });
+  const track = {                                 // the picture's place, as sliders
+    get px() { const l = limits(pos.z); return at(pos.x, l.x0, l.x1); }, set px(v) { const l = limits(pos.z); pos = held({...pos, x: l.x0 + (l.x1 - l.x0) * v / 1000}); },
+    get py() { const l = limits(pos.z); return at(pos.y, l.y1, l.y0); }, set py(v) { const l = limits(pos.z); pos = held({...pos, y: l.y1 + (l.y0 - l.y1) * v / 1000}); },
+    get pz() { return at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax())); },
+    set pz(v) { const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * v / 1000), r = z / pos.z, fx = W * set.sx / 100; pos = held({...pos, z, x: fx - (fx - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r}); }  // about the spotlight
+  };
+  const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+  function render(moved) {
+    for (const v of views) {
+      const k = v.view.clientWidth / v.w; v.frame.style.transform = `scale(${k})`;
+      if (img && moved !== false) draw(v.c, {c: img, tiny}, pos);
+      const now = v.box.firstElementChild, want = logo || GAME; if (!now || now.dataset.is !== want.slice(0, 200) + want.length) { const n = name(logo); n.dataset.is = want.slice(0, 200) + want.length; v.box.replaceChildren(n); }
+      v.wall.replaceChildren(...(img ? [v.c] : []), v.glow); dress(v, set, v.w, v.h, img ? v.c : null); if (!img && dark(set)) v.wall.style.backgroundImage = EMPTY;
+      const p = place(set, v.w, v.h); v.ring.hidden = tab !== "spot"; v.ring.style.cssText = `left:${p.x}%;top:${set.sy}%;width:${p.r * 1.5 * k}px;height:${p.r * 1.65 * k}px`;
+    }
+  }
+  const EMPTY = getComputedStyle(parts.wall).backgroundImage;
+  function controls() {
+    $("art-tabs").innerHTML = Object.entries(TABS).map(([k, [n]]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${n}</button>`).join("");
+    const no = tab === "wall" && !img; dlg.querySelector('[data-art="reset"]').hidden = no;
+    $("art-ctl").innerHTML = no ? "" : TABS[tab][1].map(([k, n, a, b]) => {
+      const v = k[0] === "p" ? track[k] : set[k];
+      if (a === "color") return `<label for="art-${k}">${n}</label><div class="art-row"><input type="color" id="art-${k}" data-set="${k}" value="${v || (dark(set) ? "#000000" : "#fffdf9")}"><button class="art-btn" type="button" data-pick="${k}" data-value="" ${v ? "" : "disabled"}>Automatic</button></div>`;
+      if (typeof a === "object") return `<span id="art-${k}-n">${n}</span><div class="art-opts" role="group" aria-labelledby="art-${k}-n">${Object.entries(a).map(([o, t]) => `<button type="button" data-pick="${k}" data-value="${o}" aria-pressed="${k === "who" ? Object.entries(WHO[o]).every(([x, y]) => set[x] === y) : v === o}">${t}</button>`).join("")}</div>`;
+      return `<label for="art-${k}">${n}</label><input type="range" id="art-${k}" data-set="${k}" min="${a}" max="${b}" value="${v}">`;
+    }).join("") + (tab === "wall" && !no ? '<span></span><div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button></div>' : "");
+  }
+  function sync() { for (const i of $("art-ctl").querySelectorAll("input[type=range]")) if (i !== document.activeElement || grab) i.value = i.dataset.set[0] === "p" ? track[i.dataset.set] : set[i.dataset.set]; }
+  function paint() {
+    dlg.querySelector('[data-art="embed"]').disabled = busy; prev.classList.add("can-drag");
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo || art.set);
+    controls(); render();
+  }
+  const HINT = {wall: "Drag the picture in the preview, or use the sliders. Where it doesn’t reach the left side, you choose what goes there.", logo: "Drag the logo anywhere in the banner.", shade: "The gradient keeps the logo readable. Turn it down, turn it round, or make the banner light.", spot: "Press or drag in the preview to put the spotlight on the character. Phones follow it too."};
+  function go(t) { tab = t; controls(); render(false); say(t === "wall" && !img ? "Choose a wallpaper first." : HINT[t]); }
+  async function open() {
+    img = tiny = pos = fresh = null; logo = art.logo || null; set = tidy(art.set); busy = false; tab = "wall";
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    if (!dlg.open) dlg.showModal(); paint(); say(art.wall ? HINT.wall : "Pick either one, or both. You can come back and change them at any time.");
+    if (art.wall) try { const i = await picture(art.wall); if (!img) { ({c: img, tiny, auto} = i); pos = art.set && art.set.at ? unpack(art.set.at, img) : first(i); paint(); } } catch {}
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file, kind === "wall" ? 2560 : 4000);
+      if (kind === "wall") { const i = ready(c); ({c: img, tiny, auto} = i); fresh = c; pos = first(i); tab = "wall"; paint(); say("Drag the picture so the character sits clear of the logo. Then try the other tabs."); }
+      else { const r = trimLogo(c); logo = r.url; tab = "logo"; paint(); say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Drag the logo anywhere in the banner. You can turn it white or black too."); }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    GuideLook.clean(doc); const look = GuideLook.state().pick; if (Object.keys(look).length) doc.dataset.lookDefault = JSON.stringify(look);
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy) return;
+    busy = true; dlg.querySelector('[data-art="embed"]').disabled = true;
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (fresh) { let q = .86; do a.wall = fresh.toDataURL("image/jpeg", q); while (a.wall.length > 3.4e6 && (q -= .12) > .4); } else if (img && art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const own = Object.fromEntries(Object.entries(set).filter(([k, v]) => BASE[k] !== v)); if (img) own.at = pack(pos, img); if (Object.keys(own).length) a.set = own;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    fresh = null; busy = false; dlg.querySelector('[data-art="embed"]').disabled = false; dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo || art.set);
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; await open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const x = W * 2 * set.sx / 100 - pos.x - img.width * pos.z; pos = held({...pos, flip: !pos.flip, x}); sync(); render(); }  // keeps the subject under the spotlight
+    else if (act === "reset") { for (const [k] of TABS[tab][1]) if (k in BASE) set[k] = BASE[k]; if (tab === "wall") pos = first({c: img, auto}); controls(); render(); }
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  dlg.addEventListener("click", e => {
+    const t = e.target.closest("[data-tab]"), b = e.target.closest("[data-pick]"); if (t) { go(t.dataset.tab); dlg.querySelector(`[data-tab="${tab}"]`).focus(); } if (!b) return;
+    if (b.dataset.pick === "who") Object.assign(set, WHO[b.dataset.value], {clear: set.clear || 70}); else set[b.dataset.pick] = b.dataset.value;
+    if (img && b.dataset.pick === "edge") { const p = held(pos); pos = p.z === pos.z ? p : first({c: img, auto}, pos.flip); }  // zoomed in to cover it: find the subject again
+    controls(); render(b.dataset.pick === "edge" || set.edge === "plain"); dlg.querySelector(`[data-pick="${b.dataset.pick}"][data-value="${b.dataset.value}"]`)?.focus();
+  });
+  dlg.addEventListener("input", e => {
+    const k = e.target.dataset.set; if (!k) return;
+    if (k[0] === "p") { track[k] = +e.target.value; sync(); render(); } else { set[k] = e.target.type === "color" ? e.target.value : +e.target.value; render(k === "tint" && set.edge === "plain"); const b = dlg.querySelector('[data-pick="tint"]'); if (k === "tint" && b) b.disabled = false; }
+  });
+  // Dragging in the preview moves whatever the open tab is about. Pressing on the logo always takes the logo.
+  let grab = null;
+  prev.addEventListener("pointerdown", e => {
+    const b = prev.getBoundingClientRect(), l = views[0].box.firstElementChild.getBoundingClientRect(), on = e.clientX >= l.left && e.clientX <= l.right && e.clientY >= l.top && e.clientY <= l.bottom;
+    if (on && tab !== "spot" && tab !== "logo") go("logo"); if (tab === "shade") go(img ? "wall" : "logo"); if (tab === "wall" && !img) return;
+    grab = {x: e.clientX, y: e.clientY, p: pos, s: {...set}, b, l}; try { prev.setPointerCapture(e.pointerId); } catch {}
+    if (tab === "spot") drag(e); e.preventDefault();
+  });
+  function drag(e) {
+    const {b, l, p, s} = grab, dx = e.clientX - grab.x, dy = e.clientY - grab.y, k = b.width / 1000, R = v => Math.round(clamp(v, 0, 100) * 10) / 10;
+    if (tab === "wall") pos = held({...p, x: p.x + dx * W / b.width, y: p.y + dy * W / b.width});
+    else if (tab === "spot") { set.sx = R((e.clientX - b.left) / b.width * 100); set.sy = R((e.clientY - b.top) / b.height * 100); }
+    else { set.lx = R(s.lx + dx / Math.max(1, b.width - 80 * k - l.width) * 100); const room = b.height - 40 * k - l.height; set.ly = Math.abs(room) < 4 ? s.ly : R(s.ly + dy / room * 100); if (Math.abs(set.ly - 50) < 2.5) set.ly = 50; }
+    sync(); render(tab === "wall");
+  }
+  prev.addEventListener("pointermove", e => { if (grab) drag(e); });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => { if (!grab) return; grab = null; if (tab === "spot") controls(); });
+  addEventListener("resize", () => { fit(); if (dlg.open) render(false); });
+  document.addEventListener("guide-look", () => { fit(); if (dlg.open) render(false); });
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo, set: {...art.set}})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+
+/* ===================== The tracker ===================== */
+const CATS = [{"key": "lobby", "name": "The Neighbourhood"}, {"key": "f1", "name": "Floor 1"}, {"key": "f2", "name": "Floor 2"}, {"key": "f3", "name": "Floor 3"}, {"key": "f4", "name": "Floor 4"}, {"key": "final", "name": "The Final Choice"}, {"key": "rules", "name": "House Rules"}, {"key": "online", "name": "Online"}];
+const GAMES = [{"id": "gwyf-game-blackjack", "name": "Blackjack", "floor": 1}, {"id": "gwyf-game-street-craps", "name": "Street Craps", "floor": 1}, {"id": "gwyf-game-duck-race", "name": "Duck Race", "floor": 1}, {"id": "gwyf-game-roulette", "name": "Roulette", "floor": 1}, {"id": "gwyf-game-slot-machine", "name": "Slot Machine", "floor": 1}, {"id": "gwyf-game-wheel-of-fortune", "name": "Wheel of Fortune", "floor": 1}, {"id": "gwyf-game-keno", "name": "Keno", "floor": 2}, {"id": "gwyf-game-penguin-cross", "name": "Penguin Cross", "floor": 2}, {"id": "gwyf-game-hilo", "name": "HiLo", "floor": 2}, {"id": "gwyf-game-crash", "name": "Crash", "floor": 2}, {"id": "gwyf-game-money-wheel", "name": "Money Wheel", "floor": 2}, {"id": "gwyf-game-plinko", "name": "Plinko", "floor": 2}, {"id": "gwyf-game-dragon-tower", "name": "Dragon Tower", "floor": 3}, {"id": "gwyf-game-mine-sweeper", "name": "Mine Sweeper", "floor": 3}, {"id": "gwyf-game-1p-poker", "name": "1P Poker", "floor": 3}, {"id": "gwyf-game-baccarat", "name": "Baccarat", "floor": 3}];
+const ACH = [
+  {"id": "gwyf-ach-0001", "title": "The Gambler's Blessing", "desc": "Win the Coin Flip on the Start-Up Screen", "points": 4, "toast": "One coin, one win, and already you're insufferable. This is how it starts, you know.", "cat": "lobby", "kind": "tick", "how": "Say yes when the game asks whether you feel lucky, and land on green.", "api": "ACH_MISC_YESTOGAMBLEWIN", "secret": ["Secret: At the Front Door I", "A hidden Steam achievement from the first screen of the game."]},
+  {"id": "gwyf-ach-0002", "title": "Unlucky :(", "desc": "Lose the Coin Flip on the Start-Up Screen", "points": 4, "toast": "Thrown out before you'd got your coat off. The house didn't even have to open.", "cat": "lobby", "kind": "tick", "how": "Say yes to the same question and land on red. The game shuts itself.", "api": "ACH_MISC_YESTOGAMBLELOSE", "secret": ["Secret: At the Front Door II", "A hidden Steam achievement from the first screen of the game."]},
+  {"id": "gwyf-ach-0003", "title": "You reached...PEAK!", "desc": "Climb to the Top of the Jungle Gym Outside the Casino", "points": 10, "toast": "Millions in debt and you're up a climbing frame. Priorities, magnificent ones.", "cat": "lobby", "kind": "tick", "how": "The parkour tower stands by the black Misfortune van. The July update made it taller.", "api": "ACH_MISC_PEAK", "secret": ["Secret: Round the Block", "A hidden Steam achievement, found outdoors before you leave for the casino."]},
+  {"id": "gwyf-ach-0004", "title": "Hoop Dreams", "desc": "Score a Basket on the Basketball Court", "points": 6, "toast": "Nothing but net. Shame nobody's paying you for this one.", "cat": "lobby", "kind": "tick", "how": "Any ball through the hoop counts."},
+  {"id": "gwyf-ach-0005", "title": "Pound of Flesh", "desc": "Sell a Body Part at the Body Shredder", "points": 6, "toast": "You had two of most things anyway. Practically decluttering.", "cat": "lobby", "kind": "tick", "how": "Eye, mouth or body: the machine by the limo takes them all."},
+  {"id": "gwyf-ach-0006", "title": "First Instalment", "desc": "Clear Quota 1", "points": 12, "toast": "One day down and all your limbs attached. The shark is almost disappointed.", "cat": "f1", "kind": "quota", "how": "Normal target from $1.2K. Yours grows with whatever you overshoot.", "tag": "Quota 1"},
+  {"id": "gwyf-ach-0007", "title": "High Roller", "desc": "Place a very big bet on Floor 1.", "points": 3, "toast": "Big money, bigger swagger. Your mates have gone very quiet.", "cat": "f1", "kind": "challenge", "how": "One bet of at least 25% of the day's quota, at any game.", "api": "ACH_CHA_F1_HIGHROLLER", "game": "Any game"},
+  {"id": "gwyf-ach-0008", "title": "Big Spender", "desc": "Spend a lot of money on Floor 1.", "points": 4, "toast": "Splashing it about like it's yours. It is very much not yours.", "cat": "f1", "kind": "challenge", "how": "Bets adding up to the full quota, at any games.", "api": "ACH_CHA_F1_BIGSPENDER", "game": "Any game"},
+  {"id": "gwyf-ach-0009", "title": "All on Red", "desc": "Bet a lot of money on Roulette on Floor 1.", "points": 4, "toast": "Little ball, large consequences. You didn't blink once, you maniac.", "cat": "f1", "kind": "challenge", "how": "Win a spin with at least 10% of the quota on the table.", "api": "ACH_CHA_F1_ROULETTE", "game": "Roulette"},
+  {"id": "gwyf-ach-0010", "title": "Teacher's Pet", "desc": "Clear Any Quota With at Least 150% of the Target", "points": 10, "toast": "Half as much again. He'll only ask for more tomorrow, you absolute swot.", "cat": "f1", "kind": "tick", "how": "150% is one of the game's own bonus-ticket steps. Any floor counts."},
+  {"id": "gwyf-ach-0011", "title": "Good for It", "desc": "Clear Quota 2", "points": 14, "toast": "Twice is a habit. The shark's started calling you by your first name, which isn't ideal.", "cat": "f1", "kind": "quota", "how": "Normal target from $1.6K. Yours grows with whatever you overshoot.", "tag": "Quota 2", "implies": 1},
+  {"id": "gwyf-ach-0012", "title": "Lucky Streak", "desc": "Win 3 games in a row on Floor 1.", "points": 5, "toast": "Three on the trot. Go on, tell everyone it's a system.", "cat": "f1", "kind": "challenge", "how": "Three straight wins, at any games.", "api": "ACH_CHA_F1_LUCKYSTREAK", "game": "Any game"},
+  {"id": "gwyf-ach-0013", "title": "YARLL!!!", "desc": "Bet on YARL and win on Duck Race on Floor 1.", "points": 5, "toast": "What a duck. Statues have been built for less.", "cat": "f1", "kind": "challenge", "how": "Back YARL and watch him come home first.", "api": "ACH_CHA_F1_DUCKRACE", "game": "Duck Race"},
+  {"id": "gwyf-ach-0014", "title": "Lucky 7", "desc": "Get 7 on your first roll on Street Craps on Floor 1.", "points": 4, "toast": "First throw, straight in. Blow on the dice all you like, that was pure jam.", "cat": "f1", "kind": "challenge", "how": "The challenge is now called Lucky Roll, and an 11 on the first roll does it too.", "api": "ACH_CHA_F1_CRAPS", "game": "Street Craps"},
+  {"id": "gwyf-ach-0015", "title": "Spin The Wheel", "desc": "Win 3 games by betting a lot of money on Wheel of Fortune on Floor 1.", "points": 5, "toast": "Three good spins and not a sequinned assistant in sight. Standards are slipping.", "cat": "f1", "kind": "challenge", "how": "Three wins, each with at least 10% of the quota on it.", "api": "ACH_CHA_F1_WHEELOFFORTUNE", "game": "Wheel of Fortune"},
+  {"id": "gwyf-ach-0016", "title": "Risky Move", "desc": "Win on Blackjack with a hand value less than 10 on Floor 1.", "points": 5, "toast": "You stood on that? And it worked? Disgusting. Well played.", "cat": "f1", "kind": "challenge", "how": "Steam says under 10, and fan data for the current version says under 15. Under 10 is safe either way.", "api": "ACH_CHA_F1_BLACKJACK2", "game": "Blackjack"},
+  {"id": "gwyf-ach-0017", "title": "Mingling", "desc": "Have a Go at All Six Floor 1 Games", "points": 14, "toast": "You've met everybody now. Every single one of them took your money.", "cat": "f1", "kind": "set", "how": "One round of each. Not every game turns up every day.", "parts": ["gwyf-game-blackjack", "gwyf-game-street-craps", "gwyf-game-duck-race", "gwyf-game-roulette", "gwyf-game-slot-machine", "gwyf-game-wheel-of-fortune"]},
+  {"id": "gwyf-ach-0018", "title": "Jackpot Hunter", "desc": "Win with 10X on Slot Machine on Floor 1.", "points": 6, "toast": "All those lights and noises, and for once they were for you.", "cat": "f1", "kind": "challenge", "how": "One spin that pays 10X or better.", "api": "ACH_CHA_F1_SLOTS", "game": "Slot Machine"},
+  {"id": "gwyf-ach-0019", "title": "No Bust Run", "desc": "Win 4 games in a row on Blackjack on Floor 1.", "points": 7, "toast": "Four straight hands. The dealer's asking for a break and a stiff drink.", "cat": "f1", "kind": "challenge", "how": "Four hands won back to back.", "api": "ACH_CHA_F1_BLACKJACK", "game": "Blackjack"},
+  {"id": "gwyf-ach-0020", "title": "Going Up", "desc": "Clear Quota 3 and Open Floor 2", "points": 19, "toast": "Ding. Second floor: brighter lights, worse decisions, no refunds.", "cat": "f1", "kind": "quota", "how": "Normal target from $2.4K. Yours grows with whatever you overshoot.", "tag": "Quota 3", "implies": 2},
+  {"id": "gwyf-ach-0021", "title": "Second-Storey Job", "desc": "Clear Quota 4", "points": 16, "toast": "New floor, same debt, slightly nicer carpet to cry on.", "cat": "f2", "kind": "quota", "how": "Normal target from $4.1K. Yours grows with whatever you overshoot.", "tag": "Quota 4", "implies": 3},
+  {"id": "gwyf-ach-0022", "title": "High Roller 2", "desc": "Place a very big bet on Floor 2.", "points": 4, "toast": "The sequel nobody's bank balance asked for.", "cat": "f2", "kind": "challenge", "how": "One bet of at least 10% of the quota, at any game.", "api": "ACH_CHA_F2_HIGHROLLER2", "game": "Any game"},
+  {"id": "gwyf-ach-0023", "title": "Big Spender 2", "desc": "Spend a lot of money on Floor 2.", "points": 5, "toast": "You've gone through that like a stag do through a minibar.", "cat": "f2", "kind": "challenge", "how": "Bets adding up to 1.3 times the quota, at any games.", "api": "ACH_CHA_F2_BIGSPENDER2", "game": "Any game"},
+  {"id": "gwyf-ach-0024", "title": "Lucky Streak 2", "desc": "Win 4 games in a row on Floor 2.", "points": 6, "toast": "Four in a row. Someone check your sleeves.", "cat": "f2", "kind": "challenge", "how": "Four straight wins, at any games.", "api": "ACH_CHA_F2_LUCKYSTREAK2", "game": "Any game"},
+  {"id": "gwyf-ach-0025", "title": "Spot On", "desc": "Bet a lot of money on Keno on Floor 2.", "points": 6, "toast": "Bingo for people with a death wish. Your nan would be proud, then furious.", "cat": "f2", "kind": "challenge", "how": "Keno bets adding up to half the quota.", "api": "ACH_CHA_F2_KENO", "game": "Keno"},
+  {"id": "gwyf-ach-0026", "title": "Winner Winner Penguin Dinner", "desc": "Win at least \"3X\" 2 times in a row on Penguin Cross on Floor 2.", "points": 7, "toast": "Two safe crossings. That penguin has better road sense than most cyclists.", "cat": "f2", "kind": "challenge", "how": "Two crossings in a row, each cashed at 3X or better.", "api": "ACH_CHA_F2_CROSSYROAD", "game": "Penguin Cross"},
+  {"id": "gwyf-ach-0027", "title": "Robbing Peter to Pay the Shark", "desc": "Clear Quota 5", "points": 18, "toast": "Peter's livid. The shark's delighted. You're skint again.", "cat": "f2", "kind": "quota", "how": "Normal target from $7.8K. Yours grows with whatever you overshoot.", "tag": "Quota 5", "implies": 4},
+  {"id": "gwyf-ach-0028", "title": "Roll the Odds", "desc": "Profit a lot of money on HiLo on Floor 2.", "points": 8, "toast": "Higher, lower, richer. Brucie would've wept.", "cat": "f2", "kind": "challenge", "how": "Come out of HiLo up by half the quota.", "api": "ACH_CHA_F2_DICE", "game": "HiLo"},
+  {"id": "gwyf-ach-0029", "title": "Greed Test", "desc": "Win at least 10X on Crash on Floor 2.", "points": 8, "toast": "Technically you failed the test. Handsomely.", "cat": "f2", "kind": "challenge", "how": "Cash out at 10X or later.", "api": "ACH_CHA_F2_CRASH", "game": "Crash"},
+  {"id": "gwyf-ach-0030", "title": "Spin Streak", "desc": "Win 3 games in a row with a lot of money on Money Wheel on Floor 2.", "points": 11, "toast": "Three times round and still standing. You've a stomach like a sailor.", "cat": "f2", "kind": "challenge", "how": "Three straight wins, each with at least 5% of the quota on it.", "api": "ACH_CHA_F2_MONEYWHEEL", "game": "Money Wheel"},
+  {"id": "gwyf-ach-0031", "title": "Clean Fall", "desc": "Win 24X on Plinko on Floor 2.", "points": 11, "toast": "One small ball, one enormous scream. The whole street heard that.", "cat": "f2", "kind": "challenge", "how": "One ball into a 24X slot or better.", "api": "ACH_CHA_F2_PLINKO", "game": "Plinko"},
+  {"id": "gwyf-ach-0032", "title": "New Ways to Lose", "desc": "Have a Go at All Six Games That Debut on Floor 2", "points": 15, "toast": "Six fresh disappointments, sampled like a cheeseboard.", "cat": "f2", "kind": "set", "how": "One round of each. Not every game turns up every day.", "parts": ["gwyf-game-keno", "gwyf-game-penguin-cross", "gwyf-game-hilo", "gwyf-game-crash", "gwyf-game-money-wheel", "gwyf-game-plinko"]},
+  {"id": "gwyf-ach-0033", "title": "Lift Etiquette", "desc": "Clear Quota 6 and Open Floor 3", "points": 25, "toast": "Face forward, say nothing, pretend you belong up here.", "cat": "f2", "kind": "quota", "how": "Normal target from $16K. Yours grows with whatever you overshoot.", "tag": "Quota 6", "implies": 5},
+  {"id": "gwyf-ach-0034", "title": "Altitude Sickness", "desc": "Clear Quota 7", "points": 20, "toast": "The numbers have gone a bit silly. So have you, frankly.", "cat": "f3", "kind": "quota", "how": "Normal target from $37K. Yours grows with whatever you overshoot.", "tag": "Quota 7", "implies": 6},
+  {"id": "gwyf-ach-0035", "title": "High Roller 3", "desc": "Place a very big bet on Floor 3.", "points": 5, "toast": "That was somebody's deposit on a house. Never mind.", "cat": "f3", "kind": "challenge", "how": "One bet of at least 10% of the quota, at any game.", "api": "ACH_CHA_F3_HIGHROLLER3", "game": "Any game"},
+  {"id": "gwyf-ach-0036", "title": "Big Spender 3", "desc": "Bet a lot of money across all games on Floor 3.", "points": 6, "toast": "A bit on everything, like a plate at a wedding buffet.", "cat": "f3", "kind": "challenge", "how": "Bets adding up to 1.7 times the quota, at any games.", "api": "ACH_CHA_F3_BIGSPENDER3", "game": "Any game"},
+  {"id": "gwyf-ach-0037", "title": "Keep It Spinning", "desc": "Spend a lot of money on Wheel of Fortune on Floor 3.", "points": 7, "toast": "Round and round went the wheel. Down and down went the savings.", "cat": "f3", "kind": "challenge", "how": "Wheel bets adding up to half the quota.", "api": "ACH_CHA_F3_WHEELOFFORTUNE", "game": "Wheel of Fortune"},
+  {"id": "gwyf-ach-0038", "title": "Natural Roller", "desc": "Win on Street Craps during the point phase on Floor 3.", "points": 8, "toast": "You even understood the rules. Suspicious.", "cat": "f3", "kind": "challenge", "how": "Set a point on the first roll, then hit it again before a 7.", "api": "ACH_CHA_F3_CRAPS", "game": "Street Craps"},
+  {"id": "gwyf-ach-0039", "title": "Traffic Monster", "desc": "Win at least 4X on Penguin Cross on Floor 3.", "points": 8, "toast": "Rush hour never stood a chance. Neither did the Highway Code.", "cat": "f3", "kind": "challenge", "how": "One crossing cashed at 4X or better.", "api": "ACH_CHA_F3_CROSSYROAD", "game": "Penguin Cross"},
+  {"id": "gwyf-ach-0040", "title": "Lucky Streak 3", "desc": "Win 5 games in a row on Floor 3.", "points": 8, "toast": "Five. In a row. Buy a lottery ticket. Actually, don't.", "cat": "f3", "kind": "challenge", "how": "Five straight wins, at any games.", "api": "ACH_CHA_F3_LUCKYSTREAK3", "game": "Any game"},
+  {"id": "gwyf-ach-0041", "title": "Interest Rates Apply", "desc": "Clear Quota 8", "points": 22, "toast": "The Bank of England sends its regards, and a mild look of concern.", "cat": "f3", "kind": "quota", "how": "Normal target from $96K. Yours grows with whatever you overshoot.", "tag": "Quota 8", "implies": 7},
+  {"id": "gwyf-ach-0042", "title": "Bacca-Right", "desc": "Win a Round of Baccarat", "points": 7, "toast": "No idea what just happened, but you did it in a very posh voice.", "cat": "f3", "kind": "tick", "how": "The one table Steam forgot to give a prize.", "game": "Baccarat"},
+  {"id": "gwyf-ach-0043", "title": "Step Into Fire", "desc": "Lose 4 times in a row on Dragon Tower on Floor 3.", "points": 8, "toast": "Four times. The dragon's put your photo on the wall.", "cat": "f3", "kind": "challenge", "how": "Four straight losses, each with at least 5% of the quota on it. A bank draining on purpose, so pick your day.", "api": "ACH_CHA_F3_DRAGONTOWER", "game": "Dragon Tower"},
+  {"id": "gwyf-ach-0044", "title": "No Safe Rolls", "desc": "Win 10x on HiLo on Floor 3.", "points": 11, "toast": "Common sense said no. You said tenfold. Common sense can do one.", "cat": "f3", "kind": "challenge", "how": "One win that pays 10X or better.", "api": "ACH_CHA_F3_DICE", "game": "HiLo"},
+  {"id": "gwyf-ach-0045", "title": "Poker Face", "desc": "Don't lock cards and win with a hand equal to or better than Two of a Kind on 1P Poker on Floor 3.", "points": 13, "toast": "You binned the lot and it came good. Genius, or a clear cry for help.", "cat": "f3", "kind": "challenge", "how": "Hold nothing, redraw all five and win. Fan data for the current version says it takes Two Pair, so don't trust a lone pair.", "api": "ACH_CHA_F3_POKER", "game": "1P Poker"},
+  {"id": "gwyf-ach-0046", "title": "Perfect Sweep", "desc": "Win at least 20X on Mine Sweeper on Floor 3.", "points": 16, "toast": "Tiptoed through the lot like a cat on a mantelpiece. Bloody marvellous.", "cat": "f3", "kind": "challenge", "how": "One board cashed at 20X or better.", "api": "ACH_CHA_F3_MINESWEEPER", "game": "Mine Sweeper"},
+  {"id": "gwyf-ach-0047", "title": "Read the Rules Later", "desc": "Have a Go at All Four Games That Debut on Floor 3", "points": 15, "toast": "Four new games, zero instructions read. The British way.", "cat": "f3", "kind": "set", "how": "One round of each. Not every game turns up every day.", "parts": ["gwyf-game-dragon-tower", "gwyf-game-mine-sweeper", "gwyf-game-1p-poker", "gwyf-game-baccarat"]},
+  {"id": "gwyf-ach-0048", "title": "Top Button", "desc": "Clear Quota 9 and Open Floor 4", "points": 30, "toast": "There are no more buttons after this one. Straighten your tie.", "cat": "f3", "kind": "quota", "how": "Normal target from $290K. Yours grows with whatever you overshoot.", "tag": "Quota 9", "implies": 8},
+  {"id": "gwyf-ach-0049", "title": "Penthouse and Pavement", "desc": "Clear Quota 10", "points": 24, "toast": "Lovely view from here. You can see everyone you owe.", "cat": "f4", "kind": "quota", "how": "Normal target from $960K. Yours grows with whatever you overshoot.", "tag": "Quota 10", "implies": 9},
+  {"id": "gwyf-ach-0050", "title": "High Roller 4", "desc": "Place a very big bet on Floor 4.", "points": 6, "toast": "There are countries with smaller budgets. You did it with a shrug.", "cat": "f4", "kind": "challenge", "how": "One bet of at least 25% of the quota, at any game.", "api": "ACH_CHA_F4_HIGHROLLER4", "game": "Any game"},
+  {"id": "gwyf-ach-0051", "title": "Big Spender 4", "desc": "Bet a lot of money across all games on Floor 4.", "points": 7, "toast": "Four floors, four sprees. Somewhere, an accountant has fainted.", "cat": "f4", "kind": "challenge", "how": "Bets adding up to twice the quota, at any games.", "api": "ACH_CHA_F4_BIGSPENDER4", "game": "Any game"},
+  {"id": "gwyf-ach-0052", "title": "Ball in Motion", "desc": "Spend a lot of money on Roulette on Floor 4.", "points": 8, "toast": "You and that little ball have been through a lot. Mostly money.", "cat": "f4", "kind": "challenge", "how": "Roulette bets adding up to half the quota.", "api": "ACH_CHA_F4_ROULETTE", "game": "Roulette"},
+  {"id": "gwyf-ach-0053", "title": "No Hesitation", "desc": "Spend a lot of money on Penguin Cross on Floor 4.", "points": 8, "toast": "You didn't look left. You didn't look right. The penguin has lodged a complaint.", "cat": "f4", "kind": "challenge", "how": "Penguin Cross bets adding up to the full quota.", "api": "ACH_CHA_F4_CROSSYROAD", "game": "Penguin Cross"},
+  {"id": "gwyf-ach-0054", "title": "Marked to Win", "desc": "Profit a lot of money on Keno on Floor 4.", "points": 9, "toast": "Eyes down, wallet up. Full house, no housework.", "cat": "f4", "kind": "challenge", "how": "Come out of Keno up by 30% of the quota.", "api": "ACH_CHA_F4_KENO", "game": "Keno"},
+  {"id": "gwyf-ach-0055", "title": "Lucky Streak 4", "desc": "Win 5 games in a row on Floor 4.", "points": 9, "toast": "Security would like a word. Several words, actually.", "cat": "f4", "kind": "challenge", "how": "Five straight wins, at any games.", "api": "ACH_CHA_F4_LUCKYSTREAK4", "game": "Any game"},
+  {"id": "gwyf-ach-0056", "title": "Squeaky Bum Time", "desc": "Clear Quota 11", "points": 26, "toast": "One more after this. Nobody touch anything. Nobody breathe.", "cat": "f4", "kind": "quota", "how": "Normal target from $3.5M. Yours grows with whatever you overshoot.", "tag": "Quota 11", "implies": 10},
+  {"id": "gwyf-ach-0057", "title": "Straight Down", "desc": "Lose 7 games in a row on Plinko on Floor 4.", "points": 10, "toast": "Seven on the bounce, in the worst possible sense.", "cat": "f4", "kind": "challenge", "how": "Seven straight losses. No minimum bet, so lose small.", "api": "ACH_CHA_F4_PLINKO", "game": "Plinko"},
+  {"id": "gwyf-ach-0058", "title": "Safe Exit", "desc": "Win 4 times in a row on Crash on Floor 4.", "points": 12, "toast": "Out the door every time, coat on, taxi waiting. Who raised you so well?", "cat": "f4", "kind": "challenge", "how": "Four straight cash-outs, each with at least 5% of the quota on it. Early ones count.", "api": "ACH_CHA_F4_CRASH", "game": "Crash"},
+  {"id": "gwyf-ach-0059", "title": "House Breaker", "desc": "Win a lot of money on Blackjack on Floor 4.", "points": 13, "toast": "You broke the house. They'll be invoicing you for the door.", "cat": "f4", "kind": "challenge", "how": "Come out of Blackjack up by a full quota.", "api": "ACH_CHA_F4_BLACKJACK", "game": "Blackjack"},
+  {"id": "gwyf-ach-0060", "title": "Unstoppable Quack", "desc": "Win 2 games in a row on Duck Race on Floor 4.", "points": 13, "toast": "Two races, two winners, and a lifelong emotional bond with waterfowl.", "cat": "f4", "kind": "challenge", "how": "Two winners running, each with at least 5% of the quota on it.", "api": "ACH_CHA_F4_DUCKRACE", "game": "Duck Race"},
+  {"id": "gwyf-ach-0061", "title": "High Risk Wedge", "desc": "Lose 5 games in a row on Money Wheel on Floor 4.", "points": 13, "toast": "Losing five straight takes talent. Awful, expensive talent.", "cat": "f4", "kind": "challenge", "how": "Five straight losses, each with at least 5% of the quota on it.", "api": "ACH_CHA_F4_MONEYWHEEL", "game": "Money Wheel"},
+  {"id": "gwyf-ach-0062", "title": "Flameproof", "desc": "Win at least \"3x\" 3 times in a row on Dragon Tower on Floor 4.", "points": 14, "toast": "Up the tower, past the dragon, back for tea. Three times.", "cat": "f4", "kind": "challenge", "how": "Three climbs in a row, each cashed at 3X or better.", "api": "ACH_CHA_F4_DRAGONTOWER", "game": "Dragon Tower"},
+  {"id": "gwyf-ach-0063", "title": "No Detonations", "desc": "Win \"5X\" 3 times in a row on Mine Sweeper on Floor 4.", "points": 20, "toast": "Hardly anyone on Steam has this one. Go outside and shout it at a neighbour.", "cat": "f4", "kind": "challenge", "how": "Three boards in a row, each cashed at 5X or better.", "api": "ACH_CHA_F4_MINESWEEPER", "game": "Mine Sweeper"},
+  {"id": "gwyf-ach-0064", "title": "Balance Brought Forward", "desc": "Clear Quota 12", "points": 34, "toast": "Twelve days, twelve quotas, one eyelid twitching. Sit down before you fall down.", "cat": "f4", "kind": "quota", "how": "Normal target from $14M. Yours grows with whatever you overshoot.", "tag": "Quota 12", "implies": 11},
+  {"id": "gwyf-ach-0065", "title": "...And They Lived Happily After", "desc": "Pay Off the Debt at the Final Choice", "points": 100, "toast": "Paid in full. You could have been boring from the start, but where's the fun in that? Now go and hug your friends. The ones you didn't sell.", "cat": "final", "kind": "ending", "how": "Choose to settle up. No luck involved.", "api": "ACH_ENDING_DEBT_PAID", "implies": 12, "secret": ["Secret: Ending A", "A hidden Steam achievement, decided once Quota 12 is behind you."]},
+  {"id": "gwyf-ach-0066", "title": "Let It Ride!", "desc": "Risk It All on the Final Coin Flip and Win", "points": 44, "toast": "The whole lot on one coin, and it landed your way. You reckless, beautiful idiot.", "cat": "final", "kind": "ending", "how": "Choose the coin and win.", "api": "ACH_ENDING_COINFLIP_WON", "implies": 12, "secret": ["Secret: Ending B", "A hidden Steam achievement, decided once Quota 12 is behind you."]},
+  {"id": "gwyf-ach-0067", "title": "End of the Line", "desc": "Risk It All on the Final Coin Flip and Lose", "points": 44, "toast": "So close you could smell the freedom. That was, in fact, the river.", "cat": "final", "kind": "ending", "how": "Choose the coin and lose.", "api": "ACH_ENDING_COINFLIP_LOST", "implies": 12, "secret": ["Secret: Ending C", "A hidden Steam achievement, decided once Quota 12 is behind you."]},
+  {"id": "gwyf-ach-0068", "title": "Unfavourable Terms", "desc": "See Any Ending on Hard Difficulty or Above", "points": 26, "toast": "You asked him for a worse deal, and then you beat it. He's framing your picture.", "cat": "rules", "kind": "rating", "how": "Set Difficulty to Hard with the cogwheel before you create the save.", "implies": 12},
+  {"id": "gwyf-ach-0069", "title": "Extortion Racket", "desc": "See Any Ending on Extreme Difficulty", "points": 38, "toast": "That wasn't a loan, that was a mugging with paperwork. And you won.", "cat": "rules", "kind": "rating", "how": "Set Difficulty to Extreme with the cogwheel before you create the save.", "implies": 12},
+  {"id": "gwyf-ach-0070", "title": "No Closing Time", "desc": "Start a Save With Endless Mode On", "points": 4, "toast": "No finish line, no last orders. What could possibly go wrong?", "cat": "rules", "kind": "tick", "how": "Cogwheel by an empty slot. Use a separate save, as the endings never happen here.", "tag": "Endless"},
+  {"id": "gwyf-ach-0071", "title": "Unpaid Overtime", "desc": "Clear Quota 15 in Endless Mode", "points": 12, "toast": "Three days past quitting time and still at it. Have you considered a hobby?", "cat": "rules", "kind": "tick", "how": "One floor's worth of quotas past the usual finish. Enough for a taste.", "tag": "Endless", "implies": 12},
+  {"id": "gwyf-ach-0072", "title": "Misery Loves Company", "desc": "Work a Casino Day With at Least One Friend", "points": 7, "toast": "Finally, someone else to blame. That's what friends are for.", "cat": "online", "kind": "tick", "how": "Go in together and place some bets each.", "needs": "At least one friend who owns the game on Steam, in your lobby. No subscription."},
+  {"id": "gwyf-ach-0073", "title": "Use Your Head", "desc": "Score a Basket With a Friend's Head", "points": 6, "toast": "Slam dunk. He'll want that back at some point.", "cat": "online", "kind": "tick", "how": "The developers put it in on purpose, after watching you lot.", "needs": "At least one friend who owns the game on Steam, in your lobby. No subscription."},
+  {"id": "gwyf-ach-0074", "title": "Group Discount", "desc": "Clear All Three Quotas of Any Floor With a Friend", "points": 8, "toast": "Three days, one bank account, and you're still on speaking terms. Just.", "cat": "online", "kind": "tick", "how": "Same floor, three quotas in one run, together for all of them.", "needs": "At least one friend who owns the game on Steam, in your lobby. No subscription."},
+  {"id": "gwyf-ach-0075", "title": "Joint Account", "desc": "See Any Ending With at Least One Friend", "points": 14, "toast": "You went in as mates and came out as co-defendants. Lovely stuff.", "cat": "online", "kind": "tick", "how": "Any of the endings counts, as long as somebody's there to see it.", "needs": "At least one friend who owns the game on Steam, in your lobby. No subscription.", "implies": 12}
+];
+
+const KEY = "gwyf-tracker-v1", TITLE = "Gamble With Your Friends", FINISH = "gwyf-ach-0065";
+const el = id => document.getElementById(id), byId = Object.fromEntries(ACH.map(a => [a.id, a])), gameOf = Object.fromEntries(GAMES.map(g => [g.id, g]));
+const QUOTAS = ACH.filter(a => a.kind === "quota"), SETS = ACH.filter(a => a.parts), CONTROLS = [...ACH.filter(a => !a.parts).map(a => a.id), ...GAMES.map(g => g.id)];
+const [HARD, EXTREME] = ACH.filter(a => a.kind === "rating").map(a => a.id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+const known = id => !!(gameOf[id] || byId[id] && !byId[id].parts);
+const nowIso = () => new Date().toISOString();
+
+/* ---- saved state: one object, one key */
+let S, memory = null;
+function tidyState(raw) {
+  const r = obj(raw), s = {game: "gwyf", version: 1, ticks: {}, fromSave: {}, earned: {}, revealed: {}, play: obj(r.play), last: null, notify: typeof r.notify === "boolean" ? r.notify : window.MediaDashboardGuide?.popups !== false};
+  let skipped = 0;
+  for (const [id, v] of Object.entries(obj(r.ticks))) if (known(id)) { if (v) s.ticks[id] = 1; } else skipped++;
+  for (const id of Object.keys(obj(r.fromSave))) if (s.ticks[id]) s.fromSave[id] = 1;
+  for (const [id, v] of Object.entries(obj(r.earned))) if (byId[id]) s.earned[id] = typeof v === "string" && !isNaN(Date.parse(v)) ? v : null; else skipped++;
+  for (const id of Object.keys(obj(r.revealed))) if (byId[id]) s.revealed[id] = 1;
+  if (r.last && (known(r.last) || byId[r.last])) s.last = r.last;
+  return {s, skipped};
+}
+function load() { let raw = null; try { raw = JSON.parse(localStorage.getItem(KEY)); } catch {} S = tidyState(raw || memory).s; }
+function save() { memory = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+
+/* ---- what is ticked, what is earned */
+const locked = id => SteamSync.has.has(id), ticked = id => !!S.ticks[id] || locked(id);
+const partsOf = a => a.parts || (a.id === FINISH ? [...QUOTAS.map(q => q.id), a.id] : [a.id]);
+const isEarned = a => locked(a.id) || partsOf(a).every(ticked);
+const has = a => a.id in S.earned;
+const secret = a => !!a.secret && !has(a) && !S.revealed[a.id] && !ticked(a.id);
+const nameOf = a => secret(a) ? a.secret[0] : a.title, descOf = a => secret(a) ? a.secret[1] : a.desc;
+const sum = list => list.reduce((n, a) => n + a.points, 0);
+// Clearing a quota or seeing an ending means the earlier quotas are behind you.
+const before = id => { const n = byId[id]?.implies || 0; return [...QUOTAS.slice(0, n).map(q => q.id), ...(id === EXTREME ? [HARD] : [])].filter(q => !ticked(q)); };
+
+function recompute(dates = {}, otherwise) {
+  const fresh = [];
+  for (const a of ACH) {
+    const yes = isEarned(a);
+    if (yes && !has(a)) { S.earned[a.id] = a.id in dates ? dates[a.id] : otherwise === undefined ? nowIso() : otherwise; fresh.push(a); }
+    else if (!yes && has(a)) delete S.earned[a.id];
+  }
+  return fresh;
+}
+function snapshot() {
+  const got = ACH.filter(has);
+  return {earned: sum(got), total: 1000, objectives: {completed: CONTROLS.filter(ticked).length, total: CONTROLS.length},
+    achievements: got.map(a => ({id: a.id, title: `${a.title} - ${a.desc}`, points: a.points, ...(S.earned[a.id] ? {earnedAt: S.earned[a.id]} : {})}))};
+}
+function publish() {
+  const payload = snapshot();
+  try { localStorage.setItem("gamerscore", JSON.stringify(payload)); } catch {}
+  try { window.MediaDashboardGamerscore?.publish(payload); } catch {}
+}
+function commit({dates, otherwise, quiet = false, only = null} = {}) {
+  const fresh = recompute(dates, otherwise); save(); publish(); render();
+  if (!quiet) toast(only ? fresh.filter(a => only.includes(a.id)) : fresh);
+  return fresh;
+}
+function setTick(id, on, more = []) {
+  for (const one of [id, ...more]) {
+    if (locked(one)) continue;
+    if (on) { for (const t of [...before(one), one]) { S.ticks[t] = 1; SaveSync.on(t); } }
+    else for (const t of one === HARD && ticked(EXTREME) ? [EXTREME, HARD] : [one]) { if (S.ticks[t]) SaveSync.off(t, 1); delete S.ticks[t]; delete S.fromSave[t]; }
+  }
+  S.last = id; commit();
+}
+
+/* ---- pop-ups */
+const waiting = [];
+function toast(list) { if (S.notify) { waiting.push(...list); pump(); } }
+function pump() {
+  const box = el("toasts"), room = innerWidth <= 760 ? 2 : 4;
+  while (waiting.length && box.childElementCount < room) {
+    const a = waiting.shift(), t = document.createElement("div"); t.className = "toast"; t.dataset.toast = a.id;
+    t.innerHTML = `<span class="pts got">${a.points}G</span><h3>${esc(a.title)}</h3><button type="button" aria-label="Close this pop-up">×</button><p>${esc(a.desc)}</p><p class="say">${esc(a.toast)}</p>`;
+    const gone = () => { clearTimeout(timer); t.remove(); pump(); }, timer = setTimeout(gone, 15000);
+    t.querySelector("button").addEventListener("click", gone); box.append(t);
+  }
+}
+
+/* ---- views */
+const PLACES = Object.fromEntries(CATS.map(c => [c.key, c])), LIFT = ["final", "f4", "f3", "f2", "f1", "lobby", "rules", "online"];
+const floorOf = id => gameOf[id] ? "f" + gameOf[id].floor : byId[id].cat;
+let V = {view: "tower", floor: "f1", show: "all", from: "all", sort: "list"}, ask = null, words = "";
+const ICON = {final: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M14.6 9.6c-.6-.8-1.5-1.1-2.6-1.1-1.500 0-2.600.7-2.600 1.800 0 2.500 5.300 1.200 5.300 3.600 0 1.100-1.200 1.800-2.700 1.800-1.200 0-2.200-.4-2.800-1.200"/></svg>', rules: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.500" cy="7" r="2.300"/><circle cx="9.500" cy="17" r="2.300"/></svg>', online: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8.500" r="3.200"/><path d="M3 19c.500-3.400 2.800-5.200 6-5.200s5.500 1.800 6 5.200M16 5.600a3 3 0 0 1 0 5.800M18 14.300c1.700.8 2.700 2.400 3 4.700"/></svg>', lobby: "L", f1: "1", f2: "2", f3: "3", f4: "4"};
+const SHORT = {final: "Final", rules: "Rules", online: "Online", lobby: "Lobby", f1: "Floor", f2: "Floor", f3: "Floor", f4: "Floor"};
+const day = iso => iso ? "Earned " + new Date(iso).toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"}) : "Earned, date not recorded";
+const badge = a => `<span class="pts${has(a) ? " got" : ""}">${a.points}G</span>`;
+const origin = id => locked(id) ? '<span class="tag steam">From Steam</span>' : S.fromSave[id] && S.ticks[id] ? '<span class="tag">From my save</span>' : "";
+const tags = a => `<span class="tag ${a.api ? "steam" : "custom"}">${a.api ? "Steam" : "Custom"}</span>${a.cat === "online" ? '<span class="tag online">Online</span>' : ""}${a.game && !secret(a) ? `<span class="tag">${esc(a.game)}</span>` : ""}`;
+const box = (id, extra = "") => `<input class="box" type="checkbox" data-tick="${id}" data-k="t:${id}"${ticked(id) ? " checked" : ""}${locked(id) ? " disabled" : ""}${extra}>`;
+const reveal = a => secret(a) ? `<button class="link" type="button" data-do="reveal" data-id="${a.id}" data-k="r:${a.id}">Reveal what this is</button>` : "";
+
+function row(a) {
+  const waits = a.id === FINISH && ticked(a.id) && !has(a) ? QUOTAS.filter(q => !ticked(q.id)).map(q => q.tag.slice(6)).join(", ") : "";
+  return `<article class="row${ticked(a.id) ? " is-on" : ""}" data-at="${a.id}"><label class="tick">${box(a.id)}<span>${esc(nameOf(a))}</span></label>${badge(a)}
+    <div class="body"><p>${esc(descOf(a))}</p>${a.how && !secret(a) ? `<p class="how">${esc(a.how)}</p>` : ""}${a.needs ? `<p class="how">Needs: ${esc(a.needs)}</p>` : ""}${waits ? `<p class="near">Still needs Quota ${waits}</p>` : ""}
+    <div class="tags">${tags(a)}${origin(a.id)}</div>${reveal(a)}</div></article>`;
+}
+const rows = list => `<div class="card rows">${list.map(row).join("")}</div>`;
+function section(title, list, note, inner) {
+  return list.length ? `<section class="sec"><div class="sec-top"><h2>${title}</h2><span>${list.filter(has).length} of ${list.length}</span>${note ? `<p>${note}</p>` : ""}</div>${inner || rows(list)}</section>` : "";
+}
+function quota(a, left) {
+  return `<article class="card quota${ticked(a.id) ? " is-on" : ""}" data-at="${a.id}"><div class="big"><span aria-hidden="true">Q${a.tag.slice(6)}</span>${badge(a)}</div>
+    <label class="tick">${box(a.id)}<span>${esc(a.title)}</span></label><p>${esc(a.desc)}</p><p class="aim">${esc(a.how)}</p><div class="tags">${tags(a)}${origin(a.id)}</div>
+    ${left ? `<p class="warn">${left} of this floor’s challenges ${left === 1 ? "isn’t" : "aren’t"} ticked. They leave this save once you clear this quota.</p>` : ""}</article>`;
+}
+function progress(a) {
+  const p = partsOf(a), n = p.filter(ticked).length, left = p.length - n;
+  return has(a) ? "All done" : left === 1 ? `<span class="near">${n} of ${p.length}. One more unlocks it</span>` : `${n} of ${p.length}`;
+}
+function gameSet(a) {
+  const left = a.parts.filter(id => !ticked(id)).length;
+  return `<article class="card set" data-at="${a.id}"><div class="set-top"><h3>${esc(a.title)}</h3>${badge(a)}<p>${esc(a.desc)}</p></div><p class="muted">${esc(a.how)}</p>
+    <div class="chips">${a.parts.map(id => `<div class="chip${ticked(id) ? " is-on" : ""}" data-at="${id}"><label class="tick">${box(id)}<span>${esc(gameOf[id].name)}</span></label></div>`).join("")}</div>
+    <div class="ask"><div class="tags">${tags(a)}</div><span>${progress(a)}</span>${!left ? "" : ask === a.id ? `<button class="btn main" type="button" data-do="all" data-id="${a.id}" data-k="ask">Yes, I’ve played all ${a.parts.length}</button><button class="btn" type="button" data-do="noask" data-k="noask">Cancel</button>` : `<button class="link" type="button" data-do="ask" data-id="${a.id}" data-k="ask">Tick all ${a.parts.length}</button>`}</div></article>`;
+}
+function picker(list) {
+  const level = ticked(EXTREME) ? 2 : ticked(HARD) ? 1 : 0;
+  const one = (n, name, id) => `<div class="chip${level === n ? " is-on" : ""}"${id ? ` data-at="${id}"` : ""}><label class="tick"><input class="box" type="radio" name="level" value="${n}" data-k="l:${n}"${id ? ` data-tick="${id}"` : ""}${level === n ? " checked" : ""}><span>${name}</span></label></div>`;
+  return `<div class="card set"><fieldset class="pick"><legend class="sr">Hardest difficulty you have finished on</legend>${one(0, "Neither yet")}${one(1, "Hard", HARD)}${one(2, "Extreme", EXTREME)}</fieldset></div>
+    <div class="card rows">${list.map(a => `<article class="row${has(a) ? " is-on" : ""}"><h3>${esc(a.title)}</h3>${badge(a)}<div class="body" style="padding-left:0"><p>${esc(a.desc)}</p><p class="how">${esc(a.how)}</p><div class="tags">${tags(a)}</div></div></article>`).join("")}</div>`;
+}
+const LEAD = {lobby: "Everything before the limo leaves", f1: "Quotas 1 to 3", f2: "Quotas 4 to 6", f3: "Quotas 7 to 9", f4: "Quotas 10 to 12", final: "What happens after Quota 12", rules: "Harder deals and longer nights", online: "With friends, in online co-op"};
+function towerView() {
+  const mine = ACH.filter(a => a.cat === V.floor), kind = k => mine.filter(a => a.kind === k), quotas = kind("quota"), jobs = kind("challenge"), sets = mine.filter(a => a.parts), rest = mine.filter(a => a.kind === "tick");
+  const open = jobs.filter(a => !ticked(a.id)).length, passed = quotas.length && ticked(quotas[2].id), done = QUOTAS.filter(q => ticked(q.id)).length;
+  const lift = LIFT.map(k => { const all = ACH.filter(a => a.cat === k), n = all.filter(has).length;
+    return `${k === "rules" ? "<hr>" : ""}<button type="button" data-do="floor" data-id="${k}" data-k="f:${k}"${V.floor === k ? ' aria-current="page"' : ""} aria-label="${PLACES[k].name}, ${n} of ${all.length} earned"><span class="ring" style="--p:${Math.round(n / all.length * 100)}"><b>${ICON[k]}</b></span><small>${SHORT[k]}</small></button>`; }).join("");
+  let inner = "";
+  if (quotas.length) {
+    inner += section("Quotas", quotas, `Tick a quota and the ones before it are ticked too. All twelve count towards the 100G finish: ${done} of 12 so far.`, `<div class="quotas">${quotas.map((a, i) => quota(a, i === 2 && !passed ? open : 0)).join("")}</div>`);
+    inner += section("The shark’s challenges", jobs, passed && open ? "You’ve moved past this floor on this save. A new save brings the missing ones back." : "Accept the challenge on the phone first, or it won’t count. The bet sizes come from a fan database for version 1.0.30.");
+    inner += section(V.floor === "f1" ? "The games on this floor" : "New games on this floor", sets, "", sets.map(gameSet).join(""));
+    inner += section("Also here", rest, V.floor === "f1" ? "This one can be done on any floor." : "");
+  } else if (V.floor === "final") inner = section("Endings", mine, "Each one stays logged when you see another. Quit and reload at the final choice, or use another save, to see the rest. One of these is the 100G finish.");
+  else if (V.floor === "rules") inner = section("Difficulty", kind("rating"), "Pick the hardest one you’ve finished the campaign on. Extreme counts for Hard as well. Both lock when you create the save.", picker(kind("rating"))) + section("Endless Mode", rest, "A taste, not a career. It stays on Floor 4 and has no ending.");
+  else inner = section(V.floor === "online" ? "Together" : "Things to try", mine, V.floor === "online" ? "Up to six of you, through Steam. The 100G finish never needs these, and you can reach 965G without them." : "");
+  return `<div class="tower"><nav class="lift" aria-label="Floors">${lift}</nav><div class="floor"><div class="floor-top"><div><h1 tabindex="-1" id="top">${PLACES[V.floor].name}</h1><p>${LEAD[V.floor]}</p></div><strong>${sum(mine.filter(has))} of ${sum(mine)}G</strong></div>${inner}</div></div>`;
+}
+function achCard(a) {
+  const p = partsOf(a), hid = secret(a), label = id => gameOf[id] ? gameOf[id].name : id === a.id ? "The final choice" : byId[id].tag;
+  return `<article class="ach${has(a) ? " is-on" : ""}" data-ach="${a.id}" data-at="${a.id}">${badge(a)}<div class="body"><h3>${esc(nameOf(a))}</h3><p>${esc(descOf(a))}</p>
+    ${has(a) ? `<blockquote>${esc(a.toast)}</blockquote>` : ""}<div class="meta"><div class="tags">${tags(a)}${origin(a.id)}</div><span class="line">${has(a) ? day(S.earned[a.id]) : p.length > 1 && !hid ? progress(a) : "Not yet"}</span></div>${a.needs ? `<p class="line">Needs: ${esc(a.needs)}</p>` : ""}<div class="feeds">${reveal(a)}
+    ${p.length > 1 && !hid ? `<details data-d="${a.id}"${opened.has(a.id) ? " open" : ""}><summary>What counts towards it</summary><div class="feeds">${p.map(id => `<button class="link" type="button" data-do="go" data-id="${id}" data-k="g:${a.id}:${id}">${ticked(id) ? "✓ " : ""}${esc(label(id))}</button>`).join("")}</div></details>` : `<button class="link" type="button" data-do="go" data-id="${a.id}" data-k="g:${a.id}">Show where to tick it</button>`}</div></div></article>`;
+}
+const opened = new Set();
+function achView() {
+  const got = ACH.filter(has), g = sum(got), off = ACH.filter(a => a.cat !== "online");
+  let list = ACH.filter(a => (V.show === "all" || (V.show === "earned") === has(a)) && (V.from === "all" || (V.from === "steam") === !!a.api));
+  if (V.sort === "points") list = [...list].sort((a, b) => b.points - a.points); if (V.sort === "recent") list = [...list].sort((a, b) => (S.earned[b.id] || (has(b) ? "1" : "")).localeCompare(S.earned[a.id] || (has(a) ? "1" : "")));
+  const seg = (key, name, all) => `<div class="seg" role="group" aria-label="${name}">${all.map(([v, n]) => `<button type="button" data-do="set" data-id="${key}" data-v="${v}" data-k="s:${key}:${v}" aria-pressed="${V[key] === v}">${n}</button>`).join("")}</div>`;
+  const body = !list.length ? `<div class="card empty">${V.show === "earned" ? "Nothing earned with this filter yet. Go and lose some money." : "Nothing left with this filter. Frightening."}</div>`
+    : V.sort === "list" ? CATS.map(c => { const l = list.filter(a => a.cat === c.key), all = ACH.filter(a => a.cat === c.key); return l.length ? `<section class="sec"><div class="sec-top"><h2>${c.name}</h2><span>${all.filter(has).length} of ${all.length}, ${sum(all.filter(has))} of ${sum(all)}G</span></div><div class="card rows">${l.map(achCard).join("")}</div></section>` : ""; }).join("") : `<div class="card rows">${list.map(achCard).join("")}</div>`;
+  return `<div class="floor"><h1 tabindex="-1" id="top">Achievements</h1><div class="card ach-sum"><div class="nums"><b>${g} of 1000G</b><span>${got.length} of ${ACH.length} earned</span><span class="muted">Without Online: ${sum(got.filter(a => a.cat !== "online"))} of ${sum(off)}G</span></div><div class="meter" role="progressbar" aria-label="Points earned" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="${g}"><i style="width:${g / 10}%"></i></div></div>
+    <div class="filters">${seg("show", "Show", [["all", "All"], ["earned", "Earned"], ["unearned", "Unearned"]])}${seg("from", "Made by", [["all", "Both"], ["steam", "Steam"], ["custom", "Custom"]])}<label><span class="sr">Sort by</span><select data-sort data-k="sort">${[["list", "List order"], ["points", "Most points"], ["recent", "Recently earned"]].map(([v, n]) => `<option value="${v}"${V.sort === v ? " selected" : ""}>${n}</option>`).join("")}</select></label></div>${body}</div>`;
+}
+function render() {
+  const main = el("main"), k = main.contains(document.activeElement) ? document.activeElement.dataset.k : null, g = sum(ACH.filter(has));
+  main.innerHTML = `<div class="wrap"><div class="bar"><nav class="tabs" aria-label="Views"><button type="button" data-do="view" data-id="tower" data-k="v:tower"${V.view === "tower" ? ' aria-current="page"' : ""}>The Tower</button><button type="button" data-do="view" data-id="ach" data-k="v:ach"${V.view === "ach" ? ' aria-current="page"' : ""}>Achievements</button></nav>${V.view === "tower" ? `<div class="total"><div class="meter"><i style="width:${g / 10}%"></i></div><b>${g} of 1000G</b></div>` : ""}</div>${V.view === "tower" ? towerView() : achView()}</div>`;
+  document.querySelector(".crumb").innerHTML = `${TITLE} / <b>${V.view === "ach" ? "Achievements" : PLACES[V.floor].name}</b>`;
+  if (k) main.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({preventScroll: true});
+  if (el("settings").open) corrections();
+}
+
+/* ---- moving about. The address never changes, and a blocked history only means that Back does nothing. */
+const mark = () => { try { history.replaceState({gwyf: {...V, y: scrollY}}, ""); } catch {} };
+function nav(to, at) {
+  mark(); V = {...V, ...to}; ask = null; try { history.pushState({gwyf: {...V, y: 0}}, ""); } catch {}
+  render(); at ? show(at) : lift();
+}
+function lift() {                                    // a new floor starts at its own top, not back at the hero
+  const m = el("main").getBoundingClientRect().top + scrollY - 65; if (scrollY > m) scrollTo(0, m);
+  el("top").focus({preventScroll: true});
+}
+function show(id) {
+  const t = el("main").querySelector(`[data-at="${id}"]`); if (!t) return lift();
+  t.scrollIntoView({block: "center"}); t.classList.add("hit"); setTimeout(() => t.classList.remove("hit"), 1900);
+  (t.querySelector("input:not(:disabled),button") || el("top")).focus({preventScroll: true});
+}
+const goTo = id => nav({view: "tower", floor: floorOf(id)}, id);
+addEventListener("popstate", e => { const v = e.state && e.state.gwyf; if (!v) return; const {y, ...rest} = v; V = rest; ask = null; render(); scrollTo(0, y || 0); });
+let tick = 0; addEventListener("scroll", () => { clearTimeout(tick); tick = setTimeout(mark, 200); }, {passive: true});
+
+el("main").addEventListener("click", e => {
+  const b = e.target.closest("[data-do]"); if (!b) return; const {do: act, id, v} = b.dataset;
+  if (act === "view") { if (V.view !== id) nav({view: id}); } else if (act === "floor") { if (V.floor !== id) nav({floor: id}); }
+  else if (act === "go") goTo(id);
+  else if (act === "reveal") { S.revealed[id] = 1; save(); render(); el("main").querySelector(`[data-at="${id}"] :is(input:not(:disabled),button)`)?.focus({preventScroll: true}); }
+  else if (act === "set") { V[id] = v; mark(); render(); }
+  else if (act === "ask") { ask = id; render(); } else if (act === "noask") { ask = null; render(); el("main").querySelector('[data-k="ask"]')?.focus(); }
+  else if (act === "all") { ask = null; const left = byId[id].parts.filter(p => !ticked(p)); setTick(left[0], true, left.slice(1)); }
+});
+el("main").addEventListener("change", e => {
+  const t = e.target; if (t.dataset.sort !== undefined) { V.sort = t.value; mark(); return render(); }
+  if (t.name === "level") return t.value === "2" ? setTick(EXTREME, true) : t.value === "0" ? setTick(HARD, false) : ticked(HARD) ? setTick(EXTREME, false) : setTick(HARD, true);
+  if (t.dataset.tick) setTick(t.dataset.tick, t.checked);
+});
+el("main").addEventListener("toggle", e => { const d = e.target.dataset?.d; if (d) e.target.open ? opened.add(d) : opened.delete(d); }, true);
+
+/* ---- windows */
+function openDlg(d) { const from = document.activeElement, y = scrollY; d.returnTo = {from, y}; d.showModal(); }
+for (const d of document.querySelectorAll(".dlg")) {
+  d.addEventListener("close", () => { const r = d.returnTo; d.returnTo = null; if (!r) return; scrollTo(0, r.y); r.from?.focus?.({preventScroll: true}); });
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
+}
+const [btnMenu, btnFind] = document.querySelectorAll(".topbar .sq"), entries = () => [...ACH.map(a => ({id: a.id, name: nameOf(a), more: descOf(a), where: PLACES[a.cat].name, text: `${nameOf(a)} ${descOf(a)} ${secret(a) ? "" : a.game + " " + a.tag} ${PLACES[a.cat].name} ${a.api ? "steam" : "custom"}`})), ...GAMES.map(g => ({id: g.id, name: g.name, more: "Have a go at it", where: `Floor ${g.floor}`, text: `${g.name} game Floor ${g.floor}`}))];
+const match = (text, q) => q.toLowerCase().split(/\s+/).every(w => text.toLowerCase().includes(w));
+function find() {
+  words = el("find-q").value.trim(); const hits = words ? entries().filter(x => match(x.text, words)) : [];
+  el("find-n").textContent = words ? hits.length ? `${hits.length} found` : "Nothing by that name. Try a game, a floor or a word from the description." : "Search every game, quota, challenge and achievement.";
+  el("find-list").innerHTML = hits.map(x => `<button class="hitrow" type="button" data-id="${x.id}"><span>${ticked(x.id) || x.id in S.earned ? "✓ " : ""}${esc(x.name)}</span><small>${esc(x.where)}</small><small>${esc(x.more)}</small></button>`).join("");
+}
+btnFind.addEventListener("click", () => { el("find-q").value = words; find(); openDlg(el("find")); el("find-q").select(); });
+el("find-q").addEventListener("input", find);
+el("find-q").addEventListener("keydown", e => { if (e.key === "Enter") el("find-list").querySelector("button")?.click(); });
+el("find-list").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (!b) return; el("find").returnTo = null; el("find").close(); goTo(b.dataset.id); });
+
+function corrections() {
+  const q = el("fix-q").value.trim(), all = CONTROLS.filter(id => S.ticks[id] && !locked(id)), hits = all.filter(id => !q || match(gameOf[id] ? gameOf[id].name : byId[id].title + " " + byId[id].desc, q));
+  el("fix-n").textContent = all.length ? `${all.length} ticked by you or your save. Anything Steam has unlocked stays.` : "Nothing to correct yet.";
+  el("fix-list").innerHTML = hits.map(id => `<div class="hitrow"><span>${esc(gameOf[id] ? "Played " + gameOf[id].name : byId[id].title)}</span><button class="link" type="button" data-un="${id}">Untick</button></div>`).join("");
+}
+function settings() { el("set-notify").checked = S.notify; el("art-row").querySelector("[data-art-open]").textContent = (s => s.wall || s.logo)(HeroArt.state()) ? "Change art" : "Import art"; el("file-n").textContent = ""; el("file-n").className = "note"; wipe(false); corrections(); }
+btnMenu.addEventListener("click", () => { settings(); openDlg(el("settings")); });
+el("art-dlg").addEventListener("close", () => { if (el("settings").open) el("art-row").querySelector("[data-art-open]").textContent = (s => s.wall || s.logo)(HeroArt.state()) ? "Change art" : "Import art"; });
+el("fix-q").addEventListener("input", corrections);
+el("fix-list").addEventListener("click", e => { const b = e.target.closest("[data-un]"); if (!b) return; setTick(b.dataset.un, false); (el("fix-list").querySelector("button") || el("fix-q")).focus(); });
+el("set-notify").addEventListener("change", e => { S.notify = e.target.checked; save(); });
+el("hide-names").addEventListener("click", () => { S.revealed = {}; save(); render(); say("Revealed names are hidden again."); });
+const say = (text, bad) => { el("file-n").textContent = text; el("file-n").className = "note" + (bad ? " bad" : ""); };
+el("export").addEventListener("click", () => {
+  const a = document.createElement("a"), u = URL.createObjectURL(new Blob([JSON.stringify({game: "gwyf", title: TITLE, version: 1, exportedAt: nowIso(), state: S}, null, 1)], {type: "application/json"}));
+  a.href = u; a.download = `gwyf-progress-${nowIso().slice(0, 10)}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); say("Your progress is in your downloads.");
+});
+el("import").addEventListener("click", () => el("import-f").click());
+el("import-f").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return; let raw;
+  try { raw = JSON.parse(await f.text()); } catch { return say("That file isn’t a progress file. Nothing has changed.", true); }
+  const from = obj(raw).state || raw; if ((obj(raw).game || obj(from).game) !== "gwyf") return say("That file belongs to another game. Nothing has changed.", true);
+  const {s, skipped} = tidyState(from); replace(s); say("Progress imported." + (skipped ? ` ${skipped} unknown ${skipped === 1 ? "entry was" : "entries were"} skipped.` : "")); el("set-notify").checked = S.notify;
+});
+// New progress from a file, or none at all. What Steam and the save know comes back on top, without pop-ups.
+function replace(s) {
+  S = s; waiting.length = 0; for (const [id, at] of Object.entries(steamAt)) fromSteam(id, at, false);
+  commit({otherwise: null, quiet: true}); SaveSync.again(S.play);
+}
+function wipe(asking) { el("reset").hidden = asking; el("reset-ask").hidden = !asking; }
+el("reset").addEventListener("click", () => { wipe(true); el("reset-no").focus(); });
+el("reset-no").addEventListener("click", () => { wipe(false); el("reset").focus(); });
+el("reset-yes").addEventListener("click", () => { const {notify} = S; replace(tidyState({notify}).s); wipe(false); say("Progress cleared."); el("reset").focus(); });
+document.querySelector(".resume").addEventListener("click", () => goTo(S.last || QUOTAS[0].id));
+
+/* ---- Steam */
+// Copied word for word into the tracker's main script, after the code that recomputes awards and publishes.
+const SteamSync = {
+  // apply(id, earnedAt, fresh): mark that achievement earned, tick off everything it stands for, keep earnedAt
+  // (or now, if it is null), recompute and publish. Show its toast only when fresh is true.
+  start(apply) {
+    const give = (list, fresh) => { for (const x of list) { this.has.add(x.id); try { apply(x.id, x.at, fresh); } catch (e) { console.error(e); } } };
+    try { give(window.MediaDashboardSteam?.unlocked || [], false); } catch {}
+    window.addEventListener('media-dashboard-steam', e => give(e.detail.unlocked, true));
+  },
+  has: new Set(),           // ids Steam has unlocked: their controls are ticked and locked, marked "From Steam"
+};
+const steamAt = {};
+function fromSteam(id, at, fresh) {
+  if (!byId[id]) return false; steamAt[id] = at || steamAt[id] || null; const off = S.play.off || {};
+  for (const q of before(id)) if (!(q in off)) { S.ticks[q] = 1; if (!fresh && !(q in S.earned)) S.earned[q] = null; }
+  const isNew = !(id in S.earned); S.ticks[id] = 1; S.earned[id] = steamAt[id] || S.earned[id] || (steamAt[id] = nowIso()); return isNew;
+}
+
+/* ---- the game's own save */
+/* Copy this word for word into a tracker's main script, after the code that recomputes awards and publishes. Then call
+   SaveSync.start({...}) once, after the page has loaded its progress and published for the first time.
+
+   kept      an object inside the tracker's own saved progress, {} at first, so that it is saved, exported and imported with it
+   level(id) how far something is now: 0 for not done, 1 for done, or the medal's number. undefined for an ID this tracker doesn't know
+   set(id, value, at)  mark it as done, or raise it to that medal. at is when, or null when nobody knows. Don't save or draw yet
+   finish(ids, quiet)  once after everything is set, and also when nothing was: save, recompute, publish and draw. No pop-ups when quiet
+
+   When somebody unticks or lowers something by hand, call SaveSync.off(id, level it had). When they tick it again, SaveSync.on(id).
+   After an import, or after everything is cleared, call SaveSync.again(kept) with the new object. */
+const SaveSync = {
+  play: window.MediaDashboardPlay || null, kept: {}, to: null,
+  start(to) {
+    this.to = to; this.kept = to.kept || {}; if (!this.play) return;   // opened on its own, or in a dashboard that can't do this
+    window.addEventListener('media-dashboard-play', e => this.follow(e.detail.first === true));
+    if (this.play.read) this.follow(this.play.first === true);
+  },
+  follow(first) {
+    const {play, kept, to} = this; if (!play || !play.read) return;
+    const quiet = first || !kept.read, ids = [], off = kept.off || (kept.off = {});
+    for (const [id, value] of Object.entries(play.items)) {
+      const now = to.level(id); if (now === undefined || !(value > now)) continue;             // only ever add or raise
+      if (Object.prototype.hasOwnProperty.call(off, id) && value <= off[id]) continue;         // unticked by hand: it stays unticked
+      delete off[id]; to.set(id, value, play.dates && play.dates[id] || (quiet ? null : new Date().toISOString())); ids.push(id);
+    }
+    kept.read = play.read; to.finish(ids, quiet);
+  },
+  off(id, was) {
+    if (!this.play || !this.kept.read) return; const v = this.play.items[id];
+    if (v || !this.play.read) (this.kept.off || (this.kept.off = {}))[id] = v || was || 1;     // until the save has something better
+  },
+  on(id) { if (this.kept.off) delete this.kept.off[id]; },
+  again(kept) { this.kept = kept || {}; this.follow(true); },
+};
+const found = {};
+
+/* ---- start */
+load(); recompute({}, null); save(); publish(); render(); mark();
+SteamSync.start((id, at, fresh) => { const isNew = fromSteam(id, at, fresh); commit({quiet: true}); if (fresh && isNew) toast([byId[id]]); });
+SaveSync.start({
+  kept: S.play,
+  level: id => known(id) ? ticked(id) ? 1 : 0 : undefined,
+  set(id, value, at) { S.ticks[id] = 1; S.fromSave[id] = 1; found[id] = at; },
+  finish(ids, quiet) {
+    const off = S.play.off || {}; for (const id of ids) for (const q of before(id)) if (!(q in off)) { S.ticks[q] = 1; S.fromSave[q] = 1; if (!(q in found)) found[q] = found[id] ?? null; }
+    const dates = {...found}; for (const k in found) delete found[k]; commit({dates, quiet});
+  },
+});
+</script>
+</body>
+</html>
