@@ -203,7 +203,7 @@ class Icons(unittest.TestCase):
 
     def test_a_late_list_never_undoes_a_change(self):
         """The list was asked for, then something was deleted, then the list from before arrived: it's asked for again (#84)."""
-        app = (STATIC / 'app.js').read_text(encoding='utf-8'); code = app[app.index('let changes=0;'):app.index('async function askServer(')]
+        app = (Path(__file__).parents[1] / 'dashboard/static/app.js').read_text(encoding='utf-8'); code = app[app.index('let changes=0;'):app.index('async function askServer(')]
         run = code + '''
 let there=['a','b'],asked=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function askServer(path,opts){if(opts.method==='DELETE'){await wait(5);if(opts.fail)throw Error('no');there=['b'];return {}}asked++;const list=[...there];await wait(asked===1?40:1);return {items:list}}
