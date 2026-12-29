@@ -2,6 +2,10 @@
 
 **Your games, books, films and shows on one private dashboard, with your own achievements, guides, friends and a game overlay.** It runs on your Windows PC. No account, no subscription, no cloud. AI was used to create this project.
 
+> **🚧 This is a beta, and I’m actively working on it.** Updates are coming fast at the minute, sometimes several in a day, as I add new features, try to break them, and fix bugs.
+>
+> It works, but expect the odd rough edge. **Keep a [backup](docs/USING-IT.md#settings)**, and update when your dashboard offers it. If something breaks, please [tell me](../../issues).
+
 ![The home page](docs/images/home.webp)
 
 ## Install
