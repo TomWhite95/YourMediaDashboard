@@ -87,6 +87,19 @@ class ReadyMade(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Try again after'): sharing._list['at'] = 0; sharing.listing(True)
         FakeGitHub.limited = False; FakeGitHub.extra = []
 
+    def test_e_what_a_page_says(self):
+        """The tables on a guide's page, in both shapes, and what only a label from the project's owner can switch on."""
+        import sharing
+        body = ('All of it, 1,044 achievements.\n\n- **Platform:** PC\n\n| Online or offline | Achievements | Controller support |\n|---|---|---|\n| Offline only | Custom | Yes, built in |\n\n## Automatic achievements\n\n| | |\n|---|---|\n'
+                '| **Tested** | 🟠 Partly |\n| **What was tested** | A real <b>save</b> |\n| **Exact version** | [Steam](https://x.example), build 7 |\n| **Ticks itself** | 18 of 44 achievements |\n| **Still by hand** | 24 ticks |\n| **Known problems** | None so far |\n')
+        look = lambda *labels, text=body, **more: sharing.understand(issue(9, 'Game - Curated', text, labels=('guide', *labels), **more)); g = look('guide-verified', 'guide-automatic')
+        self.assertEqual((g['count'], g['pad'], g['offline'], g['verified'], g['likes']), (1044, True, True, True, 0)); self.assertEqual({k: g['auto'][k] for k in ('tested', 'ticks', 'was', 'version', 'hand')}, {'tested': 'partly', 'ticks': [18, 44], 'was': 'A real save', 'version': 'Steam, build 7', 'hand': '24 ticks'})
+        self.assertIsNone(look()['auto']); self.assertIsNone(look('guide-verified')['auto']); self.assertIsNone(look('guide-automatic')['auto'])   # nobody checked it, so it can't read a save either
+        bare = look(text='', reactions={'+1': 3}); self.assertEqual((bare['count'], bare['pad'], bare['offline'], bare['likes'], bare['verified']), (0, None, None, 3, False)); self.assertEqual(look(text='', reactions={'+1': 'x'})['likes'], 0)
+        odd = look('guide-verified', 'guide-automatic', text='| **Tested** | who knows |\n| **Ticks itself** | 50 of 44 |\n|||\n|\n| a |\n|---|'); self.assertEqual((odd['auto']['tested'], odd['auto']['ticks']), ('', None))
+        form = look(text='### Controller support\n\nNo\n\n### Online or offline\n\nSome online\n'); self.assertEqual((form['pad'], form['offline']), (False, False))
+        self.assertNotIn('file', sharing.public(g)); self.assertIn('auto', sharing.public(g))
+
     def test_d_only_github(self):
         import sharing
         for url in ('https://github.com/a', 'https://objects.githubusercontent.com/github-production-repository-file-5c1aeb/1/2?X-Amz=1', 'https://api.github.com/x', 'https://github-production-repository-file-5c1aeb.s3.amazonaws.com/x'): self.assertTrue(sharing.allowed(url), url)

@@ -1,4 +1,14 @@
 [
+ {"version": "5.0.2", "date": "2026-12-29", "title": "Find the right guide", "parts": [
+  {"name": "Ready-made guides", "points": [
+   "Guides for games you have come first, even when your game is called something slightly different: “Morrowind”, another edition, or a title with ™ in it. It says so when it isn’t sure, or when yours is on another platform.",
+   "Filter: for games I have, without a guide yet, ticks itself, controller, and no DLC needed. Each one shows how many are left.",
+   "Sort by best for you, name, newest, or the number of achievements.",
+   "Searching forgives spelling mistakes, and knows short names such as “mohaa”.",
+   "⚠ Experimental: guides that tick themselves have a badge, and say how well they’ve been tested, for which exact version, and what you still tick by hand. You can filter by how well they’ve been tested. Download a backup before you turn one on.",
+   "Add it goes straight to the right game."
+  ]}
+ ]},
  {"version": "5.0.1", "date": "2026-12-29", "title": "Episodes that are out say so", "parts": [
   {"name": "Fixed", "points": [
    "An episode with no known release time is available from the start of its day. Many streaming shows said “due today” until the afternoon or evening, and wouldn’t let you mark them.",
