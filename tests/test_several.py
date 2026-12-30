@@ -79,6 +79,15 @@ class SeveralTest(unittest.TestCase):
         mine = self.items()[('Room 104', '2')]['id']; time.sleep(1.1); d.api(f'/items/{mine}', {'attrs': {'rating': '4'}}, method='PATCH')
         undone = d.api('/import/undo', {}); self.assertEqual((undone['removed'], undone['kept']), (2, 1)); self.assertEqual((len(d.api('/items')['items']), pictures()), (before + 1, had + 1))
 
+    def test_3b_for_later_seen_or_not_for_me(self):
+        """A list from an AI, with something said about each (#86)."""
+        d = self.d; r = d.api('/several', {'type': 'movies', 'entries': [{'title': 'The Long Harbour', 'year': '2019', 'as': 'seen', 'rating': 4.5}, {'title': 'Night Buses', 'as': 'want'}, {'title': 'Odd Stars', 'as': 'seen', 'rating': 'x'}], 'no': [{'title': 'A Quiet Kiln', 'year': '2008'}, {'title': 'a quiet kiln!'}, 5]}); self.assertEqual((r['added'], r['no']), (3, 2))
+        now = {i['title']: i['attrs'] for i in d.api('/items')['items'] if i['type'] == 'movies'}; self.assertEqual({k: now['The Long Harbour'].get(k) for k in ('status', 'rating', 'date_unknown', 'completed_date')}, {'status': 'Completed', 'rating': '4.5', 'date_unknown': 'yes', 'completed_date': None}); self.assertEqual((now['Night Buses']['status'], now['Odd Stars'].get('rating')), ('Watchlist', None))
+        self.assertEqual(d.api('/several/no')['list'], {'movies': [{'title': 'A Quiet Kiln', 'year': '2008'}]}); last = d.api('/import/last')['last']; self.assertEqual(d.api('/several', {'type': 'movies', 'entries': [], 'no': [{'title': 'Loud Kiln'}]})['added'], 0); self.assertEqual(d.api('/import/last')['last'], last)  # nothing was added, so Undo still means the time before
+        d.api('/several', {'type': 'movies', 'entries': [{'title': 'A Quiet Kiln', 'as': 'want'}]}); self.assertEqual([x['title'] for x in d.api('/several/no')['list']['movies']], ['Loud Kiln']); self.assertEqual(d.api('/several/no', {'type': 'movies', 'drop': ['loud kiln']})['list'].get('movies'), []); self.assertEqual(d.fails('/several/no', {'type': 'nope'})[0], 400); self.assertEqual(d.fails('/several', {'type': 'movies', 'entries': []})[0], 400)
+        for i in d.api('/items')['items']:
+            if i['type'] == 'movies': d.api(f'/items/{i["id"]}', method='DELETE', body={})
+
     def test_4_a_busy_website(self):
         d = self.d; several_before = self.find('Harbour Lights Origins'); FakeTV.busy = 1
         d.api('/several', {'type': 'shows', 'entries': [{'title': 'Harbour Lights: Origins', 'id': '8'}, {'title': 'Never Heard Of It'}]}); self.assertEqual(d.api('/several/filling')['left'], 1)   # nothing to look up for the second

@@ -1397,6 +1397,17 @@ def tab_icons():
  key=icons.key(PROFILE) or PROFILE.icon('svg').stem
  return f'<link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={key}"><link rel="icon" sizes="32x32" href="/static/favicon.ico?v={key}"><link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v={key}">'
 
+def not_for_me():
+ """{library: [{'title', 'year'}]} that somebody said isn't for them, so it's never suggested again."""
+ try:kept=json.loads(setting('not_for_me') or '{}')
+ except ValueError:kept={}
+ return {k:[x for x in v if isinstance(x,dict) and isinstance(x.get('title'),str)] for k,v in kept.items() if isinstance(v,list)} if isinstance(kept,dict) else {}
+def not_for_me_change(kind,add=(),drop=()):
+ kept=not_for_me();gone={importer.same_title(str(t)) for t in drop};rows=[x for x in kept.get(kind,[]) if importer.same_title(x['title']) not in gone]
+ for x in add:
+  title=' '.join(str(x.get('title') if isinstance(x,dict) else x or '').split())[:300];year=str(x.get('year') or '') if isinstance(x,dict) else ''
+  if title and all(importer.same_title(y['title'])!=importer.same_title(title) for y in rows):rows.append({'title':title,'year':year if re.fullmatch(r'\d{4}',year) else ''})
+ kept[kind]=rows[-1000:];set_setting('not_for_me',json.dumps({k:v for k,v in kept.items() if v},ensure_ascii=False));return kept[kind]
 def already_here(kind,title):
  """{'whole': bool, 'seasons': [numbers]} of this title in the library. Samples don't count."""
  out={'whole':False,'seasons':[]};same=importer.same_title(title)
@@ -3419,11 +3430,16 @@ class App(BaseHTTPRequestHandler):
    found=several.find(kind,d.get('line'),d.get('quick') is not True)
    for hit in found['hits']:hit['have']=already_here(kind,hit['title'])
    self.result({**found,'have':already_here(kind,found['title'])});return True
+  if p=='/api/several/no':  # "Not for me"
+   if method=='GET':self.result({'list':not_for_me()});return True
+   d=self.parse_body(65536);kind=d.get('type')
+   if not known_type(kind) or method!='POST':raise ValueError('Unknown library')
+   self.result({'list':{**not_for_me(),kind:not_for_me_change(kind,[],d['drop'] if isinstance(d.get('drop'),list) else [])}});return True
   if p=='/api/several/seasons' and method=='GET':self.result({'seasons':several.seasons(q.get('id',[''])[0])});return True
   if p=='/api/several' and method=='POST':
-   d=self.parse_body(1024*1024);kind=d.get('type');rows=d.get('entries');own=PROFILE.get()['statuses']
-   if kind not in PROFILE.get()['libraries']:raise ValueError('Switch that library on in Settings → You first.')
-   if not isinstance(rows,list) or not rows:raise ValueError('Choose at least one.')
+   d=self.parse_body(1024*1024);kind=d.get('type');rows=d.get('entries');own=PROFILE.get()['statuses'];no=[x for x in d['no'][:several.MAX_LINES] if isinstance(x,dict)] if isinstance(d.get('no'),list) else []
+   if kind not in PROFILE.get()['libraries'] and not (known_type(kind) and own_lib(kind)):raise ValueError('Switch that library on in Settings → You first.')
+   if not isinstance(rows,list) or not rows and not no:raise ValueError('Choose at least one.')
    if len(rows)>several.MAX_ENTRIES:raise ValueError(f'That is more than {several.MAX_ENTRIES} at once. Add them in two goes.')
    status=shelf.named(d.get('status') or 'Backlog',own)
    if not status:raise ValueError('Choose a status from the list.')
@@ -3440,16 +3456,18 @@ class App(BaseHTTPRequestHandler):
      key=importer.entry_key(kind,title,'' if number is None else number)
      if not title:continue
      if key in seen:skipped+=1;continue
-     seen.add(key);attrs={**shared,**{k:str(e.get(k) or '')[:20] for k in ('year','length') if re.fullmatch(r'\d{1,5}(\.\d{1,2})?',str(e.get(k) or ''))}}
+     seen.add(key);say={'want':{'status':'Wishlist'},'seen':{'status':'Completed','date_unknown':'yes','rating':str(e['rating']) if type(e.get('rating')) in (int,float) and .5<=e['rating']<=5 else ''}}.get(e.get('as'),{});attrs={**shared,**say,**{k:str(e.get(k) or '')[:20] for k in ('year','length') if re.fullmatch(r'\d{1,5}(\.\d{1,2})?',str(e.get(k) or ''))}}
      if kind=='shows':attrs.update({'scope':'Whole show'} if number is None else {'scope':'One season','series_number':str(number)})
      item_id=c.execute('INSERT INTO items(type,title,attrs) VALUES(?,?,?)',(kind,title,json.dumps({k:v for k,v in fitted(kind,clean_attrs(attrs)).items() if v},ensure_ascii=False))).lastrowid;added.append(item_id)
      found=str(e.get('id') or '')
      if re.fullmatch(r'\d{1,9}|Q\d{1,12}',found):c.execute('INSERT OR REPLACE INTO to_fill(item_id,found,season) VALUES(?,?,?)',(item_id,found,number))
-    if not added:raise ValueError('You have all of these already.')
+    if not added and not no:raise ValueError('You have all of these already.')
+    if not added:rows=[]
     waiting=c.execute('SELECT COUNT(*) FROM to_fill').fetchone()[0];c.execute("INSERT INTO audit_log(event,item_id) VALUES('add-several',NULL)")
-    for name,value in (('several_fill',{'total':waiting,'none':0}),('last_import',{'file':f'{len(added)} added together','at':utcnow().isoformat()+'Z','added':added,'filled':[]})):
+    for name,value in () if not added else (('several_fill',{'total':waiting,'none':0}),('last_import',{'file':f'{len(added)} added together','at':utcnow().isoformat()+'Z','added':added,'filled':[]})):
      c.execute('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',(name,json.dumps(value)))
-   several_filler.wake.set();self.result({'added':len(added),'skipped':skipped,'filling':several_filling()});return True
+   # What's in the library now can't be on the list of what isn't for you.
+   not_for_me_change(kind,no,[e.get('title') for e in rows]);several_filler.wake.set();self.result({'added':len(added),'skipped':skipped,'no':len(no),'filling':several_filling()});return True
   return False
  def import_routes(self,p,method):
   """CSV and Excel import: open, preview as often as needed, save, undo."""

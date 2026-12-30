@@ -114,7 +114,15 @@ For when you can't decide. Press **What should I play?** (or read, or watch) on 
 
 - **For my mood.** Choose up to three moods, such as **Familiar and cosy** or **Something short**, and it suggests three things that are waiting, with its reasons. For films and shows that's your **Watchlist**, and for books your **Reading List**. For games it's your backlog and **Up Next**, as your Wishlist is what you don't have yet. Nothing you've started, paused or finished is suggested. Of a show with several seasons, it suggests the first one you haven't watched. It goes by genre, categories, length, your ratings and how long something has been waiting. Entries with no genre can be looked up from there.
 - **Surprise me.** One at random, from the same list.
-- **Something new.** Answer a few questions, and it writes a prompt for your AI, with what you like and what you already have. You see all of it before you copy it, and private entries are left out. Paste the titles you like underneath to add them to your wishlist.
+- **Something new.** Answer a few questions, and it writes a prompt for your AI, with what you like and what you already have. You see all of it before you copy it, and private entries are left out.
+
+**Sort your list.** Paste what your AI said under **Something new**: only the titles, or the whole answer. Each title is looked up and gets three buttons:
+
+- **Watchlist** (Reading List for books, Wishlist for games) keeps it for later.
+- **Seen it** (or Read it, Played it) adds it as finished, and you can give it stars right there. No date is filled in, and you're not asked for one.
+- **Not for me** adds nothing. It's remembered, and never suggested again. The list is on the same page, with a way to take things off it.
+
+What you have already says so. For a show you pick the seasons, and if the wrong film was found, you choose another. After saving, **Ask for five more** copies a new prompt that knows all of it. **Add several at once** can do the same: press **Say it for each one**.
 
 ## Add several at once
 On a library page, press **Add games** (or books, movies, shows), then **Several at once**. It's under **Add entry** too. Type or paste titles, one per line, check what was found, and add them all in one press.

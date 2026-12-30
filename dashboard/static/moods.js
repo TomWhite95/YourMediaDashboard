@@ -70,17 +70,38 @@ function moodScores(items,{moods=[],today,seed=''}={}){
 const PROMPT_THINGS={games:['video game','video games','played'],books:['book','books','read'],movies:['film','films','seen'],shows:['TV show','TV shows','seen']};
 const PROMPT_SIZES={small:{best:8,worst:3,have:60},usual:{best:20,worst:6,have:250},all:{best:40,worst:12,have:1500}};
 const promptLine=(i,stars=true)=>`- ${i.title}${i.year?` (${i.year})`:''}${i.creator?`, ${moodWords(i.creator).slice(0,2).join(' and ')}`:''}${i.genre?`, ${moodWords(i.genre).slice(0,3).join(', ').toLowerCase()}`:''}${stars&&i.rating?`: ${i.rating} out of 5`:''}`;
-function newPrompt(items,{type='games',one='',many='',kind='sure',known='any',genres=[],wish='',size='usual',friends=[],named=false}={}){
+function newPrompt(items,{type='games',one='',many='',kind='sure',known='any',genres=[],wish='',size='usual',friends=[],named=false,no=[]}={}){
  const [thing,things,seen]=PROMPT_THINGS[type]||[one||'thing',many||'things','tried'],room=PROMPT_SIZES[size]||PROMPT_SIZES.usual,flat=s=>String(s||'').replace(/\s+/g,' ').trim();
  const rated=items.filter(i=>i.rating),best=rated.filter(i=>i.rating>=4).sort((a,b)=>b.rating-a.rating||String(b.finished||'').localeCompare(String(a.finished||''))).slice(0,room.best),worst=rated.filter(i=>i.rating<=2.5).sort((a,b)=>a.rating-b.rating).slice(0,room.worst);
  const liked=best.length?best:items.filter(i=>i.like==='Completed').slice(0,room.best),names=[...new Map(items.map(i=>[moodKey(i.title),flat(i.title)])).values()],have=names.slice(0,room.have);
  const wants=[{sure:`Something I’ll almost certainly love, going by what I liked below.`,fresh:`Something very different from what I usually pick, but good enough to win me over.`,friends:`Something in the spirit of what my friends recommend below, that suits me too.`}[kind],{popular:'Well known and widely liked.',niche:'Not the obvious choices: overlooked, small or half forgotten.',any:''}[known],genres.length?`Genre: ${genres.map(flat).join(' or ')}.`:'',flat(wish)].filter(Boolean);
- const pals=kind==='friends'?friends.slice(0,room.best):[];
+ const mine=new Set(items.map(i=>moodKey(i.title))),not=[...new Map(no.map(x=>[moodKey(x.title),flat(x.title)+(x.year?` (${x.year})`:'')])).entries()].filter(([k])=>k&&!mine.has(k)).map(x=>x[1]).slice(-room.have),out=new Set(no.map(x=>moodKey(x.title))),pals=kind==='friends'?friends.filter(i=>!out.has(moodKey(i.title))).slice(0,room.best):[];
  return [`Suggest five ${things} I haven’t ${seen} yet.`,`What I’m after:\n${wants.map(w=>'- '+w).join('\n')}`,
   liked.length?`${best.length?'What I’ve liked most, with my own rating':`${things[0].toUpperCase()+things.slice(1)} I’ve finished`}:\n${liked.map(i=>promptLine(i)).join('\n')}`:'',worst.length?`What didn’t work for me:\n${worst.map(i=>promptLine(i)).join('\n')}`:'',
   pals.length?`What my friends rate highly:\n${pals.map(i=>promptLine(i)+(named&&i.who?`, says ${i.who}`:'')).join('\n')}`:'',
   have.length?`I already have these, so don’t suggest any of them${names.length>have.length?` (there are ${names.length-have.length} more, so expect the odd one I know)`:''}:\n${have.join('; ')}`:'',
+  not.length?`I don’t fancy these, so don’t suggest them either:\n${not.join('; ')}`:'',
   `For each suggestion, give the title, the year and who made it, then one or two sentences on why it suits me, and one thing that might put me off. No spoilers. Only suggest ${things} that really exist and are out already. If you can search the web, check that. If you’re not sure about one, leave it out.`,
   `At the very end, list just the five titles, one on each line, with nothing else, so I can paste them into my dashboard.`].filter(Boolean).join('\n\n')+'\n';
 }
-if(typeof module!=='undefined')module.exports={MOOD_LIST,moodScores,waitingOnes,moodTaste,newPrompt,moodDays,moodAgo};
+// ---- the titles in what an AI answered: the list at the end that the prompt asks for, or else the names in its suggestions. A plain list is what it is.
+function titlesIn(text){
+ const lines=String(text||'').replace(/\r/g,'').split('\n').map(l=>l.trim()),clean=s=>s.replace(/\\([*_#[\]()-])/g,'$1').replace(/(^|[\s([“"])[*_`]{1,3}(?=\S)/g,'$1').replace(/(\S)[*_`]{1,3}(?=$|[\s)\]:;,.!?”"–—-])/g,'$1').replace(/^["“”‘’«»]+|["“”‘’«»]+$/g,'').replace(/\s+/g,' ').trim();
+ const mark=/^(?:#{1,6}\s*)?(?:[-*•–—▪◦]\s+|\(?\d{1,3}[.)\]:]\s*|#\d{1,3}\s+)?/,talk=/[.!?:;,]$|^(?:here|these|sure|of course|okay|ok|why|note|genre|year|director|author|studio|developer|by|title|titles|list|suggestions?|recommendations?|enjoy|let me know|happy|the five|just the)\b[^()]*$/i;
+ const one=raw=>{ // {title, year} of a line that names something
+  const bare=raw.replace(mark,''),bold=bare.match(/^["“]?(\*\*|__)(.+?)\1/),head=/^#{1,6}\s/.test(raw),item=bare!==raw&&!head;let s=bold&&!/:$/.test(clean(bold[2]))?bold[2]+(/^\W*\(?((?:18|19|20)\d\d)/.exec(bare.slice(bold[0].length))?.[1]?` (${/((?:18|19|20)\d\d)/.exec(bare.slice(bold[0].length))[1]})`:''):bold?'':bare;s=clean(s.replace(mark,''));
+  const y=s.match(/^(.+?)\s*[([]\D{0,12}((?:18|19|20)\d\d)(?:\s*[-–—]\s*(?:\d{2,4}|present|now)?)?[^)\]]*[)\]]/i);if(y)return {title:clean(y[1]),year:y[2],sure:true};
+  const cut=s.match(/^(.+?)(?:\s+[-–—|]\s+|\s*:\s+(?=[a-z])|,?\s+by\s+(?=[A-Z]\S*\s+[A-Z]))(.*)$/),yy=cut?.[2].match(/\b((?:18|19|20)\d\d)\b/)?.[1]||'',t=clean(cut&&(bold||item||head||yy)?cut[1]:s).replace(/,\s*(?:18|19|20)\d\d$/,'');return {title:t,year:yy||(s.match(/,\s*((?:18|19|20)\d\d)$/)?.[1]||''),sure:Boolean(bold||head||item)}};
+ const good=x=>x.title.length>0&&x.title.length<=120&&/[\p{L}\p{N}]/u.test(x.title),short=l=>l&&l.length<=90&&l.replace(mark,'').split(/\s+/).length<=14&&(!talk.test(clean(l.replace(mark,'')))||/\b(?:Dr|Mr|Mrs|Jr|Vol|No|St|Co|Inc)\.$|[A-Z]\.$|[!?]$/.test(clean(l))&&!talk.test(clean(l.replace(mark,'')).replace(/[.!?]+$/,'')))&&!/^[`~=-]{3,}$|^\|/.test(l);
+ const full=lines.filter(Boolean),uniq=list=>{const seen=new Set();return list.filter(x=>good(x)&&!seen.has(moodKey(x.title))&&seen.add(moodKey(x.title))).slice(0,100)};if(!full.length)return [];
+ // A plain list: every line is short.
+ if(full.filter(short).length===full.length)return uniq(full.map(one));
+ // The list at the end: at least two short lines, each of which was named before.
+ let end=lines.length;for(;end>0;end--)if(short(lines[end-1])&&!/^#/.test(lines[end-1]))break;let start=end;while(start>0&&short(lines[start-1]))start--;if(end-start<2)while(start>0&&(short(lines[start-1])||!lines[start-1]&&start>1&&short(lines[start-2])&&end-start<60))start--;
+ const tail=lines.slice(start,end).filter(l=>l&&!/^#/.test(l)),before=moodKey(lines.slice(0,start).join(' ')),last=uniq(tail.map(one)),named=last.filter(x=>before.includes(moodKey(x.title)));if(named.length>1)return (named.length===last.length||named.length>2?named:last).map(x=>({...x,year:x.year||new RegExp(x.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[\\s*_"”)(\\[,]{1,6}((?:18|19|20)\\d\\d)\\b').exec(lines.slice(0,start).join('\n'))?.[1]||''}));
+ // No such list: the names in bold, in a heading, or at the start of a numbered or bulleted line.
+ const bold=full.filter(l=>/^["“]?(\*\*|__)/.test(l.replace(mark,''))||/^#{1,6}\s/.test(l)||/^\|/.test(l)).map(l=>one(l.replace(/^\|\s*(?:\d+\s*\|\s*)?/,'').replace(/\s*\|.*$/,''))).filter(x=>x.title&&!talk.test(x.title)),dated=bold.filter(x=>x.year);if(dated.length>1)return uniq(dated);
+ const items=full.filter(l=>/^\(?\d{1,3}[.)]\s/.test(l)).map(one).filter(x=>x.title&&!talk.test(x.title)),lots=full.filter(l=>/^[-*•]\s/.test(l)).map(one).filter(x=>x.year);
+ return uniq(items.length>1?items:lots.length>1?lots:bold.length?bold:full.filter(short).map(one));
+}
+if(typeof module!=='undefined')module.exports={titlesIn,MOOD_LIST,moodScores,waitingOnes,moodTaste,newPrompt,moodDays,moodAgo};
