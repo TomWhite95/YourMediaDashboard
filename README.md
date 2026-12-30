@@ -13,6 +13,21 @@
 
 ![The home page](docs/images/home.webp)
 
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/library.webp" alt="My Games, with covers, ratings and how complete each one is"><br><b>Your libraries.</b> Games, books, films and shows.</td>
+    <td width="50%" valign="top"><img src="docs/images/guide.webp" alt="A guide for one game, with side missions ticked off"><br><b>Guides.</b> A checklist with achievements for each game.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/images/friendsync.webp" alt="A show with FriendSync on, where a friend ticked an episode for both"><br><b>FriendSync.</b> What one of you ticks is ticked for both.</td>
+    <td valign="top"><img src="docs/images/what-next.webp" alt="Films suggested for the mood you picked"><br><b>What next?</b> Say what you’re in the mood for.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/images/dark.webp" alt="The home page in dark mode"><br><b>Dark mode.</b> Or pick your own colours.</td>
+    <td valign="top"><img src="docs/images/phone.webp" alt="The home page, My Games and an episode guide on a phone"><br><b>On your phone.</b> Scan a code and it opens.</td>
+  </tr>
+</table>
+
 ## Install
 
 1. Download **`YourMediaDashboardSetup.exe`** from [the latest release](../../releases/latest).
