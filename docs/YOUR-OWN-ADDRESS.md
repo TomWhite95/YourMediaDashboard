@@ -95,7 +95,7 @@ Nothing gets installed on your phone, and there is no password to type. To keep 
 
 **Who can open it.** Only devices that scanned a code. A code works once, for ten minutes, and can only be made on the PC itself. Anyone else sees "This device isn't linked", without your name or a login page. The address itself isn't a secret: every https address is listed in public logs. Treat a linked phone like a key: keep its screen lock on.
 
-**Taking it back.** On the same page you can remove one phone, turn it off, or forget everything and sign out of Tailscale. Friends you made a code for the same way share the address, but not the access: turning off your phone leaves them linked. Signing out of Tailscale gives you a new address, so they'd need a new code. Changing your dashboard password removes every phone.
+**Taking it back.** On the same page you can remove one phone, turn it off, or forget everything and sign out of Tailscale. Friends you made a code for the same way share the address, but not the access: turning off your phone leaves them linked. Signing out of Tailscale gives you a new address, so friends lose touch until you send it to them. They enter it under **New address** next to your name, and need no new code. Changing your dashboard password removes every phone.
 
 | If | Then |
 |---|---|

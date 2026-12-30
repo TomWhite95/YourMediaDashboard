@@ -13,6 +13,9 @@ The installer appears in `build/`, next to its SHA-256 fingerprint.
 | `--bundle-python` | Puts Python inside, so installing works offline. Without it, setup downloads Python from python.org and checks its fingerprint. |
 | `--no-overlay` | Leaves the overlay out, for a much smaller file |
 | `--electron FOLDER` | Uses an unzipped Electron for Windows you already have |
+| `--no-phone` | Leaves out the phone link |
+| `--phone FILE` | Uses a phone link you have already built |
+| `--out FOLDER` | Puts the installer somewhere else than `build/` |
 
 ## Releasing with GitHub
 
@@ -111,6 +114,16 @@ node --test tests/titles.test.js    # finding guides: the same game under anothe
 node --test tests/unlocks.test.js   # how the overlay hears of an unlock
 python tests/test_steam.py         # sign-in, import, undo and self-ticking guides, against a stand-in for Steam
 python tests/test_steamfiles.py    # unlocks read from Steam's own files, with every kind of guide
+python tests/test_again.py         # starting a guide again: by hand, from a save, from Steam and from RetroAchievements
+python tests/test_tidy.py          # learning where a game keeps things, and the strip above a guide
+python tests/test_look.py          # dark mode, a guide's own colours, and the artwork editor. Needs Node
+python tests/test_version3.py      # waiting lists, the calendar, ticks from outside a guide, and championships
+python tests/test_overlay.py       # friends' pop-ups in the overlay, for several friends at once. Needs Node
+node tests/overlay_setup.mjs       # when the overlay offers its first-time setup
+node tests/overlay_windows.mjs     # the real Windows calls that notice a game. Only on Windows, after tools/build.py
+python tests/live_tv.py            # these three ask the real TVmaze, Steam and other places, so they may fail when those are busy
+python tests/live_steam.py
+python tests/live_own.py
 ```
 
 [The achievement format](../guide-builder/shared/GAMERSCORE-CONTRACT.md)

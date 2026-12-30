@@ -21,7 +21,9 @@ You choose what goes in and how it sounds, 20 combinations in all. Pick a defaul
 | **Creator's Vision** | Dry, cheeky and rather British |
 | **Neutral** | Clear, warm and even |
 | **Epic** | Grave, grand and very serious |
-| **Game by Game** | Matched to each game |
+| **Game by Game** | Matched to each game. Only for guides you make with your AI |
+
+**Want another voice?** In **Settings → Guides**, press **Get more voices**. Add one that somebody shared, or [write your own](MAKING-A-VOICE.md). They work with and without AI.
 
 **Sandbox Mode** is for the player who opens a zoo game, skips the campaign and builds their own zoo. One guide has two views of the same list: the **Path**, a fun little route of story ideas with things to do in each, and the **List**, the same things by category. Do them in any order, start anywhere, and add goals and a journal of your own. Nothing can be failed or missed. **Cheats always count:** if it happened in your game, tick it off.
 
@@ -141,7 +143,7 @@ A guide can read your game's save and tick what you've done. **This is experimen
 
 **What can be read?** Many saves with names in them, including those of Unreal Engine, Unity and RPG Maker, and the settings files of older games. Some games lock their saves, and nothing can read those. Others have no names in them. For those there's **Learns while I play**: tick things by hand while you play, and your dashboard notes what the game wrote each time. It works out what it can by itself, tells you when that's enough, and leaves the rest for your AI.
 
-**It may be worked out already (experimental).** If somebody has mapped the game, the page chooses **Yes, it's already worked out**. Your AI is told what can tick itself and designs your guide around it, in your own style. It doesn't need your save, and nothing has to be learnt first. **Build without AI** has the same things ready to add. It also works from a guide you like: press **Make my own version**, then **Make a new one with my AI**. [More about save maps](SAVE-MAPS.md).
+**It may be worked out already (experimental).** If somebody has mapped the game, the page chooses **Yes, it's already worked out**. Your AI is told what can tick itself and designs your guide around it, in your own style. It doesn't need your save, and nothing has to be learnt first. **Build without AI** has the same things ready to add. It also works from a guide you like: press **Make my own version**, then **With my AI**. [More about save maps](SAVE-MAPS.md).
 
 **It goes on learning (experimental).** Also when your guide ticks itself already. Each time the game saves, your dashboard notes what changed, even in saves where everything moves around. Around everything you tick, or unlock on Steam, it keeps a copy of the save from just before and just after. The longer you play, the more of it can tick itself. The strip above the guide says when there's more. **Options** shows how much of what you ticked is worked out, and has the switch. When you switch it off, you can keep what it learnt or have it forgotten. Nothing is ticked by this alone. Would you rather not? **Settings → Guides** has a switch for every game at once.
 
@@ -235,7 +237,7 @@ No AI runs while you build. The dares and packs that come with it were written b
 
 ### All your Steam games at once
 
-**Guides → Make them for all my Steam games** does the same for every Steam game in your library. Choose the style, the voice, and whether each guide gets Steam's wallpaper and logo. Untick the games you don't want, and press the button.
+**Guides → Do all my Steam games at once** does the same for every Steam game in your library. Choose the style, the voice, and whether each guide gets Steam's wallpaper and logo. Untick the games you don't want, and press the button.
 
 - It works in the background, a few seconds per game. Close your dashboard, and it carries on next time.
 - What you've unlocked on Steam already is ticked. Each guide is worth 1000 G, so your Gamerscore may jump.
@@ -251,7 +253,7 @@ Rules pick the achievements, so look over the ones you care about. To change one
 
 One page with every episode of a show, its date and a short description, to tick off as you watch. It looks and works like the game guides, wallpaper and logo included. No AI is involved, and there are no voices or points.
 
-**Making one.** Press **＋ Episode guide** on a show you're watching, or open a show in your library and press **Make an episode guide**. Your dashboard looks it up. Take the whole show or only some seasons, with or without specials, and press **Make my episode guide**. If your entry is for one season, that season is chosen already. Already seen it all? One tick marks everything that's out.
+**Making one.** Press **＋ Episode guide** on a show you're watching, or open a show in your library and press **＋ Add an episode guide**. Your dashboard looks it up. Take the whole show or only some seasons, with or without specials, and press **Make my episode guide**. If your entry is for one season, that season is chosen already. Already seen it all? One tick marks everything that's out.
 
 **Watching.** Your home page shows how far you are, such as **17 / 22 episodes**, and what's next: **Next episode available**, or **Next episode due Friday 1st January 2027**. Joining in halfway? Tick the episode you're on, and it offers to tick the ones before it. **Settings** inside the guide can cover the names and descriptions of episodes you haven't seen.
 

@@ -14,6 +14,7 @@ Your dashboard starts with a few sample entries, including three finished guides
 |---|---|---|
 | **Your name** | Your dashboard is named after you, with your initial as its icon | |
 | **Picture and gamertag** | Friends see them next to your scores | Your initial is used |
+| **Your libraries** | Games, books, films and shows: the ones you choose are on your dashboard | The others are hidden. You can switch them on later |
 | **Achievements** | Guides earn Gamerscore, with a trophy room and history. An AI assistant makes the fullest guides, or you can [build one without AI](GUIDES.md#build-a-guide-without-ai) | All scores are hidden |
 | **Guide type and voice** | Every guide you make follows them. See [Guides](GUIDES.md) | |
 | **Friends** | You can link up and compare | Nothing listens for friends |
@@ -153,7 +154,7 @@ Want to track board games, music or comics? Press **Add a library** in the menu.
 | [TMDB](https://www.themoviedb.org/) | Films | Your own free key |
 | [SteamGridDB](https://www.steamgriddb.com/) | Covers for games | Your own free key |
 
-It asks them only when you press a button, one thing at a time. They belong to other people and have rules of their own.
+It asks the one you chose while you type a name to add, or when you press a button, one thing at a time. They belong to other people and have rules of their own.
 
 **Share it with a friend.** Friends don't get these until you say so. Tick the library for each one under **Settings → Friends**. They can look at it, with its covers and your own fields, but it doesn't become theirs. They need version 4.0 or later. Entries you marked private, money, quotes, reviews and links are never sent; notes only if you share your notes.
 
@@ -172,7 +173,7 @@ Eight sections, one open at a time:
 | **Friends** | Linking up, what each friend sees, and whether they can read your notes or copy your walkthroughs |
 | **Phone** | [Your dashboard on your phone](YOUR-OWN-ADDRESS.md#your-dashboard-on-your-phone) |
 | **Connections** | Steam, and your keys for SteamGridDB and TMDB |
-| **Guides** | What goes into the guides you make, and how they sound |
+| **Guides** | What goes into the guides you make, and how they sound. Also the switch for learning from your saves, for every game at once |
 | **Backups** | Download everything in one file, export one library or all, import a list, and the sample data |
 | **Updates and uninstall** | The newest version, the control panel, and removing it |
 
@@ -183,7 +184,7 @@ Seen something you like? **＋ Add to mine** copies it into your own library: yo
 
 **You choose what each friend sees.** Under **Settings → Friends**, pick the libraries for each one, also while you're linking up. Anything can be made **private**, one entry or many at once: no friend sees it, its guide or its score.
 
-**Latest unlocks** has what each of you unlocked and finished lately, with everybody in one list. Six unlocks in one evening are one row: press it to see them all. The newest three are on your home page, and **See all** opens the rest, where you can pick one person. Choose which libraries count under **Settings → Look**. Every part of the home page folds, and your championships are next to your friends.
+**Latest unlocks** has what each of you unlocked and finished lately, with everybody in one list. Six unlocks in one evening are one row: press it to see them all. The newest three are on your home page, and **See all** opens the rest, where you can pick one person. Choose which libraries count under **Settings → Look**. To move it, or switch it off, press **Arrange this page**.
 
 | How to be reachable | Cost | Encrypted |
 |---|---|---|
@@ -305,6 +306,7 @@ The **Your Media Dashboard** folder in your Start menu has everything:
 | **Your Overlay** | Starts the overlay again if you closed it |
 | **Your Wishlist** | Opens your wishlist |
 | **Reset my password** | Choose a new password if you forgot yours. Everything stays |
+| **Update** | Looks for a newer version, and installs it |
 | **Control panel** | Start, stop, open your data folder, or uninstall |
 
 You can also open the control panel, or uninstall, from the dashboard's **Settings → Updates and uninstall**.

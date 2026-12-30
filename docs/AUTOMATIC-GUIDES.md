@@ -17,7 +17,7 @@ This isn't a mark for how well a guide works. **Hardly** only means that nobody 
 
 | | What it means |
 |---|---|
-| 🟢 **Finished** | Somebody played to 100% with it, and everything it should tick was ticked |
+| 🟢 **Fully finished** | Somebody played to 100% with it, and everything it should tick was ticked |
 | 🟡 **Mostly** | The main story was played to the end with it, but not everything else |
 | 🟠 **Partly** | It read a real save correctly, partway through the game |
 | 🔴 **Hardly** | It's new, so it's only been tried at the start of the game, or with made-up saves |
@@ -88,7 +88,7 @@ Then, for an automatic guide:
 | **Last checked** | 29 December 2026, by TomWhite95 |
 ```
 
-From version 5.0.2, the dashboard shows this table in its guide search, and people can filter by **Tested**. So keep the names on the left as they are.
+From version 5.0.2, the dashboard shows this table in its guide search, and people can filter by **Tested**. So keep the names on the left as they are, and write the level as it's in the table above. **Fully finished** needs both words: the dashboard shows it as **Fully**, but looks for "finished".
 
 For **Still by hand**, count the ticks, not the achievements. One tick can unlock several achievements, or it can take several to unlock one.
 
