@@ -26,7 +26,7 @@ Guides to add to your dashboard. The easy way: open **Guides** in your dashboard
 | [Hitman: Contracts](hitman-contracts-tracker.html) | PC (Steam, GOG or disc) | Offline | Creator's Vision | No. The PC game has none. | Custom | No |
 | [LEGO Star Wars: The Complete Saga](../dashboard/samples/lego-star-wars-tracker.html) | PC (Steam) | Offline | Creator's Vision | No. The game has none on Steam. | Custom. 258 of 265 tick themselves | Yes, built in |
 | [Mass Effect Legendary Edition](mass-effect-legendary-edition-tracker.html) | PC | Offline | Creator's Vision | No. The story add-ons already come with the Legendary Edition. | Custom | Yes, built in |
-| [Medal of Honor: Allied Assault](medal-of-honor-allied-assault-tracker.html) | PC | Offline | Creator's Vision | Yes: the Spearhead and Breakthrough expansions. | Custom. 58 of 113 tick themselves | No |
+| [Medal of Honor: Allied Assault](medal-of-honor-allied-assault-tracker.html) | PC | Offline | Creator's Vision | Yes: the Spearhead and Breakthrough expansions. | Custom. All 113 of 113 tick themselves | No |
 | [Metro Exodus](metro-exodus-tracker.html) | PC | Offline | Creator's Vision | Yes: The Two Colonels and Sam's Story. | Custom | No |
 | [Middle-earth: Shadow of Mordor](middle-earth-shadow-of-mordor-tracker.html) | PC (Steam), Game of the Year Edition | Offline | Creator's Vision | Yes: Lord of the Hunt, The Bright Lord and the Trials of War, all in the Game of the Year Edition. | Blended, Steam and custom. 85 of 99 tick themselves | Yes, built in |
 | [Project Gotham Racing 2](project-gotham-racing-2-tracker.html) | Xbox (original) | Offline | Creator's Vision | Yes: the Paris and Long Beach Booster Packs. | Custom. 180 of 183 tick themselves, on the Windows port | Yes, built in |

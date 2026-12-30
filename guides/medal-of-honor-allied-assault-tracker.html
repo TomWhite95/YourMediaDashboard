@@ -56,14 +56,76 @@
   .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
     width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
   .hero-logo svg{width:440px}
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
 
   @media (max-width:760px){
     .hero{height:240px}
+    .hero-name{max-width:52%;font-size:26px}
     .hero-logo{padding-left:24px}
     .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
     .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
     .resume{padding:0 13px}
   }
+
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .hero-art canvas,.art-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero-art i,.art-stage i{position:absolute;inset:0}
+  .hero .art-lg,.art-stage .art-lg{position:absolute;inset:0;height:auto;padding:0;display:block;--p:40px;--w:min(440px,100% - 40px);--h:170px;--f:44px}
+  .hero .art-lg>*,.art-stage .art-lg>*{position:absolute;display:block;width:auto;height:auto;margin:0;left:calc(var(--p) + (100% - 2*var(--p))*var(--lx));top:calc(20px + (100% - 40px)*var(--ly));
+    transform:translate(calc(var(--lx)*-100%),calc(var(--ly)*-100%));max-width:calc(var(--w)*var(--ls));max-height:calc(var(--h)*var(--ls))}
+  .hero .art-lg .hero-name,.art-stage .art-lg .hero-name{max-height:none;width:max-content;font-size:calc(var(--f)*var(--ls));text-shadow:none}
+  .art-stage.small .art-lg{--p:24px;--w:58%;--h:120px;--f:26px}
+  .art-dlg{width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:14px}
+  .art-top,.art-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .art-top h2{margin:0 auto 0 0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:10px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.31fr);gap:12px;align-items:start}
+  .art-view{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#0b0b0d;touch-action:none}
+  .art-view.phone{aspect-ratio:35/24;pointer-events:none}
+  .art-view.can-drag{cursor:grab}
+  .art-stage{position:absolute;left:0;top:0;width:1000px;height:300px;transform-origin:0 0;overflow:hidden}
+  .art-stage.small{width:350px;height:240px}
+  .art-stage>div{position:absolute;inset:0}
+  .art-ring{position:absolute;border:2px dashed #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4);transform:translate(-50%,-50%);pointer-events:none}
+  .art-tabs{display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--page);border:1px solid var(--line)}
+  .art-tabs button,.art-opts button{flex:1;min-height:38px;padding:0 8px;border:1px solid transparent;border-radius:9px;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+  .art-tabs [aria-pressed=true],.art-opts [aria-pressed=true]{background:var(--accent);color:#fff}
+  .art-ctl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input[type=range]{width:100%;min-height:28px;margin:0;accent-color:var(--accent)}
+  .art-ctl input[type=color]{width:52px;height:38px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer}
+  .art-opts{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none!important}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .hero .art-lg{--p:24px;--w:58%;--h:120px;--f:26px}
+    .art-in{padding:14px}
+    .art-picks{gap:8px}.art-pick{padding:9px 11px}
+    .art-views{position:sticky;top:0;z-index:2;background:var(--card);padding:6px 0;grid-template-columns:1fr .44fr;gap:8px}
+    .art-ctl{grid-template-columns:minmax(84px,auto) 1fr;font-size:14px}.art-tabs button{font-size:14px;padding:0 4px}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+  @media (max-width:760px){.hero:not(.has-wall) .art-lg .hero-name{max-width:46%}}  /* the long name stays clear of the button */
 
   /* ---------- tracker (Stage 4) ---------- */
   .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -150,66 +212,6 @@
     .ach{padding:13px 14px;gap:2px 12px} .tools label{margin-left:0} .medalRow .rowIn{flex-wrap:wrap} .toast{padding:11px 11px 11px 13px} #toasts{right:12px;bottom:12px}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
-    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
-  @media (max-width:760px){.hero-name{max-width:52%;font-size:26px}}
-  /* ===== ART IMPORT START (styles) ===== */
-  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
-    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
-    color:#fff;font-weight:600;cursor:pointer}
-  .hero-import:hover{background:rgba(20,12,13,.7)}
-  .hero-import:focus-visible{outline-color:#fff}
-  .hero-import svg{width:18px;height:18px}
-  .hero.has-wall .hero-import{display:none}
-  .hero-art canvas,.art-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .hero-art i,.art-stage i{position:absolute;inset:0}
-  .hero .art-lg,.art-stage .art-lg{position:absolute;inset:0;height:auto;padding:0;display:block;--p:40px;--w:min(440px,100% - 40px);--h:170px;--f:44px}
-  .hero .art-lg>*,.art-stage .art-lg>*{position:absolute;display:block;width:auto;height:auto;margin:0;left:calc(var(--p) + (100% - 2*var(--p))*var(--lx));top:calc(20px + (100% - 40px)*var(--ly));
-    transform:translate(calc(var(--lx)*-100%),calc(var(--ly)*-100%));max-width:calc(var(--w)*var(--ls));max-height:calc(var(--h)*var(--ls))}
-  .hero .art-lg .hero-name,.art-stage .art-lg .hero-name{max-height:none;width:max-content;font-size:calc(var(--f)*var(--ls));text-shadow:none}
-  .art-stage.small .art-lg{--p:24px;--w:58%;--h:120px;--f:26px}
-  .art-dlg{width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
-    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
-  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
-  .art-in{padding:20px;display:grid;gap:14px}
-  .art-top,.art-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-  .art-top h2{margin:0 auto 0 0;font:700 20px/1.2 var(--display)}
-  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
-    color:var(--ink);font-weight:600;cursor:pointer}
-  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
-  .art-btn:disabled{opacity:.45;cursor:default}
-  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .art-pick{display:grid;gap:2px;padding:10px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
-    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
-  .art-pick b{font-weight:600}
-  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .art-views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.31fr);gap:12px;align-items:start}
-  .art-view{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#0b0b0d;touch-action:none}
-  .art-view.phone{aspect-ratio:35/24;pointer-events:none}
-  .art-view.can-drag{cursor:grab}
-  .art-stage{position:absolute;left:0;top:0;width:1000px;height:300px;transform-origin:0 0;overflow:hidden}
-  .art-stage.small{width:350px;height:240px}
-  .art-stage>div{position:absolute;inset:0}
-  .art-ring{position:absolute;border:2px dashed #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4);transform:translate(-50%,-50%);pointer-events:none}
-  .art-tabs{display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--page);border:1px solid var(--line)}
-  .art-tabs button,.art-opts button{flex:1;min-height:38px;padding:0 8px;border:1px solid transparent;border-radius:9px;background:none;color:var(--ink);font-weight:600;cursor:pointer}
-  .art-tabs [aria-pressed=true],.art-opts [aria-pressed=true]{background:var(--accent);color:#fff}
-  .art-ctl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:8px 14px;align-items:center}
-  .art-ctl input[type=range]{width:100%;min-height:28px;margin:0;accent-color:var(--accent)}
-  .art-ctl input[type=color]{width:52px;height:38px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer}
-  .art-opts{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px}
-  .art-msg{margin:0;font-size:13px;color:var(--muted)}
-  .art-msg.bad{color:var(--accent);font-weight:600}
-  .art-dlg [hidden]{display:none!important}
-  @media (max-width:760px){
-    .hero-import{right:18px;padding:0 14px}
-    .hero .art-lg{--p:24px;--w:58%;--h:120px;--f:26px}
-    .art-in{padding:14px}
-    .art-picks{gap:8px}.art-pick{padding:9px 11px}
-    .art-views{position:sticky;top:0;z-index:2;background:var(--card);padding:6px 0;grid-template-columns:1fr .44fr;gap:8px}
-    .art-ctl{grid-template-columns:minmax(84px,auto) 1fr;font-size:14px}.art-tabs button{font-size:14px;padding:0 4px}
-  }
-  /* ===== ART IMPORT END (styles) ===== */
 </style>
 </head>
 <body>
@@ -271,13 +273,158 @@
 </dialog>
 <script type="application/json" id="hero-art-data" data-guide>{}</script>
 <!-- ===== ART IMPORT END (dialog and slot) ===== -->
-
 <script type="application/json" id="play-sync" data-guide>
 {
  "version": 2,
- "game": "Medal of Honor: Allied Assault War Chest",
+ "game": "Medal of Honor: Allied Assault",
  "exe": "moh_breakthrough.exe",
  "sources": [
+  {
+   "file": "maintt/configs/unnamedsoldier.cfg",
+   "format": "text",
+   "read": {"one": {"at": [], "values": [1, 1]}},
+   "items": {
+    "mohaa-bt-m1l1-o1": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l1-o2": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l1-o3": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l1-o4": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l1-o5": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l2-o1": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l2-o2": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l2-o3": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l2-o4": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l3-o1": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l3-o2": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l3-o3": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l3-o4": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l3-o5": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l4-o1": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l4-o2": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l4-o3": ["one", "g_medalbt3"],
+    "mohaa-bt-m1l4-o4": ["one", "g_medalbt3"],
+    "mohaa-bt-m2l1-o1": ["one", "g_medalbt4"],
+    "mohaa-bt-m2l1-o2": ["one", "g_medalbt4"],
+    "mohaa-bt-m2l1-o3": ["one", "g_medalbt4"],
+    "mohaa-bt-m2l2-o1": ["one", "g_medalbt4"],
+    "mohaa-bt-m2l2-o2": ["one", "g_medalbt4"],
+    "mohaa-bt-m2l2-o3": ["one", "g_medalbt4"],
+    "mohaa-bt-m2l2-o4": ["one", "g_medalbt4"],
+    "mohaa-bt-m2l2-o5": ["one", "g_medalbt4"],
+    "mohaa-bt-m2l3-o1": ["one", "g_medalbt4"],
+    "mohaa-bt-m2l3-o2": ["one", "g_medalbt4"],
+    "mohaa-bt-m2l3-o3": ["one", "g_medalbt4"],
+    "mohaa-bt-m2l3-o4": ["one", "g_medalbt4"],
+    "mohaa-bt-m3l1-o1": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l1-o2": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l1-o3": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l1-o4": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l1-o5": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l2-o1": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l2-o2": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l2-o3": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l2-o4": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l3-o1": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l3-o2": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l3-o3": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l3-o4": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l4-o1": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l4-o2": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l4-o3": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l4-o4": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l4-o5": ["one", "g_medalbt5"],
+    "mohaa-bt-m3l4-o6": ["one", "g_medalbt5"],
+    "mohaa-ach-0071": ["one", "g_medalbt3"],
+    "mohaa-ach-0072": ["one", "g_medalbt3"],
+    "mohaa-ach-0073": ["one", "g_medalbt3"],
+    "mohaa-ach-0074": ["one", "g_medalbt3"],
+    "mohaa-ach-0075": ["one", "g_medalbt3"],
+    "mohaa-ach-0076": ["one", "g_medalbt3"],
+    "mohaa-ach-0077": ["one", "g_medalbt3"],
+    "mohaa-ach-0078": ["one", "g_medalbt3"],
+    "mohaa-ach-0079": ["one", "g_medalbt3"],
+    "mohaa-ach-0080": ["one", "g_medalbt4"],
+    "mohaa-ach-0081": ["one", "g_medalbt4"],
+    "mohaa-ach-0082": ["one", "g_medalbt4"],
+    "mohaa-ach-0083": ["one", "g_medalbt4"],
+    "mohaa-ach-0084": ["one", "g_medalbt4"],
+    "mohaa-ach-0085": ["one", "g_medalbt4"],
+    "mohaa-ach-0086": ["one", "g_medalbt4"],
+    "mohaa-ach-0087": ["one", "g_medalbt5"],
+    "mohaa-ach-0088": ["one", "g_medalbt5"],
+    "mohaa-ach-0089": ["one", "g_medalbt5"],
+    "mohaa-ach-0090": ["one", "g_medalbt5"],
+    "mohaa-ach-0091": ["one", "g_medalbt5"],
+    "mohaa-ach-0092": ["one", "g_medalbt5"],
+    "mohaa-ach-0093": ["one", "g_medalbt5"],
+    "mohaa-ach-0094": ["one", "g_medalbt5"],
+    "mohaa-ach-0095": ["one", "g_medalbt5"],
+    "mohaa-ach-0096": ["one", "g_medalbt5"],
+    "mohaa-ach-0109": ["one", "g_medalbt2"],
+    "mohaa-ach-0110": ["one", "g_medalbt1"],
+    "mohaa-ach-0111": ["one", "g_medalbt0"]
+   }
+  },
+  {
+   "file": "mainta/configs/unnamedsoldier.cfg",
+   "format": "text",
+   "read": {"one": {"at": [], "values": [1, 1]}},
+   "items": {
+    "mohaa-sh-m1l1-o1": ["one", "g_t2l1"],
+    "mohaa-sh-m1l1-o2": ["one", "g_t2l1"],
+    "mohaa-sh-m1l1-o3": ["one", "g_t2l1"],
+    "mohaa-sh-m1l2-o1": ["one", "g_t2l1"],
+    "mohaa-sh-m1l2-o2": ["one", "g_t2l1"],
+    "mohaa-sh-m1l2-o3": ["one", "g_t2l1"],
+    "mohaa-sh-m1l3-o1": ["one", "g_t2l1"],
+    "mohaa-sh-m1l3-o2": ["one", "g_t2l1"],
+    "mohaa-sh-m1l3-o3": ["one", "g_t2l1"],
+    "mohaa-sh-m1l3-o4": ["one", "g_t2l1"],
+    "mohaa-sh-m2l1-o1": ["one", "g_t3l1"],
+    "mohaa-sh-m2l1-o2": ["one", "g_t3l1"],
+    "mohaa-sh-m2l1-o3": ["one", "g_t3l1"],
+    "mohaa-sh-m2l2-o1": ["one", "g_t3l1"],
+    "mohaa-sh-m2l2-o2": ["one", "g_t3l1"],
+    "mohaa-sh-m2l3-o1": ["one", "g_t3l1"],
+    "mohaa-sh-m2l3-o2": ["one", "g_t3l1"],
+    "mohaa-sh-m2l3-o3": ["one", "g_t3l1"],
+    "mohaa-sh-m2l4-o1": ["one", "g_t3l1"],
+    "mohaa-sh-m2l4-o2": ["one", "g_t3l1"],
+    "mohaa-sh-m2l4-o3": ["one", "g_t3l1"],
+    "mohaa-sh-m2l4-o4": ["one", "g_t3l1"],
+    "mohaa-sh-m3l1-o1": ["one", "g_medal5"],
+    "mohaa-sh-m3l1-o2": ["one", "g_medal5"],
+    "mohaa-sh-m3l1-o3": ["one", "g_medal5"],
+    "mohaa-sh-m3l1-o4": ["one", "g_medal5"],
+    "mohaa-sh-m3l2-o1": ["one", "g_medal5"],
+    "mohaa-sh-m3l2-o2": ["one", "g_medal5"],
+    "mohaa-sh-m3l2-o3": ["one", "g_medal5"],
+    "mohaa-ach-0049": ["one", "g_t2l1"],
+    "mohaa-ach-0050": ["one", "g_t2l1"],
+    "mohaa-ach-0051": ["one", "g_t2l1"],
+    "mohaa-ach-0052": ["one", "g_t2l1"],
+    "mohaa-ach-0053": ["one", "g_t2l1"],
+    "mohaa-ach-0054": ["one", "g_t2l1"],
+    "mohaa-ach-0055": ["one", "g_t2l1"],
+    "mohaa-ach-0056": ["one", "g_t3l1"],
+    "mohaa-ach-0057": ["one", "g_t3l1"],
+    "mohaa-ach-0058": ["one", "g_t3l1"],
+    "mohaa-ach-0059": ["one", "g_t3l1"],
+    "mohaa-ach-0060": ["one", "g_t3l1"],
+    "mohaa-ach-0061": ["one", "g_t3l1"],
+    "mohaa-ach-0062": ["one", "g_t3l1"],
+    "mohaa-ach-0063": ["one", "g_t3l1"],
+    "mohaa-ach-0064": ["one", "g_t3l1"],
+    "mohaa-ach-0065": ["one", "g_medal5"],
+    "mohaa-ach-0066": ["one", "g_medal5"],
+    "mohaa-ach-0067": ["one", "g_medal5"],
+    "mohaa-ach-0068": ["one", "g_medal5"],
+    "mohaa-ach-0069": ["one", "g_medal5"],
+    "mohaa-ach-0070": ["one", "g_medal5"],
+    "mohaa-ach-0106": ["one", "g_medal2"],
+    "mohaa-ach-0107": ["one", "g_medal1"],
+    "mohaa-ach-0108": ["one", "g_medal0"]
+   }
+  },
   {
    "file": "main/configs/unnamedsoldier.cfg",
    "format": "text",
@@ -397,6 +544,131 @@
     "mohaa-ach-0104": ["one", "g_eogmedal1"],
     "mohaa-ach-0105": ["one", "g_eogmedal0"],
     "mohaa-ach-0113": ["one", "g_eogmedal1"]
+   }
+  },
+  {
+   "file": "maintt/save/unnamedsoldier/*.ssv",
+   "all": true,
+   "format": "lines",
+   "read": {"line": {"match": "part"}},
+   "items": {
+    "mohaa-bt-m1l1-o1": ["line", ["\u0000e1l2", "\u0000e1l3", "\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l1-o2": ["line", ["\u0000e1l2", "\u0000e1l3", "\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l1-o3": ["line", ["\u0000e1l2", "\u0000e1l3", "\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l1-o4": ["line", ["\u0000e1l2", "\u0000e1l3", "\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l1-o5": ["line", ["\u0000e1l2", "\u0000e1l3", "\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l2-o1": ["line", ["\u0000e1l3", "\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l2-o2": ["line", ["\u0000e1l3", "\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l2-o3": ["line", ["\u0000e1l3", "\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l2-o4": ["line", ["\u0000e1l3", "\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l3-o1": ["line", ["\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l3-o2": ["line", ["\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l3-o3": ["line", ["\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l3-o4": ["line", ["\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l3-o5": ["line", ["\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l4-o1": ["line", ["\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l4-o2": ["line", ["\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l4-o3": ["line", ["\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m1l4-o4": ["line", ["\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m2l1-o1": ["line", ["\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m2l1-o2": ["line", ["\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m2l1-o3": ["line", ["\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m2l2-o1": ["line", ["\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m2l2-o2": ["line", ["\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m2l2-o3": ["line", ["\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m2l2-o4": ["line", ["\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m2l2-o5": ["line", ["\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m2l3-o1": ["line", ["\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m2l3-o2": ["line", ["\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m2l3-o3": ["line", ["\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m2l3-o4": ["line", ["\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m3l1-o1": ["line", ["\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m3l1-o2": ["line", ["\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m3l1-o3": ["line", ["\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m3l1-o4": ["line", ["\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m3l1-o5": ["line", ["\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m3l2-o1": ["line", ["\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m3l2-o2": ["line", ["\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m3l2-o3": ["line", ["\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m3l2-o4": ["line", ["\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-bt-m3l3-o1": ["line", ["\u0000e3l4"]],
+    "mohaa-bt-m3l3-o2": ["line", ["\u0000e3l4"]],
+    "mohaa-bt-m3l3-o3": ["line", ["\u0000e3l4"]],
+    "mohaa-bt-m3l3-o4": ["line", ["\u0000e3l4"]],
+    "mohaa-ach-0071": ["line", ["\u0000e1l2", "\u0000e1l3", "\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0072": ["line", ["\u0000e1l2", "\u0000e1l3", "\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0073": ["line", ["\u0000e1l3", "\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0074": ["line", ["\u0000e1l3", "\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0075": ["line", ["\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0076": ["line", ["\u0000e1l4", "\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0077": ["line", ["\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0078": ["line", ["\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0079": ["line", ["\u0000briefing/briefinge2", "\u0000e2l1", "\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0080": ["line", ["\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0081": ["line", ["\u0000e2l2", "\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0082": ["line", ["\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0083": ["line", ["\u0000e2l3", "\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0084": ["line", ["\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0085": ["line", ["\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0086": ["line", ["\u0000briefing/briefinge3", "\u0000e3l1", "\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0087": ["line", ["\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0088": ["line", ["\u0000e3l2", "\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0089": ["line", ["\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0090": ["line", ["\u0000e3l3", "\u0000e3l4"]],
+    "mohaa-ach-0091": ["line", ["\u0000e3l4"]],
+    "mohaa-ach-0092": ["line", ["\u0000e3l4"]]
+   }
+  },
+  {
+   "file": "mainta/save/unnamedsoldier/*.ssv",
+   "all": true,
+   "format": "lines",
+   "read": {"line": {"match": "part"}},
+   "items": {
+    "mohaa-sh-m1l1-o1": ["line", ["\u0000t1l2", "\u0000t1l3", "\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m1l1-o2": ["line", ["\u0000t1l2", "\u0000t1l3", "\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m1l1-o3": ["line", ["\u0000t1l2", "\u0000t1l3", "\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m1l2-o1": ["line", ["\u0000t1l3", "\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m1l2-o2": ["line", ["\u0000t1l3", "\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m1l2-o3": ["line", ["\u0000t1l3", "\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m1l3-o1": ["line", ["\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m1l3-o2": ["line", ["\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m1l3-o3": ["line", ["\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m1l3-o4": ["line", ["\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m2l1-o1": ["line", ["\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m2l1-o2": ["line", ["\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m2l1-o3": ["line", ["\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m2l2-o1": ["line", ["\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m2l2-o2": ["line", ["\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m2l3-o1": ["line", ["\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m2l3-o2": ["line", ["\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m2l3-o3": ["line", ["\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m2l4-o1": ["line", ["\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m2l4-o2": ["line", ["\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m2l4-o3": ["line", ["\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m2l4-o4": ["line", ["\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-sh-m3l1-o1": ["line", ["\u0000t3l2"]],
+    "mohaa-sh-m3l1-o2": ["line", ["\u0000t3l2"]],
+    "mohaa-sh-m3l1-o3": ["line", ["\u0000t3l2"]],
+    "mohaa-sh-m3l1-o4": ["line", ["\u0000t3l2"]],
+    "mohaa-ach-0049": ["line", ["\u0000t1l2", "\u0000t1l3", "\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0050": ["line", ["\u0000t1l2", "\u0000t1l3", "\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0051": ["line", ["\u0000t1l3", "\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0052": ["line", ["\u0000t1l3", "\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0053": ["line", ["\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0054": ["line", ["\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0055": ["line", ["\u0000briefing/briefingt2", "\u0000t2l1", "\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0056": ["line", ["\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0057": ["line", ["\u0000t2l2", "\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0058": ["line", ["\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0059": ["line", ["\u0000t2l3", "\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0060": ["line", ["\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0061": ["line", ["\u0000t2l4", "\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0062": ["line", ["\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0063": ["line", ["\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0064": ["line", ["\u0000briefing/briefingt3", "\u0000t3l1", "\u0000t3l2"]],
+    "mohaa-ach-0065": ["line", ["\u0000t3l2"]],
+    "mohaa-ach-0066": ["line", ["\u0000t3l2"]]
    }
   },
   {
@@ -667,11 +939,259 @@
     "mohaa-ach-0103": "Basic Training Wheels",
     "mohaa-ach-0104": "Medium Rare Courage",
     "mohaa-ach-0105": "Hard Tack",
-    "mohaa-ach-0113": "Mission Accomplished, Lieutenant"
-   }
+    "mohaa-ach-0113": "Mission Accomplished, Lieutenant",
+    "mohaa-sh-m1l1-o1": "Spearhead: Mission 1, Level 1: Objective 1",
+    "mohaa-sh-m1l1-o2": "Spearhead: Mission 1, Level 1: Objective 2",
+    "mohaa-sh-m1l1-o3": "Spearhead: Mission 1, Level 1: Objective 3",
+    "mohaa-sh-m1l2-o1": "Spearhead: Mission 1, Level 2: Objective 1",
+    "mohaa-sh-m1l2-o2": "Spearhead: Mission 1, Level 2: Objective 2",
+    "mohaa-sh-m1l2-o3": "Spearhead: Mission 1, Level 2: Objective 3",
+    "mohaa-sh-m1l3-o1": "Spearhead: Mission 1, Level 3: Objective 1",
+    "mohaa-sh-m1l3-o2": "Spearhead: Mission 1, Level 3: Objective 2",
+    "mohaa-sh-m1l3-o3": "Spearhead: Mission 1, Level 3: Objective 3",
+    "mohaa-sh-m1l3-o4": "Spearhead: Mission 1, Level 3: Objective 4",
+    "mohaa-sh-m2l1-o1": "Spearhead: Mission 2, Level 1: Objective 1",
+    "mohaa-sh-m2l1-o2": "Spearhead: Mission 2, Level 1: Objective 2",
+    "mohaa-sh-m2l1-o3": "Spearhead: Mission 2, Level 1: Objective 3",
+    "mohaa-sh-m2l2-o1": "Spearhead: Mission 2, Level 2: Objective 1",
+    "mohaa-sh-m2l2-o2": "Spearhead: Mission 2, Level 2: Objective 2",
+    "mohaa-sh-m2l3-o1": "Spearhead: Mission 2, Level 3: Objective 1",
+    "mohaa-sh-m2l3-o2": "Spearhead: Mission 2, Level 3: Objective 2",
+    "mohaa-sh-m2l3-o3": "Spearhead: Mission 2, Level 3: Objective 3",
+    "mohaa-sh-m2l4-o1": "Spearhead: Mission 2, Level 4: Objective 1",
+    "mohaa-sh-m2l4-o2": "Spearhead: Mission 2, Level 4: Objective 2",
+    "mohaa-sh-m2l4-o3": "Spearhead: Mission 2, Level 4: Objective 3",
+    "mohaa-sh-m2l4-o4": "Spearhead: Mission 2, Level 4: Objective 4",
+    "mohaa-sh-m3l1-o1": "Spearhead: Mission 3, Level 1: Objective 1",
+    "mohaa-sh-m3l1-o2": "Spearhead: Mission 3, Level 1: Objective 2",
+    "mohaa-sh-m3l1-o3": "Spearhead: Mission 3, Level 1: Objective 3",
+    "mohaa-sh-m3l1-o4": "Spearhead: Mission 3, Level 1: Objective 4",
+    "mohaa-sh-m3l2-o1": "Spearhead: Mission 3, Level 2: Objective 1",
+    "mohaa-sh-m3l2-o2": "Spearhead: Mission 3, Level 2: Objective 2",
+    "mohaa-sh-m3l2-o3": "Spearhead: Mission 3, Level 2: Objective 3",
+    "mohaa-ach-0049": "Spearhead: Complete a Key Objective in Mission 1, Level 1",
+    "mohaa-ach-0050": "Spearhead: Complete Mission 1, Level 1",
+    "mohaa-ach-0051": "Spearhead: Complete a Key Objective in Mission 1, Level 2",
+    "mohaa-ach-0052": "Spearhead: Complete Mission 1, Level 2",
+    "mohaa-ach-0053": "Spearhead: Complete a Key Objective in Mission 1, Level 3",
+    "mohaa-ach-0054": "Spearhead: Complete Mission 1, Level 3",
+    "mohaa-ach-0055": "Spearhead: Complete Mission 1",
+    "mohaa-ach-0056": "Spearhead: Complete a Key Objective in Mission 2, Level 1",
+    "mohaa-ach-0057": "Spearhead: Complete Mission 2, Level 1",
+    "mohaa-ach-0058": "Spearhead: Complete a Key Objective in Mission 2, Level 2",
+    "mohaa-ach-0059": "Spearhead: Complete Mission 2, Level 2",
+    "mohaa-ach-0060": "Spearhead: Complete a Key Objective in Mission 2, Level 3",
+    "mohaa-ach-0061": "Spearhead: Complete Mission 2, Level 3",
+    "mohaa-ach-0062": "Spearhead: Complete a Key Objective in Mission 2, Level 4",
+    "mohaa-ach-0063": "Spearhead: Complete Mission 2, Level 4",
+    "mohaa-ach-0064": "Spearhead: Complete Mission 2",
+    "mohaa-ach-0065": "Spearhead: Complete a Key Objective in Mission 3, Level 1",
+    "mohaa-ach-0066": "Spearhead: Complete Mission 3, Level 1",
+    "mohaa-ach-0067": "Spearhead: Complete a Key Objective in Mission 3, Level 2",
+    "mohaa-ach-0068": "Spearhead: Complete Mission 3, Level 2",
+    "mohaa-ach-0069": "Spearhead: Complete Mission 3",
+    "mohaa-ach-0070": "Tip of the Spear",
+    "mohaa-ach-0106": "Blunt End of the Spear",
+    "mohaa-ach-0107": "Middle of the Shaft",
+    "mohaa-ach-0108": "Bastogne Unturned",
+    "mohaa-bt-m1l1-o1": "Breakthrough: Mission 1, Level 1: Objective 1",
+    "mohaa-bt-m1l1-o2": "Breakthrough: Mission 1, Level 1: Objective 2",
+    "mohaa-bt-m1l1-o3": "Breakthrough: Mission 1, Level 1: Objective 3",
+    "mohaa-bt-m1l1-o4": "Breakthrough: Mission 1, Level 1: Objective 4",
+    "mohaa-bt-m1l1-o5": "Breakthrough: Mission 1, Level 1: Objective 5",
+    "mohaa-bt-m1l2-o1": "Breakthrough: Mission 1, Level 2: Objective 1",
+    "mohaa-bt-m1l2-o2": "Breakthrough: Mission 1, Level 2: Objective 2",
+    "mohaa-bt-m1l2-o3": "Breakthrough: Mission 1, Level 2: Objective 3",
+    "mohaa-bt-m1l2-o4": "Breakthrough: Mission 1, Level 2: Objective 4",
+    "mohaa-bt-m1l3-o1": "Breakthrough: Mission 1, Level 3: Objective 1",
+    "mohaa-bt-m1l3-o2": "Breakthrough: Mission 1, Level 3: Objective 2",
+    "mohaa-bt-m1l3-o3": "Breakthrough: Mission 1, Level 3: Objective 3",
+    "mohaa-bt-m1l3-o4": "Breakthrough: Mission 1, Level 3: Objective 4",
+    "mohaa-bt-m1l3-o5": "Breakthrough: Mission 1, Level 3: Objective 5",
+    "mohaa-bt-m1l4-o1": "Breakthrough: Mission 1, Level 4: Objective 1",
+    "mohaa-bt-m1l4-o2": "Breakthrough: Mission 1, Level 4: Objective 2",
+    "mohaa-bt-m1l4-o3": "Breakthrough: Mission 1, Level 4: Objective 3",
+    "mohaa-bt-m1l4-o4": "Breakthrough: Mission 1, Level 4: Objective 4",
+    "mohaa-bt-m2l1-o1": "Breakthrough: Mission 2, Level 1: Objective 1",
+    "mohaa-bt-m2l1-o2": "Breakthrough: Mission 2, Level 1: Objective 2",
+    "mohaa-bt-m2l1-o3": "Breakthrough: Mission 2, Level 1: Objective 3",
+    "mohaa-bt-m2l2-o1": "Breakthrough: Mission 2, Level 2: Objective 1",
+    "mohaa-bt-m2l2-o2": "Breakthrough: Mission 2, Level 2: Objective 2",
+    "mohaa-bt-m2l2-o3": "Breakthrough: Mission 2, Level 2: Objective 3",
+    "mohaa-bt-m2l2-o4": "Breakthrough: Mission 2, Level 2: Objective 4",
+    "mohaa-bt-m2l2-o5": "Breakthrough: Mission 2, Level 2: Objective 5",
+    "mohaa-bt-m2l3-o1": "Breakthrough: Mission 2, Level 3: Objective 1",
+    "mohaa-bt-m2l3-o2": "Breakthrough: Mission 2, Level 3: Objective 2",
+    "mohaa-bt-m2l3-o3": "Breakthrough: Mission 2, Level 3: Objective 3",
+    "mohaa-bt-m2l3-o4": "Breakthrough: Mission 2, Level 3: Objective 4",
+    "mohaa-bt-m3l1-o1": "Breakthrough: Mission 3, Level 1: Objective 1",
+    "mohaa-bt-m3l1-o2": "Breakthrough: Mission 3, Level 1: Objective 2",
+    "mohaa-bt-m3l1-o3": "Breakthrough: Mission 3, Level 1: Objective 3",
+    "mohaa-bt-m3l1-o4": "Breakthrough: Mission 3, Level 1: Objective 4",
+    "mohaa-bt-m3l1-o5": "Breakthrough: Mission 3, Level 1: Objective 5",
+    "mohaa-bt-m3l2-o1": "Breakthrough: Mission 3, Level 2: Objective 1",
+    "mohaa-bt-m3l2-o2": "Breakthrough: Mission 3, Level 2: Objective 2",
+    "mohaa-bt-m3l2-o3": "Breakthrough: Mission 3, Level 2: Objective 3",
+    "mohaa-bt-m3l2-o4": "Breakthrough: Mission 3, Level 2: Objective 4",
+    "mohaa-bt-m3l3-o1": "Breakthrough: Mission 3, Level 3: Objective 1",
+    "mohaa-bt-m3l3-o2": "Breakthrough: Mission 3, Level 3: Objective 2",
+    "mohaa-bt-m3l3-o3": "Breakthrough: Mission 3, Level 3: Objective 3",
+    "mohaa-bt-m3l3-o4": "Breakthrough: Mission 3, Level 3: Objective 4",
+    "mohaa-bt-m3l4-o1": "Breakthrough: Mission 3, Level 4: Objective 1",
+    "mohaa-bt-m3l4-o2": "Breakthrough: Mission 3, Level 4: Objective 2",
+    "mohaa-bt-m3l4-o3": "Breakthrough: Mission 3, Level 4: Objective 3",
+    "mohaa-bt-m3l4-o4": "Breakthrough: Mission 3, Level 4: Objective 4",
+    "mohaa-bt-m3l4-o5": "Breakthrough: Mission 3, Level 4: Objective 5",
+    "mohaa-bt-m3l4-o6": "Breakthrough: Mission 3, Level 4: Objective 6",
+    "mohaa-ach-0071": "Breakthrough: Complete a Key Objective in Mission 1, Level 1",
+    "mohaa-ach-0072": "Breakthrough: Complete Mission 1, Level 1",
+    "mohaa-ach-0073": "Breakthrough: Complete a Key Objective in Mission 1, Level 2",
+    "mohaa-ach-0074": "Breakthrough: Complete Mission 1, Level 2",
+    "mohaa-ach-0075": "Breakthrough: Complete a Key Objective in Mission 1, Level 3",
+    "mohaa-ach-0076": "Breakthrough: Complete Mission 1, Level 3",
+    "mohaa-ach-0077": "Breakthrough: Complete a Key Objective in Mission 1, Level 4",
+    "mohaa-ach-0078": "Breakthrough: Complete Mission 1, Level 4",
+    "mohaa-ach-0079": "Breakthrough: Complete Mission 1",
+    "mohaa-ach-0080": "Breakthrough: Complete a Key Objective in Mission 2, Level 1",
+    "mohaa-ach-0081": "Breakthrough: Complete Mission 2, Level 1",
+    "mohaa-ach-0082": "Breakthrough: Complete a Key Objective in Mission 2, Level 2",
+    "mohaa-ach-0083": "Breakthrough: Complete Mission 2, Level 2",
+    "mohaa-ach-0084": "Breakthrough: Complete a Key Objective in Mission 2, Level 3",
+    "mohaa-ach-0085": "Breakthrough: Complete Mission 2, Level 3",
+    "mohaa-ach-0086": "Breakthrough: Complete Mission 2",
+    "mohaa-ach-0087": "Breakthrough: Complete a Key Objective in Mission 3, Level 1",
+    "mohaa-ach-0088": "Breakthrough: Complete Mission 3, Level 1",
+    "mohaa-ach-0089": "Breakthrough: Complete a Key Objective in Mission 3, Level 2",
+    "mohaa-ach-0090": "Breakthrough: Complete Mission 3, Level 2",
+    "mohaa-ach-0091": "Breakthrough: Complete a Key Objective in Mission 3, Level 3",
+    "mohaa-ach-0092": "Breakthrough: Complete Mission 3, Level 3",
+    "mohaa-ach-0093": "Breakthrough: Complete a Key Objective in Mission 3, Level 4",
+    "mohaa-ach-0094": "Breakthrough: Complete Mission 3, Level 4",
+    "mohaa-ach-0095": "Breakthrough: Complete Mission 3",
+    "mohaa-ach-0096": "Breaking and Entering",
+    "mohaa-ach-0109": "Light Breakthrough",
+    "mohaa-ach-0110": "Breakthrough Tea",
+    "mohaa-ach-0111": "Breaking Hard"
+ }
 }
 </script>
-
+<script type="application/json" id="guide-box" data-guide>
+{"v": 1, "labels": {
+"mohaa-ach-0001": "story",
+"mohaa-ach-0002": "story",
+"mohaa-ach-0003": "story",
+"mohaa-ach-0004": "story",
+"mohaa-ach-0005": "story",
+"mohaa-ach-0006": "story",
+"mohaa-ach-0007": "story",
+"mohaa-ach-0008": "story",
+"mohaa-ach-0009": "story",
+"mohaa-ach-0010": "story",
+"mohaa-ach-0011": "story",
+"mohaa-ach-0012": "story",
+"mohaa-ach-0013": "story",
+"mohaa-ach-0014": "story",
+"mohaa-ach-0015": "story",
+"mohaa-ach-0016": "story",
+"mohaa-ach-0017": "story",
+"mohaa-ach-0018": "story",
+"mohaa-ach-0019": "story",
+"mohaa-ach-0020": "story",
+"mohaa-ach-0021": "story",
+"mohaa-ach-0022": "story",
+"mohaa-ach-0023": "story",
+"mohaa-ach-0024": "story",
+"mohaa-ach-0025": "story",
+"mohaa-ach-0026": "story",
+"mohaa-ach-0027": "story",
+"mohaa-ach-0028": "story",
+"mohaa-ach-0029": "story",
+"mohaa-ach-0030": "story",
+"mohaa-ach-0031": "story",
+"mohaa-ach-0032": "story",
+"mohaa-ach-0033": "story",
+"mohaa-ach-0034": "story",
+"mohaa-ach-0035": "story",
+"mohaa-ach-0036": "story",
+"mohaa-ach-0037": "story",
+"mohaa-ach-0038": "story",
+"mohaa-ach-0039": "story",
+"mohaa-ach-0040": "story",
+"mohaa-ach-0041": "story",
+"mohaa-ach-0042": "story",
+"mohaa-ach-0043": "story",
+"mohaa-ach-0044": "story",
+"mohaa-ach-0045": "story",
+"mohaa-ach-0046": "story",
+"mohaa-ach-0047": "story",
+"mohaa-ach-0048": "story",
+"mohaa-ach-0049": "side/expansion",
+"mohaa-ach-0050": "side/expansion",
+"mohaa-ach-0051": "side/expansion",
+"mohaa-ach-0052": "side/expansion",
+"mohaa-ach-0053": "side/expansion",
+"mohaa-ach-0054": "side/expansion",
+"mohaa-ach-0055": "side/expansion",
+"mohaa-ach-0056": "side/expansion",
+"mohaa-ach-0057": "side/expansion",
+"mohaa-ach-0058": "side/expansion",
+"mohaa-ach-0059": "side/expansion",
+"mohaa-ach-0060": "side/expansion",
+"mohaa-ach-0061": "side/expansion",
+"mohaa-ach-0062": "side/expansion",
+"mohaa-ach-0063": "side/expansion",
+"mohaa-ach-0064": "side/expansion",
+"mohaa-ach-0065": "side/expansion",
+"mohaa-ach-0066": "side/expansion",
+"mohaa-ach-0067": "side/expansion",
+"mohaa-ach-0068": "side/expansion",
+"mohaa-ach-0069": "side/expansion",
+"mohaa-ach-0070": "side/expansion",
+"mohaa-ach-0071": "side/expansion",
+"mohaa-ach-0072": "side/expansion",
+"mohaa-ach-0073": "side/expansion",
+"mohaa-ach-0074": "side/expansion",
+"mohaa-ach-0075": "side/expansion",
+"mohaa-ach-0076": "side/expansion",
+"mohaa-ach-0077": "side/expansion",
+"mohaa-ach-0078": "side/expansion",
+"mohaa-ach-0079": "side/expansion",
+"mohaa-ach-0080": "side/expansion",
+"mohaa-ach-0081": "side/expansion",
+"mohaa-ach-0082": "side/expansion",
+"mohaa-ach-0083": "side/expansion",
+"mohaa-ach-0084": "side/expansion",
+"mohaa-ach-0085": "side/expansion",
+"mohaa-ach-0086": "side/expansion",
+"mohaa-ach-0087": "side/expansion",
+"mohaa-ach-0088": "side/expansion",
+"mohaa-ach-0089": "side/expansion",
+"mohaa-ach-0090": "side/expansion",
+"mohaa-ach-0091": "side/expansion",
+"mohaa-ach-0092": "side/expansion",
+"mohaa-ach-0093": "side/expansion",
+"mohaa-ach-0094": "side/expansion",
+"mohaa-ach-0095": "side/expansion",
+"mohaa-ach-0096": "side/expansion",
+"mohaa-ach-0097": "side/medal",
+"mohaa-ach-0098": "side/medal",
+"mohaa-ach-0099": "side/medal",
+"mohaa-ach-0100": "side/medal",
+"mohaa-ach-0101": "side/medal",
+"mohaa-ach-0102": "side/medal",
+"mohaa-ach-0103": "difficulty",
+"mohaa-ach-0104": "difficulty",
+"mohaa-ach-0105": "difficulty",
+"mohaa-ach-0106": "difficulty",
+"mohaa-ach-0107": "difficulty",
+"mohaa-ach-0108": "difficulty",
+"mohaa-ach-0109": "difficulty",
+"mohaa-ach-0110": "difficulty",
+"mohaa-ach-0111": "difficulty",
+"mohaa-ach-0112": "difficulty",
+"mohaa-ach-0113": "story"
+}}
+</script>
 <script data-guide>
 /* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
  * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
@@ -1229,9 +1749,7 @@ const HeroArt = (() => {
   return {open, state: () => ({wall: !!art.wall, logo: !!art.logo, set: {...art.set}})};
 })();
 /* ===== ART IMPORT END (script) ===== */
-const artDlg = document.getElementById("art-dlg"), artLabel = () => { const a = HeroArt.state(); return a.wall || a.logo ? "Change art" : "Import art"; };
-artDlg.addEventListener("close", () => document.querySelectorAll("[data-art-label]").forEach(b => (b.textContent = artLabel())));
-"use strict";
+
 const GAME="Medal of Honor: Allied Assault",KEY="mohaa-tracker-v1",CODE="mohaa";
 const CAMPS=[
 {"key": "aa", "name": "Allied Assault"},
@@ -1464,119 +1982,119 @@ const DIFFS=[
 {"id": "mohaa-diff-bt", "camp": "bt"}
 ];
 const ACH=[
-{"id": "mohaa-ach-0001", "title": "Borrowed Thunder", "desc": "Hold Off the Village Reinforcements With the MG42", "points": 5, "toast": "Their gun, their ammo, their problem. Lovely bit of recycling.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 1", "need": {"all": ["mohaa-aa-m1l1-o2"]}},
-{"id": "mohaa-ach-0002", "title": "Lead On, Then", "desc": "Complete Rangers Lead the Way", "points": 8, "toast": "Rangers lead the way. The rest of the Rangers, meanwhile, seem to have wandered off.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 1, Level 1", "need": {"all": ["mohaa-aa-m1l1-o1", "mohaa-aa-m1l1-o2"]}},
-{"id": "mohaa-ach-0003", "title": "Who Dares Gets Nicked", "desc": "Rescue the SAS Agent From the Fortress", "points": 6, "toast": "Elite special forces, that one. Needed a lift home, mind.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 2", "need": {"all": ["mohaa-aa-m1l2-o1"]}},
-{"id": "mohaa-ach-0004", "title": "Two for the Road", "desc": "Complete The Rescue Mission", "points": 9, "toast": "In quietly, out loudly. The traditional British-American compromise.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 1, Level 2", "need": {"all": ["mohaa-aa-m1l2-o1", "mohaa-aa-m1l2-o2", "mohaa-aa-m1l2-o3", "mohaa-aa-m1l2-o4"]}},
-{"id": "mohaa-ach-0005", "title": "Tanks for Nothing", "desc": "Bomb All Four Tanks in the Motorpool", "points": 5, "toast": "Four tanks, four bombs, no change given.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 3", "need": {"all": ["mohaa-aa-m1l3-o2"]}},
-{"id": "mohaa-ach-0006", "title": "Failed Its MOT", "desc": "Complete Sabotage the Motorpool", "points": 9, "toast": "Not one roadworthy vehicle left on the premises. The paperwork will be horrendous.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 1, Level 3", "need": {"all": ["mohaa-aa-m1l3-o1", "mohaa-aa-m1l3-o2", "mohaa-aa-m1l3-o3", "mohaa-aa-m1l3-o4"]}},
-{"id": "mohaa-ach-0007", "title": "Somebody's Home", "desc": "Signal the Fleet From the Lighthouse", "points": 7, "toast": "An entire navy waiting on one bloke to find the light switch.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 4", "need": {"all": ["mohaa-aa-m1l4-o4"]}},
-{"id": "mohaa-ach-0008", "title": "Lit and Legging It", "desc": "Complete Lighting the Torch", "points": 11, "toast": "Turned the lights on, then ran for your life. Like every house party you've ever hosted.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 1, Level 4", "need": {"all": ["mohaa-aa-m1l4-o1", "mohaa-aa-m1l4-o2", "mohaa-aa-m1l4-o3", "mohaa-aa-m1l4-o4", "mohaa-aa-m1l4-o5"]}},
-{"id": "mohaa-ach-0009", "title": "Torch Song", "desc": "Finish Every Level of Mission 1: Lighting the Torch", "points": 15, "toast": "Algeria, sorted. Sand in places the Army doesn't issue a brush for.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "mission", "secret": "Complete Mission 1", "need": {"all": ["mohaa-aa-m1l1-o1", "mohaa-aa-m1l1-o2", "mohaa-aa-m1l2-o1", "mohaa-aa-m1l2-o2", "mohaa-aa-m1l2-o3", "mohaa-aa-m1l2-o4", "mohaa-aa-m1l3-o1", "mohaa-aa-m1l3-o2", "mohaa-aa-m1l3-o3", "mohaa-aa-m1l3-o4", "mohaa-aa-m1l4-o1", "mohaa-aa-m1l4-o2", "mohaa-aa-m1l4-o3", "mohaa-aa-m1l4-o4", "mohaa-aa-m1l4-o5"]}},
-{"id": "mohaa-ach-0010", "title": "Light Bedtime Reading", "desc": "Steal All Four Sets of Research Documents", "points": 5, "toast": "Four sets of technical German. You'll be asleep by page two.", "cat": "Allied Assault: Mission 2", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 1", "need": {"all": ["mohaa-aa-m2l1-o2"]}},
-{"id": "mohaa-ach-0011", "title": "Cold Reading", "desc": "Complete Secret Documents of the Kriegsmarine", "points": 9, "toast": "Snowed on, shot at and still home with the homework.", "cat": "Allied Assault: Mission 2", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 2, Level 1", "need": {"all": ["mohaa-aa-m2l1-o1", "mohaa-aa-m2l1-o2", "mohaa-aa-m2l1-o3"]}},
-{"id": "mohaa-ach-0012", "title": "Das Kaboom", "desc": "Plant Both Bombs Aboard the U-529", "points": 7, "toast": "Tick, tick. Perhaps don't stop to admire the pipework.", "cat": "Allied Assault: Mission 2", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 2", "need": {"all": ["mohaa-aa-m2l2-o4"]}},
-{"id": "mohaa-ach-0013", "title": "That Sinking Feeling", "desc": "Complete Scuttling the U-529", "points": 11, "toast": "One submarine, now permanently in submarine mode.", "cat": "Allied Assault: Mission 2", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 2, Level 2", "need": {"all": ["mohaa-aa-m2l2-o1", "mohaa-aa-m2l2-o2", "mohaa-aa-m2l2-o3", "mohaa-aa-m2l2-o4", "mohaa-aa-m2l2-o5"]}},
-{"id": "mohaa-ach-0014", "title": "Leaving Without Saying Goodbye", "desc": "Break Out of the Trondheim Base", "points": 5, "toast": "They did all come out to see you off, though. With rifles.", "cat": "Allied Assault: Mission 2", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 3", "need": {"all": ["mohaa-aa-m2l3-o1"]}},
-{"id": "mohaa-ach-0015", "title": "Fjord Escort", "desc": "Complete Escape from Trondheim", "points": 9, "toast": "Straight through the front of a garrison to catch a train. Commuters everywhere salute you.", "cat": "Allied Assault: Mission 2", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 2, Level 3", "need": {"all": ["mohaa-aa-m2l3-o1", "mohaa-aa-m2l3-o2"]}},
-{"id": "mohaa-ach-0016", "title": "Norwegian Would", "desc": "Finish Every Level of Mission 2: Scuttling the U-529", "points": 15, "toast": "Norway: stunning scenery, terrible welcome. Two stars.", "cat": "Allied Assault: Mission 2", "tier": 1, "camp": "aa", "kind": "mission", "secret": "Complete Mission 2", "need": {"all": ["mohaa-aa-m2l1-o1", "mohaa-aa-m2l1-o2", "mohaa-aa-m2l1-o3", "mohaa-aa-m2l2-o1", "mohaa-aa-m2l2-o2", "mohaa-aa-m2l2-o3", "mohaa-aa-m2l2-o4", "mohaa-aa-m2l2-o5", "mohaa-aa-m2l3-o1", "mohaa-aa-m2l3-o2"]}},
-{"id": "mohaa-ach-0017", "title": "Shingle Minded", "desc": "Reach the Shingle Alive", "points": 7, "toast": "Never has a pile of wet pebbles looked so much like a five-star hotel.", "cat": "Allied Assault: Mission 3", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 1", "need": {"all": ["mohaa-aa-m3l1-o1"]}},
-{"id": "mohaa-ach-0018", "title": "Beachhead", "desc": "Complete Omaha Beach", "points": 14, "toast": "You got off that sand. A lot of good lads didn't. Quiet nod, then onwards.", "cat": "Allied Assault: Mission 3", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 3, Level 1", "need": {"all": ["mohaa-aa-m3l1-o1", "mohaa-aa-m3l1-o2", "mohaa-aa-m3l1-o3", "mohaa-aa-m3l1-o4", "mohaa-aa-m3l1-o5"]}},
-{"id": "mohaa-ach-0019", "title": "Room Service", "desc": "Call an Airstrike on the First Flak 88", "points": 6, "toast": "You rang, sir? One large explosion, no garnish.", "cat": "Allied Assault: Mission 3", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 2", "need": {"all": ["mohaa-aa-m3l2-o2"]}},
-{"id": "mohaa-ach-0020", "title": "Hedge Fund", "desc": "Complete Battle in the Bocage", "points": 11, "toast": "Every hedge in France had a German in it. Had.", "cat": "Allied Assault: Mission 3", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 3, Level 2", "need": {"all": ["mohaa-aa-m3l2-o1", "mohaa-aa-m3l2-o2", "mohaa-aa-m3l2-o3", "mohaa-aa-m3l2-o4", "mohaa-aa-m3l2-o5"]}},
-{"id": "mohaa-ach-0021", "title": "Moaning Minnies", "desc": "Destroy All Four Nebelwerfers", "points": 6, "toast": "Awful racket, those things. Shame about them. Well, no, it isn't.", "cat": "Allied Assault: Mission 3", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 3", "need": {"all": ["mohaa-aa-m3l3-o2"]}},
-{"id": "mohaa-ach-0022", "title": "Noise Complaint", "desc": "Complete The Nebelwerfer Hunt", "points": 9, "toast": "Peace and quiet restored to the woods. The council thanks you.", "cat": "Allied Assault: Mission 3", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 3, Level 3", "need": {"all": ["mohaa-aa-m3l3-o1", "mohaa-aa-m3l3-o2"]}},
-{"id": "mohaa-ach-0023", "title": "The Longest Day Shift", "desc": "Finish Every Level of Mission 3: Operation Overlord", "points": 16, "toast": "From the waterline to the hedgerows. Sit down, you've earned a brew.", "cat": "Allied Assault: Mission 3", "tier": 1, "camp": "aa", "kind": "mission", "secret": "Complete Mission 3", "need": {"all": ["mohaa-aa-m3l1-o1", "mohaa-aa-m3l1-o2", "mohaa-aa-m3l1-o3", "mohaa-aa-m3l1-o4", "mohaa-aa-m3l1-o5", "mohaa-aa-m3l2-o1", "mohaa-aa-m3l2-o2", "mohaa-aa-m3l2-o3", "mohaa-aa-m3l2-o4", "mohaa-aa-m3l2-o5", "mohaa-aa-m3l3-o1", "mohaa-aa-m3l3-o2"]}},
-{"id": "mohaa-ach-0024", "title": "Pilot Episode", "desc": "Locate the Downed G3 Pilot", "points": 5, "toast": "Parked it in a field, did he? We've all misjudged a landing.", "cat": "Allied Assault: Mission 4", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 4, Level 1", "need": {"all": ["mohaa-aa-m4l1-o1"]}},
-{"id": "mohaa-ach-0025", "title": "Resistance Is Fertile", "desc": "Complete Rendezvous with the Resistance", "points": 9, "toast": "Delivered in one piece, more or less. Signed for by a woman with a very good hat.", "cat": "Allied Assault: Mission 4", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 4, Level 1", "need": {"all": ["mohaa-aa-m4l1-o1", "mohaa-aa-m4l1-o2"]}},
-{"id": "mohaa-ach-0026", "title": "Tigers Who Came to Tea", "desc": "Bomb All Three Tiger Tanks in the Tank Park", "points": 6, "toast": "Big cats. Very big cats. All thoroughly put out.", "cat": "Allied Assault: Mission 4", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 4, Level 2", "need": {"all": ["mohaa-aa-m4l2-o1"]}},
-{"id": "mohaa-ach-0027", "title": "Leaves on the Line", "desc": "Complete Diverting the Enemy", "points": 11, "toast": "We apologise for the delay to your occupation. This is due to a man with explosives.", "cat": "Allied Assault: Mission 4", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 4, Level 2", "need": {"all": ["mohaa-aa-m4l2-o1", "mohaa-aa-m4l2-o2", "mohaa-aa-m4l2-o3", "mohaa-aa-m4l2-o4", "mohaa-aa-m4l2-o5"]}},
-{"id": "mohaa-ach-0028", "title": "Fake News", "desc": "Send the False Communique From the Command Post", "points": 6, "toast": "Your German accent is appalling, but Morse is very forgiving.", "cat": "Allied Assault: Mission 4", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 4, Level 3", "need": {"all": ["mohaa-aa-m4l3-o1"]}},
-{"id": "mohaa-ach-0029", "title": "Manor of Speaking", "desc": "Complete The Command Post", "points": 11, "toast": "Ransacked a stately home and didn't even buy a scone. The National Trust is livid.", "cat": "Allied Assault: Mission 4", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 4, Level 3", "need": {"all": ["mohaa-aa-m4l3-o1", "mohaa-aa-m4l3-o2", "mohaa-aa-m4l3-o3", "mohaa-aa-m4l3-o4", "mohaa-aa-m4l3-o5"]}},
-{"id": "mohaa-ach-0030", "title": "Vive la Nuisance", "desc": "Finish Every Level of Mission 4: Behind Enemy Lines", "points": 16, "toast": "You've been a right pain in the Reich's arse. The Resistance approves.", "cat": "Allied Assault: Mission 4", "tier": 1, "camp": "aa", "kind": "mission", "secret": "Complete Mission 4", "need": {"all": ["mohaa-aa-m4l1-o1", "mohaa-aa-m4l1-o2", "mohaa-aa-m4l2-o1", "mohaa-aa-m4l2-o2", "mohaa-aa-m4l2-o3", "mohaa-aa-m4l2-o4", "mohaa-aa-m4l2-o5", "mohaa-aa-m4l3-o1", "mohaa-aa-m4l3-o2", "mohaa-aa-m4l3-o3", "mohaa-aa-m4l3-o4", "mohaa-aa-m4l3-o5"]}},
-{"id": "mohaa-ach-0031", "title": "Grand Theft Panzer", "desc": "Steal the King Tiger", "points": 7, "toast": "Nearly seventy tonnes of someone else's tank. Good luck parallel parking it.", "cat": "Allied Assault: Mission 5", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 5, Level 1", "need": {"all": ["mohaa-aa-m5l1-o5"]}},
-{"id": "mohaa-ach-0032", "title": "Window Cleaner", "desc": "Complete Sniper's Last Stand", "points": 14, "toast": "Every window, every rooftop, every sodding belfry. Spotless.", "cat": "Allied Assault: Mission 5", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 5, Level 1", "need": {"all": ["mohaa-aa-m5l1-o1", "mohaa-aa-m5l1-o2", "mohaa-aa-m5l1-o3", "mohaa-aa-m5l1-o4", "mohaa-aa-m5l1-o5"]}},
-{"id": "mohaa-ach-0033", "title": "Right of Weight", "desc": "Break Out of Town in the King Tiger", "points": 6, "toast": "Everyone gives way to you. Especially the buildings.", "cat": "Allied Assault: Mission 5", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 5, Level 2", "need": {"all": ["mohaa-aa-m5l2-o1"]}},
-{"id": "mohaa-ach-0034", "title": "No Claims Bonus", "desc": "Complete The Hunt for the King Tiger", "points": 10, "toast": "Drove through a house, a wall and another house. The rental deposit is gone.", "cat": "Allied Assault: Mission 5", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 5, Level 2", "need": {"all": ["mohaa-aa-m5l2-o1", "mohaa-aa-m5l2-o2"]}},
-{"id": "mohaa-ach-0035", "title": "King of the Hill", "desc": "Destroy the Enemy King Tiger at the Bridge", "points": 6, "toast": "The king is dead. Long live whoever's holding the radio.", "cat": "Allied Assault: Mission 5", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 5, Level 3", "need": {"all": ["mohaa-aa-m5l3-o4"]}},
-{"id": "mohaa-ach-0036", "title": "Water Under It", "desc": "Complete The Bridge", "points": 12, "toast": "Bridge still standing. So are you. That's a result.", "cat": "Allied Assault: Mission 5", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 5, Level 3", "need": {"all": ["mohaa-aa-m5l3-o1", "mohaa-aa-m5l3-o2", "mohaa-aa-m5l3-o3", "mohaa-aa-m5l3-o4"]}},
-{"id": "mohaa-ach-0037", "title": "Eye of the Other Tiger", "desc": "Finish Every Level of Mission 5: The Day of the Tiger", "points": 17, "toast": "Rain, rubble and a nicked tank. A proper day out.", "cat": "Allied Assault: Mission 5", "tier": 1, "camp": "aa", "kind": "mission", "secret": "Complete Mission 5", "need": {"all": ["mohaa-aa-m5l1-o1", "mohaa-aa-m5l1-o2", "mohaa-aa-m5l1-o3", "mohaa-aa-m5l1-o4", "mohaa-aa-m5l1-o5", "mohaa-aa-m5l2-o1", "mohaa-aa-m5l2-o2", "mohaa-aa-m5l3-o1", "mohaa-aa-m5l3-o2", "mohaa-aa-m5l3-o3", "mohaa-aa-m5l3-o4"]}},
-{"id": "mohaa-ach-0038", "title": "Flak Jacket Potato", "desc": "Destroy Both 20mm Flak Guns in the Forest", "points": 5, "toast": "Two guns down. Baked, split and seasoned with thermite.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 6, Level 1", "need": {"all": ["mohaa-aa-m6l1-o1"]}},
-{"id": "mohaa-ach-0039", "title": "Not Out of the Woods", "desc": "Complete The Siegfried Forest", "points": 9, "toast": "Snow, pines, snipers. Center Parcs has really gone downhill.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 6, Level 1", "need": {"all": ["mohaa-aa-m6l1-o1", "mohaa-aa-m6l1-o2"]}},
-{"id": "mohaa-ach-0040", "title": "Sturm in a Teacup", "desc": "Steal an StG 44", "points": 6, "toast": "The future of rifles, and it's fallen off the back of a factory.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 6, Level 2", "need": {"all": ["mohaa-aa-m6l2-o3"]}},
-{"id": "mohaa-ach-0041", "title": "Industrial Espionage", "desc": "Complete Die Sturmgewehr", "points": 10, "toast": "Turned up, clocked in, robbed the place, blew it up. Still a better employee than Gary.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 6, Level 2", "need": {"all": ["mohaa-aa-m6l2-o1", "mohaa-aa-m6l2-o2", "mohaa-aa-m6l2-o3", "mohaa-aa-m6l2-o4", "mohaa-aa-m6l2-o5"]}},
-{"id": "mohaa-ach-0042", "title": "Off the Air", "desc": "Plant All Six Explosives in the Radio Command Post", "points": 6, "toast": "We are experiencing technical difficulties. Six of them.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 6, Level 3", "need": {"all": ["mohaa-aa-m6l3-o1"]}},
-{"id": "mohaa-ach-0043", "title": "Radio Silence", "desc": "Complete The Communications Blackout", "points": 9, "toast": "Nothing on any channel. Still better than Saturday night telly.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 6, Level 3", "need": {"all": ["mohaa-aa-m6l3-o1", "mohaa-aa-m6l3-o2"]}},
-{"id": "mohaa-ach-0044", "title": "Meter Reading", "desc": "Cut the Power to the Fences", "points": 5, "toast": "Just here about the electric. Won't be a minute.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 6, Level 4", "need": {"all": ["mohaa-aa-m6l4-o2"]}},
-{"id": "mohaa-ach-0045", "title": "Rail Replacement Service", "desc": "Complete The Schmerzen Express", "points": 9, "toast": "On time, unticketed and heavily armed. Try fining you.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 6, Level 4", "need": {"all": ["mohaa-aa-m6l4-o1", "mohaa-aa-m6l4-o2", "mohaa-aa-m6l4-o3"]}},
-{"id": "mohaa-ach-0046", "title": "Smell of Gas", "desc": "Plant the Explosives Inside Fort Schmerzen", "points": 8, "toast": "Do not strike a match, flick a switch or phone from inside the building.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 6, Level 5", "need": {"all": ["mohaa-aa-m6l5-o3"]}},
-{"id": "mohaa-ach-0047", "title": "Fort Knocked", "desc": "Complete Storming Fort Schmerzen", "points": 11, "toast": "They built it to last a thousand years. Bit optimistic.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 6, Level 5", "need": {"all": ["mohaa-aa-m6l5-o1", "mohaa-aa-m6l5-o2", "mohaa-aa-m6l5-o3", "mohaa-aa-m6l5-o4"]}},
-{"id": "mohaa-ach-0048", "title": "Schmerzen Burn", "desc": "Finish Every Level of Mission 6: The Return to Schmerzen", "points": 21, "toast": "Schmerzen is German for pain. Theirs, as it turned out.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "mission", "secret": "Complete Mission 6", "need": {"all": ["mohaa-aa-m6l1-o1", "mohaa-aa-m6l1-o2", "mohaa-aa-m6l2-o1", "mohaa-aa-m6l2-o2", "mohaa-aa-m6l2-o3", "mohaa-aa-m6l2-o4", "mohaa-aa-m6l2-o5", "mohaa-aa-m6l3-o1", "mohaa-aa-m6l3-o2", "mohaa-aa-m6l4-o1", "mohaa-aa-m6l4-o2", "mohaa-aa-m6l4-o3", "mohaa-aa-m6l5-o1", "mohaa-aa-m6l5-o2", "mohaa-aa-m6l5-o3", "mohaa-aa-m6l5-o4"]}},
-{"id": "mohaa-ach-0049", "title": "Hanging Around", "desc": "Cut Free of the Parachute and Clear the Farm", "points": 3, "toast": "Textbook landing, if the textbook was about getting stuck on things.", "cat": "Spearhead: Mission 1", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 1", "need": {"all": ["mohaa-sh-m1l1-o1"]}},
-{"id": "mohaa-ach-0050", "title": "Bienvenue, Mind the Flak", "desc": "Complete Welcome to France", "points": 5, "toast": "Passport control was heavily armed, but you got through.", "cat": "Spearhead: Mission 1", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 1, Level 1", "need": {"all": ["mohaa-sh-m1l1-o1", "mohaa-sh-m1l1-o2", "mohaa-sh-m1l1-o3"]}},
-{"id": "mohaa-ach-0051", "title": "Double Barrelled", "desc": "Destroy Both Artillery Positions", "points": 3, "toast": "Two big guns, two bigger bangs. Symmetry's a beautiful thing.", "cat": "Spearhead: Mission 1", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 2", "need": {"all": ["mohaa-sh-m1l2-o2"]}},
-{"id": "mohaa-ach-0052", "title": "Causeway for Concern", "desc": "Complete The Causeway", "points": 6, "toast": "Wet socks, dry powder. Could be worse.", "cat": "Spearhead: Mission 1", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 1, Level 2", "need": {"all": ["mohaa-sh-m1l2-o1", "mohaa-sh-m1l2-o2", "mohaa-sh-m1l2-o3"]}},
-{"id": "mohaa-ach-0053", "title": "A Bridge Too Few", "desc": "Charge the Weapons Dump and Blow the Bridge", "points": 3, "toast": "Nobody's crossing that without a snorkel.", "cat": "Spearhead: Mission 1", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 3", "need": {"all": ["mohaa-sh-m1l3-o4"]}},
-{"id": "mohaa-ach-0054", "title": "The Grass Is Browner", "desc": "Complete The Other Side of the River", "points": 6, "toast": "The other side of the river turned out to be exactly as bad as this side.", "cat": "Spearhead: Mission 1", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 1, Level 3", "need": {"all": ["mohaa-sh-m1l3-o1", "mohaa-sh-m1l3-o2", "mohaa-sh-m1l3-o3", "mohaa-sh-m1l3-o4"]}},
-{"id": "mohaa-ach-0055", "title": "Drop In Any Time", "desc": "Finish Every Level of Mission 1: Operation Overlord and Earn the France and Germany Star", "points": 8, "toast": "You fell into France and France has not recovered.", "cat": "Spearhead: Mission 1", "tier": 2, "camp": "sh", "kind": "mission", "secret": "Complete Mission 1", "need": {"all": ["mohaa-sh-m1l1-o1", "mohaa-sh-m1l1-o2", "mohaa-sh-m1l1-o3", "mohaa-sh-m1l2-o1", "mohaa-sh-m1l2-o2", "mohaa-sh-m1l2-o3", "mohaa-sh-m1l3-o1", "mohaa-sh-m1l3-o2", "mohaa-sh-m1l3-o3", "mohaa-sh-m1l3-o4"]}},
-{"id": "mohaa-ach-0056", "title": "Panzer Division, Subtraction", "desc": "Take Out the Panzer in the Woods", "points": 3, "toast": "One fewer. That's just maths.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 1", "need": {"all": ["mohaa-sh-m2l1-o1"]}},
-{"id": "mohaa-ach-0057", "title": "Teddy Bears' Panic", "desc": "Complete Into the Woods", "points": 6, "toast": "If you go down to the woods today, take a submachine gun.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 2, Level 1", "need": {"all": ["mohaa-sh-m2l1-o1", "mohaa-sh-m2l1-o2", "mohaa-sh-m2l1-o3"]}},
-{"id": "mohaa-ach-0058", "title": "Removal Van", "desc": "Shoot Your Way Out of the Camp by Truck", "points": 3, "toast": "Full load, no receipt, several complaints from the previous owners.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 2", "need": {"all": ["mohaa-sh-m2l2-o1"]}},
-{"id": "mohaa-ach-0059", "title": "No Motorbike Required", "desc": "Complete The Greatest Escape", "points": 6, "toast": "Steve McQueen needed a fence. You just needed more ammunition.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 2, Level 2", "need": {"all": ["mohaa-sh-m2l2-o1", "mohaa-sh-m2l2-o2"]}},
-{"id": "mohaa-ach-0060", "title": "Doctor Will See You Now", "desc": "Bring the Medic Back to the Wounded Captain", "points": 3, "toast": "Fastest anyone's ever been seen on a bank holiday.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 3", "need": {"all": ["mohaa-sh-m2l3-o2"]}},
-{"id": "mohaa-ach-0061", "title": "Foxhole Enthusiast", "desc": "Complete A Night in Hell", "points": 6, "toast": "Cold, loud, no sleep. Basically camping.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 2, Level 3", "need": {"all": ["mohaa-sh-m2l3-o1", "mohaa-sh-m2l3-o2", "mohaa-sh-m2l3-o3"]}},
-{"id": "mohaa-ach-0062", "title": "Stuka on You", "desc": "Shoot Down the Stuka", "points": 3, "toast": "That siren sounds much better going the other way.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 4", "need": {"all": ["mohaa-sh-m2l4-o4"]}},
-{"id": "mohaa-ach-0063", "title": "Boxing Day Come Early", "desc": "Complete What Comes Around...", "points": 6, "toast": "You kept the receipt and returned everything they gave you. With interest.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 2, Level 4", "need": {"all": ["mohaa-sh-m2l4-o1", "mohaa-sh-m2l4-o2", "mohaa-sh-m2l4-o3", "mohaa-sh-m2l4-o4"]}},
-{"id": "mohaa-ach-0064", "title": "White Christmas, Red Hands", "desc": "Finish Every Level of Mission 2: The Ardennes Forest and Earn the Belgian Croix de Guerre", "points": 9, "toast": "No turkey, no crackers, no heating. Merry bloody Christmas.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "mission", "secret": "Complete Mission 2", "need": {"all": ["mohaa-sh-m2l1-o1", "mohaa-sh-m2l1-o2", "mohaa-sh-m2l1-o3", "mohaa-sh-m2l2-o1", "mohaa-sh-m2l2-o2", "mohaa-sh-m2l3-o1", "mohaa-sh-m2l3-o2", "mohaa-sh-m2l3-o3", "mohaa-sh-m2l4-o1", "mohaa-sh-m2l4-o2", "mohaa-sh-m2l4-o3", "mohaa-sh-m2l4-o4"]}},
-{"id": "mohaa-ach-0065", "title": "Paper Reich", "desc": "Take the Documents From the Chancellery", "points": 3, "toast": "They always did love their paperwork. Yours now.", "cat": "Spearhead: Mission 3", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 1", "need": {"all": ["mohaa-sh-m3l1-o3"]}},
-{"id": "mohaa-ach-0066", "title": "Trust Issues", "desc": "Complete A Traitor Amongst Us", "points": 6, "toast": "Borrowed uniform, borrowed rifle, borrowed time. All returned in poor condition.", "cat": "Spearhead: Mission 3", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 3, Level 1", "need": {"all": ["mohaa-sh-m3l1-o1", "mohaa-sh-m3l1-o2", "mohaa-sh-m3l1-o3", "mohaa-sh-m3l1-o4"]}},
-{"id": "mohaa-ach-0067", "title": "T-34 Two", "desc": "Hold the Bridge in the T-34", "points": 3, "toast": "They kept coming. You kept being in the way, in several tonnes of Soviet steel.", "cat": "Spearhead: Mission 3", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 2", "need": {"all": ["mohaa-sh-m3l2-o3"]}},
-{"id": "mohaa-ach-0068", "title": "Fall of the Roaming Empire", "desc": "Complete The Empire Falls", "points": 7, "toast": "That's that, then. Somebody fetch the vodka.", "cat": "Spearhead: Mission 3", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 3, Level 2", "need": {"all": ["mohaa-sh-m3l2-o1", "mohaa-sh-m3l2-o2", "mohaa-sh-m3l2-o3"]}},
-{"id": "mohaa-ach-0069", "title": "Berlin Wallop", "desc": "Finish Every Level of Mission 3: Road to Berlin and Earn the Medal for the Capture of Berlin", "points": 9, "toast": "End of the road. The road is also mostly on fire.", "cat": "Spearhead: Mission 3", "tier": 2, "camp": "sh", "kind": "mission", "secret": "Complete Mission 3", "need": {"all": ["mohaa-sh-m3l1-o1", "mohaa-sh-m3l1-o2", "mohaa-sh-m3l1-o3", "mohaa-sh-m3l1-o4", "mohaa-sh-m3l2-o1", "mohaa-sh-m3l2-o2", "mohaa-sh-m3l2-o3"]}},
-{"id": "mohaa-ach-0070", "title": "Tip of the Spear", "desc": "Complete the Spearhead Campaign", "points": 15, "toast": "Normandy, Bastogne, Berlin. That's one hell of a set of holiday snaps, Sergeant.", "cat": "Spearhead: Campaign", "tier": 2, "camp": "sh", "kind": "campaign", "secret": "", "need": {"all": ["mohaa-sh-m1l1-o1", "mohaa-sh-m1l1-o2", "mohaa-sh-m1l1-o3", "mohaa-sh-m1l2-o1", "mohaa-sh-m1l2-o2", "mohaa-sh-m1l2-o3", "mohaa-sh-m1l3-o1", "mohaa-sh-m1l3-o2", "mohaa-sh-m1l3-o3", "mohaa-sh-m1l3-o4", "mohaa-sh-m2l1-o1", "mohaa-sh-m2l1-o2", "mohaa-sh-m2l1-o3", "mohaa-sh-m2l2-o1", "mohaa-sh-m2l2-o2", "mohaa-sh-m2l3-o1", "mohaa-sh-m2l3-o2", "mohaa-sh-m2l3-o3", "mohaa-sh-m2l4-o1", "mohaa-sh-m2l4-o2", "mohaa-sh-m2l4-o3", "mohaa-sh-m2l4-o4", "mohaa-sh-m3l1-o1", "mohaa-sh-m3l1-o2", "mohaa-sh-m3l1-o3", "mohaa-sh-m3l1-o4", "mohaa-sh-m3l2-o1", "mohaa-sh-m3l2-o2", "mohaa-sh-m3l2-o3"]}},
-{"id": "mohaa-ach-0071", "title": "Three Little Transmitters", "desc": "Destroy All Three Enemy Radios", "points": 3, "toast": "Hello? Hello? You're breaking up. Literally.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 1", "need": {"all": ["mohaa-bt-m1l1-o4"]}},
-{"id": "mohaa-ach-0072", "title": "Pass Agg", "desc": "Complete Battle of Kasserine Pass I", "points": 5, "toast": "You've passed. With distinction, and a light concussion.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 1, Level 1", "need": {"all": ["mohaa-bt-m1l1-o1", "mohaa-bt-m1l1-o2", "mohaa-bt-m1l1-o3", "mohaa-bt-m1l1-o4", "mohaa-bt-m1l1-o5"]}},
-{"id": "mohaa-ach-0073", "title": "Mine, All Mine", "desc": "Escort the Minesweeping Tank", "points": 3, "toast": "Walk where he walks. Not where he hasn't. Simple, really.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 2", "need": {"all": ["mohaa-bt-m1l2-o2"]}},
-{"id": "mohaa-ach-0074", "title": "Second Pass", "desc": "Complete Battle of Kasserine Pass II", "points": 6, "toast": "Went back for another go, like a man at a carvery.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 1, Level 2", "need": {"all": ["mohaa-bt-m1l2-o1", "mohaa-bt-m1l2-o2", "mohaa-bt-m1l2-o3", "mohaa-bt-m1l2-o4"]}},
-{"id": "mohaa-ach-0075", "title": "Get Out of Jail, Tea", "desc": "Free the Three British Prisoners", "points": 3, "toast": "First words after months inside: \"Is the kettle on?\"", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 3", "need": {"all": ["mohaa-bt-m1l3-o2"]}},
-{"id": "mohaa-ach-0076", "title": "Canal Plus", "desc": "Complete Bizerte Canal", "points": 6, "toast": "Lovely waterfront property. Needs a little work now, admittedly.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 1, Level 3", "need": {"all": ["mohaa-bt-m1l3-o1", "mohaa-bt-m1l3-o2", "mohaa-bt-m1l3-o3", "mohaa-bt-m1l3-o4", "mohaa-bt-m1l3-o5"]}},
-{"id": "mohaa-ach-0077", "title": "Engine Trouble", "desc": "Set the Charges in the Freighter's Engine Room", "points": 3, "toast": "There's your problem, mate. Bloody great bomb in it.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 4", "need": {"all": ["mohaa-bt-m1l4-o3"]}},
-{"id": "mohaa-ach-0078", "title": "Any Port in a Storm", "desc": "Complete Bizerte Port", "points": 6, "toast": "And you were the storm. Bit dramatic, but it's true.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 1, Level 4", "need": {"all": ["mohaa-bt-m1l4-o1", "mohaa-bt-m1l4-o2", "mohaa-bt-m1l4-o3", "mohaa-bt-m1l4-o4"]}},
-{"id": "mohaa-ach-0079", "title": "Tunisia Sandwich", "desc": "Finish Every Level of Mission 1: Operation Torch and Earn the Africa Star", "points": 9, "toast": "Sand in the rifle, sand in the tea, sand in the sandwiches. Clue's in the name.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "mission", "secret": "Complete Mission 1", "need": {"all": ["mohaa-bt-m1l1-o1", "mohaa-bt-m1l1-o2", "mohaa-bt-m1l1-o3", "mohaa-bt-m1l1-o4", "mohaa-bt-m1l1-o5", "mohaa-bt-m1l2-o1", "mohaa-bt-m1l2-o2", "mohaa-bt-m1l2-o3", "mohaa-bt-m1l2-o4", "mohaa-bt-m1l3-o1", "mohaa-bt-m1l3-o2", "mohaa-bt-m1l3-o3", "mohaa-bt-m1l3-o4", "mohaa-bt-m1l3-o5", "mohaa-bt-m1l4-o1", "mohaa-bt-m1l4-o2", "mohaa-bt-m1l4-o3", "mohaa-bt-m1l4-o4"]}},
-{"id": "mohaa-ach-0080", "title": "Anti-Anti-Aircraft", "desc": "Destroy All Six Anti-Aircraft Guns", "points": 3, "toast": "The skies are clear. A bit late for your glider, but it's the thought.", "cat": "Breakthrough: Mission 2", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 1", "need": {"all": ["mohaa-bt-m2l1-o1"]}},
-{"id": "mohaa-ach-0081", "title": "When in Roam", "desc": "Complete Welcome to Italy", "points": 6, "toast": "No engine, no runway, no luggage. Budget airlines were taking notes.", "cat": "Breakthrough: Mission 2", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 2, Level 1", "need": {"all": ["mohaa-bt-m2l1-o1", "mohaa-bt-m2l1-o2", "mohaa-bt-m2l1-o3"]}},
-{"id": "mohaa-ach-0082", "title": "Pre-Flight Checks", "desc": "Sabotage All Four Italian Fighters", "points": 3, "toast": "Wings: on. Engine: present. Large explosive: also present.", "cat": "Breakthrough: Mission 2", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 2", "need": {"all": ["mohaa-bt-m2l2-o3"]}},
-{"id": "mohaa-ach-0083", "title": "Terminal Three", "desc": "Complete The Airfield of Caltagirone", "points": 6, "toast": "Security was a nightmare. You were the nightmare.", "cat": "Breakthrough: Mission 2", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 2, Level 2", "need": {"all": ["mohaa-bt-m2l2-o1", "mohaa-bt-m2l2-o2", "mohaa-bt-m2l2-o3", "mohaa-bt-m2l2-o4", "mohaa-bt-m2l2-o5"]}},
-{"id": "mohaa-ach-0084", "title": "Nine Tank Night", "desc": "Repel All Nine Tanks at Gela", "points": 3, "toast": "Nine of them, one of you and a wall doing its best.", "cat": "Breakthrough: Mission 2", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 3", "need": {"all": ["mohaa-bt-m2l3-o4"]}},
-{"id": "mohaa-ach-0085", "title": "Gelato Later", "desc": "Complete Gela", "points": 6, "toast": "Seaside town, no ice cream. Absolute disgrace of a holiday.", "cat": "Breakthrough: Mission 2", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 2, Level 3", "need": {"all": ["mohaa-bt-m2l3-o1", "mohaa-bt-m2l3-o2", "mohaa-bt-m2l3-o3", "mohaa-bt-m2l3-o4"]}},
-{"id": "mohaa-ach-0086", "title": "Husky Voice", "desc": "Finish Every Level of Mission 2: Operation Husky and Earn the Distinguished Flying Cross", "points": 9, "toast": "All that shouting over gunfire. Have a lozenge.", "cat": "Breakthrough: Mission 2", "tier": 2, "camp": "bt", "kind": "mission", "secret": "Complete Mission 2", "need": {"all": ["mohaa-bt-m2l1-o1", "mohaa-bt-m2l1-o2", "mohaa-bt-m2l1-o3", "mohaa-bt-m2l2-o1", "mohaa-bt-m2l2-o2", "mohaa-bt-m2l2-o3", "mohaa-bt-m2l2-o4", "mohaa-bt-m2l2-o5", "mohaa-bt-m2l3-o1", "mohaa-bt-m2l3-o2", "mohaa-bt-m2l3-o3", "mohaa-bt-m2l3-o4"]}},
-{"id": "mohaa-ach-0087", "title": "Hide and Shriek", "desc": "Eliminate the Three Courtyard Snipers", "points": 3, "toast": "Found you, found you, and found you. Best of seven?", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 1", "need": {"all": ["mohaa-bt-m3l1-o3"]}},
-{"id": "mohaa-ach-0088", "title": "Casino Loyale", "desc": "Complete Monte Cassino I", "points": 6, "toast": "The house always wins. This time the house had no roof.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 3, Level 1", "need": {"all": ["mohaa-bt-m3l1-o1", "mohaa-bt-m3l1-o2", "mohaa-bt-m3l1-o3", "mohaa-bt-m3l1-o4", "mohaa-bt-m3l1-o5"]}},
-{"id": "mohaa-ach-0089", "title": "Stay of Execution", "desc": "Stop the Executioner", "points": 3, "toast": "Appeal granted, with immediate effect and extreme prejudice.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 2", "need": {"all": ["mohaa-bt-m3l2-o3"]}},
-{"id": "mohaa-ach-0090", "title": "Double or Nothing", "desc": "Complete Monte Cassino II", "points": 6, "toast": "Went back to the Cassino and left ahead. Statistically unheard of.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 3, Level 2", "need": {"all": ["mohaa-bt-m3l2-o1", "mohaa-bt-m3l2-o2", "mohaa-bt-m3l2-o3", "mohaa-bt-m3l2-o4"]}},
-{"id": "mohaa-ach-0091", "title": "Mind the Gun", "desc": "Silence the Railway Guns", "points": 3, "toast": "This service has been cancelled. Permanently.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 3", "need": {"all": ["mohaa-bt-m3l3-o3"]}},
-{"id": "mohaa-ach-0092", "title": "Anzio Pants", "desc": "Complete Anzio", "points": 6, "toast": "Can't sit still, that lad. To be fair, people kept shooting at the chairs.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 3, Level 3", "need": {"all": ["mohaa-bt-m3l3-o1", "mohaa-bt-m3l3-o2", "mohaa-bt-m3l3-o3", "mohaa-bt-m3l3-o4"]}},
-{"id": "mohaa-ach-0093", "title": "Castle Doctrine", "desc": "Break Into the Castle on Monte Battaglia", "points": 3, "toast": "Knock knock. Who's there? Grenade. Grenade who? Exactly.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 4", "need": {"all": ["mohaa-bt-m3l4-o5"]}},
-{"id": "mohaa-ach-0094", "title": "Hill of Beings", "desc": "Complete Monte Battaglia", "points": 7, "toast": "You climbed it, you held it, you're never taking the stairs again.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 3, Level 4", "need": {"all": ["mohaa-bt-m3l4-o1", "mohaa-bt-m3l4-o2", "mohaa-bt-m3l4-o3", "mohaa-bt-m3l4-o4", "mohaa-bt-m3l4-o5", "mohaa-bt-m3l4-o6"]}},
-{"id": "mohaa-ach-0095", "title": "Peak Performance", "desc": "Finish Every Level of Mission 3: Battle Mountain and Earn the Air Medal", "points": 10, "toast": "Every hill in Italy was somebody's bloody fortress.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "mission", "secret": "Complete Mission 3", "need": {"all": ["mohaa-bt-m3l1-o1", "mohaa-bt-m3l1-o2", "mohaa-bt-m3l1-o3", "mohaa-bt-m3l1-o4", "mohaa-bt-m3l1-o5", "mohaa-bt-m3l2-o1", "mohaa-bt-m3l2-o2", "mohaa-bt-m3l2-o3", "mohaa-bt-m3l2-o4", "mohaa-bt-m3l3-o1", "mohaa-bt-m3l3-o2", "mohaa-bt-m3l3-o3", "mohaa-bt-m3l3-o4", "mohaa-bt-m3l4-o1", "mohaa-bt-m3l4-o2", "mohaa-bt-m3l4-o3", "mohaa-bt-m3l4-o4", "mohaa-bt-m3l4-o5", "mohaa-bt-m3l4-o6"]}},
-{"id": "mohaa-ach-0096", "title": "Breaking and Entering", "desc": "Complete the Breakthrough Campaign", "points": 20, "toast": "Tunisia to the top of Italy, mostly uphill and entirely under fire. Your knees must be shot, Baker.", "cat": "Breakthrough: Campaign", "tier": 2, "camp": "bt", "kind": "campaign", "secret": "", "need": {"all": ["mohaa-bt-m1l1-o1", "mohaa-bt-m1l1-o2", "mohaa-bt-m1l1-o3", "mohaa-bt-m1l1-o4", "mohaa-bt-m1l1-o5", "mohaa-bt-m1l2-o1", "mohaa-bt-m1l2-o2", "mohaa-bt-m1l2-o3", "mohaa-bt-m1l2-o4", "mohaa-bt-m1l3-o1", "mohaa-bt-m1l3-o2", "mohaa-bt-m1l3-o3", "mohaa-bt-m1l3-o4", "mohaa-bt-m1l3-o5", "mohaa-bt-m1l4-o1", "mohaa-bt-m1l4-o2", "mohaa-bt-m1l4-o3", "mohaa-bt-m1l4-o4", "mohaa-bt-m2l1-o1", "mohaa-bt-m2l1-o2", "mohaa-bt-m2l1-o3", "mohaa-bt-m2l2-o1", "mohaa-bt-m2l2-o2", "mohaa-bt-m2l2-o3", "mohaa-bt-m2l2-o4", "mohaa-bt-m2l2-o5", "mohaa-bt-m2l3-o1", "mohaa-bt-m2l3-o2", "mohaa-bt-m2l3-o3", "mohaa-bt-m2l3-o4", "mohaa-bt-m3l1-o1", "mohaa-bt-m3l1-o2", "mohaa-bt-m3l1-o3", "mohaa-bt-m3l1-o4", "mohaa-bt-m3l1-o5", "mohaa-bt-m3l2-o1", "mohaa-bt-m3l2-o2", "mohaa-bt-m3l2-o3", "mohaa-bt-m3l2-o4", "mohaa-bt-m3l3-o1", "mohaa-bt-m3l3-o2", "mohaa-bt-m3l3-o3", "mohaa-bt-m3l3-o4", "mohaa-bt-m3l4-o1", "mohaa-bt-m3l4-o2", "mohaa-bt-m3l4-o3", "mohaa-bt-m3l4-o4", "mohaa-bt-m3l4-o5", "mohaa-bt-m3l4-o6"]}},
-{"id": "mohaa-ach-0097", "title": "Jury Service", "desc": "Earn the Legion of Merit", "points": 8, "toast": "You could have walked past. You didn't. Good lad.", "cat": "Medals", "tier": 2, "camp": "aa", "kind": "medal", "secret": "Earn the Hidden-Objective Medal in Mission 1, Level 2", "need": {"all": ["mohaa-medal-legion-of-merit"]}},
-{"id": "mohaa-ach-0098", "title": "Women, Children and Paperwork First", "desc": "Earn the Norwegian War Cross with Sword", "points": 8, "toast": "Fished out before she went down. Dry as a bone, just like the contents.", "cat": "Medals", "tier": 2, "camp": "aa", "kind": "medal", "secret": "Earn the Hidden-Objective Medal in Mission 2, Level 2", "need": {"all": ["mohaa-medal-norwegian-war-cross"]}},
-{"id": "mohaa-ach-0099", "title": "Conduct Unbecoming a Garage", "desc": "Earn the Good Conduct Medal", "points": 10, "toast": "Blew up two priceless prototypes and got a medal for good behaviour. Sensational scenes.", "cat": "Medals", "tier": 2, "camp": "aa", "kind": "medal", "secret": "Earn the Hidden-Objective Medal in Mission 4, Level 3", "need": {"all": ["mohaa-medal-good-conduct"]}},
-{"id": "mohaa-ach-0100", "title": "No Crew Left Behind", "desc": "Earn the Distinguished Service Medal", "points": 14, "toast": "All three, not a scratch. Well, several scratches. But all three.", "cat": "Medals", "tier": 2, "camp": "aa", "kind": "medal", "secret": "Earn the Hidden-Objective Medal in Mission 5, Level 1", "need": {"all": ["mohaa-medal-distinguished-service-medal"]}},
-{"id": "mohaa-ach-0101", "title": "Overwatch and Learn", "desc": "Earn the Army Commendation Medal", "points": 12, "toast": "They walked in because you didn't blink. Somebody owes you a pint. Several somebodies.", "cat": "Medals", "tier": 2, "camp": "aa", "kind": "medal", "secret": "Earn the Hidden-Objective Medal in Mission 6, Level 5", "need": {"all": ["mohaa-medal-army-commendation"]}},
-{"id": "mohaa-ach-0102", "title": "Chest Full of Tin", "desc": "Earn All Five Hidden-Objective Medals in Allied Assault", "points": 12, "toast": "You clank when you walk now. Stealth missions are officially over.", "cat": "Medals", "tier": 2, "camp": "aa", "kind": "medalset", "secret": "", "need": {"all": ["mohaa-medal-legion-of-merit", "mohaa-medal-norwegian-war-cross", "mohaa-medal-good-conduct", "mohaa-medal-distinguished-service-medal", "mohaa-medal-army-commendation"]}},
-{"id": "mohaa-ach-0103", "title": "Basic Training Wheels", "desc": "Finish Allied Assault on Easy or Higher", "points": 5, "toast": "Easy? Nobody's judging. All right, one person's judging.", "cat": "Difficulty", "tier": 2, "camp": "aa", "kind": "difficulty", "secret": "", "need": {"grade": {"mohaa-diff-aa": 1}}},
-{"id": "mohaa-ach-0104", "title": "Medium Rare Courage", "desc": "Finish Allied Assault on Medium or Higher", "points": 12, "toast": "Not too tough, not too tender. Served with a side of shrapnel.", "cat": "Difficulty", "tier": 2, "camp": "aa", "kind": "difficulty", "secret": "", "need": {"grade": {"mohaa-diff-aa": 2}}},
-{"id": "mohaa-ach-0105", "title": "Hard Tack", "desc": "Finish Allied Assault on Hard", "points": 25, "toast": "The snipers could see through walls, trees and probably time. You won anyway, you magnificent lunatic.", "cat": "Difficulty", "tier": 2, "camp": "aa", "kind": "difficulty", "secret": "", "need": {"grade": {"mohaa-diff-aa": 3}}},
-{"id": "mohaa-ach-0106", "title": "Blunt End of the Spear", "desc": "Finish Spearhead on Easy or Higher", "points": 4, "toast": "It still counts. Even the soft end's a bit pointy.", "cat": "Difficulty", "tier": 2, "camp": "sh", "kind": "difficulty", "secret": "", "need": {"grade": {"mohaa-diff-sh": 1}}},
-{"id": "mohaa-ach-0107", "title": "Middle of the Shaft", "desc": "Finish Spearhead on Medium or Higher", "points": 9, "toast": "A solid, respectable showing. That title was funnier in my head.", "cat": "Difficulty", "tier": 2, "camp": "sh", "kind": "difficulty", "secret": "", "need": {"grade": {"mohaa-diff-sh": 2}}},
-{"id": "mohaa-ach-0108", "title": "Bastogne Unturned", "desc": "Finish Spearhead on Hard", "points": 18, "toast": "Hardest setting, coldest winter, worst Christmas. Nothing left to prove.", "cat": "Difficulty", "tier": 2, "camp": "sh", "kind": "difficulty", "secret": "", "need": {"grade": {"mohaa-diff-sh": 3}}},
-{"id": "mohaa-ach-0109", "title": "Light Breakthrough", "desc": "Finish Breakthrough on Easy or Higher", "points": 4, "toast": "A gentle knock at the door, politely answered.", "cat": "Difficulty", "tier": 2, "camp": "bt", "kind": "difficulty", "secret": "", "need": {"grade": {"mohaa-diff-bt": 1}}},
-{"id": "mohaa-ach-0110", "title": "Breakthrough Tea", "desc": "Finish Breakthrough on Medium or Higher", "points": 10, "toast": "Bit of effort, bit of a sweat, nice sit down after.", "cat": "Difficulty", "tier": 2, "camp": "bt", "kind": "difficulty", "secret": "", "need": {"grade": {"mohaa-diff-bt": 2}}},
-{"id": "mohaa-ach-0111", "title": "Breaking Hard", "desc": "Finish Breakthrough on Hard", "points": 20, "toast": "Every tank, every bunker, every bloody hill, on Hard. You need a lie down and possibly a therapist.", "cat": "Difficulty", "tier": 2, "camp": "bt", "kind": "difficulty", "secret": "", "need": {"grade": {"mohaa-diff-bt": 3}}},
-{"id": "mohaa-ach-0112", "title": "The Hard Way, Three Ways", "desc": "Finish All Three Campaigns on Hard", "points": 20, "toast": "Three campaigns, no mercy, no excuses. Put the kettle on, General.", "cat": "Difficulty", "tier": 2, "camp": "", "kind": "difficultyset", "secret": "", "need": {"grade": {"mohaa-diff-aa": 3, "mohaa-diff-sh": 3, "mohaa-diff-bt": 3}}},
-{"id": "mohaa-ach-0113", "title": "Mission Accomplished, Lieutenant", "desc": "Complete the Allied Assault Story", "points": 100, "toast": "Arzew to Schmerzen, start to finish, and not once did anyone say thank you. So: thank you. Roll the credits, Mike.", "cat": "The Finish", "tier": 1, "camp": "aa", "kind": "finish", "secret": "", "need": {"all": ["mohaa-aa-m1l1-o1", "mohaa-aa-m1l1-o2", "mohaa-aa-m1l2-o1", "mohaa-aa-m1l2-o2", "mohaa-aa-m1l2-o3", "mohaa-aa-m1l2-o4", "mohaa-aa-m1l3-o1", "mohaa-aa-m1l3-o2", "mohaa-aa-m1l3-o3", "mohaa-aa-m1l3-o4", "mohaa-aa-m1l4-o1", "mohaa-aa-m1l4-o2", "mohaa-aa-m1l4-o3", "mohaa-aa-m1l4-o4", "mohaa-aa-m1l4-o5", "mohaa-aa-m2l1-o1", "mohaa-aa-m2l1-o2", "mohaa-aa-m2l1-o3", "mohaa-aa-m2l2-o1", "mohaa-aa-m2l2-o2", "mohaa-aa-m2l2-o3", "mohaa-aa-m2l2-o4", "mohaa-aa-m2l2-o5", "mohaa-aa-m2l3-o1", "mohaa-aa-m2l3-o2", "mohaa-aa-m3l1-o1", "mohaa-aa-m3l1-o2", "mohaa-aa-m3l1-o3", "mohaa-aa-m3l1-o4", "mohaa-aa-m3l1-o5", "mohaa-aa-m3l2-o1", "mohaa-aa-m3l2-o2", "mohaa-aa-m3l2-o3", "mohaa-aa-m3l2-o4", "mohaa-aa-m3l2-o5", "mohaa-aa-m3l3-o1", "mohaa-aa-m3l3-o2", "mohaa-aa-m4l1-o1", "mohaa-aa-m4l1-o2", "mohaa-aa-m4l2-o1", "mohaa-aa-m4l2-o2", "mohaa-aa-m4l2-o3", "mohaa-aa-m4l2-o4", "mohaa-aa-m4l2-o5", "mohaa-aa-m4l3-o1", "mohaa-aa-m4l3-o2", "mohaa-aa-m4l3-o3", "mohaa-aa-m4l3-o4", "mohaa-aa-m4l3-o5", "mohaa-aa-m5l1-o1", "mohaa-aa-m5l1-o2", "mohaa-aa-m5l1-o3", "mohaa-aa-m5l1-o4", "mohaa-aa-m5l1-o5", "mohaa-aa-m5l2-o1", "mohaa-aa-m5l2-o2", "mohaa-aa-m5l3-o1", "mohaa-aa-m5l3-o2", "mohaa-aa-m5l3-o3", "mohaa-aa-m5l3-o4", "mohaa-aa-m6l1-o1", "mohaa-aa-m6l1-o2", "mohaa-aa-m6l2-o1", "mohaa-aa-m6l2-o2", "mohaa-aa-m6l2-o3", "mohaa-aa-m6l2-o4", "mohaa-aa-m6l2-o5", "mohaa-aa-m6l3-o1", "mohaa-aa-m6l3-o2", "mohaa-aa-m6l4-o1", "mohaa-aa-m6l4-o2", "mohaa-aa-m6l4-o3", "mohaa-aa-m6l5-o1", "mohaa-aa-m6l5-o2", "mohaa-aa-m6l5-o3", "mohaa-aa-m6l5-o4"]}}
+{"id": "mohaa-ach-0001", "title": "Borrowed Thunder", "desc": "Hold Off the Village Reinforcements With the MG42", "points": 5, "toast": "Their gun, their ammo, their problem. Lovely bit of recycling.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 1", "req": ["mohaa-aa-m1l1-o2"]},
+{"id": "mohaa-ach-0002", "title": "Lead On, Then", "desc": "Complete Rangers Lead the Way", "points": 8, "toast": "Rangers lead the way. The rest of the Rangers, meanwhile, seem to have wandered off.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 1, Level 1", "req": ["mohaa-aa-m1l1-o1", "mohaa-aa-m1l1-o2"]},
+{"id": "mohaa-ach-0003", "title": "Who Dares Gets Nicked", "desc": "Rescue the SAS Agent From the Fortress", "points": 6, "toast": "Elite special forces, that one. Needed a lift home, mind.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 2", "req": ["mohaa-aa-m1l2-o1"]},
+{"id": "mohaa-ach-0004", "title": "Two for the Road", "desc": "Complete The Rescue Mission", "points": 9, "toast": "In quietly, out loudly. The traditional British-American compromise.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 1, Level 2", "req": ["mohaa-aa-m1l2-o1", "mohaa-aa-m1l2-o2", "mohaa-aa-m1l2-o3", "mohaa-aa-m1l2-o4"]},
+{"id": "mohaa-ach-0005", "title": "Tanks for Nothing", "desc": "Bomb All Four Tanks in the Motorpool", "points": 5, "toast": "Four tanks, four bombs, no change given.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 3", "req": ["mohaa-aa-m1l3-o2"]},
+{"id": "mohaa-ach-0006", "title": "Failed Its MOT", "desc": "Complete Sabotage the Motorpool", "points": 9, "toast": "Not one roadworthy vehicle left on the premises. The paperwork will be horrendous.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 1, Level 3", "req": ["mohaa-aa-m1l3-o1", "mohaa-aa-m1l3-o2", "mohaa-aa-m1l3-o3", "mohaa-aa-m1l3-o4"]},
+{"id": "mohaa-ach-0007", "title": "Somebody's Home", "desc": "Signal the Fleet From the Lighthouse", "points": 7, "toast": "An entire navy waiting on one bloke to find the light switch.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 4", "req": ["mohaa-aa-m1l4-o4"]},
+{"id": "mohaa-ach-0008", "title": "Lit and Legging It", "desc": "Complete Lighting the Torch", "points": 11, "toast": "Turned the lights on, then ran for your life. Like every house party you've ever hosted.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 1, Level 4", "req": ["mohaa-aa-m1l4-o1", "mohaa-aa-m1l4-o2", "mohaa-aa-m1l4-o3", "mohaa-aa-m1l4-o4", "mohaa-aa-m1l4-o5"]},
+{"id": "mohaa-ach-0009", "title": "Torch Song", "desc": "Finish Every Level of Mission 1: Lighting the Torch", "points": 15, "toast": "Algeria, sorted. Sand in places the Army doesn't issue a brush for.", "cat": "Allied Assault: Mission 1", "tier": 1, "camp": "aa", "kind": "mission", "secret": "Complete Mission 1", "req": ["mohaa-aa-m1l1-o1", "mohaa-aa-m1l1-o2", "mohaa-aa-m1l2-o1", "mohaa-aa-m1l2-o2", "mohaa-aa-m1l2-o3", "mohaa-aa-m1l2-o4", "mohaa-aa-m1l3-o1", "mohaa-aa-m1l3-o2", "mohaa-aa-m1l3-o3", "mohaa-aa-m1l3-o4", "mohaa-aa-m1l4-o1", "mohaa-aa-m1l4-o2", "mohaa-aa-m1l4-o3", "mohaa-aa-m1l4-o4", "mohaa-aa-m1l4-o5"]},
+{"id": "mohaa-ach-0010", "title": "Light Bedtime Reading", "desc": "Steal All Four Sets of Research Documents", "points": 5, "toast": "Four sets of technical German. You'll be asleep by page two.", "cat": "Allied Assault: Mission 2", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 1", "req": ["mohaa-aa-m2l1-o2"]},
+{"id": "mohaa-ach-0011", "title": "Cold Reading", "desc": "Complete Secret Documents of the Kriegsmarine", "points": 9, "toast": "Snowed on, shot at and still home with the homework.", "cat": "Allied Assault: Mission 2", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 2, Level 1", "req": ["mohaa-aa-m2l1-o1", "mohaa-aa-m2l1-o2", "mohaa-aa-m2l1-o3"]},
+{"id": "mohaa-ach-0012", "title": "Das Kaboom", "desc": "Plant Both Bombs Aboard the U-529", "points": 7, "toast": "Tick, tick. Perhaps don't stop to admire the pipework.", "cat": "Allied Assault: Mission 2", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 2", "req": ["mohaa-aa-m2l2-o4"]},
+{"id": "mohaa-ach-0013", "title": "That Sinking Feeling", "desc": "Complete Scuttling the U-529", "points": 11, "toast": "One submarine, now permanently in submarine mode.", "cat": "Allied Assault: Mission 2", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 2, Level 2", "req": ["mohaa-aa-m2l2-o1", "mohaa-aa-m2l2-o2", "mohaa-aa-m2l2-o3", "mohaa-aa-m2l2-o4", "mohaa-aa-m2l2-o5"]},
+{"id": "mohaa-ach-0014", "title": "Leaving Without Saying Goodbye", "desc": "Break Out of the Trondheim Base", "points": 5, "toast": "They did all come out to see you off, though. With rifles.", "cat": "Allied Assault: Mission 2", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 3", "req": ["mohaa-aa-m2l3-o1"]},
+{"id": "mohaa-ach-0015", "title": "Fjord Escort", "desc": "Complete Escape from Trondheim", "points": 9, "toast": "Straight through the front of a garrison to catch a train. Commuters everywhere salute you.", "cat": "Allied Assault: Mission 2", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 2, Level 3", "req": ["mohaa-aa-m2l3-o1", "mohaa-aa-m2l3-o2"]},
+{"id": "mohaa-ach-0016", "title": "Norwegian Would", "desc": "Finish Every Level of Mission 2: Scuttling the U-529", "points": 15, "toast": "Norway: stunning scenery, terrible welcome. Two stars.", "cat": "Allied Assault: Mission 2", "tier": 1, "camp": "aa", "kind": "mission", "secret": "Complete Mission 2", "req": ["mohaa-aa-m2l1-o1", "mohaa-aa-m2l1-o2", "mohaa-aa-m2l1-o3", "mohaa-aa-m2l2-o1", "mohaa-aa-m2l2-o2", "mohaa-aa-m2l2-o3", "mohaa-aa-m2l2-o4", "mohaa-aa-m2l2-o5", "mohaa-aa-m2l3-o1", "mohaa-aa-m2l3-o2"]},
+{"id": "mohaa-ach-0017", "title": "Shingle Minded", "desc": "Reach the Shingle Alive", "points": 7, "toast": "Never has a pile of wet pebbles looked so much like a five-star hotel.", "cat": "Allied Assault: Mission 3", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 1", "req": ["mohaa-aa-m3l1-o1"]},
+{"id": "mohaa-ach-0018", "title": "Beachhead", "desc": "Complete Omaha Beach", "points": 14, "toast": "You got off that sand. A lot of good lads didn't. Quiet nod, then onwards.", "cat": "Allied Assault: Mission 3", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 3, Level 1", "req": ["mohaa-aa-m3l1-o1", "mohaa-aa-m3l1-o2", "mohaa-aa-m3l1-o3", "mohaa-aa-m3l1-o4", "mohaa-aa-m3l1-o5"]},
+{"id": "mohaa-ach-0019", "title": "Room Service", "desc": "Call an Airstrike on the First Flak 88", "points": 6, "toast": "You rang, sir? One large explosion, no garnish.", "cat": "Allied Assault: Mission 3", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 2", "req": ["mohaa-aa-m3l2-o2"]},
+{"id": "mohaa-ach-0020", "title": "Hedge Fund", "desc": "Complete Battle in the Bocage", "points": 11, "toast": "Every hedge in France had a German in it. Had.", "cat": "Allied Assault: Mission 3", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 3, Level 2", "req": ["mohaa-aa-m3l2-o1", "mohaa-aa-m3l2-o2", "mohaa-aa-m3l2-o3", "mohaa-aa-m3l2-o4", "mohaa-aa-m3l2-o5"]},
+{"id": "mohaa-ach-0021", "title": "Moaning Minnies", "desc": "Destroy All Four Nebelwerfers", "points": 6, "toast": "Awful racket, those things. Shame about them. Well, no, it isn't.", "cat": "Allied Assault: Mission 3", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 3", "req": ["mohaa-aa-m3l3-o2"]},
+{"id": "mohaa-ach-0022", "title": "Noise Complaint", "desc": "Complete The Nebelwerfer Hunt", "points": 9, "toast": "Peace and quiet restored to the woods. The council thanks you.", "cat": "Allied Assault: Mission 3", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 3, Level 3", "req": ["mohaa-aa-m3l3-o1", "mohaa-aa-m3l3-o2"]},
+{"id": "mohaa-ach-0023", "title": "The Longest Day Shift", "desc": "Finish Every Level of Mission 3: Operation Overlord", "points": 16, "toast": "From the waterline to the hedgerows. Sit down, you've earned a brew.", "cat": "Allied Assault: Mission 3", "tier": 1, "camp": "aa", "kind": "mission", "secret": "Complete Mission 3", "req": ["mohaa-aa-m3l1-o1", "mohaa-aa-m3l1-o2", "mohaa-aa-m3l1-o3", "mohaa-aa-m3l1-o4", "mohaa-aa-m3l1-o5", "mohaa-aa-m3l2-o1", "mohaa-aa-m3l2-o2", "mohaa-aa-m3l2-o3", "mohaa-aa-m3l2-o4", "mohaa-aa-m3l2-o5", "mohaa-aa-m3l3-o1", "mohaa-aa-m3l3-o2"]},
+{"id": "mohaa-ach-0024", "title": "Pilot Episode", "desc": "Locate the Downed G3 Pilot", "points": 5, "toast": "Parked it in a field, did he? We've all misjudged a landing.", "cat": "Allied Assault: Mission 4", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 4, Level 1", "req": ["mohaa-aa-m4l1-o1"]},
+{"id": "mohaa-ach-0025", "title": "Resistance Is Fertile", "desc": "Complete Rendezvous with the Resistance", "points": 9, "toast": "Delivered in one piece, more or less. Signed for by a woman with a very good hat.", "cat": "Allied Assault: Mission 4", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 4, Level 1", "req": ["mohaa-aa-m4l1-o1", "mohaa-aa-m4l1-o2"]},
+{"id": "mohaa-ach-0026", "title": "Tigers Who Came to Tea", "desc": "Bomb All Three Tiger Tanks in the Tank Park", "points": 6, "toast": "Big cats. Very big cats. All thoroughly put out.", "cat": "Allied Assault: Mission 4", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 4, Level 2", "req": ["mohaa-aa-m4l2-o1"]},
+{"id": "mohaa-ach-0027", "title": "Leaves on the Line", "desc": "Complete Diverting the Enemy", "points": 11, "toast": "We apologise for the delay to your occupation. This is due to a man with explosives.", "cat": "Allied Assault: Mission 4", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 4, Level 2", "req": ["mohaa-aa-m4l2-o1", "mohaa-aa-m4l2-o2", "mohaa-aa-m4l2-o3", "mohaa-aa-m4l2-o4", "mohaa-aa-m4l2-o5"]},
+{"id": "mohaa-ach-0028", "title": "Fake News", "desc": "Send the False Communique From the Command Post", "points": 6, "toast": "Your German accent is appalling, but Morse is very forgiving.", "cat": "Allied Assault: Mission 4", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 4, Level 3", "req": ["mohaa-aa-m4l3-o1"]},
+{"id": "mohaa-ach-0029", "title": "Manor of Speaking", "desc": "Complete The Command Post", "points": 11, "toast": "Ransacked a stately home and didn't even buy a scone. The National Trust is livid.", "cat": "Allied Assault: Mission 4", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 4, Level 3", "req": ["mohaa-aa-m4l3-o1", "mohaa-aa-m4l3-o2", "mohaa-aa-m4l3-o3", "mohaa-aa-m4l3-o4", "mohaa-aa-m4l3-o5"]},
+{"id": "mohaa-ach-0030", "title": "Vive la Nuisance", "desc": "Finish Every Level of Mission 4: Behind Enemy Lines", "points": 16, "toast": "You've been a right pain in the Reich's arse. The Resistance approves.", "cat": "Allied Assault: Mission 4", "tier": 1, "camp": "aa", "kind": "mission", "secret": "Complete Mission 4", "req": ["mohaa-aa-m4l1-o1", "mohaa-aa-m4l1-o2", "mohaa-aa-m4l2-o1", "mohaa-aa-m4l2-o2", "mohaa-aa-m4l2-o3", "mohaa-aa-m4l2-o4", "mohaa-aa-m4l2-o5", "mohaa-aa-m4l3-o1", "mohaa-aa-m4l3-o2", "mohaa-aa-m4l3-o3", "mohaa-aa-m4l3-o4", "mohaa-aa-m4l3-o5"]},
+{"id": "mohaa-ach-0031", "title": "Grand Theft Panzer", "desc": "Steal the King Tiger", "points": 7, "toast": "Nearly seventy tonnes of someone else's tank. Good luck parallel parking it.", "cat": "Allied Assault: Mission 5", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 5, Level 1", "req": ["mohaa-aa-m5l1-o5"]},
+{"id": "mohaa-ach-0032", "title": "Window Cleaner", "desc": "Complete Sniper's Last Stand", "points": 14, "toast": "Every window, every rooftop, every sodding belfry. Spotless.", "cat": "Allied Assault: Mission 5", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 5, Level 1", "req": ["mohaa-aa-m5l1-o1", "mohaa-aa-m5l1-o2", "mohaa-aa-m5l1-o3", "mohaa-aa-m5l1-o4", "mohaa-aa-m5l1-o5"]},
+{"id": "mohaa-ach-0033", "title": "Right of Weight", "desc": "Break Out of Town in the King Tiger", "points": 6, "toast": "Everyone gives way to you. Especially the buildings.", "cat": "Allied Assault: Mission 5", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 5, Level 2", "req": ["mohaa-aa-m5l2-o1"]},
+{"id": "mohaa-ach-0034", "title": "No Claims Bonus", "desc": "Complete The Hunt for the King Tiger", "points": 10, "toast": "Drove through a house, a wall and another house. The rental deposit is gone.", "cat": "Allied Assault: Mission 5", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 5, Level 2", "req": ["mohaa-aa-m5l2-o1", "mohaa-aa-m5l2-o2"]},
+{"id": "mohaa-ach-0035", "title": "King of the Hill", "desc": "Destroy the Enemy King Tiger at the Bridge", "points": 6, "toast": "The king is dead. Long live whoever's holding the radio.", "cat": "Allied Assault: Mission 5", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 5, Level 3", "req": ["mohaa-aa-m5l3-o4"]},
+{"id": "mohaa-ach-0036", "title": "Water Under It", "desc": "Complete The Bridge", "points": 12, "toast": "Bridge still standing. So are you. That's a result.", "cat": "Allied Assault: Mission 5", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 5, Level 3", "req": ["mohaa-aa-m5l3-o1", "mohaa-aa-m5l3-o2", "mohaa-aa-m5l3-o3", "mohaa-aa-m5l3-o4"]},
+{"id": "mohaa-ach-0037", "title": "Eye of the Other Tiger", "desc": "Finish Every Level of Mission 5: The Day of the Tiger", "points": 17, "toast": "Rain, rubble and a nicked tank. A proper day out.", "cat": "Allied Assault: Mission 5", "tier": 1, "camp": "aa", "kind": "mission", "secret": "Complete Mission 5", "req": ["mohaa-aa-m5l1-o1", "mohaa-aa-m5l1-o2", "mohaa-aa-m5l1-o3", "mohaa-aa-m5l1-o4", "mohaa-aa-m5l1-o5", "mohaa-aa-m5l2-o1", "mohaa-aa-m5l2-o2", "mohaa-aa-m5l3-o1", "mohaa-aa-m5l3-o2", "mohaa-aa-m5l3-o3", "mohaa-aa-m5l3-o4"]},
+{"id": "mohaa-ach-0038", "title": "Flak Jacket Potato", "desc": "Destroy Both 20mm Flak Guns in the Forest", "points": 5, "toast": "Two guns down. Baked, split and seasoned with thermite.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 6, Level 1", "req": ["mohaa-aa-m6l1-o1"]},
+{"id": "mohaa-ach-0039", "title": "Not Out of the Woods", "desc": "Complete The Siegfried Forest", "points": 9, "toast": "Snow, pines, snipers. Center Parcs has really gone downhill.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 6, Level 1", "req": ["mohaa-aa-m6l1-o1", "mohaa-aa-m6l1-o2"]},
+{"id": "mohaa-ach-0040", "title": "Sturm in a Teacup", "desc": "Steal an StG 44", "points": 6, "toast": "The future of rifles, and it's fallen off the back of a factory.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 6, Level 2", "req": ["mohaa-aa-m6l2-o3"]},
+{"id": "mohaa-ach-0041", "title": "Industrial Espionage", "desc": "Complete Die Sturmgewehr", "points": 10, "toast": "Turned up, clocked in, robbed the place, blew it up. Still a better employee than Gary.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 6, Level 2", "req": ["mohaa-aa-m6l2-o1", "mohaa-aa-m6l2-o2", "mohaa-aa-m6l2-o3", "mohaa-aa-m6l2-o4", "mohaa-aa-m6l2-o5"]},
+{"id": "mohaa-ach-0042", "title": "Off the Air", "desc": "Plant All Six Explosives in the Radio Command Post", "points": 6, "toast": "We are experiencing technical difficulties. Six of them.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 6, Level 3", "req": ["mohaa-aa-m6l3-o1"]},
+{"id": "mohaa-ach-0043", "title": "Radio Silence", "desc": "Complete The Communications Blackout", "points": 9, "toast": "Nothing on any channel. Still better than Saturday night telly.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 6, Level 3", "req": ["mohaa-aa-m6l3-o1", "mohaa-aa-m6l3-o2"]},
+{"id": "mohaa-ach-0044", "title": "Meter Reading", "desc": "Cut the Power to the Fences", "points": 5, "toast": "Just here about the electric. Won't be a minute.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 6, Level 4", "req": ["mohaa-aa-m6l4-o2"]},
+{"id": "mohaa-ach-0045", "title": "Rail Replacement Service", "desc": "Complete The Schmerzen Express", "points": 9, "toast": "On time, unticketed and heavily armed. Try fining you.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 6, Level 4", "req": ["mohaa-aa-m6l4-o1", "mohaa-aa-m6l4-o2", "mohaa-aa-m6l4-o3"]},
+{"id": "mohaa-ach-0046", "title": "Smell of Gas", "desc": "Plant the Explosives Inside Fort Schmerzen", "points": 8, "toast": "Do not strike a match, flick a switch or phone from inside the building.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "key", "secret": "Complete a Key Objective in Mission 6, Level 5", "req": ["mohaa-aa-m6l5-o3"]},
+{"id": "mohaa-ach-0047", "title": "Fort Knocked", "desc": "Complete Storming Fort Schmerzen", "points": 11, "toast": "They built it to last a thousand years. Bit optimistic.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "level", "secret": "Complete Mission 6, Level 5", "req": ["mohaa-aa-m6l5-o1", "mohaa-aa-m6l5-o2", "mohaa-aa-m6l5-o3", "mohaa-aa-m6l5-o4"]},
+{"id": "mohaa-ach-0048", "title": "Schmerzen Burn", "desc": "Finish Every Level of Mission 6: The Return to Schmerzen", "points": 21, "toast": "Schmerzen is German for pain. Theirs, as it turned out.", "cat": "Allied Assault: Mission 6", "tier": 1, "camp": "aa", "kind": "mission", "secret": "Complete Mission 6", "req": ["mohaa-aa-m6l1-o1", "mohaa-aa-m6l1-o2", "mohaa-aa-m6l2-o1", "mohaa-aa-m6l2-o2", "mohaa-aa-m6l2-o3", "mohaa-aa-m6l2-o4", "mohaa-aa-m6l2-o5", "mohaa-aa-m6l3-o1", "mohaa-aa-m6l3-o2", "mohaa-aa-m6l4-o1", "mohaa-aa-m6l4-o2", "mohaa-aa-m6l4-o3", "mohaa-aa-m6l5-o1", "mohaa-aa-m6l5-o2", "mohaa-aa-m6l5-o3", "mohaa-aa-m6l5-o4"]},
+{"id": "mohaa-ach-0049", "title": "Hanging Around", "desc": "Cut Free of the Parachute and Clear the Farm", "points": 3, "toast": "Textbook landing, if the textbook was about getting stuck on things.", "cat": "Spearhead: Mission 1", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 1", "req": ["mohaa-sh-m1l1-o1"]},
+{"id": "mohaa-ach-0050", "title": "Bienvenue, Mind the Flak", "desc": "Complete Welcome to France", "points": 5, "toast": "Passport control was heavily armed, but you got through.", "cat": "Spearhead: Mission 1", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 1, Level 1", "req": ["mohaa-sh-m1l1-o1", "mohaa-sh-m1l1-o2", "mohaa-sh-m1l1-o3"]},
+{"id": "mohaa-ach-0051", "title": "Double Barrelled", "desc": "Destroy Both Artillery Positions", "points": 3, "toast": "Two big guns, two bigger bangs. Symmetry's a beautiful thing.", "cat": "Spearhead: Mission 1", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 2", "req": ["mohaa-sh-m1l2-o2"]},
+{"id": "mohaa-ach-0052", "title": "Causeway for Concern", "desc": "Complete The Causeway", "points": 6, "toast": "Wet socks, dry powder. Could be worse.", "cat": "Spearhead: Mission 1", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 1, Level 2", "req": ["mohaa-sh-m1l2-o1", "mohaa-sh-m1l2-o2", "mohaa-sh-m1l2-o3"]},
+{"id": "mohaa-ach-0053", "title": "A Bridge Too Few", "desc": "Charge the Weapons Dump and Blow the Bridge", "points": 3, "toast": "Nobody's crossing that without a snorkel.", "cat": "Spearhead: Mission 1", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 3", "req": ["mohaa-sh-m1l3-o4"]},
+{"id": "mohaa-ach-0054", "title": "The Grass Is Browner", "desc": "Complete The Other Side of the River", "points": 6, "toast": "The other side of the river turned out to be exactly as bad as this side.", "cat": "Spearhead: Mission 1", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 1, Level 3", "req": ["mohaa-sh-m1l3-o1", "mohaa-sh-m1l3-o2", "mohaa-sh-m1l3-o3", "mohaa-sh-m1l3-o4"]},
+{"id": "mohaa-ach-0055", "title": "Drop In Any Time", "desc": "Finish Every Level of Mission 1: Operation Overlord and Earn the France and Germany Star", "points": 8, "toast": "You fell into France and France has not recovered.", "cat": "Spearhead: Mission 1", "tier": 2, "camp": "sh", "kind": "mission", "secret": "Complete Mission 1", "req": ["mohaa-sh-m1l1-o1", "mohaa-sh-m1l1-o2", "mohaa-sh-m1l1-o3", "mohaa-sh-m1l2-o1", "mohaa-sh-m1l2-o2", "mohaa-sh-m1l2-o3", "mohaa-sh-m1l3-o1", "mohaa-sh-m1l3-o2", "mohaa-sh-m1l3-o3", "mohaa-sh-m1l3-o4"]},
+{"id": "mohaa-ach-0056", "title": "Panzer Division, Subtraction", "desc": "Take Out the Panzer in the Woods", "points": 3, "toast": "One fewer. That's just maths.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 1", "req": ["mohaa-sh-m2l1-o1"]},
+{"id": "mohaa-ach-0057", "title": "Teddy Bears' Panic", "desc": "Complete Into the Woods", "points": 6, "toast": "If you go down to the woods today, take a submachine gun.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 2, Level 1", "req": ["mohaa-sh-m2l1-o1", "mohaa-sh-m2l1-o2", "mohaa-sh-m2l1-o3"]},
+{"id": "mohaa-ach-0058", "title": "Removal Van", "desc": "Shoot Your Way Out of the Camp by Truck", "points": 3, "toast": "Full load, no receipt, several complaints from the previous owners.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 2", "req": ["mohaa-sh-m2l2-o1"]},
+{"id": "mohaa-ach-0059", "title": "No Motorbike Required", "desc": "Complete The Greatest Escape", "points": 6, "toast": "Steve McQueen needed a fence. You just needed more ammunition.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 2, Level 2", "req": ["mohaa-sh-m2l2-o1", "mohaa-sh-m2l2-o2"]},
+{"id": "mohaa-ach-0060", "title": "Doctor Will See You Now", "desc": "Bring the Medic Back to the Wounded Captain", "points": 3, "toast": "Fastest anyone's ever been seen on a bank holiday.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 3", "req": ["mohaa-sh-m2l3-o2"]},
+{"id": "mohaa-ach-0061", "title": "Foxhole Enthusiast", "desc": "Complete A Night in Hell", "points": 6, "toast": "Cold, loud, no sleep. Basically camping.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 2, Level 3", "req": ["mohaa-sh-m2l3-o1", "mohaa-sh-m2l3-o2", "mohaa-sh-m2l3-o3"]},
+{"id": "mohaa-ach-0062", "title": "Stuka on You", "desc": "Shoot Down the Stuka", "points": 3, "toast": "That siren sounds much better going the other way.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 4", "req": ["mohaa-sh-m2l4-o4"]},
+{"id": "mohaa-ach-0063", "title": "Boxing Day Come Early", "desc": "Complete What Comes Around...", "points": 6, "toast": "You kept the receipt and returned everything they gave you. With interest.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 2, Level 4", "req": ["mohaa-sh-m2l4-o1", "mohaa-sh-m2l4-o2", "mohaa-sh-m2l4-o3", "mohaa-sh-m2l4-o4"]},
+{"id": "mohaa-ach-0064", "title": "White Christmas, Red Hands", "desc": "Finish Every Level of Mission 2: The Ardennes Forest and Earn the Belgian Croix de Guerre", "points": 9, "toast": "No turkey, no crackers, no heating. Merry bloody Christmas.", "cat": "Spearhead: Mission 2", "tier": 2, "camp": "sh", "kind": "mission", "secret": "Complete Mission 2", "req": ["mohaa-sh-m2l1-o1", "mohaa-sh-m2l1-o2", "mohaa-sh-m2l1-o3", "mohaa-sh-m2l2-o1", "mohaa-sh-m2l2-o2", "mohaa-sh-m2l3-o1", "mohaa-sh-m2l3-o2", "mohaa-sh-m2l3-o3", "mohaa-sh-m2l4-o1", "mohaa-sh-m2l4-o2", "mohaa-sh-m2l4-o3", "mohaa-sh-m2l4-o4"]},
+{"id": "mohaa-ach-0065", "title": "Paper Reich", "desc": "Take the Documents From the Chancellery", "points": 3, "toast": "They always did love their paperwork. Yours now.", "cat": "Spearhead: Mission 3", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 1", "req": ["mohaa-sh-m3l1-o3"]},
+{"id": "mohaa-ach-0066", "title": "Trust Issues", "desc": "Complete A Traitor Amongst Us", "points": 6, "toast": "Borrowed uniform, borrowed rifle, borrowed time. All returned in poor condition.", "cat": "Spearhead: Mission 3", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 3, Level 1", "req": ["mohaa-sh-m3l1-o1", "mohaa-sh-m3l1-o2", "mohaa-sh-m3l1-o3", "mohaa-sh-m3l1-o4"]},
+{"id": "mohaa-ach-0067", "title": "T-34 Two", "desc": "Hold the Bridge in the T-34", "points": 3, "toast": "They kept coming. You kept being in the way, in several tonnes of Soviet steel.", "cat": "Spearhead: Mission 3", "tier": 2, "camp": "sh", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 2", "req": ["mohaa-sh-m3l2-o3"]},
+{"id": "mohaa-ach-0068", "title": "Fall of the Roaming Empire", "desc": "Complete The Empire Falls", "points": 7, "toast": "That's that, then. Somebody fetch the vodka.", "cat": "Spearhead: Mission 3", "tier": 2, "camp": "sh", "kind": "level", "secret": "Complete Mission 3, Level 2", "req": ["mohaa-sh-m3l2-o1", "mohaa-sh-m3l2-o2", "mohaa-sh-m3l2-o3"]},
+{"id": "mohaa-ach-0069", "title": "Berlin Wallop", "desc": "Finish Every Level of Mission 3: Road to Berlin and Earn the Medal for the Capture of Berlin", "points": 9, "toast": "End of the road. The road is also mostly on fire.", "cat": "Spearhead: Mission 3", "tier": 2, "camp": "sh", "kind": "mission", "secret": "Complete Mission 3", "req": ["mohaa-sh-m3l1-o1", "mohaa-sh-m3l1-o2", "mohaa-sh-m3l1-o3", "mohaa-sh-m3l1-o4", "mohaa-sh-m3l2-o1", "mohaa-sh-m3l2-o2", "mohaa-sh-m3l2-o3"]},
+{"id": "mohaa-ach-0070", "title": "Tip of the Spear", "desc": "Complete the Spearhead Campaign", "points": 15, "toast": "Normandy, Bastogne, Berlin. That's one hell of a set of holiday snaps, Sergeant.", "cat": "Spearhead: Campaign", "tier": 2, "camp": "sh", "kind": "campaign", "secret": "", "req": ["mohaa-sh-m1l1-o1", "mohaa-sh-m1l1-o2", "mohaa-sh-m1l1-o3", "mohaa-sh-m1l2-o1", "mohaa-sh-m1l2-o2", "mohaa-sh-m1l2-o3", "mohaa-sh-m1l3-o1", "mohaa-sh-m1l3-o2", "mohaa-sh-m1l3-o3", "mohaa-sh-m1l3-o4", "mohaa-sh-m2l1-o1", "mohaa-sh-m2l1-o2", "mohaa-sh-m2l1-o3", "mohaa-sh-m2l2-o1", "mohaa-sh-m2l2-o2", "mohaa-sh-m2l3-o1", "mohaa-sh-m2l3-o2", "mohaa-sh-m2l3-o3", "mohaa-sh-m2l4-o1", "mohaa-sh-m2l4-o2", "mohaa-sh-m2l4-o3", "mohaa-sh-m2l4-o4", "mohaa-sh-m3l1-o1", "mohaa-sh-m3l1-o2", "mohaa-sh-m3l1-o3", "mohaa-sh-m3l1-o4", "mohaa-sh-m3l2-o1", "mohaa-sh-m3l2-o2", "mohaa-sh-m3l2-o3"]},
+{"id": "mohaa-ach-0071", "title": "Three Little Transmitters", "desc": "Destroy All Three Enemy Radios", "points": 3, "toast": "Hello? Hello? You're breaking up. Literally.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 1", "req": ["mohaa-bt-m1l1-o4"]},
+{"id": "mohaa-ach-0072", "title": "Pass Agg", "desc": "Complete Battle of Kasserine Pass I", "points": 5, "toast": "You've passed. With distinction, and a light concussion.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 1, Level 1", "req": ["mohaa-bt-m1l1-o1", "mohaa-bt-m1l1-o2", "mohaa-bt-m1l1-o3", "mohaa-bt-m1l1-o4", "mohaa-bt-m1l1-o5"]},
+{"id": "mohaa-ach-0073", "title": "Mine, All Mine", "desc": "Escort the Minesweeping Tank", "points": 3, "toast": "Walk where he walks. Not where he hasn't. Simple, really.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 2", "req": ["mohaa-bt-m1l2-o2"]},
+{"id": "mohaa-ach-0074", "title": "Second Pass", "desc": "Complete Battle of Kasserine Pass II", "points": 6, "toast": "Went back for another go, like a man at a carvery.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 1, Level 2", "req": ["mohaa-bt-m1l2-o1", "mohaa-bt-m1l2-o2", "mohaa-bt-m1l2-o3", "mohaa-bt-m1l2-o4"]},
+{"id": "mohaa-ach-0075", "title": "Get Out of Jail, Tea", "desc": "Free the Three British Prisoners", "points": 3, "toast": "First words after months inside: \"Is the kettle on?\"", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 3", "req": ["mohaa-bt-m1l3-o2"]},
+{"id": "mohaa-ach-0076", "title": "Canal Plus", "desc": "Complete Bizerte Canal", "points": 6, "toast": "Lovely waterfront property. Needs a little work now, admittedly.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 1, Level 3", "req": ["mohaa-bt-m1l3-o1", "mohaa-bt-m1l3-o2", "mohaa-bt-m1l3-o3", "mohaa-bt-m1l3-o4", "mohaa-bt-m1l3-o5"]},
+{"id": "mohaa-ach-0077", "title": "Engine Trouble", "desc": "Set the Charges in the Freighter's Engine Room", "points": 3, "toast": "There's your problem, mate. Bloody great bomb in it.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 1, Level 4", "req": ["mohaa-bt-m1l4-o3"]},
+{"id": "mohaa-ach-0078", "title": "Any Port in a Storm", "desc": "Complete Bizerte Port", "points": 6, "toast": "And you were the storm. Bit dramatic, but it's true.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 1, Level 4", "req": ["mohaa-bt-m1l4-o1", "mohaa-bt-m1l4-o2", "mohaa-bt-m1l4-o3", "mohaa-bt-m1l4-o4"]},
+{"id": "mohaa-ach-0079", "title": "Tunisia Sandwich", "desc": "Finish Every Level of Mission 1: Operation Torch and Earn the Africa Star", "points": 9, "toast": "Sand in the rifle, sand in the tea, sand in the sandwiches. Clue's in the name.", "cat": "Breakthrough: Mission 1", "tier": 2, "camp": "bt", "kind": "mission", "secret": "Complete Mission 1", "req": ["mohaa-bt-m1l1-o1", "mohaa-bt-m1l1-o2", "mohaa-bt-m1l1-o3", "mohaa-bt-m1l1-o4", "mohaa-bt-m1l1-o5", "mohaa-bt-m1l2-o1", "mohaa-bt-m1l2-o2", "mohaa-bt-m1l2-o3", "mohaa-bt-m1l2-o4", "mohaa-bt-m1l3-o1", "mohaa-bt-m1l3-o2", "mohaa-bt-m1l3-o3", "mohaa-bt-m1l3-o4", "mohaa-bt-m1l3-o5", "mohaa-bt-m1l4-o1", "mohaa-bt-m1l4-o2", "mohaa-bt-m1l4-o3", "mohaa-bt-m1l4-o4"]},
+{"id": "mohaa-ach-0080", "title": "Anti-Anti-Aircraft", "desc": "Destroy All Six Anti-Aircraft Guns", "points": 3, "toast": "The skies are clear. A bit late for your glider, but it's the thought.", "cat": "Breakthrough: Mission 2", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 1", "req": ["mohaa-bt-m2l1-o1"]},
+{"id": "mohaa-ach-0081", "title": "When in Roam", "desc": "Complete Welcome to Italy", "points": 6, "toast": "No engine, no runway, no luggage. Budget airlines were taking notes.", "cat": "Breakthrough: Mission 2", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 2, Level 1", "req": ["mohaa-bt-m2l1-o1", "mohaa-bt-m2l1-o2", "mohaa-bt-m2l1-o3"]},
+{"id": "mohaa-ach-0082", "title": "Pre-Flight Checks", "desc": "Sabotage All Four Italian Fighters", "points": 3, "toast": "Wings: on. Engine: present. Large explosive: also present.", "cat": "Breakthrough: Mission 2", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 2", "req": ["mohaa-bt-m2l2-o3"]},
+{"id": "mohaa-ach-0083", "title": "Terminal Three", "desc": "Complete The Airfield of Caltagirone", "points": 6, "toast": "Security was a nightmare. You were the nightmare.", "cat": "Breakthrough: Mission 2", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 2, Level 2", "req": ["mohaa-bt-m2l2-o1", "mohaa-bt-m2l2-o2", "mohaa-bt-m2l2-o3", "mohaa-bt-m2l2-o4", "mohaa-bt-m2l2-o5"]},
+{"id": "mohaa-ach-0084", "title": "Nine Tank Night", "desc": "Repel All Nine Tanks at Gela", "points": 3, "toast": "Nine of them, one of you and a wall doing its best.", "cat": "Breakthrough: Mission 2", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 2, Level 3", "req": ["mohaa-bt-m2l3-o4"]},
+{"id": "mohaa-ach-0085", "title": "Gelato Later", "desc": "Complete Gela", "points": 6, "toast": "Seaside town, no ice cream. Absolute disgrace of a holiday.", "cat": "Breakthrough: Mission 2", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 2, Level 3", "req": ["mohaa-bt-m2l3-o1", "mohaa-bt-m2l3-o2", "mohaa-bt-m2l3-o3", "mohaa-bt-m2l3-o4"]},
+{"id": "mohaa-ach-0086", "title": "Husky Voice", "desc": "Finish Every Level of Mission 2: Operation Husky and Earn the Distinguished Flying Cross", "points": 9, "toast": "All that shouting over gunfire. Have a lozenge.", "cat": "Breakthrough: Mission 2", "tier": 2, "camp": "bt", "kind": "mission", "secret": "Complete Mission 2", "req": ["mohaa-bt-m2l1-o1", "mohaa-bt-m2l1-o2", "mohaa-bt-m2l1-o3", "mohaa-bt-m2l2-o1", "mohaa-bt-m2l2-o2", "mohaa-bt-m2l2-o3", "mohaa-bt-m2l2-o4", "mohaa-bt-m2l2-o5", "mohaa-bt-m2l3-o1", "mohaa-bt-m2l3-o2", "mohaa-bt-m2l3-o3", "mohaa-bt-m2l3-o4"]},
+{"id": "mohaa-ach-0087", "title": "Hide and Shriek", "desc": "Eliminate the Three Courtyard Snipers", "points": 3, "toast": "Found you, found you, and found you. Best of seven?", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 1", "req": ["mohaa-bt-m3l1-o3"]},
+{"id": "mohaa-ach-0088", "title": "Casino Loyale", "desc": "Complete Monte Cassino I", "points": 6, "toast": "The house always wins. This time the house had no roof.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 3, Level 1", "req": ["mohaa-bt-m3l1-o1", "mohaa-bt-m3l1-o2", "mohaa-bt-m3l1-o3", "mohaa-bt-m3l1-o4", "mohaa-bt-m3l1-o5"]},
+{"id": "mohaa-ach-0089", "title": "Stay of Execution", "desc": "Stop the Executioner", "points": 3, "toast": "Appeal granted, with immediate effect and extreme prejudice.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 2", "req": ["mohaa-bt-m3l2-o3"]},
+{"id": "mohaa-ach-0090", "title": "Double or Nothing", "desc": "Complete Monte Cassino II", "points": 6, "toast": "Went back to the Cassino and left ahead. Statistically unheard of.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 3, Level 2", "req": ["mohaa-bt-m3l2-o1", "mohaa-bt-m3l2-o2", "mohaa-bt-m3l2-o3", "mohaa-bt-m3l2-o4"]},
+{"id": "mohaa-ach-0091", "title": "Mind the Gun", "desc": "Silence the Railway Guns", "points": 3, "toast": "This service has been cancelled. Permanently.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 3", "req": ["mohaa-bt-m3l3-o3"]},
+{"id": "mohaa-ach-0092", "title": "Anzio Pants", "desc": "Complete Anzio", "points": 6, "toast": "Can't sit still, that lad. To be fair, people kept shooting at the chairs.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 3, Level 3", "req": ["mohaa-bt-m3l3-o1", "mohaa-bt-m3l3-o2", "mohaa-bt-m3l3-o3", "mohaa-bt-m3l3-o4"]},
+{"id": "mohaa-ach-0093", "title": "Castle Doctrine", "desc": "Break Into the Castle on Monte Battaglia", "points": 3, "toast": "Knock knock. Who's there? Grenade. Grenade who? Exactly.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "key", "secret": "Complete a Key Objective in Mission 3, Level 4", "req": ["mohaa-bt-m3l4-o5"]},
+{"id": "mohaa-ach-0094", "title": "Hill of Beings", "desc": "Complete Monte Battaglia", "points": 7, "toast": "You climbed it, you held it, you're never taking the stairs again.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "level", "secret": "Complete Mission 3, Level 4", "req": ["mohaa-bt-m3l4-o1", "mohaa-bt-m3l4-o2", "mohaa-bt-m3l4-o3", "mohaa-bt-m3l4-o4", "mohaa-bt-m3l4-o5", "mohaa-bt-m3l4-o6"]},
+{"id": "mohaa-ach-0095", "title": "Peak Performance", "desc": "Finish Every Level of Mission 3: Battle Mountain and Earn the Air Medal", "points": 10, "toast": "Every hill in Italy was somebody's bloody fortress.", "cat": "Breakthrough: Mission 3", "tier": 2, "camp": "bt", "kind": "mission", "secret": "Complete Mission 3", "req": ["mohaa-bt-m3l1-o1", "mohaa-bt-m3l1-o2", "mohaa-bt-m3l1-o3", "mohaa-bt-m3l1-o4", "mohaa-bt-m3l1-o5", "mohaa-bt-m3l2-o1", "mohaa-bt-m3l2-o2", "mohaa-bt-m3l2-o3", "mohaa-bt-m3l2-o4", "mohaa-bt-m3l3-o1", "mohaa-bt-m3l3-o2", "mohaa-bt-m3l3-o3", "mohaa-bt-m3l3-o4", "mohaa-bt-m3l4-o1", "mohaa-bt-m3l4-o2", "mohaa-bt-m3l4-o3", "mohaa-bt-m3l4-o4", "mohaa-bt-m3l4-o5", "mohaa-bt-m3l4-o6"]},
+{"id": "mohaa-ach-0096", "title": "Breaking and Entering", "desc": "Complete the Breakthrough Campaign", "points": 20, "toast": "Tunisia to the top of Italy, mostly uphill and entirely under fire. Your knees must be shot, Baker.", "cat": "Breakthrough: Campaign", "tier": 2, "camp": "bt", "kind": "campaign", "secret": "", "req": ["mohaa-bt-m1l1-o1", "mohaa-bt-m1l1-o2", "mohaa-bt-m1l1-o3", "mohaa-bt-m1l1-o4", "mohaa-bt-m1l1-o5", "mohaa-bt-m1l2-o1", "mohaa-bt-m1l2-o2", "mohaa-bt-m1l2-o3", "mohaa-bt-m1l2-o4", "mohaa-bt-m1l3-o1", "mohaa-bt-m1l3-o2", "mohaa-bt-m1l3-o3", "mohaa-bt-m1l3-o4", "mohaa-bt-m1l3-o5", "mohaa-bt-m1l4-o1", "mohaa-bt-m1l4-o2", "mohaa-bt-m1l4-o3", "mohaa-bt-m1l4-o4", "mohaa-bt-m2l1-o1", "mohaa-bt-m2l1-o2", "mohaa-bt-m2l1-o3", "mohaa-bt-m2l2-o1", "mohaa-bt-m2l2-o2", "mohaa-bt-m2l2-o3", "mohaa-bt-m2l2-o4", "mohaa-bt-m2l2-o5", "mohaa-bt-m2l3-o1", "mohaa-bt-m2l3-o2", "mohaa-bt-m2l3-o3", "mohaa-bt-m2l3-o4", "mohaa-bt-m3l1-o1", "mohaa-bt-m3l1-o2", "mohaa-bt-m3l1-o3", "mohaa-bt-m3l1-o4", "mohaa-bt-m3l1-o5", "mohaa-bt-m3l2-o1", "mohaa-bt-m3l2-o2", "mohaa-bt-m3l2-o3", "mohaa-bt-m3l2-o4", "mohaa-bt-m3l3-o1", "mohaa-bt-m3l3-o2", "mohaa-bt-m3l3-o3", "mohaa-bt-m3l3-o4", "mohaa-bt-m3l4-o1", "mohaa-bt-m3l4-o2", "mohaa-bt-m3l4-o3", "mohaa-bt-m3l4-o4", "mohaa-bt-m3l4-o5", "mohaa-bt-m3l4-o6"]},
+{"id": "mohaa-ach-0097", "title": "Jury Service", "desc": "Earn the Legion of Merit", "points": 8, "toast": "You could have walked past. You didn't. Good lad.", "cat": "Medals", "tier": 2, "camp": "aa", "kind": "medal", "secret": "Earn the Hidden-Objective Medal in Mission 1, Level 2", "req": ["mohaa-medal-legion-of-merit"]},
+{"id": "mohaa-ach-0098", "title": "Women, Children and Paperwork First", "desc": "Earn the Norwegian War Cross with Sword", "points": 8, "toast": "Fished out before she went down. Dry as a bone, just like the contents.", "cat": "Medals", "tier": 2, "camp": "aa", "kind": "medal", "secret": "Earn the Hidden-Objective Medal in Mission 2, Level 2", "req": ["mohaa-medal-norwegian-war-cross"]},
+{"id": "mohaa-ach-0099", "title": "Conduct Unbecoming a Garage", "desc": "Earn the Good Conduct Medal", "points": 10, "toast": "Blew up two priceless prototypes and got a medal for good behaviour. Sensational scenes.", "cat": "Medals", "tier": 2, "camp": "aa", "kind": "medal", "secret": "Earn the Hidden-Objective Medal in Mission 4, Level 3", "req": ["mohaa-medal-good-conduct"]},
+{"id": "mohaa-ach-0100", "title": "No Crew Left Behind", "desc": "Earn the Distinguished Service Medal", "points": 14, "toast": "All three, not a scratch. Well, several scratches. But all three.", "cat": "Medals", "tier": 2, "camp": "aa", "kind": "medal", "secret": "Earn the Hidden-Objective Medal in Mission 5, Level 1", "req": ["mohaa-medal-distinguished-service-medal"]},
+{"id": "mohaa-ach-0101", "title": "Overwatch and Learn", "desc": "Earn the Army Commendation Medal", "points": 12, "toast": "They walked in because you didn't blink. Somebody owes you a pint. Several somebodies.", "cat": "Medals", "tier": 2, "camp": "aa", "kind": "medal", "secret": "Earn the Hidden-Objective Medal in Mission 6, Level 5", "req": ["mohaa-medal-army-commendation"]},
+{"id": "mohaa-ach-0102", "title": "Chest Full of Tin", "desc": "Earn All Five Hidden-Objective Medals in Allied Assault", "points": 12, "toast": "You clank when you walk now. Stealth missions are officially over.", "cat": "Medals", "tier": 2, "camp": "aa", "kind": "medalset", "secret": "", "req": ["mohaa-medal-legion-of-merit", "mohaa-medal-norwegian-war-cross", "mohaa-medal-good-conduct", "mohaa-medal-distinguished-service-medal", "mohaa-medal-army-commendation"]},
+{"id": "mohaa-ach-0103", "title": "Basic Training Wheels", "desc": "Finish Allied Assault on Easy or Higher", "points": 5, "toast": "Easy? Nobody's judging. All right, one person's judging.", "cat": "Difficulty", "tier": 2, "camp": "aa", "kind": "difficulty", "secret": "", "req": ["mohaa-diff-aa"], "need": {"grade": {"mohaa-diff-aa": 1}}},
+{"id": "mohaa-ach-0104", "title": "Medium Rare Courage", "desc": "Finish Allied Assault on Medium or Higher", "points": 12, "toast": "Not too tough, not too tender. Served with a side of shrapnel.", "cat": "Difficulty", "tier": 2, "camp": "aa", "kind": "difficulty", "secret": "", "req": ["mohaa-diff-aa"], "need": {"grade": {"mohaa-diff-aa": 2}}},
+{"id": "mohaa-ach-0105", "title": "Hard Tack", "desc": "Finish Allied Assault on Hard", "points": 25, "toast": "The snipers could see through walls, trees and probably time. You won anyway, you magnificent lunatic.", "cat": "Difficulty", "tier": 2, "camp": "aa", "kind": "difficulty", "secret": "", "req": ["mohaa-diff-aa"], "need": {"grade": {"mohaa-diff-aa": 3}}},
+{"id": "mohaa-ach-0106", "title": "Blunt End of the Spear", "desc": "Finish Spearhead on Easy or Higher", "points": 4, "toast": "It still counts. Even the soft end's a bit pointy.", "cat": "Difficulty", "tier": 2, "camp": "sh", "kind": "difficulty", "secret": "", "req": ["mohaa-diff-sh"], "need": {"grade": {"mohaa-diff-sh": 1}}},
+{"id": "mohaa-ach-0107", "title": "Middle of the Shaft", "desc": "Finish Spearhead on Medium or Higher", "points": 9, "toast": "A solid, respectable showing. That title was funnier in my head.", "cat": "Difficulty", "tier": 2, "camp": "sh", "kind": "difficulty", "secret": "", "req": ["mohaa-diff-sh"], "need": {"grade": {"mohaa-diff-sh": 2}}},
+{"id": "mohaa-ach-0108", "title": "Bastogne Unturned", "desc": "Finish Spearhead on Hard", "points": 18, "toast": "Hardest setting, coldest winter, worst Christmas. Nothing left to prove.", "cat": "Difficulty", "tier": 2, "camp": "sh", "kind": "difficulty", "secret": "", "req": ["mohaa-diff-sh"], "need": {"grade": {"mohaa-diff-sh": 3}}},
+{"id": "mohaa-ach-0109", "title": "Light Breakthrough", "desc": "Finish Breakthrough on Easy or Higher", "points": 4, "toast": "A gentle knock at the door, politely answered.", "cat": "Difficulty", "tier": 2, "camp": "bt", "kind": "difficulty", "secret": "", "req": ["mohaa-diff-bt"], "need": {"grade": {"mohaa-diff-bt": 1}}},
+{"id": "mohaa-ach-0110", "title": "Breakthrough Tea", "desc": "Finish Breakthrough on Medium or Higher", "points": 10, "toast": "Bit of effort, bit of a sweat, nice sit down after.", "cat": "Difficulty", "tier": 2, "camp": "bt", "kind": "difficulty", "secret": "", "req": ["mohaa-diff-bt"], "need": {"grade": {"mohaa-diff-bt": 2}}},
+{"id": "mohaa-ach-0111", "title": "Breaking Hard", "desc": "Finish Breakthrough on Hard", "points": 20, "toast": "Every tank, every bunker, every bloody hill, on Hard. You need a lie down and possibly a therapist.", "cat": "Difficulty", "tier": 2, "camp": "bt", "kind": "difficulty", "secret": "", "req": ["mohaa-diff-bt"], "need": {"grade": {"mohaa-diff-bt": 3}}},
+{"id": "mohaa-ach-0112", "title": "The Hard Way, Three Ways", "desc": "Finish All Three Campaigns on Hard", "points": 20, "toast": "Three campaigns, no mercy, no excuses. Put the kettle on, General.", "cat": "Difficulty", "tier": 2, "camp": "", "kind": "difficultyset", "secret": "", "req": ["mohaa-diff-aa", "mohaa-diff-sh", "mohaa-diff-bt"], "need": {"grade": {"mohaa-diff-aa": 3, "mohaa-diff-sh": 3, "mohaa-diff-bt": 3}}},
+{"id": "mohaa-ach-0113", "title": "Mission Accomplished, Lieutenant", "desc": "Complete the Allied Assault Story", "points": 100, "toast": "Arzew to Schmerzen, start to finish, and not once did anyone say thank you. So: thank you. Roll the credits, Mike.", "cat": "The Finish", "tier": 1, "camp": "aa", "kind": "finish", "secret": "", "req": ["mohaa-aa-m1l1-o1", "mohaa-aa-m1l1-o2", "mohaa-aa-m1l2-o1", "mohaa-aa-m1l2-o2", "mohaa-aa-m1l2-o3", "mohaa-aa-m1l2-o4", "mohaa-aa-m1l3-o1", "mohaa-aa-m1l3-o2", "mohaa-aa-m1l3-o3", "mohaa-aa-m1l3-o4", "mohaa-aa-m1l4-o1", "mohaa-aa-m1l4-o2", "mohaa-aa-m1l4-o3", "mohaa-aa-m1l4-o4", "mohaa-aa-m1l4-o5", "mohaa-aa-m2l1-o1", "mohaa-aa-m2l1-o2", "mohaa-aa-m2l1-o3", "mohaa-aa-m2l2-o1", "mohaa-aa-m2l2-o2", "mohaa-aa-m2l2-o3", "mohaa-aa-m2l2-o4", "mohaa-aa-m2l2-o5", "mohaa-aa-m2l3-o1", "mohaa-aa-m2l3-o2", "mohaa-aa-m3l1-o1", "mohaa-aa-m3l1-o2", "mohaa-aa-m3l1-o3", "mohaa-aa-m3l1-o4", "mohaa-aa-m3l1-o5", "mohaa-aa-m3l2-o1", "mohaa-aa-m3l2-o2", "mohaa-aa-m3l2-o3", "mohaa-aa-m3l2-o4", "mohaa-aa-m3l2-o5", "mohaa-aa-m3l3-o1", "mohaa-aa-m3l3-o2", "mohaa-aa-m4l1-o1", "mohaa-aa-m4l1-o2", "mohaa-aa-m4l2-o1", "mohaa-aa-m4l2-o2", "mohaa-aa-m4l2-o3", "mohaa-aa-m4l2-o4", "mohaa-aa-m4l2-o5", "mohaa-aa-m4l3-o1", "mohaa-aa-m4l3-o2", "mohaa-aa-m4l3-o3", "mohaa-aa-m4l3-o4", "mohaa-aa-m4l3-o5", "mohaa-aa-m5l1-o1", "mohaa-aa-m5l1-o2", "mohaa-aa-m5l1-o3", "mohaa-aa-m5l1-o4", "mohaa-aa-m5l1-o5", "mohaa-aa-m5l2-o1", "mohaa-aa-m5l2-o2", "mohaa-aa-m5l3-o1", "mohaa-aa-m5l3-o2", "mohaa-aa-m5l3-o3", "mohaa-aa-m5l3-o4", "mohaa-aa-m6l1-o1", "mohaa-aa-m6l1-o2", "mohaa-aa-m6l2-o1", "mohaa-aa-m6l2-o2", "mohaa-aa-m6l2-o3", "mohaa-aa-m6l2-o4", "mohaa-aa-m6l2-o5", "mohaa-aa-m6l3-o1", "mohaa-aa-m6l3-o2", "mohaa-aa-m6l4-o1", "mohaa-aa-m6l4-o2", "mohaa-aa-m6l4-o3", "mohaa-aa-m6l5-o1", "mohaa-aa-m6l5-o2", "mohaa-aa-m6l5-o3", "mohaa-aa-m6l5-o4"]}
 ];
 const SOURCES=[
 ["GameRevolution: LordKrell walkthrough", "https://www.gamerevolution.com/?p=29614"],
@@ -1587,9 +2105,11 @@ const SOURCES=[
 ["GRY-OnLine: Spearhead guide sample", "https://ebookpoint.pl/pobierz-fragment/medal-of-honor-allied-assault-spearhead-poradnik-do-gry-piotr-zodiac-szczerbowski,e_0770/pdf"],
 ["Multiplayer.it: Spearhead walkthrough", "https://multiplayer.it/soluzioni/la-soluzione-completa-di-medal-of-honor-allied-assault-spearhead.html"],
 ["Prima guide: Breakthrough", "https://archive.org/download/Medal_of_Honor_Allied_Assault_Breakthrough_PrimaGuides/Medal_of_Honor_Allied_Assault_Breakthrough_PrimaGuides.pdf"],
-["StrategyWiki: mission and medal lists", "https://strategywiki.org/wiki/Medal_of_Honor:_Allied_Assault/Console"]
+["StrategyWiki: mission and medal lists", "https://strategywiki.org/wiki/Medal_of_Honor:_Allied_Assault/Console"],
+["OpenMoHAA: how the game keeps its progress", "https://github.com/openmoh/openmohaa"]
 ];
 
+for(const a of ACH)if(!a.need)a.need={all:a.req};
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const by=a=>Object.fromEntries(a.map(x=>[x.id,x]));
@@ -1623,7 +2143,7 @@ function clean(raw){ // defaults missing fields, drops unknown ids
   const y=obj(raw.sync);if(typeof y.read==="string")s.sync.read=y.read;
   for(const[k,v]of Object.entries(obj(y.off)))if((OB[k]||ME[k]||AC[k])&&v>0)(s.sync.off||(s.sync.off={}))[k]=v;
   for(const k of Object.keys(obj(y.from)))if(k in s.ticks||k in s.awards||k in s.grades)(s.sync.from||(s.sync.from={}))[k]=1;
-  const st=obj(raw.settings),no=raw.notify??st.toasts;if(typeof no==="boolean")s.notify=no; /* kept under settings before */ s.settings.openAll=st.openAll===true;
+  const st=obj(raw.settings),nt=typeof raw.notify==="boolean"?raw.notify:st.toasts;if(typeof nt==="boolean")s.notify=nt;s.settings.openAll=st.openAll===true;
   const r=obj(raw.resume);if(VIEWS.some(v=>v[0]===r.view)&&(OB[r.id]||ME[r.id]||DI[r.id]))s.resume={view:r.view,mission:r.mission|0,id:r.id};
   return[s,skipped];
 }
@@ -1800,7 +2320,7 @@ function openModal(title,body,from){opener=from;const y=scrollY;const w=document
   w.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();closeModal()}
     if(e.key==="Tab"){const f=$$('button,input,select,textarea,a[href],summary',w).filter(x=>x.offsetParent&&!x.disabled);const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
   return $(".mbody",w)}
-function closeModal(){if(artDlg.open){artDlg.close();return}if(!modal)return;const y=modal.y;modal.remove();modal=null;$("#page").inert=false;document.body.style.overflow="";scrollTo(0,y);opener&&opener.focus({preventScroll:true})}
+function closeModal(){if(!modal)return;const y=modal.y;modal.remove();modal=null;$("#page").inert=false;document.body.style.overflow="";scrollTo(0,y);opener&&opener.focus({preventScroll:true})}
 const INDEX=()=>[...LEVELS.map(l=>({id:l.objs[0],n:opened(l.id)?l.title:"Sealed orders",s:`${campName(l.camp)}: ${lvSafe(l)}`,k:"Level"})),
   ...OBJECTIVES.map(o=>({id:o.id,n:obName(o),s:`${campName(LV[o.level].camp)}: ${lvSafe(LV[o.level])}${opened(o.level)?", "+LV[o.level].title:""}`,k:on(o.id)?"Logged":"Objective"})),
   ...MEDALS.map(m=>({id:m.id,n:mdName(m),s:lvSafe(LV[m.level]),k:on(m.id)?"Logged":"Medal"})),...DIFFS.map(d=>({id:d.id,n:"Difficulty: Easy, Medium, Hard",s:campName(d.camp),k:"Difficulty"})),
@@ -1812,11 +2332,11 @@ btnSearch.onclick=()=>{const b=openModal("Search",`<label class="vh" for="q">Sea
   q.oninput=go;go();q.focus();b.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){closeModal();jump(g.dataset.go)}})};
 btnMenu.onclick=()=>{const b=openModal("Settings & corrections",`
  <section><h3>Preferences</h3><label class="sw"><input type="checkbox" id="sT" ${S.notify?"checked":""}>Show unlock notifications</label><label class="sw"><input type="checkbox" id="sO" ${S.settings.openAll?"checked":""}><span>Open every level's orders (shows all mission, level and medal names)</span></label></section>
+ <section><h3>Hero art</h3><div class="btns"><button type="button" class="btn" data-art-open>${Object.values(HeroArt.state()).some(x=>x===true)?"Change art":"Import art"}</button><button type="button" class="btn" data-look-open>Dark mode and colours</button></div></section>
  <section><h3>Corrections</h3><p class="muted">Remove anything logged by mistake. Its achievements go with it.</p><input type="search" id="cq" aria-label="Search logged items" placeholder="Search what you've logged"><div id="cl"></div></section>
  <section><h3>Backup</h3><div class="btns"><button type="button" class="btn" id="ex">Export backup</button><button type="button" class="btn" id="imf">Import from file</button><button type="button" class="btn" id="imt">Import from text</button></div><input type="file" id="fi" accept=".json,application/json" hidden><textarea id="tx" aria-label="Backup text" placeholder="Paste a backup here, then choose Import from text"></textarea><p class="msg" id="mg" role="status"></p></section>
  <section><h3>Reset</h3><div class="btns" id="rz"><button type="button" class="btn" id="rs1">Reset all progress</button></div></section>
- <section><h3>Hero art</h3><p>Your own wallpaper and logo at the top of the page.</p><button type="button" class="btn" data-art-open data-art-label>${artLabel()}</button> <button type="button" class="btn" data-look-open>Dark mode and colours</button></section>
- <section><h3>About</h3><p>PC, main game with the Spearhead and Breakthrough expansions. Single player only. Custom Gamerscore, not an official score.</p><p>Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. Needs DLC: the Spearhead and Breakthrough expansions. Custom achievements. Allied Assault can tick itself from your save. The expansions are ticked off by hand. No controller support of its own.</p><p>Objectives are paraphrased from the guides below. Several Spearhead and late Breakthrough objectives come from guide section headings, so they may not match your in-game list word for word.</p><ul>${SOURCES.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join("")}</ul></section>`,btnMenu);
+ <section><h3>About</h3><p>PC, main game with the Spearhead and Breakthrough expansions. Single player only. Custom Gamerscore, not an official score.</p><p>Creator’s Vision guide, with the Creator’s Vision voice. PC. Offline only. Needs DLC: the Spearhead and Breakthrough expansions. Custom achievements. All three campaigns can tick themselves from your saves. No controller support of its own.</p><p>Objectives are paraphrased from the guides below. Several Spearhead and late Breakthrough objectives come from guide section headings, so they may not match your in-game list word for word.</p><ul>${SOURCES.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join("")}</ul></section>`,btnMenu);
  const mg=t=>{$("#mg",b).textContent=t};
  $("#sT",b).onchange=e=>{S.notify=e.target.checked;if(!e.target.checked)clearToasts();save()};
  $("#sO",b).onchange=e=>{S.settings.openAll=e.target.checked;save();render();cl()};
@@ -1832,8 +2352,9 @@ btnMenu.onclick=()=>{const b=openModal("Settings & corrections",`
  $("#imf",b).onclick=()=>$("#fi",b).click();$("#fi",b).onchange=e=>{const f=e.target.files[0];if(f)f.text().then(imp);e.target.value=""};$("#imt",b).onclick=()=>imp($("#tx",b).value);
  const rz=$("#rz",b),r0=rz.innerHTML;rz.onclick=e=>{const i=e.target.id;if(i==="rs1"){rz.innerHTML='<button type="button" class="btn pri" id="rs2">Erase everything logged</button><button type="button" class="btn" id="rs3">Cancel</button>';$("#rs3",b).focus()}
    if(i==="rs3"){rz.innerHTML=r0;$("#rs1",b).focus()}
-   if(i==="rs2"){const st=S.settings,no=S.notify;S=blank();S.settings=st;S.notify=no;exp={};prompt="";clearToasts();save();publish();SaveSync.again(S.sync);render();cl();rz.innerHTML=r0;$("#rs1",b).focus();mg("Progress reset.")}};
+   if(i==="rs2"){const st=S.settings,nt=S.notify;S=blank();S.settings=st;S.notify=nt;exp={};prompt="";clearToasts();save();publish();SaveSync.again(S.sync);render();cl();rz.innerHTML=r0;$("#rs1",b).focus();mg("Progress reset.")}};
  $("[data-close]",modal).focus()};
+
 /* Copy this word for word into a tracker's main script, after the code that recomputes awards and publishes. Then call
    SaveSync.start({...}) once, after the page has loaded its progress and published for the first time.
 
@@ -1878,7 +2399,6 @@ function setFromSave(id,value,at){
 function finishFromSave(ids,quiet){
   const fresh=reconcile(quiet?"":new Date().toISOString());fresh.forEach(a=>fromSave(a.id));
   save();publish();render();if(!quiet&&S.notify)fresh.forEach(a=>queue.push(a));pump()}
-
 
 reconcile("");save();publish();render();hist("replaceState",snap());
 SaveSync.start({kept:S.sync,level:id=>OB[id]||ME[id]?+on(id):AC[id]?+has(id):undefined,set:setFromSave,finish:finishFromSave});
