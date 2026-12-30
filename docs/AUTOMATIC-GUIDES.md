@@ -58,12 +58,12 @@ Then, for an automatic guide:
    - `guide` puts it in the dashboard's list.
    - `guide-verified` means the project's owner has checked it. Without it, the dashboard won't let it read a save.
    - `guide-automatic` puts it in the list of automatic guides.
-3. Add a line for it to the table on the [main guides page](https://github.com/TomWhite95/YourMediaDashboard/issues/1). The guide that ticks the most by itself goes first. **Ticks itself** goes in there as a percentage as well, such as "66% (65 of 99)". **Achievements** says Custom, Steam, RetroAchievements or Blended, the same as its labels.
+3. Add a line for it to the table on the [main guides page](https://github.com/TomWhite95/YourMediaDashboard/issues/1). The guide that ticks the most by itself goes first. **Ticks itself** says in bold what it covers, and then how much, such as "**The main game, but not the expansion.** 66% (65 of 99)". The percentage counts extras and expansions too, so on its own it can make a guide look worse than it is. **Still by hand** says what's left, and then the ticks. **Achievements** says Custom, Steam, RetroAchievements or Blended, the same as its labels.
 
 ```
 | Online or offline | Achievements | Controller support |
 |---|---|---|
-| Offline only | Custom. 150 of 194 tick themselves, the rest by hand | Yes, built in |
+| Offline only | Custom. 150 of 194 tick themselves: the whole main story. The rest by hand | Yes, built in |
 
 ## Automatic achievements
 
@@ -77,7 +77,7 @@ Then, for an automatic guide:
 | **Exact version** | Steam, Game of the Year Edition, version 1.2.3. That's the current build as of 29/12/2026 |
 | **Other versions** | Not tested: GOG, Epic |
 | **Program it needs** | Game.exe |
-| **Ticks itself** | 150 of 194 achievements |
+| **Ticks itself** | 150 of 194 achievements: the whole main story, but not the DLC |
 | **Still by hand** | 12 ticks: all the collectibles, and "Photo Finish". They unlock the last 44 achievements |
 | **When it ticks** | After the game saves, at each checkpoint |
 | **Saves you already have** | Work. What you've done is ticked when you turn it on |
@@ -89,6 +89,8 @@ Then, for an automatic guide:
 ```
 
 From version 5.0.2, the dashboard shows this table in its guide search, and people can filter by **Tested**. So keep the names on the left as they are, and write the level as it's in the table above. **Fully finished** needs both words: the dashboard shows it as **Fully**, but looks for "finished".
+
+For **Ticks itself**, put the numbers first and then what they cover. Say it in the first paragraph of the page too, in one short sentence, because that's what the dashboard shows as the guide's description. It cuts that off after 300 characters.
 
 For **Still by hand**, count the ticks, not the achievements. One tick can unlock several achievements, or it can take several to unlock one.
 
