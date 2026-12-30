@@ -23,7 +23,11 @@
     <td valign="top"><img src="docs/images/what-next.webp" alt="Games suggested for the mood you picked"><br><b>What next?</b> Say what you’re in the mood for.</td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/images/dark.webp" alt="The home page in dark mode"><br><b>Dark mode.</b> Or pick your own colours.</td>
+    <td valign="top"><img src="docs/images/dark.webp" alt="The home page in dark mode"><br><b>Dark mode.</b> For late nights.</td>
+    <td valign="top"><img src="docs/images/colours.webp" alt="The home page in purple"><br><b>Your own colours.</b> Pick one, and everything follows.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/images/achievement-hq.webp" alt="Achievement HQ, with a Hall of Fame and personal records"><br><b>Achievement HQ.</b> Everything you’ve earned.</td>
     <td valign="top"><img src="docs/images/phone.webp" alt="The home page and a guide on a phone"><br><b>On your phone.</b> Scan a code and it opens.</td>
   </tr>
 </table>
