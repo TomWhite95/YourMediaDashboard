@@ -151,6 +151,16 @@ A guide can read your game's save and tick what you've done. **This is experimen
 - **Undo the last lot**, in the same place, takes back what the save ticked, the last time or everything. What you ticked by hand stays.
 - When a save suddenly looks different, or the game was updated, the guide pauses and asks you first.
 
+**More than one save?** A save is only compared with an earlier one of the same playthrough, so going back and forth between two of them is fine. Under **Options → Learning from 3 saves** you see which ones it knows, when each was last saved and how often. **Leave one out** is for somebody else's.
+
+**New save found. What is it?** When the newest save doesn't go on from yours, your guide asks, and Your Overlay says so with a small message. Nothing is ticked from it until you answer.
+
+- **Count it too:** it's yours as well, such as a second faction. Both tick the guide.
+- **New playthrough:** the same as **Start again**. What you had can be brought back.
+- **Ignore it:** it's somebody else's. Nothing is ticked or learnt from it.
+
+It asks once for each save. An autosave or a new file of the same playthrough is recognised by what's done in it and what it looks like. That can be wrong now and then, for example after a long session while your dashboard was closed, and then it asks once too often. Guides that add all your saves together never ask.
+
 **It never touches your game.** It only reads. Games that run with anti-cheat are ruled out, from a public list of over 1,000 games and by what's in the game's folder. That can't be complete, so never use it for a game with anti-cheat, or one where you compete against other people online. [What happens to your save](PRIVACY.md#your-saves).
 
 **RetroAchievements.** Connect it with your username and key in **Make a guide**, and what you unlock in your emulator ticks your guide. We recommend switching the emulator's own pop-ups off, as they say the same. The page shows where, for each emulator. Yours comes a little later than theirs, usually within a minute while your guide is open.

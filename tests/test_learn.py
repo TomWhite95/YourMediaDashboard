@@ -160,6 +160,51 @@ class Playing(unittest.TestCase):
         for _ in range(8): self.save(os.urandom(9000 + random.randrange(40)))
         self.assertTrue(N.state(1)['blind']); self.assertLess(N.state(1)['room'], 60000); N.notes(1)
 
+    def through(self, games, order, file, turn=lambda n: n % 2, wait=900):
+        """Missions done one by one, by whoever's turn it is. How many were put in the right place, and how many in a wrong one."""
+        for n, m in enumerate(order):
+            k = turn(n); g = games[k]; g.play(); self.save(g.raw(), wait=wait, file=file(k)); g.play(); g.done.add(m); last = file(k); self.save(g.raw(), wait=600, file=last); self.tick(f'm-{m}', f'Mission {m}')
+        got = N.notes(1); raw = last.read_bytes(); rows = [(t['clear'], bool(t['places']) and t['places'][0]['at'] == g.spot(raw, b'MISN', int(t['tick'][2:]))) for t in got['ticks']]; self.assertEqual(len(rows), len(order)); return sum(c and ok for c, ok in rows), sum(c and not ok for c, ok in rows)
+
+    def test_going_back_and_forth_between_two_saves(self):
+        """The Julii are only compared with the Julii. It gets as far as with one save, whether the game writes over its save or makes a new one every time (#93)."""
+        order = list(range(80)); random.Random(1).shuffle(order); order = order[:24]; folder = self.docs / 'Paper Comets'; far = {}
+        for how in ('one', 'two', 'new', 'late'):
+            N.forget(1); self.again(); [x.unlink() for x in folder.iterdir()]; count = [0]; a, b = Game(1), Game(51); b.rock, b.world = a.rock, a.world[:]
+            def file(k):
+                count[0] += 1; return folder / (f'save{count[0]}.dat' if how == 'new' else f'save{k + 1}.dat')
+            self.begin(a.raw(), file(0))
+            if how == 'late':
+                for _ in range(3): a.play(); self.save(a.raw(), file=file(0))
+            far[how] = self.through([a, b], order, file, (lambda n: 0) if how == 'one' else (lambda n: n % 2)); d = N.load(1); self.assertEqual(sum(l['times'] > 0 for l in d['lanes']), 1 if how == 'one' else 2, how)
+        for how in ('two', 'new', 'late'): self.assertGreaterEqual(far[how][0], far['one'][0] - 1, far); self.assertLessEqual(far[how][1], far['one'][1] + 1, far)
+        self.again(); s = N.state(1)['files']; self.assertEqual([(x['name'], x['times'], x['out']) for x in s], [('save2.dat', 24, False), ('save1.dat', 28, False)]); self.assertGreater(s[0]['at'], s[1]['at'])
+
+    def test_a_guide_that_reads_every_save(self):
+        """Rome has a save for each faction, and its map adds them all together. So all of them are learnt from, also those written while the dashboard was closed."""
+        folder = self.docs / 'Paper Comets'; games = {'julii': Game(1), 'brutii': Game(2), 'scipii': Game(3)}; m = {'exe': None, 'sources': [{'in': 'documents', 'file': ['Paper Comets', '*.sav'], 'format': 'bytes', 'all': True}]}
+        for n, (k, g) in enumerate(games.items()): (folder / f'{k}.sav').write_bytes(g.raw()); os.utime(folder / f'{k}.sav', (self.now + n, self.now + n))
+        self.assertTrue(N.follow_map(1, 'Paper Comets', m, '', None)); self.assertEqual({(x['name'], x['times']) for x in N.state(1)['files']}, {('julii.sav', 1), ('brutii.sav', 1), ('scipii.sav', 1)})
+        self.now += 1000
+        for n, k in enumerate(('scipii', 'julii')): games[k].play(); (folder / f'{k}.sav').write_bytes(games[k].raw()); self.now += 60; os.utime(folder / f'{k}.sav', (self.now, self.now))      # both, before it looked
+        self.again(); N.look(1); self.assertEqual({x['name']: x['times'] for x in N.state(1)['files']}, {'julii.sav': 2, 'brutii.sav': 1, 'scipii.sav': 2}); saves = N.state(1)['saves']; N.look(1); self.again(); N.look(1); self.assertEqual(N.state(1)['saves'], saves)
+        g = games['brutii']; g.play(); g.done.add(9); self.save(g.raw(), file=folder / 'brutii.sav'); self.tick('m-9', 'Mission 9'); self.assertEqual(N.notes(1)['ticks'][0]['places'][0]['at'], g.spot(g.raw(), b'MISN', 9))
+
+    def test_somebody_elses_save(self):
+        """Left out, nothing is learnt from it. Put back, it goes on."""
+        folder = self.docs / 'Paper Comets'; a, b = Game(1), Game(2); one, two = folder / 'save1.dat', folder / 'save2.dat'; self.begin(a.raw(), one); a.play(); self.save(a.raw(), file=one); b.play(); self.save(b.raw(), file=two)
+        for m in (3, 4): b.play(); b.done.add(m); self.save(b.raw(), file=two); self.tick(f'm-{m}', f'Mission {m}'); b.play(); self.save(b.raw(), file=two)
+        theirs = N.state(1)['files'][0]; self.assertEqual((theirs['name'], theirs['times']), ('save2.dat', 5)); N.leave(1, theirs['id']); self.assertEqual([(x['name'], x['out']) for x in N.state(1)['files']], [('save2.dat', True), ('save1.dat', False)]); self.assertEqual(N.notes(1)['ticks'], [])
+        b.play(); self.save(b.raw(), file=two); a.play(); a.done.add(7); self.save(a.raw(), file=one); self.tick('m-7', 'Mission 7'); b.play(); self.save(b.raw(), file=two); got = {x['name']: x['times'] for x in N.state(1)['files']}; self.assertEqual(got, {'save1.dat': 3, 'save2.dat': 5}); self.assertEqual([t['tick'] for t in N.notes(1)['ticks']], ['m-7'])
+        N.leave(1, theirs['id'], out=False); N.look(1); b.play(); self.save(b.raw(), file=two); self.assertEqual([t['tick'] for t in N.notes(1)['ticks']], ['m-3', 'm-4', 'm-7']); self.assertFalse(any(x['out'] for x in N.state(1)['files']))
+        N.leave(1, path=folder / 'save3.dat'); c = Game(5); self.save(c.raw(), file=folder / 'save3.dat'); self.assertNotIn('save3.dat', [x['name'] for x in N.state(1)['files'] if x['times'] and not x['out']])
+
+    def test_a_tick_belongs_to_the_save_that_was_played(self):
+        folder = self.docs / 'Paper Comets'; a, b = Game(1), Game(2); one, two = folder / 'save1.dat', folder / 'save2.dat'; self.begin(a.raw(), one); a.play(); self.save(a.raw(), file=one); b.play(); self.save(b.raw(), file=two); b.play(); self.save(b.raw(), file=two)
+        a.play(); a.done.add(5); self.tick('m-5', 'Mission 5', after=1500); self.save(a.raw(), wait=2400, file=one)                                                       # played the first one again, ticked, and only then saved
+        b.play(); b.done.add(6); self.save(b.raw(), file=two); self.tick('m-6', 'Mission 6'); a.play(); self.save(a.raw(), wait=100, file=one); got = {t['tick']: t for t in N.notes(1)['ticks']}; raw = one.read_bytes()
+        for m in (5, 6): self.assertEqual(got[f'm-{m}']['places'][0]['at'], a.spot(raw, b'MISN', m), m)
+
     def test_only_reads_rests_and_forgets(self):
         g = Game(); self.begin(g.raw()); g.play(); at = self.save(g.raw()); was = self.file.read_bytes(); self.assertEqual((self.file.stat().st_mtime, [x.name for x in self.docs.rglob('*') if x.is_file()]), (at, ['save.dat'])); self.assertEqual(self.file.read_bytes(), was)
         N.rest(1); g.play(); self.save(g.raw()); self.tick('x', 'X'); self.again(); self.assertEqual((N.state(1)['off'], N.state(1)['saves'], N.state(1)['ticks']), (True, 2, 0)); N.rest(1, False); N.look(1); self.assertEqual(N.state(1)['saves'], 3)
@@ -170,6 +215,61 @@ class Playing(unittest.TestCase):
         (N.home(1) / 'log.json').write_text(json.dumps({'title': 'Paper Comets', 'alone': False, 'plain': False, 'names': ['save.dat'], 'program': None, 'since': self.now - 9000, 'files': [{'path': str(self.file), 'newest': False, 'send': True, 'stamp': None}], 'events': [{'at': self.now - 800, 'found': {'0|byte 12': ['0', '1']}}, {'at': self.now - 700, 'tick': 'm-1', 'name': 'One'}]}), encoding='utf-8')
         self.assertEqual((N.state(1)['saves'], N.state(1)['ticks']), (1, 1)); N.look(1); g.play(); g.done.add(2); self.save(g.raw()); self.tick('m-2', 'Two'); self.again(); got = N.notes(1); self.assertEqual([t['name'] for t in got['ticks']], ['One', 'Two']); self.assertEqual(got['ticks'][1]['places'][0]['at'], g.spot(g.raw(), b'MISN', 2))
         self.assertIn('byte 12: 0 -> 1', K.brief(N.to_token(1)))
+
+
+class Whose(unittest.TestCase):
+    """A save that wasn't there before: the same playthrough in a new file, a second one, or somebody else's (#93)."""
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup); base = Path(self.temp.name).resolve(); self.folder = base / 'Docs/Paper Comets'; self.folder.mkdir(parents=True); P.FILE = base / 'p.json'; P._last.clear(); real = P.place; P.place = lambda name: base / 'Docs'; self.addCleanup(setattr, P, 'place', real); self.now = time.time() - 90000
+        self.m = self.map(); P.turn_on(1, self.m, '')
+
+    def map(self, file='save*.dat', every=False):
+        m = P.understand({'version': 2, 'game': 'Paper Comets', 'sources': [{'in': 'documents', 'file': 'Paper Comets/' + file, 'format': 'bytes', **({'all': True} if every else {}), 'read': {'m': {'after': 'MISN', 'at': 8, 'step': 8, 'size': 1, 'values': [1, 1]}}, 'items': {f'm-{n}': ['m', n] for n in range(80)}}]}); self.assertTrue(m); m['mark'] = file + str(every); return m
+
+    def put(self, name, g, wait=600): self.now += wait; f = self.folder / name; f.write_bytes(g.raw()); os.utime(f, (self.now, self.now)); return self.see()
+    def see(self): got = P.look(1, self.m); return {int(i[2:]) for i in got['items']}, got
+    def go(self, g, *done): g.play(); g.done |= set(done); return g
+
+    def start(self, seed=1, done=range(6)): g = Game(seed); g.done = set(done); self.assertEqual(self.put('save1.dat', g)[0], g.done); P.settled(1); return g
+
+    def test_a_new_file_of_the_same_playthrough_is_never_asked_about(self):
+        g = self.start()
+        for n in range(2, 14): done, got = self.put(f'save{n % 5 + 1}.dat' if n < 8 else f'save{n}.dat', self.go(g, 10 + n)); self.assertIsNone(got['new'], n); self.assertEqual((done, got['paused']), (g.done, None))
+        P._last.clear(); self.assertIsNone(self.see()[1]['new']); old = copy_game(g); self.go(g, 40); self.put('save14.dat', g); self.go(g, 41, 42, 43, 44, 45, 46); self.put('save15.dat', g); done, got = self.put('save16.dat', self.go(old, 50)); self.assertIsNone(got['new'])             # an older save was loaded, and played on
+
+    def test_somebody_elses(self):
+        g = self.start(); b = Game(7); b.done = {30, 31}; done, got = self.put('save2.dat', b); self.assertEqual(done, g.done); self.assertEqual((got['new']['done'], got['new']['same'], got['paused']), (2, False, None)); key = got['new']['key']
+        P._last.clear(); done, got = self.see(); self.assertEqual((done, got['new']['key']), (g.done, key))                    # still there after a restart, and nothing ticked from it
+        done, got = self.put('save1.dat', self.go(g, 20)); self.assertEqual(done, g.done); self.assertIsNone(got['new'])       # the owner plays on: no question, for as long as it's their own save
+        done, got = self.put('save2.dat', self.go(b, 32)); self.assertTrue(got['new']); self.assertNotIn(32, done); self.assertRaises(ValueError, P.answer, 1, self.m, 'count', 'nonsense'); P.answer(1, self.m, 'ignore', got['new']['key'])
+        for _ in range(3): done, got = self.put('save2.dat', self.go(b, 33, 34)); self.assertEqual((done, got['new'], got['problem']), (g.done, None, ''))
+        P.leave_file(1, self.folder / 'save2.dat', out=False); self.assertTrue(self.see()[1]['new'])
+
+    def test_count_it_too(self):
+        g = self.start(); b = Game(7); b.done = {30, 31}; got = self.put('save2.dat', b)[1]; P.answer(1, self.m, 'count', got['new']['key']); done, got = self.see(); self.assertEqual((done, got['new'], got['paused']), (g.done | b.done, None, None))
+        for n in range(4): self.assertEqual(self.put('save1.dat', self.go(g, 50 + n))[0], g.done | b.done); done, got = self.put('save2.dat', self.go(b, 60 + n)); self.assertEqual((done, got['new'], got['paused']), (g.done | b.done, None, None))
+        self.m = {**self.m, 'mark': 'better'}; self.assertEqual(self.see()[0], g.done | b.done)                               # a better map: both are read again
+        P._last.clear(); self.assertEqual(self.see()[0], g.done | b.done); c = Game(9); c.done = set(range(40, 48)); self.assertTrue(self.put('save3.dat', c)[1]['new'])                                      # a third one is asked about as well
+
+    def test_a_new_playthrough(self):
+        g = self.start(); b = Game(7); b.done = {30}; got = self.put('save2.dat', b)[1]; P.answer(1, self.m, 'new', got['new']['key']); done, got = self.see(); self.assertEqual((done, got['new']), ({30}, None)); self.assertEqual(self.put('save1.dat', self.go(g, 20))[0], {30}); self.assertEqual(self.put('save2.dat', self.go(b, 31))[0], {30, 31})
+
+    def test_in_the_same_file(self):
+        """One save slot, and somebody else plays. It waits, and goes on by itself once the owner is back."""
+        g = self.start(); b = Game(7); b.done = {30}; done, got = self.put('save1.dat', b); self.assertEqual((done, got['new']['same']), (g.done, True)); P.answer(1, self.m, 'ignore', got['new']['key']); self.assertIsNone(self.see()[1]['new']); self.assertEqual(self.put('save1.dat', self.go(b, 31))[1]['new'], None); self.assertEqual(self.see()[0], g.done)
+        done, got = self.put('save1.dat', self.go(g, 21)); self.assertEqual((done, got['new']), (g.done, None)); got = self.put('save1.dat', self.go(b, 33))[1]; self.assertTrue(got['new']); P.answer(1, self.m, 'count', got['new']['key']); self.assertEqual(self.see()[0], g.done | b.done)
+
+    def test_a_guide_that_adds_them_all_never_asks(self):
+        self.m = self.map(every=True); P.turn_on(1, self.m, ''); g = self.start(); b = Game(7); b.done = set(range(20, 70)); done, got = self.put('save2.dat', b); self.assertEqual((done, got['new'], got['paused']), (g.done | b.done, None, None))
+
+    def test_only_numbers_that_say_nothing_are_kept(self):
+        g = self.start(); self.put('save2.dat', self.go(g, 9)); text = P.runs_file(1).read_text(); self.assertNotIn('MISN', text); self.assertLess(len(text), 60000); d = json.loads(text); self.assertEqual(sorted(d), ['hush', 'mark', 'out', 'runs']); self.assertEqual(sorted(d['runs'][0]), ['at', 'done', 'files', 'gaps', 'prints', 'source'])
+        self.assertEqual(P.print_of_save(b'{"a":1}'), []); self.assertEqual(P.gap_between([], [1]), None); a = P.print_of_save(g.raw()); self.assertEqual(P.gap_between(a, a), 0); self.assertGreater(P.gap_between(P.print_of_save(Game(33).raw()), a), .6)
+
+
+def copy_game(g):
+    import copy
+    return copy.deepcopy(g)
 
 
 class InTheDashboard(unittest.TestCase):
@@ -211,6 +311,21 @@ class InTheDashboard(unittest.TestCase):
         # Only forgetting deletes it, or taking the game itself out.
         self.play(do='unlearn'); self.assertIsNone(self.play()['learning']); self.assertFalse((self.d.data / f'play-learn/{self.id}').exists()); self.assertTrue(self.play()['on']); self.play(do='learn'); self.saves(1)
         self.d.api(f'/items/{self.id}', method='DELETE', body={}); T_until(lambda: not (self.d.data / f'play-learn/{self.id}').exists())
+
+    def test_whose_save_it_is(self):
+        """The question, its three answers, and leaving one out. Names and folders stay on this PC."""
+        folder = self.root / 'saves'; folder.mkdir(exist_ok=True); i = self.d.add('Faction Comets'); chart = self.chart((1, 2, 3, 20, 30)); chart['sources'][0]['file'] = 'COMETS/saves/*.sav'; self.d.api(f'/items/{i}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(Play.page(chart)).decode()})
+        play = lambda **b: self.d.api(f'/items/{i}/play', b or None); away = {'X-Forwarded-For': '100.64.0.9'}; far = lambda: self.d.raw(f'/api/items/{i}/play', headers=away)[0].decode(); a, b, c = Game(1), Game(2), Game(3); a.done, b.done, c.done = {1, 2, 3}, {20}, {30}
+        def put(name, g): f = folder / name; f.write_bytes(g.raw()); t = time.time() - 3; os.utime(f, (t, t))
+        put('julii.sav', a); play(do='check'); play(do='on', skip=[]); self.assertEqual(set(play()['items']), {'m-1', 'm-2', 'm-3'}); T_until(lambda: play()['saves']); put('brutii.sav', b); now = play(); self.assertEqual((set(now['items']), now['new']['name'], now['new']['done'], now['paused']), ({'m-1', 'm-2', 'm-3'}, 'brutii.sav', 1, None))
+        self.assertNotIn('.sav', far()); self.assertNotIn('saves/', far()); self.assertEqual(self.d.api('/steam/news?after=-1')['saves'], [{'item': i, 'key': now['new']['key'], 'game': 'Faction Comets'}]); self.assertEqual(self.d.fails(f'/items/{i}/play', {'do': 'save', 'what': 'count', 'key': 'x'})[0], 400); self.assertEqual(self.d.fails(f'/items/{i}/play', {'do': 'save', 'what': 'x', 'key': now['new']['key']})[0], 400)
+        play(do='save', what='count', key=now['new']['key']); now = play(); self.assertEqual((set(now['items']), now['new'], now['runs']), ({'m-1', 'm-2', 'm-3', 'm-20'}, None, 2)); self.assertNotIn('saves', self.d.api('/steam/news?after=-1'))
+        put('friend.sav', c); play(do='save', what='ignore', key=play()['new']['key']); now = play(); self.assertEqual((set(now['items']), now['new']), ({'m-1', 'm-2', 'm-3', 'm-20'}, None)); files = {f['name']: f for f in play()['saves']['files']}; self.assertTrue(files['friend.sav']['out']); self.assertEqual(play()['saves']['folder'], 'saves')
+        play(do='leave', key=files['friend.sav']['key'], out=False); self.assertEqual(play()['new']['name'], 'friend.sav'); self.assertEqual(self.d.fails(f'/items/{i}/play', {'do': 'leave', 'key': '0' * 12})[0], 400)
+        play(do='save', what='new', key=play()['new']['key']); now = play(); self.assertEqual((set(now['items']), now['new'], now['again']), ({'m-30'}, None, '')); a.done.add(5); put('julii.sav', a); self.assertEqual(set(play()['items']), {'m-30'}); self.d.api(f'/items/{i}/again', {'do': 'back'}); self.assertIn('m-20', play()['items'])
+        import io, zipfile
+        with zipfile.ZipFile(io.BytesIO(self.d.raw('/api/backup')[0])) as z: self.assertFalse([n for n in z.namelist() if 'play-' in n])
+        self.assertTrue((self.d.data / f'play-runs/{i}.json').is_file()); self.d.api(f'/items/{i}', method='DELETE', body={}); self.assertFalse((self.d.data / f'play-runs/{i}.json').exists())
 
     def test_switched_off_for_everything(self):
         i = self.d.add('Quiet Comets'); self.d.api(f'/items/{i}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(Play.page(self.chart((1, 2)))).decode()}); play = lambda **b: self.d.api(f'/items/{i}/play', b or None); folder = self.d.data / f'play-learn/{i}'

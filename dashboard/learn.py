@@ -48,11 +48,13 @@ def load(item):
         d = None
         try:
             raw = zlib.decompress((home(item) / 'learnt.z').read_bytes()); n = int.from_bytes(raw[:8], 'little'); d = json.loads(raw[8:8 + n]); at = 8 + n
-            for f in d['files']:
+            for f in books(d):
                 size = f.pop('ledger', 0)
                 if size: f['L'] = {'times': bytearray(raw[at:at + size]), 'last': array('H', raw[at + size:at + 3 * size]), 'was': bytearray(raw[at + 3 * size:at + 4 * size])}; at += 4 * size
         except (OSError, ValueError, TypeError, KeyError, AttributeError, zlib.error): d = older(item)
         if d is None: return None
+        if 'lanes' not in d:  # noted before it could tell two playthroughs apart
+            d['lanes'] = [{**new_lane(1), 'at': d['moments'][-1]['at'] if d['moments'] else 0, 'times': d['saves'], 'path': d['files'][0]['path'] if d['files'] else ''}]; d['lane'] = 1
         _open[item] = d
         while len(_open) > 2: del _open[next(iter(_open))]
         return d
@@ -74,17 +76,123 @@ def file_of(path, newest, send, words=True, skip=()): return {'path': str(path),
 
 def store(item, d):
     """In one go, so that it is all there or not at all."""
-    files, blobs = [], []
-    for f in d['files']:
-        L = f.get('L'); files.append({**{k: v for k, v in f.items() if k != 'L'}, 'ledger': len(L['times']) if L else 0})
-        if L: blobs += [bytes(L['times']), L['last'].tobytes(), bytes(L['was'])]
-    head = json.dumps({**d, 'files': files}, ensure_ascii=False).encode(); home(item).mkdir(parents=True, exist_ok=True)
+    blobs = []
+    def bare(f):
+        L = f.get('L')
+        if L: blobs.extend([bytes(L['times']), L['last'].tobytes(), bytes(L['was'])])
+        return {**{k: v for k, v in f.items() if k != 'L'}, 'ledger': len(L['times']) if L else 0}
+    files = [bare(f) for f in d['files']]; lanes = [{**l, **({'parked': {**l['parked'], 'files': [bare(f) for f in l['parked']['files']]}} if l.get('parked') else {})} for l in d['lanes']]
+    head = json.dumps({**d, 'files': files, 'lanes': lanes}, ensure_ascii=False).encode(); home(item).mkdir(parents=True, exist_ok=True)
     part = home(item) / 'learnt.part'; part.write_bytes(zlib.compress(b''.join([len(head).to_bytes(8, 'little'), head, *blobs]), 3)); os.replace(part, home(item) / 'learnt.z')
     _open.pop(item, None); _open[item] = d; _told[item] = sum_up(item, d); _watched[item] = watched(d)
 
 
+# ---- One playthrough is not another. In some games there's a save for each faction, or two people play. Each has notes of its own, and what's compared is always
+# a save with an earlier one of the same playthrough. What comes out of it goes together again in notes(). Only one lane is open at a time: the rest is parked.
+MINE, MOST_LANES = ('sha', 'L', 'moved', 'seen', 'odd', 'names', 'cut'), 24
+
+
+def new_lane(n): return {'id': n, 'path': '', 'at': 0, 'times': 0, 'out': False, 'gaps': []}
+def books(d): return [*d['files'], *(f for l in d.get('lanes') or [] if l.get('parked') for f in l['parked']['files'])]
+def lane_of(d, n=None): return next(l for l in d['lanes'] if l['id'] == (d['lane'] if n is None else n))
+def blank(): return {'sha': None, 'moved': None, 'seen': 0, 'odd': 0, 'names': {}}
+
+
+def turn_to(d, n):
+    """Open the notes of another playthrough."""
+    if d['lane'] == n: return
+    lane_of(d)['parked'] = {'moments': d['moments'], 'windows': d['windows'], 'files': [{k: f.pop(k) for k in MINE if k in f} for f in d['files']]}
+    got = lane_of(d, n).pop('parked', None) or {'moments': [], 'windows': {}, 'files': []}; d['moments'], d['windows'], d['lane'] = got['moments'], got['windows'], n
+    for i, f in enumerate(d['files']): f.update({**blank(), **(got['files'][i] if i < len(got['files']) else {})})
+
+
+def moments_of(d, n): return d['moments'] if n == d['lane'] else (lane_of(d, n).get('parked') or {'moments': []})['moments']
+
+
+def in_lane(d, n, do):
+    """Do something in another playthrough's notes, and come back."""
+    was = d['lane']; turn_to(d, n)
+    try: return do()
+    finally: turn_to(d, was)
+
+
+def gap_of(f, raw, old):
+    """How much of this save wasn't in that earlier one, from 0 to 1. None when they can't be compared."""
+    if raw == old: return 0.
+    try: (a, x), (b, y) = inside(f, old), inside(f, raw)
+    except ValueError: return None
+    if b is not None: return 1. if not b else 1 - lineup.alike(a, b, lineup.line_up(a, b))
+    return 1 - sum(k in x and x[k] == v and type(x[k]) is type(v) for k, v in y.items()) / max(1, len(y), len(x))
+
+
+def lane_for(item, d, fresh, path):
+    """Which playthrough this save goes on from: the one it's most like. Another file name says little, as many games write a new file every time."""
+    main = min((n for n in fresh if d['files'][n]['kind']), default=None)
+    if main is None: return d['lane']
+    f, raw = d['files'][main], fresh[main][0]; near, best = [], None
+    copy = lambda sha: copy_of(item, sha) if sha else None
+    def fits(l, gap):
+        low = sorted(l['gaps']); usual = low[int(.8 * (len(low) - 1))] if low else None; here = l['path'] == path
+        if usual is None: return gap <= (.8 if here else .5) or not l['gaps'] and l['times'] < 2 and gap > .8 and here
+        if usual > .8: return True  # it never looks like the time before, locked perhaps: there's nothing to tell them apart by
+        return gap <= max(3 * min(usual, .12) + .02, 1.3 * usual, .04, min(.5, 4 * usual) if here else 0)
+    for l in sorted(d['lanes'], key=lambda l: (l['path'] != path, -l['at'])):
+        ms = moments_of(d, l['id']); shas = list(dict.fromkeys(m['copies'][main] for m in reversed(ms[-4:]) if main < len(m['copies']) and m['copies'][main]))
+        if not shas:
+            if l['id'] == d['lane'] and len(d['lanes']) == 1: return l['id']
+            continue
+        gap = gap_of(f, raw, copy(shas[0]) or b'')
+        if gap is None: continue
+        if gap <= .05 and fits(l, gap): l['gaps'] = [*l['gaps'], round(gap, 4)][-12:]; return l['id']
+        # Is it more like one from before that? Then two playthroughs were taken for one, or an older save was loaded: it goes on from there.
+        older = [(g, s) for s in shas[1:] if (old := copy(s)) is not None and (g := gap_of(f, raw, old)) is not None]; low = min(older, default=None)
+        if low and low[0] < .5 * gap: near.append((low[0], l, low[1]))
+        near.append((gap, l, None))
+    near.sort(key=lambda x: x[0] * (.6 if x[1]['path'] == path else 1))
+    for gap, l, sha in near:
+        if sha:
+            n = add_lane(d); at = next(i for i, m in enumerate(moments_of(d, l['id'])) if main < len(m['copies']) and m['copies'][main] == sha); m = moments_of(d, l['id'])[at]; to = lane_of(d, n); to['gaps'] = [round(gap, 4)]; l['gaps'] = l['gaps'][:-1]; to['path'] = path
+            to['parked'] = {'moments': [{**m, 'copies': list(m['copies'])}], 'windows': {}, 'files': [{**blank(), 'sha': c} for c in m['copies']]}; return n
+        if fits(l, gap): l['gaps'] = [*l['gaps'], round(gap, 4)][-12:]; return l['id']
+    if not near: return d['lane']
+    return add_lane(d)
+
+
+def add_lane(d):
+    """One more playthrough. The oldest one that taught nothing makes room."""
+    if len(d['lanes']) >= MOST_LANES:
+        used = {e.get('lane') for e in d['events']}; old = min((l for l in d['lanes'] if l['id'] != d['lane'] and not l['out']), key=lambda l: (l['id'] in used, l['at']), default=None)
+        if old: d['lanes'].remove(old); d['events'] = [e for e in d['events'] if e.get('lane') != old['id']]
+    n = max(l['id'] for l in d['lanes']) + 1; d['lanes'].append(new_lane(n)); return n
+
+
+def saves_seen(d):
+    """The saves it learns from, for the page: one line for each file, the newest first."""
+    out = {}
+    for l in sorted(d['lanes'], key=lambda l: -l['at']):
+        if not l['times']: continue
+        one = out.setdefault((l['path'].lower(), l['out']), {'id': l['id'], 'name': savekit.label(l['path']).rpartition(' › ')[2].rpartition('/')[2] or 'save', 'path': l['path'], 'at': int(l['at'] * 1000), 'times': 0, 'out': bool(l['out'])}); one['times'] += l['times']
+    return list(out.values())
+
+
+def leave(item, n=None, path='', out=True):
+    """Somebody else's save: nothing is learnt from it any more, or it's put back."""
+    if not there(item): return
+    with LOCK:
+        d = load(item)
+        if not d: return
+        path = str(path or next((l['path'] for l in d['lanes'] if l['id'] == n), '')).lower(); hit = [l for l in d['lanes'] if l['id'] == n or path and l['path'].lower() == path]
+        if not hit and path and out: k = add_lane(d); lane_of(d, k).update(path=path, out=True, at=time.time())
+        for l in hit: l['out'] = bool(out)
+        left = [l for l in d['lanes'] if not l['out']]
+        if not left: left = [lane_of(d, add_lane(d))]
+        turn_to(d, max(left, key=lambda l: l['at'])['id'])
+        for f in d['files']: f['stamp'] = None
+        store(item, d)
+
+
 def sum_up(item, d):
-    return {'alone': bool(d.get('alone')), 'plain': bool(d.get('plain')), 'names': d.get('names') or [], 'saves': d['saves'] + sum('found' in e for e in d.get('earlier') or ()), 'ticks': len(d['events']), 'since': int(d['since'] * 1000), 'off': bool(d.get('off')),
+    return {'files': saves_seen(d), 'alone': bool(d.get('alone')), 'plain': bool(d.get('plain')), 'names': d.get('names') or [], 'saves': d['saves'] + sum('found' in e for e in d.get('earlier') or ()), 'ticks': len(d['events']), 'since': int(d['since'] * 1000), 'off': bool(d.get('off')),
             'full': len(d['events']) >= MOST_TICKS, 'room': room(item), 'most': ROOM, 'blind': bool(d['files']) and all(f['blind'] for f in d['files'])}
 
 
@@ -127,17 +235,20 @@ def allowed():
     if not ALLOWED(): raise ValueError('Learning is switched off for every game. You can switch it on in Settings, under Guides.')
 
 
-def start(item, token, alone=False):
+def start(item, token, alone=False, find=()):
     """Learn from these files. What was learnt before stays, and goes on with them."""
     allowed()
     p = savekit.get(token); RULED(p['title'], p['program'])
     if any(not f['spot'] for f in p['files']): raise ValueError('Choose the game’s program first.')
     with LOCK:
-        d = load(item) or {'v': 2, 'since': time.time(), 'files': [], 'saves': 0, 'when': [], 'moments': [], 'windows': {}, 'events': [], 'earlier': []}
+        d = load(item) or {'v': 2, 'since': time.time(), 'files': [], 'saves': 0, 'when': [], 'moments': [], 'windows': {}, 'events': [], 'earlier': [], 'lanes': [new_lane(1)], 'lane': 1}
         d.update(title=p['title'], alone=alone, plain=any(savekit.readable(f) for f in p['files']), names=[savekit.label(f['path']) for f in p['files']][:3], program=p['program'] or d.get('program'), off=False)
         had = {f['path'].lower() for f in d['files']}  # those keep their number, as the notes go by it
         d['files'] = [*d['files'], *(file_of(f['path'], f['newest'], f['send'], f['words'], f['skip']) for f in p['files'] if f['path'].lower() not in had)][:MOST_FILES]
-        for f in d['files']: f['stamp'] = None
+        for f in d['files']:
+            f['stamp'] = None; f.pop('stamps', None)
+            for path, how in find:  # which files a guide's map means, so that it keeps to those
+                if f['path'].lower() == path.lower(): f['find'] = how
         store(item, d); look(item)
 
 
@@ -169,7 +280,7 @@ def again(item, wait=False):
         d['cut'] = d['saves'] + 1; d['hold'] = 20 if wait else 0
         for e in d['events']:
             if e['to'] is None: e['from'] = None
-        for f in d['files']: f['cut'] = True
+        for f in books(d): f['cut'] = True
         store(item, d)
 
 
@@ -183,17 +294,17 @@ def arrived(item):
 
 def follow_map(item, title, chart, folder, program):
     """Learn from the files a guide's map reads. False when there is nothing in them to learn from."""
-    paths = []
+    paths, find = [], []
     for s in chart['sources']:
         if s['format'] == 'files': continue
         try: found = play.saves(s, folder)
         except (OSError, ValueError): continue
-        if found and str(found[0][2]) not in paths: paths.append(str(found[0][2]))
+        if found and str(found[0][2]) not in paths: paths.append(str(found[0][2])); find.append((str(found[0][2]), {'in': s['in'], 'file': s['file'], 'every': bool(s['all']), 'folder': str(folder or '')}))
     if not paths: return False
     try: token = savekit.take(paths[:MOST_FILES], title, program)
     except ValueError: return False
     if any(not f['spot'] for f in savekit.get(token)['files']) or all(f['locked'] for f in savekit.get(token)['files']): return False
-    start(item, token); return True
+    start(item, token, find=find); return True
 
 
 # ---------------------------------------------------------------- ticks
@@ -205,6 +316,19 @@ def ticked(item, fresh, gone=(), by='hand'):
     try:
         with open(home(item) / 'ticks.new', 'a', encoding='utf-8') as f: f.write('\n'.join(lines) + '\n')
     except OSError: pass
+
+
+def near(by): return 300 if by == 'hand' else 90
+
+
+def around(d, at, by):
+    """(the playthrough somebody was in at that moment, the save to compare from, the one to compare with), as far as those are there."""
+    every = sorted((m['at'], l['id']) for l in d['lanes'] for m in moments_of(d, l['id']) if m['n'] >= d.get('cut', 0)); before = [x for x in every if x[0] <= at + 2]; later = next((x for x in every if x[0] > at + 2), None)
+    # A save from a moment ago says which one was played. If the last one was longer ago, the next one does.
+    lane = before[-1][1] if before and (at - before[-1][0] < near(by) or not later) else later[1] if later else d['lane']
+    ms = moments_of(d, lane); was = [m for m in ms if m['at'] <= at + 2 and m['n'] >= d.get('cut', 0)]
+    first = was[-2] if len(was) > 1 and at - was[-1]['at'] < near(by) else was[-1] if was else None
+    return lane, first and first['n'], next((m['n'] for m in ms if m['at'] > at + 2), None)
 
 
 def take_ticks(item, d):
@@ -219,10 +343,9 @@ def take_ticks(item, d):
         if len(d['events']) >= MOST_TICKS or any(e['tick'] == r['tick'] for e in d['events']): continue
         # The game may have saved just before the tick, or it still will. So from the save before the last one, if that was recent, to the next one.
         # An unlock tells the moment itself, so for that only a save of a minute or so before counts as recent.
-        before = [m for m in d['moments'] if m['at'] <= r['at'] + 2 and m['n'] >= d.get('cut', 0)]; first = before[-2] if len(before) > 1 and r['at'] - before[-1]['at'] < (300 if r['by'] == 'hand' else 90) else before[-1] if before else None
-        after = next((m['n'] for m in d['moments'] if m['at'] > r['at'] + 2), None)
-        d['events'].append({'at': r['at'], 'tick': r['tick'], 'name': r['name'], 'by': r['by'], 'from': first and first['n'], 'to': after})
-        if first and after: window(item, d, first['n'], after)
+        lane, first, after = around(d, r['at'], r['by'])
+        d['events'].append({'at': r['at'], 'tick': r['tick'], 'name': r['name'], 'by': r['by'], 'from': first, 'to': after, 'lane': lane})
+        if first and after: in_lane(d, lane, lambda: window(item, d, first, after))
     d['events'].sort(key=lambda e: e['at'])
     return bool(rows), mine
 
@@ -272,17 +395,37 @@ def stamp_of(path):
     return [path, info.st_mtime_ns, info.st_size], info.st_mtime
 
 
-def watched(d): return [] if d.get('off') else [{'path': f['path'], 'newest': f['newest'], 'stamp': f['stamp']} for f in d['files'] if not f['blind']]
+def watched(d): return [] if d.get('off') else [{**{k: f.get(k) for k in ('path', 'newest', 'stamp', 'find')}, 'stamps': dict(f.get('stamps') or {}), 'out': left_out(d)} for f in d['files'] if not f['blind']]
+def left_out(d): used = {l['path'].lower() for l in d['lanes'] if not l['out']}; return {l['path'].lower() for l in d['lanes'] if l['out']} - used
+
+
+def written(f, out=()):
+    """The files that were written since last time, oldest first, as [(path, stamp, when)]. Usually only the newest one counts; a guide that reads every save means all of them."""
+    how = f.get('find'); every = bool(how and how['every'])
+    if how:
+        try: paths = [str(x[2]) for x in play.saves(how, how['folder']) if str(x[2]).lower() not in out]
+        except (OSError, ValueError): paths = []
+    elif not f['newest'] or f['path'].startswith(play.REGISTRY): paths = [f['path']] if f['path'].lower() not in out else []
+    else:
+        try: paths = [str(x) for x in sorted((x for x in Path(f['path']).parent.iterdir() if savekit.group(x) == savekit.group(f['path']) and str(x).lower() not in out and x.is_file()), key=lambda x: -x.stat().st_mtime)]
+        except OSError: paths = [f['path']]
+    got = []
+    for path in paths[:60 if every else 1]:
+        try: stamp, when = stamp_of(path)
+        except OSError: continue
+        if (f.get('stamps') or {}).get(path) != stamp[1:] if every else f['stamp'] != stamp: got.append((path, stamp, when))
+    return got[::-1]
+
+
+def now_at(d, f):
+    """The newest file of this kind that isn't left out: the one the notes speak of."""
+    return next((p for p, _, _ in reversed(written({**f, 'stamp': None, 'stamps': None}, left_out(d)))), f['path'])
 
 
 def quiet(item):
     """Nothing to do, found out without opening the notes: this is asked every three seconds for every game."""
     if item not in _watched or (home(item) / 'ticks.new').is_file() or (home(item) / 'ticks.now').is_file(): return False
-    for f in _watched[item]:
-        try:
-            if stamp_of(savekit.newest_like(f))[0] != f['stamp']: return False
-        except OSError: pass
-    return True
+    return not any(written(f, f['out']) for f in _watched[item])
 
 
 def look(item):
@@ -291,31 +434,34 @@ def look(item):
     with LOCK:
         d = load(item)
         if not d or d.get('off'): return
-        fresh, changed = {}, False
+        rounds, changed, out = {}, False, left_out(d)
         for n, f in enumerate(d['files']):
             if f['blind']: continue
-            path = savekit.newest_like(f)
-            try: stamp, when = stamp_of(path)
-            except OSError: continue
-            if f['stamp'] == stamp or 0 <= time.time() - when < 1.2: continue
-            try: raw = savekit.read_file(path)
-            except ValueError: continue
-            if not path.startswith(play.REGISTRY) and len(raw) != stamp[2]: continue  # in the middle of it: next time
-            f['stamp'] = stamp; changed = True
-            if hashlib.sha256(raw).hexdigest()[:24] != f['sha']: fresh[n] = (raw, when)
+            for path, stamp, when in written(f, out):
+                if 0 <= time.time() - when < 1.2: continue
+                try: raw = savekit.read_file(path)
+                except ValueError: continue
+                if not path.startswith(play.REGISTRY) and len(raw) != stamp[2]: continue  # in the middle of it: next time
+                f['stamp'] = stamp; changed = True
+                if (f.get('find') or {}).get('every'): f['stamps'] = {**(f.get('stamps') or {}), path: stamp[1:]}; rounds.setdefault((when, path), {})[n] = (raw, when, path)
+                elif hashlib.sha256(raw).hexdigest()[:24] != f['sha']: rounds.setdefault((0, ''), {})[n] = (raw, when, path)
         ticks, done = take_ticks(item, d)  # those from before this save
-        if fresh: take_save(item, d, fresh)
-        if fresh or changed or ticks: tidy(item, d); store(item, d)
+        for key in sorted(rounds): take_save(item, d, rounds[key])
+        if rounds or changed or ticks: tidy(item, d); store(item, d)
         done.unlink(missing_ok=True); _watched[item] = watched(d)
 
 
 def take_save(item, d, fresh):
     if d.get('hold'): d['hold'] -= 1; d['cut'] = d['saves'] + 1
-    at = min(time.time(), max(w for _, w in fresh.values())); last = d['moments'][-1] if d['moments'] else None
+    at = min(time.time(), max(x[1] for x in fresh.values())); path = fresh[min(fresh)][2]; turn_to(d, lane_for(item, d, fresh, path)); mine = lane_of(d)
+    if mine['out']: mine.update(at=at, path=path); return  # somebody else's
+    if all(hashlib.sha256(x[0]).hexdigest()[:24] == d['files'][n]['sha'] for n, x in fresh.items()): mine.update(at=max(at, mine['at']), path=path); return
+    last = d['moments'][-1] if d['moments'] else None
     same = bool(last) and at - last['at'] < SETTLE and not set(fresh) & set(last['new']) and not any(e['at'] > last['at'] for e in d['events'])  # the rest of the same save
-    if not same: d['saves'] += 1; d['when'].append(round(at, 1)); d['moments'].append({'n': d['saves'], 'at': at, 'copies': list(last['copies']) if last else [None] * len(d['files']), 'new': []})
+    mine.update(at=at, path=path)
+    if not same: mine['times'] += 1; d['saves'] += 1; d['when'].append(round(at, 1)); d['moments'].append({'n': d['saves'], 'at': at, 'copies': list(last['copies']) if last else [None] * len(d['files']), 'new': []})
     now = d['moments'][-1]; d['windows'] = {k: w for k, w in d['windows'].items() if w['to'] != now['n']}; now['copies'] += [None] * (len(d['files']) - len(now['copies'])); now['new'] += list(fresh)
-    for n, (raw, _) in fresh.items():
+    for n, (raw, *_) in fresh.items():
         f = d['files'][n]; old = copy_of(item, f['sha']) if f['sha'] else None
         if f['kind'] is None: got = savekit.examine(f['path'], raw); f['kind'], f['steps'] = got['kind'], got['steps']
         try: b, named = inside(f, raw)
@@ -333,8 +479,12 @@ def take_save(item, d, fresh):
         if f['blind']: now['copies'][n] = None; continue
         f['sha'] = now['copies'][n] = keep_copy(item, raw)
     for e in d['events']:
-        if e['to'] is None and e['from'] is not None and now['at'] > e['at'] - 2 and now['n'] > e['from']: e['to'] = now['n']
-    for a, b in {(e['from'], e['to']) for e in d['events'] if e['from'] and e['to']}: window(item, d, a, b)
+        if e['to'] is not None or now['at'] <= e['at'] - 2: continue
+        if e.get('lane') != d['lane']:  # it was put down to the last playthrough that was saved. This is the first save since, so it belongs here
+            if any(l['id'] == e.get('lane') for l in d['lanes']) and any(e['at'] - near(e['by']) < m['at'] <= e['at'] + 2 for m in moments_of(d, e['lane'])): continue
+            e['lane'] = d['lane']; was = [m for m in d['moments'] if m['at'] <= e['at'] + 2 and m['n'] != now['n'] and m['n'] >= d.get('cut', 0)]; e['from'] = was[-1]['n'] if was else None
+        if e['from'] is not None and now['n'] > e['from']: e['to'] = now['n']
+    for a, b in {(e['from'], e['to']) for e in d['events'] if e['from'] and e['to'] and e.get('lane') == d['lane']}: window(item, d, a, b)
 
 
 def bytes_moved(d, n, a, b, save, count=True):
@@ -436,11 +586,12 @@ def window(item, d, first, last):
 
 def tidy(item, d):
     """Only the copies that are still of use, and never more than there's room for."""
-    waits_ = {e['from'] for e in d['events'] if e['from'] and e['to'] is None}
+    waits_ = {e['from'] for e in d['events'] if e['from'] and e['to'] is None}; each = [d, *(l['parked'] for l in d['lanes'] if l.get('parked'))]
     def keep():
-        used = {x for w in d['windows'].values() if not w.get('thin') for x in (w['from'], w['to'])}; tail = {m['n'] for i, m in enumerate(reversed(d['moments'])) if i < 3 or i < 12 and d['moments'][-1]['at'] - m['at'] < 1800}  # Steam's website can tell about an unlock long after
-        d['moments'] = [m for m in d['moments'] if m['n'] in used | tail | waits_]
-        want = {c for m in d['moments'] for c in m['copies'] if c} | {f['sha'] for f in d['files'] if f['sha']}; size = 0
+        for p in each:
+            used = {x for w in p['windows'].values() if not w.get('thin') for x in (w['from'], w['to'])}; tail = {m['n'] for i, m in enumerate(reversed(p['moments'])) if i < 3 or i < 12 and p['moments'][-1]['at'] - m['at'] < 1800}  # Steam's website can tell about an unlock long after
+            p['moments'] = [m for m in p['moments'] if m['n'] in used | tail | waits_]
+        want = {c for p in each for m in p['moments'] for c in m['copies'] if c} | {f['sha'] for f in books(d) if f.get('sha')}; size = 0
         try: files = list((home(item) / 'copies').iterdir())
         except OSError: return 0
         for x in files:
@@ -448,7 +599,7 @@ def tidy(item, d):
             else: x.unlink(missing_ok=True)
         return size
     size = keep()
-    for w in sorted(d['windows'].values(), key=lambda w: w['from']):
+    for w in sorted((w for p in each for w in p['windows'].values()), key=lambda w: w['from']):
         if size <= ROOM: break
         if not w.get('thin'): w['thin'] = True; size = keep()
 
@@ -492,8 +643,60 @@ def notes(item, chart=None):
     with LOCK:
         look(item); d = load(item)
         if not d: raise ValueError('Nothing has been learnt for this game.')
+        main = d['lane']; got = notes_of(item, d, chart); pages = {main: got.pop('pages')}
+        for l in list(d['lanes']):
+            if l['id'] == main or l['out'] or not l['times']: continue
+            one = in_lane(d, l['id'], lambda: notes_of(item, d, chart)); pages[l['id']] = one.pop('pages'); join(d, got, one, pages[main])
+        if len(pages) > 1: settle(got, pages, main)
+        return got
+
+
+def spot_in(page, p):
+    """Where a place that was seen in one playthrough is in another one's save: {file, at}, or None when there's no telling."""
+    b = page[p['file']]['b'] if p['file'] < len(page) else None
+    if b is None or not p.get('read'): return None
+    at = lineup.follow(b, p['read'], p['key']); return at if at is not None and 0 <= at <= len(b) - p.get('size', 1) else None
+
+
+def join(d, got, one, page):
+    """Put what another playthrough taught next to the rest. Its places are said as they are in the save that was played last, as that's the one everybody looks in afterwards."""
+    def moved(p):
+        if 'at' not in p: return p
+        at = spot_in(page, p); return None if at is None or not p.get('sure') else {**p, 'at': at, 'mapped': any(x < at + p['size'] and at < y for x, y in page[p['file']]['spans'])}
+    for t in one['ticks']:
+        if any(x['tick'] == t['tick'] for x in got['ticks']): continue
+        rows = [moved(p) for p in t['places']]; got['ticks'].append({**t, 'clear': bool(t['clear'] and rows and rows[0]), 'places': [p for p in rows if p], 'more': t['more'] + sum(p is None for p in rows)})
+    had = {(u['file'], u.get('at', u['say'])) for u in got['unknown']}
+    for u in one['unknown']:
+        if (p := moved(u)) and (k := (p['file'], p.get('at', p['say']))) not in had and len(got['unknown']) < 3000: had.add(k); got['unknown'].append(p)
+    got['unknowns'] = max(got['unknowns'], len(got['unknown'])); got['noise'] = max(got['noise'], one['noise'])
+
+
+def settle(got, pages, main):
+    """What changes all the time in one playthrough means nothing in another one either. And one place can't belong to two ticks."""
+    def loud(p):
+        for page in pages.values():
+            if 'at' in p:
+                at = spot_in(page, p); f = page[p['file']] if p['file'] < len(page) else None
+                if at is not None and f['times'] and noisy(max(f['times'][at:at + p['size']], default=0), f['saves']): return True
+            elif p['file'] < len(page) and noisy((page[p['file']]['book'].get(p['say']) or [0])[0], page[p['file']]['saves']): return True
+        return False
+    whose = {}
+    for t in got['ticks']:
+        first = t['places'][0] if t['places'] else None; t['places'] = [p for p in t['places'] if not loud(p)]; t['clear'] = bool(t['clear'] and first and t['places'] and t['places'][0] is first)
+        if t['clear']: whose.setdefault((first['file'], first.get('at', first['say'])), []).append(t)
+    for ts in whose.values():
+        if len(ts) > 1:
+            for t in ts: t['clear'] = False
+    got['ticks'].sort(key=lambda t: t['at']); seen = set(whose); got['unknown'] = [u for u in got['unknown'] if (u['file'], u.get('at', u['say'])) not in seen and not loud(u)]
+
+
+def notes_of(item, d, chart=None):
+    """notes() for the playthrough that's open."""
+    if d:
+        mine = [e for e in d['events'] if e.get('lane', d['lane']) == d['lane'] or not any(l['id'] == e.get('lane') for l in d['lanes'])]; saves = lane_of(d)['times']
         last = d['moments'][-1]['n'] if d['moments'] else 0
-        extra = {(e['from'], last): window(item, {**d, 'windows': dict(d['windows'])}, e['from'], last) for e in d['events'] if e['from'] and e['to'] is None and e['from'] != last}  # nothing was saved after it yet
+        extra = {(e['from'], last): window(item, {**d, 'windows': dict(d['windows'])}, e['from'], last) for e in mine if e['from'] and e['to'] is None and e['from'] != last}  # nothing was saved after it yet
         files = []
         for n, f in enumerate(d['files']):
             raw = copy_of(item, f['sha']) if f['sha'] else None; b = None
@@ -517,17 +720,17 @@ def notes(item, chart=None):
                 for r in got['runs']: seen[(n, r[0])] = seen.get((n, r[0]), 0) + 1
                 for k in got['named']: seen[(n, k)] = seen.get((n, k), 0) + 1
         sets = []
-        for e in d['events']:
+        for e in mine:
             w = d['windows'].get(f'{e["from"]}-{e["to"]}') if e['to'] else extra.get((e['from'], last)); rows, more = [], 0
             for n, got in (w or {'files': {}})['files'].items():
                 f = d['files'][int(n)]; L = f.get('L'); more += got['more'] + got.get('lost', 0); rank = telling(got['runs'])
                 for at, size, was, now in got['runs']:
                     times = max(L['times'][at:at + size], default=0) if L else 0
-                    if noisy(times, d['saves']): continue
+                    if noisy(times, saves): continue
                     rows.append((rank([at, size, was, now]) + (0 if times == 1 else 2 if times else 4) + seen[(n, at)] - 1, times, size, at, int(n), said(bytes.fromhex(was)) + (' …' if size > 16 else ''), said(bytes.fromhex(now)) + (' …' if size > 16 else ''), None))
                 for k, (was, now) in got['named'].items():
                     times = (f['names'].get(k) or [1])[0]
-                    if noisy(times, d['saves']): continue
+                    if noisy(times, saves): continue
                     rows.append((times + seen[(n, k)] - 2 + (0 if f['kind'] != 'names' else 1 if re.search(r'[a-z]{3}.*[_\d ]|[A-Z][a-z]{3}', k[9:]) else 6), times, 1, 0, int(n), was, now, k))
             rows.sort(key=lambda r: (r[0], r[2], r[4], r[3])); more += max(0, len(rows) - 200); rows = in_turn(rows)[:200]
             where = {r: files[r[4]]['where'].reach(r[3]) for r in rows if r[7] is None}  # what no map could point at comes last
@@ -557,15 +760,16 @@ def notes(item, chart=None):
         for n, f in enumerate(d['files']):
             L, b = f.get('L'), files[n]['b']
             if L and b is not None and len(L['times']) == len(b):
-                top = max(4, int(.4 * d['saves']) + 1); noise += sum(m.end() - m.start() for m in re.finditer(b'[' + re.escape(bytes([min(top, 250)])) + b'-\xff]+', bytes(L['times']), re.S))
+                top = max(4, int(.4 * saves) + 1); noise += sum(m.end() - m.start() for m in re.finditer(b'[' + re.escape(bytes([min(top, 250)])) + b'-\xff]+', bytes(L['times']), re.S))
                 once = [(m.start(), m.end() - m.start()) for m in re.finditer(rb'[\x01-\x03]+', bytes(L['times']), re.S)]; rank = telling([(at, size, L['was'][at:at + size].hex(), b[at:at + size].hex()) for at, size in once if size <= 8])
                 for at, size in once:
                     if size <= 8 and not in_map(n, at, size) and (n, at) not in used: times = max(L['times'][at:at + size]); unknown.append((rank((at, size, L['was'][at:at + size].hex(), b[at:at + size].hex())) + times - 1, times, L['last'][at], n, at, size, said(L['was'][at:at + size]), said(b[at:at + size])))
             for k, (times, first, at_, was, now) in f['names'].items():
-                if noisy(times, d['saves']): noise += 1
+                if noisy(times, saves): noise += 1
                 elif times <= 3 and k not in files[n]['names'] and (n, k) not in used: unknown.append((times - 1, times, at_, n, k, 1, was, now))
         unknown.sort(key=lambda u: (u[0], u[5], u[2])); when = lambda save: d['when'][save - 1] if 0 < save <= len(d['when']) else None
-        return {'title': d['title'], 'saves': d['saves'], 'since': d['since'], 'noise': noise, 'ticks': ticks, 'earlier': d.get('earlier') or [], 'unknowns': len(unknown),
+        pages = [{'b': x['b'], 'spans': x['spans'], 'times': bytes(f['L']['times']) if f.get('L') and x['b'] is not None and len(f['L']['times']) == len(x['b']) else b'', 'book': f['names'], 'saves': saves} for f, x in zip(d['files'], files)]
+        return {'pages': pages, 'title': d['title'], 'saves': d['saves'], 'since': d['since'], 'noise': noise, 'ticks': ticks, 'earlier': d.get('earlier') or [], 'unknowns': len(unknown),
                 'unknown': [{**(place(n, at, size, was, now, times) if type(at) is int else {'file': n, 'say': at, 'was': was, 'now': now, 'times': times}), 'when': when(save)} for _, times, save, n, at, size, was, now in unknown[:3000]]}
 
 
@@ -573,7 +777,7 @@ def to_token(item, title='', chart=None):
     """Everything learnt, ready for a pack: the files as they are now, and what happened."""
     d = load(item) if FOLDER else None
     if not d: raise ValueError('Nothing has been learnt for this game.')
-    got = notes(item, chart); d = load(item); there_ = [savekit.newest_like(f) for f in d['files']]; token = savekit.take(there_, title or d['title'], d['program']); p = savekit.get(token)
+    got = notes(item, chart); d = load(item); there_ = [now_at(d, f) for f in d['files']]; token = savekit.take(there_, title or d['title'], d['program']); p = savekit.get(token)
     p['learnt'] = got; p['played'] = [*got['earlier'], *got['ticks']]
     for f, was in zip(p['files'], d['files']): f['send'] = was['send'] or f['kind'] in ('bytes', 'names')
     return token

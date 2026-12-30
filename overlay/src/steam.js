@@ -1,7 +1,7 @@
 'use strict';
 // Steam unlocks, for people who connected Steam in their dashboard. The dashboard asks Steam; this only asks your own
 // dashboard what is new (which holds on until something is), so an unlock pops up even when that guide isn't open in the overlay.
-function createSteam({ getSession, getCfg, withTimeout, guideKey, onNew }) {
+function createSteam({ getSession, getCfg, withTimeout, guideKey, onNew, onSave }) {
   let last = -1, from = '', timer = null, busy = false, on = false;
   const originOf = () => { try { const u = new URL(getCfg().url); return /^https?:$/.test(u.protocol) ? u.origin : ''; } catch (e) { return ''; } };
   async function poll() {
@@ -15,6 +15,7 @@ function createSteam({ getSession, getCfg, withTimeout, guideKey, onNew }) {
       if (!Number.isInteger(j.last) || !Array.isArray(j.news)) return false;
       const first = last < 0, restarted = j.last < last;   // the first look is only to know where we are
       last = restarted ? 0 : j.last;
+      if (onSave && Array.isArray(j.saves)) for (const s of j.saves) if (s && typeof s.key === 'string') onSave(s);   // a new save, and nobody has said whose it is
       if (first || restarted) return j.waits === true;
       for (const n of j.news) if (n && n.id && n.title) onNew({ ...n, key: guideKey(`${origin}/walkthrough/${n.item}`) });
       return j.waits === true;

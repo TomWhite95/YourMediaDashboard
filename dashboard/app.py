@@ -1100,7 +1100,7 @@ def remove_files(rows):
  """The pictures and guides of entries that are gone. Anything another entry still uses stays."""
  for row in rows:
   if re.fullmatch('[a-f0-9]{36}',row['walkthrough_dir'] or ''):shutil.rmtree(WALKS/row['walkthrough_dir'],ignore_errors=True)
-  drop_original(row['id'])
+  drop_original(row['id']);playsync.put_runs(row['id'],None)
   for picture in {row['cover'],row['hero']}:
    name=Path(picture or 'x').name
    if not re.fullmatch(r'user-[a-f0-9]{32}\.\w+',name):continue
@@ -2665,7 +2665,22 @@ class App(BaseHTTPRequestHandler):
   """What is being learnt from the save, whether or not the guide ticks itself."""
   now=learn.state(item_id) if row else None
   if now and not here:now['names']=[]  # where the save is stays on this PC
-  return {'learning':now,'learns':learn.ALLOWED(),'learnt':bool(now),'waiting':(('locked' if one.get('locked') else True) if row and (one:=learn.waits().get(learn.plain(row['title']))) else False)}
+  if now:now.pop('files',None)
+  return {'learning':now,'saves':self.saves_told(item_id,here) if row else None,'learns':learn.ALLOWED(),'learnt':bool(now),'waiting':(('locked' if one.get('locked') else True) if row and (one:=learn.waits().get(learn.plain(row['title']))) else False)}
+ @staticmethod
+ def save_key(path):return hashlib.sha256(str(path).lower().encode()).hexdigest()[:12]
+ def saves_told(self,item_id,here):
+  """Which saves it learns from, and which are left out. Their names and their folder are only told on this PC."""
+  now=learn.state(item_id) or {};out=playsync.left_files(item_id);rows=[{'path':f['path'].lower(),'name':f['name'],'at':f['at'],'times':f['times'],'out':f['out'] or f['path'].lower() in out} for f in now.get('files') or []]
+  rows+=[{'path':p,'name':re.split(r'[\\/]',p)[-1],'at':0,'times':0,'out':True} for p in out if p not in {r['path'] for r in rows}];folder=re.split(r'[\\/]',(now.get('files') or [{'path':''}])[0]['path'])[-2:-1]
+  if not rows:return None
+  return {'files':[{'key':self.save_key(r['path']),**({'name':r['name']} if here else {}),'at':r['at'],'times':r['times'],'out':r['out']} for r in rows[:30]],'folder':folder[0] if folder and here else ''}
+ def save_answer(self,c,row,chart,d):
+  """New save found. What is it?"""
+  item=row['id'];what=d.get('what');playsync.look(item,chart);was=playsync.runs_of(item);a=playsync.answer(item,chart,what,str(d.get('key') or ''));now=playsync.runs_of(item)
+  if what=='ignore' and not a['same']:learn.leave(item,path=a['path'])
+  if what=='new':playsync.put_runs(item,was);start_again(c,row,'keep');playsync.begin_with(item,a,now['out']);learn.arrived(item)  # what was known goes with what can be brought back
+  return {'ok':True}
  BODY=None
  def play_first(self,item_id,row):
   """The steps that work without a map in the guide: learning from play, and a map that came by itself."""
@@ -2691,6 +2706,14 @@ class App(BaseHTTPRequestHandler):
     c.execute('UPDATE items SET guide_state=? WHERE id=?',(json.dumps(fresh,ensure_ascii=False),item_id))
    playsync.turn_off(item_id);return {'undone':many}
   if do=='sent':mapping.sent(item_id);return {'ok':True}
+  if do=='save':
+   chart=playsync.guide_map(guide_file(row))
+   if not chart:raise ValueError('That question is gone. The save has changed since.')
+   with LOCK,db() as c:return self.save_answer(c,row,chart,d)
+  if do=='leave':  # somebody else's save, or back again
+   key,off=d.get('key'),d.get('out') is not False;known={self.save_key(p):p for p in [*(f['path'].lower() for f in (learn.state(item_id) or {}).get('files') or []),*playsync.left_files(item_id)]}
+   if key not in known:raise ValueError('That save isn’t there any more.')
+   playsync.leave_file(item_id,known[key],off);learn.leave(item_id,path=known[key],out=off);return {'ok':True}
   if do=='last':
    chart=playsync.guide_map(guide_file(row));names={**mapping.titles_of(guide_file(row).read_bytes()),**({k:v for k,v in chart['names'].items() if v} if chart else {})}
    return {'ticks':undo.recent(item_id,row['title'],names,playsync.left_out(item_id))}
@@ -2747,7 +2770,8 @@ class App(BaseHTTPRequestHandler):
   now=playsync.look(item_id,chart) if chart and not why else None
   how=mapping.progress(item_id) if row and row['walkthrough_dir'] and not why else {'ticks':0,'worked':0,'hand':0,'ask':False}
   self.result({'title':row['title'] if row else '','better':mapping.better(item_id) if row and not why else 0,'newer':mapping.newer(row['title']) if row and chart and not why else 0,'ready':how['hand'],'ask':how['ask'],'worked':how['worked'],'noted':how['ticks'],'follows':bool(chart),'on':bool(now),'here':here,'refused':why if chart and why else playsync.WHY_NOT if chart and playsync.refused(chart) else '','items':now['items'] if now else {},'dates':now['dates'] if now else {},'first':bool(now) and playsync.first(item_id),
-               **self.learning(item_id,row,here),'ids':self.auto_ids(item_id,chart,now) if chart else [],'ruled':why,'paused':{**now['paused'],'text':playsync.WHY_PAUSED[now['paused']['why']]} if now and now.get('paused') else None,'undo':undo.told(item_id,row['title'],chart['names'] if chart else {}) if row else None,'read':now['read'] if now else None,'problem':now['problem'] if now else '','several':now['several'] if now else 0,'again':now['again'] if now else '','held':now['held'] if now else 0});return True
+               **self.learning(item_id,row,here),'ids':self.auto_ids(item_id,chart,now) if chart else [],'ruled':why,'paused':{**now['paused'],'text':playsync.WHY_PAUSED[now['paused']['why']]} if now and now.get('paused') else None,'undo':undo.told(item_id,row['title'],chart['names'] if chart else {}) if row else None,'read':now['read'] if now else None,'problem':now['problem'] if now else '','several':now['several'] if now else 0,'again':now['again'] if now else '','held':now['held'] if now else 0,'runs':now['runs'] if now else 0,
+               'new':{**{k:v for k,v in now['new'].items() if k!='path'},**({'name':re.split(r'[\\/]',now['new']['path'])[-1]} if here else {})} if now and now.get('new') else None});return True
  def at_this_pc(self):
   """True only for a browser on this computer. Requests through a tunnel or proxy also arrive from 127.0.0.1, so look at the rest too."""
   host=urlsplit('//'+self.headers.get('Host','')).hostname
@@ -2777,7 +2801,10 @@ class App(BaseHTTPRequestHandler):
   if part=='key' and method=='POST':
    steam.save_key(self.parse_body(2000).get('key'));steam.WAKE.set();self.result(steam.public());return True
   if part=='news' and method=='GET':
-   after=q.get('after',['-1'])[0];self.result(steam.news(int(after) if re.fullmatch(r'\d{1,9}',after) else -1,6 if q.get('wait',[''])[0]=='1' else 0));return True
+   after=q.get('after',['-1'])[0];told=steam.news(int(after) if re.fullmatch(r'\d{1,9}',after) else -1,6 if q.get('wait',[''])[0]=='1' else 0);asks=playsync.asks()
+   if asks:
+    with db() as c:told={**told,'saves':[{'item':i,'key':k,'game':r['title']} for i,k in list(asks.items())[:5] if (r:=c.execute('SELECT title FROM items WHERE id=?',(i,)).fetchone())]}
+   self.result(told);return True
   if part=='filling' and method=='GET':self.result(self.steam_filling());return True
   if part=='filling' and method=='DELETE':
    with db() as c:c.execute("DELETE FROM settings WHERE key='steam_fill'")

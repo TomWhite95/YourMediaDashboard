@@ -40,7 +40,7 @@ def ticked(progress):
 def keep(c, entry):
     """Everything that starting again takes away, as it is now."""
     item = entry['id']; now = row(c, item); progress = json.loads(entry['guide_progress'] or 'null'); score = (progress or {}).get('gamerscore') or {}
-    return {'at': int(time.time() * 1000), 'many': ticked(progress), 'score': score.get('earned'), 'state': entry['guide_state'], 'progress': entry['guide_progress'], 'save': playsync.again_of(item), 'undo': undo.load(item, entry['title']),
+    return {'at': int(time.time() * 1000), 'many': ticked(progress), 'score': score.get('earned'), 'state': entry['guide_state'], 'progress': entry['guide_progress'], 'save': playsync.again_of(item), 'runs': playsync.runs_of(item) if playsync.FILE else None, 'undo': undo.load(item, entry['title']),
             'unlocks': [list(r) for r in c.execute('SELECT objective_id,title,points,earned_at FROM achievement_unlocks WHERE item_id=? AND checked=1', (item,))], 'start': {'at': now['at'], 'site': now['site'], 'old': now['old']} if now else None}
 
 
@@ -67,6 +67,7 @@ def back(c, entry):
     c.execute('UPDATE items SET guide_state=?,guide_progress=? WHERE id=?', (old['state'], old['progress'], item)); c.execute('UPDATE achievement_unlocks SET checked=0 WHERE item_id=?', (item,))
     c.executemany('INSERT INTO achievement_unlocks(item_id,objective_id,title,points,earned_at,checked) VALUES(?,?,?,?,?,1) ON CONFLICT(item_id,objective_id) DO UPDATE SET title=excluded.title,points=excluded.points,earned_at=excluded.earned_at,checked=1', [(item, *u) for u in old['unlocks']])
     undo.store(item, entry['title'], old.get('undo') or []); playsync.put_again(item, old.get('save')); learn.again(item)
+    if old.get('runs'): playsync.put_runs(item, old['runs'])
     return old
 
 

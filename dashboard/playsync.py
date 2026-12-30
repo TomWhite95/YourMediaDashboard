@@ -920,7 +920,7 @@ def turn_on(item, m, program, skip=()):
     if folder and not folder.joinpath(*m['exe']).is_file(): raise ValueError(f'{m["exe"][-1]} isn’t there any more.')
     with LOCK:
         value = saved(); value['games'][str(item)] = {'folder': str(folder), **asked(m), 'first': True, 'skip': sorted(skip)}
-        write(value); _last.pop(str(item), None)
+        write(value); _last.pop(str(item), None); put_runs(item, {**runs_of(item), 'runs': [], 'hush': ''})
 
 
 def go_on(item, m, skip):
@@ -997,7 +997,7 @@ def put_again(item, mark):
         if mark: value['again'][str(item)] = mark
         else: value['again'].pop(str(item), None)
         if isinstance(one, dict): one.pop('paused', None); one.pop('seen', None)
-        write(value); _last.pop(str(item), None)
+        write(value); _last.pop(str(item), None); put_runs(item, {**runs_of(item), 'runs': [], 'hush': ''})
 
 
 def start_again(item, m):
@@ -1037,6 +1037,103 @@ def settled(item):
 
 def first(item):
     one = saved()['games'].get(str(item)); return bool(isinstance(one, dict) and one.get('first'))
+
+
+# ---------------------------------------------------------------- which save is whose
+# A guide reads the save that was written last. When that's another one than before, it can be the same playthrough in a new file, a second playthrough, or
+# somebody else's. What's known about each playthrough is kept in data/play-runs, next to play-sync.json: which files it's in, what was done in it, and a
+# print of what it looked like. The print is made of numbers that say nothing by themselves.
+
+ANCHOR = re.compile(rb'(?=([\x03\x13\x23\x33\x43\x53\x63\x73\x83\x93\xa3\xb3\xc3\xd3\xe3\xf3][\x00-\xff]{11}))', re.S)
+PRINT, MOST_RUNS = 240, 12
+
+
+def print_of_save(b):
+    """Pieces from all over a save, chosen by what's in them, so that they're the same ones when things have moved. [] when it's too small to say anything."""
+    if not b or len(b) > MOST: return []
+    if len(b) > 1 << 23: b = b[:1 << 22] + b[-(1 << 22):]
+    got = {zlib.crc32(x) for x in ANCHOR.findall(b)}; return sorted(got)[:PRINT] if len(got) >= 24 else []
+
+
+def gap_between(new, old):
+    """How much of one save wasn't in the other, from 0 to 1. None when there's no telling."""
+    if not new or not old: return None
+    both = sorted({*new, *old})[:PRINT]; a, b = set(new), set(old); return 1 - sum(x in a and x in b for x in both) / len(both)
+
+
+def runs_file(item): return FILE.with_name('play-runs') / f'{int(item)}.json'
+
+
+def runs_of(item):
+    try: d = json.loads(runs_file(item).read_text(encoding='utf-8'))
+    except (OSError, ValueError, AttributeError, TypeError): d = {}
+    if not isinstance(d, dict): d = {}
+    return {'mark': d.get('mark') or '', 'runs': [r for r in d.get('runs') or [] if isinstance(r, dict) and isinstance(r.get('files'), list) and isinstance(r.get('done'), dict)], 'out': [x for x in d.get('out') or [] if isinstance(x, str)], 'hush': d.get('hush') or ''}
+
+
+def put_runs(item, d):
+    file = runs_file(item)
+    if not d: file.unlink(missing_ok=True); return
+    file.parent.mkdir(parents=True, exist_ok=True); part = file.with_suffix('.part'); part.write_text(json.dumps(d, ensure_ascii=False), encoding='utf-8'); os.replace(part, file)
+
+
+def goes_on(run, got, look_, path, total):
+    """Whether this save goes on from that playthrough. What's done in it is the first thing to go by, and what the save looks like the second."""
+    lost = sum(got.get(i, 0) < v for i, v in run['done'].items()); new = sum(i not in run['done'] for i in got); low = sorted(run.get('gaps') or []); usual = low[int(.8 * (len(low) - 1))] if low else None
+    gaps = [g for old in run.get('prints') or [] if (g := gap_between(look_, old)) is not None]; gap = min(gaps, default=None)
+    if gap is not None and (usual is None or usual <= .8) and gap <= max(3 * min(usual or .02, .12) + .02, 1.3 * (usual or 0), .05): return True, gap  # hardly anything changed, also when an older save was loaded
+    if lost >= 3 and lost >= .3 * len(run['done']): return False, gap
+    if path in run['files']: return True, gap
+    if gap is None or usual is not None and usual > .8: return not (new > 15 and new > .5 * max(1, total)), gap
+    return gap <= max(.3 if usual is None else max(.25, 4 * usual), .6 if time.time() - run.get('at', 0) > 6 * 3600 else 0), gap  # somebody may have played for hours while nobody looked
+
+
+def add_to(run, got, look_, path, gap):
+    run['files'] = [*(x for x in run['files'] if x != path), path][-40:]; run['done'] = dict(list(got.items())[:5000]); run['at'] = time.time()
+    if look_: run['prints'] = [*(run.get('prints') or []), look_][-6:]
+    if gap is not None: run['gaps'] = [*(run.get('gaps') or []), round(gap, 4)][-12:]
+
+
+def answer(item, m, what, key):
+    """What the owner says a new save is: 'count' it next to the others, a 'new' playthrough that takes their place, or 'ignore' it. The file, for whoever learns from it."""
+    with LOCK:
+        look(item, m); kept = _last.get(str(item)) or {'files': []}; n, k = next(((n, k) for n, k in enumerate(kept['files']) if k.get('ask') and k['ask']['key'] == key), (0, None))
+        if not k: raise ValueError('That question is gone. The save has changed since.')
+        a, d = k['ask'], runs_of(item); mine = [r for r in d['runs'] if r.get('source', 0) == n]
+        if what == 'ignore':
+            if a['same']: d['hush'] = a['path']
+            else: d['out'] = [*(x for x in d['out'] if x != a['path']), a['path']][-60:]
+        elif what in ('count', 'new'):
+            fresh = {'source': n, 'files': [], 'done': {}, 'prints': [], 'gaps': []}; add_to(fresh, a['got'], a['print'], a['path'], None); d['hush'] = ''
+            for r in mine: r['files'] = [x for x in r['files'] if x != a['path']]
+            if what == 'new': d['out'] = [x for x in dict.fromkeys([*d['out'], *(x for r in mine for x in r['files'])]) if x != a['path']][-60:]; d['runs'] = [r for r in d['runs'] if r not in mine]
+            d['runs'] = [*d['runs'], fresh][-MOST_RUNS:]
+        else: raise ValueError('Unknown request')
+        put_runs(item, d); _last.pop(str(item), None); return a
+
+
+def begin_with(item, a, out=()):
+    """It was started again because of this save: it counts from the first thing in it, and there's no old game to tell it from."""
+    with LOCK:
+        d = runs_of(item); put_again(item, {'at': a['at'] - 1, 'old': None}); fresh = {'source': 0, 'files': [], 'done': {}, 'prints': [], 'gaps': []}; add_to(fresh, a['got'], a['print'], a['path'], None); put_runs(item, {**d, 'out': list(out), 'runs': [{**fresh, 'source': a['source']}], 'hush': ''})
+
+
+def left_files(item): return runs_of(item)['out'] if FILE else []
+
+
+def asks():
+    """Games with a new save nobody has said anything about yet, for Your Overlay: {item: key}. Only what's in memory."""
+    with LOCK: return {int(i): a['key'] for i, kept in _last.items() for k in kept['files'] if (a := k.get('ask')) and not (a['same'] and runs_of(i)['hush'] == a['path'])}
+
+
+def leave_file(item, path, out=True):
+    """Somebody else's save, or not after all."""
+    with LOCK:
+        d = runs_of(item); path = str(path).lower(); d['out'] = [x for x in d['out'] if x != path] + ([path] if out else [])
+        if out:
+            for r in d['runs']: r['files'] = [x for x in r['files'] if x != path]
+            d['runs'] = [r for r in d['runs'] if r['files']]
+        put_runs(item, d); _last.pop(str(item), None)
 
 
 # ---------------------------------------------------------------- the files
@@ -1158,7 +1255,8 @@ def judge(one, m, items):
     exe = print_of(one, m)
     if fixed and exe and seen.get('exe') and exe != seen['exe']: return 'update', 0
     lost, new = len(was - now), len(now - was)
-    if any(s['format'] in TREES or s['format'] == 'bytes' for s in m['sources']) and lost >= 3 and lost >= .3 * len(was): return 'lost', lost
+    # For a guide that goes by the save that was written last, look() has asked whose it is already.
+    if any(s['format'] in TREES or s['format'] == 'bytes' for s in m['sources']) and (one.get('runs') is not True) and lost >= 3 and lost >= .3 * len(was): return 'lost', lost
     if total and new > 15 and new > .5 * total: return 'jump', new
     return '', 0
 
@@ -1177,7 +1275,12 @@ def look(item, m):
     with LOCK:
         kept = _last.get(str(item))
         if not kept or kept['mark'] != m['mark'] or kept['folder'] != one['folder']: kept = _last[str(item)] = {'mark': m['mark'], 'folder': one['folder'], 'read': None, 'files': [{'stamp': None, 'items': {}, 'dates': {}, 'several': 0} for _ in m['sources']]}
-        mark = again_of(item); since = mark['at'] if mark else 0; problems = [fresh_look(s, k, kept, one['folder'], since) for s, k in zip(m['sources'], kept['files'])]
+        book = runs_of(item); was = json.dumps(book, sort_keys=True)
+        if book['mark'] != m['mark']:  # a better map calls things by other names: what was done is read anew
+            book['mark'] = m['mark']
+            for r in book['runs']: r['done'] = {}
+        mark = again_of(item); since = mark['at'] if mark else 0; problems = [fresh_look(s, k, kept, one['folder'], since, book, n, len(s['items'] or ()), bool(mark and mark.get('old'))) for n, (s, k) in enumerate(zip(m['sources'], kept['files']))]
+        if json.dumps(book, sort_keys=True) != was: put_runs(item, book)
         items, dates = {}, {}
         for k in kept['files']:
             for i, v in k['items'].items(): items[i] = max(v, items.get(i, 0))
@@ -1189,30 +1292,62 @@ def look(item, m):
         if again == 'waiting' and problem == 'missing': problem = ''  # the old save may be gone by now, and the new one isn't there yet
         paused = one.get('paused')
         if not paused and kept['read'] and not problem and kept.get('judged') != kept['read']:
-            why, many = judge(one, m, items); value = saved(); mine = value['games'].get(str(item)); done = sorted(i for i, v in items.items() if v)[:5000]
+            why, many = judge({**one, 'runs': not any(s['all'] or s['format'] == 'files' for s in m['sources'])}, m, items); value = saved(); mine = value['games'].get(str(item)); done = sorted(i for i, v in items.items() if v)[:5000]
+            if kept.pop('wider', False) and why == 'jump': why = ''  # one more save that counts, in a guide that adds them all together
             if why: paused = {'why': why, 'many': many}; mine['paused'] = paused; write(value)
             else:
                 kept['judged'] = kept['read']; seen = {'done': done, 'exe': print_of(one, m)}
                 if isinstance(mine, dict) and mine.get('seen') != seen: mine['seen'] = seen; write(value)
         if paused: kept['judged'] = None; items, dates = {}, {}
-        return {'items': items, 'dates': dates, 'read': None if paused else kept['read'], 'paused': paused or None, 'several': max(k['several'] for k in kept['files']), 'problem': problem, 'again': again, 'held': held}
+        return {'items': items, 'dates': dates, 'read': None if paused else kept['read'], 'paused': paused or None, 'several': max(k['several'] for k in kept['files']), 'problem': problem, 'again': again, 'held': held,
+                'new': next(({'key': a['key'], 'at': int(a['at'] * 1000), 'done': len(a['got']), 'same': a['same'], 'path': a['path']} for k in kept['files'] if (a := k.get('ask')) and not (a['same'] and book['hush'] == a['path'])), None), 'left': len(book['out']), 'runs': len(book['runs'])}
 
 
-def fresh_look(s, kept, whole_game, folder, since=0):
+def fresh_look(s, kept, whole_game, folder, since=0, book=None, n=0, total=0, anew_=False):
     try:
         found = saves(s, folder)
         if not found: return 'missing'
         found = [f for f in found if f[0] / 1e9 > since]
         if not found: return 'waiting'
-        if s['all'] or s['format'] == 'files': return every(s, kept, whole_game, found)
-        when, size, file = found[0]; kept['several'] = len(found); stamp = (str(file), when, size)
-        if stamp == kept['stamp']: return ''
-        if size > MOST: return 'unreadable'
-        if 0 <= time.time() - when / 1e9 < 1.2: return ''  # the game may be halfway: next time
-        with open_quietly(file) as f: raw = f.read(MOST + 1)
-        now = file.stat()
-        if len(raw) != size or (now.st_mtime_ns, now.st_size) != (when, size): return ''
-        items, dates = read(raw, s); kept.update(items=items, dates=dates, stamp=stamp); whole_game['read'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'); return ''
+        book = book if book is not None else {'runs': [], 'out': [], 'hush': '', 'mark': ''}; kept['several'] = len(found); found = [f for f in found if str(f[2]).lower() not in book['out']]
+        if s['all'] or s['format'] == 'files': return every(s, kept, whole_game, found) if found else ''
+        if not found: return ''  # nothing but saves of somebody else
+        runs = [r for r in book['runs'] if r.get('source', 0) == n]; mine = {x for r in runs for x in r['files']}
+        for turn, (when, size, file) in enumerate(found[:1] if not runs else [found[0], *(f for f in found[1:] if str(f[2]).lower() in mine)][:2]):
+            stamp, path = (str(file), when, size), str(file).lower()
+            if stamp == kept['stamp']:
+                if not turn: kept['ask'] = None
+                return ''
+            if (kept.get('ask') or {}).get('stamp') == stamp: continue  # asked already: until there's an answer, the one before it counts
+            if size > MOST: return 'unreadable'
+            if 0 <= time.time() - when / 1e9 < 1.2: return ''  # the game may be halfway: next time
+            with open_quietly(file) as f: raw = f.read(MOST + 1)
+            now = file.stat()
+            if len(raw) != size or (now.st_mtime_ns, now.st_size) != (when, size): return ''
+            items, dates = read(raw, s)
+            try: look_ = print_of_save(unpack(raw, s['unpack']))
+            except Exception: look_ = []
+            tries = sorted(((r, *goes_on(r, items, look_, path, total)) for r in runs), key=lambda t: (not t[1], path not in t[0]['files'], t[2] if t[2] is not None else 1)); run, good, gap = tries[0] if tries else ({'source': n, 'files': [], 'done': {}, 'prints': [], 'gaps': []}, True, None)
+            if not good and anew_: good, gap = True, None  # it was started again a moment ago, and anew() tells the new game from the old one
+            if not good:
+                kept['ask'] = {'key': hashlib.sha256(f'{path}|{n}'.encode()).hexdigest()[:16], 'stamp': stamp, 'path': path, 'at': when / 1e9, 'got': items, 'print': look_, 'same': path in mine, 'source': n}; continue
+            if not turn: kept['ask'] = None; book['hush'] = ''
+            if not tries: book['runs'].append(run); runs = [run]
+            add_to(run, items, look_, path, gap); sum_ = {}
+            for r in runs:  # a better map came in: what the other playthroughs have done is read once more
+                last = next((f for f in found if str(f[2]).lower() in r['files'][-1:]), None) if not r['done'] and r is not run else None
+                if last and last[1] <= MOST:
+                    try: r['done'] = dict(list(read(take_in(last[2], last[1]), s)[0].items())[:5000])
+                    except (ValueError, OSError): pass
+            for r in runs:
+                for i, v in r['done'].items(): sum_[i] = max(v, sum_.get(i, 0))
+            kept.update(items=sum_ if len(runs) > 1 else items, dates=dates, stamp=stamp); whole_game['read'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'); return ''
+        if kept['stamp'] is None and runs:  # only the new one is there, right after a start: what was known counts until there's an answer
+            sum_ = {}
+            for r in runs:
+                for i, v in r['done'].items(): sum_[i] = max(v, sum_.get(i, 0))
+            kept['items'] = sum_
+        return ''
     except ValueError: return 'unreadable'
     except OSError: return 'missing'
 
@@ -1236,7 +1371,8 @@ def every(s, kept, whole_game, found):
         for _, got, days in each.values():
             for i, v in got.items(): items[i] = max(v, items.get(i, 0))
             for i, at in days.items(): dates[i] = min(at, dates.get(i, at))
-        kept.update(items=items, dates=dates, stamp=None if waiting else stamp)
+        if set(each) - kept.get('names', set(each)): whole_game['wider'] = True
+        kept.update(items=items, dates=dates, stamp=None if waiting else stamp, names=set(each))
     whole_game['read'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'); return ''
 
 

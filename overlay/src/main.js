@@ -79,6 +79,7 @@ const DEFAULTS = {
   borderlessOn: false,           // experimental: games that hold the whole screen can be made borderless, so that pop-ups show over them
   borderlessAsk: true,           // say so when a game does that
   borderlessRemember: true,      // and do it by itself the next time that game starts
+  savesTold: [],                 // new saves it has said something about already
   borderlessBuzz: true,          // the controller rumbles twice as well: such a game may hide the pop-up that asks
   borderlessHotkey: 'Control+Shift+J', // only listened for while a game is in front
   borderlessPadCombo: ['BACK', 'LB'],  // View + LB: the same
@@ -178,6 +179,12 @@ function steamNews(n) {
   const { title, desc } = splitAch(n), quote = String(n.toast || '').slice(0, 240);
   toastQueue.push({ uid: ++toastUid, id: String(n.id), title, desc, game: String(n.game || ''), points: typeof n.points === 'number' ? n.points : null, quote, quoteFrom: 'steam', born: Date.now(), key: n.key, needLine: false, tries: 0 });
   toastTick();
+}
+// The guide's own page asks what a new save is. This only says that it does, once for each save, and never takes the controller from the game.
+function newSave(s) {
+  const key = `${s.item}:${s.key}`.slice(0, 80); if (!cfg.toastEnabled || cfg.savesTold.includes(key)) return;
+  cfg.savesTold = [...cfg.savesTold, key].slice(-60); saveCfg();
+  toastQueue.push({ uid: ++toastUid, note: 'New save found', sign: '?', id: 'save', title: 'What is it?', desc: 'Nothing is ticked from it until you say. Open the guide in Your Overlay, now or later.', game: String(s.game || '').slice(0, 150), points: null, quote: '', stay: 10, born: Date.now() }); toastTick();
 }
 function makePopWin(kind) {
   const w = new BrowserWindow({
@@ -407,7 +414,7 @@ function startFriends() {
     onNew: friendNews, onStatus: s => { const was = friendStatus.state; friendStatus = s; if (s.state !== was) pushState(); },
   });
   friends.restart();
-  createSteam({ getSession: () => session.fromPartition('persist:site'), getCfg: () => cfg, withTimeout, guideKey, onNew: steamNews }).start();
+  createSteam({ getSession: () => session.fromPartition('persist:site'), getCfg: () => cfg, withTimeout, guideKey, onNew: steamNews, onSave: newSave }).start();
 }
 
 const MARGIN = 14, SNAP = 24;

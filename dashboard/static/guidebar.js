@@ -4,6 +4,7 @@
 const GuideBar=(()=>{
  const el=id=>document.getElementById(id),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
  const many=(n,w,ws)=>`${n.toLocaleString()} ${n===1?w:ws||w+'s'}`,size=n=>n<1048576?`${Math.max(1,Math.round(n/1024))} KB`:`${(n/1048576).toFixed(n<10485760?1:0)} MB`;
+ const times=n=>n===1?'once':n===2?'twice':`${n.toLocaleString()} times`;
  const when=at=>{const d=new Date(at),now=new Date(),day=new Date(now-864e5).toDateString()===d.toDateString()?'Yesterday':d.toDateString()===now.toDateString()?'Today':d.toLocaleDateString(undefined,{day:'numeric',month:'short'});return `${day}, ${d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}`};
  const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
  const PC='Do this on the PC you play on.',ONLY='Give me only the corrected map, complete, as JSON in one code block. I paste it into my dashboard, so no tracker and no other files.';
@@ -24,6 +25,7 @@ const GuideBar=(()=>{
    if(!reads)return wait(at.type==='shows'?'You tick episodes here':'You tick this one by hand');
    if(!s)return steam?.live?{say:'Ticking itself',tone:'ok'}:wait('');
    if(!s.refused&&!s.ruled){
+    if(s.on&&s.new)return {say:'New save found. What is it?',tone:'do',act:['Have a look',newSave]};
     if(s.on&&s.paused)return {say:s.paused.why==='update'?'Paused: is this still right after the update?':'Paused: is this your own save?',tone:'do',act:['Have a look',paused]};
     if(s.on&&s.again==='waiting')return wait('Started again. Waiting for your next save');
     if(s.on&&s.again==='same'&&remember('again-same-'+id)!==String(at.started))return {say:'Started again, but this still looks like your old game',tone:'do',act:['Have a look',oldGame],no:()=>{remember('again-same-'+id,String(at.started));draw()}};
@@ -161,6 +163,12 @@ const GuideBar=(()=>{
    const s=now.paused,n=s.many,why={update:'Its save may be written in another way now, so what it reads could be wrong.',lost:`${many(n,'thing')} it said ${n===1?'was':'were'} done ${n===1?'isn’t':'aren’t'} any more. A new game, another profile, or somebody else playing?`,jump:`${many(n,'new thing')} ${n===1?'is':'are'} done all at once. Is this your own save?`}[s.why];
    show(s.why==='update'?'Is this still right?':'Is this your own save?',[p(`It paused, because ${s.text}. ${why}`),p('Nothing was ticked.')],[['Yes, go on',async()=>{await post({do:'carry'});told=null;last='';await look();shut()},'main'],...(s.why==='lost'?[['I started again',again]]:[]),['Show me what it reads',async()=>everything(await post({do:'matches'}),false)],...(now.undo?[['Undo…',undo,'link']]:[]),['Turn it off',async()=>{await stop();shut()},'link']]);
   }
+  // A save that wasn't there before. Nothing is ticked from it until there's an answer, and no answer is fine.
+  function newSave(){
+   const n=now.new,say=async(what,said)=>{await post({do:'save',what,key:n.key});if(what==='new')return reload(said);told=null;last='';await look();shut();if(said)tell2(said)},big=(label,small,fn)=>{const li=make('li'),x=make('button','win-row win-pick'),t=make('span','',label);x.type='button';t.append(make('small','',small));x.append(t);li.append(x);x.addEventListener('click',async()=>{for(const y of win.querySelectorAll('button'))y.disabled=true;try{await fn()}catch(e){box.note.textContent=e.message;box.note.hidden=false}for(const y of win.querySelectorAll('button'))y.disabled=false});return li};
+   const box=show('New save found. What is it?',[p(`${n.name?n.name+', saved':'Saved'} ${when(n.at)}. ${n.done?`${many(n.done,'thing')} ${n.done===1?'is':'are'} done in it. `:''}${n.same?'It’s in the same file as yours, but it doesn’t go on from it.':'It doesn’t go on from the one you played before.'}`),
+    list([big('Count it too','It’s mine as well. Both tick this guide, like a save for each faction',()=>say('count','✓ Both count from now on')),big('New playthrough','The same as Start again. What you had can be brought back, and what was learnt stays',()=>say('new','✓ Started again. Options can bring back what you had')),big('Ignore it','It’s somebody else’s. Nothing is ticked from it, or learnt from it',()=>say('ignore','✓ Left out'))]),p('Nothing is ticked from it until you say. You can also leave it for later.','small')],[['Later',shut]],null);box.box.querySelector('.win-pick').focus();
+  }
   function find(){
    show(now.problem==='missing'?'Can’t find your save':'Can’t read your save',[p('Nothing is lost, and it keeps trying. If you moved the game, or play it somewhere else now, let it look again.')],[['Look again',()=>turnOn(false),'main'],...(game.exe&&now.here?[['Choose the game myself',()=>turnOn(true)]]:[]),['Turn it off',async()=>{await stop();shut()},'link']]);
   }
@@ -183,7 +191,7 @@ const GuideBar=(()=>{
 
   // ---- the learning switch
   function learningOff(){
-   const l=now.learning;show('It stopped learning',[p(`Keep what it learnt so far? It’s ${many(l.saves,'save')} and ${many(l.ticks,'tick')} since ${new Date(l.since).toLocaleDateString(undefined,{day:'numeric',month:'long'})}, and uses ${size(l.room)} of the ${size(l.most)} it may have for this game.`),p('If you keep it, it goes on from there when you switch it on again. Forgetting it deletes the copies and the notes from this PC. Your guide and its ticks stay.'+(now.here?'':' You can do that on the PC you play on.'),'small')],
+   const l=now.learning;show('It stopped learning',[p(`Keep what it learnt so far? The game saved ${times(l.saves)} and you ticked ${many(l.ticks,'thing')} since ${new Date(l.since).toLocaleDateString(undefined,{day:'numeric',month:'long'})}, and uses ${size(l.room)} of the ${size(l.most)} it may have for this game.`),p('If you keep it, it goes on from there when you switch it on again. Forgetting it deletes the copies and the notes from this PC. Your guide and its ticks stay.'+(now.here?'':' You can do that on the PC you play on.'),'small')],
     [['Keep it',shut,'main'],...(now.here?[['Forget it',async()=>{await post({do:'unlearn'});await look();shut()}]]:[])]);
   }
 
@@ -191,20 +199,31 @@ const GuideBar=(()=>{
   const opts=make('dialog','opts');opts.id='opts';opts.setAttribute('aria-label','Options');document.body.append(opts);let leaving=false;
   const row=(label,small,fn,{sw,go,note}={})=>{const x=make(fn?'button':'div','opts-row'+(go?' opts-go':'')),t=make('span','',label);if(small)t.append(make('small','',small));x.append(t);if(sw!==undefined){x.setAttribute('role','switch');x.setAttribute('aria-checked',String(sw));x.append(make('em','',sw?'On':'Off'))}if(note)x.append(make('em','',note));if(fn){x.type='button';x.addEventListener('click',async()=>{x.disabled=true;try{await fn()}catch(e){tell_(e.message)}x.disabled=false;if(opts.open)fill(label)})}return x};
   const shutThen=fn=>async()=>{leaving=true;opts.close();back=options;await fn()};
+  // Which saves it learns from. Closed at first, and it opens where it is. Names and the folder only show on the PC the game is on.
+  let savesOpen=false,leaving_=false;
+  function savesFold(){
+   const s=now.saves,files=[...s.files].sort((a,b)=>a.out-b.out||b.at-a.at),on=files.filter(f=>!f.out),off=files.filter(f=>f.out),d=make('details','opts-saves'),sum=make('summary','',on.length?`${now.learning&&!now.learning.off?'Learning from':'Knows'} ${many(on.length,'save')}`:'Saves it leaves out'),ul=make('ul','opts-files');d.open=savesOpen;d.addEventListener('toggle',()=>{savesOpen=d.open});
+   const line=(f,n)=>{const li=make('li',f.out?'off':''),t=make('span','',f.name||(f.out?'Another save':on.length>1?`Your save, ${n+1}`:'Your save'));t.append(make('small','',f.out?'Left out. Nothing is ticked or learnt from it':`${when(f.at)}. Saved ${times(f.times)}`));li.append(t);
+    if(f===on[0])li.append(make('i','opts-latest','Latest'));if(f.out||leaving_&&on.length>1){const x=make('button','opts-leave',f.out?'Put it back':'Leave it out');x.type='button';x.setAttribute('aria-label',`${x.textContent}: ${f.name||'this save'}`);x.addEventListener('click',async()=>{x.disabled=true;try{await post({do:'leave',key:f.key,out:!f.out});leaving_=false;told=null;last='';await look()}catch(e){tell_(e.message)}if(opts.open)fill('')});li.append(x)}return li};
+   ul.append(...on.slice(0,8).map(line),...off.map(line));d.append(sum,ul);if(on.length>8)d.append(p(`And ${many(on.length-8,'older one')}.`,'small'));
+   const note=p('','small');if(on.length)note.append(s.folder?'In your game’s ':'Its name and folder only show on the PC you play on. ',...(s.folder?[make('b','',s.folder),' folder. ']:[]),`It only reads ${on.length===1?'it':'them'}. `);
+   if(on.length>1&&!leaving_){const x=make('button','opts-link','Leave one out');x.type='button';x.addEventListener('click',()=>{leaving_=true;fill('');opts.querySelector('.opts-leave')?.focus()});note.append(x)}d.append(note);return d;
+  }
   function progressLine(){
    const l=now.learning;if(now.learns===false)return 'Off for every game, in Settings under Guides';if(!l)return 'So more can tick itself later';if(l.blind)return 'The game locks this save, so there’s nothing to learn';
-   if(l.off)return 'So more can tick itself later';if(!now.noted)return `${many(l.saves,'save')} seen. Tick things soon after you do them`;return `${now.worked.toLocaleString()} of the ${many(now.noted,'thing')} you ticked worked out so far`;
+   if(l.off)return 'So more can tick itself later';if(!now.noted)return `Saved ${times(l.saves)}. Tick things soon after you do them`;return `${now.worked.toLocaleString()} of the ${many(now.noted,'thing')} you ticked worked out so far`;
   }
   function rows(){
    const s=now,out=[],site=steam?.site;if(reads&&s){
     const barred=s.refused||s.ruled,from=steam?.live?site:'';
     if(barred)out.push(row('Can’t tick itself',s.refused||s.ruled));
-    else if(s.follows){const from_=`From your save${from?` and ${from}`:''}${s.on&&s.read?`. Last read ${when(s.read).replace(/^Today, /,'')}`:''}${s.on&&s.several>1?`. The last played of ${s.several} profiles`:''}`;
+    else if(s.follows){const from_=`From your ${s.on&&s.runs>1?'saves':'save'}${from?` and ${from}`:''}${s.on&&s.read?`. Last read ${when(s.read).replace(/^Today, /,'')}`:''}${s.on&&s.several>1&&s.runs<2&&!s.saves?.files.some(f=>f.out)?`. The last played of ${s.several}`:''}`;
      out.push(row('Ticks itself',from_,s.on?stop:shutThen(()=>turnOn(false)),{sw:s.on}))}
     else{if(from)out.push(row('Ticks itself',`${steam.ticking===steam.whole?`From ${from}`:`${steam.ticking} of its ${steam.whole} achievements, from ${from}`}, ${steam.soon}`,null,{note:'On'}));
      if(!(from&&steam.ticking===steam.whole))out.push(row(from?'Make the rest tick itself':'Make it tick itself',s.here?s.waiting?'Looking out for your first save':'From your save. Experimental':PC,shutThen(()=>s.ready?ready():build(learnt())),{go:true}));if(!s.here)out.at(-1).disabled=!s.ready;
      if(s.waiting&&s.here)out.push(row('Stop looking for my save','',async()=>{await post({do:'unlearn'});await look()}))}
     if(!barred&&(s.on||s.learning)){const is=learning(),x=row('Learns while I play',progressLine(),is?async()=>{await post({do:'rest'});await look();leaving=true;opts.close();back=options;learningOff()}:async()=>{await post({do:'learn'});await look()},{sw:Boolean(is)});x.disabled=s.learns===false||Boolean(s.learning?.blind);out.push(x)}
+    if(!barred&&s.saves&&(s.on||s.learning))out.push(savesFold());
     if(s.follows&&!barred)out.push(row('Something ticked wrong','',shutThen(wrong),{go:true}));
     if(steam&&!steam.live)out.push(row(`Connect ${site}`,'So its achievements tick themselves',connect,{go:true}));
    }
@@ -215,13 +234,14 @@ const GuideBar=(()=>{
    if(plainScore)out.push(row('Your ticks are saved',plainScore));
    out.push(row('Art and colours','',shutThen(looks),{go:true}));return out;
   }
-  function fill(keep){opts.replaceChildren(...rows());const all=[...opts.querySelectorAll('button:not(:disabled)')];(all.find(x=>x.firstChild.firstChild?.data===keep)||all[0])?.focus()}
+  const stops=()=>[...opts.querySelectorAll('button:not(:disabled),summary')].filter(x=>x.getClientRects().length);
+  function fill(keep){opts.replaceChildren(...rows());const all=stops();(all.find(x=>x.firstChild.firstChild?.data===keep)||all[0])?.focus()}
   function open(){
    fill();opts.style.cssText='';if(matchMedia('(min-width:641px)').matches){const r=options.getBoundingClientRect();opts.style.top=r.bottom+8+'px';opts.style.right=Math.max(10,document.documentElement.clientWidth-r.right)+'px'}
    options.setAttribute('aria-expanded','true');leaving=false;opts.showModal();fill();
   }
   options.addEventListener('click',open);opts.addEventListener('close',()=>{options.setAttribute('aria-expanded','false');if(!leaving)options.focus();leaving=false});opts.addEventListener('click',e=>{if(e.target===opts)opts.close()});
-  opts.addEventListener('keydown',e=>{const step={ArrowDown:1,ArrowUp:-1,Home:-99,End:99}[e.key];if(!step)return;e.preventDefault();const all=[...opts.querySelectorAll('button:not(:disabled)')],n=all.indexOf(document.activeElement);all[Math.abs(step)>1?step>0?all.length-1:0:(n+step+all.length)%all.length]?.focus()});
+  opts.addEventListener('keydown',e=>{const step={ArrowDown:1,ArrowUp:-1,Home:-99,End:99}[e.key];if(!step)return;e.preventDefault();const all=stops(),n=all.indexOf(document.activeElement);all[Math.abs(step)>1?step>0?all.length-1:0:(n+step+all.length)%all.length]?.focus()});
   addEventListener('resize',()=>{if(opts.open)opts.close()});
 
   // ---- art and colours: Find art, the guide's own Import art, and its colours
