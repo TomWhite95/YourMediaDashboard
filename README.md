@@ -13,24 +13,24 @@ It runs on your own Windows PC. No subscription, no cloud, no tracking. AI was u
 >
 > It works, but expect the odd rough edge. **Keep a [backup](docs/USING-IT.md#settings)**, and update when your dashboard offers it. If something breaks, please [tell me](../../issues).
 
-![The home page](docs/images/home.webp)
+![A guide for Middle-earth: Shadow of Mordor, with its artwork on top and missions ticked off](docs/images/guide.webp)
 
 <table>
   <tr>
+    <td width="50%" valign="top"><img src="docs/images/dares.webp" alt="A hand of dares for Morrowind, such as: pick the rudest answer there is, once"><br><b>Get dealt a guide.</b> No AI needed. Swap any you don’t fancy.</td>
+    <td width="50%" valign="top"><img src="docs/images/championship.webp" alt="The Sofa Championship: first is Lord of the Sofa, last is the Rotten Egg"><br><b>Championships.</b> You make up the titles.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/friendsync.webp" alt="Gamble With Your Friends with FriendSync on, played together with a friend"><br><b>FriendSync.</b> What one of you ticks is ticked for both.</td>
+    <td width="50%" valign="top"><img src="docs/images/achievement-hq.webp" alt="Achievement HQ, with a Hall of Fame and personal records"><br><b>Achievement HQ.</b> Everything you’ve earned.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/home.webp" alt="The home page, with a mosaic of covers and four games on the go"><br><b>Your home page.</b> Arranged how you like it.</td>
     <td width="50%" valign="top"><img src="docs/images/library.webp" alt="My Games, with covers, ratings and how complete each one is"><br><b>Your libraries.</b> Games, books, films and shows.</td>
-    <td width="50%" valign="top"><img src="docs/images/guide.webp" alt="A guide for Middle-earth: Shadow of Mordor, with its artwork on top and missions ticked off"><br><b>Guides.</b> A checklist with achievements for each game.</td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/images/friendsync.webp" alt="Gamble With Your Friends with FriendSync on, played together with a friend"><br><b>FriendSync.</b> What one of you ticks is ticked for both.</td>
-    <td valign="top"><img src="docs/images/what-next.webp" alt="Games suggested for the mood you picked"><br><b>What next?</b> Say what you’re in the mood for.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="docs/images/dark.webp" alt="The home page in dark mode"><br><b>Dark mode.</b> For late nights.</td>
-    <td valign="top"><img src="docs/images/colours.webp" alt="The home page in purple"><br><b>Your own colours.</b> Pick one, and everything follows.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="docs/images/achievement-hq.webp" alt="Achievement HQ, with a Hall of Fame and personal records"><br><b>Achievement HQ.</b> Everything you’ve earned.</td>
-    <td valign="top"><img src="docs/images/phone.webp" alt="The home page and a guide on a phone"><br><b>On your phone.</b> Scan a code and it opens.</td>
+    <td width="50%" valign="top"><img src="docs/images/look.webp" alt="The home page, half in dark mode and half in purple"><br><b>Your colours.</b> Light, dark, or any colour you pick.</td>
+    <td width="50%" valign="top"><img src="docs/images/phone.webp" alt="The home page and a guide on a phone"><br><b>On your phone.</b> Scan a code and it opens.</td>
   </tr>
 </table>
 
