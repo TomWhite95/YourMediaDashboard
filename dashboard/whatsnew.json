@@ -1,5 +1,27 @@
 [
- {"version": "6.1.0", "date": "2026-12-29", "title": "Guides, tidied up", "beta": true, "parts": [
+ {"version": "6.1.0", "date": "2026-12-30", "title": "Tidied up, and tick things off with a friend", "beta": true, "parts": [
+  {"name": "FriendSync: tick it off together", "points": [
+   "Playing or watching something with a friend? Open it and press FriendSync. When one of you ticks something, it’s ticked for both: an episode, a film, or anything in a game’s guide.",
+   "Your friend is asked first. If they don’t have it yet, accepting adds it to their library, with the same guide.",
+   "You choose what happens on your side: tick it for me too, or ask me first. The same goes for what they’d done before.",
+   "It’s only that one thing. Your notes, rating and dates aren’t shared, and unticking only counts for whoever does it. There’s a list of what they ticked, and each can be undone.",
+   "Ticks wait when one of your PCs is off. Either of you can stop at any time, and you both keep what’s ticked.",
+   "Achievements from Steam and RetroAchievements still have to be earned. You both need 6.1.0."]},
+  {"name": "What should I watch, play or read?", "points": [
+   "It only suggests what’s waiting for you: your Watchlist, your Reading List, and for games your backlog and Up Next. Nothing you’ve finished or dropped.",
+   "Of a show you haven’t started, it suggests the first season.",
+   "Asked your AI for ideas? Paste its answer under Something new and press Sort your list. For each title you say: Watchlist, Seen it or Not for me. What isn’t for you is left out of the next prompt."]},
+  {"name": "Lots of dates at once", "points": [
+   "Finished things without a date? Under Select several, films and shows can get the day they first aired, or the last episode. Seasons each get their own."]},
+  {"name": "Making your own guide", "points": [
+   "Make my own version asks first: without AI, or with your AI. With your AI, it gets the guide you have and what you’d like to be different.",
+   "The pictures and the sections of the old guide come along.",
+   "Guides made without AI work with a controller now, also the ones you made before.",
+   "Build without AI: every dare you’re dealt is in the guide from the start, and buttons take you past a long list."]},
+  {"name": "Games with more than one save (experimental)", "points": [
+   "Learning while you play keeps your saves apart, so a second save doesn’t muddle what was learnt from the first.",
+   "When a save turns up that it doesn’t know, it asks: is this a new game, the same one going on, or somebody else’s? Your Overlay tells you without getting in the way.",
+   "This is experimental, so download a backup first. It’s new and may have bugs."]},
   {"name": "Above a guide", "points": [
    "One line that says one thing: the most pressing one. If there’s something to do, there’s one button for it. If there isn’t, there’s no button.",
    "Everything else is under Options: switches for Ticks itself and Learns while I play, Something ticked wrong, Make my own version, and Art and colours.",
@@ -31,6 +53,7 @@
   ]},
   {"name": "Your home page", "points": [
    "Arrange this page has a switch for every part, and you drag them into the order you like. What’s off isn’t looked up either. Until you change something, everything is where it was.",
+   "Something that isn’t for this page? Under Arrange this page, hide everything in one of your categories, such as Kids or Work. It stays in your library.",
    "Current Rotation is one row of tabs. Hiding titles and choosing what the cards show moved to Which ones, under Arrange this page.",
    "Championships are in one row with your other challenges, each with your place on it. You can take one off in the championship itself.",
    "Friends says three things: who’s ahead, what they finished last and what they unlocked last.",
@@ -47,9 +70,10 @@
    "A show says how many episodes you’ve seen and whether the next one is out. Check for new episodes moved to Options, above the episode guide."
   ]},
   {"name": "Adding and changing", "points": ["Type a name and pick it from the list. The details and the cover fill in by themselves, and it says when you have it already.", "Where you are with it is a row of buttons. Press Finished, and it asks for the day with today filled in, your rating and the hours. Everything else is folded, and each line says what’s in it.", "Your rating is real stars. Press one, or its left half for a half.", "Not sure of the day? A month or a year will do. If some of what you finished has no date, your home page says so once and lets you add them all in one list.", "Close it with something changed, and it asks first. Nothing you typed is lost by accident."]},
-  {"name": "Your Overlay: a place for each game", "points": [
+  {"name": "Your Overlay: a place for each game, and your colours", "points": [
    "Does a pop-up cover something the game shows? Open the overlay’s settings while you’re playing, and choose Only in that game above a position. For your pop-ups, your friends’ and the G bar.",
    "Drag the G bar while you play, and it asks: just this game, or every game.",
+   "Your Overlay wears the main colour you chose in your dashboard: the G bar, the pop-ups and its settings. Rather keep its crimson? There’s a switch in its settings.",
    "It’s remembered by the game in your library, in emulators too. Your other games, and everything as you have it now, stay the same."]},
   {"name": "The menu", "points": [
    "Everything in the menu has an emoji of its own now, the same ones as on the pages. Games is a controller, not a chess piece.",

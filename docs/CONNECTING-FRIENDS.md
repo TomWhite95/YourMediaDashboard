@@ -73,6 +73,33 @@ Did you play or watch it together? Tick **Import all** for the same status, hour
 
 If you have it already, only what's empty is filled in, and your status changes only if you pick another. Copying a walkthrough needs version 1.11 or newer on both sides.
 
+## Tick something off together
+
+Watching a show together, or playing something as a pair? With **FriendSync**, what one of you ticks is ticked for the other too.
+
+1. Open the game, show or movie and press **FriendSync**. When you add something new, there's a tick for it at the bottom.
+2. Choose your friend, and what happens when they tick something: **Tick it for me too**, or **Ask me first**. Your friend chooses for their side.
+3. They get a question on their home page. If they say yes and don't have it yet, it's added to their library, with your guide.
+
+| | What counts as a tick |
+|---|---|
+| **TV shows** | An episode. The guides can be made separately: they match by TVmaze's own numbers. An episode one of you doesn't have in the guide yet waits until it is |
+| **Movies** | That you've watched it |
+| **Games** | Anything in the guide, but only if you both have the very same one. If yours is different, you can take your friend's. In two versions of one guide, only what's in both counts |
+
+Good to know:
+
+- It's only for that one thing. Your friend can't change anything else, and notes, ratings and the dates you typed aren't shared by it.
+- Unticking only counts for whoever does it. What you untick stays that way.
+- There's a list of what your friend ticked, and you can undo each one or all of them.
+- What was ticked before isn't copied, unless you ask for it. Each of you decides that for yourself.
+- When one PC is off, ticks wait until both are on.
+- Achievements from Steam and RetroAchievements have to be earned, so those never come from a friend.
+- Going on without them for a while? Turn on **Keep my own ticks to myself for now**.
+- **Stop FriendSync** works for either of you. You both keep what's ticked.
+- One friend for each thing, for now. You both need version 6.1.0 or newer.
+- A tick from a friend counts for your Gamerscore like one of your own, in a championship too.
+
 **Remove** cuts someone off at once. To link up again, make a new code.
 
 ## If it doesn't connect

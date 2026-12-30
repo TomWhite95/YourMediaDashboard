@@ -14,7 +14,7 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import again, artwork, bulk, clubs, covers, episodes, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, playsync, releases, retro, rooms, samples, savekit, learn, gamemap, mapping, remake, whereabouts, fairplay, undo, several, sharing, shelf, steam, theme, updates, voices
+import again, artwork, bulk, clubs, covers, episodes, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, playsync, releases, retro, rooms, samples, savekit, learn, gamemap, mapping, remake, whereabouts, fairplay, undo, several, sharing, shelf, steam, theme, together, updates, voices
 import phone as phone_link
 from launcher import Launcher, open_manager
 VERSION='6.1.0'
@@ -89,7 +89,7 @@ def initialize():
   c.execute('CREATE TABLE IF NOT EXISTS episode_ticks (rev INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, episode TEXT NOT NULL, ticked INTEGER NOT NULL)')  # ticked outside the guide itself
   c.execute('CREATE TABLE IF NOT EXISTS guide_queue (item_id INTEGER PRIMARY KEY, appid INTEGER NOT NULL, state TEXT NOT NULL, note TEXT NOT NULL DEFAULT \'\', folder TEXT, FOREIGN KEY(item_id) REFERENCES items(id) ON DELETE CASCADE)')  # guides for many Steam games at once
   c.execute('CREATE TABLE IF NOT EXISTS steam_unlocks (appid INTEGER NOT NULL, api TEXT NOT NULL, at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(appid,api))')
-  again.table(c)
+  again.table(c);together.table(c)
   tidy_entries(c);waiting_lists(c)
   own=PROFILE.get()['own'];found=ownlibs.found_again(own,[(r[0],[k for k,v in json.loads(r[1] or '{}').items() if v]) for r in c.execute("SELECT type,attrs FROM items WHERE type LIKE 'own-%'")])
   if len(found)>len(own):PROFILE.save({'own':found})
@@ -330,10 +330,29 @@ def tick_episodes(item_id,wanted=None,on=True,every=False):
   elif wanted:ids=[wanted]
   else:up=episodes.upcoming(data,state);ids=[up['next']['id']] if up else []
   if not ids or any(i not in known for i in ids):raise ValueError('That episode isn’t in the guide any more. Reload the page.')
-  c.execute('UPDATE items SET guide_state=? WHERE id=?',(json.dumps(episodes.tick(data,state,ids,on),ensure_ascii=False),item_id))
-  c.executemany('INSERT INTO episode_ticks(item_id,episode,ticked) VALUES(?,?,?)',[(item_id,i,int(on)) for i in ids])
-  with_episodes(c,c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone());saved=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
+  put_episodes(c,row,data,state,ids,on);saved=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
+ if TOGETHER:TOGETHER.notice(item_id)
  return saved,[{k:known[i].get(k) for k in ('id','s','n','title')} for i in ids[:1]]
+def put_episodes(c,row,data,state,ids,on):
+ c.execute('UPDATE items SET guide_state=? WHERE id=?',(json.dumps(episodes.tick(data,state,ids,on),ensure_ascii=False),row['id']))
+ c.executemany('INSERT INTO episode_ticks(item_id,episode,ticked) VALUES(?,?,?)',[(row['id'],i,int(on)) for i in ids])
+ with_episodes(c,c.execute('SELECT * FROM items WHERE id=?',(row['id'],)).fetchone())
+def friend_episode(c,row,episode,on):
+ """An episode that a friend ticked in a show we link, or that is taken back again."""
+ data=episodes.read(guide_file(row).read_bytes());put_episodes(c,row,data,json.loads(row['guide_state'] or '{}'),[episode],on)
+def friend_watched(c,row,at,before=None):
+ """A movie that a friend watched with me: finished, on that day unless there's a date already. Returns what it was. before: back to that."""
+ attrs=json.loads(row['attrs'] or '{}');was={k:attrs.get(k) for k in ('status','completed_date')}
+ if before is None:
+  attrs['status']='Completed'
+  if not str(attrs.get('completed_date') or '').strip() and at>1:attrs['completed_date']=datetime.fromtimestamp(at/1000).date().isoformat()
+ elif like(attrs.get('status'))=='Completed':
+  for k in was:
+   if before.get(k):attrs[k]=before[k]
+   else:attrs.pop(k,None)
+  if not attrs.get('status'):attrs['status']='Backlog'
+ c.execute('UPDATE items SET attrs=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(json.dumps(attrs,ensure_ascii=False),row['id']));c.execute("INSERT INTO audit_log(event,item_id) VALUES('update',?)",(row['id'],))
+ return was
 def ticks_since(c,row,storage,rev):
  """A guide that was open all along doesn't know about ticks made elsewhere in the meantime, so they are put back into what it saves."""
  if type(rev) is not int:return storage
@@ -543,6 +562,18 @@ window.addEventListener('message',e=>{
  window.dispatchEvent(new CustomEvent('media-dashboard-play',{detail:{items:fresh,dates,first:play.first,read:play.read}}));
  setTimeout(()=>{const before={},after={};for(const k of new Set([...Object.keys(was),...Object.keys(memory)]))if(was[k]!==memory[k]){if(k in was)before[k]=was[k];if(k in memory)after[k]=memory[k]}if(Object.keys(before).length||Object.keys(after).length)parent.postMessage({kind:'your-media-dashboard-play-did-v1',before,after},'*')},350);
  heard=play.first;  // the guide has ticked these by now, so its next report is the first sync, whose dates nobody knows
+});
+// A friend ticked something in this guide. Once nobody is busy in it, the page around it loads it anew, and it opens where it was.
+let touched=0,asked=0;for(const e of ['pointerdown','pointermove','wheel','keydown','touchstart','scroll'])addEventListener(e,()=>touched=Date.now(),{capture:true,passive:true});
+const TAB='[role=tab][aria-selected=true],[aria-current=page],[aria-current=true]',nameOf=x=>x.id?'#'+CSS.escape(x.id):[...x.attributes].filter(a=>a.name.startsWith('data-')&&a.value&&a.value.length<80).map(a=>'['+a.name+'='+JSON.stringify(a.value)+']').join('');
+window.addEventListener('message',e=>{
+ if(e.source!==parent||e.data?.kind!=='your-media-dashboard-spot-v1')return;
+ if(e.data.go){const g=e.data.go;for(const s of g.tabs||[])try{const x=document.querySelector(s);if(x&&!x.matches(TAB))x.click()}catch{}
+  setTimeout(()=>{scrollTo(0,g.top||0);for(const [id,y] of g.inner||[]){const x=document.getElementById(id);if(x)x.scrollTop=y}},60);return}
+ clearTimeout(asked);(function wait(){const busy=Date.now()-touched<4000||[...document.querySelectorAll('dialog[open],[role=dialog]')].some(d=>d.getClientRects().length);
+  if(busy&&document.visibilityState==='visible'&&!e.data.now){asked=setTimeout(wait,1000);return}
+  parent.postMessage({kind:'your-media-dashboard-spot-v1',top:scrollY,tabs:[...document.querySelectorAll(TAB)].map(nameOf).filter(Boolean).slice(0,6),inner:[...document.querySelectorAll('[id]')].filter(x=>x.scrollTop>0&&x!==document.documentElement&&x!==document.body).slice(0,6).map(x=>[x.id,x.scrollTop])},'*');
+ })();
 });
 // Older guides download a copy of themselves with the artwork inside. Keep that artwork here too.
 const makeUrl=URL.createObjectURL.bind(URL);
@@ -1632,6 +1663,37 @@ def add_from_friend(fid,d):
  if folder:steam.WAKE.set()
  return {'item':item_json(saved),'already':bool(row),'guide':bool(folder),'problem':problem,'art_wanted':bool(folder) and kind=='games' and guide_art((WALKS/folder/page).read_bytes())=={}}
 
+def bring_from_friend(friend,asked,packet):
+ """Makes sure I have what a friend wants to link with me, with a guide to tick in. Returns my entry."""
+ fid,item=friend['id'],asked['mine'];who=friend['gamertag'] or friend['name'];kind=packet['type'];problem=''
+ if kind not in PROFILE.get()['libraries']:raise ValueError('Switch that library on in Settings → You first.')
+ if not item or kind!='movies' and asked['fit']=='none':
+  if any(isinstance(i,dict) and i.get('id')==packet['item'] for i in (PEERS.snapshot_of(fid) or {}).get('library',[])):
+   made=add_from_friend(fid,{'id':packet['item'],'details':True,'cover':True,'guide':True});item=made['item']['id'];problem=made['problem']
+  elif not item:raise ValueError(f'{who}’s dashboard hasn’t sent that entry yet. Try again in a minute.')
+ with db() as c:row=c.execute('SELECT * FROM items WHERE id=?',(item,)).fetchone()
+ g=packet['guide']
+ if kind=='shows' and not row['walkthrough_dir'] and g and g['kind']=='shows':  # every episode guide can be made here as well, with the same numbers
+  try:save_episodes(item,episodes.make(episodes.tidy({'id':g['maze'],'seasons':g['seasons'],'specials':g['specials'],'fresh':True}))['html'],False)
+  except (ValueError,OSError):pass  # it can still be added later: until then the ticks wait
+ return item
+def friends_guide(d):
+ """The very guide a friend has for something we link, in place of mine. What was ticked in mine is kept, as with any new guide."""
+ link=next((l for l in TOGETHER.page()['links'] if l['id']==d.get('id') and l['state']=='on'),None);packet=(TOGETHER.told(link['friend']) or {}).get(link['id']) if link else None
+ if not packet or not packet['guide']:raise ValueError('Your friend has no guide for this one yet.')
+ folder,page=unpack_walkthrough('guide.zip',base64.b64encode(PEERS.copy(link['friend'],packet['item'])).decode())
+ with LOCK,db() as c:
+  c.execute('BEGIN IMMEDIATE');row=c.execute('SELECT * FROM items WHERE id=?',(link['item'],)).fetchone()
+  try:before=guide_file(row).read_bytes()
+  except (OSError,AttributeError):before=b''
+  now=(WALKS/folder/page).read_bytes();same=not before or guide_code(before)==guide_code(now)
+  if before and same and guide_art(now)=={}:put_on(WALKS/folder/page,before,guide_file(row))
+  c.execute('UPDATE items SET walkthrough_dir=?,walkthrough_entry=?,guide_progress=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(folder,page,row['guide_progress'] if same else None,row['id']))
+  if row['type']=='shows':with_episodes(c,c.execute('SELECT * FROM items WHERE id=?',(row['id'],)).fetchone())
+  c.execute("INSERT INTO audit_log(event,item_id) VALUES('walkthrough-upload',?)",(row['id'],));old=row['walkthrough_dir']
+ if old and re.fullmatch('[a-f0-9]{36}',old):shutil.rmtree(WALKS/old,ignore_errors=True)
+ drop_original(link['item']);steam.WAKE.set();TOGETHER.arrived(link['friend']);PEERS.wake.set()
+
 def own_snapshot(friend,hidden):
  """The libraries of my own that this friend gets, next to the usual list, so that a dashboard from before 4.0 simply passes over them."""
  profile,out=PROFILE.get(),[]
@@ -1652,7 +1714,7 @@ def friend_snapshot(friend):
  libraries=libraries_for(friend)
  with db() as c:hidden=set(samples.ids(c))|private_ids(c)  # samples are yours to look at, not part of your collection
  return {'gaming':{**gamers_public_snapshot(DB,PROFILE.display(),on,hidden),'tracks_achievements':on} if 'games' in libraries else {**EMPTY_GAMING,'name':PROFILE.display()},
-         'library':library_snapshot(hidden,libraries),**({'own':made} if (made:=own_snapshot(friend,hidden)) else {}),'avatar_v':profile['avatar'],'copies':profile['share_guides'],'championships':CLUBS.for_friend(friend) if CLUBS else {'v':1,'hosting':[],'answers':{}},'challenges':ROOMS.for_friend(friend) if ROOMS else {'v':1,'hosting':[],'answers':{}}}
+         'library':library_snapshot(hidden,libraries),**({'own':made} if (made:=own_snapshot(friend,hidden)) else {}),'avatar_v':profile['avatar'],'copies':profile['share_guides'],'championships':CLUBS.for_friend(friend) if CLUBS else {'v':1,'hosting':[],'answers':{}},'challenges':ROOMS.for_friend(friend) if ROOMS else {'v':1,'hosting':[],'answers':{}},'friendsync':TOGETHER.for_friend(friend) if TOGETHER else {'v':1,'links':[]}}
 
 def activity(library):
  """What the feed shows of somebody, from every library they share: the latest they finished, and what they're in the middle of."""
@@ -1676,14 +1738,16 @@ def challenge_figures():
   except ValueError:attrs={}
   out.append({'type':r['type'],'title':r['title'],'status_like':like(str(attrs.get('status') or '')),**{k:str(attrs.get(k) or '') for k in ('completed_date','length','rating')}})
  return gamers_public_snapshot(DB,PROFILE.display(),PROFILE.on('achievements'),hidden),out
-PEERS=CLUBS=ROOMS=None
+PEERS=CLUBS=ROOMS=TOGETHER=None
 def start_peers():
- global PEERS,CLUBS,ROOMS
+ global PEERS,CLUBS,ROOMS,TOGETHER
  PEERS=Peers(DATA,me=lambda:{'name':PROFILE.display(),'gamertag':PROFILE.get()['gamertag']},snapshot=friend_snapshot,
              cover=lambda f,i:None if kept_from(f,i) or not (file:=shared_cover(i)) else file.read_bytes(),guide=lambda f,i,path:None if kept_from(f,i) else shared_guide(i,path),
              avatar=PROFILE.avatar_bytes,copy=lambda f,i:None if kept_from(f,i) else guide_copy(i))
  CLUBS=clubs.Clubs(lambda k:json.loads(setting(k) or '{}'),lambda k,v:set_setting(k,json.dumps(v,ensure_ascii=False)),PEERS,lambda:PROFILE.display(),own_figures)
  ROOMS=rooms.Rooms(lambda k:json.loads(setting(k) or '{}'),lambda k,v:set_setting(k,json.dumps(v,ensure_ascii=False)),PEERS,lambda:PROFILE.display(),challenge_figures,lambda:[l for l in PROFILE.get()['own'] if not l.get('off')],friends_on=lambda:PROFILE.on('friends'))
+ TOGETHER=together.Together(db,LOCK,PEERS,file=guide_file,slot=ART_SLOT,code=guide_code,watching=watching,kept_from=kept_from,episode=friend_episode,status=lambda row:json.loads(row['attrs'] or '{}').get('status') or '',watched=friend_watched,like=like,sample=samples.ids,on=lambda:PROFILE.on('friends'))
+ PEERS.arrived=TOGETHER.arrived
  if PROFILE.on('friends'):PEERS.start(PEER_PORT)
 
 PHONE=None
@@ -1925,6 +1989,7 @@ class App(BaseHTTPRequestHandler):
      if (data.get('start') if type(data.get('start')) is int else 0)!=again.rev(c,item_id):self.result({'error':'This guide was started again. Load this page anew.','again':True},409);return  # its ticks are from before
      guide,rows=steam_rows(c,row) if PROFILE.on('achievements') else (None,[])
      if row['type']=='shows':storage=ticks_since(c,row,storage,data.get('rev'))
+     if TOGETHER:storage=TOGETHER.since(c,item_id,storage,data.get('mate'))
      if rows:progress=steam.merge(progress,guide,rows)  # what Steam has counts, whatever the guide itself says
      if progress and progress.get('gamerscore') is not None and row['type']!='games':
       self.error('Gamerscore is only supported for games');return
@@ -1939,12 +2004,13 @@ class App(BaseHTTPRequestHandler):
        if len(fresh)<=20:learn.ticked(item_id,fresh,had-ids)
       record_achievements(c,item_id,achievements,undated=data.get('play') is True and playsync.first(item_id))
      c.execute('UPDATE items SET guide_state=?,guide_progress=? WHERE id=?',(json.dumps(storage,ensure_ascii=False),json.dumps(progress) if progress else None,item_id))
-     played=data.get('play') is True
+     played=data.get('play') is True;finished=None
      if row['type']=='shows':
       now=with_episodes(c,c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone());full=c.execute('SELECT attrs FROM items WHERE id=?',(item_id,)).fetchone()
-      if now and now['finished'] and like(json.loads(full['attrs'] or '{}').get('status'))!='Completed':self.result({'ok':True,'finished':now['episodes']['total']});return
+      if now and now['finished'] and like(json.loads(full['attrs'] or '{}').get('status'))!='Completed':finished=now['episodes']['total']
+    if TOGETHER:TOGETHER.saved(item_id,data.get('mate'),played and playsync.first(item_id))
     if played:playsync.settled(item_id)
-    self.result({'ok':True});return
+    self.result({'ok':True,**({'finished':finished} if finished else {})});return
    art_match=re.fullmatch(r'/api/items/(\d+)/guide-art',p)
    if art_match and method=='POST':
     art=clean_art(self.parse_body(12*1024*1024).get('art'))
@@ -2093,6 +2159,20 @@ class App(BaseHTTPRequestHandler):
      elif do=='write':ROOMS.write(d.get('id'),d.get('key'),d)
      else:self.error('Unknown request');return
     self.result({**ROOMS.page(),'id':made});return
+   if p=='/api/friendsync' and method in ('GET','POST'):
+    did=None
+    if method=='POST':
+     d=self.parse_body(20000);do=d.get('do')
+     if do=='ask':did=TOGETHER.ask(d)
+     elif do=='answer':did=TOGETHER.answer(d,bring_from_friend)
+     elif do=='guide':friends_guide(d)
+     else:TOGETHER.change(d)
+    self.result({**TOGETHER.page(),'id':did});return
+   mate_rev=re.fullmatch(r'/api/friendsync/rev/(\d+)',p)
+   if mate_rev and method=='GET':
+    item_id=int(mate_rev.group(1));said=TOGETHER.told_page(item_id)
+    with db() as c:show=c.execute("SELECT 1 FROM items WHERE id=? AND type='shows'",(item_id,)).fetchone()
+    self.result({**said,'rev':tick_rev(item_id) if show else said['rev']});return
    if p=='/api/calendar' and method=='GET':
     self.result({'events':calendar_events(),'checked':int(setting('releases_checked') or 0),'left':release_watcher.left,'stuck':release_watcher.stuck,**PROFILE.get()['calendar']});return
    if p=='/api/calendar' and method=='POST':release_watcher.fresh=True;release_watcher.wake.set();self.result({'ok':True});return
@@ -2207,11 +2287,11 @@ class App(BaseHTTPRequestHandler):
   walkthrough_view=re.fullmatch(r'/walkthrough/(\d+)',p)
   if walkthrough_view:
    if not self.session():self.error('Please sign in',401);return
-   item_id=int(walkthrough_view.group(1))
+   item_id=int(walkthrough_view.group(1));quiet='quiet' in q  # quiet: opened out of sight for a moment, so that the guide adds up what a friend ticked
    with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type IN ('games','shows')",(item_id,)).fetchone()
    if not row or not row['walkthrough_dir']:self.error('Walkthrough not found',404);return
    expiry=int(time.time())+60*60*12
-   with db() as c:now=again.row(c,item_id);started=now['rev'] if now else 0;before=json.loads(now['before']) if now and now['before'] else None
+   with db() as c:mated=TOGETHER.rev(c,item_id) if TOGETHER and TOGETHER.linked(c,item_id)[0] else None;now=again.row(c,item_id);started=now['rev'] if now else 0;before=json.loads(now['before']) if now and now['before'] else None
    token=walkthrough_token(item_id,row['walkthrough_dir'],expiry)
    src=f'/walkthrough-files/{item_id}/{token}/{row["walkthrough_entry"]}'
    title=html.escape(row['title'],quote=True)
@@ -2240,7 +2320,7 @@ class App(BaseHTTPRequestHandler):
            f'const doneBar=(total)=>{{const key="finish-asked",asked=(()=>{{try{{return JSON.parse(localStorage.getItem(key)||"{{}}")}}catch{{return {{}}}}}})();if(asked[{item_id}]===total||document.getElementById("guide-done"))return;const box=document.createElement("div");box.id="guide-done";box.setAttribute("role","dialog");box.style.cssText="position:fixed;z-index:8;left:50%;bottom:22px;transform:translateX(-50%);background:light-dark(#fffdf8,#28261f);color:light-dark(#26302a,#ece7da);border-radius:16px;padding:18px 22px;box-shadow:0 14px 50px #0008;max-width:min(460px,86vw);font:15px/1.5 system-ui";'
            f'box.innerHTML="<b style=\\"font-size:17px\\">Looks like you’ve finished this one.</b><p style=\\"margin:4px 0 14px\\">Mark it as complete?</p>";const keep=()=>{{asked[{item_id}]=total;try{{localStorage.setItem(key,JSON.stringify(asked))}}catch{{}}box.remove()}},b=(t,main,go)=>{{const x=document.createElement("button");x.textContent=t;x.style.cssText="font:600 14px system-ui;padding:10px 16px;border-radius:10px;cursor:pointer;margin-right:8px;border:1px solid #3f5e4f;"+(main?"background:#3f5e4f;color:#fff":"background:none;color:light-dark(#3f5e4f,#b9d6c5)");x.onclick=go;box.append(x)}};'
            f'b("Yes, mark it complete",true,async()=>{{try{{const r=await fetch("/api/episodes/complete",{{method:"POST",credentials:"same-origin",headers:{{"Content-Type":"application/json","X-CSRF-Token":"{self.session()["csrf"]}"}},body:JSON.stringify({{item:{item_id}}})}});if(!r.ok)throw Error();keep();say("✓ Marked as complete")}}catch{{say("⚠ That didn’t work. Try it from your dashboard.",true)}}}});b("Not yet",false,keep);document.body.append(box)}};</script>' if row['type']=='shows' else '')+
-         f'<script>const frame=document.getElementById("guide-frame");'
+         f'<script>const frame=document.getElementById("guide-frame");{"let mate="+str(mated)+";" if mated is not None else ""}'
          f'const note=document.getElementById("guide-note");let noteTimer;const say=(text,bad)=>{{note.textContent=text;note.style.background=bad?"#7d3f38":"#2e5a43";note.hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>note.hidden=true,9000)}};'
          f'window.addEventListener("message",async event=>{{if(event.source!==frame.contentWindow||!event.data||event.data.kind!=="your-media-dashboard-guide-art-v1")return;'
          f'const answer={{kind:"your-media-dashboard-guide-art-saved-v1",id:event.data.id,ok:false,error:""}};'
@@ -2250,7 +2330,7 @@ class App(BaseHTTPRequestHandler):
          f'const findArt=()=>GuideArt.open({{...{art_script},onSaved:async()=>{{await pending.catch(()=>{{}});frame.src=frame.src;say("✓ Artwork added. It stays with this guide.")}}}});document.getElementById("find-art")?.addEventListener("click",findArt);window.addEventListener("message",event=>{{if(event.source===frame.contentWindow&&event.data?.kind==="your-media-dashboard-guide-find-art-v1"&&document.getElementById("find-art"))findArt()}});'
          f'let lastPayload="",pending=Promise.resolve();window.addEventListener("message",event=>{{'
          f'if(event.source!==frame.contentWindow || !event.data || event.data.kind!=="your-media-dashboard-guide-progress-v1")return;'
-         f'const recognised=Boolean(event.data.progress),score=event.data.progress?.gamerscore;const provider=event.data.provider||"unknown";const payload=JSON.stringify({{start:{started},storage:event.data.storage,progress:event.data.progress{",rev" if row["type"]=="shows" else ""}{",...(event.data.play===true?{play:true}:{})" if chart else ""}}});'
+         f'const recognised=Boolean(event.data.progress),score=event.data.progress?.gamerscore;const provider=event.data.provider||"unknown";const payload=JSON.stringify({{start:{started},storage:event.data.storage,progress:event.data.progress{",rev" if row["type"]=="shows" else ""}{",mate" if mated is not None else ""}{",...(event.data.play===true?{play:true}:{})" if chart else ""}}});'
          f'if(payload===lastPayload)return;lastPayload=payload;'
          f'pending=pending.catch(()=>{{}}).then(async()=>{{'
          f'const res=await fetch("/api/items/{item_id}/guide-progress",{{method:"POST",credentials:"same-origin",'
@@ -2259,6 +2339,9 @@ class App(BaseHTTPRequestHandler):
          f'}}).catch(err=>{{GuideBar.failed(err.message);lastPayload=""}});'
          f'}});'
          +(f'const told=new Set();setInterval(async()=>{{try{{const r=await fetch("/api/items/{item_id}/steam",{{credentials:"same-origin"}});if(!r.ok)return;const now=(await r.json()).unlocked,fresh=now.filter(x=>!told.has(x.id));if(fresh.length){{fresh.forEach(x=>told.add(x.id));frame.contentWindow.postMessage({{kind:"your-media-dashboard-steam-v1",unlocked:fresh}},"*")}}}}catch{{}}}},{pace});frame.addEventListener("load",()=>told.clear());' if live else '')+
+         (f'let mateBusy=false,mateGo=null;const mateLook=async()=>{{if(mateBusy)return;try{{const r=await(await fetch("/api/friendsync/rev/{item_id}",{{credentials:"same-origin"}})).json();if(!(r.rev>{"rev" if row["type"]=="shows" else "mate"}))return;mateBusy=true;'
+          f'const spot=await new Promise(ok=>{{const hear=e=>{{if(e.source!==frame.contentWindow||e.data?.kind!=="your-media-dashboard-spot-v1")return;window.removeEventListener("message",hear);ok(e.data)}};window.addEventListener("message",hear);frame.contentWindow.postMessage({{kind:"your-media-dashboard-spot-v1",now:document.hidden||{js(quiet)}}},"*")}});'
+          f'await pending.catch(()=>{{}});{"rev" if row["type"]=="shows" else "mate"}=r.rev;lastPayload="";frame.addEventListener("load",()=>setTimeout(()=>frame.contentWindow.postMessage({{kind:"your-media-dashboard-spot-v1",go:{{top:spot.top,tabs:spot.tabs,inner:spot.inner}}}},"*"),250),{{once:true}});frame.src=frame.src;if(r.say)say("✓ "+r.say)}}catch{{}}finally{{mateBusy=false}}}};setInterval(mateLook,{2000 if quiet else 10000});' if mated is not None else '')+
          f'GuideBar.start({{...{js(bar)},findArt}});</script></body></html>'),look).encode()
    self.send_response(200)
    for key,val in [('Content-Security-Policy',"frame-src 'self'"),('Content-Type','text/html; charset=utf-8'),('Content-Length',str(len(page))),('Cache-Control','no-store'),('X-Robots-Tag','noindex, nofollow, noarchive'),('X-Content-Type-Options','nosniff'),('Referrer-Policy','no-referrer')]:self.send_header(key,val)

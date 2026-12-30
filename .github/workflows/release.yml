@@ -47,6 +47,7 @@ jobs:
       - run: python tests/test_episodes.py
       - run: python tests/test_version3.py
       - run: python tests/test_rooms.py
+      - run: python tests/test_together.py
       - run: python tests/test_voices.py
       - run: python tests/test_icons.py
       - run: node --test tests/moods.test.js

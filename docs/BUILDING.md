@@ -103,6 +103,7 @@ python tests/test_episodes.py      # episode guides: the list, ticks that last, 
 python tests/test_sharing.py       # what each friend gets to see, and private entries
 python tests/test_shelf.py         # statuses, categories, editing several at once, dates from Steam, JSON and ZIP
 python tests/test_rooms.py         # clubs, contests and personal challenges, with three linked dashboards
+python tests/test_together.py      # FriendSync: ticking things off with a friend, both ways
 python tests/test_voices.py        # voices people add, against a stand-in for GitHub
 python tests/test_icons.py         # icons in your own colours, and the shortcuts on a real Windows desktop
 node --test tests/moods.test.js     # What next?: how it chooses, and the prompt it writes

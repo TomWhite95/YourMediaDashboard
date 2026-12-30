@@ -92,6 +92,7 @@ class Peers:
         self.lock = threading.RLock()
         self.nonces, self.busy, self.cache = {}, {}, {}
         self.wake = threading.Event()
+        self.arrived = None  # called with a friend's id when something new came from them
         self.listener = None
         self.listen_error = ''
         self.port = 0
@@ -149,6 +150,9 @@ class Peers:
         path = self.folder(fid) / 'snapshot.json'
         temp = path.with_suffix('.tmp')
         temp.write_bytes(snapshot_bytes(data)); temp.replace(path)
+        if self.arrived:
+            try: self.arrived(fid)
+            except Exception as error: print('Something from a friend could not be used:', repr(error), flush=True)  # the link itself goes on
 
     def snapshot_hash(self, fid):
         try: return digest((self.folder(fid) / 'snapshot.json').read_bytes())

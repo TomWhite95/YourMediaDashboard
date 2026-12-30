@@ -76,8 +76,8 @@ async function pickIcon(box,icon){
 const categoryPill=name=>`<span class="pill category-pill" style="${toneStyle(categoryTone(name),'soft')}"><i aria-hidden="true">${categoryIcon(name)}</i><span>${H(name)}</span></span>`;
 // The status with the categories next to it. On a card: the first three, and how many more there are.
 function pillRow(i,all=false){
- const c=categoriesOf(i);if(!c.length)return statusPill(i);const shown=all||c.length<5?c:c.slice(0,3),more=c.slice(shown.length);
- return `<div class="pill-row">${statusPill(i)}${shown.map(n=>all?`<button type="button" class="pill-button" data-open-category="${H(n)}" title="Open ${H(n)}">${categoryPill(n)}</button>`:categoryPill(n)).join('')}${more.length?`<span class="pill category-pill" style="${toneStyle('grey','soft')}" title="${H(more.join(', '))}">+${more.length}</span>`:''}</div>`;
+ const c=categoriesOf(i),with_=matePill(i);if(!c.length)return with_?`<div class="pill-row">${statusPill(i)}${with_}</div>`:statusPill(i);const shown=all||c.length<5?c:c.slice(0,3),more=c.slice(shown.length);
+ return `<div class="pill-row">${statusPill(i)}${with_}${shown.map(n=>all?`<button type="button" class="pill-button" data-open-category="${H(n)}" title="Open ${H(n)}">${categoryPill(n)}</button>`:categoryPill(n)).join('')}${more.length?`<span class="pill category-pill" style="${toneStyle('grey','soft')}" title="${H(more.join(', '))}">+${more.length}</span>`:''}</div>`;
 }
 const categoryDots=name=>`<div class="tone-dots" role="group" aria-label="Colour for ${H(name)}">${Object.keys(state.profile.tones).map(t=>`<button type="button" data-category-tone="${t}" data-for="${H(name)}" aria-pressed="${categoryTone(name)===t}" title="${t[0].toUpperCase()+t.slice(1)}" style="background:${state.profile.tones[t][2]}"></button>`).join('')}</div>`;
 // Games by where their achievements come from: Steam's own list, the guide's own, or nowhere.

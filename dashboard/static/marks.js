@@ -11,10 +11,13 @@ const MARKS={
  // settings, and ways to do something
  switches:'🎛️',palette:'🎨',image:'🖼️',user:'👤',update:'⬆️',archive:'🗄️',plug:'🔌',flask:'🧪',news:'📰',cards:'🗂️',inbox:'📥',sparkles:'✨',tool:'🧹',info:'🌿',learn:'🧠',bug:'🐞',bulb:'💡',file:'📄',hammer:'🛠️',stack:'📚',style:'📖',medal:'🏅',
  // what you're in the mood for
- sofa:'🛋️',compass:'🧭',timer:'⏱️',mountain:'🏔️',burst:'💥',ghost:'👻',scroll:'📜',laugh:'😂'};
+ sofa:'🛋️',compass:'🧭',timer:'⏱️',mountain:'🏔️',burst:'💥',ghost:'👻',scroll:'📜',laugh:'😂',
+ // with a friend
+ both:'🤝'};
 // The same ones, drawn.
 const DRAWN={
  home:'<path d="M3.5 11 12 3.8 20.5 11"/><path d="M5.8 9.4V20h12.4V9.4M9.8 20v-5.6h4.4V20"/>',
+ both:'<circle cx="8.8" cy="12" r="5.8"/><circle cx="15.2" cy="12" r="5.8"/>',
  friends:'<circle cx="9" cy="8" r="3.5"/><path d="M2.8 20v-1.2a5 5 0 0 1 5-5h2.4a5 5 0 0 1 5 5V20M15.8 4.8a3.5 3.5 0 0 1 0 6.4M17.6 14.2a5 5 0 0 1 3.6 4.7V20"/>',
  trophy:'<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 5.5H3.8V7A3.5 3.5 0 0 0 7.2 10.5M17 5.5h3.2V7a3.5 3.5 0 0 1-3.4 3.5M12 15v5M8.2 20h7.6"/>',
  flag:'<path d="M5 21V4M5 4.5h13.5L15.7 9l2.8 4.5H5"/>',

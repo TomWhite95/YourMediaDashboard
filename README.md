@@ -25,7 +25,7 @@ You need Windows 10 or 11 (64-bit).
 - **Ticks itself (experimental).** Follow Steam or RetroAchievements, or let a guide [read your game's save](docs/GUIDES.md#guides-that-tick-themselves-experimental). It's new and may have bugs.
 - **Shows what you're in the middle of, and what's next.** Your home page has everything on the go, in the order you like. A calendar shows new episodes and release dates.
 - **Keeps track of your shows.** An [episode guide](docs/GUIDES.md#episode-guides-for-tv) lists every episode with its date and a short description. Tick them off as you go.
-- **Links you with friends.** Press **Make a code** and send it. Compare scores and browse each other's collections. You choose what each one sees.
+- **Links you with friends.** Press **Make a code** and send it. Compare scores and browse each other's collections. You choose what each one sees. Watching or playing something together? With **FriendSync**, what one ticks is ticked for both.
 - **Settles who's best.** Start a championship, a book club or a race through your backlogs, with your own rules and titles, for as many friends as you like. Or challenge just yourself.
 - **Decides for you.** Say what you're in the mood for, or let it pick one at random.
 - **Goes with you.** Press **Use it on my phone**, scan the code, and it opens anywhere. Nothing to install on your phone.
