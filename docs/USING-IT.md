@@ -26,7 +26,7 @@ You can change your mind. All of this is in the dashboard's [Settings](#settings
 ## The dashboard
 Libraries for games, books, films and shows, with covers, ratings, an "up next" queue, monthly charts and a yearly rewind. A backup button puts everything in one file.
 
-**Make it your colour.** Pick a main colour and a background in **Settings → Look** and the whole dashboard follows. **Return to creator's** brings the original look back.
+**Make it your colour.** Pick a main colour and a background in **Settings → Look** and the whole dashboard follows. **Return to creator's** brings the original look back. Your Overlay takes your main colour too: the G bar, the pop-ups and its settings. To keep its own crimson, untick **Use the main colour I chose in my dashboard** in the overlay's settings.
 
 **Dark mode.** Press the moon at the top, or choose **Light**, **Dark** or **Same as my device** in **Settings → Look**. Your guides, wishlist and Your Overlay follow, and your own colours still count. Tick **Use these colours in my guides too** to dress every guide like your dashboard.
 

@@ -4,6 +4,7 @@ const { createFriends } = require('./friends');
 const { createSteam } = require('./steam');
 const pausing = require('./pausing');
 const places = require('./places');
+const colours = require('./colours');
 const path = require('path');
 const fs = require('fs');
 const pad = require('./pad');
@@ -79,6 +80,8 @@ const DEFAULTS = {
   borderlessOn: false,           // experimental: games that hold the whole screen can be made borderless, so that pop-ups show over them
   borderlessAsk: true,           // say so when a game does that
   borderlessRemember: true,      // and do it by itself the next time that game starts
+  colour: '',                    // the main colour of your dashboard, as far as it's known here
+  ownColours: false,             // keep the overlay's own crimson, whatever your dashboard has
   savesTold: [],                 // new saves it has said something about already
   borderlessBuzz: true,          // the controller rumbles twice as well: such a game may hide the pop-up that asks
   borderlessHotkey: 'Control+Shift+J', // only listened for while a game is in front
@@ -1232,10 +1235,22 @@ function borderForget(exe) {
 
 // ------------------------------------------------------------------ light or dark, as the dashboard is
 const isDark = () => cfg.look === 'dark' || (cfg.look === 'auto' && nativeTheme.shouldUseDarkColors), paper = () => isDark() ? '#1d1b19' : '#f6f1ea';
+// The overlay's own windows wear the main colour you chose in your dashboard. Nobody chose one: the crimson it always had.
+const pages = new Map(), UI = path.join(__dirname, 'ui') + path.sep, coat = () => cfg.ownColours ? '' : cfg.colour;
+function wear(wc) {
+  try {
+    if (wc.isDestroyed()) return; const u = wc.getURL(); if (!u.startsWith('file:')) return; const file = require('url').fileURLToPath(u.split(/[?#]/)[0]); if (!file.startsWith(UI)) return;
+    if (!pages.has(file)) pages.set(file, (fs.readFileSync(file, 'utf8').match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '');
+    if (pages.get(file)) wc.executeJavaScript(`(()=>{const s=document.querySelector('style'),t=${JSON.stringify(colours.recolour(pages.get(file), coat()))};if(s&&s.textContent!==t)s.textContent=t})()`).catch(() => {});
+  } catch (e) {}
+}
+const wearAll = () => { for (const wc of require('electron').webContents.getAllWebContents()) wear(wc); };
+app.on('web-contents-created', (_e, wc) => wc.on('dom-ready', () => wear(wc)));
+setInterval(() => { if (!quitting && site) askLook(); }, 60000);
 const lookOf = () => ({ query: { look: isDark() ? 'dark' : 'light' } });
 async function askLook() {
   if (!site || !cfg.url) return;
-  try { const { app: name, look } = await (await askSite('/api/status')).json(); if (name === 'your-media-dashboard' && ['light', 'dark', 'auto'].includes(look) && look !== cfg.look) { cfg.look = look; saveCfg(); } } catch (e) { return; }
+  try { const { app: name, look, colour } = await (await askSite('/api/status')).json(); if (name === 'your-media-dashboard' && typeof colour === 'string' && colour !== cfg.colour && /^(#[0-9a-f]{6})?$/i.test(colour)) { cfg.colour = colour; saveCfg(); wearAll(); } if (name === 'your-media-dashboard' && ['light', 'dark', 'auto'].includes(look) && look !== cfg.look) { cfg.look = look; saveCfg(); } } catch (e) { return; }
   if (settingsView && !settingsView.webContents.isDestroyed() && !settingsView.webContents.getURL().endsWith('look=' + lookOf().query.look)) { settingsView.setBackgroundColor(paper()); settingsView.webContents.loadFile(path.join(__dirname, 'ui', 'settings.html'), lookOf()); }
 }
 
@@ -1617,6 +1632,7 @@ function setConfigImpl(patch) {
   delete p.seenApps; delete p.names; delete p.gameLinks; delete p.gameNever; delete p.gameAllowed; // those have their own buttons
   for (const k of ['gameAsk', 'gameOpen']) if (k in p) p[k] = !!p[k];
   if (p.gameAsk === false) closeAsk();
+  delete p.colour; delete p.savesTold; if ('ownColours' in p) { p.ownColours = !!p.ownColours; setTimeout(wearAll, 0); }
   delete p.pauseGames; delete p.pauseNever; delete p.pauseNote; delete p.gamePlaces; // each game has its own switch
   if ('gameName' in p) { renameCurrent(p.gameName); delete p.gameName; }
   if ('badgeCorner' in p && !TOAST_CORNERS.includes(p.badgeCorner)) delete p.badgeCorner;

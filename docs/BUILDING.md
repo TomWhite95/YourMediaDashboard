@@ -92,6 +92,7 @@ python tests/test_phone.py         # the phone link: strangers, codes, linked ph
 python tests/test_several.py       # adding several titles or seasons at once, against a stand-in for TVmaze
 node tests/overlay_turns.mjs        # the pop-ups and the G bar: whose turn it is, and moving over to the new layout
 node tests/overlay_places.mjs       # pop-ups and the G bar in a place of their own, for each game
+node tests/overlay_colours.mjs      # the overlay in the colours of the dashboard
 node tests/overlay_pausing.mjs      # which games may be paused: none until chosen, and never one with anti-cheat
 node tests/overlay_borderless.mjs   # old games in full screen: what is touched, and what isn't
 (cd installer && go test ./...)     # uninstalling takes the borderless helper out

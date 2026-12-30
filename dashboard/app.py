@@ -1807,7 +1807,7 @@ class App(BaseHTTPRequestHandler):
    else:self.error('Not found',404)
    return
   if p=='/api/status' and method=='GET':
-   ss=self.session();self.result({'app':'your-media-dashboard','version':VERSION,'needs_setup':not bool(setting('password')),'logged_in':bool(ss),'csrf':ss['csrf'] if ss else None,'look':PROFILE.get()['mode']});return
+   ss=self.session();self.result({'app':'your-media-dashboard','version':VERSION,'needs_setup':not bool(setting('password')),'logged_in':bool(ss),'csrf':ss['csrf'] if ss else None,'look':PROFILE.get()['mode'],'colour':(PROFILE.get()['theme'] or {}).get('main','')});return  # for Your Overlay
   if p=='/api/setup' and method=='POST':
    if setting('password'):self.error('Account is already set up',409);return
    # Proxied remote requests can arrive from loopback via cloudflared; never allow remote first-run setup.

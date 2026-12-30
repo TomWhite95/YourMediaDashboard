@@ -1,0 +1,8 @@
+// Your Overlay in the colours of the dashboard. Run: node tests/overlay_colours.mjs
+import {createRequire} from 'node:module'; import {readFileSync,readdirSync} from 'node:fs'; import assert from 'node:assert';
+const {recolour,shift,seen}=createRequire(import.meta.url)('../overlay/src/colours.js'),ui=new URL('../overlay/src/ui/',import.meta.url),hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),ratio=(a,b)=>{const [x,y]=[seen(a),seen(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
+for(const f of readdirSync(ui).filter(f=>f.endsWith('.html'))){const css=readFileSync(new URL(f,ui),'utf8').match(/<style>([\s\S]*?)<\/style>/)[1];
+ assert.equal(recolour(css,''),css);for(const main of ['#2255cc','#118844','#777777','#f0d020','#000000','#ffffff']){const now=recolour(css,main);assert.equal(now.length>css.length*.9,true);assert.equal(now.replace(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi,''),css.replace(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi,''),f);assert.ok(!/#(?:a3304f|e0587e|bb3b5d|b93a5c)/i.test(now),f+main)}}
+for(const main of ['#2255cc','#118844','#f0d020','#777777','#7a1fa2'])for(const [fg,bg] of [['#ffffff','#a3304f'],['#ffffff','#bb3b5d'],['#ffb3c7','#21272c'],['#e0587e','#14181c']]){const was=ratio(hex(fg),hex(bg)),now=ratio(shift(hex(fg),main),shift(hex(bg),main));assert.ok(now>was*.93,`${main} ${fg} on ${bg}: ${was} ${now}`)}
+for(const stays of ['#58b6e0','#2f6b3a','#ecd9b6','#14181c','#ffffff','#1d1b19'])assert.deepEqual(shift(hex(stays),'#2255cc'),hex(stays),stays);
+const [r,g,b]=shift(hex('#a3304f'),'#2255cc');assert.ok(b>r&&b>g);assert.equal(recolour('a{color:#a3304f}','red'),'a{color:#a3304f}');console.log('Overlay colours: OK');

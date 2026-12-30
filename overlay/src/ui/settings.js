@@ -96,6 +96,7 @@ $('friendClear').oninput = e => { $('friendClearVal').textContent = e.target.val
 $('friendClear').onchange = e => save({ friendClear: e.target.value / 100 });
 $('badgeDock').onchange = e => put('bar', { dock: e.target.checked }, { badgeDock: e.target.checked });
 $('barComes').onchange = e => save({ barComes: e.target.checked });
+$('siteColours').onchange = e => save({ ownColours: !e.target.checked });
 $('toastMany').onchange = e => save({ toastMany: e.target.checked });
 $('barSeconds').oninput = e => { $('barSecondsVal').textContent = e.target.value; };
 $('barSeconds').onchange = e => save({ barSeconds: +e.target.value });
@@ -105,7 +106,7 @@ function layout(isNew) {
   wasNew = isNew;
   $('layoutBox').hidden = isNew && !C.layoutBefore; $('layoutNew').hidden = !!isNew; $('layoutOld').hidden = !C.layoutBefore;
   const only = C.badgeAutoHide === 'earned', dock = !!W.now.badgeDock && !only && !W.now.badgePos && String(W.now.badgeCorner).startsWith('bottom'), turns = only || dock || C.takeTurns;
-  $('badgeDock').checked = dock; $('barComes').checked = C.barComes; $('barComes').disabled = !dock; $('toastMany').checked = C.toastMany; $('barSeconds').value = $('barSecondsVal').textContent = C.barSeconds; $('badgeAutoHide').value = C.badgeAutoHide;
+  $('badgeDock').checked = dock; $('barComes').checked = C.barComes; $('siteColours').checked = !C.ownColours; $('barComes').disabled = !dock; $('toastMany').checked = C.toastMany; $('barSeconds').value = $('barSecondsVal').textContent = C.barSeconds; $('badgeAutoHide').value = C.badgeAutoHide;
   $('takeTurns').checked = turns; $('takeTurns').disabled = only || dock;
   $('turnsHint').textContent = turns ? 'The bar makes way for the pop-up, then shows your old score and counts up. In a spot of its own, it stays where it is.' : 'Off: pop-ups sit next to the bar.';
   $('manyHint').textContent = C.toastMany ? 'Any more wait their turn.' : 'They come one at a time, with the others stacked behind.';
