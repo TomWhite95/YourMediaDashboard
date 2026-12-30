@@ -62,7 +62,7 @@ Already on Steam or RetroAchievements? Use the official ones, or blend them with
 
 ![A race in Project Gotham Racing 2 is won, then an achievement called KGB and Q pops up and the score counts from 316 to 320](docs/images/overlay.webp)
 
-<sub>Project Gotham Racing 2, from 2003, popping an achievement it never had. It was read from the save, with no button pressed. The wait between the race and the pop-up is cut out.</sub>
+<sub>Project Gotham Racing 2 came out in 2003, before Xbox had achievements. This is one of the 183 in its guide, on the unofficial Windows port. It was read from the save, with no button pressed. The wait between the race and the pop-up is cut out.</sub>
 
 Your guides, floating over the game you're playing.
 
