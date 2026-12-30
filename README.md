@@ -13,19 +13,19 @@ It runs on your own Windows PC. No subscription, no cloud, no tracking. AI was u
 >
 > It works, but expect the odd rough edge. **Keep a [backup](docs/USING-IT.md#settings)**, and update when your dashboard offers it. If something breaks, please [tell me](../../issues).
 
-![A guide for Middle-earth: Shadow of Mordor, with its artwork on top and missions ticked off](docs/images/guide.webp)
+![The home page, with a mosaic of covers and four games on the go](docs/images/home.webp)
 
 <table>
   <tr>
+    <td width="50%" valign="top"><img src="docs/images/guide.webp" alt="A guide for Middle-earth: Shadow of Mordor, with its artwork on top and missions ticked off"><br><b>Guides with achievements.</b> Some tick themselves.</td>
     <td width="50%" valign="top"><img src="docs/images/dares.webp" alt="A hand of dares for Morrowind, such as: pick the rudest answer there is, once"><br><b>Get dealt a guide.</b> No AI needed. Swap any you don’t fancy.</td>
+  </tr>
+  <tr>
     <td width="50%" valign="top"><img src="docs/images/championship.webp" alt="The Sofa Championship: first is Lord of the Sofa, last is the Rotten Egg"><br><b>Championships.</b> You make up the titles.</td>
-  </tr>
-  <tr>
     <td width="50%" valign="top"><img src="docs/images/friendsync.webp" alt="Gamble With Your Friends with FriendSync on, played together with a friend"><br><b>FriendSync.</b> What one of you ticks is ticked for both.</td>
-    <td width="50%" valign="top"><img src="docs/images/achievement-hq.webp" alt="Achievement HQ, with a Hall of Fame and personal records"><br><b>Achievement HQ.</b> Everything you’ve earned.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/home.webp" alt="The home page, with a mosaic of covers and four games on the go"><br><b>Your home page.</b> Arranged how you like it.</td>
+    <td width="50%" valign="top"><img src="docs/images/achievement-hq.webp" alt="Achievement HQ, with a Hall of Fame and personal records"><br><b>Achievement HQ.</b> Everything you’ve earned.</td>
     <td width="50%" valign="top"><img src="docs/images/library.webp" alt="My Games, with covers, ratings and how complete each one is"><br><b>Your libraries.</b> Games, books, films and shows.</td>
   </tr>
   <tr>
