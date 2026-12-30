@@ -66,7 +66,7 @@ Already on Steam or RetroAchievements? Use the official ones, or blend them with
 
 ## Your Overlay
 
-![A race in Project Gotham Racing 2 is won, then an achievement called KGB and Q pops up and the score counts from 316 to 320](docs/images/overlay-pgr2.webp)
+![The event menu of Project Gotham Racing 2, with a small pop-up at the bottom: Achievement unlocked, KGB and Q, medal every event in tier 3 of the Grand Touring Series](docs/images/overlay-popup.webp)
 
 <sub>Project Gotham Racing 2 came out in 2003, before Xbox had achievements. This is one of the 183 in its guide, on the unofficial Windows port. It was read from the save, with no button pressed.</sub>
 
