@@ -7,7 +7,7 @@ Guides to add to your dashboard. The easy way: open **Guides** in your dashboard
 | [10 Second Ninja](10-second-ninja-tracker.html) | PC (Steam) | Offline | Creator's Vision | No. The game has none. | Custom | Yes, built in |
 | [Act of War: Direct Action](act-of-war-direct-action-tracker.html) | PC (Steam or GOG) | Offline | Creator's Vision | Yes: the High Treason expansion, which the Gold Edition includes. | Custom | No |
 | [Anno 1800](anno-1800-tracker.html) | PC | Offline | Creator's Vision | Yes: The Anarchist and the season passes for Seasons 1 to 4. Cosmetic packs are not needed. | Custom | No |
-| [Arma: Cold War Assault Remastered](arma-cold-war-assault-remastered-tracker.html) | PC | Offline | Creator's Vision | No. Resistance comes with this edition. | Custom | No |
+| [Arma: Cold War Assault Remastered](arma-cold-war-assault-remastered-tracker.html) | PC | Offline | Creator's Vision | No. Resistance comes with this edition. | Custom. Up to 51 of 137 tick themselves | No |
 | [Assassin's Creed: Director's Cut](assassins-creed-directors-cut-tracker.html) | PC | Offline | Creator's Vision | No. The game has none. | Custom | Yes, built in |
 | [Batman: Arkham Knight](batman-arkham-knight-tracker.html) | PC, Premium Edition | Offline | Creator's Vision | Yes: the season pass content and Season of Infamy, all in the Premium Edition. | Custom | Yes, built in |
 | [Battlefield 1](battlefield-1-tracker.html) | PC | Offline | Creator's Vision | No. The expansions only add online multiplayer, which this guide leaves out. | Custom | No |
