@@ -1,4 +1,9 @@
-# Your Media Dashboard
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+    <img src="docs/images/logo.svg" alt="Your Media Dashboard" width="640">
+  </picture>
+</h1>
 
 **Your games, books, films and shows on one private dashboard, with your own achievements, guides, friends and a game overlay.** It runs on your Windows PC. No account, no subscription, no cloud. AI was used to create this project.
 
