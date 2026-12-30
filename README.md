@@ -9,6 +9,11 @@ https://github.com/user-attachments/assets/46acacb5-4554-427a-9930-e52d73c6a5ea
 
 <p align="center"><sub>🔊 Turn the sound on. Medal of Honor: Allied Assault, and a real achievement, read from the game’s own save.</sub></p>
 
+<p align="center">
+  <a href="https://github.com/TomWhite95/YourMediaDashboard/releases/latest/download/YourMediaDashboardSetup.exe"><img src="docs/images/download.png" alt="Download for Windows" width="300"></a><br>
+  <b>Free. Windows 10 and 11. No account.</b>
+</p>
+
 **Give any game its own achievements, even one from 2002, and have them pop up while you play.** Then keep your games, books, films and shows together on one private dashboard, and find out which of your friends is really the best.
 
 It runs on your own Windows PC. No subscription, no cloud, no tracking. AI was used to create this project.
