@@ -49,9 +49,11 @@ jobs:
       - run: python tests/test_version3.py
       - run: python tests/test_rooms.py
       - run: python tests/test_together.py
+      - run: python tests/test_services.py
       - run: python tests/test_voices.py
       - run: python tests/test_icons.py
       - run: node --test tests/moods.test.js
+      - run: node --test tests/back.test.js
       - run: node --test tests/titles.test.js
       - run: node --test tests/unlocks.test.js
       - run: python tests/test_look.py

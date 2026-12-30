@@ -9,6 +9,8 @@ const mateOf=id=>mateLinks().find(l=>l.item===id&&mateLive(l))||mateLinks().find
 const mateFriends=()=>mates.data?.friends||[];
 const mateThing=t=>({games:'game',shows:'show',movies:'movie'})[t];
 const mateDid=(l,n,name)=>l.type==='movies'?`${H(l.name)} watched ${H(l.title)}`:l.type==='shows'?n===1?`${H(l.name)} watched ${H(name)} of ${H(l.title)}`:`${H(l.name)} watched ${fmt(n)} episodes of ${H(l.title)}`:n===1?`${H(l.name)} ticked “${H(name)}” in ${H(l.title)}`:`${H(l.name)} ticked ${fmt(n)} things in ${H(l.title)}`;
+// The same, for what a friend took back.
+const mateUndid=(l,n,name)=>l.type==='movies'?`${H(l.name)} hasn’t watched ${H(l.title)} after all`:n===1?`${H(l.name)} unticked “${H(name)}” in ${H(l.title)}`:`${H(l.name)} unticked ${fmt(n)} things in ${H(l.title)}`;
 async function matesLoad(){
  if(mates.busy||!feature('friends'))return;mates.busy=true;
  try{const was=JSON.stringify(mates.data);mates.data=await api('/friendsync');if(JSON.stringify(mates.data)!==was)matesDraw(was===undefined||was==='null');mateSettle()}catch{}finally{mates.busy=false}
@@ -32,7 +34,8 @@ const mateSign=i=>{const l=matesOn()?mateLinks().find(l=>l.item===i.id&&l.state=
 const mateCan=i=>matesOn()&&MATE_TYPES.includes(i.type)&&!isPrivate(i)&&mateFriends().length&&!state.samples?.includes(i.id);
 const mateBox=i=>matesOn()&&MATE_TYPES.includes(i.type)?`<div id="mate-box" data-item="${i.id}">${mateSays(i)}</div>`:'';
 const mateButton=i=>mateCan(i)&&!(mateOf(i.id)&&mateLive(mateOf(i.id)))?`<button type="button" class="subtle-link" data-mate-open="${i.id}">${mark('both')} FriendSync</button>`:'';
-function mateState(l){
+const MATE_BOTH='What one of you ticks is ticked for both.';
+function mateState(l,short=false){  // short: in a list that says the usual thing once, at the top
  const n=H(l.name),thing=mateThing(l.type);
  if(l.state==='asked')return `Waiting for ${n} to answer.`;
  if(l.state==='no')return `${n} said no.`;
@@ -43,30 +46,37 @@ function mateState(l){
  if(l.type==='movies')return l.how==='ask'?`When ${n} has watched it, you’re asked if you have too.`:'When one of you has watched it, it’s marked for both.';
  if(l.fit==='other')return l.type==='shows'?`You and ${n} have guides to different shows, so nothing is ticked yet.`:`You and ${n} have different guides, so nothing is ticked yet. It has to be the very same one.`;
  if(l.fit==='none')return l.mine?`${n} has no guide for it yet. When they open this in their dashboard, they can take yours.`:l.theirs?`You have no guide for it yet, so nothing is ticked.`:`Neither of you has a guide for it yet. Add one, and it starts from there.`;
- const both=l.quiet?`What ${n} ticks is ticked for you. Yours stay with you for now.`:l.how==='ask'?`${n} ticks something, and you’re asked if you did too.`:'What one of you ticks is ticked for both.';
+ const both=l.quiet?`What ${n} ticks is ticked for you. Yours stay with you for now.`:l.how==='ask'?`${n} ticks something, and you’re asked if you did too.`:short?'':MATE_BOTH;
  return both+(l.fit==='close'?' You have different versions of the guide, so only what’s in both counts.':'')+(l.site?` ${l.site==='Steam'?'Steam’s own achievements':'Achievements from RetroAchievements'} still have to be earned.`:'');
 }
 function mateSays(i){
- const l=mateOf(i.id);if(!l||!mateLive(l)&&l.state!=='no'&&!l.many)return '';
+ const l=mateOf(i.id);if(!l||!mateLive(l)&&l.state!=='no'&&!l.many&&!l.gone_many)return '';
  return `<div class="view-box mate-line"><p><b>${mark('both')} FriendSync with ${H(l.name)}</b> ${mateState(l)}${l.many&&l.type!=='movies'?` ${H(l.name)} ticked ${fmt(l.many)} for you.`:''}</p><button type="button" class="button button-outline" data-mate-open="${i.id}">${mateLive(l)?'Change':'Have a look'}</button></div>`;
 }
 // ---- the home page
 function mateBanner(){
- if(!matesOn())return '';const a=mates.data.asked[0],q=mateLinks().find(l=>l.ask.length);
+ if(!matesOn())return '';const a=mates.data.asked[0],q=mateLinks().find(l=>l.ask.length),took=Boolean(q)&&q.ask.every(x=>x.off),some=q?q.ask.filter(x=>x.off===took):[];
  const one=(title,text,buttons)=>`<div class="sample-banner club-banner" role="status"><div><b>${title}</b><span>${text}</span></div><div class="sample-actions">${buttons}</div></div>`;
  return (a?one(`${H(a.name)} wants to FriendSync ${H(a.title)} with you`,`${a.type==='movies'?'When one of you has watched it, it’s marked for both.':a.type==='shows'?'When one of you ticks an episode, it’s ticked for both.':'When one of you ticks something in its guide, it’s ticked for both.'} Only if you accept.`,`<button type="button" class="button button-primary" data-mate-asked="${H(a.id)}">Have a look</button>`):'')
-  +(q?one(`${mateDid(q,q.ask.length,q.ask[0].name)}. Did you?`,q.ask.length>1?q.ask.slice(0,4).map(x=>H(x.name)).join(', ')+(q.ask.length>4?` and ${fmt(q.ask.length-4)} more`:''):q.type==='movies'?'Yes marks it as watched.':'Yes ticks it for you too.',`${q.ask.length>1?`<button type="button" class="button button-outline" data-mate-link="${H(q.id)}">Choose</button>`:''}<button type="button" class="button button-outline" data-mate-did="no" data-id="${H(q.id)}">No</button><button type="button" class="button button-primary" data-mate-did="yes" data-id="${H(q.id)}">${q.ask.length>1?'Yes, all of them':'Yes'}</button>`):'');
+  +(q?one(took?`${mateUndid(q,some.length,some[0].name)}. Take it off yours too?`:`${mateDid(q,some.length,some[0].name)}. Did you?`,some.length>1?some.slice(0,4).map(x=>H(x.name)).join(', ')+(some.length>4?` and ${fmt(some.length-4)} more`:''):took?'No keeps yours the way it is.':q.type==='movies'?'Yes marks it as watched.':'Yes ticks it for you too.',`${q.ask.length>1?`<button type="button" class="button button-outline" data-mate-link="${H(q.id)}">Choose</button>`:''}<button type="button" class="button button-outline" data-mate-did="no" data-id="${H(q.id)}" data-off="${took}">No</button><button type="button" class="button button-primary" data-mate-did="yes" data-id="${H(q.id)}" data-off="${took}">${some.length>1?'Yes, all of them':'Yes'}</button>`):'');
 }
-// Everything linked with the friend whose page is open.
+// Everything linked with the friend whose page is open. It folds, and stays the way you left it for each friend. What waits for you always shows.
+let mateFolds={};try{const kept=JSON.parse(localStorage.getItem('mate-folds')||'{}');if(kept&&typeof kept==='object'&&!Array.isArray(kept))mateFolds=kept}catch{}
+document.addEventListener('click',e=>{const at=e.target.closest?.('[data-mate-fold]>summary')?.parentElement;if(!at)return;mateFolds[at.dataset.mateFold]=!at.open;try{localStorage.setItem('mate-folds',JSON.stringify(mateFolds))}catch{}});
 function mateList(fid){
  const some=mateLinks().filter(l=>l.friend===fid),asked=(mates.data?.asked||[]).filter(a=>a.friend===fid);if(!matesOn()||!some.length&&!asked.length)return '';
- return `<section class="panel mate-panel"><h3>${mark('both')} FriendSync</h3><ul>${asked.map(a=>`<li><span><b>${H(a.title)}</b> ${H(a.name)} asks you to link this ${mateThing(a.type)}.</span><button type="button" class="button button-primary" data-mate-asked="${H(a.id)}">Have a look</button></li>`).join('')}${some.map(l=>`<li class="${mateLive(l)?'':'over'}"><span><b>${H(l.title)}</b> ${mateState(l)}</span>${mateLive(l)||l.many?`<button type="button" class="button button-outline" data-mate-link="${H(l.id)}">${mateLive(l)?'Change':'Have a look'}</button>`:`<button type="button" class="subtle-link" data-mate-forget="${H(l.id)}">Remove</button>`}</li>`).join('')}</ul></section>`;
+ const live=some.filter(mateLive),over=some.filter(l=>!mateLive(l)),ask=live.filter(l=>l.ask.length),wait=asked.length+ask.length,usual=live.filter(l=>l.state==='on'&&!mateState(l,true)).length;
+ const row=l=>{const say=mateState(l,true);return `<li><span><b>${H(l.title)}</b>${say?` ${say}`:''}</span>${mateLive(l)||l.many||l.gone_many?`<button type="button" class="button button-outline" data-mate-link="${H(l.id)}" aria-label="${mateLive(l)?'Change':'Have a look at'} ${H(l.title)}">${mateLive(l)?'Change':'Have a look'}</button>`:`<button type="button" class="subtle-link" data-mate-forget="${H(l.id)}" aria-label="Remove ${H(l.title)}">Remove</button>`}</li>`};
+ const fold=(key,usually,title,body)=>`<details class="deck mate-fold" data-mate-fold="${H(key)}" ${(mateFolds[key]??usually)?'open':''}><summary>${title}</summary>${body}</details>`;
+ const waits=wait?`<ul class="mate-waits">${asked.map(a=>`<li><span><b>${H(a.title)}</b> ${H(a.name)} asks you to link this ${mateThing(a.type)}.</span><button type="button" class="button button-primary" data-mate-asked="${H(a.id)}" aria-label="Have a look at ${H(a.title)}">Have a look</button></li>`).join('')}${ask.map(l=>{const took=l.ask.every(x=>x.off),of=l.ask.filter(x=>x.off===took);return `<li><span><b>${H(l.title)}</b> ${took?`${mateUndid(l,of.length,of[0].name)}. Take it off yours too?`:`${mateDid(l,of.length,of[0].name)}. Did you?`}</span><button type="button" class="button button-primary" data-mate-link="${H(l.id)}" aria-label="Answer about ${H(l.title)}">Answer</button></li>`}).join('')}</ul>`:'';
+ return `<section class="panel mate-panel" aria-label="FriendSync">${waits}${fold(fid,live.length<=2,`<b>${mark('both')} FriendSync</b><small>${live.length?`${fmt(live.length)} ${live.length===1?'thing':'things'}`:'Nothing linked now'}</small>${wait?`<i>${fmt(wait)} ${wait===1?'needs':'need'} an answer</i>`:''}`,
+  `${usual?`<p class="small muted">${MATE_BOTH}</p>`:''}${live.length?`<ul>${live.map(row).join('')}</ul>`:''}${over.length?fold(fid+':over',false,`<small>Stopped or turned down: ${fmt(over.length)}</small>`,`<ul class="over">${over.map(row).join('')}</ul>`):''}`)}</section>`;
 }
 // ---- the window
 const mateChoice=(name,type,how,old,fresh)=>`<fieldset class="mate-how"><legend>When ${H(name)} ${type==='games'?'ticks something':type==='shows'?'has watched an episode':'has watched it'}</legend>
  <label class="tick"><input type="radio" name="mate-how" value="tick" ${how==='ask'?'':'checked'}><span>${type==='movies'?'Mark it as watched for me too':'Tick it for me too'}</span></label><label class="tick"><input type="radio" name="mate-how" value="ask" ${how==='ask'?'checked':''}><span>Ask me first</span></label></fieldset>
  ${type==='movies'||!fresh?'':`<label class="tick"><input type="checkbox" id="mate-old" ${old?'checked':''}><span><b>Also tick what ${H(name)} has already ${type==='shows'?'watched':'done'}.</b> Leave it off to start from now.</span></label>`}`;
-const mateOnly=(name,type)=>`<p class="small muted">It’s only this ${mateThing(type)}. ${H(name)} can’t change anything else of yours, and your notes, rating and dates aren’t shared by it. Unticking something only counts for whoever does it. You can both stop at any time.</p>`;
+const mateOnly=(name,type)=>`<p class="small muted">It’s only this ${mateThing(type)}. ${H(name)} can’t change anything else of yours, and your notes, rating and dates aren’t shared by it. If one of you ${type==='movies'?'moves it back':'unticks something'}, the other’s goes too, unless they did it themselves. You can both stop at any time.</p>`;
 const mateFrame=(eyebrow,title,body,foot,data='')=>{openModal(`<div class="modal mate-modal" id="mate-window" role="dialog" aria-modal="true" aria-labelledby="mate-title" ${data}><div class="modal-head"><div><div class="eyebrow">${eyebrow}</div><h2 id="mate-title">${H(title)}</h2></div><button type="button" class="close-modal" data-close="1" aria-label="Close">×</button></div><div class="mate-body">${body}<p class="field-error" id="mate-error" role="alert"></p></div><div class="modal-footer">${foot}</div></div>`);$('#mate-window').querySelector('.mate-body :is(input,select,button),.modal-footer button')?.focus()};
 function mateNew(i){
  const all=mateFriends(),ready=all.filter(f=>f.ready),pick=ready[0],old=mateOf(i.id);
@@ -83,9 +93,11 @@ function mateInvited(a){
  `<button type="button" class="button button-outline" data-mate-answer="no" data-id="${H(a.id)}">No thanks</button>${ok?`<button type="button" class="button button-primary" data-mate-answer="yes" data-id="${H(a.id)}">${a.mine?'Accept':'Accept and add it'}</button>`:''}`);
 }
 function mateRows(l){
- const row=(x,ask)=>`<li><span>${H(x.name)}</span>${ask?`<button type="button" class="subtle-link" data-mate-did="no" data-id="${H(l.id)}" data-n="${x.n}">No</button><button type="button" class="button button-outline" data-mate-did="yes" data-id="${H(l.id)}" data-n="${x.n}" aria-label="Yes, ${H(x.name)}">Yes</button>`:`<button type="button" class="subtle-link" data-mate-undo="${x.n}" data-id="${H(l.id)}" aria-label="Undo ${H(x.name)}">Undo</button>`}</li>`;
- return (l.ask.length?`<h3>Did you do ${l.ask.length===1?'this':'these'} too?</h3><ul class="mate-rows">${l.ask.map(x=>row(x,true)).join('')}</ul>`:'')
-  +(l.many?`<h3>What ${H(l.name)} ticked for you</h3><ul class="mate-rows">${l.ticked.slice(0,60).map(x=>row(x)).join('')}</ul>${l.many>60?`<p class="small muted">And ${fmt(l.many-60)} more.</p>`:''}${l.many>1?`<button type="button" class="subtle-link" data-mate-undo="all" data-id="${H(l.id)}">Undo all of them</button>`:''}`:'');
+ const row=(x,ask)=>`<li><span>${H(x.name)}</span>${ask?`<button type="button" class="subtle-link" data-mate-did="no" data-id="${H(l.id)}" data-n="${x.n}" aria-label="No, ${H(x.name)}">No</button><button type="button" class="button button-outline" data-mate-did="yes" data-id="${H(l.id)}" data-n="${x.n}" aria-label="Yes, ${H(x.name)}">Yes</button>`:`<button type="button" class="subtle-link" data-mate-undo="${x.n}" data-id="${H(l.id)}" aria-label="Undo ${H(x.name)}">Undo</button>`}</li>`;
+ const did=l.ask.filter(x=>!x.off),undid=l.ask.filter(x=>x.off),shown=x=>x.left?{...x,name:`${x.name}, down to ${x.left}`}:x;
+ return (did.length?`<h3>Did you do ${did.length===1?'this':'these'} too?</h3><ul class="mate-rows">${did.map(x=>row(x,true)).join('')}</ul>`:'')+(undid.length?`<h3>${H(l.name)} took ${undid.length===1?'this':'these'} back. Take ${undid.length===1?'it':'them'} off yours too?</h3><ul class="mate-rows">${undid.map(x=>row(x,true)).join('')}</ul>`:'')
+  +(l.many?`<h3>What ${H(l.name)} ticked for you</h3><ul class="mate-rows">${l.ticked.slice(0,60).map(x=>row(x)).join('')}</ul>${l.many>60?`<p class="small muted">And ${fmt(l.many-60)} more.</p>`:''}${l.many>1?`<button type="button" class="subtle-link" data-mate-undo="all" data-id="${H(l.id)}">Undo all of them</button>`:''}`:'')
+  +(l.gone_many?`<h3>What ${H(l.name)} unticked for you</h3><ul class="mate-rows">${l.gone.slice(0,60).map(x=>row(shown(x))).join('')}</ul>${l.gone_many>60?`<p class="small muted">And ${fmt(l.gone_many-60)} more.</p>`:''}${l.gone_many>1?`<button type="button" class="subtle-link" data-mate-undo="all" data-off="true" data-id="${H(l.id)}">Put all of them back</button>`:''}`:'');
 }
 function mateBody(l){
  const n=H(l.name),guide=l.state==='on'&&l.type!=='movies'&&l.theirs&&(l.fit==='other'||l.fit==='none'&&!l.mine);
@@ -108,7 +120,7 @@ const mateShut=()=>{closeModal();matesDraw()};
 const mateItems=async()=>{const r=await api('/items');takeItems(r);if($('#modal-root').classList.contains('hidden'))render()};
 document.addEventListener('click',e=>{
  const hit=s=>e.target.closest?.(s);let b;
- if(b=hit('[data-mate-open]')){const i=state.items.find(x=>x.id===+b.dataset.mateOpen),l=i&&mateOf(i.id);if(l&&(mateLive(l)||l.many||l.state==='no'))mateOpen(l);else if(i)mateNew(i)}
+ if(b=hit('[data-mate-open]')){const i=state.items.find(x=>x.id===+b.dataset.mateOpen),l=i&&mateOf(i.id);if(l&&(mateLive(l)||l.many||l.gone_many||l.state==='no'))mateOpen(l);else if(i)mateNew(i)}
  else if(b=hit('[data-mate-again]')){const i=state.items.find(x=>x.id===+b.dataset.mateAgain);if(i)mateNew(i)}
  else if(b=hit('[data-mate-link]')){const l=mateLinks().find(l=>l.id===b.dataset.mateLink);if(l)mateOpen(l)}
  else if(b=hit('[data-mate-asked]')){const a=mates.data.asked.find(a=>a.id===b.dataset.mateAsked);if(a)mateInvited(a)}
@@ -116,8 +128,8 @@ document.addEventListener('click',e=>{
  else if(b=hit('[data-mate-answer]')){const yes=b.dataset.mateAnswer==='yes';mateTake(b,{do:'answer',id:b.dataset.id,yes,how:$('[name=mate-how]:checked')?.value||'tick',old:Boolean($('#mate-old')?.checked)},async r=>{mateShut();if(!yes){toast('Said no');return}await mateItems();const l=mateLinks().find(l=>l.id===r.id);toast('You’re linked');if(l&&l.type!=='movies'&&!['same','close'].includes(l.fit))mateOpen(l)})}
  else if(b=hit('[data-mate-stop]'))mateTake(b,{do:'stop',id:b.dataset.mateStop},()=>{mateShut();toast('Stopped. You both keep what’s ticked')});
  else if(b=hit('[data-mate-forget]'))mateTake(b,{do:'forget',id:b.dataset.mateForget},()=>{if($('#mate-window'))mateShut()});
- else if(b=hit('[data-mate-undo]'))mateTake(b,{do:'undo',id:b.dataset.id,...(b.dataset.mateUndo==='all'?{}:{n:+b.dataset.mateUndo})},async()=>{mateFill();toast('Undone for you. Your friend keeps theirs');await mateItems()});
- else if(b=hit('[data-mate-did]'))mateTake(b,{do:'did',id:b.dataset.id,yes:b.dataset.mateDid==='yes',...(b.dataset.n?{n:+b.dataset.n}:{})},async()=>{mateFill();if(b.dataset.mateDid==='yes')await mateItems()});
+ else if(b=hit('[data-mate-undo]'))mateTake(b,{do:'undo',id:b.dataset.id,...(b.dataset.mateUndo==='all'?{off:b.dataset.off==='true'}:{n:+b.dataset.mateUndo})},async()=>{mateFill();toast('Undone for you. Your friend keeps theirs');await mateItems()});
+ else if(b=hit('[data-mate-did]'))mateTake(b,{do:'did',id:b.dataset.id,yes:b.dataset.mateDid==='yes',...(b.dataset.n?{n:+b.dataset.n}:b.dataset.off?{off:b.dataset.off==='true'}:{})},async()=>{mateFill();if(b.dataset.mateDid==='yes')await mateItems()});
  else if(b=hit('[data-mate-guide]'))mateTake(b,{do:'guide',id:b.dataset.mateGuide},async()=>{mateFill();toast('You have the same guide now');await mateItems()});
 });
 document.addEventListener('change',e=>{

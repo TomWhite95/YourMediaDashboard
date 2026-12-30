@@ -44,7 +44,7 @@ function viewItem(id){
  const from=state.samples?.includes(i.id)?'A sample entry':i.source_sheet?`Imported from ${i.source_sheet}, row ${i.source_row}`:'';
  // A guide is the main thing to do with a game or a show. Everything else gets changed.
  const main=i.walkthrough_file?`<a class="button button-primary" href="/walkthrough/${i.id}" target="_blank" rel="noopener">${show?'Open episode guide':'Open guide'} ↗</a>`:i.type==='games'?`<button type="button" class="button button-primary" data-guide-for="${i.id}">＋ Add a guide</button>`:show?`<button type="button" class="button button-primary" data-make-episodes="${i.id}">＋ Add an episode guide</button>`:'';
- openModal(`<div class="modal view ${i.hero?'has-wall':''}" role="dialog" aria-modal="true" aria-labelledby="view-title">${i.hero?`<div class="view-wall"${backdrop(i)}></div>`:''}
+ openModal(`<div class="modal view ${i.hero?'has-wall':''}" data-seen="mine:${i.id}" role="dialog" aria-modal="true" aria-labelledby="view-title">${i.hero?`<div class="view-wall"${backdrop(i)}></div>`:''}
  <div class="view-layout"><div class="view-name"><div class="eyebrow">${H(names[i.type].toUpperCase())} / COLLECTION ENTRY</div><h2 id="view-title">${H(i.title)}</h2></div><button type="button" class="close-modal" aria-label="Close" data-close="1">×</button>
  <div class="view-cover">${cover(i,'detail-img')||`<div class="detail-empty">${typeMark(i.type)}</div>`}</div>
  <div class="view-status">${pillRow(i,true)}${gameStars(i.attrs.rating)}</div>

@@ -84,12 +84,17 @@ in standard HTML and external `.js` files. Its storage is isolated per guide.
 ## Troubleshooting
 
 1. Check that Achievements is switched on in the dashboard's Settings.
-2. Open the HTML guide using the dashboard's **Open walkthrough** button,
+2. Open the HTML guide using the dashboard's **Open guide** button,
    not by opening an HTML file directly from the disk.
-3. Tick a box. Above the embedded guide expect a line similar to:
-   `✓ Gamerscore synchronised: 25.5 / 1000 G`.
-4. If instead you see `Saved checkmarks only`, the guide has not published
-   the standard key or its JSON is malformed. The backend cannot invent it.
+3. Tick a box, and look at the game's card in the library: the score is on it.
+   When all is well, nothing is said above the guide. There is no line to
+   look for.
+4. If something is wrong, **Options** above the guide says
+   `Your ticks are saved`, followed by one of these:
+   - `But this guide shows no Gamerscore`: the guide has not published the
+     standard key, or its JSON is malformed. The backend cannot invent it.
+   - `But this guide doesn't say how far you are`: the dashboard found no
+     score and no checklist it understands.
 
 The server accepts valid score-only snapshots; arrays of up to 10,000 earned
 achievements are supported. Larger guides may still sync the overall score by
@@ -97,5 +102,7 @@ omitting the array, or split into a smaller number of scored achievements.
 The dashboard performs basic validation and does not treat these as official
 platform achievements.
 
-Replacing an uploaded HTML guide may reset saved checkmarks: export guide
-progress and make a full dashboard backup before replacing a file.
+Replacing a guide with a newer version of the same one keeps its checkmarks
+and its artwork, as long as the storage key and the objective IDs stay the
+same. A different guide starts without them. A full dashboard backup before
+replacing a guide is still a good idea.

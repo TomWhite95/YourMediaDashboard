@@ -75,7 +75,7 @@ If you have it already, only what's empty is filled in, and your status changes 
 
 ## Tick something off together
 
-Watching a show together, or playing something as a pair? With **FriendSync**, what one of you ticks is ticked for the other too.
+Watching a show together, or playing something as a pair? With **FriendSync**, what one of you ticks is ticked for the other too, and unticking goes along as well.
 
 1. Open the game, show or movie and press **FriendSync**. When you add something new, there's a tick for it at the bottom.
 2. Choose your friend, and what happens when they tick something: **Tick it for me too**, or **Ask me first**. Your friend chooses for their side.
@@ -90,14 +90,15 @@ Watching a show together, or playing something as a pair? With **FriendSync**, w
 Good to know:
 
 - It's only for that one thing. Your friend can't change anything else, and notes, ratings and the dates you typed aren't shared by it.
-- Unticking only counts for whoever does it. What you untick stays that way.
-- There's a list of what your friend ticked, and you can undo each one or all of them.
+- Unticking works both ways. If one of you unticks something, the other's goes too. The exception is what you did yourself: if you ticked it, or your own save did, your friend can't take it away.
+- Resetting, replacing or restarting a guide only counts for whoever does it. It never unticks anything for a friend.
+- There's a list of what your friend ticked and unticked, and you can undo each one or all of them.
 - What was ticked before isn't copied, unless you ask for it. Each of you decides that for yourself.
 - When one PC is off, ticks wait until both are on.
 - Achievements from Steam and RetroAchievements have to be earned, so those never come from a friend.
 - Going on without them for a while? Turn on **Keep my own ticks to myself for now**.
 - **Stop FriendSync** works for either of you. You both keep what's ticked.
-- One friend for each thing, for now. You both need version 6.1.0 or newer.
+- One friend for each thing, for now. You both need version 6.1.0 or newer, and 6.2.0 for unticking to go along.
 - A tick from a friend counts for your Gamerscore like one of your own, in a championship too.
 
 **Remove** cuts someone off at once. To link up again, make a new code.

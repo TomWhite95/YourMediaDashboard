@@ -27,7 +27,7 @@ const canLook=type=>!isOwn(type)||!['','none','steamgriddb',undefined].includes(
 function addOne(type,q=''){
  if(!names[type])type=TYPES()[0];adding={type,q:q.trim(),hits:null,busy:false,error:'',run:0};
  openModal(`<div class="modal add-one" role="dialog" aria-modal="true" aria-labelledby="add-title"><div class="modal-head"><div><div class="eyebrow">A NEW CHAPTER</div><h2 id="add-title">Add ${H(/^[aeiou]/i.test(singular[type])?'an':'a')} ${H(lowOne(type))}</h2></div><button type="button" class="close-modal" data-close="1" aria-label="Close">×</button></div>
- <label class="visually-hidden" for="add-q">Name</label><input id="add-q" class="search-input" maxlength="300" value="${H(q)}" placeholder="${H({games:'Type the name of the game',books:'Type the title, or the title and author',movies:'Type the name of the film',shows:'Type the name of the show'}[type]||'Type its name')}" autocomplete="off" spellcheck="false"><div id="add-hits">${addHits()}</div></div>`);
+ <label class="visually-hidden" for="add-q">Name</label><input id="add-q" class="search-input" maxlength="300" value="${H(q)}" placeholder="${H({games:'Type the name of the game',books:'Type the title, or the title and author',movies:'Type the name of the film',shows:'Type the name of the show'}[type]||(isOwn(type)&&state.profile.services?.[ownLib(type)?.source]?.hint)||'Type its name')}" autocomplete="off" spellcheck="false"><div id="add-hits">${addHits()}</div></div>`);
  $('#add-q').focus();if(adding.q)addLook();
 }
 function addHits(){
@@ -35,20 +35,22 @@ function addHits(){
  const have=h=>h.have?.whole?'You have this':h.have?.seasons?.length?`You have ${h.have.seasons.length===1?'season':'seasons'} ${h.have.seasons.join(', ')}`:'';
  const about=h=>h.year&&!String(h.about).includes(h.year)?[h.year,h.about].filter(Boolean).join(', '):h.about||'';
  return `${a.hits?.length?`<ul class="add-list-hits">${a.hits.map((h,n)=>`<li><button type="button" data-add-pick="${n}">${h.thumb?`<img src="${H(h.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="add-thumb" aria-hidden="true">${typeMark(a.type)}</span>`}<span><b>${H(h.title)}</b><small>${H(about(h))}</small></span>${have(h)?`<em>${H(have(h))}</em>`:''}</button></li>`).join('')}</ul>`:''}
- <p class="add-foot" role="status">${a.busy?'<span class="guide-look"><i aria-hidden="true"></i>Looking…</span> ':a.error?`${H(a.error)} `:a.hits&&!a.hits.length?'Nothing found. ':a.hits?'Not there? ':''}<button type="button" class="subtle-link" data-add-typed>Add “${H(name)}” as it is</button></p>`;
+ <p class="add-foot" role="status">${a.busy?'<span class="guide-look"><i aria-hidden="true"></i>Looking…</span> ':a.error?`${H(a.error)} ${isOwn(a.type)&&/\bkey\b|\btoken\b/.test(a.error)?`<button type="button" class="subtle-link" data-own-edit="${a.type}">Library settings</button> `:''}`:a.hits&&!a.hits.length?'Nothing found. ':a.hits?'Not there? ':''}<button type="button" class="subtle-link" data-add-typed>Add “${H(name)}” as it is</button></p>`;
 }
+// What you have already. Some things go by a number, because two of them can have the same name.
+const addSame=(type,h,key)=>totals(type).find(i=>key&&h.attrs?.[key]&&i.attrs[key]?i.attrs[key].split('-')[0].trim()===h.attrs[key].split('-')[0]&&(!i.attrs[key].includes('-')||i.attrs[key].trim()===h.attrs[key]):sameThing(i.title,h.title));
 const addDraw=()=>{const box=$('#add-hits');if(box)box.innerHTML=addHits()};
 async function addLook(){
  const a=adding,run=++a.run,q=a.q;clearTimeout(a.timer);if(q.length<2||!canLook(a.type)){a.busy=false;a.hits=null;addDraw();return}
  a.busy=true;a.error='';addDraw();
  try{
   const r=isOwn(a.type)?await api('/own/find?'+new URLSearchParams({lib:a.type,q})):await api('/several/find',{method:'POST',body:JSON.stringify({type:a.type,line:q,quick:true})});if(run!==a.run||a!==adding)return;
-  a.wanted=r.wanted?.length===1&&Array.isArray(r.wanted)?r.wanted[0]:null;a.hits=(r.hits||r.found).map(h=>({...h,thumb:h.thumb||'',have:h.have||{whole:totals(a.type).some(i=>sameThing(i.title,h.title)),seasons:[]}}));
+  a.wanted=r.wanted?.length===1&&Array.isArray(r.wanted)?r.wanted[0]:null;a.hits=(r.hits||r.found).map(h=>({...h,thumb:h.thumb||'',have:h.have||{whole:Boolean(addSame(a.type,h,r.same)),seasons:[]}}));a.same=r.same;
  }catch(e){if(run!==a.run||a!==adding)return;a.hits=null;a.error=e.message}
  a.busy=false;addDraw();
 }
 function addPick(hit){
- const type=adding.type,title=hit?hit.title:adding.q,there=totals(type).find(i=>sameThing(i.title,title)&&!(type==='shows'&&isSeason(i.attrs)));
+ const type=adding.type,title=hit?hit.title:adding.q,there=hit&&isOwn(type)?addSame(type,hit,adding.same):totals(type).find(i=>sameThing(i.title,title)&&!(type==='shows'&&isSeason(i.attrs)));
  if(type==='shows'&&hit&&adding.wanted!==null&&adding.wanted!==undefined)return entryForm(type,null,{title,hit,scope:'One season',season:adding.wanted});
  if(type==='shows')return addScope(hit,title,hit?.have||{whole:Boolean(there),seasons:[]});
  if(hit?.have?.whole&&there){viewItem(there.id);return}
@@ -82,8 +84,8 @@ const ENTRY_LABELS={completed_date:'Finished on',start_date:'Started on',stopped
 const STATUS_ROW=['Backlog','Up Next','In-Progress','Completed'],STATUS_SAYS={'Up Next':'Up next','In-Progress':'In progress',Completed:'Finished','On Hold':'On hold'};
 const foldName=(k,type)=>({notes:'Notes',about:`About the ${type==='movies'?'film':lowOne(type)}`,dates:'Dates',buying:'Buying it',pictures:'Pictures',guide:'Guide'})[k];
 function statusField(now,type){
- const all=allStatuses(type),rest=all.filter(s=>!STATUS_ROW.includes(s)),chip=(s,more)=>`<button type="button" class="category-chip" role="radio" data-set-status="${H(s)}" aria-checked="${s===now}" ${more&&s!==now?'hidden data-more-status':''}>${H(STATUS_SAYS[s]||s)}</button>`;
- return `<div class="entry-status"><p class="tick-title" id="status-label">Where are you with it?</p><div class="category-chips" role="radiogroup" aria-labelledby="status-label">${STATUS_ROW.map(s=>chip(s)).join('')}${rest.map(s=>chip(s,true)).join('')}${now&&!all.includes(now)?chip(now):''}<button type="button" class="category-chip chip-more" data-status-more>More…</button></div><div class="status-own" hidden><button type="button" class="subtle-link" data-new-status>${mark('plus')} Make your own status</button><div class="new-status" hidden></div></div>
+ const all=allStatuses(type),row=libStatuses(type).length?all:STATUS_ROW,rest=all.filter(s=>!row.includes(s)),chip=(s,more)=>`<button type="button" class="category-chip" role="radio" data-set-status="${H(s)}" aria-checked="${s===now}" ${more&&s!==now?'hidden data-more-status':''}>${H(STATUS_SAYS[s]||s)}</button>`;
+ return `<div class="entry-status"><p class="tick-title" id="status-label">Where are you with it?</p><div class="category-chips" role="radiogroup" aria-labelledby="status-label">${row.map(s=>chip(s)).join('')}${rest.map(s=>chip(s,true)).join('')}${now&&!all.includes(now)?chip(now):''}<button type="button" class="category-chip chip-more" data-status-more ${rest.length||!libStatuses(type).length?'':'hidden'}>More…</button></div><div class="status-own" hidden><button type="button" class="subtle-link" data-new-status>${mark('plus')} Make your own status</button><div class="new-status" hidden></div></div>
  <select id="field-status" name="status" hidden aria-hidden="true" tabindex="-1"><option value=""></option>${all.map(s=>`<option ${s===now?'selected':''}>${H(s)}</option>`).join('')}${now&&!all.includes(now)?`<option selected>${H(now)}</option>`:''}</select></div>`;
 }
 // Real stars: press one, or its left half for a half. Again to take it away.
@@ -230,23 +232,29 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('entry-fold')&&e.target.open)for(const x of document.querySelectorAll('.entry-fold[open]'))if(x!==e.target)x.open=false},true);
 
 // ------------------------------------------------------------------ finished, but nobody knows when
-const undated=()=>state.items.filter(i=>isCompleted(i)&&!cardDate(i)&&i.attrs.date_unknown!=='yes'&&!state.samples?.includes(i.id));
-const undatedAway=()=>{try{return +localStorage.getItem('undated-away')||0}catch{return 0}};
+const noDate=known=>state.items.filter(i=>isCompleted(i)&&!cardDate(i)&&(i.attrs.date_unknown==='yes')===known&&!state.samples?.includes(i.id));
+const undated=()=>noDate(false);
 const undatedSay=n=>`${fmt(n)} finished without a date, so ${n===1?'it isn’t':'they’re not'} in your rewind.`;
-function undatedBar(always=false){const n=undated().length;if(!n||!always&&undatedAway()>=n)return '';return `<div class="sample-banner undated" role="note"><div><b>${undatedSay(n)}</b><span>Add ${n===1?'it':'them'}? A month or a year will do.</span></div><div class="sample-actions"><button type="button" class="button button-primary" data-undated>Add the dates</button>${always?'':'<button type="button" class="subtle-link" data-undated-away>Not now</button>'}</div></div>`}
-function undatedDialog(){
- const list=undated().sort((a,b)=>a.type.localeCompare(b.type)||a.title.localeCompare(b.title)).slice(0,300);
- openModal(`<div class="modal undated-modal" role="dialog" aria-modal="true" aria-labelledby="undated-title"><div class="modal-head"><div><div class="eyebrow">THE STORIES THAT MADE YOUR YEAR</div><h2 id="undated-title">When did you finish these?</h2></div><button type="button" class="close-modal" data-close="1" aria-label="Close">×</button></div><p>Fill in what you know, and leave the rest empty.</p><ul class="undated-list">${list.map(i=>{const p=state.known[i.id]?.played;return `<li data-undated-for="${i.id}">${cover(i,'lib-img')||`<span class="lib-img" aria-hidden="true">${typeMark(i.type)}</span>`}<div><b>${H(i.title)}</b><small>${H([names[i.type],seasonName(i)].filter(Boolean).join(' · '))}</small></div><input type="text" inputmode="numeric" maxlength="10" placeholder="2024 or 17/5/2024" aria-label="When you finished ${H(i.title)}">${p?`<button type="button" class="subtle-link" data-undated-day="${H(p)}">The day I last played (${H(labelDate(p))})</button>`:''}</li>`}).join('')}</ul><div class="field-error" role="alert"></div><div class="make-actions"><button type="button" class="button button-primary" data-undated-save>Save</button><button type="button" class="button button-outline" data-close="1">Not now</button></div></div>`);$('.undated-list input')?.focus();
+function undatedBar(){const n=undated().length;return n?`<div class="sample-banner undated" role="note"><div><b>${undatedSay(n)}</b><span>Add ${n===1?'it':'them'}? A month or a year will do.</span></div><div class="sample-actions"><button type="button" class="button button-primary" data-undated>Add the dates</button><button type="button" class="subtle-link" data-undated-no>No thanks</button></div></div>`:''}
+// At the very bottom of the rewind, for who changes their mind.
+const undatedFoot=()=>{const n=noDate(true).length;return n?`<p class="small muted undated-foot">${fmt(n)} finished without a date ${n===1?'isn’t':'aren’t'} counted. <button type="button" class="subtle-link" data-undated="known">Add ${n===1?'the date':'dates'}</button></p>`:''};
+// Kept with the entries themselves, so it's the same on every device. It can be put back from the bar that comes up, like any change to several at once.
+const dateUnknown=ids=>changeMany({ids,completed_date:{how:'clear'}});
+function undatedDialog(known){
+ const list=noDate(known).sort((a,b)=>a.type.localeCompare(b.type)||a.title.localeCompare(b.title)).slice(0,300);
+ openModal(`<div class="modal undated-modal" role="dialog" aria-modal="true" aria-labelledby="undated-title"><div class="modal-head"><div><div class="eyebrow">THE STORIES THAT MADE YOUR YEAR</div><h2 id="undated-title">When did you finish these?</h2></div><button type="button" class="close-modal" data-close="1" aria-label="Close">×</button></div><p>Fill in what you know${known?', and leave the rest empty':'. What you leave empty is asked again later'}.</p><ul class="undated-list">${list.map(i=>{const p=state.known[i.id]?.played;return `<li data-undated-for="${i.id}">${cover(i,'lib-img')||`<span class="lib-img" aria-hidden="true">${typeMark(i.type)}</span>`}<div><b>${H(i.title)}</b><small>${H([names[i.type],seasonName(i)].filter(Boolean).join(' · '))}</small></div><input type="text" inputmode="numeric" maxlength="10" placeholder="2024 or 17/5/2024" aria-label="When you finished ${H(i.title)}">${p||!known?`<div class="undated-ways">${p?`<button type="button" class="subtle-link" data-undated-day="${H(p)}">The day I last played (${H(labelDate(p))})</button>`:''}${known?'':`<button type="button" class="subtle-link" data-undated-dunno aria-pressed="false" aria-label="I don’t know when I finished ${H(i.title)}">I don’t know</button>`}</div>`:''}</li>`}).join('')}</ul><div class="field-error" role="alert"></div><div class="make-actions"><button type="button" class="button button-primary" data-undated-save>Save</button>${known?'<button type="button" class="button button-outline" data-close="1">Cancel</button>':'<button type="button" class="button button-outline" data-undated-none>I don’t know any of these</button>'}</div></div>`);$('.undated-list input')?.focus();
 }
 // 2024, 5/2024, 17/5/2024 or 2024-05-17: however somebody writes it.
 function looseDate(text){const t=text.trim(),p=t.split(/[-/. ]+/).map(Number);if(!t)return '';let y,m,d;if(p.some(Number.isNaN)||p.length>3)return null;if(p[0]>1000)[y,m,d]=p;else if(p.at(-1)>1000)[y,m,d]=p.reverse();else return null;if(y<1900||y>2100||m!==undefined&&!(m>=1&&m<=12)||d!==undefined&&!(d>=1&&d<=new Date(y,m,0).getDate()))return null;return [y,...[m,d].filter(x=>x!==undefined).map(x=>String(x).padStart(2,'0'))].join('-')}
 document.addEventListener('click',async e=>{
  const hit=s=>e.target.closest?.(s);let b;
- if(hit('[data-undated]'))undatedDialog();
- else if(b=hit('[data-undated-away]')){try{localStorage.setItem('undated-away',String(undated().length))}catch{}b.closest('.undated').remove()}
- else if(b=hit('[data-undated-day]'))b.closest('li').querySelector('input').value=b.dataset.undatedDay.slice(0,10);
+ if(b=hit('[data-undated]'))undatedDialog(b.dataset.undated==='known');
+ else if(b=hit('[data-undated-no]'))busyButton(b,async()=>{const n=undated().length;await dateUnknown(undated().map(i=>i.id));render();toast(n===1?'It won’t be asked about again':'They won’t be asked about again')});
+ else if(b=hit('[data-undated-none]'))busyButton(b,async()=>{await dateUnknown([...document.querySelectorAll('[data-undated-for]')].map(li=>+li.dataset.undatedFor));closeModal();render();toast('They won’t be asked about again')});
+ else if(b=hit('[data-undated-dunno]')){const on=b.getAttribute('aria-pressed')!=='true',li=b.closest('li');b.setAttribute('aria-pressed',on);b.textContent=on?'✓ I don’t know':'I don’t know';li.classList.toggle('unknown',on);if(on)li.querySelector('input').value=''}
+ else if(b=hit('[data-undated-day]')){const li=b.closest('li');li.querySelector('input').value=b.dataset.undatedDay.slice(0,10);if(li.classList.contains('unknown'))li.querySelector('[data-undated-dunno]').click(),li.querySelector('input').value=b.dataset.undatedDay.slice(0,10)}
  else if(b=hit('[data-undated-save]')){
   const slot=$('.undated-modal .field-error'),rows=[...document.querySelectorAll('[data-undated-for]')].map(li=>[+li.dataset.undatedFor,li.querySelector('input')]).filter(([,x])=>x.value.trim()),bad=rows.find(([,x])=>!looseDate(x.value));slot.textContent='';
   if(bad){slot.textContent='That isn’t a date. Write a year, such as 2024, or a day, such as 17/5/2024.';bad[1].focus();return}
-  b.disabled=true;let done=0;try{for(const [id,x] of rows){const r=await api('/items/'+id,{method:'PATCH',body:JSON.stringify({attrs:{completed_date:looseDate(x.value)}})});state.items[state.items.findIndex(i=>i.id===id)]=r.item;done++}closeModal();render();toast(done?`${fmt(done)} ${done===1?'date':'dates'} added`:'Nothing changed')}catch(x){slot.textContent=x.message;b.disabled=false}}
+  const dunno=[...document.querySelectorAll('[data-undated-for].unknown')].map(li=>+li.dataset.undatedFor).filter(id=>!rows.some(r=>r[0]===id));b.disabled=true;let done=0;try{for(const [id,x] of rows){const r=await api('/items/'+id,{method:'PATCH',body:JSON.stringify({attrs:{completed_date:looseDate(x.value)}})});state.items[state.items.findIndex(i=>i.id===id)]=r.item;done++}if(dunno.length)await dateUnknown(dunno);closeModal();render();toast(done?`${fmt(done)} ${done===1?'date':'dates'} added`:dunno.length?'They won’t be asked about again':'Nothing changed')}catch(x){slot.textContent=x.message;b.disabled=false}}
 });

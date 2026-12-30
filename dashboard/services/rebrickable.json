@@ -1,0 +1,36 @@
+{
+  "id": "rebrickable",
+  "name": "Rebrickable",
+  "about": "LEGO sets by number or name, with theme, year, pieces and picture. Needs your free key.",
+  "site": "https://rebrickable.com/",
+  "address": "https://rebrickable.com/api/v3",
+  "pause": 1.1,
+  "pictures": ["cdn.rebrickable.com"],
+  "hint": "Type the set number or the name",
+  "key": {
+    "page": "https://rebrickable.com/api/",
+    "how": "Make a free account there. Then, in your account’s Settings, open API and make a key.",
+    "header": "Authorization",
+    "value": "key {key}"
+  },
+  "search": {"path": "/lego/sets/", "ask": {"search": "{q}", "page_size": "100"}, "rows": "results"},
+  "number": {"digits": [2, 7], "first": "-1", "path": "/lego/sets/{number}/"},
+  "lists": {
+    "themes": {"path": "/lego/themes/", "ask": {"page_size": "1000"}, "rows": "results", "id": "id", "name": "name", "above": "parent_id", "days": 30}
+  },
+  "row": {
+    "id": "set_num",
+    "title": "name",
+    "about": ["set_num", {"list": "themes", "id": "theme_id"}, "year", "{num_parts} pieces"],
+    "cover": "set_img_url",
+    "first": "num_parts",
+    "into": {
+      "set_number": "set_num",
+      "genre": {"list": "themes", "id": "theme_id"},
+      "year": "year",
+      "length": "num_parts"
+    }
+  },
+  "extra": {"set_number": ["set number", "set no"]},
+  "same": "set_number"
+}

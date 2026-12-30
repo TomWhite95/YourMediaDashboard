@@ -126,4 +126,4 @@ document.addEventListener('change',async e=>{
  else if(t.dataset?.epTick){t.disabled=true;try{await markEpisode(+t.dataset.epTick,t.dataset.epId||'')}catch(x){t.checked=false;t.disabled=false;toast(x.message,true)}}
  else if(t.id==='cal-every'||t.id==='cal-country'){try{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({calendar:{every:$('#cal-every').value,country:$('#cal-country').value}})}));t.blur();toast('Saved');cal.busy=true;setTimeout(loadCalendar,1200)}catch(x){toast(x.message,true)}}
 });
-function libraryAt(tab){state.libTab=tab;state.filter='all';state.q='';stopPicking();history.replaceState(null,'','#'+state.page+(tab==='all'?'':'-'+tab));render()}
+function libraryAt(tab){state.libTab=tab;state.filter='all';state.q='';stopPicking();steps.to('#'+state.page+(tab==='all'?'':'-'+tab));render()}

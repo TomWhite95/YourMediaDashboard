@@ -17,9 +17,14 @@ What a tick is:
     shows   an episode, by TVmaze's own number, so two guides made separately still match
     games   a place in what the guide keeps for itself, such as ticks > m3-secret. Only the very same guide has the same places
 
-What arrives is never trusted. It can only add a tick, in the one entry that is linked, in a list the guide keeps already. Steam's
-and RetroAchievements' own achievements are left out, because those have to be earned. Unticking only counts for whoever does it,
-and what somebody unticks isn't ticked again by their friend. Everything a friend ticked is kept in a list, and can be undone.
+What arrives is never trusted. It can only change a tick, in the one entry that is linked, in a list the guide keeps already. Steam's
+and RetroAchievements' own achievements are left out, because those have to be earned. Everything a friend ticked or unticked is kept in
+a list, and can be undone.
+
+Unticking goes along too, with one rule: a friend can only take away what they put there. So each side keeps what is ticked here only
+because of the friend (theirs). What somebody did by hand, or what their own save says is done, is theirs to keep, whatever the friend does.
+Lowering a medal is the same thing. A guide that is started again, reset or replaced isn't unticking: from there on it counts as another
+run, and what was ticked for the friend in the one before can't be taken back any more.
 """
 import hashlib, json, re, secrets, threading, time
 from datetime import datetime, timedelta, timezone
@@ -36,6 +41,7 @@ WORKED_OUT = re.compile(r'(earned\w*|award\w*|achieved|ach|achievements?|unlocke
 NEVER = {'__proto__', 'constructor', 'prototype', 'toString', 'valueOf', 'hasOwnProperty'}
 MOST_LINKS, MOST_OUT, MOST_HAD, MOST_TOKENS = 60, 400, 6000, 20000
 LOCK = threading.RLock()
+MANY = 5  # so many gone at once, with nothing left, is a guide that was emptied and not somebody unticking
 
 
 def now_ms(): return int(time.time() * 1000)
@@ -198,8 +204,14 @@ def clean_tick(kind, raw):
     if kind == 'movies': what = 'watched' if what == 'watched' else None
     elif isinstance(what, str): what = what if kind == 'shows' and re.fullmatch(r'tvm-\d{1,12}', what) else None
     else: what = clean_place(what)
-    if what is None or not good_value(value): return None
-    return {'t': what, 'v': value, 'name': text(raw.get('name'), 200), 'at': at if type(at) is int and 0 < at < now_ms() + 2 * 86400000 else now_ms()}
+    if what is None: return None
+    rest = {'name': text(raw.get('name'), 200), 'at': at if type(at) is int and 0 < at < now_ms() + 2 * 86400000 else now_ms()}
+    if raw.get('off') is True: to = raw.get('to'); return {'t': what, 'off': True, 'to': to if type(to) in (int, float) and good_value(to) else None, **rest}  # 6.1.0 sees v: false, and skips it
+    return {'t': what, 'v': value, **rest} if good_value(value) else None
+
+
+def whole(n): return n if type(n) is int and 0 <= n < 2 ** 31 else 0
+def is_number(v): return type(v) in (int, float)
 
 
 def clean(raw):
@@ -214,19 +226,20 @@ def clean(raw):
     elif g.get('kind') == 'games' and isinstance(g.get('mark'), str) and re.fullmatch('[0-9a-f]{20}', g['mark']):
         ids = g.get('ids') if isinstance(g.get('ids'), list) else []
         guide = {'kind': 'games', 'mark': g['mark'], 'code': text(g.get('code'), 80), 'count': g.get('count') if type(g.get('count')) is int else 0, 'ids': {i for i in ids[:MOST_TOKENS] if isinstance(i, str) and re.fullmatch('[0-9a-f]{8}', i)}}
-    row = lambda x: {**one, 'n': x['n']} if type(x.get('n')) is int and 0 < x['n'] < 2 ** 53 and (one := clean_tick(kind, x)) else {'n': x['n'], 't': None} if type(x.get('n')) is int and 0 < x['n'] < 2 ** 53 else None
+    row = lambda x: {**one, 'n': x['n'], 'run': whole(x.get('run'))} if type(x.get('n')) is int and 0 < x['n'] < 2 ** 53 and (one := clean_tick(kind, x)) else {'n': x['n'], 't': None} if type(x.get('n')) is int and 0 < x['n'] < 2 ** 53 else None
     return {'id': raw['id'], 'say': 'yes', 'host': raw.get('host') is True, 'item': raw['item'], 'type': kind, 'title': text(raw['title'], 300), 'year': text(raw.get('year'), 4), 'season': text(raw.get('season'), 8), 'guide': guide,
             'got': raw['got'] if type(raw.get('got')) is int else 0, 'want': raw.get('want') is True, 'out': sorted([r for x in (raw.get('out') if isinstance(raw.get('out'), list) else [])[:MOST_OUT] if isinstance(x, dict) and (r := row(x))], key=lambda r: r['n']),
-            'had': [t for x in raw['had'][:MOST_HAD] if (t := clean_tick(kind, x))] if isinstance(raw.get('had'), list) else None}
+            'had': [{**t, 'run': whole(x.get('run'))} for x in raw['had'][:MOST_HAD] if (t := clean_tick(kind, x)) and not t.get('off')] if isinstance(raw.get('had'), list) else None}
 
 
 class Together:
-    def __init__(self, db, write, peers, *, file, slot, code, kept_from, episode, status, watched, like, sample, on):
+    def __init__(self, db, write, peers, *, file, slot, code, kept_from, episode, status, watched, like, sample, on, from_save=lambda row: ()):
         """write: the lock everything that changes the database takes. file(row) → the guide. episode(c, item, id, on) ticks one.
-        watched(c, row, when) marks a movie as watched and says what it was before. kept_from(friend, item): the friend may not see it."""
+        watched(c, row, when) marks a movie as watched and says what it was before. kept_from(friend, item): the friend may not see it.
+        from_save(row): what the owner's own save says is done, as the guide's IDs."""
         self.db, self.write, self.peers = db, write, peers
         self.file, self.slot, self.code, self.kept_from, self.episode, self.status, self.watched, self.like, self.sample, self.on = file, slot, code, kept_from, episode, status, watched, like, sample, on
-        self.read = {}
+        self.read, self.from_save, self.handed = {}, from_save, {}  # handed: the last number that went out to a friend, for each thing linked
 
     # ---------------------------------------------------------------- what's linked
     def links(self, c): return {r['id']: load(r['data'], {}) for r in c.execute('SELECT id,data FROM friendsync')}
@@ -292,11 +305,11 @@ class Together:
         """Guides can note one thing in two lists, such as done and when. That's one thing to the person."""
         what = tick['t']; return (facts['marks'].what(what) if facts and facts['kind'] == 'games' else '') or json.dumps(what) if isinstance(what, list) else what
     def lines(self, row, facts, rows):
-        """What the friend ticked, the last first, one line for each thing."""
+        """What the friend ticked or unticked, the last first, one line for each thing."""
         out = {}
         for r in rows:
-            t = json.loads(r['tick']); key = self.about(facts, t)
-            if key not in out: out[key] = {'n': r['n'], 'at': r['at'], 'name': (self.name(row, facts, t['t'], t['name']) if row else '') or t['name'], 'old': bool(t.get('old'))}
+            t = json.loads(r['tick']); key = (self.about(facts, t), bool(t.get('off')))
+            if key not in out: out[key] = {'n': r['n'], 'at': r['at'], 'name': (self.name(row, facts, t['t'], t['name']) if row else '') or t['name'], 'old': bool(t.get('old')), 'off': bool(t.get('off')), 'left': t['left'] if is_number(t.get('left')) else None}
         return list(out.values())
     @staticmethod
     def say_episode(e): return (f'S{e["s"]} E{e["n"]}' if e.get('n') is not None else 'Special') + (f' · {e["title"]}' if e.get('title') else '')
@@ -305,36 +318,75 @@ class Together:
         """Both said yes, and it isn't over."""
         return not link.get('ended') and bool(told) and told['say'] == 'yes'
 
-    def notice(self, item=None, quiet=False):
-        """Looks at what I ticked since last time, wherever I did that, and puts it ready for the friend. quiet: nothing is sent, such as when a save is read for the first time."""
+    def notice(self, item=None, quiet=False, wiped=False, meant=False):
+        """Looks at what I ticked and unticked since last time, wherever I did that, and puts it ready for the friend. quiet: nothing is sent,
+        such as when a save is read for the first time. wiped: the guide's own Reset was just pressed. meant: they were unticked on purpose, however many."""
         if not self.on(): return False
         with LOCK, self.write, self.db() as c:
             all_ = self.links(c); some = [(k, l) for k, l in all_.items() if not l.get('ended') and (item is None or l.get('item') == item)]
             if not some: return False
             c.execute('BEGIN IMMEDIATE'); fresh = False
             for id_, link in some:
-                fresh |= self.look(c, id_, link, quiet)
+                fresh |= self.look(c, id_, link, quiet, wiped, meant)
                 if link.get('met') and not link.get('ended') and c.execute("SELECT 1 FROM friendsync_in WHERE link=? AND state='wait'", (id_,)).fetchone(): self.waiting(c, id_, link)  # the guide may have grown
         if fresh: self.peers.wake.set()
         return fresh
 
-    def look(self, c, id_, link, quiet=False):
+    def theirs(self, c, id_, link):
+        """{tick as text: [what I had there myself before, in which run of theirs it came]}: what's ticked here because of the friend."""
+        kept = link.get('theirs')
+        if isinstance(kept, dict): return {t: v if isinstance(v, list) and len(v) == 2 else [None, 0] for t, v in kept.items()}
+        out = {t: [None, 0] for t in kept or []}  # from 6.1.0, which only had their names
+        for r in c.execute("SELECT tick FROM friendsync_in WHERE link=? AND state='done' ORDER BY n DESC", (id_,)) if out else ():
+            tick = json.loads(r['tick']); token = json.dumps(tick.get('t'), ensure_ascii=False)
+            if token in out: out[token][0] = tick['was'] if is_number(tick.get('was')) else None
+        return out
+
+    @staticmethod
+    def still_there(facts, token):
+        """Whether my guide has this at all. An episode that went with its season wasn't unticked."""
+        return not facts or facts['kind'] != 'shows' or any(e['id'] == json.loads(token) for e in facts['show']['episodes'])
+
+    def look(self, c, id_, link, quiet=False, wiped=False, meant=False):
         row = self.entry(c, link['item'])
         if not row: self.over(c, id_, link, 'me'); return False  # deleted
         facts, turn = self.facts(row), again.rev(c, link['item']); now = self.ticks(row, facts); guide = facts and (facts.get('mark') or facts.get('maze')); known = link.get('known'); before = json.dumps(link, sort_keys=True)
-        told = (self.told(link['friend']) or {}).get(id_); on = self.active(link, told)
-        new = [] if known is None else [t for t in now if t not in known or type(now[t]) in (int, float) and type(known[t]) in (int, float) and now[t] > known[t]]
+        told = (self.told(link['friend']) or {}).get(id_); on = self.active(link, told); theirs = self.theirs(c, id_, link); run = whole(link.get('run'))
+        up = lambda a, b: is_number(a) and is_number(b) and a > b
+        new = [] if known is None else [t for t in now if t not in known or up(now[t], known[t])]
+        gone = [t for t in known or {} if t not in now and self.still_there(facts, t)]; less = [t for t in now if t in (known or {}) and up(known[t], now[t])]
         off = set(link.get('off') or []) - set(now)
-        # Another guide, or the same one started again: what is there now is where it begins.
-        if link.get('turn') != turn or link.get('guide') != guide: new, off = [], set()
-        elif known: off |= {t for t in known if t not in now and t in set(link.get('theirs') or [])}
+        things = {self.about(facts, {'t': json.loads(t)}) for t in gone}
+        # Another guide, or the same one started again or emptied: what is there now is where it begins, and nobody unticked anything.
+        other = known is not None and (link.get('turn') != turn or link.get('guide') != guide)
+        emptied = bool(things) and row['type'] != 'movies' and (not row['guide_state'] or wiped and (len(things) > 1 or not now) or not meant and row['type'] == 'games' and len(things) >= MANY and not now)
+        if other: new = []
+        if other or emptied: gone, less, off = [], [], set(); run += 1
+        off |= {t for t in gone if t in theirs}
         sent, f = False, self.friend(link['friend']); on = on or bool(link.get('met') and told and told['say'] == 'away')  # theirs is private for now: mine wait
-        if on and not quiet and not link.get('quiet') and f and not self.kept_from(f, link['item']):
-            for t in new[:MOST_OUT * 4]:
-                what = json.loads(t); c.execute('INSERT INTO friendsync_out(link,tick) VALUES(?,?)', (id_, json.dumps({'t': what, 'v': now[t], 'name': self.name(row, facts, what), 'at': now_ms()}, ensure_ascii=False))); sent = True
-        link.update(known={t: v if type(v) in (int, float) else 1 for t, v in now.items()}, off=sorted(off), turn=turn, guide=guide, theirs=[t for t in link.get('theirs') or [] if t in now])
+        goes = on and not quiet and not link.get('quiet') and f and not self.kept_from(f, link['item'])
+        tell = lambda t: {'t': json.loads(t), 'name': self.name(row, facts, json.loads(t)), 'at': now_ms(), 'run': run}
+        for t in new[:MOST_OUT * 4] if goes else (): self.queue(c, id_, t, {**tell(t), 'v': now[t]}, t in (known or {})); sent = True
+        for t in [*gone, *less]:
+            if t in theirs and t in gone: continue  # they did that themselves
+            sent |= self.queue(c, id_, t, {**tell(t), 'off': True, 'v': False, 'to': now.get(t)}, True, goes)
+        for t in [*new, *less]: theirs.pop(t, None)  # changed by hand here, so it's mine now
+        away = {} if other or emptied else {t: v for t, v in (known or {}).items() if not self.still_there(facts, t)}  # with a season that isn't in my guide now. It may come back
+        now_known = {**away, **{t: v if is_number(v) else 1 for t, v in now.items()}}; link.update(known=now_known, off=sorted(off), turn=turn, guide=guide, run=run, theirs={t: v for t, v in theirs.items() if t in now_known}, yes=[t for t in link.get('yes') or [] if t in now_known])
         if json.dumps(link, sort_keys=True) != before: self.save(c, id_, link)
         return sent
+
+    def queue(self, c, id_, token, say, had, goes=True):
+        """One change, ready for the friend. Whatever still waited about the same thing is out of date. What never left this PC is as if it never
+        happened, so taking it back sends nothing. had: they may have an earlier version of it."""
+        rows = [(r['n'], json.loads(r['tick'])) for r in c.execute('SELECT n,tick FROM friendsync_out WHERE link=? ORDER BY n', (id_,)).fetchall()]; rows = [(n, t) for n, t in rows if json.dumps(t.get('t'), ensure_ascii=False) == token]
+        if rows and all(n > self.handed.get(id_, 2 ** 62) for n, _ in rows): had = bool(rows[0][1].get('off') or rows[0][1].get('had'))
+        if say.get('off'):
+            c.executemany('DELETE FROM friendsync_out WHERE n=?', [(n,) for n, _ in rows])
+            if not had: say = {**{k: v for k, v in say.items() if k not in ('off', 'to')}, 'v': say['to']} if is_number(say['to']) else None  # a medal lowered before they heard of it
+            if not say or not goes: return False
+        else: c.executemany('DELETE FROM friendsync_out WHERE n=?', [(n,) for n, _ in rows])
+        c.execute('INSERT INTO friendsync_out(link,tick) VALUES(?,?)', (id_, json.dumps({**say, 'had': had}, ensure_ascii=False))); return True
 
     # ---------------------------------------------------------------- what goes to a friend
     def for_friend(self, friend):
@@ -357,8 +409,9 @@ class Together:
                     if g and g['kind'] == 'games' and g['mark'] != facts['mark'] and g['code'] == facts['code']: guide['ids'] = sorted(facts['ids'])  # two versions of it: which parts are the same?
                 packet = {**one, 'say': 'yes', 'item': row['id'], 'type': row['type'], 'title': row['title'], 'year': str(attrs.get('year') or '')[:4], 'season': str(attrs.get('series_number') or '')[:8] if row['type'] == 'shows' and attrs.get('scope') != 'Whole show' else '', 'guide': guide, 'got': link.get('seen', 0), 'want': bool(link.get('old')) and not link.get('olddone')}
                 if self.active(link, theirs):
-                    packet['out'] = [{'n': r['n'], **json.loads(r['tick'])} for r in c.execute('SELECT n,tick FROM friendsync_out WHERE link=? ORDER BY n LIMIT ?', (id_, MOST_OUT))]
-                    if theirs.get('want'): packet['had'] = [{'t': (w := json.loads(t)), 'v': v, 'name': self.name(row, facts, w), 'at': 1} for t, v in list(self.ticks(row, facts, True).items())[:MOST_HAD]]
+                    with LOCK: rows = c.execute('SELECT n,tick FROM friendsync_out WHERE link=? ORDER BY n LIMIT ?', (id_, MOST_OUT)).fetchall(); self.handed[id_] = max([self.handed.get(id_, 0), *(r['n'] for r in rows)])
+                    packet['out'] = [{'n': r['n'], **{k: v for k, v in json.loads(r['tick']).items() if k != 'had'}} for r in rows]
+                    if theirs.get('want'): packet['had'] = [{'t': (w := json.loads(t)), 'v': v, 'name': self.name(row, facts, w), 'at': 1, 'run': whole(link.get('run'))} for t, v in list(self.ticks(row, facts, True).items())[:MOST_HAD]]
                 out.append(packet)
         return {'v': 1, 'links': out}
 
@@ -400,44 +453,80 @@ class Together:
         link['ended'] = who; link['at_end'] = now_ms(); self.save(c, id_, link); c.execute('DELETE FROM friendsync_out WHERE link=?', (id_,)); c.execute("DELETE FROM friendsync_in WHERE link=? AND state IN ('wait','ask')", (id_,))
 
     def take(self, c, id_, link, x, old=False):
-        """One tick from the friend."""
-        token = json.dumps(x['t'], ensure_ascii=False); tick = {k: x[k] for k in ('t', 'v', 'name', 'at')}
-        if old: tick['old'] = True
-        if token in (link.get('off') or []) or not old and c.execute("SELECT 1 FROM friendsync_in WHERE link=? AND state IN ('wait','ask') AND json_extract(tick,'$.t')=json_extract(?,'$.t')", (id_, json.dumps(tick, ensure_ascii=False))).fetchone(): return
-        if token in (link.get('known') or {}) and not isinstance(x['v'], (int, float)): return
-        c.execute('INSERT INTO friendsync_in(link,theirs,state,at,tick) VALUES(?,?,?,?,?)', (id_, x.get('n') or 0, 'ask' if link.get('how') == 'ask' and not old else 'wait', now_ms(), json.dumps(tick, ensure_ascii=False)))
+        """One thing the friend ticked or unticked."""
+        token = json.dumps(x['t'], ensure_ascii=False); known = link.get('known') or {}; ask = link.get('how') == 'ask' and not old
+        there = [r for r in c.execute("SELECT n,tick FROM friendsync_in WHERE link=? AND state IN ('wait','ask')", (id_,)).fetchall() if json.dumps(json.loads(r['tick'])['t'], ensure_ascii=False) == token]
+        if old and (token in (link.get('off') or []) or there): return
+        c.executemany("UPDATE friendsync_in SET state='no' WHERE n=?", [(r['n'],) for r in there])  # the last word is what counts
+        if x.get('off'):
+            held = self.theirs(c, id_, link).get(token); raises = is_number(x['to']) and is_number(known.get(token)) and known[token] < x['to']
+            if token not in known or not raises and (not held or held[1] != x['run'] or token in (link.get('yes') or []) and not ask): return  # not there, or mine
+            tick = {k: x[k] for k in ('t', 'off', 'to', 'name', 'at', 'run')}
+        else:
+            if token in known and not is_number(x['v']): return
+            tick = {k: x[k] for k in ('t', 'v', 'name', 'at', 'run')}; link['off'] = [t for t in link.get('off') or [] if t != token]
+            if old: tick['old'] = True
+        c.execute('INSERT INTO friendsync_in(link,theirs,state,at,tick) VALUES(?,?,?,?,?)', (id_, x.get('n') or 0, 'ask' if ask else 'wait', now_ms(), json.dumps(tick, ensure_ascii=False)))
+
+    def done_before(self, c, id_, token, only=''):
+        """The numbers of what is in the list already about this very tick. only: 'off' for what they unticked."""
+        return [r['n'] for r in c.execute("SELECT n,tick FROM friendsync_in WHERE link=? AND state='done' ORDER BY n", (id_,)).fetchall() if json.dumps((t := json.loads(r['tick']))['t'], ensure_ascii=False) == token and (not only or t.get('off'))]
 
     def waiting(self, c, id_, link):
-        """Everything that can be ticked now. The rest waits: for the guide to be opened once, or for an episode that isn't in it yet."""
+        """Everything that can be done now. The rest waits: for the guide to be opened once, or for an episode that isn't in it yet."""
         rows = c.execute("SELECT * FROM friendsync_in WHERE link=? AND state='wait' ORDER BY n", (id_,)).fetchall()
         row = self.entry(c, link['item']) if rows else None
         if not row: return 0
-        facts = self.facts(row); told = (self.told(link['friend']) or {}).get(id_); state = self.match(row['type'], facts, (told or {}).get('guide')); known, theirs, done = dict(link.get('known') or {}), dict.fromkeys(link.get('theirs') or []), 0
+        facts = self.facts(row); told = (self.told(link['friend']) or {}).get(id_); state = self.match(row['type'], facts, (told or {}).get('guide')); known, theirs, done = dict(link.get('known') or {}), self.theirs(c, id_, link), 0
         if state not in ('same', 'close'): return 0
-        storage = load(row['guide_state'], {}); changed = False; logged = []
+        storage = load(row['guide_state'], {}); changed = False; logged = []; mine = None
         for r in rows:
-            tick = json.loads(r['tick']); what, token = tick['t'], json.dumps(tick['t'], ensure_ascii=False); end = None
+            tick = json.loads(r['tick']); what, token, off = tick['t'], json.dumps(tick['t'], ensure_ascii=False), bool(tick.get('off')); end = None; held = theirs.get(token); own = None
+            if off and row['type'] == 'games' and held:
+                if mine is None: mine = set(self.from_save(row) or ())  # what my own save says is done stays, whoever ticked it first
+                if facts['marks'].what(what) in mine: theirs.pop(token, None); held = None
             if row['type'] == 'movies':
-                if self.like(self.status(row)) == 'Completed': end = 'mine'
-                else: tick['before'] = self.watched(c, row, tick['at']); row = self.entry(c, link['item']); end = 'done'
+                attrs = lambda: {k: str(v) for k, v in load(row['attrs'], {}).items() if k in ('status', 'completed_date', 'rating') and str(v or '')}
+                seen = self.like(self.status(row)) == 'Completed'
+                if off:
+                    if not seen or not held or attrs() != held[0] and (held[0] is not None or attrs().get('rating')): end = 'no'  # they gave it a rating or a day of their own, so they saw it too
+                    else:
+                        was = next((json.loads(x['tick']).get('before') for x in c.execute("SELECT tick FROM friendsync_in WHERE link=? AND state='done' ORDER BY n DESC", (id_,)) if 'before' in json.loads(x['tick'])), None)
+                        tick['after'] = {k: v for k, v in attrs().items() if k != 'rating'}; self.watched(c, row, 0, was or {}); row = self.entry(c, link['item']); end = 'done'
+                elif seen: end = 'mine'
+                else: tick['before'] = self.watched(c, row, tick['at']); row = self.entry(c, link['item']); end, own = 'done', attrs()
             elif facts['kind'] == 'shows':
-                if not isinstance(what, str): end = 'no'
-                elif what in episodes.ticks(facts['show'], storage): end = 'mine'
-                elif any(e['id'] == what for e in facts['show']['episodes']): self.episode(c, row, what, True); row = self.entry(c, link['item']); storage = load(row['guide_state'], {}); end = 'done'
+                has = isinstance(what, str) and what in episodes.ticks(facts['show'], storage)
+                if not isinstance(what, str) or off and not (has and held): end = 'no'
+                elif has and not off: end = 'mine'
+                elif any(e['id'] == what for e in facts['show']['episodes']): self.episode(c, row, what, not off); row = self.entry(c, link['item']); storage = load(row['guide_state'], {}); end = 'done'
             else:
                 marks = facts['marks']; place = clean_place(what) if isinstance(what, list) else None; id_of = marks.what(place) if place else ''
                 if not id_of or any((s[1] if isinstance(s, list) else s) in marks.official for s in place): end = 'no'
                 elif state == 'close' and not any(k == id_of and h in told['guide']['ids'] for h, k in facts['ids'].items()): end = 'no'  # only the other version has this one
+                elif off:
+                    was = marks.get(storage, place); most = max([v for v in (held[0] if held else was, tick['to']) if is_number(v)], default=None)
+                    if not was or not held and not (is_number(was) and is_number(most) and most > was) or most == was: end = 'no'
+                    else:
+                        storage = marks.drop(storage, place)
+                        if most is not None: storage = marks.put(storage, place, most, True)[0]
+                        tick['was'], tick['left'] = was, most; end = 'done'; changed = True; logged.append(({'t': what, 'was': most}, 0))
                 else:
                     was = marks.get(storage, place); storage, ok = marks.put(storage, place, tick['v'], state == 'same')
-                    if ok: now = marks.get(storage, place); end = 'mine' if was and was == now else 'done'; tick['was'] = was if type(was) in (int, float) else None
-                    if end == 'done': changed = True; logged.append(tick)
+                    if ok: now = marks.get(storage, place); end = 'mine' if was and was == now else 'done'; tick['was'] = own = was if is_number(was) else None
+                    if end == 'done': changed = True; logged.append((tick, 1))
             if end is None: continue
-            if end == 'done': known[token] = tick['v'] if type(tick['v']) in (int, float) else 1; theirs[token] = None; done += 1
+            if end == 'done':
+                c.executemany("UPDATE friendsync_in SET state='past' WHERE n=?", [(n,) for n in self.done_before(c, id_, token, '' if off else 'off')]); done += 1
+                if off and tick.get('left') is None: known.pop(token, None); theirs.pop(token, None)
+                elif off:
+                    known[token] = tick['left']
+                    if held and held[0] == tick['left']: theirs.pop(token, None)
+                else: known[token] = tick['v'] if is_number(tick['v']) else 1; theirs.setdefault(token, [own, whole(tick.get('run'))])
             c.execute('UPDATE friendsync_in SET state=?,at=?,tick=? WHERE n=?', (end, now_ms(), json.dumps(tick, ensure_ascii=False), r['n']))
         if changed:
-            c.execute('UPDATE items SET guide_state=? WHERE id=?', (json.dumps(storage, ensure_ascii=False), row['id'])); c.executemany('INSERT INTO friendsync_log(item_id,tick,on_) VALUES(?,?,1)', [(row['id'], json.dumps(t, ensure_ascii=False)) for t in logged]); link['settle'] = True
-        link['known'], link['theirs'] = known, list(theirs); self.save(c, id_, link); return done
+            c.execute('UPDATE items SET guide_state=? WHERE id=?', (json.dumps(storage, ensure_ascii=False), row['id'])); c.executemany('INSERT INTO friendsync_log(item_id,tick,on_) VALUES(?,?,?)', [(row['id'], json.dumps(t, ensure_ascii=False), on) for t, on in logged]); link['settle'] = True
+        link['known'], link['theirs'] = known, theirs; self.save(c, id_, link); return done
 
     # ---------------------------------------------------------------- a guide that is open
     def rev(self, c, item): return c.execute('SELECT COALESCE(MAX(rev),0) FROM friendsync_log WHERE item_id=?', (item,)).fetchone()[0]
@@ -453,10 +542,10 @@ class Together:
             else: storage = Marks.drop(storage, t['t'])
         return storage
 
-    def saved(self, item, rev, quiet=False):
+    def saved(self, item, rev, quiet=False, wiped=False):
         """The guide of a game has just saved, so its lists are there and its score is right again."""
         if not self.on(): return
-        self.notice(item, quiet)
+        self.notice(item, quiet, wiped)
         with LOCK, self.write, self.db() as c:
             id_, link = self.linked(c, item)
             if not link: return
@@ -470,7 +559,8 @@ class Together:
             id_, link = self.linked(c, item); rev = self.rev(c, item); f = self.friend(link['friend']) if link else None
             if not f: return {'rev': rev, 'say': ''}
             rows = c.execute("SELECT * FROM friendsync_in WHERE link=? AND state='done' AND at>? ORDER BY n DESC", (id_, now_ms() - 120000)).fetchall(); row = self.entry(c, item); rows = self.lines(row, self.facts(row), rows)
-            return {'rev': rev, 'say': '' if not rows else f'{self.called(f)} ticked “{rows[0]["name"]}” for you both' if len(rows) == 1 else f'{self.called(f)} ticked {len(rows)} things for you both'}
+            on, off = [r for r in rows if not r['off']], [r for r in rows if r['off']]; say = lambda some, word: '' if not some else f'{word} “{some[0]["name"]}” for you both' if len(some) == 1 else f'{word} {len(some)} things for you both'
+            both = ', and '.join(filter(None, (say(on, 'ticked'), say(off, 'unticked')))); return {'rev': rev, 'say': f'{self.called(f)} {both}' if both else ''}
 
     # ---------------------------------------------------------------- for the page
     def page(self):
@@ -484,11 +574,11 @@ class Together:
                 state = {'me': 'stopped', 'them': 'left', 'no': 'no', 'gone': 'gone'}[ended] if ended else 'asked' if not told else 'away' if told['say'] == 'away' or self.kept_from(f, row['id']) else 'on'
                 fit = self.match(row['type'], facts, told.get('guide')) if state == 'on' else ''
                 rows = c.execute("SELECT * FROM friendsync_in WHERE link=? AND state IN ('done','wait','ask') ORDER BY n DESC", (id_,)).fetchall()
-                ticked, ask = (self.lines(row, facts, [r for r in rows if r['state'] == want]) for want in ('done', 'ask'))
+                done, ask = (self.lines(row, facts, [r for r in rows if r['state'] == want]) for want in ('done', 'ask')); ticked, gone = ([x for x in done if x['off'] is off] for off in (False, True))
                 if link.get('settle') and state == 'on' and row['type'] == 'games' and facts: settle.append(row['id'])
                 elif state == 'on' and row['type'] == 'games' and facts and any(r['state'] == 'wait' for r in rows) and not row['guide_state']: settle.append(row['id'])
                 links.append({'id': id_, 'item': link['item'] if row else None, 'type': link['type'], 'title': row['title'] if row else link['title'], 'friend': link['friend'], 'name': name, 'host': link['host'], 'state': state, 'fit': fit, 'site': (facts or {}).get('site', ''), 'mine': bool(facts), 'theirs': bool(told and told.get('guide')), 'shared': f is not None and bool((self.peers.snapshot_of(link['friend']) or {}).get('copies')) and bool(f.get('url')),
-                              'how': link.get('how', 'tick'), 'quiet': bool(link.get('quiet')), 'old': bool(link.get('old')), 'ticked': ticked[:200], 'many': len(ticked), 'ask': ask[:100], 'waits': sum(r['state'] == 'wait' for r in rows), 'began': link['at']})
+                              'how': link.get('how', 'tick'), 'quiet': bool(link.get('quiet')), 'old': bool(link.get('old')), 'ticked': ticked[:200], 'many': len(ticked), 'gone': gone[:200], 'gone_many': len(gone), 'ask': ask[:100], 'waits': sum(r['state'] == 'wait' for r in rows), 'began': link['at']})
             asked = [a for f in friends.values() for a in self.invites(c, f)]
         links.sort(key=lambda l: (l['state'] not in ('on', 'asked', 'away'), l['title'].lower()))
         return {'on': True, 'links': links, 'asked': asked, 'settle': settle, 'friends': [{'id': f['id'], 'name': self.called(f), 'ready': self.told(f['id']) is not None} for f in friends.values() if f.get('linked')]}
@@ -579,38 +669,49 @@ class Together:
             elif do == 'set':
                 if d.get('how') in ('tick', 'ask'):
                     link['how'] = d['how']
-                    if d['how'] == 'tick': c.execute("UPDATE friendsync_in SET state='wait' WHERE link=? AND state='ask'", (id_,))
+                    if d['how'] == 'tick':
+                        for r in c.execute("SELECT n,tick FROM friendsync_in WHERE link=? AND state='ask'", (id_,)).fetchall():  # what I said I'd done too isn't theirs to take away
+                            t = json.loads(r['tick']); c.execute('UPDATE friendsync_in SET state=? WHERE n=?', ('no' if t.get('off') and json.dumps(t['t'], ensure_ascii=False) in (link.get('yes') or []) else 'wait', r['n']))
                 if isinstance(d.get('quiet'), bool):
                     if link.get('quiet') and not d['quiet']: self.look(c, id_, link, True)
                     link['quiet'] = d['quiet']
                 if d.get('old') is True: link['old'], link['olddone'] = True, False
                 self.save(c, id_, link); self.waiting(c, id_, link)
             elif do == 'did':
-                rows = self.with_same(c, link, c.execute("SELECT * FROM friendsync_in WHERE link=? AND state='ask' ORDER BY n DESC", (id_,)).fetchall(), d.get('n'))
-                c.executemany('UPDATE friendsync_in SET state=? WHERE n=?', [('wait' if d.get('yes') is True else 'no', r['n']) for r in rows]); self.waiting(c, id_, link)
-            elif do == 'undo': self.undo(c, id_, link, d.get('n') if type(d.get('n')) is int else None)
+                rows = self.with_same(c, link, c.execute("SELECT * FROM friendsync_in WHERE link=? AND state='ask' ORDER BY n DESC", (id_,)).fetchall(), d.get('n'), d.get('off')); yes = d.get('yes') is True; theirs = self.theirs(c, id_, link)
+                for r in rows:
+                    t = json.loads(r['tick']); token = json.dumps(t['t'], ensure_ascii=False)
+                    if t.get('off') and not yes: theirs.pop(token, None)  # "I did do it": then it's mine
+                    elif not t.get('off') and yes: link['yes'] = [*(x for x in link.get('yes') or [] if x != token), token]
+                    c.execute('UPDATE friendsync_in SET state=? WHERE n=?', ('wait' if yes else 'no', r['n']))
+                link['theirs'] = theirs; self.save(c, id_, link); self.waiting(c, id_, link)
+            elif do == 'undo': self.undo(c, id_, link, d.get('n') if type(d.get('n')) is int else None, d.get('off') is True)
             else: raise ValueError('Unknown action')
         self.peers.wake.set()
 
-    def with_same(self, c, link, rows, n):
-        """All of them, or the one with this number and whatever is about the same thing."""
-        if type(n) is not int: return rows
+    def with_same(self, c, link, rows, n, off=None):
+        """All of them, or the one with this number and whatever is about the same thing. off: only what they unticked, or only what they ticked."""
+        if type(n) is not int: return [r for r in rows if type(off) is not bool or bool(json.loads(r['tick']).get('off')) is off]
         row = self.entry(c, link['item']); facts = self.facts(row) if row else None; one = next((self.about(facts, json.loads(r['tick'])) for r in rows if r['n'] == n), None)
         return [r for r in rows if one is not None and self.about(facts, json.loads(r['tick'])) == one]
 
-    def undo(self, c, id_, link, n):
-        rows = self.with_same(c, link, c.execute("SELECT * FROM friendsync_in WHERE link=? AND state='done' ORDER BY n DESC", (id_,)).fetchall(), n); row = self.entry(c, link['item'])
+    def undo(self, c, id_, link, n, off=False):
+        """Takes back what the friend ticked here, or puts back what they unticked. Only for me: they keep theirs the way it is."""
+        rows = self.with_same(c, link, c.execute("SELECT * FROM friendsync_in WHERE link=? AND state='done' ORDER BY n DESC", (id_,)).fetchall(), n, off); row = self.entry(c, link['item'])
         if not rows or not row: raise ValueError('There’s nothing to undo.')
-        facts = self.facts(row); storage = load(row['guide_state'], {}); off, gone, changed = set(link.get('off') or []), set(), False
+        facts = self.facts(row); storage = load(row['guide_state'], {}); off, known, theirs, changed, log = set(link.get('off') or []), dict(link.get('known') or {}), self.theirs(c, id_, link), False, lambda t, on: c.execute('INSERT INTO friendsync_log(item_id,tick,on_) VALUES(?,?,?)', (row['id'], json.dumps(t, ensure_ascii=False), on))
         for r in rows:
-            tick = json.loads(r['tick']); what, token = tick['t'], json.dumps(tick['t'], ensure_ascii=False); gone.add(token); off.add(token)
-            if row['type'] == 'movies': self.watched(c, row, 0, tick.get('before') or {}); row = self.entry(c, link['item'])
+            tick = json.loads(r['tick']); what, token = tick['t'], json.dumps(tick['t'], ensure_ascii=False); back = bool(tick.get('off')); held = 1 if back else None
+            if row['type'] == 'movies': self.watched(c, row, 0, tick.get('before') or {}) if not back else self.watched(c, row, 1, tick.get('after') or {}); row = self.entry(c, link['item'])
             elif isinstance(what, str):
-                if facts and facts['kind'] == 'shows' and any(e['id'] == what for e in facts['show']['episodes']): self.episode(c, row, what, False); row = self.entry(c, link['item'])
+                if facts and facts['kind'] == 'shows' and any(e['id'] == what for e in facts['show']['episodes']): self.episode(c, row, what, back); row = self.entry(c, link['item'])
             else:
-                storage = Marks.drop(storage, what); was = tick.get('was')
-                if type(was) in (int, float): storage = Marks.put(storage, what, was)[0]; gone.discard(token)
-                c.execute('INSERT INTO friendsync_log(item_id,tick,on_) VALUES(?,?,0)', (row['id'], r['tick'])); changed = True
+                was = tick.get('was'); storage = Marks.drop(storage, what); changed = True
+                if back or is_number(was): storage = Marks.put(storage, what, was or True, True)[0]; held = was if is_number(was) else 1
+                log({'t': what, 'v': was or True}, 1) if back else log(tick, 0)
+            theirs.pop(token, None)  # what is there now is there because I say so
+            if held is None: known.pop(token, None); off.add(token)
+            else: known[token] = held; off.discard(token)
             c.execute("UPDATE friendsync_in SET state='undone' WHERE n=?", (r['n'],))
         if changed: c.execute('UPDATE items SET guide_state=? WHERE id=?', (json.dumps(storage, ensure_ascii=False), row['id'])); link['settle'] = True
-        link.update(off=sorted(off), known={t: v for t, v in (link.get('known') or {}).items() if t not in gone}, theirs=[t for t in link.get('theirs') or [] if t not in gone]); self.save(c, id_, link)
+        link.update(off=sorted(off), known=known, theirs=theirs); self.save(c, id_, link)

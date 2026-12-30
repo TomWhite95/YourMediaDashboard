@@ -6,13 +6,16 @@
 const ownStatuses=()=>state.profile.statuses||[];
 // The seven usual ones and your own. In a library, the waiting list has the name that fits there.
 const statusFor=(name,type)=>name==='Wishlist'&&type?waitName(type):name;
-const allStatuses=type=>[...STATUSES.map(s=>statusFor(s,type)),...ownStatuses().map(s=>s.name)];
+// A library can come with words of its own, such as Sealed and Built for LEGO. Those take the place of the usual ones there.
+const libStatuses=type=>(type&&isOwn(type)?ownLib(type)?.statuses:null)||[];
+const everyStatus=()=>[...ownStatuses(),...(state.profile.own||[]).flatMap(l=>l.statuses||[])];
+const allStatuses=type=>libStatuses(type).length?[...libStatuses(type).map(s=>s.name),'Wishlist']:[...STATUSES.map(s=>statusFor(s,type)),...ownStatuses().map(s=>s.name)];
 const WAIT_WORDS=/^(wishlist|watchlist|reading list)$/;
 const DONE_WORDS=/^(completed|finished|read|watched|played)$/,BACKLOG_WORDS=/^(backlog|not started|unplayed|unread|unwatched|owned)$/,DROPPED_WORDS=/^(dropped|abandoned|did not finish|dnf)$/;
 // Which of the seven usual statuses this one counts as. hint: what a friend's dashboard says about a status of theirs.
 function statusBase(value,hint=''){
  const s=normalizedStatus(value);
- return DONE_WORDS.test(s)?'Completed':activeValues.has(s)?'In-Progress':BACKLOG_WORDS.test(s)?'Backlog':WAIT_WORDS.test(s)?'Wishlist':DROPPED_WORDS.test(s)?'Abandoned':STATUSES.find(x=>normalizedStatus(x)===s)||(STATUSES.includes(hint)?hint:'')||ownStatuses().find(o=>normalizedStatus(o.name)===s)?.like||'';
+ return DONE_WORDS.test(s)?'Completed':activeValues.has(s)?'In-Progress':BACKLOG_WORDS.test(s)?'Backlog':WAIT_WORDS.test(s)?'Wishlist':DROPPED_WORDS.test(s)?'Abandoned':STATUSES.find(x=>normalizedStatus(x)===s)||(STATUSES.includes(hint)?hint:'')||everyStatus().find(o=>normalizedStatus(o.name)===s)?.like||'';
 }
 const toneOf=(name,hint='')=>{const look=state.profile.status_look||{tones:{}};return look.tones[name]||look.tones[statusBase(name,hint)]||'grey'};
 function toneStyle(tone,style=state.profile.status_look?.style){const c=state.profile.tones?.[tone];const n=state.profile.night_tones?.[tone];return !c?'':style==='bold'?`background:${c[2]};color:#fff`:`background:${c[0]};color:${c[1]}`+(n?`;background:light-dark(${c[0]},${n[0]});color:light-dark(${c[1]},${n[1]})`:'')}

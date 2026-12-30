@@ -13,7 +13,7 @@ const ART_ASK={games:'Game name',movies:'Movie name',shows:'Show name',books:'Ti
 let artType='games';
 const TMDB_CREDIT='<span class="tmdb-credit"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" referrerpolicy="no-referrer"> This product uses the TMDB API but is not endorsed or certified by TMDB.</span>';
 function artMount(type){
- artType=type;
+ artType=type;for(const [k,s] of Object.entries(state.profile.services||{}))ART_SITES[k]??=s;
  for(const kind of type==='books'||isOwn(type)?['cover']:['cover','hero']){
   const input=$('#edit-'+kind);if(!input)continue;
   const box=document.createElement('div');box.className='art-box';
@@ -165,7 +165,7 @@ const guideArtTick=i=>i?.walkthrough_file?'':state.profile.steamgriddb
  ?'<label style="letter-spacing:0;margin:10px 0"><input type="checkbox" style="width:auto" id="guide-art-auto" checked> Add a wallpaper and logo from SteamGridDB</label>'
  :'<p class="small muted">Guides can arrive with their artwork already in place. Add a free SteamGridDB key in <button type="button" class="subtle-link" data-to-settings="art-keys">Settings</button> first.</p>';
 async function addGuideArt({id,name}){
- try{toast(await GuideArt.auto({id,name,csrf:state.csrf})?'Artwork added to the guide':'No exact match on SteamGridDB. Open the guide and press Find art.')}
+ try{toast(await GuideArt.auto({id,name,csrf:state.csrf})?'Artwork added to the guide':'No exact match on SteamGridDB. Open the guide and press Options, then Art and colours, then Find art.')}
  catch(e){toast('The guide is saved. Its artwork wasn’t added: '+e.message,true)}
 }
 function artKeySettings(){

@@ -49,6 +49,8 @@ Libraries for games, books, films and shows, with covers, ratings, an "up next" 
 
 **Episode guides.** For a show, a page with every episode, its date and a short description. Your home page shows how far you are and when the next one is due. See [Episode guides for TV](GUIDES.md#episode-guides-for-tv).
 
+**Don't know when you finished something?** The yearly rewind leaves out what has no date, and asks once. Press **No thanks** and it stops asking about those. You can still add dates at the bottom of the rewind.
+
 **Your own categories.** Put anything in as many as you like: Cosy, Co-op, Lent out. They show next to the status, in grey or a colour you pick, with an emoji of your own if you like. Show only one, hide one, or open **My categories**, where each has a page of its own with games, books, films and shows together. Friends see your statuses, but never your categories.
 
 **Select several.** It's behind **Filters** on a library page. Tick several entries, or all that are shown, and change their status, categories and dates in one go, with an **Undo**. For films and shows the dates can be **When it aired** and **When it finished airing**: each show, season or film is looked up, and what isn't found for certain keeps the date it has. **I don't know** empties the date, and your home page stops asking for it. Deleting several asks you to type `DELETE` first.
@@ -134,9 +136,9 @@ For shows, put seasons after the name, such as `1-5`, `season 3` or `all seasons
 
 > **⚠ This is experimental, so download a backup first.** It's new and may have bugs.
 
-Want to track board games, music or comics? Press **Add a library** in the menu.
+Want to track board games, LEGO, music or comics? Press **Add a library** in the menu.
 
-1. Start from board games, music, comics, anime, podcasts, or nothing at all.
+1. Start from board games, LEGO, music, comics, anime, podcasts, or nothing at all.
 2. Name it, and choose its emoji.
 3. Tick the fields you want and call them what you like, such as Director, Artist or Designer. Add up to ten more of your own.
 4. Choose where to look things up, or nowhere.
@@ -151,10 +153,13 @@ Want to track board games, music or comics? Press **Add a library** in the menu.
 | [AniList](https://anilist.co/) | Anime and manga | Nothing |
 | [TVmaze](https://www.tvmaze.com/) | Shows | Nothing |
 | [BoardGameGeek](https://boardgamegeek.com/) | Board games | Your own free token. They approve each application, which can take a while |
+| [Rebrickable](https://rebrickable.com/) | LEGO sets | Your own free key. Make a free account there, then open **Settings → API** |
 | [TMDB](https://www.themoviedb.org/) | Films | Your own free key |
 | [SteamGridDB](https://www.steamgriddb.com/) | Covers for games | Your own free key |
 
 It asks the one you chose while you type a name to add, or when you press a button, one thing at a time. They belong to other people and have rules of their own.
+
+**LEGO.** Type the number on the box, such as `75192`, and the set fills itself in: name, theme, year, pieces and picture. The name works too. It has statuses of its own: Sealed, Building, Built, On display and In bits. There's room for how many you have, what's missing, and whether you still have the box. Without a key you can fill everything in yourself. LEGO® is a trademark of the LEGO Group, which has nothing to do with this app.
 
 **Share it with a friend.** Friends don't get these until you say so. Tick the library for each one under **Settings → Friends**. They can look at it, with its covers and your own fields, but it doesn't become theirs. They need version 4.0 or later. Entries you marked private, money, quotes, reviews and links are never sent; notes only if you share your notes.
 

@@ -22,8 +22,8 @@ The installer appears in `build/`, next to its SHA-256 fingerprint.
 Change `VERSION` and push. When the tests are green, either draft a new release on GitHub with a matching tag (`v` and the version) and publish it, or push the tag yourself:
 
 ```
-git tag v6.1.0
-git push origin v6.1.0
+git tag v6.2.0
+git push origin v6.2.0
 ```
 
 [The release workflow](../.github/workflows/release.yml) runs the tests, and builds the installer on Windows, which takes a few minutes. It attaches the installer to the release you published, or to a new **draft** if there isn't one yet. Try a draft, then publish it.
@@ -107,9 +107,11 @@ python tests/test_sharing.py       # what each friend gets to see, and private e
 python tests/test_shelf.py         # statuses, categories, editing several at once, dates from Steam, JSON and ZIP
 python tests/test_rooms.py         # clubs, contests and personal challenges, with three linked dashboards
 python tests/test_together.py      # FriendSync: ticking things off with a friend, both ways
+python tests/test_services.py      # the LEGO library, and lookups described in a file, against a made-up Rebrickable
 python tests/test_voices.py        # voices people add, against a stand-in for GitHub
 python tests/test_icons.py         # icons in your own colours, and the shortcuts on a real Windows desktop
 node --test tests/moods.test.js     # What next?: how it chooses, and the prompt it writes
+node --test tests/back.test.js      # the Back button: closing what's open, and going to the page before
 node --test tests/titles.test.js    # finding guides: the same game under another title, and typing mistakes
 node --test tests/unlocks.test.js   # how the overlay hears of an unlock
 python tests/test_steam.py         # sign-in, import, undo and self-ticking guides, against a stand-in for Steam

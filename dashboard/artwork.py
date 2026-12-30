@@ -14,16 +14,16 @@ import json, os, re, secrets, urllib.error, urllib.request
 from datetime import datetime, timedelta
 from urllib.parse import quote, urlencode, urlsplit
 
-import covers as frames, lookup, ownlibs
+import covers as frames, lookup, ownlibs, services
 
 ART_CONFIG = None  # set by app.py to a file in the data folder
 SGDB, TMDB, BOOKS, TVMAZE = 'https://www.steamgriddb.com/api/v2', 'https://api.themoviedb.org/3', 'https://openlibrary.org', 'https://api.tvmaze.com'
-NAMES = {'steamgriddb': 'SteamGridDB', 'tmdb': 'TMDB', 'openlibrary': 'Open Library', 'wikipedia': 'Wikipedia', 'tvmaze': 'TVmaze', 'steam': 'Steam', 'musicbrainz': 'MusicBrainz', 'anime': 'AniList', 'manga': 'AniList', 'bgg': 'BoardGameGeek'}
-KEYED = ('steamgriddb', 'tmdb', 'bgg')
+NAMES = {'steamgriddb': 'SteamGridDB', 'tmdb': 'TMDB', 'openlibrary': 'Open Library', 'wikipedia': 'Wikipedia', 'tvmaze': 'TVmaze', 'steam': 'Steam', 'musicbrainz': 'MusicBrainz', 'anime': 'AniList', 'manga': 'AniList', 'bgg': 'BoardGameGeek', **{k: s['name'] for k, s in services.ALL.items()}}
+KEYED = ('steamgriddb', 'tmdb', 'bgg', *(k for k, s in services.ALL.items() if s.get('key')))
 SOURCES = {'games': ('steamgriddb', 'wikipedia'), 'movies': ('wikipedia', 'tmdb'), 'shows': ('tvmaze', 'wikipedia', 'tmdb'), 'books': ('openlibrary', 'wikipedia')}
 WALLPAPERS = {'games': ('steamgriddb',), 'movies': ('tmdb',), 'shows': ('tvmaze', 'tmdb'), 'books': ()}
 # Pictures may only come from these places. Open Library keeps its covers on archive.org.
-HOSTS = ('steamgriddb.com', 'image.tmdb.org', 'covers.openlibrary.org', 'archive.org', 'upload.wikimedia.org', 'thumb.wikimedia.org', 'static.tvmaze.com', 'shared.steamstatic.com', 'coverartarchive.org', 's4.anilist.co', 'cf.geekdo-images.com')
+HOSTS = ('steamgriddb.com', 'image.tmdb.org', 'covers.openlibrary.org', 'archive.org', 'upload.wikimedia.org', 'thumb.wikimedia.org', 'static.tvmaze.com', 'shared.steamstatic.com', 'coverartarchive.org', 's4.anilist.co', 'cf.geekdo-images.com', *(h for s in services.ALL.values() for h in s['pictures']))
 API_HOSTS = ('steamgriddb.com', 'api.themoviedb.org', 'openlibrary.org', 'api.tvmaze.com')
 MAX_IMAGE = 25 * 1024 * 1024
 AGENT = 'YourMediaDashboard/1.6 (self-hosted personal library)'
@@ -96,6 +96,7 @@ def save_key(source, key, check=True):
     if not check: pass
     elif source == 'steamgriddb': call(source, '/search/autocomplete/portal', key=key)
     elif source == 'bgg': ownlibs.find('bgg', 'Catan', key)
+    elif source in services.ALL: services.check(services.ALL[source], key)
     else: call(source, '/configuration', key=key)
     write_config({**config(), source + '_key': key})
 
@@ -215,6 +216,8 @@ def art_route(app, p, q, method):
     kind = q.get('type', ['games'])[0]; own = own_of(kind)
     if kind not in SOURCES and not own: raise ValueError('Unknown library')
     shape = q.get('shape', ['cover'])[0]
+    if p == '/api/art/key' and method in ('POST', 'DELETE') and (asked := q.get('source', [''])[0]) in ownlibs.KEYED and asked not in SOURCES.get(kind, ()):  # for a library of your own, which may not be there yet
+        save_key(asked, app.parse_body(10000).get('key', '')) if method == 'POST' else remove_key(asked); app.result({'configured': method == 'POST'}); return
     if own:
         if shape != 'cover': raise ValueError('Invalid artwork request')
         places = own_places(own); source = q.get('source', [''])[0] or next((s for s in places if s not in KEYED or key_for(s)), places[0])

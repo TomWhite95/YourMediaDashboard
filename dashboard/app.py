@@ -14,17 +14,17 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import again, artwork, bulk, clubs, covers, episodes, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, playsync, releases, retro, rooms, samples, savekit, learn, gamemap, mapping, remake, whereabouts, fairplay, undo, several, sharing, shelf, steam, theme, together, updates, voices
+import again, artwork, bulk, clubs, covers, episodes, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, services, playsync, releases, retro, rooms, samples, savekit, learn, gamemap, mapping, remake, whereabouts, fairplay, undo, several, sharing, shelf, steam, theme, together, updates, voices
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='6.1.0'
+VERSION='6.2.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
 PAGE_FILES=frozenset(re.findall(r'(?:src|href)="(/static/[\w-]+\.(?:js|css))[?"]',(STATIC/'index.html').read_text(encoding='utf-8')))  # what the sign-in page loads: the only files that anyone gets before signing in
 HOST=os.environ.get('MEDIA_HOST','127.0.0.1'); PORT=int(os.environ.get('MEDIA_PORT','8790')); PEER_PORT=int(os.environ.get('MEDIA_PEER_PORT','8791'))
 guides.HOME=f'http://127.0.0.1:{PORT}'
-artwork.ART_CONFIG=DATA/'art-config.json';steam.FILE=DATA/'steam.json';playsync.NEW_GAME=learn.arrived;playsync.FILE=DATA/'play-sync.json';learn.FOLDER=DATA/'play-learn';gamemap.FOLDER=DATA/'play-maps';whereabouts.FILE=DATA/'save-places.gz';fairplay.FILE=DATA/'anticheat.json';undo.FOLDER=DATA/'play-undo';retro.FILE=DATA/'retro.json';retro.CACHE=DATA/'retro-lists.json'  # none of them is ever part of a backup
+artwork.ART_CONFIG=DATA/'art-config.json';steam.FILE=DATA/'steam.json';playsync.NEW_GAME=learn.arrived;playsync.FILE=DATA/'play-sync.json';learn.FOLDER=DATA/'play-learn';services.KEEP=DATA/'services';gamemap.FOLDER=DATA/'play-maps';whereabouts.FILE=DATA/'save-places.gz';fairplay.FILE=DATA/'anticheat.json';undo.FOLDER=DATA/'play-undo';retro.FILE=DATA/'retro.json';retro.CACHE=DATA/'retro-lists.json'  # none of them is ever part of a backup
 PROFILE=Profile(DATA,STATIC/'icons')
 artwork.own_of=lambda kind:own_lib(kind) if ownlibs.ID.fullmatch(str(kind)) else None
 artwork.shape_of=lambda kind:covers.nearest(PROFILE.get()['covers'],kind)  # so a search on SteamGridDB asks for the size that is shown
@@ -337,20 +337,27 @@ def put_episodes(c,row,data,state,ids,on):
  c.execute('UPDATE items SET guide_state=? WHERE id=?',(json.dumps(episodes.tick(data,state,ids,on),ensure_ascii=False),row['id']))
  c.executemany('INSERT INTO episode_ticks(item_id,episode,ticked) VALUES(?,?,?)',[(row['id'],i,int(on)) for i in ids])
  with_episodes(c,c.execute('SELECT * FROM items WHERE id=?',(row['id'],)).fetchone())
+def from_own_save(row):
+ """What the save of a game says is done, as far as it's read. FriendSync never lets a friend take that away."""
+ try:
+  chart=playsync.guide_map(guide_file(row));said=playsync.look(row['id'],chart) if chart else None
+  return {*(i for i,v in ((said or {}).get('items') or {}).items() if v),*(i for b in undo.load(row['id'],row['title']) for i in b['ids'])}
+ except (OSError,ValueError,KeyError,TypeError):return set()
 def friend_episode(c,row,episode,on):
  """An episode that a friend ticked in a show we link, or that is taken back again."""
  data=episodes.read(guide_file(row).read_bytes());put_episodes(c,row,data,json.loads(row['guide_state'] or '{}'),[episode],on)
 def friend_watched(c,row,at,before=None):
- """A movie that a friend watched with me: finished, on that day unless there's a date already. Returns what it was. before: back to that."""
+ """A movie that a friend watched with me: finished, on that day unless there's a date already. Returns what it was.
+ before: back to that. With at as well, it's the other way round: finished again, the way it was."""
  attrs=json.loads(row['attrs'] or '{}');was={k:attrs.get(k) for k in ('status','completed_date')}
  if before is None:
   attrs['status']='Completed'
   if not str(attrs.get('completed_date') or '').strip() and at>1:attrs['completed_date']=datetime.fromtimestamp(at/1000).date().isoformat()
- elif like(attrs.get('status'))=='Completed':
+ elif bool(at)!=(like(attrs.get('status'))=='Completed'):
   for k in was:
    if before.get(k):attrs[k]=before[k]
    else:attrs.pop(k,None)
-  if not attrs.get('status'):attrs['status']='Backlog'
+  if not attrs.get('status'):attrs['status']='Completed' if at else 'Backlog'
  c.execute('UPDATE items SET attrs=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(json.dumps(attrs,ensure_ascii=False),row['id']));c.execute("INSERT INTO audit_log(event,item_id) VALUES('update',?)",(row['id'],))
  return was
 def ticks_since(c,row,storage,rev):
@@ -378,7 +385,7 @@ def renew_episodes(item_id):
   with_episodes(c,row);saved=c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone()
  return saved,new
 
-def art_keys():return {s:bool(artwork.key_for(s)) for s in artwork.KEYED}
+def art_keys():return {**{s:bool(artwork.key_for(s)) for s in artwork.KEYED},'services':{k:{'name':s['name'],'site':s['site'],'hint':s.get('hint',''),**({'keys':s['key']['page'],'where':s['key']['how']} if s.get('key') else {'note':'No key needed.'})} for k,s in services.ALL.items()}}
 ART_SLOT=re.compile(rb'(<script\b[^>]*\bid="hero-art-data"[^>]*>)(.*?)(</script>)',re.S)
 def ruled(item):
   with db() as c:row=c.execute('SELECT title FROM items WHERE id=?',(item,)).fetchone()
@@ -905,9 +912,13 @@ function report(){
    episodes_pct:episodes?clamp(episodes.done*100/episodes.total):null,
    ...(score?{gamerscore:score}:{}),
    ...(achievements!==null?{achievements}:{})}:null;
- parent.postMessage({kind:'your-media-dashboard-guide-progress-v1',storage:memory,progress,play:heard,adapterVersion:'5.1',provider:standard?'gamerscore-contract':(memory['media-dashboard-gamerscore-v1'] || memory.gamerscore)?'invalid-gamerscore-payload':alfa?'alfa':ats?'ats':lamb?'lamborghini':score?'generic-score':mode||'unknown'},'*');
+ parent.postMessage({kind:'your-media-dashboard-guide-progress-v1',storage:memory,progress,play:heard,wiped:Date.now()-emptied<120000,adapterVersion:'5.1',provider:standard?'gamerscore-contract':(memory['media-dashboard-gamerscore-v1'] || memory.gamerscore)?'invalid-gamerscore-payload':alfa?'alfa':ats?'ats':lamb?'lamborghini':score?'generic-score':mode||'unknown'},'*');
 }
 function queue(){clearTimeout(debounce);debounce=setTimeout(report,180)}
+// A guide that is emptied isn't somebody unticking a lot, and only the guide knows which. So the last press on something like Reset is noted.
+let emptied=0;const wipes=/\b(reset|restart|wipe|erase|start (?:again|over|fresh|anew)|new game|(?:clear|delete|remove|forget) (?:all|everything|my|the|progress|tracker|ticks))\b/i;
+addEventListener('click',e=>{const b=e.target?.closest?.('button,a,[role=button],[role=menuitem],input,label,summary');if(!b||b.matches('[data-art]'))return;
+ if(wipes.test([b.textContent,b.value,b.title,b.getAttribute('aria-label')].join(' ').slice(0,300))||/(^|[-_])(reset|wipe|rst)([-_]|$)/i.test([b.id,...Object.values(b.dataset)].join(' ').slice(0,200).replace(/ /g,'-')))emptied=Date.now()},true);
 window.MediaDashboardGamerscore=Object.freeze({
  publish(payload){
   try{memory['media-dashboard-gamerscore-v1']=JSON.stringify(payload);queue();return true}
@@ -935,8 +946,8 @@ window.guideStore={
   if(s){if(k in flips&&flips[k]!==s.on)memory[POPS]='"chosen"';else if(!memory[POPS])memory[POPS]='"start"';flips[k]=s.on}
   memory[k]=v;queue();
  },
- removeItem(k){delete memory[String(k)];queue()},
- clear(){for(const k of Object.keys(memory))delete memory[k];queue()},
+ removeItem(k){k=String(k);if(String(memory[k]??'').length>60)emptied=Date.now();delete memory[k];queue()},  // short ones are only guides trying out whether they can keep anything
+ clear(){for(const k of Object.keys(memory))delete memory[k];emptied=Date.now();queue()},
  key(n){return Object.keys(memory)[n]??null},
  get length(){return Object.keys(memory).length}
 };
@@ -1023,9 +1034,12 @@ def gamers_public_snapshot(path,name,achievements=True,leave_out=()):
  return {'name':name,'earned':round(earned,3),'possible':round(possible,3),'scored_games':scored,
          'completed_games':len(completed),'completions':completed,'achievements':achievements,'games':public_games}
 
+def every_status():
+ """The statuses somebody made, and those that come with a library of their own, such as Sealed and Built for LEGO."""
+ p=PROFILE.get();return [*p['statuses'],*(x for l in p['own'] for x in l.get('statuses') or ())]
 def like(status):
  """Which of the usual statuses this one counts as, or ''."""
- return shelf.base(status,PROFILE.get()['statuses'])
+ return shelf.base(status,every_status())
 
 def record_achievements(c,item_id,achievements,undated=False):
  already_tracking=c.execute('SELECT 1 FROM achievement_tracking WHERE item_id=?',(item_id,)).fetchone() is not None
@@ -1634,7 +1648,7 @@ def add_from_friend(fid,d):
  kind,title=entry.get('type'),str(entry.get('title') or '').strip()[:300]
  if kind not in PROFILE.get()['libraries'] or not title:raise ValueError('Switch that library on in Settings → You first.')
  status=str(d.get('status') or '')  # left out: Backlog for something new, unchanged for what I have
- if status and status not in (*shelf.STATUSES,*shelf.WAITING.values()) and status not in [s['name'] for s in PROFILE.get()['statuses']]:raise ValueError('Choose a status from the list.')
+ if status and status not in (*shelf.STATUSES,*shelf.WAITING.values()) and status not in [s['name'] for s in every_status()]:raise ValueError('Choose a status from the list.')
  wants=lambda k:d.get(k) is True
  # Hours and dates come along when it was done together. Their rating never does. Pages are the book's.
  take=(['creator','genre','year']+(['length'] if kind=='books' else []) if wants('details') else [])+(['platform'] if wants('platform') else [])+(['notes'] if wants('notes') else [])+(['length'] if wants('hours') and kind!='books' else [])+(['start_date','completed_date','stopped_date'] if wants('dates') else [])+(['scope','series_number'] if kind=='shows' else [])
@@ -1746,7 +1760,7 @@ def start_peers():
              avatar=PROFILE.avatar_bytes,copy=lambda f,i:None if kept_from(f,i) else guide_copy(i))
  CLUBS=clubs.Clubs(lambda k:json.loads(setting(k) or '{}'),lambda k,v:set_setting(k,json.dumps(v,ensure_ascii=False)),PEERS,lambda:PROFILE.display(),own_figures)
  ROOMS=rooms.Rooms(lambda k:json.loads(setting(k) or '{}'),lambda k,v:set_setting(k,json.dumps(v,ensure_ascii=False)),PEERS,lambda:PROFILE.display(),challenge_figures,lambda:[l for l in PROFILE.get()['own'] if not l.get('off')],friends_on=lambda:PROFILE.on('friends'))
- TOGETHER=together.Together(db,LOCK,PEERS,file=guide_file,slot=ART_SLOT,code=guide_code,kept_from=kept_from,episode=friend_episode,status=lambda row:json.loads(row['attrs'] or '{}').get('status') or '',watched=friend_watched,like=like,sample=samples.ids,on=lambda:PROFILE.on('friends'))
+ TOGETHER=together.Together(db,LOCK,PEERS,file=guide_file,slot=ART_SLOT,code=guide_code,kept_from=kept_from,episode=friend_episode,status=lambda row:json.loads(row['attrs'] or '{}').get('status') or '',watched=friend_watched,like=like,sample=samples.ids,on=lambda:PROFILE.on('friends'),from_save=from_own_save)
  PEERS.arrived=TOGETHER.arrived
  if PROFILE.on('friends'):PEERS.start(PEER_PORT)
 
@@ -2008,7 +2022,7 @@ class App(BaseHTTPRequestHandler):
      if row['type']=='shows':
       now=with_episodes(c,c.execute('SELECT * FROM items WHERE id=?',(item_id,)).fetchone());full=c.execute('SELECT attrs FROM items WHERE id=?',(item_id,)).fetchone()
       if now and now['finished'] and like(json.loads(full['attrs'] or '{}').get('status'))!='Completed':finished=now['episodes']['total']
-    if TOGETHER:TOGETHER.saved(item_id,data.get('mate'),played and playsync.first(item_id))
+    if TOGETHER:TOGETHER.saved(item_id,data.get('mate'),played and playsync.first(item_id),data.get('wiped') is True)
     if played:playsync.settled(item_id)
     self.result({'ok':True,**({'finished':finished} if finished else {})});return
    art_match=re.fullmatch(r'/api/items/(\d+)/guide-art',p)
@@ -2313,7 +2327,7 @@ class App(BaseHTTPRequestHandler):
          f'<button type="button" id="guide-look" hidden>Colours</button>{find_art}'
          '<p id="guide-note" role="status" hidden></p>'
          f'<iframe id="guide-frame" title="Guide for {title}" sandbox="allow-scripts allow-forms allow-downloads allow-modals" src="{html.escape(src,quote=True)}"></iframe>'
-         f'<script src="/static/guideart.js?v={VERSION}"></script><script src="/static/guidelinks.js?v={VERSION}"></script><script src="/static/autotick.js?v={VERSION}"></script>'
+         f'<script src="/static/back.js?v={VERSION}"></script><script src="/static/guideart.js?v={VERSION}"></script><script src="/static/guidelinks.js?v={VERSION}"></script><script src="/static/autotick.js?v={VERSION}"></script>'
          +(f'<script>AutoTick.set({json.dumps(site)},{json.dumps([a["id"] for a in follows["achievements"]]).replace("<",chr(92)+"u003c")},{json.dumps(live)})</script>' if follows else '')
          +f'<script src="/static/again.js?v={VERSION}"></script><script src="/static/guidebar.js?v={VERSION}"></script>'
          +(f'<script>let rev={tick_rev(item_id)};window.addEventListener("focus",async()=>{{try{{await pending.catch(()=>{{}});const r=await(await fetch("/api/episodes/rev/{item_id}",{{credentials:"same-origin"}})).json();if(r.rev>rev){{rev=r.rev;frame.src=frame.src}}}}catch{{}}}});'
@@ -2330,7 +2344,7 @@ class App(BaseHTTPRequestHandler):
          f'const findArt=()=>GuideArt.open({{...{art_script},onSaved:async()=>{{await pending.catch(()=>{{}});frame.src=frame.src;say("✓ Artwork added. It stays with this guide.")}}}});document.getElementById("find-art")?.addEventListener("click",findArt);window.addEventListener("message",event=>{{if(event.source===frame.contentWindow&&event.data?.kind==="your-media-dashboard-guide-find-art-v1"&&document.getElementById("find-art"))findArt()}});'
          f'let lastPayload="",pending=Promise.resolve();window.addEventListener("message",event=>{{'
          f'if(event.source!==frame.contentWindow || !event.data || event.data.kind!=="your-media-dashboard-guide-progress-v1")return;'
-         f'const recognised=Boolean(event.data.progress),score=event.data.progress?.gamerscore;const provider=event.data.provider||"unknown";const payload=JSON.stringify({{start:{started},storage:event.data.storage,progress:event.data.progress{",rev" if row["type"]=="shows" else ""}{",mate" if mated is not None else ""}{",...(event.data.play===true?{play:true}:{})" if chart else ""}}});'
+         f'const recognised=Boolean(event.data.progress),score=event.data.progress?.gamerscore;const provider=event.data.provider||"unknown";const payload=JSON.stringify({{start:{started},storage:event.data.storage,progress:event.data.progress{",rev" if row["type"]=="shows" else ""}{",mate" if mated is not None else ""}{",...(event.data.play===true?{play:true}:{})" if chart else ""}{",...(event.data.wiped===true?{wiped:true}:{})" if mated is not None else ""}}});'
          f'if(payload===lastPayload)return;lastPayload=payload;'
          f'pending=pending.catch(()=>{{}}).then(async()=>{{'
          f'const res=await fetch("/api/items/{item_id}/guide-progress",{{method:"POST",credentials:"same-origin",'
@@ -2581,7 +2595,7 @@ class App(BaseHTTPRequestHandler):
   """Edit or delete several entries at once."""
   undo=d.get('undo');ids=[u.get('id') for u in undo if isinstance(u,dict)] if isinstance(undo,list) else d.get('ids')
   if not isinstance(ids,list) or not ids or len(ids)>20000 or any(type(i) is not int for i in ids):raise ValueError('Choose at least one entry.')
-  own=PROFILE.get()['statuses'];known=known_days();rows=[];aired=d.get('aired') if isinstance(d.get('aired'),dict) and all(isinstance(x,dict) for x in d['aired'].values()) else {}  # looked up by the page, before it asks for the change
+  own=every_status();known=known_days();rows=[];aired=d.get('aired') if isinstance(d.get('aired'),dict) and all(isinstance(x,dict) for x in d['aired'].values()) else {}  # looked up by the page, before it asks for the change
   with LOCK,db() as c:
    c.execute('BEGIN IMMEDIATE')
    for i in dict.fromkeys(ids):
@@ -2784,9 +2798,11 @@ class App(BaseHTTPRequestHandler):
    return {'ok':True}
   if do=='undo':
    chart=playsync.guide_map(guide_file(row))
-   with LOCK,db() as c:
-    kept=json.loads(c.execute('SELECT guide_state FROM items WHERE id=?',(item_id,)).fetchone()[0] or '{}');fresh,many=undo.take_back(item_id,row['title'],kept,d.get('last') is True)
-    c.execute('UPDATE items SET guide_state=? WHERE id=?',(json.dumps(fresh,ensure_ascii=False),item_id))
+   with together.LOCK:
+    with LOCK,db() as c:
+     kept=json.loads(c.execute('SELECT guide_state FROM items WHERE id=?',(item_id,)).fetchone()[0] or '{}');fresh,many=undo.take_back(item_id,row['title'],kept,d.get('last') is True)
+     c.execute('UPDATE items SET guide_state=? WHERE id=?',(json.dumps(fresh,ensure_ascii=False),item_id))
+    if TOGETHER:TOGETHER.notice(item_id,meant=True)  # they were ticked wrongly, so a friend shouldn't keep them because of me
    playsync.turn_off(item_id);return {'undone':many}
   if do=='sent':mapping.sent(item_id);return {'ok':True}
   if do=='save':
@@ -3274,12 +3290,12 @@ class App(BaseHTTPRequestHandler):
   if part=='' and method=='GET':
    with db() as c:counts={r[0]:r[1] for r in c.execute("SELECT type,COUNT(*) FROM items WHERE type LIKE 'own-%' GROUP BY type")}
    self.result({'libraries':[{**l,'entries':counts.get(l['id'],0)} for l in PROFILE.get()['own']],'most':ownlibs.MOST,'fields':{k:{'label':v[0],'kind':v[1]} for k,v in ownlibs.FIELDS.items()},'presets':ownlibs.PRESETS,
-                'sources':[{'id':k,'name':v[0],'text':v[1],'key':ownlibs.KEYED.get(k,''),'ready':k not in ownlibs.KEYED or bool(artwork.key_for(k))} for k,v in ownlibs.SOURCES.items()]});return True
+                'sources':[{'id':k,'name':v[0],'text':v[1],'key':ownlibs.KEYED.get(k,''),'ready':k not in ownlibs.KEYED or bool(artwork.key_for(k)),'how':(services.ALL.get(k) or {}).get('key',{}).get('how','')} for k,v in ownlibs.SOURCES.items()]});return True
   if part in ('find','facts') and method=='GET':
    lib=own_lib(q.get('lib',[''])[0])
    if not lib:raise ValueError('That library is gone. Reload the page.')
    if part=='facts':self.result({'attrs':ownlibs.fitted(lib,ownlibs.facts(q.get('id',[''])[0]))});return True
-   self.result({'found':[{**r,'attrs':ownlibs.fitted(lib,r['attrs']),'cover':r['cover'] if artwork.allowed(r['cover']) else '','thumb':r['thumb'] if artwork.allowed(r['thumb']) else ''} for r in ownlibs.find(lib['source'],q.get('q',[''])[0],artwork.key_for(lib['source']),lib['one'])]});return True
+   self.result({'found':[{**r,'attrs':ownlibs.fitted(lib,r['attrs']),'cover':r['cover'] if artwork.allowed(r['cover']) else '','thumb':r['thumb'] if artwork.allowed(r['thumb']) else ''} for r in ownlibs.find(lib['source'],q.get('q',[''])[0],artwork.key_for(lib['source']),lib['one'])],'same':ownlibs.same_by(lib)});return True
   if method!='POST':return False
   d=self.parse_body(60000);libs=PROFILE.get()['own'];lib=own_lib(d.get('id'))
   if part=='build':

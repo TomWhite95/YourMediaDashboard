@@ -4,13 +4,14 @@ A library is a name, a set of fields, and a place to look things up. Its entries
 its id (own-…) as their type. Friends get one only when it is ticked for them; see to_share and received. Nothing is imported into them, and they
 have no guides.
 
-Places to look are asked only when somebody presses a button, one request at a time, and never more than about one a second.
+Places to look are asked while somebody types a name to add, or when they press a button, one request at a time, and never more than about
+one a second. The newer ones are described in files of their own: see services.py.
 """
 import json, re, secrets, threading, time, urllib.error, urllib.request
 import xml.etree.ElementTree as xml
 from urllib.parse import quote, urlencode
 
-import covers, lookup
+import covers, lookup, services, shelf
 
 ID = re.compile(r'own-[a-z0-9]{4,16}')
 MOST, MOST_EXTRA = 12, 10
@@ -22,6 +23,9 @@ FIELDS = {'creator': ('Made by', 'text'), 'genre': ('Genre', 'text'), 'platform'
 PRESETS = {
     'board': {'label': 'Board games', 'name': 'Board games', 'one': 'Board game', 'icon': '🎲', 'source': 'wikipedia', 'shape': 'square', 'unit': 'plays',
               'fields': {'creator': 'Designer', 'genre': 'Category', 'year': 'Year', 'length': 'Times played', 'ownership': 'Ownership'}, 'extra': [('Players', 'text'), ('Playing time (minutes)', 'number')]},
+    'lego': {'label': 'LEGO', 'name': 'LEGO', 'one': 'LEGO set', 'icon': '🧱', 'source': 'rebrickable', 'shape': 'square', 'fit': 'blur', 'unit': 'pieces',
+             'fields': {'genre': 'Theme', 'year': 'Year', 'length': 'Pieces', 'cost': 'Money spent'}, 'extra': [('Set number', 'text'), ('How many I have', 'number'), ('Box and instructions', 'text'), ('Missing pieces', 'textarea')],
+             'statuses': [{'name': 'Sealed', 'like': 'Backlog'}, {'name': 'Building', 'like': 'In-Progress'}, {'name': 'Built', 'like': 'Completed'}, {'name': 'On display', 'like': 'Completed'}, {'name': 'In bits', 'like': 'On Hold'}]},
     'music': {'label': 'Music', 'name': 'Music', 'one': 'Album', 'icon': '🎵', 'source': 'musicbrainz', 'shape': 'square', 'unit': 'tracks',
               'fields': {'creator': 'Artist', 'genre': 'Genre', 'platform': 'Format', 'year': 'Release year', 'length': 'Tracks', 'review': 'Brief review'}, 'extra': [('Favourite track', 'text')]},
     'comics': {'label': 'Comics', 'name': 'Comics', 'one': 'Comic', 'icon': '💬', 'source': 'openlibrary', 'shape': 'poster', 'unit': 'pages',
@@ -38,6 +42,8 @@ SOURCES = {
     'tvmaze': ('TVmaze', 'TV shows. No key needed.'), 'bgg': ('BoardGameGeek', 'Designer, players, playing time and cover. Needs a free token of your own.'),
     'tmdb': ('TMDB', 'Films. Needs your free key.'), 'steamgriddb': ('SteamGridDB', 'Covers for games. Needs your free key.')}
 KEYED = {'bgg': 'https://boardgamegeek.com/applications', 'tmdb': 'https://www.themoviedb.org/settings/api', 'steamgriddb': 'https://www.steamgriddb.com/profile/preferences/api'}
+SOURCES |= {k: (s['name'], s['about']) for k, s in services.ALL.items()}; KEYED |= {k: s['key']['page'] for k, s in services.ALL.items() if s.get('key')}
+MOST_STATUSES = 10
 AGENT = 'YourMediaDashboard/4.0 ( https://github.com/TomWhite95/YourMediaDashboard )'  # MusicBrainz asks for a name and an address
 
 
@@ -62,7 +68,8 @@ def clean_one(raw, kept_id=''):
         if not e['key']: e['key'] = f'extra_{number}'; number += 1
     return {'id': kept_id or (raw.get('id') if isinstance(raw.get('id'), str) and ID.fullmatch(raw['id']) else 'own-' + secrets.token_hex(4)), 'name': name, 'one': one, 'icon': label_of(raw.get('icon'), 8) or '✨',
             'fields': {k: label_of(chosen[k], 40) or FIELDS[k][0] for k in FIELDS if k in chosen}, 'extra': extra, 'next': number, 'unit': label_of(raw.get('unit'), 16) or 'hours',
-            'source': raw.get('source') if raw.get('source') in SOURCES else 'none', 'rotation': raw.get('rotation') is not False, 'off': raw.get('off') is True}
+            'source': raw.get('source') if raw.get('source') in SOURCES else 'none', 'rotation': raw.get('rotation') is not False, 'off': raw.get('off') is True,
+            **({'statuses': own} if (own := shelf.clean(raw.get('statuses'))[:MOST_STATUSES]) else {})}  # words of its own for how far something is, such as Sealed and Built
 
 
 def clean(raw):
@@ -238,6 +245,7 @@ def find(source, q, key='', hint=''):
     if not q: raise ValueError('Enter a title first.')
     if source in KEYED and not key: raise ValueError(f'Add your free key for {SOURCES[source][0]} first.')
     if source == 'wikipedia': return wikipedia(q, hint)
+    if source in services.ALL: return services.find(services.ALL[source], q, key)
     if source not in FINDERS: raise ValueError('This library has nowhere to look things up. Choose a place in its settings.')
     return [r for r in FINDERS[source](q, key) if r['title']]
 
@@ -256,8 +264,20 @@ def facts(item):
 
 
 def fitted(lib, attrs):
-    """What a source found, under this library's own fields. 'players' and 'minutes' go to extra fields that are called something like it."""
+    """What a source found, under this library's own fields. 'players', 'minutes' and what a service adds go to extra fields that are called something like it."""
     out = {k: v for k, v in attrs.items() if k in lib['fields']}
     for key, words in (('players', r'\bplayers?\b'), ('minutes', r'playing time|\bminutes\b')):
         if attrs.get(key) and (field := next((e for e in lib['extra'] if re.search(words, e['label'], re.I)), None)): out[field['key']] = attrs[key]
+    for key in (services.ALL.get(lib['source']) or {}).get('extra', {}):
+        if attrs.get(key) and (field := field_for(lib, key)): out[field] = attrs[key]
     return out
+
+
+def field_for(lib, key):
+    """The field of this library that holds one of the extra boxes of its service, or ''."""
+    names = (services.ALL.get(lib['source']) or {}).get('extra', {}).get(key) or (); return next((e['key'] for e in lib['extra'] if any(n in e['label'].lower() for n in names)), '')
+
+
+def same_by(lib):
+    """The field that tells whether you have something already, when a name isn't enough: there are several Millennium Falcons."""
+    return field_for(lib, (services.ALL.get(lib['source']) or {}).get('same') or '')

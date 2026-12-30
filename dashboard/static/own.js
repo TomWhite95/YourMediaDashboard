@@ -27,7 +27,7 @@ const ownNote=()=>`<p class="own-tag"><i class="fit fit-off">Experimental</i> A 
 
 // ------------------------------------------------------------------ making one
 let ownKit=null,lib=null;
-const freshLib=(k='blank')=>{const p=ownKit.presets[k];return {preset:k,id:'',name:p.name,one:p.one,icon:p.icon,unit:p.unit,source:p.source,fields:{...p.fields},extra:p.extra.map(([label,kind])=>({key:'',label,kind})),rotation:true,shape:p.shape,fit:'crop'}};
+const freshLib=(k='blank')=>{const p=ownKit.presets[k];return {preset:k,id:'',name:p.name,one:p.one,icon:p.icon,unit:p.unit,source:p.source,fields:{...p.fields},extra:p.extra.map(([label,kind])=>({key:'',label,kind})),rotation:true,shape:p.shape,fit:p.fit||'crop',statuses:p.statuses||[]}};
 async function loadOwnKit(){try{ownKit=await api('/own')}catch(e){ownKit={error:e.message}}if(state.page==='new-library')render()}
 function newLibraryPage(){
  const editing=Boolean(lib?.id),top=heading(editing?'Library settings':'Add a library',editing?`Change ${names[lib.id]||lib.name}. Hiding a field keeps what’s in it.`:'Want to track something else? Board games? Music? Comics? Make your own library.','✦ — EXPERIMENTAL —');
@@ -39,21 +39,22 @@ function newLibraryPage(){
  ${!editing&&own.length?`<section class="panel make-part"><h2>Your own libraries</h2>${ownLibList(own)}</section>`:''}
  ${!editing&&own.length>=k.most?`<p>You have the most there can be: ${k.most}.</p>`:`<div id="own-lib">
  ${editing?'':`<section class="panel make-part"><h2>1. What is it for?</h2><div class="where-tabs" role="radiogroup" aria-label="Start from">${Object.entries(k.presets).map(([id,p])=>`<label><input type="radio" name="lib-preset" value="${id}" ${lib.preset===id?'checked':''}><span>${p.icon} ${H(p.label)}</span></label>`).join('')}</div><p class="small muted">This only fills in the rest. Change anything you like.</p></section>`}
- <section class="panel make-part"><h2>${editing?'':'2. '}Name</h2><div class="make-row"><div class="form-field"><label for="lib-name">The library</label><input id="lib-name" data-lib="name" maxlength="30" value="${H(lib.name)}" placeholder="Board games"></div><div class="form-field"><label for="lib-one">One of them is called</label><input id="lib-one" data-lib="one" maxlength="30" value="${H(lib.one)}" placeholder="Board game"></div><div class="form-field own-icon"><label for="lib-icon">Emoji</label><input id="lib-icon" data-lib="icon" maxlength="8" value="${H(lib.icon)}"></div></div></section>
+ <section class="panel make-part"><h2>${editing?'':'2. '}Name</h2><div class="make-row"><div class="form-field"><label for="lib-name">The library</label><input id="lib-name" data-lib="name" maxlength="30" value="${H(lib.name)}" placeholder="Board games"></div><div class="form-field"><label for="lib-one">One of them is called</label><input id="lib-one" data-lib="one" maxlength="30" value="${H(lib.one)}" placeholder="Board game"></div><div class="form-field own-icon"><label for="lib-icon">Emoji</label><input id="lib-icon" data-lib="icon" maxlength="8" value="${H(lib.icon)}"></div></div>${lib.statuses?.length?`<p class="small muted">It has statuses of its own: ${lib.statuses.map(x=>H(x.name)).join(', ')}, and Wishlist.</p>`:''}</section>
  <section class="panel make-part"><h2>${editing?'':'3. '}What to write down</h2><p>Tick what you want, and call it what you like: Director, Artist, Designer… Title, status, your categories, rating, dates, notes and a cover are always there.</p><ul class="own-fields">${Object.entries(k.fields).map(([key,v])=>field(key,v)).join('')}</ul>
  <p class="tick-title">Fields of your own</p>${lib.extra.length?`<ul class="own-fields own-extra">${lib.extra.map((e,n)=>`<li class="own-field"><input data-lib-extra="${n}" maxlength="40" value="${H(e.label)}" aria-label="Field name"><select data-lib-kind="${n}" aria-label="What goes in">${Object.entries({text:'Text',number:'Number',date:'Date',textarea:'Long text'}).map(([v,l])=>`<option value="${v}" ${e.kind===v?'selected':''}>${l}</option>`).join('')}</select><button type="button" class="subtle-link" data-lib-drop="${n}" aria-label="Remove ${H(e.label||'field')}">Remove</button></li>`).join('')}</ul>`:''}${lib.extra.length<10?'<button type="button" class="button button-outline" data-lib-more>'+mark('plus')+' Add a field</button>':''}</section>
- <section class="panel make-part"><h2>${editing?'':'4. '}Where to look things up</h2><p>When you add something, a button fetches its details and cover from here. It only asks when you press it.</p><div class="guide-cards own-sources" role="radiogroup" aria-label="Where to look">${k.sources.map(s=>`<label class="guide-card"><input type="radio" name="lib-source" value="${s.id}" ${lib.source===s.id?'checked':''}><b>${H(s.name)}</b><span>${H(s.text)}</span></label>`).join('')}</div>${ownKeyBox()}
+ <section class="panel make-part"><h2>${editing?'':'4. '}Where to look things up</h2><p>When you add something and type its name, it’s looked up here, one question at a time.</p><div class="guide-cards own-sources" role="radiogroup" aria-label="Where to look">${k.sources.map(s=>`<label class="guide-card"><input type="radio" name="lib-source" value="${s.id}" ${lib.source===s.id?'checked':''}><b>${H(s.name)}</b><span>${H(s.text)}</span></label>`).join('')}</div>${ownKeyBox()}
  <p class="small muted">These sites belong to other people and have rules of their own. Look things up one at a time. Sites that notice too much traffic can block you.</p></section>
  <section class="panel make-part"><h2>${editing?'':'5. '}On your dashboard</h2><label class="tick"><input type="checkbox" id="lib-rotation" ${lib.rotation?'checked':''}><span><b>Add it to Current Rotation.</b> A row on your home page with what’s In-Progress.</span></label>
  ${editing?'<p class="small muted">The shape of its covers is under <button type="button" class="subtle-link" data-to-settings="look">Settings → Look</button>, Cover size and fit.</p>':`<label class="import-type">Covers <select id="lib-shape">${Object.entries(COVER_SHAPES).map(([v,[n,t]])=>`<option value="${v}" ${lib.shape===v?'selected':''}>${n} (${t.split('.')[0]})</option>`).join('')}</select></label>`}</section>
  <div class="field-error" id="lib-error" role="alert"></div><div class="make-actions">${editing?`<button type="button" class="button button-primary" data-lib-save>Save changes</button><button type="button" class="button button-outline" data-to="${lib.id}">Cancel</button>`:'<button type="button" class="button button-primary" data-lib-commit>Build my library…</button>'}</div></div>`}`;
 }
 function ownKeyBox(){
- const s=ownKit.sources.find(x=>x.id===lib.source);if(!s?.key||s.ready)return '';
- return `<form id="lib-key" class="own-key"><p><b>${H(s.name)} needs a free ${s.id==='bgg'?'token':'key'} of your own.</b> ${s.id==='bgg'?'Register an application there, wait until they approve it, and make a token for it.':'Sign in there and make one.'} ${ext(s.key,'Open the page')}</p><div class="inline-form"><input type="password" name="key" autocomplete="off" spellcheck="false" required aria-label="${H(s.name)} ${s.id==='bgg'?'token':'key'}"><button class="button button-outline" type="submit">Connect</button></div><div class="field-error" role="alert"></div><p class="small muted">It’s kept on this PC and sent only to ${H(s.name)}. You can add it later too.</p></form>`;
+ const s=ownKit.sources.find(x=>x.id===lib.source);if(!s?.key)return '';
+ if(s.ready&&!lib.newKey)return `<p class="small">✓ ${H(s.name)} is connected. <button type="button" class="subtle-link" data-lib-key>Use another ${s.id==='bgg'?'token':'key'}</button></p>`;
+ return `<form id="lib-key" class="own-key"><p><b>${H(s.name)} needs a free ${s.id==='bgg'?'token':'key'} of your own.</b> ${s.id==='bgg'?'Register an application there, wait until they approve it, and make a token for it.':H(s.how||'Sign in there and make one.')} ${ext(s.key,'Open the page')}</p><div class="inline-form"><input type="password" name="key" autocomplete="off" spellcheck="false" required aria-label="${H(s.name)} ${s.id==='bgg'?'token':'key'}"><button class="button button-outline" type="submit">Connect</button></div><div class="field-error" role="alert"></div><p class="small muted">It’s kept on this PC and sent only to ${H(s.name)}. You can add it later too.</p></form>`;
 }
 const ownLibList=own=>`<ul class="own-libs">${own.map(l=>`<li><span aria-hidden="true">${H(l.icon)}</span><div><b>${H(l.name)}</b><small>${l.off?'Switched off. Nothing is deleted':entries(l.entries??totals(l.id).length)}</small></div><button type="button" class="button button-outline" data-own-edit="${l.id}">Settings</button><button type="button" class="button button-outline" data-own-off="${l.id}">${l.off?'Switch on':'Switch off'}</button><button type="button" class="button button-danger" data-own-delete="${l.id}">Delete</button></li>`).join('')}</ul>`;
-const ownSettings=()=>`<p class="small muted"><i class="fit fit-off">Experimental</i> New, and may have bugs.</p>${(state.profile.own||[]).length?ownLibList(state.profile.own):'<p class="small muted">Board games, music, comics: make a library for anything.</p>'}<button type="button" class="button button-outline" data-to="new-library">${mark('plus')} Add a library</button>`;
+const ownSettings=()=>`<p class="small muted"><i class="fit fit-off">Experimental</i> New, and may have bugs.</p>${(state.profile.own||[]).length?ownLibList(state.profile.own):'<p class="small muted">Board games, LEGO, music, comics: make a library for anything.</p>'}<button type="button" class="button button-outline" data-to="new-library">${mark('plus')} Add a library</button>`;
 
 // The last step: the warning once more, a backup on offer, and the word itself.
 function ownCommit(){
@@ -64,7 +65,7 @@ function ownCommit(){
  <form id="lib-confirm"><label for="lib-word">Type <b>CONFIRM</b> to build it</label><input id="lib-word" name="word" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="field-error" role="alert"></div><div class="modal-footer"><div></div><div class="right-actions"><button type="button" class="button button-outline" data-close="1">Cancel</button><button type="submit" class="button button-primary" disabled>Build it</button></div></div></form></div>`);
  $('#lib-word').focus();
 }
-const ownBody=()=>({name:lib.name.trim(),one:lib.one.trim()||lib.name.trim(),icon:lib.icon.trim(),unit:lib.unit.trim(),source:lib.source,fields:lib.fields,extra:lib.extra.filter(e=>e.label.trim()),rotation:lib.rotation});
+const ownBody=()=>({name:lib.name.trim(),one:lib.one.trim()||lib.name.trim(),icon:lib.icon.trim(),unit:lib.unit.trim(),source:lib.source,...(lib.statuses?.length?{statuses:lib.statuses}:{}),fields:lib.fields,extra:lib.extra.filter(e=>e.label.trim()),rotation:lib.rotation});
 async function ownChanged(r){applyProfile(r.profile);takeItems(await api('/items'));ownKit=null}
 document.addEventListener('input',e=>{
  const t=e.target;if(t.id==='lib-word'){t.form.querySelector('[type=submit]').disabled=t.value.trim()!=='CONFIRM';return}
@@ -82,7 +83,7 @@ document.addEventListener('submit',e=>{
  const f=e.target;if(f.id!=='lib-confirm'&&f.id!=='lib-key')return;e.preventDefault();const say=f.querySelector('.field-error');say.textContent='';
  const b=f.querySelector('[type=submit]');b.disabled=true;
  (async()=>{
-  if(f.id==='lib-key'){await api(`/art/key?type=${lib.source==='tmdb'?'movies':'games'}&source=${lib.source}`,{method:'POST',body:JSON.stringify({key:f.key.value})});ownKit.sources.find(s=>s.id===lib.source).ready=true;state.profile[lib.source]=true;render();toast('Connected');return}
+  if(f.id==='lib-key'){await api(`/art/key?type=${lib.source==='tmdb'?'movies':'games'}&source=${lib.source}`,{method:'POST',body:JSON.stringify({key:f.key.value})});lib.newKey=false;ownKit.sources.find(s=>s.id===lib.source).ready=true;state.profile[lib.source]=true;render();toast('Connected');return}
   const r=await api('/own/build',{method:'POST',body:JSON.stringify({confirm:f.word.value.trim(),library:{...ownBody(),cover:{shape:lib.shape,fit:lib.shape==='poster'?'stretch':lib.fit}}})});
   closeModal();lib=null;await ownChanged(r);navigate(r.id);toast('Your library is ready');
  })().catch(x=>{say.textContent=x.message}).finally(()=>{if(b.isConnected)b.disabled=false});
@@ -91,6 +92,7 @@ document.addEventListener('click',e=>{
  const hit=s=>e.target.closest?.(s);let b;
  if(hit('[data-lib-commit]'))ownCommit();
  else if(hit('[data-lib-backup]')){window.location.href='/api/backup';$('#lib-backed').textContent='Your browser is downloading it. Wait until it’s done.'}
+ else if(hit('[data-lib-key]')){lib.newKey=true;const y=scrollY;render();window.scrollTo({top:y});$('#lib-key input')?.focus({preventScroll:true})}
  else if(hit('[data-lib-more]')){lib.extra.push({key:'',label:'',kind:'text'});const y=scrollY;render();window.scrollTo({top:y});$(`[data-lib-extra="${lib.extra.length-1}"]`)?.focus({preventScroll:true})}
  else if(b=hit('[data-lib-drop]')){const x=lib.extra[+b.dataset.libDrop];if(lib.id&&x.key&&!confirm(`Remove “${x.label}”? What you wrote in it is no longer shown.`))return;lib.extra.splice(+b.dataset.libDrop,1);const y=scrollY;render();window.scrollTo({top:y})}
  else if(b=hit('[data-lib-save]'))busyButton(b,async()=>{$('#lib-error').textContent='';try{const id=lib.id,r=await api('/own/change',{method:'POST',body:JSON.stringify({id,library:ownBody()})});lib=null;await ownChanged(r);navigate(id);toast('Changes saved')}catch(x){const s=$('#lib-error');if(s)s.textContent=x.message}});
@@ -100,8 +102,9 @@ document.addEventListener('click',e=>{
 });
 
 // ------------------------------------------------------------------ filling in an entry
-const ownLookupBox=type=>{const s=ownLib(type)?.source;return !s||s==='none'?'':`<div class="lookup"><button type="button" class="button button-outline" id="lookup-go">Fill in from ${H(OWN_PLACES[s])}</button><div id="lookup-list" class="art-games" hidden></div><p class="art-note" id="lookup-note" role="status"></p></div>`};
+const ownLookupBox=type=>{const s=ownLib(type)?.source;return !s||s==='none'?'':`<div class="lookup"><button type="button" class="button button-outline" id="lookup-go">Fill in from ${H(ownPlace(s))}</button><div id="lookup-list" class="art-games" hidden></div><p class="art-note" id="lookup-note" role="status"></p></div>`};
 const OWN_PLACES={wikipedia:'Wikipedia',musicbrainz:'MusicBrainz',openlibrary:'Open Library',anime:'AniList',manga:'AniList',tvmaze:'TVmaze',bgg:'BoardGameGeek',tmdb:'TMDB',steamgriddb:'SteamGridDB'};
+const ownPlace=s=>OWN_PLACES[s]||state.profile.services?.[s]?.name||'';
 function ownLookupMount(type){
  const go=$('#lookup-go'),title=$('#edit-title'),list=$('#lookup-list'),note=$('#lookup-note'),source=ownLib(type)?.source;if(!go)return;
  if(source==='steamgriddb'){go.closest('.lookup').remove();return}  // pictures only: those are under Pictures
@@ -116,14 +119,14 @@ function ownLookupMount(type){
    const input=$('#edit-cover'),box=input?.parentElement.querySelector('.art-box'),now=input?.files[0];let art='';
    if(box&&(!now||now===cover)){
     if(cover){input.value='';artChosen(box,null);cover=null}
-    if(hit.cover)try{artType=type;const file=await artFile(hit.cover,'cover',source);if(mine!==ticket||!go.isConnected)return;artPut(box,'cover',file,`From ${OWN_PLACES[source]}. Save the entry to keep it.`,true);cover=input.files[0];art=' The cover is in place too.'}catch{art=' Its cover couldn’t be fetched.'}
+    if(hit.cover)try{artType=type;const file=await artFile(hit.cover,'cover',source);if(mine!==ticket||!go.isConnected)return;artPut(box,'cover',file,`From ${ownPlace(source)}. Save the entry to keep it.`,true);cover=input.files[0];art=' The cover is in place too.'}catch{art=' Its cover couldn’t be fetched.'}
    }
    say((did.length?`Filled in ${did.join(', ')}.`:'It had nothing to add to what you have.')+art+' Check it, then save.');entrySync();
   }catch(e){if(mine===ticket)say(e.message,true)}
  };
  go.addEventListener('click',async()=>{
   if(!title.value.trim()){say('Type a title first.',true);title.focus();return}
-  const mine=++ticket;list.replaceChildren();list.hidden=true;say(`Asking ${OWN_PLACES[source]}…`);go.disabled=true;
+  const mine=++ticket;list.replaceChildren();list.hidden=true;say(`Asking ${ownPlace(source)}…`);go.disabled=true;
   try{
    const {found}=await api('/own/find?'+new URLSearchParams({lib:type,q:title.value}));if(mine!==ticket||!go.isConnected)return;
    if(!found.length){say('Nothing found. Check the spelling, or fill it in yourself.');return}

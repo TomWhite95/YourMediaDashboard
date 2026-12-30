@@ -87,15 +87,74 @@ class Games(Pair):
         for _ in range(3): self.sync()
         self.assertEqual([self.sql(d, 'SELECT * FROM friendsync_out') for d in (self.a, self.b)], [[], []]); self.assertEqual((self.of(self.a, l)['many'], self.of(self.b, l)['many']), (1, 2))   # and nothing goes round in circles
 
-    def test_medals_only_go_up(self):
+    def test_medals(self):
         a, b, l = self.both(); self.ticks(self.b, b, 'pair-m1-secret', list_='grades', value=2); self.sync(); self.opened(self.a, a); self.assertEqual(self.kept(self.a, a)['grades'], {'pair-m1-secret': 2})
-        self.ticks(self.a, a, 'pair-m1-secret', list_='grades', value=3); self.sync(); self.assertEqual(self.kept(self.b, b)['grades'], {'pair-m1-secret': 3}); self.opened(self.b, b); self.ticks(self.a, a, 'pair-m1-secret', list_='grades', value=1); self.sync(); self.assertEqual(self.kept(self.b, b)['grades'], {'pair-m1-secret': 3})
-        n = self.of(self.b, l)['ticked'][0]['n']; self.b.api('/friendsync', {'do': 'undo', 'id': l, 'n': n}); self.assertEqual(self.kept(self.b, b)['grades'], {'pair-m1-secret': 2})                          # back to what it was
+        self.ticks(self.a, a, 'pair-m1-secret', list_='grades', value=3); self.sync(); self.assertEqual(self.kept(self.b, b)['grades'], {'pair-m1-secret': 3}); n = self.of(self.b, l)['ticked'][0]['n']; self.b.api('/friendsync', {'do': 'undo', 'id': l, 'n': n}); self.assertEqual(self.kept(self.b, b)['grades'], {'pair-m1-secret': 2})   # back to what it was
 
-    def test_unticking_is_your_own(self):
-        a, b, l = self.both(); self.ticks(self.a, a, 'pair-m1-secret', 'pair-m2-secret'); self.sync(); self.opened(self.b, b); self.ticks(self.b, b, 'pair-m1-secret', on=False); self.sync(); self.assertEqual(set(self.kept(self.a, a)['ticks']), {'pair-m1-secret', 'pair-m2-secret'})
-        self.ticks(self.a, a, 'pair-m1-secret', on=False); self.sync(); self.ticks(self.a, a, 'pair-m1-secret'); self.sync(); self.assertEqual(set(self.kept(self.b, b)['ticks']), {'pair-m2-secret'})     # what he unticked stays unticked
-        self.ticks(self.b, b, 'pair-m1-secret'); self.ticks(self.b, b, 'pair-m1-secret', on=False); self.assertEqual(set(self.kept(self.b, b)['ticks']), {'pair-m2-secret'})
+    def test_medals_lowered(self):
+        """Never below what you had yourself."""
+        a, b, l = self.both(); self.ticks(self.b, b, 'pair-m1-secret', list_='grades', value=2); self.sync(); self.opened(self.a, a); put = lambda v, *ids: (self.ticks(self.a, a, *ids, list_='grades', value=v), self.sync())
+        put(3, 'pair-m1-secret', 'pair-m2-secret'); self.opened(self.b, b); self.assertEqual(self.kept(self.b, b)['grades'], {'pair-m1-secret': 3, 'pair-m2-secret': 3}); put(1, 'pair-m1-secret', 'pair-m2-secret'); self.assertEqual(self.kept(self.b, b)['grades'], {'pair-m1-secret': 2, 'pair-m2-secret': 1})
+        self.assertEqual(sorted(x['name'] for x in self.of(self.b, l)['gone']), ['Secret 1', 'Secret 2']); self.ticks(self.a, a, 'pair-m1-secret', 'pair-m2-secret', on=False, list_='grades'); self.sync(); self.assertEqual(self.kept(self.b, b)['grades'], {'pair-m1-secret': 2})
+        self.ticks(self.a, a, 'pair-m3-secret', list_='grades', value=3); self.ticks(self.a, a, 'pair-m3-secret', list_='grades', value=1); self.sync(); self.assertEqual(self.kept(self.b, b)['grades'], {'pair-m1-secret': 2, 'pair-m3-secret': 1})      # lowered before he heard of it
+
+    # ---- unticking
+    def has(self, d, i): return {k.removeprefix('pair-').removesuffix('-secret') for k in self.kept(d, i)['ticks']}
+    def test_unticking_goes_along(self):
+        """The four rows of issue 98: both sides end up the same."""
+        a, b, l = self.both(); one, two = 'pair-m1-secret', 'pair-m2-secret'; self.ticks(self.a, a, one, 'pair-m5-secret'); self.sync(); self.assertEqual(self.has(self.b, b), {'m1', 'm5'})
+        self.ticks(self.a, a, one, on=False); self.sync(); self.assertEqual((self.has(self.a, a), self.has(self.b, b)), ({'m5'}, {'m5'})); self.saves(self.b, b); self.assertEqual(self.has(self.b, b), {'m5'})                        # 2, also when his page was open all along
+        self.ticks(self.a, a, two); self.ticks(self.a, a, two, on=False); self.assertEqual(self.sql(self.a, 'SELECT * FROM friendsync_out'), []); self.sync(); self.assertEqual(self.has(self.b, b), {'m5'}); self.assertEqual(self.of(self.b, l)['many'], 1)   # 3, never sent
+        self.ticks(self.a, a, one); self.sync(); self.opened(self.b, b); self.ticks(self.b, b, one, on=False); self.sync(); self.assertEqual((self.has(self.a, a), self.has(self.b, b)), ({'m1', 'm5'}, {'m5'}))                       # she did it herself, so he can't take it away
+        self.ticks(self.a, a, one, on=False); self.sync(); self.ticks(self.a, a, one); self.sync(); self.assertEqual((self.has(self.a, a), self.has(self.b, b)), ({'m1', 'm5'}, {'m1', 'm5'}))                                       # 4
+        for _ in range(3): self.sync()
+        self.assertEqual([self.sql(d, 'SELECT * FROM friendsync_out') for d in (self.a, self.b)], [[], []])
+
+    def test_unticking_both_ways(self):
+        a, b, l = self.both(); self.ticks(self.a, a, 'pair-m1-secret'); self.ticks(self.b, b, 'pair-m2-secret'); self.sync(); self.opened(self.a, a); self.opened(self.b, b); self.ticks(self.a, a, 'pair-m1-secret', on=False); self.ticks(self.b, b, 'pair-m2-secret', on=False); self.sync(3); self.assertEqual((self.has(self.a, a), self.has(self.b, b)), (set(), set()))
+
+    def test_what_you_did_yourself_stays(self):
+        a, b, l = self.both(); self.ticks(self.a, a, 'pair-m1-secret', 'pair-m2-secret'); self.ticks(self.b, b, 'pair-m1-secret'); self.sync(); self.opened(self.b, b)                                                    # both did the first at the same time
+        self.ticks(self.b, b, 'pair-m2-secret', on=False); self.ticks(self.b, b, 'pair-m2-secret'); self.sync(); self.ticks(self.a, a, 'pair-m1-secret', 'pair-m2-secret', on=False); self.sync(); self.assertEqual((self.has(self.a, a), self.has(self.b, b)), (set(), {'m1', 'm2'}))   # and the second he took off and did himself
+        self.assertEqual(self.of(self.b, l)['gone'], [])
+
+    def test_what_his_own_save_says_stays(self):
+        """She ticked it first, and then his own game says it's done as well."""
+        a, b, l = self.both(); self.ticks(self.a, a, 'pair-m1-secret', 'pair-m2-secret'); self.sync(); d = self.b.data / 'play-undo'; d.mkdir(exist_ok=True); (d / f'{b}.json').write_text(json.dumps({'title': 'Pair', 'batches': [{'at': 1, 'ids': ['pair-m1-secret'], 'changes': []}]}))
+        self.ticks(self.a, a, 'pair-m1-secret', 'pair-m2-secret', on=False); self.sync(); self.assertEqual(self.has(self.b, b), {'m1'})
+
+    def test_emptying_a_guide_is_not_unticking(self):
+        ids = [f'pair-m{n}-secret' for n in range(1, 6)]; everything = {f'm{n}' for n in range(1, 6)}
+        def fresh(d, i, **more): self.pages[d, i][0].update(ticks={}, grades={}, revealed={}, resume=None); self.saves(d, i, **more)
+        a, b, l = self.both(); self.ticks(self.a, a, *ids); self.sync(); fresh(self.a, a); self.sync(); self.assertEqual((self.has(self.a, a), self.has(self.b, b)), (set(), everything))      # the guide's own Reset, in one that doesn't say so
+        self.ticks(self.a, a, ids[0]); self.sync(); self.ticks(self.a, a, ids[0], on=False); self.sync(); self.assertEqual(self.has(self.b, b), everything)      # a slip the second time through: his is from the first time
+        self.a.api('/friendsync', {'do': 'stop', 'id': l}); self.sync(); self.b.api(f'/items/{b}/again', {'do': 'start', 'site': 'keep'}); self.pages.pop((self.b, b)); l = self.link(a); self.opened(self.b, b)
+        self.ticks(self.a, a, ids[0]); self.sync(); self.assertEqual(self.has(self.b, b), {'m1'}); fresh(self.a, a, wiped=True); self.sync(); self.assertEqual(self.has(self.b, b), {'m1'})        # only one thing, and Reset was pressed
+        self.ticks(self.a, a, *ids[:3]); self.sync(); self.a.api(f'/items/{a}/again', {'do': 'start', 'site': 'keep'}); self.pages.pop((self.a, a)); self.opened(self.a, a); self.sync(); self.assertEqual(self.has(self.b, b), {'m1', 'm2', 'm3'})      # Start again
+        self.a.api(f'/items/{a}/again', {'do': 'back'}); self.sync(); self.assertEqual(self.has(self.b, b), {'m1', 'm2', 'm3'}); self.upload(self.a, a, guide('other')); self.sync(); self.upload(self.a, a, guide()); self.sync(); self.assertEqual(self.has(self.b, b), {'m1', 'm2', 'm3'})      # another guide, and this one again
+        self.a.api(f'/items/{a}', method='DELETE'); self.sync(); self.assertEqual(self.has(self.b, b), {'m1', 'm2', 'm3'})
+
+    def test_unticked_while_one_pc_was_off(self):
+        a, b, l = self.both(); self.ticks(self.a, a, 'pair-m1-secret', 'pair-m2-secret'); self.sync(); self.b.stop(); self.ticks(self.a, a, 'pair-m1-secret', on=False); self.ticks(self.a, a, 'pair-m3-secret'); self.a.stop(); self.a.start(); self.ticks(self.a, a, 'pair-m3-secret', on=False); self.b.start(); self.sync(); self.assertEqual((self.has(self.a, a), self.has(self.b, b)), ({'m2'}, {'m2'}))
+
+    def test_undoing_what_they_unticked(self):
+        a, b, l = self.both(); self.ticks(self.a, a, 'pair-m1-secret', 'pair-m2-secret'); self.sync(); self.ticks(self.a, a, 'pair-m1-secret', on=False); self.sync(); x = self.of(self.b, l); self.assertEqual(([r['name'] for r in x['gone']], [r['name'] for r in x['ticked']], x['many']), (['Secret 1'], ['Secret 2'], 1))
+        self.b.api('/friendsync', {'do': 'undo', 'id': l, 'n': x['gone'][0]['n']}); self.assertEqual(self.has(self.b, b), {'m1', 'm2'}); self.saves(self.b, b); self.assertEqual(self.has(self.b, b), {'m1', 'm2'}); self.sync(); self.assertEqual(self.has(self.a, a), {'m2'}); self.assertEqual(self.of(self.b, l)['gone'], [])
+        self.ticks(self.a, a, 'pair-m1-secret'); self.sync(); self.ticks(self.a, a, 'pair-m1-secret', on=False); self.sync(); self.assertEqual(self.has(self.b, b), {'m1', 'm2'})      # he said it's his, so it stays now
+        self.assertIn('unticked', (self.ticks(self.a, a, 'pair-m2-secret', on=False), self.sync(), self.b.api(f'/friendsync/rev/{b}'))[2]['say']); self.assertEqual(self.has(self.b, b), {'m1'})
+
+    def test_asked_about_unticking_too(self):
+        a, b, l = self.both(how='ask'); ids = ['pair-m1-secret', 'pair-m2-secret', 'pair-m3-secret']; self.ticks(self.a, a, *ids); self.sync(); self.b.api('/friendsync', {'do': 'did', 'id': l, 'yes': True}); self.assertEqual(self.has(self.b, b), {'m1', 'm2', 'm3'})
+        self.ticks(self.a, a, *ids[:2], on=False); self.sync(); ask = self.of(self.b, l)['ask']; self.assertEqual(sorted((x['name'], x['off']) for x in ask), [('Secret 1', True), ('Secret 2', True)]); self.assertEqual(self.has(self.b, b), {'m1', 'm2', 'm3'}); by = {x['name']: x['n'] for x in ask}
+        self.b.api('/friendsync', {'do': 'did', 'id': l, 'n': by['Secret 1'], 'yes': True}); self.b.api('/friendsync', {'do': 'did', 'id': l, 'n': by['Secret 2'], 'yes': False}); self.assertEqual(self.has(self.b, b), {'m2', 'm3'})
+        self.b.api('/friendsync', {'do': 'set', 'id': l, 'how': 'tick'}); self.ticks(self.a, a, ids[2], on=False); self.sync(); self.assertEqual(self.has(self.b, b), {'m2', 'm3'})        # he had said he did that one too
+        self.b.api('/friendsync', {'do': 'set', 'id': l, 'how': 'ask'}); self.ticks(self.a, a, 'pair-m4-secret'); self.sync(); self.assertEqual(len(self.of(self.b, l)['ask']), 1); self.ticks(self.a, a, 'pair-m4-secret', on=False); self.sync(); self.assertEqual(self.of(self.b, l)['ask'], [])      # a question that has gone out of date
+
+    def test_a_friend_on_the_version_before(self):
+        """6.1.0 only knows ticks. What it can't read it skips, and what it kept is understood here."""
+        a, b, l = self.both(); self.ticks(self.a, a, 'pair-m1-secret'); self.sync(); self.ticks(self.a, a, 'pair-m1-secret', on=False); out = json.loads(self.sql(self.a, 'SELECT tick FROM friendsync_out')[0]['tick']); self.assertEqual((out['v'], G.good_value(out['v'])), (False, False)); self.sync(); self.assertEqual(self.has(self.b, b), set())
+        self.ticks(self.a, a, 'pair-m2-secret'); self.sync(); c = sqlite3.connect(str(self.b.data / 'media.sqlite3')); link = json.loads(c.execute('SELECT data FROM friendsync').fetchone()[0]); link['theirs'] = list(link['theirs']); link.pop('run', None); link.pop('yes', None); c.execute('UPDATE friendsync SET data=?', (json.dumps(link),)); c.commit(); c.close()
+        self.ticks(self.a, a, 'pair-m2-secret', on=False); self.sync(); self.assertEqual(self.has(self.b, b), set())
 
     def test_undo(self):
         a, b, l = self.both(); self.ticks(self.b, b, 'pair-m5-secret'); self.ticks(self.a, a, 'pair-m1-secret', 'pair-m2-secret', 'pair-m3-secret'); self.sync(); rows = self.of(self.b, l)['ticked']; self.assertEqual(len(rows), 3); one = next(r for r in rows if r['name'] == 'Secret 2')
@@ -204,6 +263,13 @@ class Movies(Pair):
         self.assertEqual(len(b['ask']), 1); self.b.api('/friendsync', {'do': 'did', 'id': l, 'yes': False}); self.assertNotEqual(self.item(self.b, b['item'])['attrs']['status'], 'Completed'); self.assertEqual(self.of(self.b, l)['ask'], [])
 
 
+    def test_moved_back_from_watched(self):
+        a = self.add(self.a, 'movies', 'Long Lamp', status='Watchlist'); l = self.link(a); b = self.of(self.b, l)['item']; put = lambda d, i, **k: d.api(f'/items/{i}', {'type': 'movies', 'title': 'Long Lamp', 'attrs': {**self.item(d, i)['attrs'], **k}}, method='PATCH'); at = lambda: self.item(self.b, b)['attrs']
+        put(self.a, a, status='Completed'); self.sync(); self.assertEqual(at()['status'], 'Completed'); put(self.a, a, status='Watchlist', completed_date=''); self.sync(); self.assertNotEqual(at()['status'], 'Completed'); self.assertFalse(at().get('completed_date')); self.assertEqual(len(self.of(self.b, l)['gone']), 1)
+        self.b.api('/friendsync', {'do': 'undo', 'id': l, 'n': self.of(self.b, l)['gone'][0]['n']}); self.assertEqual((at()['status'], at()['completed_date']), ('Completed', datetime.now().date().isoformat())); put(self.b, b, status='Watchlist', completed_date='')
+        put(self.a, a, status='Completed'); self.sync(); self.assertEqual(at()['status'], 'Completed'); put(self.b, b, rating='4'); put(self.a, a, status='In-Progress', completed_date=''); self.sync(); self.assertEqual(at()['status'], 'Completed')      # he rated it, so he saw it too
+
+
 class Shows(Pair):
     @classmethod
     def setUpClass(cls):
@@ -221,6 +287,12 @@ class Shows(Pair):
         self.make(self.b, b); self.sync(); self.assertEqual(self.done(self.b, b), 2); self.assertEqual(self.of(self.b, l)['waits'], 0)        # season 2 is there now, and so is the tick that waited
         self.b.api('/episodes/tick', {'item': b, 'id': 'tvm-102'}); self.sync(); self.assertEqual(self.done(self.a, a), 3); self.b.api('/episodes/tick', {'item': b, 'id': 'tvm-101', 'on': False}); self.sync(); self.assertEqual((self.done(self.a, a), self.done(self.b, b)), (3, 2))
         self.b.api('/friendsync', {'do': 'undo', 'id': l}); self.assertEqual(self.done(self.b, b), 1); self.sync(); self.assertEqual((self.done(self.a, a), self.done(self.b, b)), (3, 1))
+
+    def test_unticking_an_episode(self):
+        a, b = self.add(self.a, 'shows', 'Harbour Lights', scope='Whole show'), self.add(self.b, 'shows', 'Harbour Lights', scope='Whole show'); self.make(self.a, a); self.make(self.b, b); l = self.link(a); tick = lambda d, i, e, on=True: d.api('/episodes/tick', {'item': i, 'id': e, 'on': on})
+        tick(self.a, a, 'tvm-101'); tick(self.a, a, 'tvm-102'); tick(self.b, b, 'tvm-201'); self.sync(); self.assertEqual((self.done(self.a, a), self.done(self.b, b)), (3, 3)); tick(self.a, a, 'tvm-101', False); self.sync(); self.assertEqual((self.done(self.a, a), self.done(self.b, b)), (2, 2)); self.assertEqual([x['name'] for x in self.of(self.b, l)['gone']], ['S1 E1 · Low Water'])
+        tick(self.b, b, 'tvm-102', False); self.sync(); self.assertEqual((self.done(self.a, a), self.done(self.b, b)), (2, 1)); self.make(self.a, a, [2]); self.sync(); self.make(self.a, a); self.sync(); self.assertEqual(self.done(self.b, b), 1)      # a guide with fewer seasons unticks nothing
+        self.b.api('/friendsync', {'do': 'undo', 'id': l, 'off': True}); self.assertEqual(self.done(self.b, b), 2)
 
     def test_the_one_who_has_nothing_yet(self):
         a = self.add(self.a, 'shows', 'Harbour Lights', scope='Whole show'); self.make(self.a, a); self.a.api('/profile', {'share_guides': False}); self.sync(); l = self.link(a, old=False); b = self.of(self.b, l); self.assertEqual((b['fit'], self.item(self.b, b['item'])['title']), ('same', 'Harbour Lights'))   # no copy allowed, so his own is made, with the same numbers

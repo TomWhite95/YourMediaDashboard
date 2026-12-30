@@ -1,4 +1,22 @@
 [
+ {"version": "6.2.0", "date": "2026-12-30", "title": "Your LEGO, and unticking together", "beta": true, "parts": [
+  {"name": "A library for your LEGO", "points": [
+   "Press Add a library and choose LEGO. Then type the number on the box, such as 75192, and the set fills itself in: name, theme, year, pieces and picture. Its name works too.",
+   "It looks sets up on Rebrickable, with a free key of your own. The page shows where to get one. The key stays on your PC: it’s in no backup and never goes to your browser.",
+   "Sets can be Sealed, Building, Built, On display or In bits. There’s room for how many you have, what’s missing, and whether you still have the box.",
+   "It’s experimental, like every library you make yourself."]},
+  {"name": "FriendSync: unticking goes along", "points": [
+   "If one of you unticks something, it’s unticked for the other too. What you did yourself stays, and so does what your own save says.",
+   "Resetting, replacing or restarting your guide never unticks anything for your friend.",
+   "The list shows what your friend unticked, and you can put it back. You both need 6.2.0 for this.",
+   "On a friend’s page, FriendSync folds away. Anything that needs an answer stays in sight."]},
+  {"name": "Back works the way you’d expect", "points": [
+   "On a phone or a computer, Back closes what’s open and leaves you on the same page. Press it again to go to the page before.",
+   "If you typed something in, it asks first."]},
+  {"name": "Fixed", "points": [
+   "“Finished without a date” on the yearly rewind has a No thanks. You can also say you don’t know a date, and it won’t ask about that one again.",
+   "A key for a place to look things up can be entered while you make the library. It was refused until the library existed.",
+   "Some explanations were out of date: the wishlist’s currency, guide colours, Find art, and the score instructions for your AI."]}]},
  {"version": "6.1.0", "date": "2026-12-30", "title": "Tidied up, and tick things off with a friend", "beta": true, "parts": [
   {"name": "FriendSync: tick it off together", "points": [
    "Playing or watching something with a friend? Open it and press FriendSync. When one of you ticks something, it’s ticked for both: an episode, a film, or anything in a game’s guide.",
