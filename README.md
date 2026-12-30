@@ -60,7 +60,9 @@ Already on Steam or RetroAchievements? Use the official ones, or blend them with
 
 ## Your Overlay
 
-> **📸 Placeholder:** a picture of an achievement popping up over a real game goes here.
+![A race in Project Gotham Racing 2 is won, then an achievement called KGB and Q pops up and the score counts from 316 to 320](docs/images/overlay.webp)
+
+<sub>Project Gotham Racing 2, from 2003, popping an achievement it never had. It was read from the save, with no button pressed. The wait between the race and the pop-up is cut out.</sub>
 
 Your guides, floating over the game you're playing.
 
