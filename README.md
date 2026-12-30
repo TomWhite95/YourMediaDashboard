@@ -5,10 +5,9 @@
   </picture>
 </h1>
 
-<p align="center">
-  <img src="docs/images/trailer-omaha.webp" width="100%" alt="The trailer. The ramp drops on Omaha Beach in Medal of Honor: Allied Assault, from 2002. Then, in the quiet of the bunker, an achievement called Shingle Minded pops up. Then dares, a championship between friends, movies, TV and books, and the home page in three colours">
-  <br><sub>Medal of Honor: Allied Assault. A real achievement, read from the game’s own save.</sub>
-</p>
+https://github.com/user-attachments/assets/46acacb5-4554-427a-9930-e52d73c6a5ea
+
+<p align="center"><sub>🔊 Turn the sound on. Medal of Honor: Allied Assault, and a real achievement, read from the game’s own save.</sub></p>
 
 **Give any game its own achievements, even one from 2002, and have them pop up while you play.** Then keep your games, books, films and shows together on one private dashboard, and find out which of your friends is really the best.
 
