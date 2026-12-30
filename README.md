@@ -18,7 +18,7 @@ It runs on your own Windows PC. No subscription, no cloud, no tracking. AI was u
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/guide.webp" alt="A guide for Middle-earth: Shadow of Mordor, with its artwork on top and missions ticked off"><br><b>Guides with achievements.</b> Some tick themselves.</td>
-    <td width="50%" valign="top"><img src="docs/images/dares.webp" alt="A hand of dares for Morrowind, such as: pick the rudest answer there is, once"><br><b>Get dealt a guide.</b> No AI needed. Swap any you don’t fancy.</td>
+    <td width="50%" valign="top"><img src="docs/images/dares.webp" alt="A hand of dares for Morrowind, such as: find Tarhiel, and learn from his mistake"><br><b>Get dealt a guide.</b> No AI needed. Swap any you don’t fancy.</td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/championship.webp" alt="The Sofa Championship: first is Lord of the Sofa, last is the Rotten Egg"><br><b>Championships.</b> You make up the titles.</td>
