@@ -5,6 +5,11 @@
   </picture>
 </h1>
 
+<p align="center">
+  <img src="docs/images/trailer.webp" width="100%" alt="The trailer. A race is won in Project Gotham Racing 2, from 2003, and an achievement pops up. Then dares, a championship between friends, movies, TV and books, and the home page in three colours">
+  <br><sub>A real achievement in a real game. The pop-up is enlarged and the waiting is cut out.</sub>
+</p>
+
 **Give any game its own achievements, even one from 2002, and have them pop up while you play.** Then keep your games, books, films and shows together on one private dashboard, and find out which of your friends is really the best.
 
 It runs on your own Windows PC. No subscription, no cloud, no tracking. AI was used to create this project.
@@ -13,20 +18,22 @@ It runs on your own Windows PC. No subscription, no cloud, no tracking. AI was u
 >
 > It works, but expect the odd rough edge. **Keep a [backup](docs/USING-IT.md#settings)**, and update when your dashboard offers it. If something breaks, please [tell me](../../issues).
 
-![The home page, with a mosaic of covers and four games on the go](docs/images/home.webp)
-
 <table>
   <tr>
+    <td width="50%" valign="top"><img src="docs/images/home.webp" alt="The home page, with a mosaic of covers and four games on the go"><br><b>Your home page.</b> Arranged how you like it.</td>
     <td width="50%" valign="top"><img src="docs/images/guide.webp" alt="A guide for Middle-earth: Shadow of Mordor, with its artwork on top and missions ticked off"><br><b>Guides with achievements.</b> Some tick themselves.</td>
+  </tr>
+  <tr>
     <td width="50%" valign="top"><img src="docs/images/dares.webp" alt="A hand of dares for Morrowind, such as: find Tarhiel, and learn from his mistake"><br><b>Get dealt a guide.</b> No AI needed. Swap any you don’t fancy.</td>
-  </tr>
-  <tr>
     <td width="50%" valign="top"><img src="docs/images/championship.webp" alt="The Sofa Championship: first is Lord of the Sofa, last is the Rotten Egg"><br><b>Championships.</b> You make up the titles.</td>
-    <td width="50%" valign="top"><img src="docs/images/friendsync.webp" alt="Gamble With Your Friends with FriendSync on, played together with a friend"><br><b>FriendSync.</b> What one of you ticks is ticked for both.</td>
   </tr>
   <tr>
+    <td width="50%" valign="top"><img src="docs/images/friendsync.webp" alt="Gamble With Your Friends with FriendSync on, played together with a friend"><br><b>FriendSync.</b> What one of you ticks is ticked for both.</td>
     <td width="50%" valign="top"><img src="docs/images/achievement-hq.webp" alt="Achievement HQ, with a Hall of Fame and personal records"><br><b>Achievement HQ.</b> Everything you’ve earned.</td>
-    <td width="50%" valign="top"><img src="docs/images/library.webp" alt="My Games, with covers, ratings and how complete each one is"><br><b>Your libraries.</b> Games, books, films and shows.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/library.webp" alt="My Games, with covers, ratings and how complete each one is"><br><b>Your games.</b> With covers, ratings and how far you’ve got.</td>
+    <td width="50%" valign="top"><img src="docs/images/movies-tv-books.webp" alt="My Shows, My Movies and My Books, side by side"><br><b>Movies, TV and books.</b> They get a library each.</td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/look.webp" alt="The home page, half in dark mode and half in purple"><br><b>Your colours.</b> Light, dark, or any colour you pick.</td>
