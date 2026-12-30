@@ -221,11 +221,11 @@ def clean(raw):
 
 
 class Together:
-    def __init__(self, db, write, peers, *, file, slot, code, watching, kept_from, episode, status, watched, like, sample, on):
+    def __init__(self, db, write, peers, *, file, slot, code, kept_from, episode, status, watched, like, sample, on):
         """write: the lock everything that changes the database takes. file(row) → the guide. episode(c, item, id, on) ticks one.
         watched(c, row, when) marks a movie as watched and says what it was before. kept_from(friend, item): the friend may not see it."""
         self.db, self.write, self.peers = db, write, peers
-        self.file, self.slot, self.code, self.watching, self.kept_from, self.episode, self.status, self.watched, self.like, self.sample, self.on = file, slot, code, watching, kept_from, episode, status, watched, like, sample, on
+        self.file, self.slot, self.code, self.kept_from, self.episode, self.status, self.watched, self.like, self.sample, self.on = file, slot, code, kept_from, episode, status, watched, like, sample, on
         self.read = {}
 
     # ---------------------------------------------------------------- what's linked

@@ -1081,6 +1081,7 @@ def goes_on(run, got, look_, path, total):
     """Whether this save goes on from that playthrough. What's done in it is the first thing to go by, and what the save looks like the second."""
     lost = sum(got.get(i, 0) < v for i, v in run['done'].items()); new = sum(i not in run['done'] for i in got); low = sorted(run.get('gaps') or []); usual = low[int(.8 * (len(low) - 1))] if low else None
     gaps = [g for old in run.get('prints') or [] if (g := gap_between(look_, old)) is not None]; gap = min(gaps, default=None)
+    if lost == len(run['done']) >= 3 and not any(got.values()): return False, gap  # not one thing left: that's a new game, however small its save is
     if gap is not None and (usual is None or usual <= .8) and gap <= max(3 * min(usual or .02, .12) + .02, 1.3 * (usual or 0), .05): return True, gap  # hardly anything changed, also when an older save was loaded
     if lost >= 3 and lost >= .3 * len(run['done']): return False, gap
     if path in run['files']: return True, gap

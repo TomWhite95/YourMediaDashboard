@@ -235,7 +235,7 @@ const GuideBar=(()=>{
    out.push(row('Art and colours','',shutThen(looks),{go:true}));return out;
   }
   const stops=()=>[...opts.querySelectorAll('button:not(:disabled),summary')].filter(x=>x.getClientRects().length);
-  function fill(keep){opts.replaceChildren(...rows());const all=stops();(all.find(x=>x.firstChild.firstChild?.data===keep)||all[0])?.focus()}
+  function fill(keep){opts.replaceChildren(...rows());const all=stops();(keep&&all.find(x=>x.firstChild?.firstChild?.data===keep)||all[0])?.focus()}
   function open(){
    fill();opts.style.cssText='';if(matchMedia('(min-width:641px)').matches){const r=options.getBoundingClientRect();opts.style.top=r.bottom+8+'px';opts.style.right=Math.max(10,document.documentElement.clientWidth-r.right)+'px'}
    options.setAttribute('aria-expanded','true');leaving=false;opts.showModal();fill();

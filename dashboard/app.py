@@ -1746,7 +1746,7 @@ def start_peers():
              avatar=PROFILE.avatar_bytes,copy=lambda f,i:None if kept_from(f,i) else guide_copy(i))
  CLUBS=clubs.Clubs(lambda k:json.loads(setting(k) or '{}'),lambda k,v:set_setting(k,json.dumps(v,ensure_ascii=False)),PEERS,lambda:PROFILE.display(),own_figures)
  ROOMS=rooms.Rooms(lambda k:json.loads(setting(k) or '{}'),lambda k,v:set_setting(k,json.dumps(v,ensure_ascii=False)),PEERS,lambda:PROFILE.display(),challenge_figures,lambda:[l for l in PROFILE.get()['own'] if not l.get('off')],friends_on=lambda:PROFILE.on('friends'))
- TOGETHER=together.Together(db,LOCK,PEERS,file=guide_file,slot=ART_SLOT,code=guide_code,watching=watching,kept_from=kept_from,episode=friend_episode,status=lambda row:json.loads(row['attrs'] or '{}').get('status') or '',watched=friend_watched,like=like,sample=samples.ids,on=lambda:PROFILE.on('friends'))
+ TOGETHER=together.Together(db,LOCK,PEERS,file=guide_file,slot=ART_SLOT,code=guide_code,kept_from=kept_from,episode=friend_episode,status=lambda row:json.loads(row['attrs'] or '{}').get('status') or '',watched=friend_watched,like=like,sample=samples.ids,on=lambda:PROFILE.on('friends'))
  PEERS.arrived=TOGETHER.arrived
  if PROFILE.on('friends'):PEERS.start(PEER_PORT)
 
