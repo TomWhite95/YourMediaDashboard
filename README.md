@@ -16,15 +16,15 @@
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/library.webp" alt="My Games, with covers, ratings and how complete each one is"><br><b>Your libraries.</b> Games, books, films and shows.</td>
-    <td width="50%" valign="top"><img src="docs/images/guide.webp" alt="A guide for one game, with side missions ticked off"><br><b>Guides.</b> A checklist with achievements for each game.</td>
+    <td width="50%" valign="top"><img src="docs/images/guide.webp" alt="A guide for Middle-earth: Shadow of Mordor, with its artwork on top and missions ticked off"><br><b>Guides.</b> A checklist with achievements for each game.</td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/images/friendsync.webp" alt="A show with FriendSync on, where a friend ticked an episode for both"><br><b>FriendSync.</b> What one of you ticks is ticked for both.</td>
-    <td valign="top"><img src="docs/images/what-next.webp" alt="Films suggested for the mood you picked"><br><b>What next?</b> Say what you’re in the mood for.</td>
+    <td valign="top"><img src="docs/images/friendsync.webp" alt="Gamble With Your Friends with FriendSync on, played together with a friend"><br><b>FriendSync.</b> What one of you ticks is ticked for both.</td>
+    <td valign="top"><img src="docs/images/what-next.webp" alt="Games suggested for the mood you picked"><br><b>What next?</b> Say what you’re in the mood for.</td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/images/dark.webp" alt="The home page in dark mode"><br><b>Dark mode.</b> Or pick your own colours.</td>
-    <td valign="top"><img src="docs/images/phone.webp" alt="The home page, My Games and an episode guide on a phone"><br><b>On your phone.</b> Scan a code and it opens.</td>
+    <td valign="top"><img src="docs/images/phone.webp" alt="The home page and a guide on a phone"><br><b>On your phone.</b> Scan a code and it opens.</td>
   </tr>
 </table>
 
@@ -75,4 +75,4 @@ Achievements, friends, the overlay and the wishlist are all optional.
 
 [MIT](LICENSE), © 2026 Tom White. Bundled software keeps its own licences: see [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md).
 
-<sub>Scores here are your own custom points. The sample entries name real games, films, shows and books only as examples; their pictures were drawn for this project. This project is not connected to the makers of those titles, or to Microsoft, Xbox, Valve, Steam, GOG, SteamGridDB, RetroAchievements, TMDB, TVmaze, Open Library, Wikipedia or any AI company, and "Gamerscore" is a Microsoft trademark.</sub>
+<sub>Scores here are your own custom points. The sample entries name real games, films, shows and books only as examples; their pictures were drawn for this project. The screenshots on this page show an example library with real covers and artwork. Those belong to their owners, and don't come with the download. This project is not connected to the makers of those titles, or to Microsoft, Xbox, Valve, Steam, GOG, SteamGridDB, RetroAchievements, TMDB, TVmaze, Open Library, Wikipedia or any AI company, and "Gamerscore" is a Microsoft trademark.</sub>
