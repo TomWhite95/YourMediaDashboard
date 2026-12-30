@@ -148,8 +148,13 @@ class Peers:
         if not isinstance(data, dict) or not isinstance(data.get('library'), list) or not isinstance(data.get('gaming'), dict):
             raise PeerError('Your friend’s dashboard sent something this version does not understand.')
         path = self.folder(fid) / 'snapshot.json'
-        temp = path.with_suffix('.tmp')
-        temp.write_bytes(snapshot_bytes(data)); temp.replace(path)
+        # Both can call each other at the same moment, so each writes a file of its own. Windows refuses while somebody is reading the old one.
+        temp = path.with_name(f'snapshot-{secrets.token_hex(4)}.tmp'); temp.write_bytes(snapshot_bytes(data))
+        for wait in (.05, .1, .2, .4, 0):
+            try: temp.replace(path); break
+            except PermissionError:
+                if not wait: temp.unlink(missing_ok=True); raise
+                time.sleep(wait)
         if self.arrived:
             try: self.arrived(fid)
             except Exception as error: print('Something from a friend could not be used:', repr(error), flush=True)  # the link itself goes on

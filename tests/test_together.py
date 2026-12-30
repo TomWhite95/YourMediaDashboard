@@ -115,6 +115,20 @@ class Games(Pair):
     def test_when_a_pc_is_off(self):
         a, b, l = self.both(); self.ticks(self.a, a, 'pair-m1-secret'); self.b.stop(); self.ticks(self.a, a, 'pair-m2-secret'); self.a.stop(); self.a.start(); self.ticks(self.a, a, 'pair-m3-secret'); self.b.start(); self.sync(); self.assertEqual(set(self.kept(self.b, b)['ticks']), {'pair-m1-secret', 'pair-m2-secret', 'pair-m3-secret'})
 
+    def test_both_call_at_once(self):
+        """When both have an address, both call. They can do that at the same moment, and nothing may get lost or go wrong."""
+        a, b = T.Dashboard('Cleo'), T.Dashboard('Dan'); self.addCleanup(a.close); self.addCleanup(b.close)
+        for d in (a, b): d.api('/friends/address', {'url': f'http://127.0.0.1:{d.peer}', 'open_port': False})
+        b.api('/friends/accept', {'code': a.api('/friends/invite', {'name': 'x'})['code']}); fb, fa = b.api('/friends')['friends'][0]['id'], a.api('/friends')['friends'][0]['id']; b.api(f'/friends/{fb}/sync', {}); wrong = []
+        def call(d, f):
+            for n in range(12):
+                d.api('/items', {'type': 'books', 'title': f'Book {n}', 'attrs': {'status': 'Backlog'}})
+                try: d.api(f'/friends/{f}/sync', {})
+                except Exception as error: wrong.append(error)
+        both = [threading.Thread(target=call, args=x) for x in ((a, fa), (b, fb), (a, fa), (b, fb))]; [t.start() for t in both]; [t.join() for t in both]
+        for d in (a, b): self.assertNotIn('exception', (d.data.parent / 'log.txt').read_text().lower()); self.assertEqual([p.name for p in (d.data / 'friends').glob('*/*.tmp')], [])
+        self.assertEqual(wrong, []); b.api(f'/friends/{fb}/sync', {}); self.assertEqual([len(d.api('/friends/library')['items']) for d in (a, b)], [24, 24])
+
     def test_never_opened(self):
         a = self.add(self.a, raw=guide()); b = self.add(self.b, raw=guide()); l = self.link(a); self.ticks(self.a, a, 'pair-m1-secret'); self.sync(); now = self.b.api('/friendsync'); self.assertEqual((now['settle'], self.of(self.b, l)['waits']), ([b], 1))
         self.opened(self.b, b); self.assertEqual(set(self.kept(self.b, b)['ticks']), {'pair-m1-secret'}); self.assertGreater(self.b.api(f'/friendsync/rev/{b}')['rev'], self.pages[self.b, b][1]); self.assertIn('Ann ticked “Secret 1”', self.b.api(f'/friendsync/rev/{b}')['say'])   # so the open page loads anew
@@ -215,6 +229,19 @@ class Shows(Pair):
     def test_an_open_guide(self):
         a, b = self.add(self.a, 'shows', 'Harbour Lights'), self.add(self.b, 'shows', 'Harbour Lights'); self.make(self.a, a); self.make(self.b, b); l = self.link(a); rev = self.b.api(f'/friendsync/rev/{b}')['rev']; save = lambda *ids, r=rev: self.b.api(f'/items/{b}/guide-progress', {'storage': {'tv-7-tracker-v1': json.dumps({'done': {i: '2026-01-01T10:00:00.000Z' for i in ids}})}, 'rev': r, 'start': 0, 'progress': {'mode': 'episodes', 'episodes': {'done': len(ids), 'total': 6}}})
         save('tvm-102'); self.a.api('/episodes/tick', {'item': a, 'id': 'tvm-101'}); self.sync(); self.assertEqual((self.done(self.a, a), self.done(self.b, b)), (2, 2)); save('tvm-102', 'tvm-201'); self.assertEqual(self.done(self.b, b), 3); self.assertGreater(self.b.api(f'/friendsync/rev/{b}')['rev'], rev)
+
+
+class Arriving(unittest.TestCase):
+    def test_two_visits_write_at_once(self):
+        """Each of the two can be calling the other, so what a friend sent can come in twice at the same moment."""
+        import tempfile, peers
+        temp = tempfile.TemporaryDirectory(); self.addCleanup(temp.cleanup); p = peers.Peers(temp.name, me=dict, snapshot=None, cover=None, guide=None, avatar=None); told, wrong = [], []; p.arrived = told.append
+        def store(k):
+            for n in range(150):
+                try: p.store_snapshot('0123456789ab', {'library': [k, n], 'gaming': {}, 'x': 'y' * 20000})
+                except Exception as error: wrong.append(error)
+        all_ = [threading.Thread(target=store, args=(k,)) for k in range(4)]; [t.start() for t in all_]; [t.join() for t in all_]
+        self.assertEqual(wrong, []); self.assertEqual(len(told), 600); self.assertEqual([x.name for x in (Path(temp.name) / 'friends/0123456789ab').iterdir()], ['snapshot.json'])
 
 
 class Places(unittest.TestCase):
