@@ -7,7 +7,7 @@
 
 <p align="center">
   <img src="docs/images/trailer-omaha.webp" width="100%" alt="The trailer. The ramp drops on Omaha Beach in Medal of Honor: Allied Assault, from 2002. Then, in the quiet of the bunker, an achievement called Shingle Minded pops up. Then dares, a championship between friends, movies, TV and books, and the home page in three colours">
-  <br><sub>Medal of Honor: Allied Assault. A real achievement, read from the game’s own save. The pop-up is enlarged and the level is cut short.</sub>
+  <br><sub>Medal of Honor: Allied Assault. A real achievement, read from the game’s own save.</sub>
 </p>
 
 **Give any game its own achievements, even one from 2002, and have them pop up while you play.** Then keep your games, books, films and shows together on one private dashboard, and find out which of your friends is really the best.
@@ -69,7 +69,7 @@ Already on Steam or RetroAchievements? Use the official ones, or blend them with
 
 ![A race in Project Gotham Racing 2 is won, then an achievement called KGB and Q pops up and the score counts from 316 to 320](docs/images/overlay-pgr2.webp)
 
-<sub>Project Gotham Racing 2 came out in 2003, before Xbox had achievements. This is one of the 183 in its guide, on the unofficial Windows port. It was read from the save, with no button pressed. The pop-up is enlarged, and the wait before it is cut out.</sub>
+<sub>Project Gotham Racing 2 came out in 2003, before Xbox had achievements. This is one of the 183 in its guide, on the unofficial Windows port. It was read from the save, with no button pressed.</sub>
 
 Your guides, floating over the game you're playing.
 
