@@ -94,7 +94,7 @@ The dashboard never asks an AI for dares by itself. They come with the guide, so
 ### With AI
 
 1. **Send only the part of the pack that game needs:** its own section, the ones in `in:`, and `any`. That's 10 to 40 KB, not the whole 276. It goes in with the other files the AI gets. If the kind of game isn't known, send the section names first and let the AI say which it needs.
-2. **The AI picks after it has researched the game,** so it knows what's in it and when. It always hands over enough for **Regular**, each with a spare for Ctrl+Shift+R.
+2. **The AI picks after it has researched the game,** so it knows what's in it and when. Tell it which console or computer the player's copy is on. Forza Horizon 2 has rain and an open world on Xbox One, and neither on Xbox 360. It always hands over enough for **Regular**, each with a spare for Ctrl+Shift+R.
 3. **They travel in the guide,** in one block of plain JSON just before the main script, like the save map:
 
 ```html
@@ -126,7 +126,8 @@ playing. They have nothing to do with the achievements or the score.
 1. Work out how many: one for every 8 objectives, at least 3 and at
    most 25. Pick that many, and a spare for each.
 2. Go through the list first. Pick the ones that are funniest in THIS
-   game. Skip any that need something the game hasn't got.
+   game. Skip any that need something the game hasn't got. Check the
+   version for the player's own console: it can be a different game.
 3. Copy the ones you pick word for word, with "from": "pack".
 4. You may write up to one in five yourself (one in a hand of three
    to nine), and only when it's funnier than what's left in the list.
