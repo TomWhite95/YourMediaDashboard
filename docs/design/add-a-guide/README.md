@@ -6,7 +6,7 @@ A design to build from. **Nothing in the app has changed on this branch.** It on
 - **[dares-pack-1.txt](dares-pack-1.txt)**: the dares.
 - **[screens](screens)**: a picture of every screen, at phone size. Two are at computer size as well.
 
-To open one screen by itself, add `?screen=choose&game=1` to the address. Screens: `guides`, `game`, `choose`, `manual`, `ask`, `change`, `dealt`, `none`. Games: 0 Call of Duty, 1 Planet Zoo 2, 2 Commandos 3, 3 007: Agent Under Fire.
+To open one screen by itself, add `?screen=choose&game=1` to the address. Screens: `guides`, `game`, `choose`, `manual`, `ask`, `change`, `dealt`, `none`. Games: 0 Call of Duty, 1 Planet Zoo 2, 2 Commandos 3, 3 007: Agent Under Fire, 4 The Purring Quest, 5 a game nobody's heard of.
 
 ## How it goes
 
@@ -41,7 +41,13 @@ They're on the Guides page today and need to stay:
 
 ## Dares
 
-**Which kind of game:** the dashboard works it out from Wikipedia, as it does for decks. Nobody picks anything unless it's wrong. **No it isn't** opens the 12 boxes, and the smaller kinds under a box can be skipped.
+**Which kind of game:** the dashboard works it out. Nobody picks anything unless it's wrong or stuck.
+
+1. **Wikipedia first**, as it does for decks: "It's a shooter. Wikipedia says so."
+2. **Then Steam**, when Wikipedia has no page or no genre: "It's a platformer. Steam says so." The Purring Quest is one like this. Use the tags players give a game, like Platformer. Steam's own genres, like Indie, are too broad.
+3. **Then ask**, when neither knows. The 12 boxes come up straight away with "What sort of game is it?" and nothing picked. **That's the one** can't be pressed until a box is. **No dares, ta** is there too, so nobody has to answer to get to their guide.
+
+**No it isn't** opens the same boxes with "My mistake. What is it?" and the guess already picked. The smaller kinds under a box can always be skipped. Remember the answer for that game.
 
 **How often:** from the number of objectives in the guide. One dare for every so many, with a least and a most, spread across the whole guide.
 
@@ -95,7 +101,7 @@ One column, about 620 pixels wide, as in the two computer pictures. Use the dash
 ## It's done when
 
 - [ ] You can get from a game's page to a finished automatic guide in two presses, plus the dares
-- [ ] Each of the four games in the mock-up has a real one that behaves the same way
+- [ ] Each of the six games in the mock-up has a real one that behaves the same way
 - [ ] Nothing under "Keep these" has gone
 - [ ] Guide Mapping can't be pressed, or reached with the keyboard
 - [ ] Saying no to dares leaves the guide exactly as it is today

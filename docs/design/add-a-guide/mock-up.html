@@ -30,8 +30,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--green); out
   <div style="display: flex; flex-direction: column; gap: 9px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--green-dark)">Your games without a guide</h2>
     <sc-for list="{{ games }}" as="g">
-      <button type="button" onClick="{{ g.pick }}" style="display: flex; align-items: center; gap: 14px; width: 100%; min-height: 74px; padding: 9px 14px 9px 10px; border: 1px solid #dfe5da; border-radius: 18px; background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer">
-        <span aria-hidden="true" style="flex: none; width: 42px; height: 56px; border-radius: 8px; background: {{ g.cover }}; color: var(--green-dark); display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: 700">{{ g.letter }}</span>
+      <button type="button" onClick="{{ g.pick }}" style="display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 7px 14px 7px 9px; border: 1px solid #dfe5da; border-radius: 18px; background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer">
+        <span aria-hidden="true" style="flex: none; width: 36px; height: 48px; border-radius: 7px; background: {{ g.cover }}; color: var(--green-dark); display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: 700">{{ g.letter }}</span>
         <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 17px; line-height: 1.25; font-weight: 700; color: var(--green-dark)">{{ g.name }}</span><span style="font-size: 14px; color: var(--muted)">{{ g.note }}</span></span>
       </button>
     </sc-for>
@@ -124,12 +124,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--green); out
   </div>
 </div>
 </sc-if>
-<!-- ============ 5. ONLY IF IT GUESSED THE GAME WRONG ============ -->
+<!-- ============ 5. IT GUESSED WRONG, or nobody knows the game ============ -->
 <sc-if value="{{ isChange }}">
 <div class="screen" style="gap: 16px">
   <div style="display: flex; flex-direction: column; gap: 6px">
-    <h1 style="margin: 0; font-size: 31px; line-height: 1.12; letter-spacing: -0.05em; font-weight: 700; color: var(--green-dark)">My mistake. What is it?</h1>
-    <p style="margin: 0; font-size: 16px; line-height: 1.45">Tap the closest one.</p>
+    <h1 style="margin: 0; font-size: 31px; line-height: 1.12; letter-spacing: -0.05em; font-weight: 700; color: var(--green-dark)">{{ changeTitle }}</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.45">{{ changeText }}</p>
   </div>
   <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
     <sc-for list="{{ groups }}" as="g">
@@ -144,7 +144,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--green); out
       </sc-for>
     </div>
   </div>
-  <button type="button" onClick="{{ goAsk }}" style="margin-top: var(--push, auto); flex: none; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: var(--green); color: var(--white); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">That’s the one</button>
+  <sc-if value="{{ picked }}">
+    <button type="button" onClick="{{ goAsk }}" style="margin-top: var(--push, auto); flex: none; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: var(--green); color: var(--white); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">That’s the one</button>
+  </sc-if>
+  <sc-if value="{{ notPicked }}">
+    <button type="button" disabled style="margin-top: var(--push, auto); flex: none; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: #e7e4d9; color: #5f655b; font: inherit; font-size: 18px; font-weight: 700; cursor: default">That’s the one</button>
+  </sc-if>
+  <sc-if value="{{ unknown }}">
+  <button type="button" onClick="{{ goNone }}" style="flex: none; margin-top: -10px; min-height: 44px; border: 0; background: transparent; color: var(--green); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">No dares, ta</button>
+  </sc-if>
 </div>
 </sc-if>
 <!-- ============ 6. DEALT ============ -->
@@ -236,7 +244,9 @@ class Component extends DCLogic {
       { name: 'Call of Duty', letter: 'C', cover: 'var(--sage)', auto: true, note: 'One’s ready that ticks itself', is: 'It’s a shooter', group: 0, objectives: 107 },
       { name: 'Planet Zoo 2', letter: 'P', cover: 'var(--pink)', steam: true, note: 'Ticks itself, once Steam’s connected', is: 'It’s a zoo builder', group: 6, objectives: 60 },
       { name: 'Commandos 3', letter: 'C', cover: 'var(--sand)', made: true, note: 'One’s ready that you tick yourself', is: 'It’s real-time tactics', group: 8, objectives: 80 },
-      { name: '007: Agent Under Fire', letter: '0', cover: '#dfe5da', note: 'Nobody’s made one yet', is: 'It’s a shooter', group: 0, objectives: 40 }
+      { name: '007: Agent Under Fire', letter: '0', cover: '#dfe5da', note: 'Nobody’s made one yet', is: 'It’s a shooter', group: 0, objectives: 40 },
+      { name: 'The Purring Quest', letter: 'T', cover: 'var(--sage)', auto: true, note: 'One’s ready that ticks itself', is: 'It’s a platformer', why: 'Steam says so', group: 3, objectives: 31 },
+      { name: 'A game nobody’s heard of', letter: '?', cover: 'var(--sage-soft)', auto: true, note: 'One’s ready that ticks itself', is: 'Could be anything', unknown: true, group: -1, objectives: 60 }
     ];
     const game = list[s.at];
     const auto = !!game.auto || (!!game.steam && s.steamOn);
@@ -246,16 +256,17 @@ class Component extends DCLogic {
     const count = ([, every, low, high]) => Math.max(low, Math.min(high, Math.round(objectives / every)));
     const n = count(rates[s.often]);
     const words = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
-    const kinds = all[s.group][1];
+    const kinds = s.group < 0 ? [] : all[s.group][1];
     const go = (screen) => () => this.setState({ screen });
     return {
       isAsk: s.screen === 'ask', isChange: s.screen === 'change', isDealt: s.screen === 'dealt', isNone: s.screen === 'none', isGuides: s.screen === 'guides', isGame: s.screen === 'game', isChoose: s.screen === 'choose', isManual: s.screen === 'manual', isSoon: s.screen === 'soon',
       games: list.map((g, i) => ({ ...g, pick: () => this.setState({ at: i, screen: 'choose', group: g.group, kind: null, told: false }) })),
       game: game.name, hasAuto: auto, needSteam: !!game.steam && !auto, noAuto: !auto && !game.steam, hasMade: !!game.made, connect: () => this.setState({ steamOn: true }), ownTitle: game.made ? 'Or make your own' : 'Make your own', manualTitle: game.made ? 'There’s one ready' : 'With AI, or without?', ready: `Your ${game.name} guide’s ready`,
       goGuides: go('guides'), goChoose: go('choose'), goManual: go('manual'), goNoAi: () => this.setState({ screen: 'soon', soon: 'Without AI' }), goWithAi: () => this.setState({ screen: 'soon', soon: 'With AI' }), soonName: s.soon,
-      goAsk: () => this.setState({ screen: 'ask', told: s.told || s.screen === 'change' }), goChange: go('change'), goDealt: go('dealt'), goNone: go('none'),
+      goAsk: () => this.setState(game.unknown && !s.told && s.screen !== 'change' ? { screen: 'change' } : { screen: 'ask', told: s.told || s.screen === 'change' }),
+      changeTitle: game.unknown ? 'What sort of game is it?' : 'My mistake. What is it?', changeText: game.unknown ? 'Wikipedia and Steam don’t know this one. Tap the closest, so your dares fit it.' : 'Tap the closest one.', unknown: !!game.unknown, picked: s.group >= 0, notPicked: s.group < 0, goChange: go('change'), goDealt: go('dealt'), goNone: go('none'),
       gameKind: s.told ? (s.group === 11 ? 'Could be anything' : (s.kind || all[s.group][0])) : game.is,
-      gameWhy: s.told ? 'Because you said so' : 'Wikipedia says so',
+      gameWhy: s.told ? 'Because you said so' : (game.why || 'Wikipedia says so'),
       often: rates.map((r, i) => ({ name: r[0], count: count(r) === 1 ? '1 dare' : `${count(r)} dares`, on: i === s.often, ...look(i === s.often), pick: () => this.setState({ often: i }) })),
       gap: n === 1 ? `${objectives} objectives, so just the one, somewhere in the middle.` : `${objectives} objectives, so about one every ${Math.round(objectives / n)}.`,
       dealLabel: n === 1 ? 'Go on then, deal me one' : `Go on then, deal me ${n}`,
@@ -263,7 +274,7 @@ class Component extends DCLogic {
       dealtWhen: 'They turn up as you finish objectives, one at a time.',
       groups: all.map(([name], i) => ({ name, on: i === s.group, ...look(i === s.group), pick: () => this.setState({ group: i, kind: null }) })),
       kinds: kinds.map((name) => ({ name, on: name === s.kind, ...look(name === s.kind), pick: () => this.setState({ kind: s.kind === name ? null : name }) })),
-      ask: kinds.length ? 'Any of these? Skip it if not.' : 'No bother. You’ll get ones that work in anything.'
+      ask: s.group < 0 ? '' : kinds.length ? 'Any of these? Skip it if not.' : 'No bother. You’ll get ones that work in anything.'
     };
   }
 }
