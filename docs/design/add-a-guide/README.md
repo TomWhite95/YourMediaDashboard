@@ -66,7 +66,7 @@ They're on the Guides page today and need to stay:
 
 **No points.** Dares never touch the Gamerscore, the dashboard's scores or championships. The guide keeps its own count, like "4 of 7 dares done".
 
-**Which dares:** see [Where the dares come from](#where-the-dares-come-from). The pack is [dares-pack-1.txt](dares-pack-1.txt), 3,166 of them for 59 kinds of game. The top of the file explains it. The two labels on the end of each line and the `wiki:` tags are new, so `packs.py` doesn't read them yet. Leave out a dare that needs something the game hasn't got, and don't deal one somebody has had until they've been through the rest.
+**Which dares:** see [Where the dares come from](#where-the-dares-come-from). The pack is [dares-pack-1.txt](dares-pack-1.txt), 3,246 of them for 60 kinds of game. The top of the file explains it. The two labels on the end of each line and the `wiki:` tags are new, so `packs.py` doesn't read them yet. Don't deal one somebody has had until they've been through the rest.
 
 **Football comes in two sorts.** A dare labelled `fullpitch` needs corners, throw-ins or two halves, and one labelled `street` needs walls and tricks. If the genre or the first lines on Wikipedia say street, indoor, five-a-side or futsal, leave out `fullpitch`. Otherwise leave out `street`. FIFA Street 2 is a good one to test.
 
@@ -90,6 +90,21 @@ flowchart TD
 | **With AI** | **Picked from the pack by the AI, for that game. Up to one in five can be new, when it beats what's in the pack** |
 
 The dashboard never asks an AI for dares by itself. They come with the guide, so they cost nothing extra afterwards.
+
+### Without AI
+
+The site doesn't know what's in a game, so it has to play safe. Every section in the pack says what those games **nearly always have**, like `has: gun, enemies` for shooters.
+
+1. **Find the sections:** every kind Wikipedia, Steam or the player gives, and the ones in their `in:`.
+2. **Skip `world` for side-on, 2D and text games.** Look for side-scrolling, 2D, 2.5D, top-down, isometric or text-based in the genre or the first lines on Wikipedia. Platformers and fighting games skip it already.
+3. **Add up the `has:` of all those sections.** That's everything the game can be trusted to have.
+4. **Only deal a dare if everything it needs is on that list.** One that needs nothing (`-`) is always fine.
+5. **Mix the hand:** out of five, three from the game's own sections, one from the bigger groups, one from `any`. With no bigger group, four and one.
+6. **Football:** see above. Add `fullpitch` or `street` to the list, never both.
+
+Optional, for more variety: if the first lines on Wikipedia say so, add a label. "Drive" or "vehicles" adds `vehicle, roads`. "Zoo" or "animals" adds `animals`. "Magic" or "spells" adds `magic`.
+
+Deadlight is the one to test with. Before this it was dealt "Take your armour off", with no armour in the game.
 
 ### With AI
 
@@ -156,7 +171,7 @@ Each leads to these sections of the dares file:
 | Fighting or sneaking | fighting, stealth | brawler, ring, stealth, rtt |
 | Exploring and RPGs | openworld, rpg | openworld, jrpg, soulslike, crawler, creature, mmo |
 | Jumping about | platformer | metroidvania, roguelike |
-| Scary or surviving | survhorror | survhorror, survhorror, sandbox |
+| Scary or surviving | horror, survival | horror, survival, sandbox |
 | Stories and puzzles | adventure, puzzle | pointclick, visualnovel, puzzle, matching, artwalk |
 | Building and looking after | building, life | zoo, city, tycoon, farming, pet, god, life |
 | Driving or flying | driving, flying | kart, vehicular, lorry, flying |
