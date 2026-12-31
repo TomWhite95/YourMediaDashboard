@@ -22,7 +22,7 @@ LIKELY = re.compile(r'\.(?:sav|save|savegame|json|xml|dat|bin|txt|ini|cfg|es3|pr
 NOT_A_SAVE = re.compile(r'(?:log|crash|cache|telemetry|analytics|shader|graphics|engine|input|gameusersettings|scalability|keybind|resolution|unity\.|steam_autocloud)', re.I)
 DULL = re.compile(r'^(?:settings?|options?|audio|video|graphics|display|controls?|input|keybind\w*|bindings?|camera|language|locali[sz]ation|volume)$', re.I)
 PERSON = re.compile(r'(?:user|player|owner|account|profile|character|hero|save|slot|machine|device|host|login|nick|display)[\s_-]*names?$|e-?mail|password|token|secret|address|steam_?id|user_?id|account_?id|player_?u?id|^(?:path|url|name)$', re.I)
-FORMAT = {'json': 'JSON', 'xml': 'XML', 'text': 'text with names and values', 'lines': 'plain text', 'unreal': 'an Unreal Engine save', 'dotnet': 'a Unity save', 'database': 'a database', 'names': 'binary, with names in it', 'bytes': 'binary, without names'}
+FORMAT = {'json': 'JSON', 'xml': 'XML', 'text': 'text with names and values', 'lines': 'plain text', 'unreal': 'an Unreal Engine save', 'dotnet': 'a Unity save', 'database': 'a database', 'records': 'binary, with names and numbers in it', 'pairs': 'binary, with a number behind each name', 'names': 'binary, with names in it', 'bytes': 'binary, without names'}
 
 
 @functools.lru_cache(1)
@@ -465,7 +465,7 @@ def scan(homes, title='', told=None, since=0, big=None):
         if since:
             its = any(fits(x, called) >= 2 for x in str(path).replace('\\', '/').split('/')[-6:]) or path in named_there; score += 6 if its else -4
             if not its: loose.add(path)
-        packed = any(isinstance(x, str) or 'skip' in x for x in f['steps'])
+        packed = any(isinstance(x, str) or 'skip' in x or 'find' in x for x in f['steps'])
         if (size > 60000 or packed) and f['kind'] in ('bytes', 'names') and what not in (LOCKED, 'settings'): score -= 4; what = 'a snapshot of one moment in the game' if f['kind'] == 'names' else 'binary, big or packed'
         if many > 1: what += f', {many} of them'
         out.append((path, score, what, t, parts_.get(path, '')))
@@ -823,7 +823,7 @@ def brief(token, blend=False, attached=(), tester=False, old=None):
     if exe is None: out.append('- There is no `exe`, on purpose: these files aren’t in the game’s folder.')
     if whole: out += ['', '### Working out a file', '', 'These files have no names my dashboard can list, or not enough of them: ' + ', '.join(f'file {n + 1}' + (f' (attached as `{whole_name(n, p["files"][n])}`)' if whole_name(n, p['files'][n]) in attached else ' (its bytes are below)' if len(p['files'][n]['raw']) <= SMALL * 4 else ' (too big for this AI, so go by what is listed)') for n in whole) + '. Work out with code what is in them.', '',
         '- Look for text that was mixed with one fixed number, packed parts, tables, and numbers that fit what the game counts. Compare with what others found out about this game’s saves.',
-        '- `unpack` says how to undo it before anything is read, in order: `"zlib"`, `"gzip"`, `"deflate"`, `"base64"`, `{"skip": 21}` (leave out the first bytes) and `{"xor": 237}` (every byte was mixed with this number). The map can do nothing else, so no other sums, keys or checks.',
+        '- `unpack` says how to undo it before anything is read, in order: `"zlib"`, `"gzip"`, `"deflate"`, `"base64"`, `{"skip": 21}` (leave out the first bytes), `{"find": "zlib"}` (look for the packed part, when what is in front of it is not always as long) and `{"xor": 237}` (every byte was mixed with this number). The map can do nothing else, so no other sums, keys or checks.',
         '- If you can’t tell for sure what something means, don’t map it. Say in your final message what you did find, and which one thing I could do in the game to make it clear.',
         '- Use the files only to work out the map. **Never put them, or anything personal in them, into the tracker.**']
     out += ['', '### The script', '', 'Copy this into the tracker’s main script word for word, after the code that recomputes awards and publishes. Then call `SaveSync.start({…})` once, after the page has loaded its progress and published for the first time. Its first lines say what it needs. It never unticks and never lowers anything, and what I untick by hand stays unticked. Mark what came from the save with a small “From my save” label.', '', '**Say which ones tick themselves.** I want to see that on each objective and achievement. My dashboard writes a small “⟳ Ticks itself” label on every one that is in the map, and keeps it right if the map changes. For that, each tick control needs its exact ID in `data-tick`, and each achievement card in `data-ach`. Don’t write such a label yourself, or it is there twice.', '',

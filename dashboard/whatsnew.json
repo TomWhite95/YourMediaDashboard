@@ -1,4 +1,18 @@
 [
+ {"version": "6.3.0", "date": "2026-12-31", "title": "More saves, and old games in peace", "beta": true, "parts": [
+  {"name": "More kinds of saves can be read", "points": [
+   "Your dashboard understands more of what older games save, such as names and numbers in between other bytes, packed saves, and totals the game adds up itself.",
+   "So more games can have a guide that ticks itself. Those guides need this version.",
+   "The guides you have keep working. This is still experimental, so download a backup first."]},
+  {"name": "Old games in full screen", "points": [
+   "If a game holds the whole screen, Your Overlay asks it once to let go. If it won’t, you’re told once, and then it’s left alone. No more messages, and nothing that makes it flicker.",
+   "Set such a game to windowed in its own settings, and the overlay makes it fill the screen.",
+   "Nothing is put next to your games any more. The small file from before kept some old games from starting, so the overlay takes it out by itself.",
+   "It’s experimental, and off until you turn it on in the overlay’s settings."]},
+  {"name": "Make a guide asks one simple question", "points": [
+   "What ticks it? Steam or RetroAchievements, you, or your save. That’s all there is to choose.",
+   "One tick adds achievements of your own to the official ones, or merges the Steam ones in with what your save ticks.",
+   "If somebody already worked out your game’s save, that’s chosen for you."]}]},
  {"version": "6.2.0", "date": "2026-12-30", "title": "Your LEGO, and unticking together", "beta": true, "parts": [
   {"name": "A library for your LEGO", "points": [
    "Press Add a library and choose LEGO. Then type the number on the box, such as 75192, and the set fills itself in: name, theme, year, pieces and picture. Its name works too.",

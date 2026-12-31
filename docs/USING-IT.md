@@ -274,14 +274,14 @@ The first time you play a full-screen game, a small card offers to set the overl
 ### Old games in full screen (experimental)
 Some old games hold the whole screen for themselves, so nothing can show over them. Your overlay can put them in a borderless window that fills your screen instead. **It's off until you switch it on**: in the overlay's settings, under **Old games in full screen**, tick **Let me make games borderless**. It's new and may have bugs.
 
-1. In the game, hold **View + LB**, or press **Ctrl + Shift + J**. The overlay also tells you when a game needs it.
-2. The game is asked to leave full screen, and its window is sized to your screen. The same buttons put it back, and next time it happens by itself.
-3. Many old games can't be asked. Those get a **helper**: one small file next to the game, `d3d9.dll` or `d3d8.dll`, or for 2D games `ddraw.dll` with its settings in `ddraw.ini`. You feel one long buzz. Quit the game and start it again, and it opens borderless from then on.
+1. When a game holds the whole screen, the overlay asks it once, by itself, to leave full screen, and sizes its window to your screen. It asks with Alt + Enter. You can also do it yourself: hold **View + LB**, or press **Ctrl + Shift + J**. The same buttons put it back.
+2. Next time that game starts, it happens by itself.
+3. Many old games can't be asked. You're told so once. Set the game to windowed in its own settings, and the overlay makes it fill the screen from then on.
 
-- The helper is only added after the overlay has told you about it. **Take out**, in the same settings, removes it when the game has closed. Uninstalling removes it too.
-- Windows may ask for permission if the game sits in a guarded folder. The files aren't signed, so an antivirus program may object. [How they're made](BUILDING.md#the-borderless-helper).
-- It works for DirectX 8 and 9 games, roughly 2001 to 2010, and for 2D games from the nineties. Set early 3D games to windowed in their own options.
-- Games with anti-cheat are left alone, and so is a mod that's already in that place. Use it for games you play offline or in single player.
+- A game that keeps the screen is left alone after that. No bar, no pop-ups and no questions over it, because they make some games flicker. Your pop-ups wait until you're out of it.
+- Some games, such as Call of Duty from 2003, draw at the size in their own settings. Those go in the middle of the screen, without a frame, until you set their resolution to your screen's.
+- Nothing is put next to your games. Versions before 6.3 could add a small file, and it kept some games from starting. Your overlay takes those files out by itself.
+- Games with anti-cheat are left alone. Use it for games you play offline or in single player.
 
 **No double pop-ups.** While you have the overlay, a guide's own pop-ups start switched off. Without it, they start switched on. The switch is in each guide's settings, and once you've used it, it stays the way you left it.
 

@@ -57,13 +57,13 @@ The same list in other files:
 | `in` | Where the file is: `game` (the default), `documents`, `saved-games`, `appdata`, `localappdata`, `locallow`, `steam` (Steam Cloud, where `file` is `*/app number/remote/…`) or `registry` (Unity's own settings, where `file` is `Maker/Game` and `format` is `json`). |
 | `file` | The place inside that folder, with `/`. One `*` can stand for a folder (`saves/*/profile.sav`) or part of the file's name (`slot*.json`). The one saved last is used. |
 | `all` | Optional. `true` reads every file that fits the *, up to 60, and done in one of them is done. For games that write a new file for each save. |
-| `unpack` | Only if it's packed: a list with `"gzip"`, `"zlib"`, `"deflate"`, `"base64"`, `"hex"`, `"bz2"`, `"lzma"`, `"lz-string"` (RPG Maker), `"unreal-blocks"` (Unreal’s own packing), `{"skip": 16}` (leave out the first bytes), `{"xor": 237}` (every byte was mixed with this number) and `{"zip": "name in the zip"}`, in order. |
-| `format` | How it's written: `json`, `xml`, `text`, `lines`, `files`, `unreal`, `dotnet`, `database`, `bytes` or `tables`. |
+| `unpack` | Only if it's packed: a list with `"gzip"`, `"zlib"`, `"deflate"`, `"base64"`, `"hex"`, `"bz2"`, `"lzma"`, `"lz-string"` (RPG Maker), `"unreal-blocks"` (Unreal’s own packing), `{"skip": 16}` (leave out the first bytes), `{"find": "zlib"}` or `{"find": "gzip"}` (the packed part starts somewhere inside, after bytes that say nothing), `{"xor": 237}` (every byte was mixed with this number) and `{"zip": "name in the zip"}`, in order. |
+| `format` | How it's written: `json`, `xml`, `text`, `lines`, `files`, `unreal`, `dotnet`, `database`, `records`, `pairs`, `bytes` or `tables`. |
 | `names` | Optional, next to `sources`: `{"mygame-level-01": "Forest"}`. The titles somebody sees when they check the matches before turning it on. |
 | `read` | One or more ways of reading a value. Each has a name you choose. |
 | `items` | The guide's ID for each thing: `["name from read", which one]`. |
 
-### json, xml, text, unreal, dotnet and database
+### json, xml, text, unreal, dotnet, database, records and pairs
 
 `text` is INI, CFG, simple TOML and anything else with `name = value` on a line, under `[sections]`. Also `seta name "value"`, the way games built on Quake’s engines write it.
 
@@ -81,6 +81,12 @@ The same list in other files:
 `unreal` is the save Unreal Engine writes by itself, which starts with `GVAS`. It reads like JSON: names inside names, with lists and on or off. Palworld’s kind needs `"unpack": [{"skip": 12}, "zlib"]`, or `"zlib"` twice. Parts a game writes in a way of its own are left out.
 
 `dotnet` is what many Unity games write with .NET's BinaryFormatter. It reads like JSON too, with the game's own names. `database` is an SQLite file: the name of a table, then its rows as a list, and in each row the names of its columns.
+
+`records` is for binary saves with pieces such as `\\str\\TRAINING_OBJ2\\state\\4` in them, like Call of Duty’s. It reads as names with values inside: `["TRAINING_OBJ2"]` with `"field": ["state"]`.
+
+`pairs` is for binary saves with a long row of names that each have a number right behind them, like Xpand Rally’s. It reads as one flat list, so `"at": []` and `["rN1_1_POS"]`. With more than one number behind each name, `"field": ["1"]` is the first of them.
+
+Something that goes to 0 or to false when it’s done is `"values": [0, 0]`. A name that isn’t in the save doesn’t count.
 
 In XML an attribute is `@name` and the words inside a tag are `#`.
 
@@ -101,7 +107,9 @@ A value at a fixed place. Good for old consoles' saves.
 - `at`: where the first one is, in bytes. "Which one" counts from 0, and each is `step` bytes further on.
 - `size` (1, 2, 4 or 8 bytes) or `bits` (1 to 63). `step` is in bits when you use `bits`.
 - `big`: true for the N64, GameCube, Wii, PS3 and Xbox 360, which write the biggest part first.
-- `after`: count from the end of this piece of text in the save. `named`: every item has a text of its own to count from.
+- `after`: count from the end of this piece of text in the save. `named`: every item has a text of its own to count from. `end`: true to count back from the end of the file, so `at` is below 0. `float`: true for a number with a point in it, with `size` 4 or 8. What’s behind the point is left off.
+- `bytes`: count from the end of these bytes instead, written like `"3f49d9df"`, for a block that slides along as the save grows. They have to be in the save exactly once. `sum`: how many numbers in a row are added up, for a total that the game only works out to show it.
+- For a counter such as “run over 100”, use `"values": [100, 4000000000]`.
 
 ### lines
 

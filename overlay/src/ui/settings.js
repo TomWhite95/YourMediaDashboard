@@ -188,13 +188,13 @@ $('badgeAutoHide').onchange = async e => { await save({ badgeAutoHide: e.target.
 $('gameList').addEventListener('change', async e => { await save({ gameList: e.target.value }); $('gameList').value = C.gameList.join('\n'); renderSeen(); });
 $('clearBadge').onclick = async () => { await window.gso.invoke('clear-badge'); $('maintMsg').className = 'msg ok'; $('maintMsg').textContent = 'Badge cleared.'; };
 $('clearCache').onclick = async () => { $('maintMsg').className = 'msg'; $('maintMsg').textContent = 'Clearing…'; await window.gso.invoke('clear-cache'); $('maintMsg').className = 'msg ok'; $('maintMsg').textContent = 'Cache cleared and site reloaded.'; };
-const BORDER = ['borderlessOn', 'borderlessAsk', 'borderlessBuzz', 'borderlessRemember'];
+const BORDER = ['borderlessOn', 'borderlessAsk', 'borderlessRemember'];
 function fillBorder() {
   for (const k of BORDER) { $(k).checked = !!C[k]; $(k).disabled = k !== 'borderlessOn' && !C.borderlessOn; }
   const row = (exe, label, id = exe) => { const d = document.createElement('div'), n = document.createElement('b'), b = document.createElement('button'); d.className = 'row'; d.style.cssText = 'justify-content:space-between;margin:4px 0'; n.textContent = exe; b.type = 'button'; b.textContent = label; b.onclick = async () => { Object.assign(C, await window.gso.invoke('border-forget', id)); fillBorder(); }; d.append(n, b); return d; };
-  const none = t => { const p = document.createElement('p'); p.className = 'hint'; p.style.marginTop = '0'; p.textContent = t; return p; }, mine = Object.keys(C.borderlessGames || {}), never = C.borderlessNever || [];
-  const help = Object.keys(C.borderlessHelpers || {}), going = (C.borderlessLeaving || []).length; $('borderlessHelpers').replaceChildren(...(help.length ? help.map(e => row(e, 'Take out')) : [none('None yet.')]), ...(going ? [none('Being taken out as soon as the game has closed.'), row('Game closed, and still here?', 'Take out now', '*')] : []));
-  $('borderlessGames').replaceChildren(...(mine.length ? mine.map(e => row(e, 'Stop')) : [none('None yet.')])); $('borderlessNever').replaceChildren(...(never.length ? never.map(e => row(e, 'Ask again')) : [none('None.')]));
+  const none = t => { const p = document.createElement('p'); p.className = 'hint'; p.style.marginTop = '0'; p.textContent = t; return p; }, mine = Object.keys(C.borderlessGames || {}), never = [...new Set([...(C.borderlessNever || []), ...(C.screenKeeps || [])])];
+  const going = (C.borderlessLeaving || []).length; $('borderlessLeaving').replaceChildren(...(going ? [none('A small file from an older version is still next to a game. It’s taken out as soon as the game has closed.'), row('Game closed, and still here?', 'Take it out now', '*')] : []));
+  $('borderlessGames').replaceChildren(...(mine.length ? mine.map(e => row(e, 'Stop')) : [none('None yet.')])); $('borderlessNever').replaceChildren(...(never.length ? never.map(e => row(e, 'Try again')) : [none('None.')]));
 }
 for (const k of BORDER) $(k).onchange = async e => { await save({ [k]: e.target.checked }); fillBorder(); };
 window.gso.on('borderless', d => { Object.assign(C, d); fillBorder(); });

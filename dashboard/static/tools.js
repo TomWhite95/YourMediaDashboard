@@ -15,7 +15,7 @@ async function changeSamples(action){
 }
 
 // ------------------------------------------------------------------ guide styles
-let guideInfo=null,aiApps=null,make={game:'',platform:'',controller:false,automatic:false,separate:false,type:'',voice:'',ai:'',where:'',online:false,achievements:'custom',steam:null,store:'',dlc:'',site:'steam',own:false,save:false,step:1,scope:'base',upgrade:null,basis:null,learnt:false,later:false,pickAi:false,sent:false,styleOpen:false,want:'',restyle:false,handOpen:false},makeJob=null,makeTimer=0;
+let guideInfo=null,aiApps=null,make={game:'',platform:'',controller:false,automatic:false,separate:false,type:'',voice:'',ai:'',where:'',online:false,achievements:'custom',steam:null,store:'',dlc:'',site:'steam',own:false,save:false,step:1,scope:'base',upgrade:null,basis:null,learnt:false,later:false,tick:'',tickFor:'',tickAuto:false,pickAi:false,sent:false,styleOpen:false,want:'',restyle:false,handOpen:false},makeJob=null,makeTimer=0;
 async function loadGuideInfo(){try{guideInfo=await api('/guides')}catch(e){guideInfo={error:e.message}}if(['make','settings','ask-ai'].includes(state.page))render()}
 const guideCards=(group,list,picked)=>`<div class="guide-cards" role="radiogroup">${list.map(o=>`<label class="guide-card"><input type="radio" name="${group}" value="${o.id}" ${o.id===picked?'checked':''}><b>${H(o.name)}</b><span>${H(o.text)}</span></label>`).join('')}</div>`;
 const guideName=(list,id)=>list.find(o=>o.id===id)?.name||'';

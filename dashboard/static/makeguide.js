@@ -1,7 +1,9 @@
 /* Make a guide: one question at a time. The game, its achievements, whether it ticks itself, and the AI that builds it. */
 'use strict';
 const officialFrom=()=>!feature('achievements')||make.upgrade?'':make.achievements==='steam'?'steam':make.achievements==='retro'?'retro':make.achievements==='blend'?make.site:'';
-const canReadSave=()=>feature('achievements')&&(make.upgrade||['custom','blend'].includes(make.achievements));
+// Who ticks the guide: 'site' (Steam or RetroAchievements), 'hand' or 'save'. Your own version of a guide keeps its question about the save.
+const tickWay=()=>make.tick||(make.achievements==='custom'?'hand':'site');
+const canReadSave=()=>feature('achievements')&&(make.upgrade||(make.basis?['custom','blend'].includes(make.achievements):tickWay()==='save'));
 const SITE={steam:'Steam',retro:'RetroAchievements'};
 let retroPick={console:'',q:'',list:null,hits:null,error:'',busy:false,tried:'',matching:false,self:false,none:false,quiet:true},officialLists=new Map(),showOnly='',theSave=null,saveFound=null,saveAll=null,savePart='',saveChoose=false,saveError='',saveBusy='',saveOpen=false,savePaste=false,saveRuled='',pasteText='',learnText='';
 const officialGame=()=>{const s=officialFrom();if(s==='steam')return make.steam?.appid?{id:make.steam.appid,name:make.steam.name||make.game,count:make.steam.count}:null;return s==='retro'?make.retro||null:null};
@@ -14,30 +16,33 @@ function makeChoice(){
  if(!s)return {achievements:'custom',appid:'',...more};
  const own=Boolean(make.own&&g);return {achievements:make.achievements,site:s,appid:String(g?.id||''),own,leave:own?[...listOf(g).left].join(','):'',...more};
 }
+const notSite=()=>tickWay()==='save'?'untick “Merge its Steam achievements in”':'choose “I tick it myself”';
+const noSave=()=>make.basis||make.upgrade?'choose “I’ll tick it myself”':'go back and choose “I tick it myself”';
 // What still has to be answered, for one step or for all of them.
 function stepProblem(k){
  if(k==='game')return !make.game.trim()?'Type the name of the game.':make.scope==='only'&&!make.dlc.trim()?'Type the name of the expansion.':'';
  if(k==='change')return make.want.trim()?'':'Say what you’d like different, in a few words.';
  if(k==='ach'){
   const s=officialFrom(),g=officialGame();
-  if(s==='steam'){if(!steam?.connected)return 'Connect Steam first, or choose Custom.';if(make.steam?.busy)return 'Steam is still answering. Try again in a moment.';if(!g)return 'Choose the Steam game first, or choose Custom.'}
-  if(s==='retro'){if(!guideInfo.retro_key)return 'Connect RetroAchievements first, or choose Custom.';if(!g)return 'Find the game on RetroAchievements first, or choose Custom.'}
-  if(s&&make.own){const l=listOf(g);if(!l.rows)return 'The list is still loading. Try again in a moment.';if(l.left.size>=l.rows.length)return 'Tick at least one achievement, or choose Custom.'}
+  if(s==='steam'){if(!steam?.connected)return `Connect Steam first, or ${notSite()}.`;if(make.steam?.busy)return 'Steam is still answering. Try again in a moment.';if(!g)return `Choose the Steam game first, or ${notSite()}.`}
+  if(s==='retro'){if(!guideInfo.retro_key)return `Connect RetroAchievements first, or ${notSite()}.`;if(!g)return `Find the game on RetroAchievements first, or ${notSite()}.`}
+  if(s&&make.own){const l=listOf(g);if(!l.rows)return 'The list is still loading. Try again in a moment.';if(l.left.size>=l.rows.length)return `Tick at least one achievement, or ${notSite()}.`}
  }
- if(k==='save'&&canReadSave()&&make.save){if(saveBusy)return 'Still looking. Try again in a moment.';if(saveRuled)return 'This game is ruled out. Choose “I’ll tick it myself”.';if(!theSave)return 'Choose your save, or choose “I’ll tick it myself”.';if(theSave.needs)return 'Choose the game’s program too, or choose “I’ll tick it myself”.';if(!theSave.usable)return 'There’s nothing in that file your AI could use yet. Tick “Give my AI my save”, or choose “I’ll tick it myself”.'}
+ if(k==='save'&&canReadSave()&&make.save){if(saveBusy)return 'Still looking. Try again in a moment.';if(saveRuled)return `This game is ruled out. ${noSave().replace(/^./,c=>c.toUpperCase())}.`;if(!theSave)return `Choose your save, or ${noSave()}.`;if(theSave.needs)return `Choose the game’s program too, or ${noSave()}.`;if(!theSave.usable)return `There’s nothing in that file your AI could use yet. Tick “Give my AI my save”, or ${noSave()}.`}
+ if(k==='save'&&!make.upgrade&&!make.basis&&!make.save&&!make.later&&!make.map)return 'Choose one of these first.';
  if(k==='save'&&make.upgrade&&!make.save)return 'Choose “Read my save” to go on.';
  return '';
 }
 const makeProblem=()=>makeSteps().map(k=>stepProblem(k)).find(Boolean)||'';
 const makeSteps=()=>make.upgrade?['save','ai']:make.basis?['change',...(canReadSave()?['save']:[]),'ai']:['game',...(feature('achievements')?['ach']:[]),...(canReadSave()?['save']:[]),'ai'];
-const STEP={change:'What would you like instead?',game:'Which game?',ach:'Which achievements?',save:'Should it tick itself?',ai:'Build it'};
+const STEP={change:'What would you like instead?',game:'Which game?',ach:'What ticks it?',save:'Should it tick itself?',ai:'Build it'};
 const KINDS={custom:'Custom',steam:'Steam',retro:'RetroAchievements',blend:'Blended'};
 const note=(text,good)=>`<div class="make-note ${good?'good':''}">${text}</div>`;
 const big=(name,value,on,title,text)=>`<label class="guide-card"><input type="radio" name="${name}" value="${value}" ${on?'checked':''}><b>${title}</b><span>${text}</span></label>`;
 function stepAnswer(k){
  if(k==='change')return H(make.want.trim().slice(0,140))+(make.want.trim().length>140?'…':'');
  if(k==='game')return H([make.game,make.platform].filter(x=>x.trim()).join(', '))+({base:'',with:`, with ${H(make.dlc.trim()||'all its DLC')}`,only:`, only ${H(make.dlc.trim())}`}[make.scope]);
- if(k==='ach'){const g=officialGame(),l=make.own&&g?listOf(g):null;return KINDS[make.achievements]+(make.achievements==='blend'?`: ${SITE[make.site]} and custom`:'')+(l?.rows?`, ${fmt(l.rows.length-l.left.size)} of ${fmt(l.rows.length)} official ones`:'')}
+ if(k==='ach'){const g=officialGame(),l=make.own&&g?listOf(g):null;return ({hand:'I tick it myself',save:'My save ticks it'}[tickWay()]||(make.achievements==='blend'?SITE[make.site]:KINDS[make.achievements]))+(make.achievements==='blend'?tickWay()==='save'?', with its Steam achievements merged in':', with my own too':'')+(l?.rows?`, ${fmt(l.rows.length-l.left.size)} of ${fmt(l.rows.length)} official ones`:'')}
  if(k==='save'&&make.map&&offerFor(make.game,make.platform))return 'Yes, it’s already worked out';
  if(k==='save')return make.save&&theSave?`Yes, from ${theSave.files.length===1?H(theSave.files[0].name):`${theSave.files.length} files`}${theSave.played?', and what it learnt while you played':''}`:make.later?'Later, once there’s a save':'No, I’ll tick it myself';
  return '';
@@ -60,7 +65,7 @@ function makePage(){
  const u=(()=>{try{const id=localStorage.getItem('make-upgrade');if(id)localStorage.removeItem('make-upgrade');return id}catch{return null}})();
  if(u){const i=state.items.find(x=>String(x.id)===u.replace(/\D/g,''));if(i){Object.assign(make,{basis:null,upgrade:{id:i.id,title:i.title,again:u.endsWith('=')},game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,save:true,sent:false});forgetGame(i.title);makeJob=makeJob?.state==='working'?makeJob:null}}
  const v=(()=>{try{const id=localStorage.getItem('make-own');if(id)localStorage.removeItem('make-own');return id}catch{return null}})();
- if(v){const i=state.items.find(x=>String(x.id)===v);if(i){Object.assign(make,{game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,upgrade:null,basis:null,save:false,later:false,map:true,mapFor:'',achievements:'custom',sent:false});forgetGame(i.title);mapOffer={key:'',is:null}}}
+ if(v){const i=state.items.find(x=>String(x.id)===v);if(i){Object.assign(make,{game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,upgrade:null,basis:null,save:false,later:false,map:true,mapFor:'',achievements:'custom',tick:'',tickFor:'',sent:false});forgetGame(i.title);mapOffer={key:'',is:null}}}
  if(make.basis&&state.items.every(i=>`item:${i.id}`!==make.basis.from)&&make.basis.from.startsWith('item:'))make.basis=null;
  if(make.game.trim()&&!make.upgrade)offerFor(make.game,make.platform);
  const up=make.upgrade,top=up?heading(up.again?'Start again with your save':'Make it tick itself',up.again?`Your AI has another look at what ticks itself in ${up.title}. Everything else in the guide stays.`:`${up.title} ticks itself from your save from then on. Everything else in the guide stays.`,'✦ — GUIDE BUILDER —','<div class="heading-actions"><button type="button" class="button button-outline" id="make-fresh">Make a new guide instead</button></div>')
@@ -72,7 +77,7 @@ function makePage(){
  return `${top}
  <form id="make-form" class="make-form"><ol class="wiz">${steps.map((k,n)=>{
   const at=n+1,open=at===make.step,done=at<make.step;
-  return `<li class="panel make-part wiz-step ${open?'open':done?'done':'todo'}" data-step="${k}" ${open?'aria-current="step"':''}><div class="wiz-head"><span class="wiz-n" aria-hidden="true">${done?'✓':at}</span><div><h2>${up&&k==='save'?'Your save':STEP[k]}</h2>${done?`<p>${stepAnswer(k)}</p>`:''}</div>${done?`<button type="button" class="button button-outline" data-wiz="${at}" aria-label="Change: ${STEP[k]}">Change</button>`:''}</div>
+  return `<li class="panel make-part wiz-step ${open?'open':done?'done':'todo'}" data-step="${k}" ${open?'aria-current="step"':''}><div class="wiz-head"><span class="wiz-n" aria-hidden="true">${done?'✓':at}</span><div><h2>${k==='save'&&(up||!make.basis)?'Your save':STEP[k]}</h2>${done?`<p>${stepAnswer(k)}</p>`:''}</div>${done?`<button type="button" class="button button-outline" data-wiz="${at}" aria-label="Change: ${STEP[k]}">Change</button>`:''}</div>
   ${open?`<div class="wiz-body">${{change:stepChange,game:stepGame,ach:stepAch,save:stepSave,ai:stepAi}[k]()}${k==='ai'?'':`<div class="field-error" id="wiz-error" role="alert"></div><div class="make-actions wiz-next"><button type="button" class="button button-primary" data-wiz="next">Next</button>${at>1?'<button type="button" class="button button-outline" data-wiz="back">Back</button>':''}</div>`}</div>`:''}</li>`}).join('')}</ol></form>`;
 }
 function goStep(n){readMake();make.step=n;render();const s=$('.wiz-step.open');if(s){s.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});(s.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),input:checked,button')||s).focus({preventScroll:true})}}
@@ -94,14 +99,24 @@ function readyLine(){
 // ------------------------------------------------------------------ 2. the achievements
 function stepAch(){
  if(!steam)loadSteam();
- const card=(v,t,d)=>big('achievements',v,make.achievements===v,t,d);
- return `<div class="guide-cards two" role="radiogroup" aria-label="Achievements">${card('custom','Custom','Your AI makes them up for this game. Works for any game.')}${card('steam','Steam','The official ones. They tick themselves as you play.')}${card('retro','RetroAchievements','For old console games in an emulator. They tick themselves as you play.')}${card('blend','Blended','Official and custom ones together.')}</div>
+ const map=offerFor(make.game,make.platform),key=sameGame(make.game);
+ if(make.tickFor!==key){if(make.tickAuto)make.tick='';make.tickAuto=false;make.tickFor=map||!mapOffer.busy?key:'';if(map&&!make.tick&&make.achievements==='custom'){make.tick='save';make.tickAuto=true}} // worked out already: that's the one to take
+ const w=tickWay(),none=make.steam?.none||/no achievements/i.test(make.steam?.error||'');
+ return `<div class="guide-cards three" role="radiogroup" aria-label="What ticks it?">${big('tickway','site',w==='site','Steam or RetroAchievements ticks it',none?'This game has none on Steam.':'The official ones. They tick themselves as you play.')}${big('tickway','hand',w==='hand','I tick it myself','Achievements made up for this game. Works for any game.')}${big('tickway','save',w==='save',`My save ticks it ${map?'<i class="fit fit-claude">Recommended</i> ':''}${EXP}`,map?`Somebody has mapped this game. ${things(map.mapped)} can tick themselves.`:'Achievements made up for this game, ticked from what it saves. For games on this PC.')}</div>
+ <input type="hidden" name="achievements" value="${H(make.achievements)}">
+ ${w==='site'?`<label class="tick"><input type="checkbox" name="mixown" ${make.achievements==='blend'?'checked':''}><span><b>Add my own too.</b> Your AI makes up extra ones, which you tick yourself.</span></label>`:w==='save'?`<label class="tick"><input type="checkbox" name="mixsteam" ${make.achievements==='blend'?'checked':''}><span><b>Merge its Steam achievements in.</b> Steam ticks those, and your save ticks the rest.</span></label>`:''}
  <div id="make-extra">${makeExtra()}</div>`;
+}
+function setTick(w,mix){
+ make.tick=w;make.tickAuto=false;if(w==='save')make.site='steam';const blend=mix??false;
+ make.achievements=w==='hand'?'custom':w==='save'?blend?'blend':'custom':blend?'blend':make.site;if(w!=='save')make.map=make.later=make.save=false;else if(!make.save&&!make.later)make.mapFor='';
+ if(w!=='save'&&make.waits){make.waits=false;api('/guides/save',{method:'POST',body:JSON.stringify({do:'unwait',game:make.game,scope:make.scope,dlc:scopeNames()})}).catch(()=>{})}
+ render();if(officialFrom()==='steam'&&!make.steam)findSteamGame();
 }
 function drawExtra(){readMake();const box=$('#make-extra');if(!box)return;const at=document.activeElement?.id;box.innerHTML=makeExtra();if(at&&!$('#'+CSS.escape(at))?.matches(':focus'))$('#'+CSS.escape(at))?.focus()}
 function makeExtra(){
  const s=officialFrom();
- return `${make.achievements==='blend'?`<p class="tick-title">Official ones from</p><div class="where-tabs" role="radiogroup" aria-label="Official achievements from">${Object.entries(SITE).map(([k,l])=>`<label><input type="radio" name="make-site" value="${k}" ${make.site===k?'checked':''}><span>${l}</span></label>`).join('')}</div>`:''}
+ return `${tickWay()==='site'?`<p class="tick-title">Official ones from</p><div class="where-tabs" role="radiogroup" aria-label="Official achievements from">${Object.entries(SITE).map(([k,l])=>`<label><input type="radio" name="make-site" value="${k}" ${make.site===k?'checked':''}><span>${l}</span></label>`).join('')}</div>`:''}
  ${s==='steam'?steamSource():s==='retro'?retroSource():''}${s&&officialGame()?whichOnes():''}`;
 }
 // ------------------------------------------------------------------ Steam
@@ -144,7 +159,7 @@ function retroSource(){
  const g=make.retro;if(!g)setTimeout(matchRetro);
  if(!retroPick.list&&!retroPick.busy&&!retroPick.failed){retroPick.busy=true;api('/build/retro/consoles').then(r=>{retroPick.list=r.consoles}).catch(e=>{retroPick.error=e.message;retroPick.failed=true}).finally(()=>{retroPick.busy=false;if(state.page==='make')drawExtra()})}
  const looking=!g&&(retroPick.matching||retroPick.tried!==make.game.trim()+'|'+make.platform.trim()),hits=!g&&retroPick.hits,self=retroPick.self||!g&&!looking&&!hits;
- return `<div class="make-note ${g?'good':''}">${g?`<b>✓ ${H(g.name)}${g.console?` (${H(g.console)})`:''}: ${fmt(g.count)} ${g.count===1?'achievement':'achievements'} on RetroAchievements</b>`:looking?`<b>Looking for ${H(make.game)} on RetroAchievements…</b>`:hits?.length?'<b>Which one is yours?</b>':`<b>${retroPick.none?`I couldn’t find ${H(make.game)} there by itself`:'Find the game'}</b>${retroPick.none?'<p>Choose the console and try fewer words. If it still isn’t there, nobody has made achievements for it yet, and Custom works for any game.</p>':''}`}
+ return `<div class="make-note ${g?'good':''}">${g?`<b>✓ ${H(g.name)}${g.console?` (${H(g.console)})`:''}: ${fmt(g.count)} ${g.count===1?'achievement':'achievements'} on RetroAchievements</b>`:looking?`<b>Looking for ${H(make.game)} on RetroAchievements…</b>`:hits?.length?'<b>Which one is yours?</b>':`<b>${retroPick.none?`I couldn’t find ${H(make.game)} there by itself`:'Find the game'}</b>${retroPick.none?'<p>Choose the console and try fewer words. If it still isn’t there, nobody has made achievements for it yet. “I tick it myself” works for any game.</p>':''}`}
   ${hits?hits.length?`<ul class="retro-hits">${hits.map((x,n)=>`<li><button type="button" data-make-retro="${n}"><b>${H(x.title)}</b><span>${x.console?H(x.console)+', ':''}${fmt(x.count)} achievements</span></button></li>`).join('')}</ul>`:'<p>Nothing found. Try fewer words, or another console.</p>':''}
   ${looking?'':self?`<div class="make-row"><div class="form-field"><label for="make-retro-console">Console</label><select id="make-retro-console"><option value="">${retroPick.list?'Choose…':'Loading…'}</option>${(retroPick.list||[]).map(c=>`<option value="${c.id}" ${retroPick.console===String(c.id)?'selected':''}>${H(c.name)}</option>`).join('')}</select></div><div class="form-field"><label for="make-retro-q">Game</label><input id="make-retro-q" value="${H(retroPick.q||make.game)}" autocomplete="off"></div></div><button type="button" class="button button-outline" id="make-retro-find">Search</button>`:'<button type="button" class="subtle-link" id="make-retro-self">Not right? Search yourself</button>'}<p class="field-error" role="alert">${H(retroPick.error)}</p>
   <p class="small muted">${guideInfo.retro?`Connected as ${H(guideInfo.retro)}. What you unlock there ticks itself here.`:'<button type="button" class="subtle-link" id="make-retro-again">Add your username</button> to have them tick themselves.'}</p>${retroHow(false)}${retroQuiet()}</div>`;
@@ -156,7 +171,7 @@ function whichOnes(){
  return `<p class="tick-title">Which official ones go in</p><div class="guide-cards two" role="radiogroup" aria-label="Which official ones go in">${[['','Let my guide style decide',styleTakes()],['1','Create my own','See the whole list and untick the ones you don’t want.']].map(([v,t,d])=>`<label class="guide-card"><input type="radio" name="make-own" value="${v}" ${Boolean(make.own)===Boolean(v)?'checked':''}><b>${t}</b><span>${d}</span></label>`).join('')}</div>
  ${make.own?pickList(g):''}`;
 }
-const pickCount=l=>`<b>${fmt(l.rows.length-l.left.size)}</b> of ${fmt(l.rows.length)} go in${make.achievements==='blend'?', and your AI adds custom ones':''}.`;
+const pickCount=l=>`<b>${fmt(l.rows.length-l.left.size)}</b> of ${fmt(l.rows.length)} go in${make.achievements==='blend'?', and your AI adds some of its own':''}.`;
 function pickList(g){
  const l=listOf(g);
  if(l.error)return `<p class="field-error" role="alert">${H(l.error)}</p><button type="button" class="button button-outline" id="pick-again">Try again</button>`;
@@ -178,8 +193,9 @@ const ago=at=>{const d=new Date(at),same=d.toDateString()===new Date().toDateStr
 function stepSave(){
  const o=make.upgrade?null:offerFor(make.game,make.platform),key=sameGame(make.game);
  if(o&&make.mapFor!==key){make.mapFor=key;make.map=true;make.save=make.later=false}else if(!o&&!mapOffer.busy)make.map=false;
+ if(!make.upgrade&&!make.basis&&!o&&!make.save&&!make.later)make.save=true;
  if(make.save&&guideInfo.here&&!theSave&&!saveFound&&!saveBusy&&!saveRuled)setTimeout(lookForSave);
- return `${make.upgrade?'':`<div class="guide-cards ${o?'two':guideInfo.here?'three':'two'}" role="radiogroup" aria-label="Should it tick itself?">${o?big('save','map',make.map,'Yes, it’s already worked out <i class="fit fit-claude">Recommended</i> '+EXP,`Somebody has mapped this game. ${things(o.mapped)} can tick themselves.`):''}${big('save','1',make.save,'Read my save '+EXP,`${make.achievements==='blend'?'Your custom ones tick':'It ticks'} itself from what the game saves. For games on this PC.`.replace('ones tick itself','ones tick themselves'))}${guideInfo.here?big('save','later',make.later,'I haven’t played it yet '+EXP,'Make the guide now. Once you play, your dashboard finds the save by itself.'):''}${big('save','',!make.save&&!make.later&&!make.map,'I’ll tick it myself','You can still turn this on later, from the guide.')}</div>`}
+ return `${make.upgrade||!make.basis&&!o&&!guideInfo.here?'':`<div class="guide-cards ${make.basis?o||!guideInfo.here?'two':'three':o&&guideInfo.here?'three':'two'}" role="radiogroup" aria-label="${make.basis?'Should it tick itself?':'Your save'}">${o?big('save','map',make.map,(make.basis?'Yes, it’s already worked out':'It’s already worked out')+' <i class="fit fit-claude">Recommended</i> '+(make.basis?EXP:''),`Somebody has mapped this game. ${things(o.mapped)} can tick themselves.`):''}${big('save','1',make.save,make.basis?'Read my save '+EXP:'Use the save I have',make.basis?'It ticks itself from what the game saves. For games on this PC.':'Your dashboard looks for it, and your AI works out what it says.')}${guideInfo.here?big('save','later',make.later,'I haven’t played it yet'+(make.basis?' '+EXP:''),'Make the guide now. Once you play, your dashboard finds the save by itself.'):''}${make.basis?big('save','',!make.save&&!make.later&&!make.map,'I’ll tick it myself','You can still turn this on later, from the guide.'):''}</div>`}
  ${make.map&&o?`<div class="make-note good"><b>Nothing to look for.</b><p>Your AI is told what can tick itself, and designs your guide around it. It doesn’t need your save. Once the guide is in your dashboard, press <b>Turn it on</b> there. It shows you a few things your save says are done, and asks if that’s right.</p>${mapNote(o)}</div>`:''}
  ${make.later&&!make.upgrade?'<div class="make-note good"><b>Your dashboard keeps looking.</b><p>Add the finished guide to the game here, and play as usual. When your first save turns up, the guide says so, and you can make it tick itself from then on. If the game is on another PC, this doesn’t work.</p></div>':''}${make.save||make.later||make.map?'<p class="small muted"><b>Experimental.</b> It’s new and may have bugs, so check what it ticks. It only ever reads your save, and never changes it or the game. Games that run with anti-cheat are ruled out.</p>':''}${make.save?`<div class="make-note ${theSave?.usable?'good':''}" id="save-box">${saveBox()}</div>`:''}`;
 }
@@ -189,30 +205,31 @@ async function lookForSave(){
 }
 function saveBox(){
  const s=theSave,alert=`<p class="field-error" id="save-error" role="alert">${H(saveError)}</p>`,busy=saveBusy?'disabled':'';
- if(!guideInfo.here)return `<b>Do this on the PC the game is on.</b><p>Your save has to be picked there. Until then, choose “I’ll tick it myself”.</p>`;
+ if(!guideInfo.here)return `<b>Do this on the PC the game is on.</b><p>Your save has to be picked there. Until then, ${noSave()}.</p>`;
  if(saveBusy==='find')return '<b>Looking for your save…</b>';
- if(saveRuled)return `<b>Not for this game</b><p>${H(saveRuled)}${make.upgrade?'':' If it has Steam achievements, choose <b>Steam</b> in the step before this one. Those come from Steam itself, so they’re fine.'}</p><div class="make-actions">${make.upgrade?`<a class="button button-primary" href="/walkthrough/${make.upgrade.id}">Back to the guide</a>`:'<button type="button" class="button button-primary" data-save="hand">I’ll tick it myself</button>'}</div>`;
+ if(saveRuled)return `<b>Not for this game</b><p>${H(saveRuled)}${make.upgrade?'':' If it has Steam achievements, choose <b>Steam or RetroAchievements ticks it</b> in the step before this one. Those come from Steam itself, so they’re fine.'}</p><div class="make-actions">${make.upgrade?`<a class="button button-primary" href="/walkthrough/${make.upgrade.id}">Back to the guide</a>`:'<button type="button" class="button button-primary" data-save="hand">I’ll tick it myself</button>'}</div>`;
  const b=(k,l,main)=>`<button type="button" class="button ${main?'button-primary':'button-outline'}" data-save="${k}" ${busy}>${saveBusy===k&&['game','choose','program'].includes(k)?'Look for the Windows window…':saveBusy===k&&['saved','look'].includes(k)?'Looking…':l}</button>`;
  const parts=saveAll?.parts?.length>1?`<p class="tick-title">There’s more than one game in that folder. Which is this guide for?</p><div class="where-tabs" role="radiogroup" aria-label="Which game">${[...saveAll.parts,{id:'*',name:'All of them'}].map(p=>`<label><input type="radio" name="save-part" value="${H(p.id)}" ${savePart===p.id?'checked':''}><span>${H(p.name)}</span></label>`).join('')}</div>`:'';
  if(s&&!saveChoose){
   if(s.needs)return `<b>One more thing: which program is the game?</b><p>${s.files.map(f=>H(f.place)).join('<br>')}</p><p>The guide finds this file from the game’s folder. Choose the game itself, not a shortcut or launcher.</p><div class="make-actions">${b('program','Choose the game',true)}${b('other','Choose another file')}</div>${alert}`;
   const plain=s.files.every(f=>!f.readable);
-  if(s.files.every(f=>f.locked)&&!s.usable)return `<b>Found your save, but the game locks it</b>${parts}<ul class="save-files">${s.files.map(f=>`<li><b>${H(f.place)}</b><span>Scrambled by the game, so nothing can read it. No AI can either</span></li>`).join('')}</ul><p>Your guide works fine ticked by hand.${make.upgrade?'':' If the game has Steam achievements, choose <b>Steam</b> or <b>Blended</b> in the step before this one, and those tick themselves.'}</p>
+  if(s.files.every(f=>f.locked)&&!s.usable)return `<b>Found your save, but the game locks it</b>${parts}<ul class="save-files">${s.files.map(f=>`<li><b>${H(f.place)}</b><span>Scrambled by the game, so nothing can read it. No AI can either</span></li>`).join('')}</ul><p>Your guide works fine ticked by hand.${make.upgrade?'':' If the game has Steam achievements, choose <b>Steam or RetroAchievements ticks it</b> in the step before this one, and those tick themselves.'}</p>
   <div class="make-actions">${make.upgrade?`<a class="button button-primary" href="/walkthrough/${make.upgrade.id}">Back to the guide</a>`:b('hand','I’ll tick it myself',true)}${b('other','Choose other files')}</div>${alert}`;
   return `${saveAll?.warning?`<p class="save-warn">${mark('warn')} ${H(saveAll.warning)}</p>`:''}<b>${s.usable?'✓ ':''}${s.played?'Your save, and what it learnt while you played':s.files.length>1?'Found these':'Found your save'}</b>${parts}<ul class="save-files">${s.files.map((f,n)=>`<li><b>${H(f.place)}</b><span>${f.known?`✓ I know this one: ${H(f.known)}`:f.readable?`✓ Can be read: ${fmt(f.count)} ${f.count===1?'thing':'things'} in it`:f.locked?'Scrambled by the game, so nothing can read it':'Binary, without names'}</span>${f.locked?'':`<label class="tick"><input type="checkbox" data-save-send="${n}" ${f.send?'checked':''}><span><b>Give my AI ${s.files.length>1?'this file':'my save'}.</b> ${f.readable&&!f.binary?'It gets a list of what’s in it either way. The file helps when the list isn’t enough.':'It needs the file to work this kind out.'}</span></label>`}</li>`).join('')}</ul>${s.files.some(f=>f.send)?'<p class="small muted">A file goes to your AI as it is, with everything in it, such as your player name.</p>':''}${s.files.every(f=>saveFound?.some(x=>x.sure&&x.label===f.place))?'<p class="small">✓ This is where PCGamingWiki says this game keeps its saves.</p>':''}
   ${plain&&!s.played?`<p><b>This kind is hard to read.</b> ${make.upgrade?'It works best if your dashboard learns first, while you play.':'Your AI may manage only part of it. Once your guide is ready, open it, press <b>Options</b> and choose <b>Make it tick itself</b>: your dashboard can learn while you play.'}</p>`:s.usable?'<p>Your AI works out which achievements match. You check them before anything is ticked.</p>':'<p><b>There’s nothing in this your AI could use yet.</b> Tick <b>Give my AI my save</b>, and it can try.</p>'}
   ${make.upgrade&&!s.played&&plain?`<div class="make-actions">${b('watch','Learn while I play first',plain)}</div><p class="small muted">Play as usual, and tick things in the guide by hand. Your dashboard sees what the game writes each time, so your AI can tell what’s what.</p>`:''}
   <div class="make-actions"><button type="button" class="subtle-link" data-save="other">Not right? Choose other files</button></div><details id="save-more" ${saveOpen?'open':''}><summary>Options</summary>${s.files.map(saveFile).join('')}${s.files.length<s.most?b('choose',mark('plus')+' Add another file'):''}${make.upgrade&&!s.played&&!plain?`<div class="make-actions">${b('watch','Learn while I play first')}</div><p class="small muted">For when the names in it don’t say enough. Play, and tick things in the guide by hand. Your dashboard notes what the game writes each time.</p>`:''}${showChanges(s,busy)}</details>${alert}`;
  }
- const files=partFiles(),all=saveAll||{},just=all.how==='saved',where=(all.where||[]).map(x=>`<li>${H(x)}</li>`).join('');
+ const cards=!make.upgrade&&!make.basis,files=partFiles(),all=saveAll||{}, // "I haven’t played it yet" is a choice of its own then
+  just=all.how==='saved',where=(all.where||[]).map(x=>`<li>${H(x)}</li>`).join('');
  const head=files.length?just?'These changed when you saved':'Tick the files that hold your progress':all.big?'Found your save, but it’s too big':just?'Nothing was written just now':all.own?'I found the game, but no save yet':saveFound?'I couldn’t find it':'Where is your save?';
  const text=files.length?just?'Tick the ones that belong to the game. The likeliest come first.':'The likeliest ones come first.':all.big?`${H(all.big[0])} is ${fmt(Math.round(all.big[1]/1048576))} MB. The dashboard reads files of up to 32 MB.`
-  :just?'Save in the game, wait for it to finish, and press it again. Some games only save at a checkpoint or when you quit.':all.own||where?'Have you played it on this PC? If not, make the guide now, and your dashboard finds the save once you play.':'Start with the first button. It works for nearly every game.';
+  :just?'Save in the game, wait for it to finish, and press it again. Some games only save at a checkpoint or when you quit.':all.own||where?cards?'Have you played it on this PC? If not, choose “I haven’t played it yet”.':'Have you played it on this PC? If not, make the guide now, and your dashboard finds the save once you play.':'Start with the first button. It works for nearly every game.';
  return `<b>${head}</b><p>${text}</p>${where&&!files.length&&!all.big?`<p class="tick-title">PCGamingWiki says it should be in</p><ul class="save-where">${where}</ul>`:''}${parts}
  ${files.length?`<ul class="pick-list save-pick" aria-label="Files that may hold your progress">${files.map(f=>`<li><label class="tick"><input type="checkbox" data-save-take="${f.n}" ${f.pick?'checked':''}><span><b>${H(f.label)}</b><br>${H(f.what)}${f.sure?'. ✓ Where PCGamingWiki says it is':''}</span></label><small>${ago(f.at)}</small></li>`).join('')}</ul><div class="make-actions">${b('use','Use the ticked ones',true)}${s?b('keep','Cancel'):''}</div>`:''}
  ${files.length?'<p class="tick-title">Not in the list?</p>':''}<ul class="save-ways">
-  <li>${b('saved','I’ve just saved: find it',!files.length&&!all.own)}<span>Save in the game, then press this within a few minutes. It looks for what changed.</span></li>
-  ${s||make.upgrade&&files.length?'':`<li>${b('later','I haven’t played it yet',!files.length&&all.own&&!just)}<span>Your dashboard looks out for the first save.</span></li>`}
+  <li>${b('saved','I’ve just saved: find it',!files.length&&(!all.own||cards))}<span>Save in the game, then press this within a few minutes. It looks for what changed.</span></li>
+  ${s||make.upgrade&&files.length||cards?'':`<li>${b('later','I haven’t played it yet',!files.length&&all.own&&!just)}<span>Your dashboard looks out for the first save.</span></li>`}
   <li>${b('paste','Paste where it is')}<span>From ${ext('https://www.pcgamingwiki.com/w/index.php?'+new URLSearchParams({search:make.game}),'PCGamingWiki')}, or a folder on this PC.</span></li>
   <li>${b('game','Choose the game')}<span>Pick its program, and its folder is searched.</span></li>
   <li>${b('choose','Choose a file')}<span>If you know which one it is.</span></li></ul>
@@ -263,7 +280,7 @@ document.addEventListener('click',e=>{
  if(hit('[data-make-ready]')){readMake();findGuide(make.game);return}
  if(hit('#make-add')){readMake();const id=make.upgrade?.id||+(make.basis?.from.match(/^item:(\d+)/)?.[1]||0)||ownedGame(make.game)?.id;return id?addGuideFor(id):addGuideFor('')}
  if(hit('#make-fresh')){make.upgrade=make.basis=null;make.step=1;make.sent=false;forgetGame(make.game);render();return}
- if(b=hit('[data-wiz]')){const to=b.dataset.wiz;readMake();if(makeSteps()[make.step-1]==='game')fillPlatform();if(to==='back')goStep(make.step-1);else if(to==='next'){const no=stepProblem(makeSteps()[make.step-1]);if(no){$('#wiz-error').textContent=no;return}if(makeSteps()[make.step-1]==='save'&&guideInfo.here&&!make.upgrade){busyButton(b,async()=>{const r=await api('/guides/save',{method:'POST',body:JSON.stringify({do:make.later?'wait':'unwait',game:make.game,scope:make.scope,dlc:scopeNames(),appid:make.steam?.appid||''})}).catch(()=>null);if(r?.ruled){saveRuled=r.ruled;make.save=true;make.later=false;render();return}goStep(make.step+1)});return}goStep(make.step+1)}else goStep(+to);return}
+ if(b=hit('[data-wiz]')){const to=b.dataset.wiz;readMake();if(makeSteps()[make.step-1]==='game')fillPlatform();if(to==='back')goStep(make.step-1);else if(to==='next'){const no=stepProblem(makeSteps()[make.step-1]);if(no){$('#wiz-error').textContent=no;return}if(makeSteps()[make.step-1]==='save'&&guideInfo.here&&!make.upgrade){busyButton(b,async()=>{const r=await api('/guides/save',{method:'POST',body:JSON.stringify({do:make.later?'wait':'unwait',game:make.game,scope:make.scope,dlc:scopeNames(),appid:make.steam?.appid||''})}).catch(()=>null);make.waits=Boolean(make.later&&r&&!r.ruled);if(r?.ruled){saveRuled=r.ruled;make.save=true;make.later=false;render();return}goStep(make.step+1)});return}goStep(make.step+1)}else goStep(+to);return}
  if(hit('#make-zip')||hit('#make-copy')){make.sent=true;$('#make-after').hidden=false}
  if(b=hit('[data-make-retro]')){const x=retroPick.hits[+b.dataset.makeRetro];make.retro={id:x.id,name:x.title,count:x.count,console:x.console||retroPick.list?.find(c=>String(c.id)===retroPick.console)?.name||''};retroPick.hits=null;retroPick.self=false;drawExtra();return}
  if(hit('#make-retro-self')){retroPick.self=true;drawExtra();$('#make-retro-console')?.focus();return}
@@ -275,7 +292,7 @@ document.addEventListener('click',e=>{
  if(hit('#pick-again')){listOf(officialGame()).error='';drawExtra();return}
  if(b=hit('[data-pick-all]')){const l=listOf(officialGame());for(const x of document.querySelectorAll('.pick-list li:not([hidden]) [data-pick]')){x.checked=Boolean(b.dataset.pickAll);x.checked?l.left.delete(x.dataset.pick):l.left.add(x.dataset.pick)}$('#pick-count').innerHTML=pickCount(l);return}
  if(b=hit('[data-save-drop]')){saveStep({do:'drop',n:+b.dataset.saveDrop});return}
- if(b=hit('[data-save]')){const k=b.dataset.save;if(k==='other'||k==='keep'){saveChoose=k==='other';saveError='';$('#save-box').innerHTML=saveBox()}else if(k==='hand'){make.later=false;$('[name=save][value=""]').checked=true;readMake();render()}else if(k==='paste'){pasteText=$('#save-place')?.value||pasteText;savePaste=!savePaste;$('#save-box').innerHTML=saveBox();$('#save-place')?.focus()}else if(k==='look'){pasteText=$('#save-place').value;saveStep({do:'paste',text:pasteText},'look')}else if(k==='later'){if(make.upgrade)saveStep({do:'wait',item:make.upgrade.id},'later');else{make.save=false;make.later=true;$('[name=save][value=later]').checked=true;render()}}else if(k==='watch')saveStep({do:'watch',item:make.upgrade.id},'watch');else if(k==='use')saveStep({do:'use',ns:[...document.querySelectorAll('[data-save-take]:checked')].map(x=>+x.dataset.saveTake)},'use');else if(k==='nothing')saveStep({do:'learn',nothing:true},'learn');else if(k==='learn')saveStep({do:'learn',what:$('#save-what').value},'learn');else saveStep({do:k},k)}
+ if(b=hit('[data-save]')){const k=b.dataset.save;if(k==='other'||k==='keep'){saveChoose=k==='other';saveError='';$('#save-box').innerHTML=saveBox()}else if(k==='hand'){if(!make.basis&&!make.upgrade){forgetSave();setTick('hand');return}make.later=false;$('[name=save][value=""]').checked=true;readMake();render()}else if(k==='paste'){pasteText=$('#save-place')?.value||pasteText;savePaste=!savePaste;$('#save-box').innerHTML=saveBox();$('#save-place')?.focus()}else if(k==='look'){pasteText=$('#save-place').value;saveStep({do:'paste',text:pasteText},'look')}else if(k==='later'){if(make.upgrade)saveStep({do:'wait',item:make.upgrade.id},'later');else{make.save=false;make.later=true;$('[name=save][value=later]').checked=true;render()}}else if(k==='watch')saveStep({do:'watch',item:make.upgrade.id},'watch');else if(k==='use')saveStep({do:'use',ns:[...document.querySelectorAll('[data-save-take]:checked')].map(x=>+x.dataset.saveTake)},'use');else if(k==='nothing')saveStep({do:'learn',nothing:true},'learn');else if(k==='learn')saveStep({do:'learn',what:$('#save-what').value},'learn');else saveStep({do:k},k)}
 });
 document.addEventListener('change',e=>{
  const t=e.target;if(!t.closest?.('#make-form'))return;
@@ -284,7 +301,9 @@ document.addEventListener('change',e=>{
  if(t.name==='platform'){make.platform=t.value;make.platformMine=Boolean(t.value.trim());make.retro=null;Object.assign(retroPick,{hits:null,tried:'',self:false,none:false,console:''});return}
  if(t.name==='dlc'){make.dlc=t.value;forgetSave();return}
  if(t.name==='save-part'){savePart=t.value;const ns=partFiles().filter(f=>f.pick).map(f=>f.n).slice(0,6);if(theSave&&!saveChoose&&ns.length)saveStep({do:'use',ns},'find');else $('#save-box').innerHTML=saveBox();return}
- if(t.name==='make-site'){make.site=t.value;drawExtra();if(make.site==='steam'&&!make.steam)findSteamGame()}
+ if(t.name==='tickway'){readMake();setTick(t.value);$('[name=tickway]:checked')?.focus();return}
+ if(t.name==='mixown'||t.name==='mixsteam'){const n=t.name;readMake();setTick(tickWay(),t.checked);$(`[name=${n}]`)?.focus();return}
+ if(t.name==='make-site'){make.site=t.value;if(make.achievements!=='blend'){make.achievements=t.value;const h=$('#make-form [name=achievements]');if(h)h.value=t.value}drawExtra();if(make.site==='steam'&&!make.steam)findSteamGame()}
  else if(t.name==='make-own'){readMake();make.own=Boolean(t.value);render()}
  else if(t.id==='make-retro-console')retroPick.console=t.value;
  else if(t.id==='make-retro-q')retroPick.q=t.value;

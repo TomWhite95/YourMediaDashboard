@@ -1,9 +1,7 @@
 'use strict';
-// For games that can't be told to let go of the screen: a small file next to the game (d3d9.dll or d3d8.dll, made from overlay/helper/helper.c) that has
-// Direct3D open them in a borderless window from the start. Games that only draw in 2D (DirectDraw) get cnc-ddraw by FunkyFr3sh instead, which
-// is two files: ddraw.dll, and ddraw.ini with its settings. Only added when you say so, never over a file that is there already, never
-// next to anti-cheat, and taken out again when you say so.
-const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto'), { spawn } = require('child_process');
+// What a game draws with, which says whether it can be asked to let go of the screen. Until 6.3 a small file could be put next to old games
+// (d3d9.dll, d3d8.dll, or ddraw.dll with ddraw.ini). It kept some from starting, so nothing is added any more, and what's still there is taken out.
+const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const MARK = Buffer.from('YourOverlayBorderlessHelper'), KINDS = ['d3d9', 'd3d8', 'ddraw'], INI = 'ddraw.ini', MINE = '; Put here by Your Overlay';
 let api = null, failed = false;
 function load() {
@@ -28,10 +26,6 @@ function load() {
   } catch (e) { failed = true; }
   return api;
 }
-// 32 or 64: written at the start of every program.
-function bits(file) {
-  let d = null; try { d = fs.openSync(file, 'r'); const b = Buffer.alloc(4096); fs.readSync(d, b, 0, 4096, 0); const at = b.readUInt32LE(0x3C); if (at > 4000 || b.toString('latin1', at, at + 2) !== 'PE') return 0; return { 0x14C: 32, 0x8664: 64 }[b.readUInt16LE(at + 4)] || 0; } catch (e) { return 0; } finally { if (d !== null) fs.closeSync(d); }
-}
 // What draws the picture. Windows' own copies count, also when Steam or a driver loads more next to them.
 function drawnBy(files) {
   const has = n => files.some(x => path.win32.basename(x).toLowerCase() === n + '.dll');
@@ -47,20 +41,16 @@ function listed(folder) { // games with any anti-cheat, also the kind that only 
   if (!known) { try { known = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'anticheat.json'), 'utf8')).games.map(g => plain(g[0])).filter(x => x.length > 2)); } catch (e) { known = new Set(); } }
   return folder.split(/[\\/]/).slice(-4).some(p => known.has(plain(p)));
 }
-// { ok, exe, folder, kind, bits, file, there } or { ok: false, why }
+// { exe, folder, why }: why it won't let go is 'older' (early 3D), 'flat' (2D), 'locked', 'anticheat' or 'admin'
 function inspect(pid, guarded = () => false, about = null) {
-  if (!about && !load()) return { ok: false, why: 'locked' };
-  const a = about || api.about(pid); if (!a) return { ok: false, why: 'admin' };
-  const folder = path.dirname(a.exe), kind = drawnBy(a.files), wide = bits(a.exe);
-  for (const k of KINDS) if (whose(path.join(folder, k + '.dll')) === 'ours') return { ok: true, there: true, exe: a.exe, folder, kind: k, drawn: kind, bits: wide, file: path.join(folder, k + '.dll') };
-  if (guarded(folder) || listed(folder)) return { ok: false, why: 'anticheat', kind, bits: wide, folder, exe: a.exe };
-  if (!KINDS.includes(kind)) return { ok: false, why: kind === 'old3d' ? 'older' : 'locked', kind, bits: wide, folder, exe: a.exe };
-  if (!wide || kind !== 'd3d9' && wide !== 32) return { ok: false, why: 'locked' };
-  const file = path.join(folder, kind + '.dll'), ini = iniOf(file); if (whose(file) || ini && iniWhose(ini) === 'other') return { ok: false, why: 'taken', kind, bits: wide, folder, exe: a.exe };
-  return { ok: true, there: false, exe: a.exe, folder, kind, bits: wide, file };
+  if (!about && !load()) return { why: 'locked' };
+  const a = about || api.about(pid); if (!a) return { why: 'admin' };
+  const folder = path.dirname(a.exe), kind = drawnBy(a.files);
+  const why = guarded(folder) || listed(folder) ? 'anticheat' : kind === 'old3d' ? 'older' : kind === 'ddraw' ? 'flat' : 'locked';
+  return { why, exe: a.exe, folder };
 }
-const dll = i => path.join(__dirname, 'helper', `${i.kind}-${i.bits}.dll`), sum = b => crypto.createHash('sha256').update(b).digest('hex'), q = s => `'${String(s).replace(/['\u2018\u2019\u201a\u201b]/g, c => c + c)}'`;
-// Windows guards some folders. Then it asks you first, in its own window, and only this one file is copied or removed.
+const q = s => `'${String(s).replace(/['\u2018\u2019\u201a\u201b]/g, c => c + c)}'`;
+// Windows guards some folders. Then it asks you first, in its own window, and only this one file is removed.
 function asWindows(script) {
   return new Promise(done => {
     const inner = Buffer.from(script, 'utf16le').toString('base64');
@@ -68,21 +58,10 @@ function asWindows(script) {
     const t = setTimeout(() => { try { p.kill(); } catch (e) {} done(false); }, 120000); p.on('error', () => { clearTimeout(t); done(false); }); p.on('exit', c => { clearTimeout(t); done(c === 0); });
   });
 }
-const barred = e => ['EPERM', 'EACCES', 'EROFS'].includes(e.code);
-async function add(i, ask = asWindows) {
-  const b = fs.readFileSync(dll(i)), ini = iniOf(i.file), t = ini && fs.readFileSync(path.join(__dirname, 'helper', INI)), good = () => whose(i.file) === 'ours' && (!ini || iniWhose(ini) === 'ours');
-  try { if (ini && !iniWhose(ini)) fs.writeFileSync(ini, t, { flag: 'wx' }); fs.writeFileSync(i.file, b, { flag: 'wx' }); return good() ? { ok: true } : { ok: false, why: 'gone' }; }
-  catch (e) {
-    if (e.code === 'EEXIST') return { ok: false, why: 'taken' }; if (!barred(e)) return { ok: false, why: 'refused' };
-    const tmp = path.join(os.tmpdir(), `your-overlay-helper-${process.pid}.dll`); fs.writeFileSync(tmp, b); if (ini) fs.writeFileSync(tmp + '.ini', t);
-    try { await ask(`$ErrorActionPreference='Stop';$f=${q(tmp)};$t=${q(i.file)};if(Test-Path -LiteralPath $t){exit 3};$b=[IO.File]::ReadAllBytes($f);$h=([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b)) -replace '-','').ToLower();if($h -ne '${sum(b)}'){exit 4};[IO.File]::WriteAllBytes($t,$b)${ini ? `;$i=${q(ini)};if(-not(Test-Path -LiteralPath $i)){Copy-Item -LiteralPath ${q(tmp + '.ini')} -Destination $i}` : ''}`); } finally { for (const f of [tmp, tmp + '.ini']) try { fs.unlinkSync(f); } catch (e2) {} }
-    return good() ? { ok: true } : { ok: false, why: 'refused' };
-  }
-}
 // Only a file of ours. While the game runs Windows keeps it: 'busy', and it's tried again once the game has gone.
 async function remove(file, ask = null) {
   const w = whose(file); if (!w) return 'gone'; if (w !== 'ours' || !KINDS.includes(path.basename(file, '.dll').toLowerCase())) return 'other';
   const ini = iniOf(file), too = ini && iniWhose(ini) === 'ours' ? ini : '';
   try { fs.unlinkSync(file); if (too) fs.unlinkSync(too); return 'gone'; } catch (e) { if (!ask) return 'busy'; await ask(`$ErrorActionPreference='Stop';foreach($f in ${[file, too].filter(Boolean).map(q).join(',')}){if(Test-Path -LiteralPath $f){Remove-Item -LiteralPath $f}}`); return whose(file) ? 'busy' : 'gone'; }
 }
-module.exports = { inspect, add, remove, whose, bits, drawnBy, listed, asWindows, KINDS };
+module.exports = { inspect, remove, whose, drawnBy, listed, asWindows, KINDS };

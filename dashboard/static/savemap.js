@@ -1,4 +1,4 @@
-/* What's known about a game's save. While a guide is made it's only an answer to "Should it tick itself?". The page further down is for whoever wants to see it all. */
+/* What's known about a game's save. While a guide is made it's only one of the answers. The page further down is for whoever wants to see it all. */
 'use strict';
 let mapOffer={key:'',is:null},mapShown={game:'',d:null,list:null,mine:[],games:null,open:new Set(),adv:false,show:'all',q:'',more:80,values:null,ask:'',shared:null,error:''},mapWaiting=[];
 const mapKey=(title,platform)=>`${sameGame(title)}|${String(platform||'').trim().toLowerCase()}`;
@@ -14,7 +14,7 @@ const mapNote=o=>o?.note?`<p class="small muted">${H(o.note)}</p>`:'';
 
 // ---- "Make my own version" of a guide that ticks itself
 function ownVersion(title,platform='',basis=null){
- Object.assign(make,{game:title,platform,platformMine:Boolean(platform),step:1,scope:'base',dlc:'',upgrade:null,basis:null,sent:false,later:false,save:false,map:true,mapFor:'',achievements:'custom'});if(basis){if(make.basisWas!==basis.from)make.want='';Object.assign(make,{basis,basisWas:basis.from,restyle:false})}forgetGame(title);mapOffer={key:'',is:null};offerFor(title,platform);navigate('make');
+ Object.assign(make,{game:title,platform,platformMine:Boolean(platform),step:1,scope:'base',dlc:'',upgrade:null,basis:null,sent:false,later:false,save:false,map:true,mapFor:'',achievements:'custom',tick:'',tickFor:''});if(basis){if(make.basisWas!==basis.from)make.want='';Object.assign(make,{basis,basisWas:basis.from,restyle:false})}forgetGame(title);mapOffer={key:'',is:null};offerFor(title,platform);navigate('make');
 }
 // ---- after a session, only for games where the owner wants to be asked
 async function loadMapWaiting(){if(!feature('achievements'))return;try{const was=JSON.stringify(mapWaiting);mapWaiting=(await api('/maps/waiting')).games;if(JSON.stringify(mapWaiting)!==was&&state.page==='home'&&$('#modal-root').classList.contains('hidden')){const box=$('#map-banner');if(box)box.innerHTML=mapBanner()}}catch{}}

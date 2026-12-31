@@ -22,23 +22,11 @@ The installer appears in `build/`, next to its SHA-256 fingerprint.
 Change `VERSION` and push. When the tests are green, either draft a new release on GitHub with a matching tag (`v` and the version) and publish it, or push the tag yourself:
 
 ```
-git tag v6.2.0
-git push origin v6.2.0
+git tag v6.3.0
+git push origin v6.3.0
 ```
 
 [The release workflow](../.github/workflows/release.yml) runs the tests, and builds the installer on Windows, which takes a few minutes. It attaches the installer to the release you published, or to a new **draft** if there isn't one yet. Try a draft, then publish it.
-
-## The borderless helper
-
-`overlay/src/helper` holds four small Windows files. They're kept in the project so that nobody needs a C compiler to build the installer. Three are made from [`overlay/helper/helper.c`](../overlay/helper/helper.c). To make those yourself, with MinGW-w64 13:
-
-```
-overlay/helper/build.sh
-```
-
-The same compiler gives the same files, byte for byte.
-
-The fourth, `ddraw-32.dll`, is [cnc-ddraw](https://github.com/FunkyFr3sh/cnc-ddraw) by FunkyFr3sh, built with `make` from commit `279a057`. One line is added, a name that lets the overlay recognise its own file: `__declspec(dllexport) const char YourOverlayHelper[] = "YourOverlayBorderlessHelper cnc-ddraw";`. `ddraw.ini` is what it writes by itself, set to a borderless window.
 
 ## How the installer works
 
@@ -98,7 +86,7 @@ node tests/overlay_places.mjs       # pop-ups and the G bar in a place of their 
 node tests/overlay_colours.mjs      # the overlay in the colours of the dashboard
 node tests/overlay_pausing.mjs      # which games may be paused: none until chosen, and never one with anti-cheat
 node tests/overlay_borderless.mjs   # old games in full screen: what is touched, and what isn't
-(cd installer && go test ./...)     # uninstalling takes the borderless helper out
+(cd installer && go test ./...)     # uninstalling takes out the files older versions put next to games
 node tests/overlay_games.mjs        # which walkthrough goes with which program
 node tests/overlay_titles.mjs       # emulators and collections: chosen by window title
 node tests/guide_popups.mjs         # a guide's own pop-ups, with and without the overlay

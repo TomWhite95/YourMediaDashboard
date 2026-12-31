@@ -188,13 +188,12 @@
     <h2 id="h-border">Old games in full screen · ⚠ Experimental</h2>
     <p class="hint" style="margin-top:0">Some games hold the whole screen for themselves, so nothing can be shown over them. Borderless makes them fill the screen without that. It’s new and may have bugs. Use it for games you play offline or in single player.</p>
     <div class="chk"><input type="checkbox" id="borderlessOn"><label for="borderlessOn">Let me make games borderless, with View + LB or Ctrl + Shift + J</label></div>
-    <div class="chk"><input type="checkbox" id="borderlessAsk"><label for="borderlessAsk">Tell me when a game holds the whole screen</label></div>
-    <div class="chk"><input type="checkbox" id="borderlessBuzz"><label for="borderlessBuzz">Rumble the controller too, because the game may hide the message</label></div>
+    <div class="chk"><input type="checkbox" id="borderlessAsk"><label for="borderlessAsk">Try it once by itself when a game holds the whole screen</label></div>
     <div class="chk"><input type="checkbox" id="borderlessRemember"><label for="borderlessRemember">Do it by itself next time, for games I’ve done it with</label></div>
     <label class="f">By itself</label><div id="borderlessGames"></div>
-    <label class="f">With the helper</label><div id="borderlessHelpers"></div>
+    <div id="borderlessLeaving"></div>
     <label class="f">Left alone</label><div id="borderlessNever"></div>
-    <p class="hint">The game is asked with Alt + Enter first, and then its window is sized to your screen. Many old games don’t know Alt + Enter. For those there’s a helper: one or two small files next to the game (d3d9.dll, d3d8.dll, or ddraw.dll with ddraw.ini) that make it start borderless. It’s only added after you press the buttons a second time, and Take out removes it. Games with anti-cheat are left alone.</p>
+    <p class="hint">The game is asked with Alt + Enter, and then its window is sized to your screen. If it won’t let go, you’re told once to set it to windowed in its own settings. After that it’s left alone, and nothing is shown over it while it holds the screen. Nothing is put next to your games. Games with anti-cheat are left alone.</p>
   </section>
 
   <section aria-labelledby="h-keys">

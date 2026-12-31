@@ -14,22 +14,19 @@ assert.equal(border.kindOf(look({x:0,y:0,w:1024,h:768}),{...screen,w:1024,h:768,
 for(const f of ["D:\\SteamLibrary\\steamapps\\common\\Old","C:\\GOG Games\\Old","C:\\Games"])assert(border.inShop(f),f);for(const f of ["C:\\Windows\\System32","C:\\Program Files\\Editor"])assert(!border.inShop(f),f);
 assert(border.guarded("C:\\x",()=>["EasyAntiCheat"]));assert(!border.guarded("C:\\x",()=>["game.exe","readme.txt"]));
 
-// ---- the helper: one file, only where there is none, and only ours comes out
-const exe=machine=>{const b=Buffer.alloc(4096);b.write("MZ");b.writeUInt32LE(0x80,0x3C);b.write("PE\0\0",0x80,"latin1");b.writeUInt16LE(machine,0x84);return b};
-const dir=mkdtempSync(join(tmpdir(),"helper-")),game=(name,machine=0x14C)=>{const d=join(dir,name);mkdirSync(d);writeFileSync(join(d,"game.exe"),exe(machine));return d};
-const ask=(d,...files)=>helper.inspect(1,()=>false,{exe:join(d,"game.exe"),files});
+// ---- what older versions put next to games: only our own files come out, and nothing is ever put there again
+const dir=mkdtempSync(join(tmpdir(),"helper-")),game=(name,...files)=>{const d=join(dir,name);mkdirSync(d);writeFileSync(join(d,"game.exe"),"MZ");for(const [f,text] of files)writeFileSync(join(d,f),text);return d},OURS="MZ x YourOverlayBorderlessHelper x";
+const why=(d,...files)=>helper.inspect(1,()=>false,{exe:join(d,"game.exe"),files}).why;
 try{
- for(const [name,machine,file,kind,bits] of [["nine",0x14C,"D3D9.dll","d3d9",32],["eight",0x14C,"d3d8.dll","d3d8",32],["nine64",0x8664,"d3d9.dll","d3d9",64]]){
-  const d=game(name,machine),i=ask(d,"C:\\Windows\\"+file);assert.deepEqual([i.ok,i.there,i.kind,i.bits],[true,false,kind,bits]);assert.equal((await helper.add(i)).ok,true);
-  const dll=readFileSync(i.file),pe=dll.readUInt32LE(0x3C);assert.equal(dll.readUInt16LE(pe+4),bits===32?0x14C:0x8664);assert(dll.includes(kind==="d3d8"?"Direct3DCreate8":"Direct3DCreate9"));
-  assert.equal(ask(d,"d3d9.dll").there,true);assert.equal((await helper.add(i)).why,"taken");assert.equal(await helper.remove(i.file),"gone");assert.deepEqual(readdirSync(d),["game.exe"])}
- {const d=game("flat"),i=ask(d,"C:\\Windows\\ddraw.dll");assert.deepEqual([i.ok,i.kind],[true,"ddraw"]);assert.equal((await helper.add(i)).ok,true);assert.deepEqual(readdirSync(d).sort(),["ddraw.dll","ddraw.ini","game.exe"]); // 2D: two files in, two files out
-  const ini=readFileSync(join(d,"ddraw.ini"),"latin1");for(const line of ["fullscreen= true","windowed= true","border= false","maintas= true"])assert(ini.includes("\n"+line),line);
-  assert.equal(await helper.remove(i.file),"gone");assert.deepEqual(readdirSync(d),["game.exe"]);writeFileSync(join(d,"ddraw.ini"),"; my own");assert.equal(ask(d,"ddraw.dll").why,"taken");assert.equal(ask(game("flat64",0x8664),"ddraw.dll").why,"locked")}
- const d=game("mod"),mod=join(d,"d3d9.dll");writeFileSync(mod,"somebody's mod");assert.equal(ask(d,"d3d9.dll").why,"taken");assert.equal(await helper.remove(mod),"other");assert.equal(readFileSync(mod,"utf8"),"somebody's mod");
- assert.equal(await helper.remove(join(d,"nothing.dll")),"gone");const save=join(d,"save.dat");writeFileSync(save,"x YourOverlayBorderlessHelper x");assert.equal(await helper.remove(save),"other");assert(existsSync(save));
- const e=game("others");assert.equal(ask(e,"ddraw.dll","d3dim700.dll").why,"older");assert.equal(ask(e,"d3d11.dll").why,"locked");assert.equal(ask(e,"opengl32.dll").why,"locked");assert.equal(helper.inspect(1,()=>true,{exe:join(e,"game.exe"),files:["d3d9.dll"]}).why,"anticheat");
- const listed=game("Apex Legends");assert.equal(ask(listed,"d3d9.dll").why,"anticheat");for(const name of ["Program Files (x86)","steamapps","common","Games","bin","Rome Total War Gold"])assert(!helper.listed("Q:\\zz\\"+name),name);
+ assert.equal(helper.add,undefined);assert(!existsSync(src+"/helper"));
+ for(const f of ["d3d9.dll","d3d8.dll"]){const d=game("ours-"+f,[f,OURS]);assert.equal(await helper.remove(join(d,f)),"gone");assert.deepEqual(readdirSync(d),["game.exe"])}
+ {const d=game("flat",["ddraw.dll",OURS],["ddraw.ini","; Put here by Your Overlay. x"]);assert.equal(await helper.remove(join(d,"ddraw.dll")),"gone");assert.deepEqual(readdirSync(d),["game.exe"])}  // 2D: two files in, two files out
+ {const d=game("flat2",["ddraw.dll",OURS],["ddraw.ini","; my own"]);await helper.remove(join(d,"ddraw.dll"));assert.deepEqual(readdirSync(d).sort(),["ddraw.ini","game.exe"])}
+ const d=game("mod",["d3d9.dll","somebody's mod"],["save.dat",OURS]),mod=join(d,"d3d9.dll");assert.equal(await helper.remove(mod),"other");assert.equal(readFileSync(mod,"utf8"),"somebody's mod");
+ assert.equal(await helper.remove(join(d,"nothing.dll")),"gone");assert.equal(await helper.remove(join(d,"save.dat")),"other");assert(existsSync(join(d,"save.dat")));
+ const e=game("others");assert.equal(why(e,"ddraw.dll","d3dim700.dll"),"older");assert.equal(why(e,"C:\\Windows\\ddraw.dll"),"flat");for(const f of ["d3d8.dll","d3d9.dll","d3d11.dll","opengl32.dll"])assert.equal(why(e,f),"locked");
+ assert.equal(helper.inspect(1,()=>true,{exe:join(e,"game.exe"),files:["d3d9.dll"]}).why,"anticheat");
+ assert.equal(why(game("Apex Legends"),"d3d9.dll"),"anticheat");for(const name of ["Program Files (x86)","steamapps","common","Games","bin","Rome Total War Gold"])assert(!helper.listed("Q:\\zz\\"+name),name);
 }finally{rmSync(dir,{recursive:true,force:true})}
 
 // ---- shortcuts in a game that keeps the keyboard

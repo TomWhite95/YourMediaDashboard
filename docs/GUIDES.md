@@ -29,7 +29,7 @@ You choose what goes in and how it sounds, 20 combinations in all. Pick a defaul
 
 > Sandbox Mode was my wife's idea. She tested the whole thing, ignored the campaign, and was right.
 
-**Custom or official achievements?** You choose for each guide.
+**What ticks it?** You choose for each guide. **Steam or RetroAchievements ticks it** uses the official achievements. **I tick it myself** has your AI design them. **My save ticks it** does too, and [reads your game's save](#guides-that-tick-themselves-experimental) (experimental).
 
 | | Custom achievements | Official ones, from Steam or RetroAchievements |
 |---|---|---|
@@ -38,7 +38,7 @@ You choose what goes in and how it sounds, 20 combinations in all. Pick a defaul
 | **Ticking off** | By hand, or [from your save](#guides-that-tick-themselves-experimental) (experimental) | **By themselves**, straight away for games you play on this PC, or within a few minutes for games played elsewhere. Only the ones in your guide |
 | **Works for** | Any game, any platform | Games you play on Steam, with Steam connected, or with a RetroAchievements set, with that connected |
 
-**Blended** puts official and custom achievements in one guide, 1000 G in all.
+**Both in one guide?** Tick **Add my own too** under the first, or **Merge its Steam achievements in** under your save. It's still 1000 G in all.
 
 With official achievements, your guide type decides which go in. Or press **Create my own**, and untick the ones you don't want.
 
@@ -132,18 +132,18 @@ A guide can read your game's save and tick what you've done. **This is experimen
 
 **Get one that's ready.** The [automatic guides](AUTOMATIC-GUIDES.md) say how much has been tested so far, for which exact version of the game, and what you still tick by hand.
 
-**A new guide.** In **Make a guide**, choose **Read my save** under **Should it tick itself?**
+**A new guide.** In **Make a guide**, choose **My save ticks it** under **What ticks it?**
 
-1. Your dashboard looks for the save. It knows where thousands of games keep theirs. If it isn't found, save in the game and press **I've just saved: find it**, or paste the place yourself. Haven't played yet? Make the guide now, and it finds the save later.
+1. Your dashboard looks for the save. It knows where thousands of games keep theirs. If it isn't found, save in the game and press **I've just saved: find it**, or paste the place yourself. Haven't played yet? Choose **I haven't played it yet**, make the guide now, and it finds the save later.
 2. It lists what's in the save, and shows you what your AI will get.
 3. Your AI makes the guide, with a **map** that says which part of the save belongs to which achievement. The map is plain data. Nothing in it can run.
 4. Add the guide and press **Turn it on**. It shows a few things your save says are done. If they're right, that's all. If not, **No, something's off** shows everything it reads, and you untick the wrong ones.
 
 **A guide you already have.** Press **Options → Make it tick itself**, above the guide.
 
-**What can be read?** Many saves with names in them, including those of Unreal Engine, Unity and RPG Maker, and the settings files of older games. Some games lock their saves, and nothing can read those. Others have no names in them. For those there's **Learns while I play**: tick things by hand while you play, and your dashboard notes what the game wrote each time. It works out what it can by itself, tells you when that's enough, and leaves the rest for your AI.
+**What can be read?** Many saves with names in them, including those of Unreal Engine, Unity and RPG Maker, and the settings files of older games. Since 6.3 also older saves that keep names and numbers between other bytes, and packed ones that start with something else. A guide that uses those needs version 6.3.0 or newer. Some games lock their saves, and nothing can read those. Others have no names in them. For those there's **Learns while I play**: tick things by hand while you play, and your dashboard notes what the game wrote each time. It works out what it can by itself, tells you when that's enough, and leaves the rest for your AI.
 
-**It may be worked out already (experimental).** If somebody has mapped the game, the page chooses **Yes, it's already worked out**. Your AI is told what can tick itself and designs your guide around it, in your own style. It doesn't need your save, and nothing has to be learnt first. **Build without AI** has the same things ready to add. It also works from a guide you like: press **Make my own version**, then **With my AI**. [More about save maps](SAVE-MAPS.md).
+**It may be worked out already (experimental).** If somebody has mapped the game, the page chooses that by itself. Your AI is told what can tick itself and designs your guide around it, in your own style. It doesn't need your save, and nothing has to be learnt first. **Build without AI** has the same things ready to add. It also works from a guide you like: press **Make my own version**, then **With my AI**. [More about save maps](SAVE-MAPS.md).
 
 **It goes on learning (experimental).** Also when your guide ticks itself already. Each time the game saves, your dashboard notes what changed, even in saves where everything moves around. Around everything you tick, or unlock on Steam, it keeps a copy of the save from just before and just after. The longer you play, the more of it can tick itself. The strip above the guide says when there's more. **Options** shows how much of what you ticked is worked out, and has the switch. When you switch it off, you can keep what it learnt or have it forgotten. Nothing is ticked by this alone. Would you rather not? **Settings → Guides** has a switch for every game at once.
 

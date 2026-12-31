@@ -132,6 +132,18 @@ async function force(h, pid, { patience = 3500 } = {}) {
   return { ok: true, w: n.screen.w, h: n.screen.h, asked };
 }
 
+// For a game that goes on drawing at its own size, whatever its window is: the frame goes, and the picture sits in the middle instead of a corner.
+async function centre(h, pid) {
+  const a = load(); if (!a) return { ok: false, why: 'none' }; if (guarded(a.folderOf(pid))) return { ok: false, why: 'anticheat' };
+  const l = look(h); if (!l) return { ok: false, why: 'gone' };
+  const r = a.frame(0, 0, l.style, l.ex), w = l.rect.w - (r.right - r.left), hi = l.rect.h - (r.bottom - r.top), s = l.screen;
+  if (l.kind !== 'windowed' || w < 200 || hi < 150 || w >= s.w * .97) return force(h, pid);
+  if (!a.style(h, l.style & ~(CAPTION | THICK | MINBOX | MAXBOX | MAXIMIZED), l.ex & ~EDGES)) return { ok: false, why: 'admin' };
+  a.place(h, s.x + Math.round((s.w - w) / 2), s.y + Math.round((s.h - hi) / 2), w, hi, SWP.frame | SWP.noz | SWP.noowner | SWP.noact);
+  if (!before.has(pid)) before.set(pid, { h, style: l.style, ex: l.ex, rect: l.rect, menu: l.menu, kind: l.kind, asked: false, windowed: { style: l.style, ex: l.ex, rect: l.rect, menu: l.menu } });
+  return { ok: true, small: true, w, h: hi, full: { w: s.w, h: s.h } };
+}
+
 // Back to how the window was. A game that held the screen gets Alt + Enter again.
 async function undo(pid) {
   const a = load(), b = before.get(pid); if (!a || !b) return false; before.delete(pid);
@@ -149,4 +161,4 @@ function fromShop(pid) { const a = load(); if (!a) return false; if (!shopped.ha
 // Is there a mouse pointer to click with? A game that hides it keeps the clicks for itself.
 function pointer() { const a = load(); try { return a ? a.pointer() : null; } catch (e) { return null; } }
 const safely = name => (...x) => { const a = load(); try { return a ? a[name](...x) : null; } catch (e) { return null; } };
-module.exports = { pointer, clip: safely('clip'), inside: safely('inside'), fromShop, inShop, load, look, force, undo, done, kindOf, guarded, covers, error: () => loadError };
+module.exports = { pointer, clip: safely('clip'), inside: safely('inside'), fromShop, inShop, load, look, force, centre, undo, done, kindOf, guarded, covers, error: () => loadError };

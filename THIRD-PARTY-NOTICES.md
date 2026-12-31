@@ -11,7 +11,6 @@ The installer contains or downloads these. Each keeps its own licence.
 | [koffi](https://koffi.dev/) | Controller support in Your Overlay | MIT |
 | [Ultimate Borderless](https://github.com/kevin-courbet/borderless-gaming) | Making a game borderless in Your Overlay: partly based on it | MIT (`overlay/src/BORDERLESS-LICENCE.txt`) |
 | [Are We Anti-Cheat Yet?](https://areweanticheatyet.com/) | The list of games with anti-cheat, which are left alone | MIT (`dashboard/anticheat-licence.txt`) |
-| [cnc-ddraw](https://github.com/FunkyFr3sh/cnc-ddraw) | Making old 2D games borderless in Your Overlay | MIT (`overlay/src/helper/cnc-ddraw-LICENSE.txt`) |
 | [React](https://react.dev/) | Your Wishlist: the page | MIT |
 | [Lucide](https://lucide.dev/) | Your Wishlist: icons | ISC |
 | [Tailwind CSS](https://tailwindcss.com/) | Your Wishlist: styles | MIT |

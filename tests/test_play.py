@@ -143,6 +143,34 @@ class Kinds(unittest.TestCase):
         for bad in (gzip.compress(raw)[:-9], b'', b'junk'): self.assertRaises(ValueError, self.got, bad, *ask, unpack=['gzip'])
         self.assertRaises(ValueError, self.got, box.getvalue(), *ask, unpack=[{'zip': 'gone.json'}])
 
+    def test_names_and_numbers_between_other_bytes(self):
+        """The ways older games write: pieces of text with a number, and a long row of names that each have one behind them."""
+        def piece(*x): t = ('\\' + '\\'.join(x)).encode(); return struct.pack('<I', len(t)) + t
+        raw = os.urandom(0) + bytes(range(1, 20)) * 9 + piece('str', 'DOCK_OBJ1', 'state', '4', 'x', '120') + b'\0\1\2' * 7 + piece('str', 'DOCK_OBJ2', 'state', '1') + b'\xff' * 30
+        self.assertEqual(self.got(raw, 'records', {'o': {'field': ['state'], 'values': [4, 4]}}, {'a': ['o', 'DOCK_OBJ1'], 'b': ['o', 'DOCK_OBJ2'], 'c': ['o', 'DOCK_OBJ3']})[0], {'a': 4})
+        def row(**k): return b''.join(struct.pack('<H', len(n)) + n.encode() + struct.pack('<i', v) for n, v in k.items())
+        stages = {f'stage_{n}_won': int(n < 3) for n in range(12)}; raw = b'\x07\x91\x33' * 40 + row(**stages, best_time=812) + b'\x55' * 60
+        self.assertEqual(self.got(raw, 'pairs', {'w': {}, 't': {'values': [1, 900]}, 'off': {'values': [0, 0]}}, {'a': ['w', 'stage_1_won'], 'b': ['w', 'stage_7_won'], 'c': ['w', 'stage_99_won'], 't': ['t', 'best_time'], 'z': ['off', 'stage_7_won'], 'n': ['off', 'gone']})[0], {'a': 1, 't': 812, 'z': 1})
+        for kind in ('records', 'pairs'):
+            for junk in (b'', b'\0' * 900, os.urandom(4000), b'x' * 5000): self.assertRaises(ValueError, self.got, junk, kind, {'v': {}}, {'x': ['v', 'a']})
+        self.assertEqual(P.guess(raw)[1], 'pairs')
+
+    def test_packed_somewhere_inside(self):
+        import gzip, zlib
+        body = json.dumps({'done': {'a': 1}, 'pad': list(range(400))}).encode(); ask = ('json', {'v': {'at': ['done']}}, {'x': ['v', 'a']})
+        for head in (b'', b'SAVE' * 5, b'x\x9c' + b'\1' * 90): self.assertEqual(self.got(head + zlib.compress(body) + b'end', *ask, unpack=[{'find': 'zlib'}])[0], {'x': 1}); self.assertEqual(self.got(head + gzip.compress(body), *ask, unpack=[{'find': 'gzip'}])[0], {'x': 1})
+        for bad in (b'', b'x' * 900, zlib.compress(body)[:-40]): self.assertRaises(ValueError, self.got, bad, *ask, unpack=[{'find': 'zlib'}])
+        self.assertRaises(ValueError, self.got, b'HEAD' + zlib.compress(b' ' * (P.OPEN + 9)), *ask, unpack=[{'find': 'zlib'}])
+
+    def test_numbers_that_move_and_totals(self):
+        way = lambda **k: ('bytes', {'n': {'size': 4, 'values': [1, 4000000000], **k}}, {'x': ['n', 0]}); mark = bytes.fromhex('3f49d9df'); block = mark + struct.pack('<5I', 9, 572, 16, 1, 58)
+        for front in (b'', b'\0' * 7, b'\2' * 333): self.assertEqual(self.got(front + block + b'\0' * 9, *way(bytes='3f49d9df', at=4, sum=4))[0], {'x': 647}); self.assertEqual(self.got(front + block, *way(end=True, at=-16))[0], {'x': 572})
+        self.assertRaises(ValueError, self.got, block + block, *way(bytes='3f49d9df', at=4)); self.assertRaises(ValueError, self.got, b'\0' * 99, *way(bytes='3f49d9df', at=4))           # twice, or not there: never a guess
+        self.assertEqual(self.got(b'\0' * 4 + struct.pack('<f', 61.9), *way(at=4, float=True))[0], {'x': 61}); self.assertEqual(self.got(struct.pack('<f', float('nan')), *way(float=True))[0], {}); self.assertEqual(self.got(struct.pack('<d', 12.5), *way(float=True, size=8))[0], {'x': 12})
+        good = {'version': 2, 'game': 'x', 'exe': 'x.exe', 'sources': [{'file': 'a/b.sav', 'format': 'bytes', 'read': {'v': {'size': 4, 'values': [1, 9]}}, 'items': {'x': ['v', 0]}}]}; self.assertTrue(P.understand(good))
+        for k in ({'float': 1}, {'float': True, 'size': 2}, {'sum': 0}, {'sum': 65}, {'bytes': '3f49'}, {'bytes': '3F49D9DF'}, {'bytes': 'zz49d9df'}, {'bytes': '3f49d9df', 'after': 'x'}, {'bytes': '3f49d9df', 'end': True}, {'end': True, 'named': True}, {'at': -4}): raw = copy.deepcopy(good); raw['sources'][0]['read']['v'].update(k); self.assertIsNone(P.understand(raw), k)
+        for u in ([{'find': 'rar'}], [{'find': 1}], [{'find': 'zlib', 'skip': 1}]): raw = copy.deepcopy(good); raw['sources'][0]['unpack'] = u; self.assertIsNone(P.understand(raw), u)
+
     def test_nonsense_is_refused(self):
         for kind in ('json', 'xml'):
             for raw in (b'', b'\0' * 50, b'[' * 200000, b'{"a":', b'<a><b></a>', b'<!DOCTYPE x [<!ENTITY a "b">]><x>&a;</x>', b'<!DOCTYPE x>'.decode().encode('utf-16') + '<x/>'.encode('utf-16-le'), b'1' * 9000, os.urandom(500)): self.assertRaises(ValueError, self.got, raw, kind, {'v': {}}, {'x': ['v', 'a']})
@@ -178,6 +206,7 @@ class Kinds(unittest.TestCase):
         a.write_text('{"p":{"f":[0,4]},"n":1}'); b.write_text('{"p":{"f":[0,6]},"n":1,"new":true}'); out = P.main(['compare', str(a), str(b)]); self.assertIn('["p", "f", 1]: 4 -> 6   (bit 1)', out); self.assertIn('["new"]', out); self.assertNotIn('"n"', out)
         a.write_bytes(bytes(range(200))); b.write_bytes(bytes(range(50)) + b'\xff' + bytes(range(51, 200))); self.assertIn('byte 50: 50 -> 255   (bit 0, 2, 3, 6, 7 from the bottom)', P.main(['compare', str(a), str(b)])); self.assertIn('Format: bytes', P.main(['look', str(a)]))
         self.assertIn('Nothing changed', P.main(['compare', str(a), str(a)])); (t / 'g.html').write_bytes(page()); (t / 's').write_bytes(save()); self.assertIn('3 of 6 are done', P.main([str(t / 'g.html'), str(t / 's')])); self.assertIn('isn’t written', P.main(['try', str(t / 'g.html'), str(a)]))
+        f = t / 'all'; f.mkdir(); (f / 'one.sav').write_bytes(save(events=((2001, 4),))); (f / 'two.sav.bin').write_bytes(save(events=((2003, 5),))); (f / 'notes.txt').write_text('x'); out = P.main(['try', str(t / 'g.html'), str(f)]); self.assertIn('one.sav: ', out); self.assertIn('All together', out); self.assertIn('  5  ev-3', out)   # every save in a folder
         (t / 'm.json').write_text(json.dumps({**MAP, 'file': '../x'})); self.assertIn('no .. and', P.main(['try', str(t / 'm.json'), str(a)])); self.assertIn('Nothing is ever changed', P.main([]))
 
 
@@ -224,6 +253,14 @@ class Pages(unittest.TestCase):
         self.assertFalse(d.api(at, {'do': 'off'})['on']); self.put(b'<!DOCTYPE html><html><body>plain</body></html>'); now = get(); self.assertEqual((now['follows'], now['on']), (False, False))
         html = d.raw(f'/walkthrough/{self.id}')[0].decode(); self.assertIn('id="strip-options"', html); self.assertNotIn('Racers.exe', html)           # it only offers to read a save
         with self.assertRaises(Exception): d.api(at, {'do': 'choose'})
+
+    def test_newer_kinds_in_a_guide(self):
+        """A row of names with numbers, and a total in a block that slides: turned on from the guide, and it ticks what is new after the next save."""
+        d = self.d; me = d.add('Paper Rally'); at = f'/items/{me}/play'; box = self.g.root.parent / 'Rally'; (box / 'save').mkdir(parents=True); (box / 'rally.exe').write_bytes(b'MZ'); file = box / 'save/player.sav'
+        def put(won, runs, ago): file.write_bytes(b'\7\x91\x33' * 40 + b''.join(struct.pack('<H', len(n)) + n.encode() + struct.pack('<i', v) for n, v in ((f'stage_{n}_won', int(n in won)) for n in range(12))) + b'\1' * runs + bytes.fromhex('3f49d9df') + struct.pack('<4I', runs, 3, 2, 1) + b'\x55' * 60); t = time.time() - ago; os.utime(file, (t, t))
+        chart = {'version': 2, 'game': 'Paper Rally', 'exe': 'rally.exe', 'sources': [{'file': 'save/player.sav', 'format': 'pairs', 'read': {'w': {}}, 'items': {f's{n}': ['w', f'stage_{n}_won'] for n in range(12)}}, {'file': 'save/player.sav', 'format': 'bytes', 'read': {'t': {'bytes': '3f49d9df', 'size': 4, 'sum': 4, 'values': [20, 4000000000]}}, 'items': {'twenty': ['t', 0]}}]}
+        put({0, 1}, 4, 90); d.api(f'/items/{me}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(page(chart)).decode()}); self.pick.write_text(str(box / 'rally.exe')); now = d.api(at, {'do': 'choose'}); self.assertEqual((now['on'], now['items']), (True, {'s0': 1, 's1': 1}))
+        put({0, 1, 5}, 14, 40); self.assertEqual(json.loads(d.raw('/api' + at)[0])['items'], {'s0': 1, 's1': 1, 's5': 1, 'twenty': 20})
 
     def test_game_box_opens_its_own_list(self):
         """The browser's own suggestion list hides everything once a game is filled in, so its arrow did nothing: combo.js draws the list instead."""

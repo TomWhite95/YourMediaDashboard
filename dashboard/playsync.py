@@ -29,8 +29,8 @@ WHY_NOT = 'That guide came from the list of ready-made guides and hasn’t been 
 
 PLACES = {'game': '', 'documents': 'Documents', 'saved-games': 'Saved Games', 'appdata': 'AppData\\Roaming', 'localappdata': 'AppData\\Local', 'locallow': 'AppData\\LocalLow', 'steam': 'Steam\\userdata', 'programdata': 'ProgramData', 'public': 'Users\\Public', 'registry': 'Windows registry, Software'}
 SIMPLE = ('gzip', 'zlib', 'deflate', 'base64', 'hex', 'bz2', 'lzma', 'lz-string', 'unreal-blocks')
-FORMATS = ('tables', 'bytes', 'json', 'xml', 'text', 'lines', 'unreal', 'dotnet', 'database', 'files')
-TREES = ('json', 'xml', 'text', 'unreal', 'dotnet', 'database')  # names inside names
+FORMATS = ('tables', 'bytes', 'json', 'xml', 'text', 'lines', 'unreal', 'dotnet', 'database', 'files', 'records', 'pairs')
+TREES = ('json', 'xml', 'text', 'unreal', 'dotnet', 'database', 'records', 'pairs')  # names inside names
 
 
 class Bad(ValueError):
@@ -77,9 +77,9 @@ def way(kind, name, r, size=None):
         out.update(at=r['at'], size=r['size'], values=limits(r))
     elif kind == 'bytes':
         need(('size' in r) != ('bits' in r), 'give "size" (in bytes) or "bits", one of the two'); need('size' not in r or type(r['size']) is int and r['size'] in (1, 2, 4, 8), '"size" is 1, 2, 4 or 8'); need('bits' not in r or whole(r['bits'], 1, 63), '"bits" is 1 to 63')
-        need(all(type(r.get(k, False)) is bool for k in ('big', 'named')), '"big" and "named" are true or false'); need('after' not in r or word(r['after'], 200), '"after" is a piece of text in the save')
-        near = 'after' in r or r.get('named', False); need(whole(r.get('at', 0), -4096 if near else 0, MOST), '"at" is a number of bytes'); need(whole(r.get('step', 0), 0, 65536), '"step" is how far apart they are')
-        out.update(at=r.get('at', 0), size=r.get('size'), bits=r.get('bits'), step=r.get('step', 0) or r.get('size') or r.get('bits'), big=r.get('big', False), named=r.get('named', False), after=r.get('after'), values=limits(r) if 'values' in r else (1, 1) if r.get('bits') == 1 else limits(r))
+        need(all(type(r.get(k, False)) is bool for k in ('big', 'named')), '"big" and "named" are true or false'); need('after' not in r or word(r['after'], 200), '"after" is a piece of text in the save'); need(all(type(r.get(k, False)) is bool for k in ('float', 'end')), '"float" and "end" are true or false'); need(not r.get('float') or r.get('size') in (4, 8), '"float" goes with "size" 4 or 8'); need(whole(r.get('sum', 1), 1, 64) and ('sum' not in r or 'size' in r), '"sum" is how many numbers in a row are added up, 64 at most, and goes with "size"'); need('bytes' not in r or isinstance(r['bytes'], str) and re.fullmatch(r'(?:[0-9a-f]{2}){4,64}', r['bytes']) and not (r.get('end') or r.get('named') or 'after' in r), '"bytes" is a row of bytes in the save, 4 to 64 of them, like "3f49d9df", without "after", "named" and "end"'); need(not r.get('end') or not (r.get('named') or 'after' in r), '"end" doesn’t go with "after" or "named"')
+        near = 'after' in r or r.get('named', False); need(whole(r.get('at', 0), -MOST if r.get('end') else -4096 if near or 'bytes' in r else 0, MOST), '"at" is a number of bytes'); need(whole(r.get('step', 0), 0, 65536), '"step" is how far apart they are')
+        out.update(at=r.get('at', 0), size=r.get('size'), bits=r.get('bits'), step=r.get('step', 0) or r.get('size') or r.get('bits'), big=r.get('big', False), named=r.get('named', False), float=r.get('float', False), end=r.get('end', False), sum=r.get('sum', 1), bytes=bytes.fromhex(r['bytes']) if 'bytes' in r else None, after=r.get('after'), values=limits(r) if 'values' in r else (1, 1) if r.get('bits') == 1 else limits(r))
     elif kind in ('lines', 'files'):
         need(r.get('match', 'part') in ('part', 'line'), '"match" is "part" or "line"'); out.update(whole=r.get('match') == 'line')
     else:
@@ -104,7 +104,7 @@ def source_of(raw, order=0):
     for step in steps:
         if isinstance(step, str) and step in SIMPLE: out['unpack'].append((step, None))
         else:
-            need(isinstance(step, dict) and len(step) == 1 and ('skip' in step and whole(step['skip'], 0, MOST) or 'xor' in step and whole(step['xor'], 1, 255) or 'zip' in step and word(step['zip'])), '"unpack" knows ' + ', '.join(SIMPLE) + ', {"skip": bytes}, {"xor": 1 to 255} and {"zip": "name"}'); out['unpack'].append(next(iter(step.items())))
+            need(isinstance(step, dict) and len(step) == 1 and ('skip' in step and whole(step['skip'], 0, MOST) or 'xor' in step and whole(step['xor'], 1, 255) or 'zip' in step and word(step['zip']) or step.get('find') in ('zlib', 'gzip')), '"unpack" knows ' + ', '.join(SIMPLE) + ', {"find": "zlib"}, {"skip": bytes}, {"xor": 1 to 255} and {"zip": "name"}'); out['unpack'].append(next(iter(step.items())))
     size = None
     if kind == 'tables':
         t = raw.get('tables'); need(isinstance(t, dict), '"tables" is missing'); rows, most = t.get('order'), t.get('max_count'); size, seen = {}, []
@@ -255,6 +255,7 @@ def mistake(file):
 def unpack(raw, steps):
     for step, more in steps:
         if step == 'skip': raw = raw[more:]
+        elif step == 'find': raw = packed_inside(raw, more)
         elif step == 'hex': raw = bytes.fromhex(raw.decode('ascii'))
         elif step == 'lz-string': raw = lz_string(raw)
         elif step == 'unreal-blocks': raw = unreal_blocks(raw)
@@ -595,11 +596,105 @@ class Unreal:
     def tree(self): return self.names(len(self.b))
 
 
+# Pieces such as "str, TRAINING_OBJ2, state, 4", each with a backslash in front, between bytes that say nothing. Older engines keep objectives that way.
+RECORD = re.compile(rb'(?:\\[A-Za-z_]\w{0,30}\\[\x14-\x16\x20-\x5b\x5d-\x7e]{0,200}){2,60}')
+
+
+def records(b):
+    """{name: {what: value}} for every such piece that has a name and a number."""
+    out = {}
+    for m in RECORD.finditer(b):
+        at, text = m.start(), m.group()
+        for size in (4, 2, 1):  # its length stands in front, usually. Without that, the length of the next one can stick to the end
+            many = int.from_bytes(b[at - size:at], 'little') if at >= size else 0
+            if many and len(text) - 1 <= many <= len(text): text = text[:many]; break
+        bits = text[1:].decode('ascii').split('\\')
+        if len(bits) % 2: continue
+        one, name = {}, ''
+        for k, v in zip(bits[::2], bits[1::2]):
+            some = [x.strip() for x in re.split('[\x14-\x16]', v) if x.strip()] or ['']
+            for n, x in enumerate(some): one[k if not n else f'{k} {n + 1}'] = x
+            if not name and re.fullmatch(r'(?=.*[A-Za-z])[\w .:\-]{3,80}', some[0]): name = some[0]; own = k
+        if not name or not any(re.fullmatch(r'-?\d{1,9}', x) for x in one.values()): continue
+        del one[own]; key, n = name, 2
+        while key in out: key = f'{name} ({n})'; n += 1
+        out[key] = one
+        if len(out) >= 5000: break
+    return out
+
+
+def packed_inside(raw, step='zlib', reach=65536):
+    """What is packed somewhere in a file, behind a beginning that isn't always as long."""
+    mark, bits = (b'\x78', 15) if step == 'zlib' else (b'\x1f\x8b', 31); at = raw.find(mark)
+    while 0 <= at < reach:
+        if step != 'zlib' or raw[at + 1:at + 2] in (b'\x01', b'\x5e', b'\x9c', b'\xda'):
+            tool = zlib.decompressobj(bits)
+            try: out = tool.decompress(raw[at:], OPEN + 1)
+            except zlib.error: out = b''
+            if tool.eof and len(out) > max(200, .5 * len(raw)) and len(tool.unused_data) <= .5 * len(raw): return out
+        at = raw.find(mark, at + 1)
+    if step == 'zlib' and len(raw) >= 16392 and len(raw) % 16392 == 0 and raw[4:5] == mark:   # blocks of 16 KB with four bytes before and after each
+        tool = zlib.decompressobj()
+        try: out = tool.decompress(b''.join(raw[i + 4:i + 16388] for i in range(0, len(raw), 16392)), OPEN + 1)
+        except zlib.error: out = b''
+        if tool.eof and out: return out
+    raise ValueError('nothing packed in it')
+
+
+# A name with its length in front, and right after it a few bytes that say how far it is, one after another. Many games written in C++ keep their
+# progress that way: rN1_1_POS and a 1. Only a long row of them counts, each as far from the next, because a name and a number can stand together by chance.
+PAIR = {2: re.compile(rb'(?=([\x02-\x40])\0[A-Za-z_])'), 4: re.compile(rb'(?=([\x02-\x40])\0\0\0[A-Za-z_])'), 1: re.compile(rb'(?=([\x03-\x40])[A-Za-z_])')}
+NAMED = re.compile(rb'[A-Za-z_][\w .:\-/\\\[\]]+\0?')
+
+
+def pair_value(b):
+    """A whole number, or one with a point in it when that is what the four bytes say."""
+    n = int.from_bytes(b, 'little')
+    if len(b) != 4 or not n: return n
+    f, = struct.unpack('<f', b)
+    if 1e-4 <= abs(f) < 1e8 and n > 65535: return int(f) if f == int(f) else round(f, 4)
+    return n if n < 2 ** 31 else n - 2 ** 32
+
+
+def pairs(b, least=10):
+    """{name: number}, or {name: {'1': number, '2': number}} when there are more of them behind each name."""
+    if len(b) > 16 << 20: return {}
+    out, taken = {}, bytearray(len(b) + 1)
+    for front in (2, 4, 1):
+        spots = {}
+        for m in PAIR[front].finditer(b):
+            at = m.start(); n = m[1][0]; text = b[at + front:at + front + n]
+            if len(text) == n and NAMED.fullmatch(text) and not taken[at]: spots[at] = at + front + n
+        if len(spots) < least: continue
+        used = set()
+        for gap in (4, 8, 1, 2, 12, 16, 5, 9, 6, 20, 24):
+            for at in sorted(spots):
+                if at in used or taken[at]: continue
+                row, here = [], at
+                while here in spots and here not in used: row.append(here); here = spots[here] + gap
+                if len(row) < least or spots[row[-1]] + gap > len(b): continue
+                used.update(row)
+                cells = [b[spots[x]:spots[x] + gap] for x in row]; odd = gap % 4 if gap > 4 else 0; cut = [(0, odd)] * bool(odd) + [(i, i + 4) for i in range(odd, gap, 4)] if gap > 4 else [(0, gap)]
+                rows = [[pair_value(c[i:j]) for i, j in cut] for c in cells]
+                if len(cut) > 1 and all(isinstance(v, int) and 0 <= v <= 16 for r in rows for v in r[:-1]): rows = [r[-1:] for r in rows]   # what sort of number it is stands in front of it
+                for x, r in zip(row, rows):
+                    name = b[x + front:spots[x]].rstrip(b'\0').decode('ascii'); key, n = name, 2
+                    while key in out: key = f'{name} ({n})'; n += 1
+                    out[key] = r[0] if len(r) == 1 else {str(i + 1): v for i, v in enumerate(r)}
+                    taken[x:spots[x] + gap] = b'\1' * (spots[x] + gap - x)
+                if len(out) >= 8000: return out
+    return out
+
+
 def tree_of(b, kind):
     """What a file says, as names inside names. ValueError when it isn't written that way."""
     if kind == 'unreal': return Unreal(b).tree()
     if kind == 'dotnet': return DotNet(b).tree()
     if kind == 'database': return database(b)
+    if kind in ('records', 'pairs'):
+        told = records(b) if kind == 'records' else pairs(b)
+        if not told: raise ValueError('nothing like that in it')
+        return told
     text = words(b)
     if not text.strip(): raise ValueError('empty')
     return json.loads(text) if kind == 'json' else xml_tree(text) if kind == 'xml' else text_tree(text)
@@ -770,7 +865,9 @@ def spots(b, s):
         return
     base = {}
     for name, w in s['read'].items():
-        if w['after'] is None: base[name] = 0
+        if w['bytes'] is not None:
+            at = b.find(w['bytes']); base[name] = None if at < 0 or b.find(w['bytes'], at + 1) >= 0 else at + len(w['bytes'])   # twice would be a guess
+        elif w['after'] is None: base[name] = len(b) if w['end'] else 0
         else:
             at = b.find(w['after'].encode()); base[name] = None if at < 0 else at + len(w['after'].encode())
     if all(x is None for x in base.values()): raise ValueError('not the expected save')
@@ -781,7 +878,7 @@ def spots(b, s):
             mark = key.encode(); at = b.find(mark, at)
             if at < 0: continue
             at += len(mark); key = 0
-        at += w['at']; first, many = ((at + key * w['step']) * 8, w['size'] * 8) if w['size'] else (at * 8 + key * w['step'], w['bits'])
+        at += w['at']; first, many = ((at + key * w['step']) * 8, w['size'] * w['sum'] * 8) if w['size'] else (at * 8 + key * w['step'], w['bits'])
         if first >= 0 and first + many <= len(b) * 8: yield item, w, first, many
 
 
@@ -789,7 +886,11 @@ def from_bytes(b, s):
     out = {}
     for item, w, first, many in spots(b, s):
         chunk = b[first // 8:(first + many + 7) // 8]
-        if w['size']: v = int.from_bytes(chunk, 'big' if w.get('big') else 'little')
+        if w.get('float'):
+            v = struct.unpack(('>' if w.get('big') else '<') + ('f' if w['size'] == 4 else 'd'), chunk)[0]
+            if v != v or abs(v) > 1e15: continue
+            v = int(v)
+        elif w['size']: v = sum(int.from_bytes(chunk[i:i + w['size']], 'big' if w.get('big') else 'little') for i in range(0, len(chunk), w['size']))
         else:  # some bits: counted from the top of each byte when "big", else from the bottom
             v = (int.from_bytes(chunk, 'big') >> len(chunk) * 8 - (first % 8 + many) if w['big'] else int.from_bytes(chunk, 'little') >> first % 8) & (1 << many) - 1
         if w['values'][0] <= v <= w['values'][1]: out[item] = v if s['format'] == 'tables' else max(v, 1)
@@ -1381,6 +1482,7 @@ def every(s, kept, whole_game, found):
 
 HOW = """Try a map out:                       python playsync.py try my-tracker.html  save-file
                                      (one save for each file in the map, in the same order; a map on its own, as .json, works too)
+Try it on every save in a folder:     python playsync.py try my-tracker.html  folder
 See how a save is written:           python playsync.py look save-file
 See what changed between two copies: python playsync.py compare before after
 Nothing is ever changed by any of these."""
@@ -1415,6 +1517,9 @@ def packed_at(raw):
             try: out = tool.decompress(raw[start:], OPEN + 1)
             except zlib.error: continue
             if tool.eof and len(out) <= OPEN and len(tool.unused_data) <= 32 and len(out) > max(200, len(raw) * 1.05): return ([{'skip': start}] if start else []) + [step], out
+    for step in ('zlib', 'gzip'):
+        try: return [{'find': step}], packed_inside(raw, step)
+        except ValueError: pass
     return None
 
 
@@ -1473,8 +1578,12 @@ def guess(raw):
             if kind == 'text' and tree and not text_fits(text, tree): continue
             if isinstance(tree, (dict, list)) and tree: return steps, kind, tree
         return steps, 'lines', text.splitlines()
+    told = pairs(raw)   # before the next: a long row of names is surer than a few bytes that happen to unpack
+    if len(told) > 11: return steps, 'pairs', told
     if not steps and (inner := packed_at(raw)):
         more, kind, tree = guess(inner[1]); return inner[0] + more, kind, tree
+    told = records(raw)
+    if told: return steps, 'records', told
     key = unscramble(raw)
     if key: return steps + [{'xor': key}], 'bytes', unpack(raw, [('xor', key)])
     return steps, 'bytes', raw
@@ -1512,6 +1621,31 @@ def changes(old, new):
     return out + [f'byte {i}: {a[i]} -> {b[i]}   (bit {", ".join(str(n) for n in range(8) if (a[i] ^ b[i]) >> n & 1)} from the bottom)' for i in range(min(len(a), len(b))) if a[i] != b[i]]
 
 
+def try_all(guide, folder):
+    """One map on every save in a folder, for whoever is making it. Copies called 'name.svg.bin' count as 'name.svg'."""
+    raw = guide.read_bytes(); text = slot(raw) if b'<' in raw[:300] else raw
+    if not text: return 'There is no save map in that guide. It goes in <script type="application/json" id="play-sync">.'
+    try: m = explain(json.loads(text))
+    except Bad as why: return f'The dashboard would ignore this map: {why}.'
+    except ValueError as error: return f'The map isn’t valid JSON: {error}'
+    out, every, known, used = [], {}, [], 0
+    for file in sorted(x for x in folder.iterdir() if x.is_file()):
+        name = file.name[:-4] if file.name.lower().endswith('.bin') and '.' in file.name[:-4] else file.name; here, fits = {}, False
+        for s in m['sources']:
+            want = s['file'][-1].lower(); end = want[want.rfind('*') + 1:] if '*' in want else Path(want).suffix
+            if s['format'] == 'files' or not name.lower().endswith(end) or not end and '.' in name or file.resolve() == guide.resolve(): continue
+            known += [i for i in (s['items'] or {}) if i not in known]
+            try: got, _ = read(file.read_bytes(), s)
+            except ValueError: out.append(f'{file.name}: isn’t written the way the map says ({s["format"]}).'); continue
+            fits = True
+            for i, v in got.items(): here[i] = max(v, here.get(i, 0))
+        if fits:
+            used += 1; done = [i for i, v in here.items() if v]; out.append(f'{file.name}: {len(done)} done: ' + (', '.join(done) or 'none'))
+            for i in done: every[i] = max(here[i], every.get(i, 0))
+    if not used: return '\n'.join(out + ['No save here fits the files in this map.'])
+    return '\n'.join(dict.fromkeys(out)) + '\n\nAll together:\n' + '\n'.join(f'{every.get(i, "-"):>3}  {i}' for i in known) + f'\n\n{len(every)} of {len(known)} are done in these saves.'
+
+
 def main(args):
     if args and args[0] in ('try', 'look', 'compare'): do, args = args[0], args[1:]
     else: do = 'try'
@@ -1522,6 +1656,7 @@ def main(args):
         return '\n'.join([top, *rows[:3000]] + ([f'… and {len(rows) - 3000} more'] if len(rows) > 3000 else []))
     if do == 'compare' and len(args) == 2: rows = changes(*(Path(a).read_bytes() for a in args)); return '\n'.join(rows[:2000] + (['Nothing changed.'] if len(rows) == 1 else []))
     if do != 'try' or len(args) < 2: return HOW
+    if len(args) == 2 and Path(args[1]).is_dir(): return try_all(Path(args[0]), Path(args[1]))
     raw = Path(args[0]).read_bytes(); text = slot(raw) if b'<' in raw[:300] else raw
     if not text: return 'There is no save map in that guide. It goes in <script type="application/json" id="play-sync">.'
     try: m = explain(json.loads(text))

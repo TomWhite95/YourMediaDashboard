@@ -13,8 +13,8 @@ BEGIN
       VALUE "CompanyName", "Tom White"
       VALUE "FileDescription", "Your Media Dashboard"
       VALUE "ProductName", "Your Media Dashboard"
-      VALUE "ProductVersion", "6.2.0"
-      VALUE "FileVersion", "6.2.0"
+      VALUE "ProductVersion", "6.3.0"
+      VALUE "FileVersion", "6.3.0"
       VALUE "LegalCopyright", "MIT licence"
     END
   END
