@@ -294,7 +294,7 @@ c1 Paperwork :: Announce how many forms you'd have to fill in for the last fight
 c1 Human Resources :: Give the next enemy a verbal warning, a written warning, then the sack | next | gun, enemies
 c1 Borrowed Time :: Finish the next fight before you've counted to twenty out loud | next | enemies
 c1 Musical Magazine :: Shoot in time with the music in the next fight | next | gun, music
-c1 Shave and a Haircut :: Fire five shots in that rhythm. You know the one. Then the two bits | now | gun
+c1 Shave and a Haircut :: Fire your gun like the knock everyone does on a door. Dun, duh-duh dun dun... dun dun | now | gun
 c1 Wallpaper :: Fight the whole of the next fight with your back against a wall | next | enemies
 c1 Circle Strafe :: Go round the next enemy in a full circle before you finish him | next | gun, enemies
 c1 Buy One, Get One :: Get two enemies with one bullet, grenade or bad idea | next | enemies

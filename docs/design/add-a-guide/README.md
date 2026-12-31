@@ -100,7 +100,7 @@ Every section in the pack says what those games **nearly always have**, like `ha
 1. **Find the sections:** every kind Wikipedia, Steam or the player gives, and the ones in their `in:`.
 2. **Skip `world` for side-on, 2D and text games.** Look for side-scrolling, 2D, 2.5D, top-down, isometric or text-based in the genre or the first lines on Wikipedia. Platformers and fighting games skip it already.
 3. **Add up the `has:` of all those sections.** A dare is **sure** if everything it needs is on that list, or it needs nothing (`-`). Any other is a **maybe**.
-4. **Read the game's Wikipedia page for clues,** all of it, not only the top. "Drive", "cars" or "vehicles" adds `vehicle, roads`. "Animals" or "horse" adds `animals`. "Swim" adds `water`. "Magic" or "spell" adds `magic`. "Costume", "outfit" or "disguise" adds `clothes`. A maybe with a clue becomes sure.
+4. **Read the game's Wikipedia page for clues,** all of it, not only the top. "Drive", "car" or "vehicle" adds `vehicle, roads`. "Squad", "teammate" or "co-op" adds `friends`. "Animals" or "horse" adds `animals`. "Swim" adds `water`. "Magic" or "spell" adds `magic`. "Costume", "outfit" or "disguise" adds `clothes`. Match whole words, and count one and many the same: Red River's page says "vehicle sections" and never "vehicles". A maybe with a clue becomes sure.
 5. **Mix the hand:** out of five, three from the game's own sections, one from the bigger groups, one from `any`. With no bigger group, four and one. Up to two in five can be maybes, and the first dare of a guide is always sure.
 6. **Football:** see above. Never deal `fullpitch` in a street game, or `street` in a full-size one. These aren't maybes.
 
