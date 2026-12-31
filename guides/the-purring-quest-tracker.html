@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="en" data-code="tpq" data-game="The Purring Quest" data-file="tpq-tracker.html">
+<head>
+<!--
+  SEEING CODE INSTEAD OF A GUIDE? Nothing is wrong. This file is a finished guide that opened in a text program.
+  You don't need to open it. Go to your dashboard and choose "Add a finished guide": it finds this file by itself.
+  Or press Ctrl + A, then Ctrl + C here, and paste it there.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Purring Quest: tracker</title>
+<meta name="guide-platform" content="PC (Steam)">
+<meta name="guide-type" content="Creator's Vision">
+<meta name="guide-voice" content="Creator's Vision">
+<meta name="guide-achievements" content="Blended">
+<meta name="guide-online" content="Offline only">
+<meta name="guide-dlc" content="No">
+<meta name="guide-controller" content="Yes">
+<style>
+  :root{
+    --page:#fbf5ef; --card:#fffdf9; --line:#efe5da; --ink:#1f2a2e; --muted:#5f6669;
+    --accent:#a3304f; --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05);
+    --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--text)}
+  button,input,select,textarea{font:inherit}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+  .sq{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+      display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+  .sq svg{width:18px;height:18px}
+  .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:700}
+  .resume{flex:none;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+          font-weight:600;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .resume svg{width:12px;height:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Hero */
+  .hero{position:relative;width:min(calc(100vw - 40px),1000px);height:300px;margin:20px auto 18px;
+        border-radius:24px;overflow:hidden;background:#0b0b0d}
+  .hero-art{position:absolute;inset:0;background-size:cover;background-position:right center;
+    /* EMPTY STATE — Import art replaces this at runtime and in the saved copy */
+    background-image:
+      radial-gradient(ellipse 46% 120% at 82% 50%, rgba(163,48,79,.34), transparent 72%),
+      linear-gradient(100deg,#171012 0%,#2a1a1c 55%,#43272a 100%);}
+  .hero-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.18) 56%,rgba(0,0,0,0) 68%)}
+  .hero-logo{position:relative;height:100%;display:flex;align-items:center;padding:0 0 0 40px}
+  .hero-logo img,.hero-logo svg{display:block;max-width:min(440px,calc(100% - 40px));max-height:170px;
+    width:auto;height:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+  .hero-logo svg{width:440px}
+
+  .hero-name{display:block;max-width:min(440px,calc(100% - 40px));color:#f6efe9;font:700 44px/1.08 var(--display);
+    letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+
+  @media (max-width:760px){
+    .hero{height:240px}
+    .hero-name{max-width:52%;font-size:26px}
+    .hero-logo{padding-left:24px}
+    .hero-logo img,.hero-logo svg{max-width:58%;max-height:120px}
+    .resume span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .resume{padding:0 13px}
+  }
+
+  /* ===== ART IMPORT START (styles) ===== */
+  .hero-import{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+    height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(20,12,13,.45);
+    color:#fff;font-weight:600;cursor:pointer}
+  .hero-import:hover{background:rgba(20,12,13,.7)}
+  .hero-import:focus-visible{outline-color:#fff}
+  .hero-import svg{width:18px;height:18px}
+  .hero.has-wall .hero-import{display:none}
+  .hero-art canvas,.art-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero-art i,.art-stage i{position:absolute;inset:0}
+  .hero .art-lg,.art-stage .art-lg{position:absolute;inset:0;height:auto;padding:0;display:block;--p:40px;--w:min(440px,100% - 40px);--h:170px;--f:44px}
+  .hero .art-lg>*,.art-stage .art-lg>*{position:absolute;display:block;width:auto;height:auto;margin:0;left:calc(var(--p) + (100% - 2*var(--p))*var(--lx));top:calc(20px + (100% - 40px)*var(--ly));
+    transform:translate(calc(var(--lx)*-100%),calc(var(--ly)*-100%));max-width:calc(var(--w)*var(--ls));max-height:calc(var(--h)*var(--ls))}
+  .hero .art-lg .hero-name,.art-stage .art-lg .hero-name{max-height:none;width:max-content;font-size:calc(var(--f)*var(--ls));text-shadow:none}
+  .art-stage.small .art-lg{--p:24px;--w:58%;--h:120px;--f:26px}
+  .art-dlg{width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);
+    border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .art-dlg::backdrop{background:rgba(31,20,16,.5)}
+  .art-in{padding:20px;display:grid;gap:14px}
+  .art-top,.art-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .art-top h2{margin:0 auto 0 0;font:700 20px/1.2 var(--display)}
+  .art-btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    color:var(--ink);font-weight:600;cursor:pointer}
+  .art-btn.main{border-color:var(--accent);background:var(--accent);color:#fff}
+  .art-btn:disabled{opacity:.45;cursor:default}
+  .art-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .art-pick{display:grid;gap:2px;padding:10px 14px;border:1px dashed #d9c8b8;border-radius:14px;background:var(--page);
+    text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+  .art-pick b{font-weight:600}
+  .art-pick span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.31fr);gap:12px;align-items:start}
+  .art-view{position:relative;aspect-ratio:10/3;border-radius:14px;overflow:hidden;background:#0b0b0d;touch-action:none}
+  .art-view.phone{aspect-ratio:35/24;pointer-events:none}
+  .art-view.can-drag{cursor:grab}
+  .art-stage{position:absolute;left:0;top:0;width:1000px;height:300px;transform-origin:0 0;overflow:hidden}
+  .art-stage.small{width:350px;height:240px}
+  .art-stage>div{position:absolute;inset:0}
+  .art-ring{position:absolute;border:2px dashed #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4);transform:translate(-50%,-50%);pointer-events:none}
+  .art-tabs{display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--page);border:1px solid var(--line)}
+  .art-tabs button,.art-opts button{flex:1;min-height:38px;padding:0 8px;border:1px solid transparent;border-radius:9px;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+  .art-tabs [aria-pressed=true],.art-opts [aria-pressed=true]{background:var(--accent);color:#fff}
+  .art-ctl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:8px 14px;align-items:center}
+  .art-ctl input[type=range]{width:100%;min-height:28px;margin:0;accent-color:var(--accent)}
+  .art-ctl input[type=color]{width:52px;height:38px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer}
+  .art-opts{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px}
+  .art-msg{margin:0;font-size:13px;color:var(--muted)}
+  .art-msg.bad{color:var(--accent);font-weight:600}
+  .art-dlg [hidden]{display:none!important}
+  @media (max-width:760px){
+    .hero-import{right:18px;padding:0 14px}
+    .hero .art-lg{--p:24px;--w:58%;--h:120px;--f:26px}
+    .art-in{padding:14px}
+    .art-picks{gap:8px}.art-pick{padding:9px 11px}
+    .art-views{position:sticky;top:0;z-index:2;background:var(--card);padding:6px 0;grid-template-columns:1fr .44fr;gap:8px}
+    .art-ctl{grid-template-columns:minmax(84px,auto) 1fr;font-size:14px}.art-tabs button{font-size:14px;padding:0 4px}
+  }
+  /* ===== ART IMPORT END (styles) ===== */
+
+
+  /* ===== The tracker, designed around The Purring Quest ===== */
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  [hidden]{display:none!important}
+  h1,h2,h3,p{margin:0}
+  .score{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;margin-bottom:14px}
+  .score b{font:700 22px/1.2 var(--display)}
+  .score span{color:var(--muted);font-size:13px}
+  .bar{height:10px;border-radius:9px;background:#efe5da;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:9px;background:var(--accent)}
+  .nav{position:sticky;top:65px;z-index:15;background:var(--page);border-bottom:1px solid var(--line)}
+  .tabs{display:flex;gap:6px;padding-top:8px;padding-bottom:8px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;min-height:38px;padding:0 13px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+  .tab small{font-weight:500;color:var(--muted);margin-left:5px;font-size:12px}
+  .tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tab[aria-selected=true] small{color:#fff}
+  main.wrap{padding-top:20px;padding-bottom:100px;min-height:calc(100vh - 124px)}
+  .head{display:flex;flex-wrap:wrap;align-items:end;gap:6px 14px;margin-bottom:16px}
+  .head div{flex:1 1 260px;min-width:0}
+  .head h1{font:700 30px/1.15 var(--display);letter-spacing:-.01em;text-wrap:balance}
+  .head p{color:var(--muted)}
+  .btn{min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+  .btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .col{display:grid;gap:16px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px;min-width:0}
+  .card>h2{font:700 18px/1.3 var(--display);margin-bottom:4px}
+  .card>h2 small{float:right;font:500 13px/1.8 var(--text);color:var(--muted)}
+  .card>.lead{color:var(--muted);font-size:14px;margin-bottom:4px}
+  .row{padding:12px 8px;margin:0 -8px;border-top:1px solid var(--line);border-radius:0}
+  .card>h2+.row,.card>.lead+.row{border-top-color:transparent}
+  .line{display:flex;align-items:flex-start;gap:10px}
+  .tick{flex:1;min-width:0;display:flex;gap:11px;align-items:flex-start;cursor:pointer}
+  .tick input,.mini input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--accent);cursor:pointer}
+  .tick span{min-width:0;font-weight:600;overflow-wrap:anywhere}
+  .done .tick>span{color:var(--muted)}
+  .link{flex:none;border:0;background:none;color:var(--accent);font-weight:600;font-size:14px;padding:2px 4px;border-radius:6px;cursor:pointer}
+  .link:hover{text-decoration:underline}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 33px}
+  .chip{max-width:100%;min-height:28px;padding:2px 10px;border:1px solid var(--line);border-radius:99px;background:var(--page);color:var(--ink);font-size:13px;text-align:left;cursor:pointer}
+  .chip b{font-weight:600}
+  .chip.got{color:var(--muted)}
+  .chip.got::before{content:"\2713\00a0";color:var(--accent);font-weight:700}
+  .chip.near{border-color:var(--accent);color:var(--accent)}
+  .tag{display:inline-block;padding:0 7px;border:1px solid var(--line);border-radius:6px;font-size:11px;line-height:18px;font-weight:600;color:var(--muted);vertical-align:1px;white-space:nowrap}
+  .tag.own{color:var(--accent)}
+  .tag.from{background:#eef2ea;color:#3d5a44;border-color:#d9e3d3}
+  .hint{margin:8px 0 0 33px;color:var(--muted);font-size:14px;max-width:62ch}
+  .warn{margin:8px 0 0 33px;padding:8px 12px;border-radius:10px;background:#fbeedd;color:#6b4513;font-size:14px}
+  .step{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0 33px}
+  .step button{min-width:38px;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--page);color:var(--ink);font-weight:600;cursor:pointer}
+  .step input{width:68px;min-height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);text-align:center}
+  .step span{color:var(--muted);font-size:14px}
+  .bones{display:block;width:calc(100% - 33px);max-width:380px;height:30px;margin:10px 0 0 33px}
+  .bones path{fill:none;stroke:#dccfc0;stroke-width:3;stroke-linecap:round}
+  .bones circle{fill:#dccfc0}
+  .bones .on{stroke:var(--accent)}
+  .bones circle.on{fill:var(--accent)}
+  .bones .eye{fill:var(--card)}
+  .mini{display:flex;gap:11px;align-items:center;cursor:pointer;flex:1;min-width:0}
+  .mini input{margin:0}
+  .ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px;padding:12px 16px;border:1px solid var(--accent);border-radius:14px;background:var(--card)}
+  .ask p{flex:1 1 260px}
+  .foot{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:14px}
+  /* Achievements */
+  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+  .tools select{min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px}
+  .group{margin-bottom:18px}
+  .group>h2{font:700 18px/1.3 var(--display);margin:0 0 8px}
+  .group>h2 small{font:500 13px/1 var(--text);color:var(--muted);margin-left:8px}
+  .ach{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:14px 16px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .g{grid-row:span 2;display:grid;place-items:center;min-height:42px;border-radius:12px;background:var(--page);border:1px solid var(--line);font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ach.got .g{background:var(--accent);border-color:var(--accent);color:#fff}
+  .ach .name{border:0;background:none;padding:0;text-align:left;font-weight:700;color:var(--ink);cursor:pointer;border-radius:6px;overflow-wrap:anywhere}
+  .ach .name:hover{color:var(--accent)}
+  .ach .d{grid-column:2/4;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+  .ach .w{text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+  .ach .more{grid-column:2/4;margin-top:6px}
+  .ach .more i{display:block;margin-bottom:6px;color:var(--ink)}
+  .ach .more .chip{margin:0 6px 6px 0}
+  .none{padding:28px;text-align:center;color:var(--muted)}
+  /* Windows */
+  .win{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 18px 60px rgba(40,25,15,.28);overflow:auto}
+  .win::backdrop{background:rgba(31,20,16,.5)}
+  .win-in{padding:20px;display:grid;gap:16px}
+  .win-top{display:flex;align-items:center;gap:10px}
+  .win-top h2{margin-right:auto;font:700 20px/1.2 var(--display)}
+  .set{display:grid;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+  .set h3{font:700 15px/1.3 var(--text)}
+  .set p{color:var(--muted);font-size:14px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  .field{width:100%;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--page);color:var(--ink)}
+  .results{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+  .results button{width:100%;min-height:44px;padding:8px 12px;border:1px solid transparent;border-radius:10px;background:none;color:var(--ink);text-align:left;cursor:pointer}
+  .results button:hover{background:var(--page)}
+  .results small{display:block;color:var(--muted)}
+  .fixes{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+  .fixes .row{padding:8px 0;margin:0}
+  .fixes .row:first-child{border-top-color:transparent}
+  a{color:var(--accent)}
+  /* Toasts and short notes */
+  #toasts{position:fixed;inset:auto 18px 18px auto;margin:0;padding:0;border:0;background:none;width:min(360px,calc(100vw - 36px));display:grid;gap:10px;pointer-events:none;overflow:visible}
+  .toast{pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;padding:14px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 12px 34px rgba(40,25,15,.24);animation:rise .25s ease-out}
+  .toast .pts{grid-row:span 3;align-self:start;padding:6px 9px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700}
+  .toast b{font-weight:700}
+  .toast small{grid-column:2/4;color:var(--muted)}
+  .toast p{grid-column:2/4;margin-top:3px}
+  .toast button{border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px}
+  @keyframes rise{from{transform:translateY(12px);opacity:0}}
+  #say{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;max-width:min(460px,calc(100vw - 40px));padding:10px 16px;border-radius:12px;background:#1f2a2e;color:#fff;font-size:14px}
+  #say:empty{display:none}
+  /* Controller */
+  #padbar{display:none}
+  body.pad #padbar{position:fixed;left:18px;bottom:18px;z-index:50;display:flex;flex-wrap:wrap;gap:5px 13px;align-items:center;max-width:min(620px,calc(100vw - 420px));padding:9px 15px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 8px 24px rgba(40,25,15,.18);font-size:13px}
+  #padbar kbd{display:inline-block;min-width:22px;margin-right:3px;padding:0 6px;border:1px solid var(--line);border-radius:7px;background:var(--page);font:700 12px/20px var(--text);text-align:center}
+  #padtip:empty{display:none}
+  #padtip{font-weight:700;color:var(--accent)}
+  body.pad [data-add-dashboard]{display:none!important}
+  body.pad :focus{outline:4px solid var(--accent);outline-offset:3px}
+  body.pad .row:focus-within,body.pad .ach:focus-within,body.pad .results li:focus-within{background:#f9e9ec;border-radius:12px}
+  body.pad .tick input,body.pad .mini input{width:30px;height:30px}
+  body.pad .row{padding-top:15px;padding-bottom:15px;min-height:60px}
+  body.pad .chip{min-height:38px;padding:4px 14px;font-size:14px}
+  body.pad .tab,body.pad .btn,body.pad .tools select,body.pad .step button,body.pad .step input{min-height:46px}
+  body.pad .link{min-height:38px;padding:2px 10px}
+  body.pad .ach .name{min-height:32px}
+  body.pad .chips,body.pad .hint,body.pad .warn,body.pad .step,body.pad .bones{margin-left:41px}
+  body.pad main.wrap{padding-bottom:150px}
+  @media (max-width:1100px){body.pad #padbar{max-width:calc(100vw - 36px)}}
+  @media (max-width:760px){
+    .cols{grid-template-columns:minmax(0,1fr)}
+    .head h1{font-size:25px}
+    .card{padding:14px}
+    .ach{grid-template-columns:52px minmax(0,1fr);gap:4px 12px;padding:12px}
+    .ach .w{grid-column:2;grid-row:auto;text-align:left}
+    .ach .d,.ach .more{grid-column:2}
+    .g{grid-row:span 3}
+    .score{grid-template-columns:auto 1fr}
+    .score .bar{grid-column:1/3;grid-row:2}
+    .score>span{text-align:right}
+    body.pad #padbar{left:0;right:0;bottom:0;max-width:none;border-radius:14px 14px 0 0;justify-content:center;gap:4px 10px}
+    body.pad #padbar .wide{display:none}
+    body.pad #toasts{bottom:62px}
+  }
+  @media (prefers-reduced-motion:reduce){.toast{animation:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button class="sq" type="button" id="btn-menu" aria-label="Settings and corrections" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="crumb" id="crumb">The Purring Quest / <b>The Graveyard</b></div>
+    <button class="sq" type="button" id="btn-search" aria-label="Search" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="resume" type="button" id="btn-resume" aria-label="Resume">
+      <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg><span>Resume</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-label="The Purring Quest">
+  <div class="hero-art" role="img" aria-label=""></div>
+  <div class="hero-shade"></div>
+  <div class="hero-logo"><span class="hero-name">The Purring Quest</span></div>
+  <button class="hero-import" type="button" data-art-open>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 3.5"/></svg>Import art
+  </button>
+</section>
+
+<div class="wrap score" aria-label="Your score"><b id="g">0 / 1000G</b><div class="bar" id="gmeter" role="progressbar" aria-label="Points earned" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0"><i id="gbar"></i></div><span id="gn"></span></div>
+<nav class="nav" aria-label="Sections"><div class="wrap tabs" id="tabs" role="tablist"></div></nav>
+<main class="wrap" id="main" role="tabpanel" tabindex="-1"></main>
+
+<dialog class="win" id="search" aria-labelledby="search-h"><div class="win-in">
+  <div class="win-top"><h2 id="search-h">Search</h2><button type="button" class="btn" data-close="search">Close</button></div>
+  <input type="search" class="field" id="q" placeholder="A cat, an item, an achievement" aria-label="Search everything in this guide" autocomplete="off">
+  <ul class="results" id="found"></ul>
+</div></dialog>
+
+<dialog class="win" id="settings" aria-labelledby="set-h"><div class="win-in">
+  <div class="win-top"><h2 id="set-h">Settings &amp; corrections</h2><button type="button" class="btn" data-close="settings">Close</button></div>
+  <div class="set"><h3>Hero art</h3><div class="btns"><button type="button" class="btn" data-art-open id="artbtn">Import art</button><button type="button" class="btn" data-look-open>Dark mode and colours</button></div></div>
+  <div class="set"><label class="mini"><input type="checkbox" id="notify"><span>Show a pop-up when I earn something</span></label></div>
+  <div class="set"><h3>Corrections</h3><p>Everything you logged. Untick what is wrong.</p><input type="search" class="field" id="fix" placeholder="Find something you logged" aria-label="Find something you logged" autocomplete="off"><div class="fixes" id="fixes"></div></div>
+  <div class="set"><h3>Your progress</h3><div class="btns"><button type="button" class="btn" id="export">Save a backup</button><button type="button" class="btn" id="import">Restore a backup</button><button type="button" class="btn" id="reset">Clear everything</button></div>
+    <div class="btns" id="resetask" hidden><p>Clear all ticks, counts and dates?</p><button type="button" class="btn main" id="resetyes">Yes, clear it</button><button type="button" class="btn" id="resetno">Keep it</button></div>
+    <input type="file" id="file" accept=".json,application/json" hidden aria-label="Backup file"><p id="msg" role="status"></p></div>
+  <div class="set"><h3>About</h3><p>The Purring Quest on Steam, base game. Completionist guide with Steam's 23 achievements and 23 of our own. The points are custom, not official.</p>
+    <p>Places and tips come from <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=582726247" target="_blank" rel="noopener">Tablis</a>, <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=578905857" target="_blank" rel="noopener">Nocturnal</a>, <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=810625949" target="_blank" rel="noopener">Zoe Benson</a>, <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=734554372" target="_blank" rel="noopener">Freybjörn</a> and the <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=672701646" target="_blank" rel="noopener">developers</a>.</p></div>
+</div></dialog>
+
+<div id="toasts" popover="manual" role="status" aria-live="polite" aria-label="Unlocked achievements"></div>
+<div id="say" role="status"></div>
+<div id="padbar" aria-hidden="true"><span id="padtip"></span><span><kbd>LB</kbd><kbd>RB</kbd>Sections</span><span><kbd>&#10010;</kbd>Move</span><span><kbd>A</kbd>Tick</span><span class="wide"><kbd>X</kbd>Reveal</span><span><kbd>Y</kbd>Search</span><span class="wide"><kbd>LT</kbd><kbd>RT</kbd>Cards</span><span class="wide"><kbd>&#9776;</kbd>Settings</span><span><kbd>B</kbd>Back</span></div>
+
+<!-- ===== ART IMPORT START (dialog and slot) ===== -->
+<dialog class="art-dlg" id="art-dlg" data-art-version="3" aria-labelledby="art-h">
+  <div class="art-in">
+    <div class="art-top"><h2 id="art-h">Artwork</h2><button class="art-btn" type="button" data-look-open aria-label="Dark mode and colours">Colours</button><button class="art-btn" type="button" data-art="close">Close</button></div>
+    <div class="art-picks">
+      <button class="art-pick" type="button" data-art="wall"><b>Choose wallpaper</b><span id="art-wall-n">Any wide image of the game</span></button>
+      <button class="art-pick" type="button" data-art="logo"><b>Choose logo</b><span id="art-logo-n">Transparent PNG or SVG</span></button>
+    </div>
+    <button class="art-btn" type="button" data-art="find" hidden>Search SteamGridDB for both</button>
+    <input type="file" id="art-wall-f" accept="image/*" hidden aria-label="Wallpaper file">
+    <input type="file" id="art-logo-f" accept="image/*,.svg" hidden aria-label="Logo file">
+    <div class="art-views"><div class="art-view" id="art-prev" role="img" aria-label="Preview on a computer"></div><div class="art-view phone" id="art-prev-m" role="img" aria-label="Preview on a phone"></div></div>
+    <div class="art-tabs" id="art-tabs" role="group" aria-label="What to change"></div>
+    <div class="art-ctl" id="art-ctl"></div>
+    <p class="art-msg" id="art-msg" role="status"></p>
+    <div class="art-row">
+      <button class="art-btn main" type="button" data-art="embed">Embed art and save HTML</button>
+      <button class="art-btn" type="button" data-art="reset">Reset this tab</button>
+      <button class="art-btn" type="button" data-art="remove">Remove art</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="hero-art-data" data-guide>{}</script>
+<!-- ===== ART IMPORT END (dialog and slot) ===== -->
+
+<script type="application/json" id="guide-box" data-guide>
+{
+ "v": 1,
+ "labels": {
+  "tpq-ach-0001": "side/famous-cat",
+  "tpq-ach-0002": "collectible/lost-item",
+  "tpq-ach-0003": "hunt/caged-cat",
+  "tpq-ach-0004": "collectible/fishbones",
+  "tpq-ach-0005": "collectible/feat-count",
+  "tpq-ach-0006": "collectible/feat-count",
+  "tpq-ach-0007": "collectible/feat-count",
+  "tpq-ach-0008": "side/boss",
+  "tpq-ach-0009": "story",
+  "tpq-ach-0010": "hunt/clean-sweep",
+  "tpq-ach-0011": "side/famous-cat",
+  "tpq-ach-0012": "collectible/lost-item",
+  "tpq-ach-0013": "hunt/caged-cat",
+  "tpq-ach-0014": "collectible/fishbones",
+  "tpq-ach-0015": "collectible/feat-count",
+  "tpq-ach-0016": "collectible/feat-count",
+  "tpq-ach-0017": "side/boss",
+  "tpq-ach-0018": "story",
+  "tpq-ach-0019": "hunt/clean-sweep",
+  "tpq-ach-0020": "side/famous-cat",
+  "tpq-ach-0021": "collectible/lost-item",
+  "tpq-ach-0022": "hunt/caged-cat",
+  "tpq-ach-0023": "collectible/fishbones",
+  "tpq-ach-0024": "side/boss",
+  "tpq-ach-0025": "story",
+  "tpq-ach-0026": "hunt/clean-sweep",
+  "tpq-ach-0027": "side/famous-cat",
+  "tpq-ach-0028": "collectible/lost-item",
+  "tpq-ach-0029": "hunt/caged-cat",
+  "tpq-ach-0030": "collectible/fishbones",
+  "tpq-ach-0031": "side/boss",
+  "tpq-ach-0032": "side/challenge",
+  "tpq-ach-0033": "story",
+  "tpq-ach-0034": "hunt/clean-sweep",
+  "tpq-ach-0035": "side/famous-cat",
+  "tpq-ach-0036": "collectible/lost-item",
+  "tpq-ach-0037": "hunt/caged-cat",
+  "tpq-ach-0038": "collectible/fishbones",
+  "tpq-ach-0039": "side/boss",
+  "tpq-ach-0040": "story",
+  "tpq-ach-0041": "hunt/clean-sweep",
+  "tpq-ach-0042": "ending",
+  "tpq-ach-0043": "hunt/caged-cat",
+  "tpq-ach-0044": "ending",
+  "tpq-ach-0045": "collectible/lost-item",
+  "tpq-ach-0046": "collectible/fishbones"
+ },
+ "left": [
+  {
+   "id": "tpq-left-checkpoint-1-1",
+   "name": "Checkpoint 1, The Graveyard",
+   "desc": "Reach checkpoint 1 after the start of level 1",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-1-2",
+   "name": "Checkpoint 2, The Graveyard",
+   "desc": "Reach checkpoint 2 after the start of level 1",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-1-3",
+   "name": "Checkpoint 3, The Graveyard",
+   "desc": "Reach checkpoint 3 after the start of level 1",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-2-1",
+   "name": "Checkpoint 1, The Village",
+   "desc": "Reach checkpoint 1 after the start of level 2",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-2-2",
+   "name": "Checkpoint 2, The Village",
+   "desc": "Reach checkpoint 2 after the start of level 2",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-2-3",
+   "name": "Checkpoint 3, The Village",
+   "desc": "Reach checkpoint 3 after the start of level 2",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-3-1",
+   "name": "Checkpoint 1, The Gothic Quarter",
+   "desc": "Reach checkpoint 1 after the start of level 3",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-3-2",
+   "name": "Checkpoint 2, The Gothic Quarter",
+   "desc": "Reach checkpoint 2 after the start of level 3",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-3-3",
+   "name": "Checkpoint 3, The Gothic Quarter",
+   "desc": "Reach checkpoint 3 after the start of level 3",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-4-1",
+   "name": "Checkpoint 1, The City",
+   "desc": "Reach checkpoint 1 after the start of level 4",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-4-2",
+   "name": "Checkpoint 2, The City",
+   "desc": "Reach checkpoint 2 after the start of level 4",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-4-3",
+   "name": "Checkpoint 3, The City",
+   "desc": "Reach checkpoint 3 after the start of level 4",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-4-4",
+   "name": "Checkpoint 4, The City",
+   "desc": "Reach checkpoint 4 after the start of level 4",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-5-1",
+   "name": "Checkpoint 1, The Skyscrapers",
+   "desc": "Reach checkpoint 1 after the start of level 5",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-5-2",
+   "name": "Checkpoint 2, The Skyscrapers",
+   "desc": "Reach checkpoint 2 after the start of level 5",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-checkpoint-5-3",
+   "name": "Checkpoint 3, The Skyscrapers",
+   "desc": "Reach checkpoint 3 after the start of level 5",
+   "label": "story/checkpoint"
+  },
+  {
+   "id": "tpq-left-doberman-lesson",
+   "name": "First doberman",
+   "desc": "Meet your first big guard dog in the graveyard; the save notes it, but not exactly what for",
+   "label": "side/tutorial"
+  },
+  {
+   "id": "tpq-left-dove-flock-1",
+   "name": "Dove flock 1",
+   "safe": "Bird encounter 1",
+   "desc": "A flock of doves the save keeps; what counts as done is not known",
+   "label": "side/encounter"
+  },
+  {
+   "id": "tpq-left-dove-flock-2",
+   "name": "Dove flock 2",
+   "safe": "Bird encounter 2",
+   "desc": "A flock of doves the save keeps; what counts as done is not known",
+   "label": "side/encounter"
+  },
+  {
+   "id": "tpq-left-dove-flock-3",
+   "name": "Dove flock 3",
+   "safe": "Bird encounter 3",
+   "desc": "A flock of doves the save keeps; what counts as done is not known",
+   "label": "side/encounter"
+  },
+  {
+   "id": "tpq-left-schrodinger-box",
+   "name": "Schrödinger's Box",
+   "desc": "Get the cardboard box you can hide in, about halfway through the game",
+   "label": "side/upgrade"
+  },
+  {
+   "id": "tpq-left-double-jump",
+   "name": "Double Jump",
+   "desc": "Choose the double jump as your jump style",
+   "label": "side/upgrade"
+  },
+  {
+   "id": "tpq-left-long-jump",
+   "name": "Long Jump",
+   "desc": "Choose the original charged long jump as your jump style",
+   "label": "side/upgrade"
+  },
+  {
+   "id": "tpq-left-poster-klaus",
+   "name": "Klaus poster",
+   "desc": "Spot it near Oskar in the village",
+   "label": "collectible/poster"
+  },
+  {
+   "id": "tpq-left-poster-greencatart",
+   "name": "GreenCatArt poster",
+   "desc": "Spot it in the skyscrapers",
+   "label": "collectible/poster"
+  },
+  {
+   "id": "tpq-left-poster-calzados-picon",
+   "name": "Calzados Picón poster",
+   "desc": "Spot it in the skyscrapers",
+   "label": "collectible/poster"
+  },
+  {
+   "id": "tpq-left-poster-paw-project",
+   "name": "Paw Project poster",
+   "desc": "Spot it in the skyscrapers",
+   "label": "collectible/poster"
+  },
+  {
+   "id": "tpq-left-poster-boo-boo-moriarty",
+   "name": "Boo Boo Moriarty poster",
+   "desc": "Spot it on a wall; no source names the level",
+   "label": "collectible/poster"
+  },
+  {
+   "id": "tpq-left-poster-magnus",
+   "name": "Magnus poster",
+   "desc": "Spot it on a wall; no source names the level",
+   "label": "collectible/poster"
+  },
+  {
+   "id": "tpq-left-poster-dolar",
+   "name": "Dólar poster",
+   "desc": "Spot it on a wall; no source names the level",
+   "label": "collectible/poster"
+  },
+  {
+   "id": "tpq-left-poster-herman",
+   "name": "Herman poster",
+   "desc": "Spot it on a wall; no source names the level",
+   "label": "collectible/poster"
+  },
+  {
+   "id": "tpq-left-poster-tormenta",
+   "name": "Tormenta poster",
+   "desc": "Spot it on a wall; no source names the level",
+   "label": "collectible/poster"
+  },
+  {
+   "id": "tpq-left-poster-pulguita",
+   "name": "Pulguita poster",
+   "desc": "Spot it on a wall; no source names the level",
+   "label": "collectible/poster"
+  },
+  {
+   "id": "tpq-left-tonks-urn",
+   "name": "Tonks's urn",
+   "desc": "Find the tombstone with an urn in the graveyard",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-mimi-tomb",
+   "name": "Mimi's tomb",
+   "desc": "Find the tomb with a portrait of a calico cat in the graveyard",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-bush-eyes",
+   "name": "Eyes in the bush",
+   "desc": "Wait in front of the bush with eyes in the graveyard and listen",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-ancestor-tomb",
+   "name": "Tomb of the great ancestor",
+   "desc": "Find the tomb of a cat with many descendants in the graveyard",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-fossils-1",
+   "name": "Fossils under the graveyard",
+   "desc": "Look into the soil in level 1",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-fossils-2",
+   "name": "Fossils under the village",
+   "desc": "Look into the soil in level 2",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-dont-declaw",
+   "name": "Don't Declaw graffiti",
+   "desc": "Find the graffiti in the village",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-casa-gatos",
+   "name": "La casa de los gatos",
+   "desc": "Find the tiny cat house on a wall in the Gothic Quarter",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-gargoyles",
+   "name": "Catlike gargoyles",
+   "desc": "Spot the gargoyles in the Gothic Quarter",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-cloud",
+   "name": "The odd cloud",
+   "desc": "Look at the sky over the Gothic Quarter",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-catnip-graffiti-3",
+   "name": "Catnip warning graffiti",
+   "desc": "Find it in the Gothic Quarter",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-catnip-graffiti-4",
+   "name": "Catnip aftermath",
+   "desc": "Find the scene in the City that answers the warning in level 3",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-catnip-times",
+   "name": "The Catnip Times",
+   "desc": "Spot the newspaper in a shop window in the City",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-tika-car",
+   "name": "Tika in the car",
+   "safe": "Hidden cat in The City",
+   "desc": "Find the cat under a car bonnet in the City",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-tika-graffiti",
+   "name": "Tika graffiti",
+   "safe": "Portrait graffiti in The City",
+   "desc": "Find the graffiti portrait in the City",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-petting-graffiti",
+   "name": "How to pet a cat graffiti",
+   "desc": "Find the petting instructions in the City",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-wet-concrete",
+   "name": "Wet concrete sign",
+   "desc": "Find the sign somebody ignored in the City",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-cat-cctv",
+   "name": "Cat surveillance",
+   "desc": "Spot the watching cats at the building site in the City",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-nora-house",
+   "name": "Nora's house front",
+   "desc": "Look at the front of Nora's house in the City",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-constellation",
+   "name": "The special constellation",
+   "desc": "Find it in the night sky over the skyscrapers",
+   "label": "collectible/scenery"
+  },
+  {
+   "id": "tpq-left-start-screen",
+   "name": "The full start screen",
+   "desc": "Watch the start screen fill up with the cats you have met",
+   "label": "collectible/scenery"
+  }
+ ]
+}
+</script>
+<script type="application/json" id="steam-achievements" data-guide>
+{
+ "appid": 409100,
+ "total": 1000,
+ "count": 46,
+ "achievements": [
+  {
+   "api": "ACH_HENRI_BOOK",
+   "id": "tpq-ach-0002",
+   "title": "Henri's book - Find Henri's book",
+   "points": 5,
+   "toast": "Heavy going, no pictures, and not one mouse in it from cover to cover. He will be pleased. You will not be able to tell."
+  },
+  {
+   "api": "ACH_FREE_TONKS",
+   "id": "tpq-ach-0003",
+   "title": "Tonks - Free Tonks",
+   "points": 15,
+   "toast": "The door swings open and out strolls Tonks, as if the cage had been his idea. Dignity intact, whiskers magnificent."
+  },
+  {
+   "api": "ACH_LEVEL1_FISHBONES",
+   "id": "tpq-ach-0004",
+   "title": "Level 1 fishbones - Collect 200 fishbones in Level 1",
+   "points": 10,
+   "toast": "Two hundred little skeletons, and for once in a graveyard nobody minds. Burp quietly, please. People are resting."
+  },
+  {
+   "api": "ACH_BREAK_VASES",
+   "id": "tpq-ach-0005",
+   "title": "Profaner - Break 10 vases in the graveyard",
+   "points": 5,
+   "toast": "They were near an edge. You are a cat. The court finds nothing here to discuss."
+  },
+  {
+   "api": "ACH_RAT_HOLES",
+   "id": "tpq-ach-0006",
+   "title": "Beyond the black hole - Throw 5 rats into the graveyard holes",
+   "points": 5,
+   "toast": "Five rats checked in, none checked out. Six feet under is a long way when your own legs are two inches."
+  },
+  {
+   "api": "ACH_DOGS_HIT",
+   "id": "tpq-ach-0007",
+   "title": "Brave - Hit dogs 10 times",
+   "points": 5,
+   "toast": "Ten smacks on the nose, and not one of them saw it coming. Do walk away slowly. Then, round the corner, run like the wind."
+  },
+  {
+   "api": "ACH_OSKAR_TIES",
+   "id": "tpq-ach-0012",
+   "title": "Oskar's Ties - Find Oskar's ties",
+   "points": 5,
+   "toast": "Silk, striped and slightly chewed. A blind cat with better dress sense than anyone who can see him."
+  },
+  {
+   "api": "ACH_FREE_DAISY",
+   "id": "tpq-ach-0013",
+   "title": "Daisy - Free Daisy",
+   "points": 15,
+   "toast": "One eye, and she had you worked out before the door was open. She winked. Or blinked. You will never know."
+  },
+  {
+   "api": "ACH_LEVEL2_FISHBONES",
+   "id": "tpq-ach-0014",
+   "title": "Level 2 fishbones - Collect 200 fishbones in Level 2",
+   "points": 10,
+   "toast": "That is the village picked clean, and not a fishmonger in sight. Best not to ask where they all came from."
+  },
+  {
+   "api": "ACH_THROW_APPLES",
+   "id": "tpq-ach-0015",
+   "title": "Pitcher - Throw 20 apples",
+   "points": 5,
+   "toast": "Twenty apples, one paw, no apologies. Somewhere a baseball scout has put down his sandwich."
+  },
+  {
+   "api": "ACH_CHIHUAHUA_JUMP",
+   "id": "tpq-ach-0016",
+   "title": "Jumper - Jump over chihuahuas 10 times",
+   "points": 5,
+   "toast": "So much noise from something you could mistake for a slipper. Ten times over the top, and it still thinks it is winning."
+  },
+  {
+   "api": "ACH_COOPER_BOOK",
+   "id": "tpq-ach-0021",
+   "title": "Cooper's book - Find Cooper's book",
+   "points": 5,
+   "toast": "A whole book of pictures taken at ankle height. Finally, somebody who understands composition."
+  },
+  {
+   "api": "ACH_FREE_SHELDON",
+   "id": "tpq-ach-0022",
+   "title": "Sheldon - Free Sheldon",
+   "points": 20,
+   "toast": "He came out with a wobble in his step and none at all in his nerve. The rooftops look better with him on them."
+  },
+  {
+   "api": "ACH_LEVEL3_FISHBONES",
+   "id": "tpq-ach-0023",
+   "title": "Level 3 fishbones - Collect 200 fishbones in Level 3",
+   "points": 10,
+   "toast": "Seven hundred years of architecture, and you spent the visit looking for snacks. The gargoyles approve. They are only stuck up there because they stopped eating."
+  },
+  {
+   "api": "ACH_NORA_SCORE",
+   "id": "tpq-ach-0028",
+   "title": "Nora's score - Find Nora's score",
+   "points": 5,
+   "toast": "A few claw marks in the margin, all of them in tempo. Do not sit on it. You are going to sit on it."
+  },
+  {
+   "api": "ACH_FREE_ABB",
+   "id": "tpq-ach-0029",
+   "title": "Abb - Free Abb",
+   "points": 20,
+   "toast": "Down among the pipes sat one cat with one eye and all the patience in the city. That is long enough, Abb. Come up and see the lights."
+  },
+  {
+   "api": "ACH_LEVEL4_FISHBONES",
+   "id": "tpq-ach-0030",
+   "title": "Level 4 fishbones - Collect 200 fishbones in Level 4",
+   "points": 10,
+   "toast": "Two hundred courses, all fish, all found on the pavement. The city's finest table, and nobody made you wear a bow tie."
+  },
+  {
+   "api": "ACH_PIANO_ERRORS",
+   "id": "tpq-ach-0032",
+   "title": "Pianist - Play the piano game with less than 3 mistakes",
+   "points": 35,
+   "toast": "Clean as a licked saucer. If anyone asks how, look at the ceiling and let your tail do the talking."
+  },
+  {
+   "api": "ACH_NALA_CUPS",
+   "id": "tpq-ach-0036",
+   "title": "Nala's cups - Find Nala's cup",
+   "points": 5,
+   "toast": "Still in one piece, in the care of a cat, with a perfectly good ledge nearby. This is what heroism looks like."
+  },
+  {
+   "api": "ACH_FREE_SNICKER",
+   "id": "tpq-ach-0037",
+   "title": "Snicker - Free Snicker",
+   "points": 20,
+   "toast": "No eyes at all, and he still walked straight to you. Some cats just know where the good company is."
+  },
+  {
+   "api": "ACH_LEVEL5_FISHBONES",
+   "id": "tpq-ach-0038",
+   "title": "Level 5 fishbones - Collect 200 fishbones in Level 5",
+   "points": 10,
+   "toast": "The penthouse has been licked clean. Down below, the window cleaners are asking questions."
+  },
+  {
+   "api": "ACH_FREE_ALL_CATS",
+   "id": "tpq-ach-0043",
+   "title": "Tika - Free all the caged cats",
+   "points": 35,
+   "toast": "Five doors open, five tails up, and one very important cat with some explaining to do."
+  },
+  {
+   "api": "ACH_1000_FISHBONES",
+   "id": "tpq-ach-0046",
+   "title": "1000 fishbones - Collect 1000 fishbones",
+   "points": 20,
+   "toast": "One thousand. The sea has noticed. It would like a word, and it is bringing a lawyer."
+  }
+ ]
+}
+</script>
+<script type="application/json" id="play-sync" data-guide>
+{
+ "version": 2,
+ "game": "The Purring Quest",
+ "sources": [
+  {
+   "in": "locallow",
+   "file": "ValhallaCats/ThePurringQuest/gameInfo.dat",
+   "format": "dotnet",
+   "read": {
+    "on": {
+     "at": []
+    },
+    "count": {
+     "at": [],
+     "values": [
+      1,
+      1000000
+     ]
+    }
+   },
+   "items": {
+    "tpq-ach-0001": [
+     "on",
+     [
+      "meetHenri"
+     ]
+    ],
+    "tpq-count-fishbones-1": [
+     "count",
+     [
+      "fishbonesL1"
+     ]
+    ],
+    "tpq-count-vases": [
+     "count",
+     [
+      "brokenVases"
+     ]
+    ],
+    "tpq-count-rats": [
+     "count",
+     [
+      "holeRats"
+     ]
+    ],
+    "tpq-count-dogs": [
+     "count",
+     [
+      "hitDogs"
+     ]
+    ],
+    "tpq-ach-0008": [
+     "on",
+     [
+      "finalBoss1Defeated"
+     ]
+    ],
+    "tpq-ach-0009": [
+     "on",
+     [
+      "checkpointStateL2",
+      "0"
+     ]
+    ],
+    "tpq-ach-0011": [
+     "on",
+     [
+      "meetOskar"
+     ]
+    ],
+    "tpq-count-fishbones-2": [
+     "count",
+     [
+      "fishbonesL2"
+     ]
+    ],
+    "tpq-count-apples": [
+     "count",
+     [
+      "thrownApples"
+     ]
+    ],
+    "tpq-count-chihuahuas": [
+     "count",
+     [
+      "jumpedChihuahuas"
+     ]
+    ],
+    "tpq-ach-0017": [
+     "on",
+     [
+      "finalBoss2Defeated"
+     ]
+    ],
+    "tpq-ach-0018": [
+     "on",
+     [
+      "checkpointStateL3",
+      "0"
+     ]
+    ],
+    "tpq-ach-0020": [
+     "on",
+     [
+      "meetCooper"
+     ]
+    ],
+    "tpq-count-fishbones-3": [
+     "count",
+     [
+      "fishbonesL3"
+     ]
+    ],
+    "tpq-ach-0024": [
+     "on",
+     [
+      "finalBoss3Defeated"
+     ]
+    ],
+    "tpq-ach-0025": [
+     "on",
+     [
+      "checkpointStateL4",
+      "0"
+     ]
+    ],
+    "tpq-ach-0027": [
+     "on",
+     [
+      "meetNora"
+     ]
+    ],
+    "tpq-count-fishbones-4": [
+     "count",
+     [
+      "fishbonesL4"
+     ]
+    ],
+    "tpq-ach-0031": [
+     "on",
+     [
+      "finalBoss4Defeated"
+     ]
+    ],
+    "tpq-ach-0033": [
+     "on",
+     [
+      "checkpointStateL5",
+      "0"
+     ]
+    ],
+    "tpq-ach-0035": [
+     "on",
+     [
+      "meetNala"
+     ]
+    ],
+    "tpq-count-fishbones-5": [
+     "count",
+     [
+      "fishbonesL5"
+     ]
+    ],
+    "tpq-ach-0039": [
+     "on",
+     [
+      "finalBoss5Defeated"
+     ]
+    ],
+    "tpq-ach-0040": [
+     "on",
+     [
+      "finalBoss5Defeated"
+     ]
+    ],
+    "tpq-ach-0042": [
+     "on",
+     [
+      "finalBoss5Defeated"
+     ]
+    ]
+   }
+  }
+ ],
+ "names": {
+  "tpq-ach-0001": "A Tomb with a Mew",
+  "tpq-count-fishbones-1": "Count: Collect 200 fishbones in Level 1",
+  "tpq-count-vases": "Count: Break 10 vases in the graveyard",
+  "tpq-count-rats": "Count: Throw 5 rats into the graveyard holes",
+  "tpq-count-dogs": "Count: Hit dogs 10 times",
+  "tpq-ach-0008": "Level 1 Boss",
+  "tpq-ach-0009": "Grave Beginnings",
+  "tpq-ach-0011": "Love at First Sniff",
+  "tpq-count-fishbones-2": "Count: Collect 200 fishbones in Level 2",
+  "tpq-count-apples": "Count: Throw 20 apples",
+  "tpq-count-chihuahuas": "Count: Jump over chihuahuas 10 times",
+  "tpq-ach-0017": "Level 2 Boss",
+  "tpq-ach-0018": "It Takes a Village Cat",
+  "tpq-ach-0020": "Say Tuna",
+  "tpq-count-fishbones-3": "Count: Collect 200 fishbones in Level 3",
+  "tpq-ach-0024": "Level 3 Boss",
+  "tpq-ach-0025": "Flying Buttress, Landing Paws",
+  "tpq-ach-0027": "Duet for Eight Paws",
+  "tpq-count-fishbones-4": "Count: Collect 200 fishbones in Level 4",
+  "tpq-ach-0031": "Level 4 Boss",
+  "tpq-ach-0033": "Alley Cat, City Cat",
+  "tpq-ach-0035": "Internet Royalty",
+  "tpq-count-fishbones-5": "Count: Collect 200 fishbones in Level 5",
+  "tpq-ach-0039": "Level 5 Boss",
+  "tpq-ach-0040": "Top Cat, Bottom of the Lift",
+  "tpq-ach-0042": "Ending 1"
+ }
+}
+</script>
+
+<script data-guide>
+/* ===== ART IMPORT START (script) — must run before any other tracker code changes the page =====
+ * HeroArt.open()   opens the dialog (any [data-art-open] button does this too)
+ * [data-look-open] opens dark mode and colours, from GuideLook below. That one can sit in Settings too.
+ * HeroArt.state()  {wall, logo} booleans, for a Settings label such as Import art / Change art
+ * The slot holds {savedAt, wall, logo, set}: the picture and the logo as chosen, and set, how they are placed and shaded.
+ * Art lives in the #hero-art-data slot of the saved HTML. A copy is kept in this browser's IndexedDB so it
+ * also shows in the file you already have open. It never touches progress, awards or the dashboard payload,
+ * and never uses localStorage, whose small quota belongs to your progress. */
+/* ===== LOOK START ===== Dark mode and colours for a guide: finished, tested code. It reads the page's own styles, works
+ * out a dark version and other colours from them, and puts those beside the originals, which stay untouched.
+ *   GuideLook.open()  the window (any [data-look-open] button does this too)
+ * The choice is kept with the guide. Inside a dashboard it follows the dashboard until something else is chosen. */
+window.GuideLook = window.GuideLook || (() => {
+  const page = typeof document === "undefined" ? null : document, root = page && page.documentElement;
+  const {hypot, atan2, cos, sin, min, max, PI, cbrt, round} = Math, clamp = (v, a, b) => min(max(v, a), b);
+  // ---- colour, as the eye sees it: lightness, strength, hue
+  const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const lum = c => .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+  function lch(c) {
+    const [r, g, b] = c.map(lin), l = cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+    const x = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, y = .0259040371 * l + .7827717662 * m - .808675766 * s;
+    return [.2104542553 * l + .793617785 * m - .0040720468 * s, hypot(x, y), (atan2(y, x) * 180 / PI + 360) % 360];
+  }
+  function rgb(L, C, H) {
+    for (;;) {
+      const a = C * cos(H * PI / 180), b = C * sin(H * PI / 180), l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3;
+      const o = [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
+      if (C < .002 || o.every(v => v >= -.0005 && v <= 1.0005)) return o.map(v => round(255 * clamp(v <= .0031308 ? 12.92 * v : 1.055 * max(v, 0) ** (1 / 2.4) - .055, 0, 1)));
+      C *= .94;
+    }
+  }
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), text = c => "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+  // ---- after dark: light surfaces turn dark, dark words turn light, buttons keep their colour
+  function night(c, alpha, job) {
+    const [L, C, H] = lch(c); let M = L;
+    if (job === "shadow") return L < .8 || alpha < .5 ? c : rgb(.3, min(C, .03), H);
+    if (job === "fill") job = L < .7 || L > .985 ? "text" : "line";
+    if (job === "star") { if (L >= .7 && L < .93) return rgb(.5, min(C, .05), H); job = "text"; }  // faint on a light page: faint on a dark one
+    if (job === "text") M = L < .3 ? .93 : L < .7 ? .93 - (L - .3) * .85 : L;
+    else if (job === "line") M = alpha < .5 && L > .9 ? L : L < .62 ? max(L, .55) : .32 + max(0, .96 - L) * .5;
+    else if (L >= .62) M = alpha < .35 ? L : L >= .96 ? .205 + (L - .96) * 1.25 : .255 + (.96 - L);
+    else if (L < .4 && alpha > .25 && alpha <= .9) M = min(L, .13);
+    else if (L >= .2 && L < .36 && alpha > .9 && job !== "picture") M = .36 + (L - .2) * .1;
+    return M === L ? c : rgb(M, min(C * (job === "text" ? .9 : L >= .96 ? .55 : .75), job === "text" ? .13 : .055), H);
+  }
+  // ---- other colours: every shade keeps its brightness, so words stay readable, and takes the picked hue and strength
+  function family(css) {
+    const find = n => { const m = css.match(RegExp("--" + n + "\\s*:\\s*(#[0-9a-f]{6}|#[0-9a-f]{3})\\b", "i")); return m && (m[1].length < 7 ? "#" + [...m[1].slice(1)].map(x => x + x).join("") : m[1]).toLowerCase(); };
+    return {main: find("accent"), back: find("page") || find("bg")};
+  }
+  const apart = (a, b) => { const d = Math.abs(a - b) % 360; return min(d, 360 - d); };
+  function painter(own, pick) {
+    const part = k => own[k] && pick[k] && pick[k] !== own[k] ? {own: lch(hex(own[k])), to: lch(hex(pick[k]))} : null, main = part("main"), back = part("back"), done = new Map();
+    const move = (c, p) => {
+      const [L, C, H] = lch(c), grey = p.to[1] < .004, hue = grey ? H : p.to[2], s = grey ? 0 : min(max(C, p.own[1] < .012 ? p.to[1] * .5 : 0) * min(p.to[1] / max(p.own[1], .008), 3.6), .2), want = lum(c);
+      let lo = max(0, L - .14), hi = min(1, L + .14), out = c;
+      for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; out = rgb(m, s, hue); lum(out) < want ? (lo = m) : (hi = m); }
+      return out;
+    };
+    return c => {
+      const k = c.join(); if (done.has(k)) return done.get(k);
+      const [L, C, H] = lch(c); let o = c;
+      if (main && C >= .03 && apart(H, main.own[2]) <= 30) o = move(c, main);
+      else if (back && L >= .72 && C < .06 && (C < .004 ? L < .995 : apart(H, back.own[2]) <= 50)) o = move(c, back);
+      done.set(k, o); return o;
+    };
+  }
+  // ---- a stylesheet, read declaration by declaration
+  const PIECE = /\/\*[\s\S]*?\*\/|url\(\s*"[^"]*"\s*\)|url\(\s*'[^']*'\s*\)|url\([^)]*\)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[{};]/g;
+  const COLOUR = /url\([^)]*\)|#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|rgba?\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})(?:\s*[,/]\s*([\d.]+%?))?\s*\)|(?<![\w#.-])(?:white|black)(?![\w(-])/g;
+  const INKED = /((fill|stroke)=\\?["']%23)([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g;  // drawings kept inside a stylesheet
+  const has = v => v.search(COLOUR) >= 0;
+  function css(source, {dark = false, own = {}, pick = null} = {}) {
+    const paint = pick ? painter(own, pick) : null;
+    const swap = (value, job) => value.replace(COLOUR, (found, r, g, b, a) => {
+      if (found.startsWith("url(")) return found.includes("svg") ? found.replace(INKED, (_, a, k, h) => a + swap("#" + h, k === "fill" ? "surface" : "text").slice(1)) : found;
+      let c, alpha = 1, tail = "";
+      if (found === "white" || found === "black") c = found === "white" ? [255, 255, 255] : [0, 0, 0];
+      else if (found[0] === "#") { let d = found.slice(1); if (d.length < 5) d = [...d].map(x => x + x).join(""); c = hex("#" + d.slice(0, 6)); tail = d.slice(6); if (tail) alpha = parseInt(tail, 16) / 255; }
+      else { c = [r, g, b].map(v => min(255, +v)); if (a) alpha = a.endsWith("%") ? parseFloat(a) / 100 : +a; }
+      let o = paint && job !== "shadow" ? paint(c) : c; if (dark) o = night(o, alpha, job);
+      return o.join() === c.join() ? found : found.startsWith("rgb") ? `rgba(${o},${a || 1})` : text(o) + tail;
+    });
+    const names = (v, t) => dark ? v.replace(/var\(\s*(--[\w-]+)\s*(\)|,)/g, (_, n, e) => e === ")" ? `var(${n}${t},var(${n}))` : `var(${n}${t},`) : v;
+    const declare = (s, star) => {
+      const at = s.indexOf(":"); if (at < 0) return s;
+      const name = s.slice(0, at), value = s.slice(at + 1), prop = name.replace(/\/\*[\s\S]*?\*\//g, "").trim().toLowerCase();
+      if (value.includes("light-dark(")) return s;
+      if (prop.startsWith("--")) {
+        if (/\d(?:px|em)\b/.test(value)) return name + ":" + swap(value, "shadow");
+        if (!has(value) && !value.includes("var(")) return s;
+        const v = value.trimEnd(); return dark ? `${name}:${swap(v, "surface")};${prop}-tx:${names(swap(v, "text"), "-tx")};${prop}-ln:${names(swap(v, "line"), "-ln")};${prop}-fl:${names(swap(v, "fill"), "-fl")}` : name + ":" + swap(value, "surface");
+      }
+      if (/^(?:(?:-webkit-text-fill-|-webkit-text-stroke-|text-decoration-|caret-)?color|text-decoration)$/.test(prop)) return name + ":" + names(swap(value, star ? "star" : "text"), "-tx");
+      if (prop === "fill" || prop === "stroke") return name + ":" + names(swap(value, "fill"), "-fl");
+      if (/^(?:border|outline|column-rule|text-emphasis)/.test(prop)) return name + ":" + names(swap(value, "line"), "-ln");
+      if (/^(?:-webkit-)?(?:box-shadow|text-shadow|filter|backdrop-filter)$/.test(prop)) return name + ":" + swap(value, "shadow");
+      return /^(?:background|accent-color|scrollbar-color)/.test(prop) ? name + ":" + swap(value, value.includes("gradient(") ? "picture" : "surface") : s;
+    };
+    let out = "", start = 0, star = false;
+    for (const m of source.matchAll(PIECE)) {
+      if (m[0].length > 1) continue;
+      const part = source.slice(start, m.index); if (m[0] === "{") star = part.toLowerCase().includes("star"); out += (m[0] === "{" ? part : declare(part, star)) + m[0]; start = m.index + 1;
+    }
+    // Words coloured on the spot, style="color:var(--muted)", are pointed at the after-dark version too.
+    const spots = [...new Set([...out.matchAll(/(--[\w-]+)-tx:/g)].map(m => m[1]))].map(n => ['^="', '*=";', '*=" '].map(w => `[style${w}color:var(${n})"]`).join() + `{color:var(${n}-tx)!important}`).join("");
+    return out + source.slice(start) + (dark ? "\n:root{color-scheme:dark}" + spots + "\n" : "");
+  }
+  if (!page) return {css, family, night, lch};
+
+  // ---- what was chosen, and wearing it
+  const KEY = (root.dataset.code || "guide") + "-look-v1", host = () => window.GuideLookHost || null;  // set by a dashboard: {mode, main, back, guides}
+  const device = matchMedia("(prefers-color-scheme: dark)"), COLOR = /^#[0-9a-f]{6}$/;
+  let pick = {}, worn = "", own = {};
+  for (const read of [() => localStorage.getItem(KEY), () => root.dataset.lookDefault]) try { const p = JSON.parse(read()); if (p && typeof p === "object") { pick = p; break; } } catch {}  // a saved copy can bring a look of its own
+  const now = () => {
+    const h = host() || {}, mode = ["light", "dark", "auto"].includes(pick.mode) ? pick.mode : h.mode || "light";
+    const mine = COLOR.test(pick.main) && COLOR.test(pick.back) ? pick : pick.own ? null : h.guides && h.main ? h : null;
+    return {dark: mode === "dark" || (mode === "auto" && device.matches), main: mine && mine.main, back: mine && mine.back};
+  };
+  const styles = () => [...page.querySelectorAll("style:not([data-look]):not([data-look-keep])")];
+  function dress(el, look) {              // the worn copy sits right after the original, which is switched off
+    const next = el.nextElementSibling && el.nextElementSibling.hasAttribute("data-look") ? el.nextElementSibling : null;
+    if (!look.dark && !look.main) { if (next) next.remove(); if (el.dataset.lookMedia !== undefined) { el.dataset.lookMedia ? el.setAttribute("media", el.dataset.lookMedia) : el.removeAttribute("media"); delete el.dataset.lookMedia; } return; }
+    const copy = next || Object.assign(page.createElement("style")), was = el.dataset.lookMedia ?? (el.getAttribute("media") || "");
+    copy.setAttribute("data-look", ""); if (was) copy.setAttribute("media", was);
+    copy.textContent = css(el.textContent, {dark: look.dark, own, pick: look.main ? look : null});
+    if (!next) el.after(copy); el.dataset.lookMedia = was; el.setAttribute("media", "not all");
+  }
+  let extra = null;                       // shapes the page draws with a colour written on them
+  function drawn(look) {
+    if (extra) extra.remove(); extra = null; if (!look.dark && !look.main) return;
+    const found = new Set(); for (const s of page.querySelectorAll("script:not([type]),svg")) for (const m of (s.nodeName === "SCRIPT" ? s.textContent : s.outerHTML).matchAll(/(fill|stroke)=\\?["'](#[0-9a-fA-F]{3,8})\b/g)) found.add(m[1] + m[2].toLowerCase());
+    if (!found.size) return;
+    extra = page.createElement("style"); extra.setAttribute("data-look", ""); (page.head || root).append(extra);
+    extra.textContent = css([...found].map(f => { const k = f.split("#")[0], c = "#" + f.split("#")[1]; return `[${k}="${c}" i]{${k}:${c}}`; }).join(""), {dark: look.dark, own, pick: look.main ? look : null});
+  }
+  function wear(force) {
+    const look = now(), tag = JSON.stringify(look), all = styles(); if (!own.main) own = family(all.map(s => s.textContent).join("\n"));
+    if (tag !== worn || force) { for (const s of all) dress(s, look); drawn(look); } worn = tag; root.dataset.look = look.dark ? "dark" : "light";
+  }
+  function choose(change) {
+    pick = {...pick, ...change}; for (const k in pick) if (pick[k] == null) delete pick[k];
+    try { localStorage.setItem(KEY, JSON.stringify(pick)); } catch {}
+    wear(); page.dispatchEvent(new CustomEvent("guide-look"));
+  }
+  // Takes the worn copies out of a copy of the page, so what gets saved is the guide as it was written.
+  function clean(doc) {
+    doc.querySelectorAll("style[data-look]").forEach(s => s.remove());
+    doc.querySelectorAll("style[data-look-media]").forEach(s => { s.dataset.lookMedia ? s.setAttribute("media", s.dataset.lookMedia) : s.removeAttribute("media"); s.removeAttribute("data-look-media"); });
+    doc.removeAttribute && doc.removeAttribute("data-look"); return doc;
+  }
+  // ---- the window: in a corner of its own, so the page's styles and this one leave each other alone
+  let box = null;
+  function open() {
+    if (!box) {
+      const holder = page.createElement("div"); holder.setAttribute("data-look-holder", ""); const shade = holder.attachShadow({mode: "open"}); page.body.append(holder);
+      shade.innerHTML = `<style>:host{all:initial}dialog{width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;border:1px solid var(--l);border-radius:20px;padding:20px;background:var(--c);color:var(--i);font:15px/1.5 "Segoe UI",system-ui,sans-serif;box-shadow:0 18px 60px #0007;--c:#fffdf9;--p:#f7f0e7;--i:#1f2a2e;--m:#5f6669;--l:#e6dbcf}
+        dialog.d{color-scheme:dark;--c:#25272b;--p:#303338;--i:#f0ece7;--m:#b3b0ac;--l:#45484e}dialog::backdrop{background:#0009}h2{margin:0;font-size:20px}h3{margin:18px 0 8px;font-size:14px}p{margin:8px 0 0;font-size:13px;color:var(--m)}.t{display:flex;justify-content:space-between;align-items:center}
+        button{min-height:42px;padding:0 15px;border:1px solid var(--l);border-radius:11px;background:var(--c);color:inherit;font:600 14px "Segoe UI",system-ui,sans-serif;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #7aa7d8;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+        .s{display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--p)}.s button{flex:1;padding:0 6px;border-color:transparent;background:none}.s [aria-pressed=true]{background:var(--c);border-color:var(--l);box-shadow:0 1px 4px #0003}
+        .c{display:grid;grid-template-columns:1fr 1fr;gap:10px}.c label{display:flex;align-items:center;gap:11px;padding:9px 11px;border:1px solid var(--l);border-radius:13px;font-weight:600;font-size:14px;cursor:pointer}.c input{width:40px;height:36px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}.r{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}</style>
+        <dialog aria-labelledby="h"><div class="t"><h2 id="h">Dark mode and colours</h2><button type="button" data-x>Close</button></div><h3 id="a">Light or dark</h3><div class="s" role="group" aria-labelledby="a"></div>
+        <div class="k"><h3>Colours of this guide</h3><div class="c"><label><input type="color" data-k="main">Main colour</label><label><input type="color" data-k="back">Background</label></div><p>Shades are adjusted so words stay easy to read.</p><div class="r"><button type="button" data-own>This guide’s own colours</button><button type="button" data-dash>My dashboard’s colours</button></div></div></dialog>`;
+      box = shade.querySelector("dialog"); const q = s => box.querySelector(s);
+      const paint = () => {
+        const h = host(), look = now(), mode = pick.mode || (h ? "" : "light");
+        q(".s").innerHTML = [...(h ? [["", "Dashboard"]] : []), ["light", "Light"], ["dark", "Dark"], ["auto", "Device"]].map(([k, n]) => `<button type="button" data-m="${k}" aria-pressed="${mode === k}">${n}</button>`).join("");
+        box.classList.toggle("d", look.dark); q(".k").hidden = !own.main || !own.back; for (const i of box.querySelectorAll("[data-k]")) if (box.getRootNode().activeElement !== i) i.value = look[i.dataset.k] || own[i.dataset.k] || "#000000";
+        q("[data-own]").disabled = !look.main; q("[data-dash]").hidden = !(h && h.main);
+      };
+      box.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (e.target === box || (b && b.dataset.x !== undefined)) return box.close(); if (!b) return;
+        if (b.dataset.m !== undefined) { choose({mode: b.dataset.m || null}); q(`[data-m="${b.dataset.m}"]`).focus(); }
+        else if (b.dataset.own !== undefined) choose({main: null, back: null, own: host() && host().guides ? true : null}); else if (b.dataset.dash !== undefined) choose({main: host().main, back: host().back, own: null});
+      });
+      addEventListener("keydown", e => { if (box.open) e.stopPropagation(); }, true);  // keys belong to this window while it is open
+      let wait; const colours = () => choose({own: null, ...Object.fromEntries([...box.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value]))});
+      box.addEventListener("input", e => { if (e.target.dataset.k) { clearTimeout(wait); wait = setTimeout(colours, 80); } });
+      page.addEventListener("guide-look", paint); box.paint = paint;
+    }
+    box.getRootNode().host.inert = false; box.paint(); if (!box.open) box.showModal();  // a guide's own window may have switched the rest of the page off
+  }
+  device.addEventListener?.("change", () => { wear(); page.dispatchEvent(new CustomEvent("guide-look")); });
+  page.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-look-open]")) open(); });
+  // Styles are dressed as they arrive, so a dark guide never flashes white. Once the page is read, only new ones are looked at.
+  addEventListener("message", e => { if (parent !== window && e.source === parent && e.data && e.data.kind === "your-media-dashboard-look-open-v1") open(); });
+  if (page.readyState === "loading") page.addEventListener("DOMContentLoaded", () => { own = {}; wear(true); });
+  wear(true); new MutationObserver(list => { if (list.some(m => [...m.addedNodes].some(n => n.nodeName === "STYLE" && !n.hasAttribute("data-look")))) { own = {}; wear(true); } }).observe(root, {childList: true, subtree: true});
+  return {open, css, clean, choose, state: () => ({...now(), pick: {...pick}}), family: () => ({...own})};
+})();
+/* ===== LOOK END ===== */
+
+const HeroArt = (() => {
+  // A clean copy of the page as written, taken before anything renders. This is what gets saved.
+  // This code must sit at the top of the page's one main script, as the last element in <body>, so that the whole
+  // page has been read by now. Any other script of your own needs a data-guide attribute to be kept.
+  document.currentScript?.setAttribute("data-guide", "");
+  const SOURCE = document.documentElement.cloneNode(true);
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  const CODE = root.dataset.code, GAME = root.dataset.game, DB = CODE + "-tracker-art-v1";
+  const W = 2000, H = 600, hero = document.querySelector(".hero"), dlg = $("art-dlg"), prev = $("art-prev"), msgEl = $("art-msg");
+  // How a banner looks before anyone touches it. A saved banner only keeps what differs.
+  const BASE = {tone: "dark", edge: "blur", blur: 0, light: 100, colour: 100, side: "left", shade: 82, reach: 68, tint: "", sx: 78, sy: 50, ss: 45, clear: 0, dim: 0, glow: 0,
+    lx: 0, ly: 50, ls: 100, look: "as", shadow: 45, halo: "dark", fade: 100};
+  let art = {}, set = {...BASE};                 // art = what the page has; set and the rest are the draft in the window
+  let img = null, tiny = null, pos = null, auto = null, logo = null, fresh = null, busy = false, tab = "wall";
+
+  // ---- storage: newest of the embedded slot and this browser's copy wins
+  const valid = a => a && typeof a === "object" && typeof a.savedAt === "string" &&
+    [a.wall, a.logo].every(v => v == null || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v));
+  const tidy = s => { const o = {...BASE}; for (const k in BASE) if (s && typeof s[k] === typeof BASE[k] && (typeof s[k] === "string" ? /^[#\w]{0,8}$/.test(s[k]) : isFinite(s[k]))) o[k] = s[k]; return o; };
+  function idb(mode, fn) {
+    return new Promise((ok, no) => {
+      const o = indexedDB.open(DB, 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("art");
+      o.onerror = o.onblocked = () => no(o.error);
+      o.onsuccess = () => {
+        const t = o.result.transaction("art", mode), r = fn(t.objectStore("art"));
+        t.oncomplete = () => { o.result.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+      };
+    });
+  }
+  // ---- showing it. The same code paints the banner and both previews.
+  const dark = s => s.tone === "auto" ? GuideLook.state().dark : s.tone !== "light";
+  const ink = (s, a) => { const c = /^#[0-9a-f]{6}$/i.test(s.tint) ? [1, 3, 5].map(i => parseInt(s.tint.slice(i, i + 2), 16)) : dark(s) ? [0, 0, 0] : [255, 253, 249]; return `rgba(${c},${Math.round(a * 1000) / 1000})`; };
+  function place(s, w, h) {                       // narrow screens see part of the picture: keep the spotlight in it
+    const v = Math.min(1, w / h / (W / H)), at = v >= 1 ? 1 : clamp((s.sx / 100 - v / 2) / (1 - v), 0, 1);
+    return {at, x: (s.sx / 100 - at * (1 - v)) / v * 100, r: h * (.25 + s.ss / 60)};
+  }
+  function dress(el, s, w, h, picture) {          // el = {frame, wall, glow, shade, box}
+    const {at, x, r} = place(s, w, h), k = s.shade / 100, d = dark(s), R = s.reach, spot = `${x}% ${s.sy}%`;
+    const slope = to => `linear-gradient(${to},${ink(s, k)} 0%,${ink(s, k * .756)} ${R * .47}%,${ink(s, k * .22)} ${R * .824}%,${ink(s, 0)} ${R}%)`;
+    const sides = {left: ["90deg"], right: ["270deg"], both: ["90deg", "270deg"], bottom: ["0deg"], top: ["180deg"]}[s.side] || ["90deg"];
+    el.frame.style.background = d ? "#0b0b0d" : "#f6f0e8";
+    if (picture) { picture.style.objectPosition = `${at * 100}% 50%`; picture.style.filter = s.blur || s.light !== 100 || s.colour !== 100 ? `blur(${s.blur * h / 300 / 2}px) brightness(${s.light}%) saturate(${s.colour}%)` : ""; picture.style.transform = s.blur ? `scale(${1 + s.blur / 300})` : ""; }
+    el.wall.style.backgroundImage = picture ? "none" : d ? "" : "radial-gradient(ellipse 46% 120% at 82% 50%,rgba(163,48,79,.16),transparent 72%),linear-gradient(100deg,#fbf6ef,#f1e4d8)";
+    el.glow.style.background = s.glow ? `radial-gradient(ellipse ${r * 1.15}px ${r * 1.25}px at ${spot},rgba(255,246,226,${s.glow / 130}),rgba(255,246,226,0) 100%)` : "none";
+    el.shade.style.background = [...(s.dim ? [`radial-gradient(ellipse ${r * 1.9}px ${r * 1.9}px at ${spot},${ink(s, 0)} 38%,${ink(s, s.dim / 100)} 100%)`] : []), ...sides.map(slope)].join(",");
+    const m = s.clear ? `radial-gradient(ellipse ${r}px ${r * 1.1}px at ${spot},rgba(0,0,0,${1 - s.clear / 100}) 35%,#000 100%)` : "";
+    el.shade.style.maskImage = m; el.shade.style.webkitMaskImage = m;
+    const b = el.box, o = b.firstElementChild; b.classList.add("art-lg");
+    for (const [n, v] of [["--lx", s.lx / 100], ["--ly", s.ly / 100], ["--ls", s.ls / 100]]) b.style.setProperty(n, v);
+    if (!o) return;
+    const c = s.halo === "light" ? "255,255,255" : "0,0,0", q = s.shadow, cast = q ? ` drop-shadow(0 ${s.halo === "light" ? 0 : 2}px ${4 + q * .133}px rgba(${c},${q / 100}))` + (q > 70 ? ` drop-shadow(0 0 ${q / 8}px rgba(${c},${(q - 60) / 60}))` : "") : "";
+    o.style.filter = (s.look === "white" ? "brightness(0) invert(1)" : s.look === "black" ? "brightness(0)" : "") + cast || "none"; o.style.opacity = s.fade / 100;
+    if (o.className === "hero-name") o.style.color = d ? "#f6efe9" : "#1f2a2e";
+  }
+  const name = logo => { const el = document.createElement(logo ? "img" : "span"); if (logo) { el.src = logo; el.alt = GAME; el.draggable = false; } else { el.className = "hero-name"; el.textContent = GAME; } return el; };
+  const parts = {frame: hero, wall: hero.querySelector(".hero-art"), shade: hero.querySelector(".hero-shade"), box: hero.querySelector(".hero-logo"), glow: document.createElement("i")};
+  let shown = null, turn = 0;                     // the banner's own canvas
+  const fit = () => { const s = tidy(art.set); dress(parts, s, hero.clientWidth || 1000, hero.clientHeight || 300, shown); const d = dark(s), b = hero.querySelector(".hero-import"); if (b) b.style.cssText = d ? "" : "color:#1f2a2e;background:rgba(255,255,255,.66);border-color:rgba(31,42,46,.35)"; };
+  async function show(a) {
+    const mine = ++turn; art = a; parts.box.replaceChildren(name(a.logo)); hero.classList.toggle("has-wall", !!a.wall);
+    if (!a.wall) { shown = null; parts.wall.replaceChildren(parts.glow); return fit(); }
+    fit();
+    try { const i = await picture(a.wall), c = canvas(W, H); if (mine !== turn) return; const s = tidy(a.set), full = s.edge === "fill"; draw(c, i, s_at(a) ? unpack(a.set.at, i.c, full) : first(i, false, full), s); shown = c; parts.wall.replaceChildren(c, parts.glow); fit(); } catch {}
+  }
+  async function load() {
+    let a = {};
+    try { const e = JSON.parse($("hero-art-data").textContent || "{}"); if (valid(e)) a = e; } catch {}
+    show(a);
+    try { const b = await idb("readonly", s => s.get("hero")); if (valid(b) && b.savedAt > (a.savedAt || "")) show(b); } catch {}
+  }
+
+  // ---- reading files
+  const canvas = (w, h) => Object.assign(document.createElement("canvas"), {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+  async function picture(url) {                   // a saved wallpaper, ready to draw
+    const i = new Image(); i.src = url; await i.decode(); const c = canvas(i.naturalWidth, i.naturalHeight); c.getContext("2d").drawImage(i, 0, 0); return ready(c);
+  }
+  function ready(c) {
+    const t = canvas(28, 28 * c.height / c.width), g = t.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, t.width, t.height);
+    return {c, tiny: t, auto: measure(c)};
+  }
+  async function read(file, most) {
+    let blob = file;
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {        // give an SVG a real size so it draws sharply
+      const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") throw Error("svg");
+      let [w, h] = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).slice(2).map(Number);
+      if (!(w > 0 && h > 0)) {
+        w = parseFloat(svg.getAttribute("width")) || 300; h = parseFloat(svg.getAttribute("height")) || 150;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      }
+      const k = 1600 / Math.max(w, h);
+      svg.setAttribute("width", w * k); svg.setAttribute("height", h * k);
+      blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    }
+    const url = URL.createObjectURL(blob), i = new Image();
+    try { i.src = url; await i.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!i.naturalWidth) throw Error("empty");
+    const k = Math.min(1, most / Math.max(i.naturalWidth, i.naturalHeight));
+    const c = canvas(i.naturalWidth * k, i.naturalHeight * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ---- logo: trim transparent margins, then fit twice the hero's 440 x 170 box
+  function trimLogo(c) {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, clear = 0;
+    for (let y = 0, p = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, p += 4) {
+      if (d[p] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } else clear++;
+    }
+    if (x1 < 0) throw Error("blank");
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(880 / w, 340 / h), o = canvas(w * k, h * k), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return {url: o.toDataURL("image/png"), solid: clear < c.width * c.height * 0.02};
+  }
+
+  // ---- wallpaper: position, zoom, flip, and a soft extension on the left when the art does not reach
+  function measure(c) {                           // where the detail is, as a starting guess for the focal point
+    const w = 64, h = 36, t = canvas(w, h), g = t.getContext("2d", {willReadFrequently: true});
+    g.drawImage(c, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = (x, y) => { const p = (y * w + x) * 4; return d[p] * .3 + d[p + 1] * .6 + d[p + 2] * .1; };
+    let sx = 0, sy = 0, s = 1e-6;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const e = (Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1))) ** 2;
+      s += e; sx += e * x; sy += e * y;
+    }
+    return {fx: sx / s / w, fy: sy / s / h};
+  }
+  // full: the picture always covers the whole banner. Otherwise there can be room on its left, which draw() fills.
+  const covers = () => set.edge === "fill", s_at = a => a.set && a.set.at;
+  const limits = (z, c = img, full = covers()) => { const w = c.width * z, h = c.height * z; return {w, h, x0: W - w, x1: full ? 0 : Math.max(0, W - w) + 700, y0: H - h, y1: 0}; };
+  const zMin = (c = img, full = covers()) => full ? Math.max(W / c.width, H / c.height) : H / c.height, zMax = (c = img) => 3 * Math.max(W / c.width, H / c.height);
+  const clamp = (v, a, b) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+  const held = (p, c = img, full = covers()) => { const z = clamp(p.z, zMin(c, full), zMax(c)), l = limits(z, c, full); return {z, x: clamp(p.x, l.x0, l.x1), y: clamp(p.y, l.y0, l.y1), flip: !!p.flip}; };
+  // A place is kept in parts of the banner, so it stays true whatever size the picture is.
+  const pack = (p, c) => ({x: +(p.x / W).toFixed(4), y: +(p.y / H).toFixed(4), w: +(c.width * p.z / W).toFixed(4), flip: p.flip});
+  const unpack = (a, c, full) => held({x: +a.x * W || 0, y: +a.y * H || 0, z: (+a.w || 1) * W / c.width, flip: a.flip === true}, c, full);
+  function first({c, auto}, flip, full) {               // a good starting place: the subject near the right. Older banners fill it exactly
+    if (Math.abs(c.width / c.height - W / H) < .05) return held({z: W / c.width, x: 0, y: 0, flip}, c, full);
+    const z = Math.max(zMin(c, full), Math.min(W / c.width, 1.5 * zMin(c, full))), f = flip ? 1 - auto.fx : auto.fx;
+    return held({z, x: W * .78 - f * c.width * z, y: H / 2 - auto.fy * c.height * z, flip}, c, full);
+  }
+  function draw(c, {c: img, tiny}, pos, s = set) {
+    const g = c.getContext("2d"), k = c.width / W, {x, y, z, flip} = pos, w = img.width * z, h = img.height * z;
+    const put = (t, s, dx) => {                  // draws a source canvas in the art's place, flipped if asked
+      t.save(); t.imageSmoothingQuality = "high";
+      if (flip) { t.translate(dx + w, y); t.scale(-1, 1); } else t.translate(dx, y);
+      t.drawImage(s, 0, 0, w, h); t.restore();
+    };
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-over";
+    const plain = s.edge === "plain"; g.fillStyle = plain ? ink(s, 1) : "#0b0b0d"; g.fillRect(0, 0, W, H);
+    if (x > 0.5) {
+      if (!plain) { g.save(); g.translate(2 * x, 0); g.scale(-1, 1); put(g, tiny, x);              // blurred mirror, left of the join
+      if (x > w) { g.setTransform(k, 0, 0, k, 0, 0); put(g, tiny, x - 2 * w); }
+      g.restore(); }
+      const layer = canvas(c.width, c.height), t = layer.getContext("2d"); t.scale(k, k); put(t, img, x);
+      const fade = Math.min(260, w * .4), m = t.createLinearGradient(x, 0, x + fade, 0);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+      if (!plain) put(g, tiny, x);                                                   // blur carries on under the fade
+      t.globalCompositeOperation = "destination-out"; t.fillStyle = m; t.fillRect(x - 2, 0, fade + 2, H);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0);
+    } else put(g, img, x);
+  }
+
+  // ---- the window: two previews, and four tabs of controls. Each control is [key, label, from, to] or [key, label, choices]
+  const TABS = {
+    wall: ["Picture", [["edge", "Beside the picture", {blur: "Blurred copy", plain: "Plain colour", fill: "No gap"}], ["px", "Left and right", 0, 1000], ["py", "Up and down", 0, 1000], ["pz", "Zoom", 0, 1000], ["blur", "Blur", 0, 40], ["light", "Brightness", 30, 160], ["colour", "Colour", 0, 180]]],
+    logo: ["Logo", [["lx", "Left and right", 0, 100], ["ly", "Up and down", 0, 100], ["ls", "Size", 30, 200], ["look", "Colour", {as: "As it is", white: "White", black: "Black"}], ["shadow", "Shadow", 0, 100], ["halo", "Shadow is", {dark: "Dark", light: "A light glow"}], ["fade", "Opacity", 10, 100]]],
+    shade: ["Shading", [["tone", "Banner", {dark: "Dark", light: "Light", auto: "Same as the guide"}], ["side", "Gradient from", {left: "Left", right: "Right", both: "Both", bottom: "Bottom", top: "Top"}], ["shade", "Strength", 0, 100], ["reach", "Reach", 15, 130], ["tint", "Gradient colour", "color"]]],
+    spot: ["Spotlight", [["who", "The character is", {l: "On the left", m: "In the middle", r: "On the right"}], ["sx", "Left and right", 0, 100], ["sy", "Up and down", 0, 100], ["ss", "Size", 10, 100], ["clear", "Clear the shading", 0, 100], ["dim", "Darken around it", 0, 90], ["glow", "Light it up", 0, 100]]]
+  };
+  const WHO = {l: {sx: 24, side: "right", lx: 100}, m: {sx: 50, side: "left", lx: 0}, r: {sx: 78, side: "left", lx: 0}};
+  const say = (t, bad) => { msgEl.textContent = t; msgEl.classList.toggle("bad", !!bad); };
+  const views = [[prev, 1000, 300], [$("art-prev-m"), 350, 240]].map(([view, w, h]) => {
+    const frame = document.createElement("div"); frame.className = "art-stage" + (w < 500 ? " small" : ""); frame.innerHTML = "<div></div><div></div><div></div>"; view.replaceChildren(frame);
+    const [wall, shade, box] = frame.children, glow = document.createElement("i"), c = canvas(1000, 300), ring = document.createElement("div"); ring.className = "art-ring"; ring.hidden = true; if (w > 500) view.append(ring);
+    wall.style.background = getComputedStyle(parts.wall).background; wall.style.backgroundImage = "none"; return {view, w, h, c, ring, frame, wall, shade, box, glow};
+  });
+  const track = {                                 // the picture's place, as sliders
+    get px() { const l = limits(pos.z); return at(pos.x, l.x0, l.x1); }, set px(v) { const l = limits(pos.z); pos = held({...pos, x: l.x0 + (l.x1 - l.x0) * v / 1000}); },
+    get py() { const l = limits(pos.z); return at(pos.y, l.y1, l.y0); }, set py(v) { const l = limits(pos.z); pos = held({...pos, y: l.y1 + (l.y0 - l.y1) * v / 1000}); },
+    get pz() { return at(Math.log(pos.z), Math.log(zMin()), Math.log(zMax())); },
+    set pz(v) { const z = Math.exp(Math.log(zMin()) + (Math.log(zMax()) - Math.log(zMin())) * v / 1000), r = z / pos.z, fx = W * set.sx / 100; pos = held({...pos, z, x: fx - (fx - pos.x) * r, y: H / 2 - (H / 2 - pos.y) * r}); }  // about the spotlight
+  };
+  const at = (v, a, b) => a === b ? 500 : Math.round((v - a) / (b - a) * 1000);
+  function render(moved) {
+    for (const v of views) {
+      const k = v.view.clientWidth / v.w; v.frame.style.transform = `scale(${k})`;
+      if (img && moved !== false) draw(v.c, {c: img, tiny}, pos);
+      const now = v.box.firstElementChild, want = logo || GAME; if (!now || now.dataset.is !== want.slice(0, 200) + want.length) { const n = name(logo); n.dataset.is = want.slice(0, 200) + want.length; v.box.replaceChildren(n); }
+      v.wall.replaceChildren(...(img ? [v.c] : []), v.glow); dress(v, set, v.w, v.h, img ? v.c : null); if (!img && dark(set)) v.wall.style.backgroundImage = EMPTY;
+      const p = place(set, v.w, v.h); v.ring.hidden = tab !== "spot"; v.ring.style.cssText = `left:${p.x}%;top:${set.sy}%;width:${p.r * 1.5 * k}px;height:${p.r * 1.65 * k}px`;
+    }
+  }
+  const EMPTY = getComputedStyle(parts.wall).backgroundImage;
+  function controls() {
+    $("art-tabs").innerHTML = Object.entries(TABS).map(([k, [n]]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${n}</button>`).join("");
+    const no = tab === "wall" && !img; dlg.querySelector('[data-art="reset"]').hidden = no;
+    $("art-ctl").innerHTML = no ? "" : TABS[tab][1].map(([k, n, a, b]) => {
+      const v = k[0] === "p" ? track[k] : set[k];
+      if (a === "color") return `<label for="art-${k}">${n}</label><div class="art-row"><input type="color" id="art-${k}" data-set="${k}" value="${v || (dark(set) ? "#000000" : "#fffdf9")}"><button class="art-btn" type="button" data-pick="${k}" data-value="" ${v ? "" : "disabled"}>Automatic</button></div>`;
+      if (typeof a === "object") return `<span id="art-${k}-n">${n}</span><div class="art-opts" role="group" aria-labelledby="art-${k}-n">${Object.entries(a).map(([o, t]) => `<button type="button" data-pick="${k}" data-value="${o}" aria-pressed="${k === "who" ? Object.entries(WHO[o]).every(([x, y]) => set[x] === y) : v === o}">${t}</button>`).join("")}</div>`;
+      return `<label for="art-${k}">${n}</label><input type="range" id="art-${k}" data-set="${k}" min="${a}" max="${b}" value="${v}">`;
+    }).join("") + (tab === "wall" && !no ? '<span></span><div class="art-row"><button class="art-btn" type="button" data-art="flip">Flip</button></div>' : "");
+  }
+  function sync() { for (const i of $("art-ctl").querySelectorAll("input[type=range]")) if (i !== document.activeElement || grab) i.value = i.dataset.set[0] === "p" ? track[i.dataset.set] : set[i.dataset.set]; }
+  function paint() {
+    dlg.querySelector('[data-art="embed"]').disabled = busy; prev.classList.add("can-drag");
+    dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo || art.set);
+    controls(); render();
+  }
+  const HINT = {wall: "Drag the picture in the preview, or use the sliders. Where it doesn’t reach the left side, you choose what goes there.", logo: "Drag the logo anywhere in the banner.", shade: "The gradient keeps the logo readable. Turn it down, turn it round, or make the banner light.", spot: "Press or drag in the preview to put the spotlight on the character. Phones follow it too."};
+  function go(t) { tab = t; controls(); render(false); say(t === "wall" && !img ? "Choose a wallpaper first." : HINT[t]); }
+  async function open() {
+    img = tiny = pos = fresh = null; logo = art.logo || null; set = tidy(art.set); busy = false; tab = "wall";
+    if (window.MediaDashboardGuide) dlg.querySelector('[data-art="embed"]').textContent = "Save art";
+    // The dashboard can search for artwork itself, with this game's name filled in. On its own, a guide cannot.
+    dlg.querySelector('[data-art="find"]').hidden = typeof window.MediaDashboardGuide?.findArt !== "function";
+    $("art-wall-n").textContent = art.wall ? "In place. Choose another to replace it" : "Any wide image of the game";
+    $("art-logo-n").textContent = art.logo ? "In place. Choose another to replace it" : "Transparent PNG or SVG";
+    if (!dlg.open) dlg.showModal(); paint(); say(art.wall ? HINT.wall : "Pick either one, or both. You can come back and change them at any time.");
+    if (art.wall) try { const i = await picture(art.wall); if (!img) { ({c: img, tiny, auto} = i); pos = art.set && art.set.at ? unpack(art.set.at, img) : first(i); paint(); } } catch {}
+  }
+  async function pick(kind, file) {
+    if (!file) return;
+    say("Reading the image…");
+    try {
+      const c = await read(file, kind === "wall" ? 2560 : 4000);
+      if (kind === "wall") { const i = ready(c); ({c: img, tiny, auto} = i); fresh = c; pos = first(i); tab = "wall"; paint(); say("Drag the picture so the character sits clear of the logo. Then try the other tabs."); }
+      else { const r = trimLogo(c); logo = r.url; tab = "logo"; paint(); say(r.solid ? "This logo has a solid background. A transparent PNG will look better." : "Drag the logo anywhere in the banner. You can turn it white or black too."); }
+      $(kind === "wall" ? "art-wall-n" : "art-logo-n").textContent = file.name;
+    } catch {
+      say("That file could not be read as an image. Try a PNG or JPEG.", true);
+    }
+  }
+
+  // ---- embedding: write the art into a clean copy of this page and save it
+  function html(a) {
+    const doc = SOURCE.cloneNode(true);
+    doc.querySelectorAll('script:not([data-guide]):not([type="application/json"])').forEach(s => s.remove());        // leaves out anything a host page added
+    GuideLook.clean(doc); const look = GuideLook.state().pick; if (Object.keys(look).length) doc.dataset.lookDefault = JSON.stringify(look);
+    doc.querySelector("#hero-art-data").textContent = JSON.stringify(a).replace(/</g, "\\u003c");
+    return "<!DOCTYPE html>\n" + doc.outerHTML + "\n";
+  }
+  function fileName() {
+    let n = ""; try { n = decodeURIComponent(location.pathname.split("/").pop()); } catch {}
+    return /\.html?$/i.test(n) ? n : root.dataset.file;
+  }
+  async function saveFile(text) {                 // "saved", "downloaded" or "cancelled"
+    const name = fileName();
+    if (window.showSaveFilePicker && window.top === window) {
+      try {
+        const f = await showSaveFilePicker({suggestedName: name, types: [{description: "HTML file", accept: {"text/html": [".html"]}}]});
+        const w = await f.createWritable(); await w.write(text); await w.close(); return "saved";
+      } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], {type: "text/html"}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return "downloaded";
+  }
+  const store = a => idb("readwrite", s => s.put(a, "hero")).then(() => true, () => false);
+  async function commit(a) {
+    show(a);
+    // Inside the dashboard, the dashboard keeps the art with this guide. Nothing to download or upload again.
+    const host = window.MediaDashboardGuide;
+    if (host && typeof host.saveArt === "function") { try { await host.saveArt(a); return {how: "dashboard", here: true}; } catch {} }
+    const kept = store(a), how = await saveFile(html(a)), here = await kept;
+    return {how, here};
+  }
+  async function embed() {
+    if (busy) return;
+    busy = true; dlg.querySelector('[data-art="embed"]').disabled = true;
+    try {
+      const a = {savedAt: new Date().toISOString()};
+      if (fresh) { let q = .86; do a.wall = fresh.toDataURL("image/jpeg", q); while (a.wall.length > 3.4e6 && (q -= .12) > .4); } else if (img && art.wall) a.wall = art.wall;
+      if (logo) a.logo = logo;
+      const own = Object.fromEntries(Object.entries(set).filter(([k, v]) => BASE[k] !== v)); if (img) own.at = pack(pos, img); if (Object.keys(own).length) a.set = own;
+      const {how, here} = await commit(a);
+      say(how === "dashboard" ? "Saved in your dashboard. It will be here every time you open this guide." : how === "cancelled"
+        ? (here ? "The art is showing in this browser only. Press the button again to save it into the HTML." : "The art is showing until you close this page. Press the button again to save it into the HTML.")
+        : `${how === "saved" ? "Saved" : "Sent to your downloads"}: a copy of this HTML with the art inside. Your dashboard keeps your progress if you upload it there.${window.top === window ? "" : " If no file arrives, open this tracker in its own browser tab and press the button again."}`);
+    } catch { say("The art could not be embedded. Try a smaller image.", true); }
+    fresh = null; busy = false; dlg.querySelector('[data-art="embed"]').disabled = false; dlg.querySelector('[data-art="remove"]').hidden = !(art.wall || art.logo || art.set);
+  }
+  async function remove() {
+    if (busy) return;
+    busy = true; img = null; logo = null;
+    const {how} = await commit({savedAt: new Date().toISOString()});
+    busy = false; await open();
+    say(how === "dashboard" ? "Art removed from this guide in your dashboard." : how === "cancelled" ? "Art removed in this browser. The HTML file still has it." : "Art removed, and a clean copy of the HTML saved.");
+  }
+
+  const PICK = {wall: "art-wall-f", logo: "art-logo-f"};
+  dlg.addEventListener("click", e => {
+    const act = e.target.closest("[data-art]")?.dataset.art;
+    if (!act) return;
+    if (act === "close") dlg.close();
+    else if (act === "find") { dlg.close(); window.MediaDashboardGuide.findArt(); }
+    else if (PICK[act]) {
+      if (navigator.userActivation && !navigator.userActivation.isActive) say("Browsers only open the file picker for a mouse, keyboard or touch. Use one of those for this step.", true);
+      else $(PICK[act]).click();
+    }
+    else if (act === "flip") { const x = W * 2 * set.sx / 100 - pos.x - img.width * pos.z; pos = held({...pos, flip: !pos.flip, x}); sync(); render(); }  // keeps the subject under the spotlight
+    else if (act === "reset") { for (const [k] of TABS[tab][1]) if (k in BASE) set[k] = BASE[k]; if (tab === "wall") pos = first({c: img, auto}); controls(); render(); }
+    else if (act === "embed") embed();
+    else if (act === "remove") remove();
+  });
+  for (const k in PICK) $(PICK[k]).addEventListener("change", e => { pick(k, e.target.files[0]); e.target.value = ""; });
+  dlg.addEventListener("click", e => {
+    const t = e.target.closest("[data-tab]"), b = e.target.closest("[data-pick]"); if (t) { go(t.dataset.tab); dlg.querySelector(`[data-tab="${tab}"]`).focus(); } if (!b) return;
+    if (b.dataset.pick === "who") Object.assign(set, WHO[b.dataset.value], {clear: set.clear || 70}); else set[b.dataset.pick] = b.dataset.value;
+    if (img && b.dataset.pick === "edge") { const p = held(pos); pos = p.z === pos.z ? p : first({c: img, auto}, pos.flip); }  // zoomed in to cover it: find the subject again
+    controls(); render(b.dataset.pick === "edge" || set.edge === "plain"); dlg.querySelector(`[data-pick="${b.dataset.pick}"][data-value="${b.dataset.value}"]`)?.focus();
+  });
+  dlg.addEventListener("input", e => {
+    const k = e.target.dataset.set; if (!k) return;
+    if (k[0] === "p") { track[k] = +e.target.value; sync(); render(); } else { set[k] = e.target.type === "color" ? e.target.value : +e.target.value; render(k === "tint" && set.edge === "plain"); const b = dlg.querySelector('[data-pick="tint"]'); if (k === "tint" && b) b.disabled = false; }
+  });
+  // Dragging in the preview moves whatever the open tab is about. Pressing on the logo always takes the logo.
+  let grab = null;
+  prev.addEventListener("pointerdown", e => {
+    const b = prev.getBoundingClientRect(), l = views[0].box.firstElementChild.getBoundingClientRect(), on = e.clientX >= l.left && e.clientX <= l.right && e.clientY >= l.top && e.clientY <= l.bottom;
+    if (on && tab !== "spot" && tab !== "logo") go("logo"); if (tab === "shade") go(img ? "wall" : "logo"); if (tab === "wall" && !img) return;
+    grab = {x: e.clientX, y: e.clientY, p: pos, s: {...set}, b, l}; try { prev.setPointerCapture(e.pointerId); } catch {}
+    if (tab === "spot") drag(e); e.preventDefault();
+  });
+  function drag(e) {
+    const {b, l, p, s} = grab, dx = e.clientX - grab.x, dy = e.clientY - grab.y, k = b.width / 1000, R = v => Math.round(clamp(v, 0, 100) * 10) / 10;
+    if (tab === "wall") pos = held({...p, x: p.x + dx * W / b.width, y: p.y + dy * W / b.width});
+    else if (tab === "spot") { set.sx = R((e.clientX - b.left) / b.width * 100); set.sy = R((e.clientY - b.top) / b.height * 100); }
+    else { set.lx = R(s.lx + dx / Math.max(1, b.width - 80 * k - l.width) * 100); const room = b.height - 40 * k - l.height; set.ly = Math.abs(room) < 4 ? s.ly : R(s.ly + dy / room * 100); if (Math.abs(set.ly - 50) < 2.5) set.ly = 50; }
+    sync(); render(tab === "wall");
+  }
+  prev.addEventListener("pointermove", e => { if (grab) drag(e); });
+  for (const t of ["pointerup", "pointercancel"]) prev.addEventListener(t, () => { if (!grab) return; grab = null; if (tab === "spot") controls(); });
+  addEventListener("resize", () => { fit(); if (dlg.open) render(false); });
+  document.addEventListener("guide-look", () => { fit(); if (dlg.open) render(false); });
+  document.addEventListener("click", e => { if (e.target.closest("[data-art-open]")) open(); });
+  load();
+
+  // ---- add to my dashboard: only when this page is opened by itself, outside the dashboard. It opens the dashboard,
+  // which asks for the page and shows what it is. Nothing is added until you say so there.
+  if (!window.MediaDashboardGuide && window.top === window) {
+    const DASHBOARD = "http://127.0.0.1:8790", b = document.createElement("button");
+    b.type = "button"; b.textContent = "＋ Add to my dashboard"; b.setAttribute("data-add-dashboard", "");
+    b.style.cssText = "position:fixed;left:18px;bottom:18px;z-index:70;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:#274a3a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(20,30,25,.35)";
+    let there = null;
+    b.addEventListener("click", () => {
+      there = window.open(DASHBOARD + "/#add-guide", "_blank");
+      b.textContent = there ? "Carry on in your dashboard" : "Allow pop-ups, then press again";
+      setTimeout(() => { b.textContent = "＋ Add to my dashboard"; }, 9000);
+    });
+    window.addEventListener("message", e => {
+      if (there && e.source === there && e.origin === DASHBOARD && e.data?.kind === "your-media-dashboard-ready-v1") there.postMessage({kind: "your-media-dashboard-guide-v1", html: html(art)}, DASHBOARD);
+    });
+    document.body.append(b);
+  }
+  return {open, state: () => ({wall: !!art.wall, logo: !!art.logo, set: {...art.set}})};
+})();
+/* ===== ART IMPORT END (script) ===== */
+
+/* ===== The Purring Quest: tracker ===== */
+const KEY = "tpq-full-tracker-v1", TOTAL = 1000;
+const VIEWS = [["l1", "The Graveyard", "Graveyard"], ["l2", "The Village", "Village"], ["l3", "The Gothic Quarter", "Gothic Quarter"], ["l4", "The City", "City"], ["l5", "The Skyscrapers", "Skyscrapers"], ["all", "The Whole Journey", "Whole Journey"], ["ach", "Achievements", "Achievements"]];
+const ACH = [
+  {id: "tpq-ach-0001", title: "A Tomb with a Mew", desc: "Meet Henri", points: 10, toast: "He has stared into the abyss, and the abyss asked him to stop. Still, he pointed you the right way, and for Henri that is practically a hug.", req: ["tpq-ach-0001"], level: 1, sec: "way", label: "side/famous-cat", kind: "tick", hint: "On your way through the level."},
+  {id: "tpq-ach-0002", title: "Henri's book", desc: "Find Henri's book", points: 5, toast: "Heavy going, no pictures, and not one mouse in it from cover to cover. He will be pleased. You will not be able to tell.", req: ["tpq-ach-0002"], level: 1, sec: "find", label: "collectible/lost-item", kind: "tick", steam: true, hint: "High up: keep close to the moon and hop across the mausoleums. It lies on a mausoleum roof, the third one by one guide's count."},
+  {id: "tpq-ach-0003", title: "Tonks", desc: "Free Tonks", points: 15, toast: "The door swings open and out strolls Tonks, as if the cage had been his idea. Dignity intact, whiskers magnificent.", req: ["tpq-ach-0003"], level: 1, sec: "find", label: "hunt/caged-cat", kind: "tick", steam: true, hint: "Look for the one pit with vines hanging into it. The drop is safe."},
+  {id: "tpq-ach-0004", title: "Level 1 fishbones", desc: "Collect 200 fishbones in Level 1", points: 10, toast: "Two hundred little skeletons, and for once in a graveyard nobody minds. Burp quietly, please. People are resting.", req: ["tpq-count-fishbones-1"], level: 1, sec: "find", label: "collectible/fishbones", kind: "count", steam: true, cnt: "tpq-count-fishbones-1", max: 200, hint: "Go for the high ledges first, then sweep the ground."},
+  {id: "tpq-ach-0005", title: "Profaner", desc: "Break 10 vases in the graveyard", points: 5, toast: "They were near an edge. You are a cat. The court finds nothing here to discuss.", req: ["tpq-count-vases"], level: 1, sec: "feat", label: "collectible/feat-count", kind: "count", steam: true, cnt: "tpq-count-vases", max: 10, hint: "Blue vases. One swipe each."},
+  {id: "tpq-ach-0006", title: "Beyond the black hole", desc: "Throw 5 rats into the graveyard holes", points: 5, toast: "Five rats checked in, none checked out. Six feet under is a long way when your own legs are two inches.", req: ["tpq-count-rats"], level: 1, sec: "feat", label: "collectible/feat-count", kind: "count", steam: true, cnt: "tpq-count-rats", max: 5, hint: "Swipe a rat while it stands next to an open grave."},
+  {id: "tpq-ach-0007", title: "Brave", desc: "Hit dogs 10 times", points: 5, toast: "Ten smacks on the nose, and not one of them saw it coming. Do walk away slowly. Then, round the corner, run like the wind.", req: ["tpq-count-dogs"], level: 1, sec: "feat", label: "collectible/feat-count", kind: "count", steam: true, cnt: "tpq-count-dogs", max: 10, hint: "Any level with dogs. Come up behind one, hit it twice, then get out of reach. Just after a checkpoint is the safest spot."},
+  {id: "tpq-ach-0008", title: "Something to Crow About", desc: "Defeat the Crow", points: 25, toast: "That shiny thing was never the bird's to keep. Beak shut, feathers everywhere, and you did not even have to climb a tree.", req: ["tpq-ach-0008"], level: 1, sec: "way", label: "side/boss", kind: "tick", safe: ["Level 1 Boss", "Beat the Level 1 Boss"], hint: "It swoops, then sweeps across. Leave the platform for the edge of the screen on the swoop, and jump the sweep."},
+  {id: "tpq-ach-0009", title: "Grave Beginnings", desc: "Finish Level 1, The Graveyard", points: 50, toast: "Out through the gate with damp paws and a good nose. Somewhere ahead is a man who has forgotten the way home. You have not.", req: ["tpq-ach-0009"], level: 1, sec: "way", label: "story", kind: "tick", hint: "The level ends just after its boss.", grants: ["tpq-ach-0008"]},
+  {id: "tpq-ach-0010", title: "No Bone Unturned", desc: "Find the Lost Item, Free the Caged Cat and Collect All 200 Fishbones in The Graveyard", points: 15, toast: "Every roof, every pit, every last fishy crumb. The dead have never had such a tidy lawn.", req: ["tpq-ach-0002", "tpq-ach-0003", "tpq-count-fishbones-1"], level: 1, sec: "sweep", label: "hunt/clean-sweep", kind: "set"},
+  {id: "tpq-ach-0011", title: "Love at First Sniff", desc: "Meet Oskar", points: 10, toast: "He cannot see you, so he took one sniff and decided you were all right. Most of the village could learn from that.", req: ["tpq-ach-0011"], level: 2, sec: "way", label: "side/famous-cat", kind: "tick", hint: "On your way through the level."},
+  {id: "tpq-ach-0012", title: "Oskar's Ties", desc: "Find Oskar's ties", points: 5, toast: "Silk, striped and slightly chewed. A blind cat with better dress sense than anyone who can see him.", req: ["tpq-ach-0012"], level: 2, sec: "find", label: "collectible/lost-item", kind: "tick", steam: true, hint: "On a roof, hung out to dry. Knock the crate off the outer windowsill with apples, climb up and follow the power lines. Mind the sparks."},
+  {id: "tpq-ach-0013", title: "Daisy", desc: "Free Daisy", points: 15, toast: "One eye, and she had you worked out before the door was open. She winked. Or blinked. You will never know.", req: ["tpq-ach-0013"], level: 2, sec: "find", label: "hunt/caged-cat", kind: "tick", steam: true, hint: "Past the first frogs and spiky plants, a box stands in front of a stump. Drag it off the odd-looking ground and drop down."},
+  {id: "tpq-ach-0014", title: "Level 2 fishbones", desc: "Collect 200 fishbones in Level 2", points: 10, toast: "That is the village picked clean, and not a fishmonger in sight. Best not to ask where they all came from.", req: ["tpq-count-fishbones-2"], level: 2, sec: "find", label: "collectible/fishbones", kind: "count", steam: true, cnt: "tpq-count-fishbones-2", max: 200, hint: "Two that people miss sit on a balcony by a big piece of graffiti, half hidden behind the railing."},
+  {id: "tpq-ach-0015", title: "Pitcher", desc: "Throw 20 apples", points: 5, toast: "Twenty apples, one paw, no apologies. Somewhere a baseball scout has put down his sandwich.", req: ["tpq-count-apples"], level: 2, sec: "feat", label: "collectible/feat-count", kind: "count", steam: true, cnt: "tpq-count-apples", max: 20, hint: "Swipe the apples that drop from the trees. The tree keeps dropping more, so you can do all twenty at one spot."},
+  {id: "tpq-ach-0016", title: "Jumper", desc: "Jump over chihuahuas 10 times", points: 5, toast: "So much noise from something you could mistake for a slipper. Ten times over the top, and it still thinks it is winning.", req: ["tpq-count-chihuahuas"], level: 2, sec: "feat", label: "collectible/feat-count", kind: "count", steam: true, cnt: "tpq-count-chihuahuas", max: 10, hint: "From this level on. Jump when it runs towards you. The same one counts again and again."},
+  {id: "tpq-ach-0017", title: "Making a Mountain Out of It", desc: "Defeat the Mole Colony", points: 30, toast: "They popped up. You popped them back down. Somebody's lawn will never know who to thank.", req: ["tpq-ach-0017"], level: 2, sec: "way", label: "side/boss", kind: "tick", safe: ["Level 2 Boss", "Beat the Level 2 Boss"], hint: "Slip between the thorns, then drop a nut on each head. One hit each."},
+  {id: "tpq-ach-0018", title: "It Takes a Village Cat", desc: "Finish Level 2, The Village", points: 50, toast: "No collar, no fixed address, and half the village is telling its children about you. Onwards, before anyone tries a bath.", req: ["tpq-ach-0018"], level: 2, sec: "way", label: "story", kind: "tick", hint: "The level ends just after its boss.", grants: ["tpq-ach-0017"]},
+  {id: "tpq-ach-0019", title: "The Whole Kitten Caboodle", desc: "Find the Lost Item, Free the Caged Cat and Collect All 200 Fishbones in The Village", points: 15, toast: "Ties, tenant and two hundred snacks. You have now searched this village more thoroughly than the postman ever has.", req: ["tpq-ach-0012", "tpq-ach-0013", "tpq-count-fishbones-2"], level: 2, sec: "sweep", label: "hunt/clean-sweep", kind: "set"},
+  {id: "tpq-ach-0020", title: "Say Tuna", desc: "Meet Cooper", points: 10, toast: "He would like you a little to the left, chin up, and utterly natural. You licked your own nose. He says it is his best work yet.", req: ["tpq-ach-0020"], level: 3, sec: "way", label: "side/famous-cat", kind: "tick", hint: "On your way through the level."},
+  {id: "tpq-ach-0021", title: "Cooper's book", desc: "Find Cooper's book", points: 5, toast: "A whole book of pictures taken at ankle height. Finally, somebody who understands composition.", req: ["tpq-ach-0021"], level: 3, sec: "find", label: "collectible/lost-item", kind: "tick", steam: true, hint: "Push the crate to the wall and climb the ivy. It takes a few exact jumps."},
+  {id: "tpq-ach-0022", title: "Sheldon", desc: "Free Sheldon", points: 20, toast: "He came out with a wobble in his step and none at all in his nerve. The rooftops look better with him on them.", req: ["tpq-ach-0022"], level: 3, sec: "find", label: "hunt/caged-cat", kind: "tick", steam: true, hint: "Near the end of the level, vines hang above a windowsill. Drag the nearby box under them, climb to the ledge over the door, then jump towards the tree and keep going. Use a single jump: a double one hits the sill."},
+  {id: "tpq-ach-0023", title: "Level 3 fishbones", desc: "Collect 200 fishbones in Level 3", points: 10, toast: "Seven hundred years of architecture, and you spent the visit looking for snacks. The gargoyles approve. They are only stuck up there because they stopped eating.", req: ["tpq-count-fishbones-3"], level: 3, sec: "find", label: "collectible/fishbones", kind: "count", steam: true, cnt: "tpq-count-fishbones-3", max: 200, hint: "Run along the roofs before you sweep the street."},
+  {id: "tpq-ach-0024", title: "Pigeonholed", desc: "Climb the Tower", points: 30, toast: "Seven centuries of stairs, and every pigeon in town aiming for your good coat. You reached the top anyway. Now lick it all off.", req: ["tpq-ach-0024"], level: 3, sec: "way", label: "side/boss", kind: "tick", safe: ["Level 3 Boss", "Beat the Level 3 Boss"], hint: "A climb through falling droppings and crumbling ledges. Try to start it with five or more lives."},
+  {id: "tpq-ach-0025", title: "Flying Buttress, Landing Paws", desc: "Finish Level 3, The Gothic Quarter", points: 55, toast: "Old stone, long drops, soft feet. The saints on the corners have watched thousands pass and will quietly remember one.", req: ["tpq-ach-0025"], level: 3, sec: "way", label: "story", kind: "tick", hint: "The level ends just after its boss.", grants: ["tpq-ach-0024"]},
+  {id: "tpq-ach-0026", title: "Every Nook and Gargoyle", desc: "Find the Lost Item, Free the Caged Cat and Collect All 200 Fishbones in The Gothic Quarter", points: 15, toast: "Behind the ivy, over the arch, under the noses of the saints. There is no corner of the old town left to sniff.", req: ["tpq-ach-0021", "tpq-ach-0022", "tpq-count-fishbones-3"], level: 3, sec: "sweep", label: "hunt/clean-sweep", kind: "set"},
+  {id: "tpq-ach-0027", title: "Duet for Eight Paws", desc: "Meet Nora", points: 10, toast: "Plenty of cats have walked across a piano. Nora is the only one who goes back to fix the second movement.", req: ["tpq-ach-0027"], level: 4, sec: "way", label: "side/famous-cat", kind: "tick", hint: "On your way through the level."},
+  {id: "tpq-ach-0028", title: "Nora's score", desc: "Find Nora's score", points: 5, toast: "A few claw marks in the margin, all of them in tempo. Do not sit on it. You are going to sit on it.", req: ["tpq-ach-0028"], level: 4, sec: "find", label: "collectible/lost-item", kind: "tick", steam: true, hint: "Climb the tree, then keep to the rooftops along the buildings."},
+  {id: "tpq-ach-0029", title: "Abb", desc: "Free Abb", points: 20, toast: "Down among the pipes sat one cat with one eye and all the patience in the city. That is long enough, Abb. Come up and see the lights.", req: ["tpq-ach-0029"], level: 4, sec: "find", label: "hunt/caged-cat", kind: "tick", steam: true, hint: "Just after the first crane, cross to the building site and push the sack of concrete off the edge. Take the slide down, not the jump. The sack opens a manhole."},
+  {id: "tpq-ach-0030", title: "Level 4 fishbones", desc: "Collect 200 fishbones in Level 4", points: 10, toast: "Two hundred courses, all fish, all found on the pavement. The city's finest table, and nobody made you wear a bow tie.", req: ["tpq-count-fishbones-4"], level: 4, sec: "find", label: "collectible/fishbones", kind: "count", steam: true, cnt: "tpq-count-fishbones-4", max: 200, hint: "One people miss overlaps the window of an angry old lady."},
+  {id: "tpq-ach-0031", title: "Kitten on the Keys", desc: "Finish the Piano Game", points: 35, toast: "No thumbs, no lessons, no fear. The front row is in tears, and a few of them are the good kind.", req: ["tpq-ach-0031"], level: 4, sec: "way", label: "side/boss", kind: "tick", safe: ["Level 4 Boss", "Beat the Level 4 Boss"], hint: "A rhythm game. Players find the keyboard easier than a controller here."},
+  {id: "tpq-ach-0032", title: "Pianist", desc: "Play the piano game with less than 3 mistakes", points: 35, toast: "Clean as a licked saucer. If anyone asks how, look at the ceiling and let your tail do the talking.", req: ["tpq-ach-0032"], level: 4, sec: "way", label: "side/challenge", kind: "tick", steam: true, safe: ["Steam: Level 4 Boss Challenge", "Beat the Level 4 Boss Almost Perfectly"], hint: "Fewer than three mistakes. If it goes wrong early, quit and restart the song before it ends. Several players report that it did not unlock on a later replay of the level, so try for it the first time you get there.", warn: "Players report this can fail to unlock on a replay of the level. Go for it on your first visit."},
+  {id: "tpq-ach-0033", title: "Alley Cat, City Cat", desc: "Finish Level 4, The City", points: 60, toast: "Puddles, loose wires and one furious old lady, and you took it all at a trot. The lights go up from here. So do you.", req: ["tpq-ach-0033"], level: 4, sec: "way", label: "story", kind: "tick", hint: "The level ends just after its boss.", grants: ["tpq-ach-0031"]},
+  {id: "tpq-ach-0034", title: "The City That Never Catnaps", desc: "Find the Lost Item, Free the Caged Cat and Collect All 200 Fishbones in The City", points: 15, toast: "Gutters, cranes and concert hall, all inspected. The city may now go about its business.", req: ["tpq-ach-0028", "tpq-ach-0029", "tpq-count-fishbones-4"], level: 4, sec: "sweep", label: "hunt/clean-sweep", kind: "set"},
+  {id: "tpq-ach-0035", title: "Internet Royalty", desc: "Meet Nala", points: 10, toast: "Millions adore her, and she has never once looked up what for. She gave you a slow blink. Frame it.", req: ["tpq-ach-0035"], level: 5, sec: "way", label: "side/famous-cat", kind: "tick", hint: "On your way through the level."},
+  {id: "tpq-ach-0036", title: "Nala's cups", desc: "Find Nala's cup", points: 5, toast: "Still in one piece, in the care of a cat, with a perfectly good ledge nearby. This is what heroism looks like.", req: ["tpq-ach-0036"], level: 5, sec: "find", label: "collectible/lost-item", kind: "tick", steam: true, hint: "At the bottom of the last lift. If you are already at the top, wait for the lift and ride it down."},
+  {id: "tpq-ach-0037", title: "Snicker", desc: "Free Snicker", points: 20, toast: "No eyes at all, and he still walked straight to you. Some cats just know where the good company is.", req: ["tpq-ach-0037"], level: 5, sec: "find", label: "hunt/caged-cat", kind: "tick", steam: true, hint: "Indoors, after a vending machine, there is a vent in the ceiling. Use the shelf to climb on the machine, then jump in."},
+  {id: "tpq-ach-0038", title: "Level 5 fishbones", desc: "Collect 200 fishbones in Level 5", points: 10, toast: "The penthouse has been licked clean. Down below, the window cleaners are asking questions.", req: ["tpq-count-fishbones-5"], level: 5, sec: "find", label: "collectible/fishbones", kind: "count", steam: true, cnt: "tpq-count-fishbones-5", max: 200, hint: "One on a green ledge needs a chair or a long jump, two lie at the bottom of the lifts, and one hides on the walkway near the cat adoption sign."},
+  {id: "tpq-ach-0039", title: "The Fur Flies", desc: "Escape the Helicopter", points: 35, toast: "All that noise, all those blades, and it was outrun by something that sleeps eighteen hours a day.", req: ["tpq-ach-0039"], level: 5, sec: "way", label: "side/boss", kind: "tick", safe: ["Level 5 Boss", "Beat the Level 5 Boss"], hint: "Get ahead early and chain the easy jumps to stay ahead."},
+  {id: "tpq-ach-0040", title: "Top Cat, Bottom of the Lift", desc: "Finish Level 5, The Skyscrapers", points: 65, toast: "From a cold stone in the grass to the roof of the world, on four small feet. You always did land on them.", req: ["tpq-ach-0040"], level: 5, sec: "way", label: "story", kind: "tick", hint: "The level ends with its boss.", grants: ["tpq-ach-0039"]},
+  {id: "tpq-ach-0041", title: "Bone to Pick with Heaven", desc: "Find the Lost Item, Free the Caged Cat and Collect All 200 Fishbones in The Skyscrapers", points: 15, toast: "Swept from lobby to lightning rod. Any higher and you would have to start sorting clouds.", req: ["tpq-ach-0036", "tpq-ach-0037", "tpq-count-fishbones-5"], level: 5, sec: "sweep", label: "hunt/clean-sweep", kind: "set"},
+  {id: "tpq-ach-0042", title: "Home Is a Lap", desc: "Finish the Story and Find Your Owner", points: 100, toast: "There is a hand, and it knows exactly the spot behind your ear. He may forget the street, the day and the way back. Never this.", req: ["tpq-ach-0009", "tpq-ach-0018", "tpq-ach-0025", "tpq-ach-0033", "tpq-ach-0040", "tpq-ach-0042"], level: 6, sec: "end", label: "ending", kind: "tick", safe: ["Ending 1", "Finish the Story"], hint: "Comes right after the last level. It also needs all five levels ticked.", grants: ["tpq-ach-0040"]},
+  {id: "tpq-ach-0043", title: "Tika", desc: "Free all the caged cats", points: 35, toast: "Five doors open, five tails up, and one very important cat with some explaining to do.", req: ["tpq-ach-0003", "tpq-ach-0013", "tpq-ach-0022", "tpq-ach-0029", "tpq-ach-0037"], level: 6, sec: "sets", label: "hunt/caged-cat", kind: "set", steam: true, hint: "Steam gives this one after the credits, not when the fifth cage opens. Let the credits run."},
+  {id: "tpq-ach-0044", title: "Evil Has Excellent Whiskers", desc: "Watch the Extended Secret Ending", points: 50, toast: "So that is who. All that wickedness, and it would fit in a shopping bag. Honestly, you are a little bit impressed.", req: ["tpq-ach-0044"], level: 6, sec: "end", label: "ending", kind: "tick", safe: ["Ending 2", "See the Other Ending"], hint: "Free all five caged cats, finish the story, then stay for the credits.", grants: ["tpq-ach-0042"]},
+  {id: "tpq-ach-0045", title: "Lost Property Office", desc: "Find All Five Lost Items", points: 10, toast: "One book of despair, some neckwear, a photo album, a piano part and the good china. You are the only cat in history to bring things back.", req: ["tpq-ach-0002", "tpq-ach-0012", "tpq-ach-0021", "tpq-ach-0028", "tpq-ach-0036"], level: 6, sec: "sets", label: "collectible/lost-item", kind: "set"},
+  {id: "tpq-ach-0046", title: "1000 fishbones", desc: "Collect 1000 fishbones", points: 20, toast: "One thousand. The sea has noticed. It would like a word, and it is bringing a lawyer.", req: ["tpq-count-fishbones-1", "tpq-count-fishbones-2", "tpq-count-fishbones-3", "tpq-count-fishbones-4", "tpq-count-fishbones-5"], level: 6, sec: "sets", label: "collectible/fishbones", kind: "set", steam: true, hint: "All 200 in every level."},
+];
+const ENDING1 = "tpq-ach-0042", ENDING2 = "tpq-ach-0044", FIRST = "tpq-ach-0009";
+const BY = Object.fromEntries(ACH.map(a => [a.id, a]));
+const COUNTER = Object.fromEntries(ACH.filter(a => a.cnt).map(a => [a.cnt, a]));      // counter ID -> the achievement it fills
+const UNITS = [...ACH.filter(a => a.kind === "tick").map(a => a.id), ...Object.keys(COUNTER)];
+const KNOWN = new Set(UNITS), FEEDS = {};
+for (const a of ACH) for (const r of a.req) (FEEDS[r] || (FEEDS[r] = [])).push(a);
+const viewOf = a => a.level > 5 ? "all" : "l" + a.level;
+const $ = id => document.getElementById(id), now = () => new Date().toISOString();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+// ---- the one saved state
+const fresh = () => ({v: 1, ticks: {}, counts: {}, when: {}, from: {}, awards: {}, shown: {}, before: {}, last: null, hide: false, notify: window.MediaDashboardGuide?.popups !== false, kept: {}});
+function tidyState(raw) {                      // missing fields get their defaults, unknown IDs are counted and skipped
+  const s = fresh(), date = d => typeof d === "string" && !isNaN(Date.parse(d)) ? d : null; let skipped = 0;
+  const each = (o, ok, put) => { for (const [k, v] of Object.entries(o && typeof o === "object" ? o : {})) ok(k) ? put(k, v) : skipped++; };
+  each(raw.ticks, k => KNOWN.has(k) && !COUNTER[k], (k, v) => (s.ticks[k] = date(v)));
+  each(raw.counts, k => !!COUNTER[k], (k, v) => { const n = Math.floor(+v); if (n > 0) s.counts[k] = Math.min(n, 1e6); });
+  each(raw.awards, k => !!BY[k], (k, v) => (s.awards[k] = date(v)));
+  for (const k in raw.when || {}) if (COUNTER[k]) s.when[k] = date(raw.when[k]);
+  for (const k in raw.from || {}) if (KNOWN.has(k) && raw.from[k] === "save") s.from[k] = "save";
+  for (const k in raw.shown || {}) if (BY[k]) s.shown[k] = true;
+  if (raw.before && typeof raw.before === "object") for (const k in raw.before) { const b = raw.before[k]; if (BY[k] && (typeof b === "number" || Array.isArray(b))) s.before[k] = Array.isArray(b) ? b.filter(x => KNOWN.has(x)) : b; }
+  if (raw.last && BY[raw.last]) s.last = raw.last;
+  if (typeof raw.notify === "boolean") s.notify = raw.notify;
+  s.hide = raw.hide === true;
+  if (raw.kept && typeof raw.kept === "object" && !Array.isArray(raw.kept)) s.kept = raw.kept;
+  return {s, skipped};
+}
+let S = fresh();
+try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && typeof raw === "object") S = tidyState(raw).s; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+// ---- what is done
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const count = c => S.counts[c] || 0;
+const isDone = u => COUNTER[u] ? count(u) >= COUNTER[u].max : has(S.ticks, u);
+const earned = a => has(S.awards, a.id);
+const points = () => ACH.reduce((n, a) => n + (earned(a) ? a.points : 0), 0);
+const isShown = a => !a.safe || earned(a) || has(S.ticks, a.id) || S.shown[a.id];
+const titleOf = a => isShown(a) ? a.title : "Secret achievement";
+const descOf = a => isShown(a) ? a.desc : a.safe[1];
+const nameOf = a => isShown(a) ? a.desc : a.safe[0];
+
+// ---- awards, scoring and the dashboard
+function payload() {
+  return {earned: points(), total: TOTAL, objectives: {completed: UNITS.filter(isDone).length, total: UNITS.length},
+    achievements: ACH.filter(earned).map(a => ({id: a.id, title: a.title + " - " + a.desc, points: a.points, ...(S.awards[a.id] ? {earnedAt: S.awards[a.id]} : {})}))};
+}
+function publish() {
+  const p = payload();
+  try { localStorage.setItem("gamerscore", JSON.stringify(p)); } catch {}
+  try { window.MediaDashboardGamerscore?.publish(p); } catch {}
+}
+function stampFor(a, quiet) {                  // the moment its last part was done; unknown stays unknown
+  const d = a.req.map(u => COUNTER[u] ? S.when[u] : S.ticks[u]);
+  if (quiet && d.some(x => !x)) return null;
+  return d.filter(Boolean).sort((x, y) => Date.parse(x) - Date.parse(y)).pop() || now();
+}
+function settle(quiet) {                       // recompute, save, publish, draw
+  const news = [];
+  for (const a of ACH) {
+    const ok = a.req.every(isDone) || SteamSync.has.has(a.id);
+    if (ok && !earned(a)) { S.awards[a.id] = stampFor(a, quiet); news.push(a); }
+    else if (!ok && earned(a)) delete S.awards[a.id];
+  }
+  save(); publish(); draw();
+  if (!quiet && S.notify) news.forEach(toast);
+}
+
+// ---- logging
+const locked = u => (FEEDS[u] || []).some(a => a.steam && SteamSync.has.has(a.id));
+function put(u, value, at, from) {
+  if (COUNTER[u]) { S.counts[u] = value; S.when[u] = at; } else S.ticks[u] = at;
+  if (from) S.from[u] = from; else delete S.from[u];
+}
+function lower(u, value) {                     // untick, or bring a counter down, by hand
+  const was = COUNTER[u] ? count(u) : 1;
+  if (COUNTER[u]) { if (value > 0) S.counts[u] = value; else delete S.counts[u]; S.when[u] = now(); } else delete S.ticks[u];
+  delete S.from[u]; SaveSync.off(u, was);
+}
+function raise(u, value) { if (isDone(u) && !COUNTER[u]) return; put(u, value, now()); SaveSync.on(u); }
+function tickOn(id) {
+  raise(id, 1);
+  for (const g of BY[id].grants || []) if (!isDone(g)) tickOn(g);        // guaranteed by the game, once
+}
+function toggle(id, on) {
+  const a = BY[id]; S.last = id;
+  if (SteamSync.has.has(id) || (a.kind !== "set" && !on && locked(a.cnt || id))) { say("Steam has this one unlocked, so it stays ticked."); return draw(); }
+  if (a.kind === "count") {
+    if (on) { S.before[id] = count(a.cnt); raise(a.cnt, a.max); }
+    else { const b = S.before[id]; delete S.before[id]; lower(a.cnt, typeof b === "number" && b < a.max ? b : a.max - 1); }
+  } else if (a.kind === "set") {
+    if (on) { const add = a.req.filter(u => !isDone(u)); S.before[id] = add; add.forEach(u => { if (COUNTER[u]) { S.before[COUNTER[u].id] = count(u); raise(u, COUNTER[u].max); } else raise(u, 1); }); }
+    else {
+      const back = (Array.isArray(S.before[id]) ? S.before[id] : []).filter(u => isDone(u) && !locked(u)); delete S.before[id];
+      if (!back.length) { say("This one follows its parts. Untick the part that is wrong."); return draw(); }
+      back.forEach(u => { const c = COUNTER[u]; if (c) { const b = S.before[c.id]; delete S.before[c.id]; lower(u, typeof b === "number" && b < c.max ? b : c.max - 1); } else lower(u); });
+    }
+  } else if (on) { tickOn(id); if (a.label === "story") askAfter(a); }
+  else { lower(id); if (id === ENDING1 && has(S.ticks, ENDING2)) lower(ENDING2); }
+  settle(false);
+}
+function setCount(u, n) {
+  const a = COUNTER[u]; n = Math.max(0, Math.min(a.max, Math.floor(+n) || 0)); S.last = a.id;
+  if (n < a.max && locked(u)) { say("Steam has this one unlocked, so it stays full."); return draw(); }
+  const was = Math.min(count(u), a.max); if (n === was) return draw();
+  if (n < was) lower(u, n); else raise(u, n);
+  settle(false);
+}
+let ask = null;                                // after a level: what is still open in it
+function askAfter(a) { const open = ACH.filter(x => x.level === a.level && x.sec === "find" && !earned(x)); ask = open.length ? {view: viewOf(a), open} : null; }
+
+// Copied word for word into the tracker's main script, after the code that recomputes awards and publishes.
+const SteamSync = {
+  // apply(id, earnedAt, fresh): mark that achievement earned, tick off everything it stands for, keep earnedAt
+  // (or now, if it is null), recompute and publish. Show its toast only when fresh is true.
+  start(apply) {
+    const give = (list, fresh) => { for (const x of list) { this.has.add(x.id); try { apply(x.id, x.at, fresh); } catch (e) { console.error(e); } } };
+    try { give(window.MediaDashboardSteam?.unlocked || [], false); } catch {}
+    window.addEventListener('media-dashboard-steam', e => give(e.detail.unlocked, true));
+  },
+  has: new Set(),           // ids Steam has unlocked: their controls are ticked and locked, marked "From Steam"
+};
+
+/* Copy this word for word into a tracker's main script, after the code that recomputes awards and publishes. Then call
+   SaveSync.start({...}) once, after the page has loaded its progress and published for the first time.
+
+   kept      an object inside the tracker's own saved progress, {} at first, so that it is saved, exported and imported with it
+   level(id) how far something is now: 0 for not done, 1 for done, or the medal's number. undefined for an ID this tracker doesn't know
+   set(id, value, at)  mark it as done, or raise it to that medal. at is when, or null when nobody knows. Don't save or draw yet
+   finish(ids, quiet)  once after everything is set, and also when nothing was: save, recompute, publish and draw. No pop-ups when quiet
+
+   When somebody unticks or lowers something by hand, call SaveSync.off(id, level it had). When they tick it again, SaveSync.on(id).
+   After an import, or after everything is cleared, call SaveSync.again(kept) with the new object. */
+const SaveSync = {
+  play: window.MediaDashboardPlay || null, kept: {}, to: null,
+  start(to) {
+    this.to = to; this.kept = to.kept || {}; if (!this.play) return;   // opened on its own, or in a dashboard that can't do this
+    window.addEventListener('media-dashboard-play', e => this.follow(e.detail.first === true));
+    if (this.play.read) this.follow(this.play.first === true);
+  },
+  follow(first) {
+    const {play, kept, to} = this; if (!play || !play.read) return;
+    const quiet = first || !kept.read, ids = [], off = kept.off || (kept.off = {});
+    for (const [id, value] of Object.entries(play.items)) {
+      const now = to.level(id); if (now === undefined || !(value > now)) continue;             // only ever add or raise
+      if (Object.prototype.hasOwnProperty.call(off, id) && value <= off[id]) continue;         // unticked by hand: it stays unticked
+      delete off[id]; to.set(id, value, play.dates && play.dates[id] || (quiet ? null : new Date().toISOString())); ids.push(id);
+    }
+    kept.read = play.read; to.finish(ids, quiet);
+  },
+  off(id, was) {
+    if (!this.play || !this.kept.read) return; const v = this.play.items[id];
+    if (v || !this.play.read) (this.kept.off || (this.kept.off = {}))[id] = v || was || 1;     // until the save has something better
+  },
+  on(id) { if (this.kept.off) delete this.kept.off[id]; },
+  again(kept) { this.kept = kept || {}; this.follow(true); },
+};
+const steamAt = {};
+function fromSteam(id, at, isNew) {
+  const a = BY[id]; if (!a || !a.steam) return;
+  steamAt[id] = at || steamAt[id] || null;
+  for (const u of a.req) if (!isDone(u)) put(u, COUNTER[u] ? COUNTER[u].max : 1, at || (isNew ? now() : null));
+  if (a.kind === "tick" && at) S.ticks[id] = at;
+  if (a.kind === "count" && at) S.when[a.cnt] = at;
+  const isFirst = !earned(a), quiet = !isNew;
+  if (at || isFirst) S.awards[id] = at || now();
+  settle(quiet);
+  if (isFirst && !quiet && S.notify) toast(a);
+}
+const saveSide = {
+  get kept() { return S.kept; },
+  level: id => !KNOWN.has(id) ? undefined : COUNTER[id] ? count(id) : has(S.ticks, id) ? 1 : 0,
+  set: (id, value, at) => put(id, COUNTER[id] ? value : 1, at, "save"),
+  finish: (ids, quiet) => settle(quiet),
+};
+function afterSwap() {                          // after an import or a reset: what Steam and the save know comes back
+  for (const id of SteamSync.has) fromSteam(id, steamAt[id], false);
+  SaveSync.again(S.kept); settle(true);
+}
+
+// ---- drawing
+let view = "l1", filter = "all", sort = "list", open = {}, hints = {}, sure = "";
+const when = d => d ? new Date(d).toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"}) : "date not known";
+const tag = a => a.steam ? '<span class="tag">Steam</span>' : '<span class="tag own">Custom</span>';
+const origin = (a, u) => (a && SteamSync.has.has(a.id)) || (u && locked(u)) ? ' <span class="tag from">From Steam</span>' : u && S.from[u] === "save" && (COUNTER[u] ? count(u) : has(S.ticks, u)) ? ' <span class="tag from">From my save</span>' : "";
+const left = a => a.req.filter(u => !isDone(u)).length;
+function chip(a) {
+  const n = left(a), many = a.req.length > 1, near = !earned(a) && many && n === 1;
+  return `<button type="button" class="chip${earned(a) ? " got" : near ? " near" : ""}" data-goach="${a.id}" data-key="c-${a.id}"><b>${esc(titleOf(a))}</b> ${a.points}G${many && !earned(a) ? near ? ", one to go" : `, ${a.req.length - n} of ${a.req.length}` : ""}</button>`;
+}
+const bones = n => { const k = Math.floor(Math.min(n, 200) / 10); let s = `<path class="${n ? "on" : ""}" d="M4 6 14 15 4 24"/>`; for (let i = 0; i < 20; i++) { const x = 22 + i * 10, h = 10 - Math.abs(i - 12) * .35; s += `<path class="${i < k ? "on" : ""}" d="M${x - 8} 15h10M${x} ${15 - h}v${2 * h}"/>`; } return `<svg class="bones" viewBox="0 0 252 30" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${s}<circle class="${k > 19 ? "on" : ""}" cx="234" cy="15" r="11"/><circle class="eye" cx="238" cy="12" r="2.4"/></svg>`; };
+function row(a) {
+  const u = a.cnt || a.id, on = a.kind === "tick" ? has(S.ticks, a.id) : earned(a), n = a.cnt ? Math.min(count(u), a.max) : 0;
+  if (S.hide && on) return "";
+  const step = a.cnt ? `${a.max === 200 ? bones(n) : ""}<div class="step"><button type="button" data-add="${u}" data-by="-1" data-key="m-${u}" aria-label="One less">&minus;</button><input type="number" inputmode="numeric" min="0" max="${a.max}" value="${n}" data-count="${u}" data-tick="${u}" data-key="n-${u}" aria-label="${esc(a.desc)}: how many so far"><button type="button" data-add="${u}" data-by="1" data-key="p-${u}" aria-label="One more">+</button>${a.max === 200 ? `<button type="button" data-add="${u}" data-by="10" data-key="t-${u}" aria-label="Ten more">+10</button>` : ""}<span>of ${a.max}</span></div>` : "";
+  const missing = a.id === ENDING1 && on && !earned(a) ? '<p class="warn">The achievement also needs all five levels ticked.</p>' : "";
+  return `<div class="row${on ? " done" : ""}" id="row-${a.id}"><div class="line"><label class="tick"><input type="checkbox" data-toggle="${a.id}" data-tick="${a.id}" data-key="k-${a.id}" ${on ? "checked" : ""}><span>${esc(nameOf(a))} ${tag(a)}${origin(a, a.kind === "set" ? null : u)}</span></label>`
+    + (isShown(a) ? "" : `<button type="button" class="link" data-reveal="${a.id}" data-key="r-${a.id}" aria-label="Reveal: ${esc(nameOf(a))}">Reveal</button>`)
+    + (a.hint ? `<button type="button" class="link" data-hint="${a.id}" data-key="h-${a.id}" aria-expanded="${!!hints[a.id]}" aria-label="${a.sec === "find" ? "Where" : "How"}: ${esc(nameOf(a))}">${a.sec === "find" ? "Where?" : "How?"}</button>` : "") + "</div>"
+    + step + `<div class="chips">${(a.kind === "set" ? [a] : FEEDS[u]).map(chip).join("")}</div>`
+    + (a.warn && !on ? `<p class="warn">${esc(a.warn)}</p>` : "") + missing + (hints[a.id] ? `<p class="hint">${esc(a.hint)}</p>` : "") + "</div>";
+}
+const card = (title, rows, lead, side) => rows ? `<section class="card"><h2>${title}${side ? ` <small>${side}</small>` : ""}</h2>${lead ? `<p class="lead">${lead}</p>` : ""}${rows}</section>` : "";
+const rowsOf = (l, sec) => ACH.filter(a => a.level === l && a.sec === sec).map(row).join("");
+function partRow(u, text) {                     // a part of a set, tickable here too
+  const a = COUNTER[u] || BY[u]; if (S.hide && isDone(u)) return "";
+  if (COUNTER[u]) return `<div class="row"><div class="line"><span class="mini">${esc(text)}: ${Math.min(count(u), a.max)} of ${a.max}${origin(null, u)}</span><button type="button" class="link" data-goto="${a.id}" data-key="g-${u}">Open level</button></div>${bones(count(u))}</div>`;
+  return `<div class="row${isDone(u) ? " done" : ""}"><div class="line"><label class="mini"><input type="checkbox" data-toggle="${u}" data-key="x-${u}" ${isDone(u) ? "checked" : ""}><span>${esc(text)}${origin(null, u)}</span></label><button type="button" class="link" data-goto="${u}" data-key="g-${u}" aria-label="Open the level: ${esc(text)}">Open level</button></div></div>`;
+}
+const setHead = a => `${a.req.filter(isDone).length} of ${a.req.length}`;
+const setNote = a => `<div class="row"><p>${esc(a.desc)}. ${tag(a)}</p><div class="chips">${chip(a)}</div></div>`;
+function drawLevel(l) {
+  const mine = ACH.filter(a => a.level === l), got = mine.filter(earned), sweep = mine.find(a => a.sec === "sweep"), v = "l" + l;
+  const feats = rowsOf(l, "feat"), way = rowsOf(l, "way"), find = rowsOf(l, "find");
+  const q = ask && ask.view === v ? `<div class="ask" role="status"><p>Level logged. Still open here: ${ask.open.map(a => esc(a.desc)).join("; ")}. You can always play the level again.</p><button type="button" class="btn main" data-askgo="${ask.open[0].id}" data-key="ask-go">Show me</button><button type="button" class="btn" data-askoff data-key="ask-off">Dismiss</button></div>` : "";
+  const body = way || find || feats ? `<div class="cols"><div class="col">${card("The way through", way)}${card("Paws on", feats, "They count up as you play.")}</div><div class="col">${card("Hidden in this level", find)}${card("Clean sweep", setNote(sweep), "Follows the three things hidden in this level.", setHead(sweep))}</div></div>` : `<div class="card none">Everything here is done. Turn off “Hide what's done” to see it again.</div>`;
+  return `<div class="head"><div><h1>${VIEWS[l - 1][1]}</h1><p>Level ${l}. ${got.length} of ${mine.length} achievements, ${got.reduce((n, a) => n + a.points, 0)} of ${mine.reduce((n, a) => n + a.points, 0)}G</p></div>${hideBtn()}</div>${q}${body}
+    <div class="foot">${sure === v ? `<span>Tick everything in this level?</span><button type="button" class="btn main" data-all="${l}" data-key="all-yes">Yes, tick it all</button><button type="button" class="btn" data-sure="" data-key="all-no">No</button>` : `<button type="button" class="btn" data-sure="${v}" data-key="all">Tick everything in this level</button>`}</div>`;
+}
+const hideBtn = () => `<button type="button" class="btn" data-hide data-key="hide" aria-pressed="${S.hide}">Hide what's done</button>`;
+function drawAll() {
+  const find = l => ACH.find(a => a.level === 6 && a.label === l), cats = find("hunt/caged-cat"), lost = find("collectible/lost-item"), fish = find("collectible/fishbones");
+  const lv = u => "Level " + (COUNTER[u] || BY[u]).level;
+  return `<div class="head"><div><h1>The Whole Journey</h1><p>What takes all five levels, and how it ends.</p></div>${hideBtn()}</div><div class="cols"><div class="col">
+    ${card("How it ends", rowsOf(6, "end"))}
+    ${card("Caged cats", row(cats) + cats.req.map(u => partRow(u, lv(u) + ": " + BY[u].title)).join(""), "", setHead(cats))}</div><div class="col">
+    ${card("Lost items", setNote(lost) + lost.req.map(u => partRow(u, lv(u) + ": " + BY[u].title)).join(""), "", setHead(lost))}
+    ${card("Fishbones", row(fish) + fish.req.map(u => partRow(u, lv(u))).join(""), "", fish.req.reduce((n, u) => n + Math.min(200, count(u)), 0) + " of 1000")}</div></div>`;
+}
+function achCard(a) {
+  const got = earned(a), n = a.cnt ? `${Math.min(count(a.cnt), a.max)} of ${a.max}` : a.req.length > 1 ? `${a.req.length - left(a)} of ${a.req.length}` : "", u = a.kind === "set" || a.req.length > 1 ? null : a.cnt || a.id;
+  const need = r => { const x = COUNTER[r] || BY[r]; return `<button type="button" class="chip${isDone(r) ? " got" : ""}" data-goto="${x.id}" data-key="j-${a.id}-${r}">${esc(nameOf(x))}</button>`; };
+  return `<article class="ach${got ? " got" : ""}" data-ach="${a.id}" id="a-${a.id}"><div class="g">${a.points}G</div><div><button type="button" class="name" data-open="${a.id}" data-key="o-${a.id}" aria-expanded="${!!open[a.id]}">${esc(titleOf(a))}</button> ${tag(a)}${origin(a, got ? u : null)}</div>
+    <div class="w">${got ? "Earned " + when(S.awards[a.id]) : n}${isShown(a) ? "" : ` <button type="button" class="link" data-reveal="${a.id}" data-key="ar-${a.id}">Reveal</button>`}</div><p class="d">${esc(descOf(a))}</p>
+    ${open[a.id] ? `<div class="more">${got ? `<i>${esc(a.toast)}</i>` : ""}${a.req.map(need).join("")}</div>` : ""}</article>`;
+}
+function drawAch() {
+  const list = ACH.filter(a => filter === "all" || (filter === "got") === earned(a)), g = points(), n = ACH.filter(earned).length;
+  let body = "";
+  if (!list.length) body = `<div class="card none">${filter === "got" ? "Nothing earned yet. The first one is close: go and meet Henri." : "Nothing left. Every last one is yours."}</div>`;
+  else if (sort === "list") for (let l = 1; l <= 6; l++) { const x = list.filter(a => a.level === l); if (x.length) body += `<section class="group"><h2>${VIEWS[l - 1][1]}<small>${ACH.filter(a => a.level === l && earned(a)).length} of ${ACH.filter(a => a.level === l).length}</small></h2>${x.map(achCard).join("")}</section>`; }
+  else body = `<section class="group">${[...list].sort(sort === "points" ? (a, b) => b.points - a.points : (a, b) => (earned(b) - earned(a)) || (Date.parse(S.awards[b.id] || 0) || 0) - (Date.parse(S.awards[a.id] || 0) || 0)).map(achCard).join("")}</section>`;
+  return `<div class="head"><div><h1>Achievements</h1><p>${n} of ${ACH.length} earned, ${g} of ${TOTAL}G</p></div></div>
+    <div class="tools" role="group" aria-label="Filter and sort">${[["all", "All"], ["got", "Earned"], ["not", "Not yet"]].map(([k, t]) => `<button type="button" class="btn" data-filter="${k}" data-key="f-${k}" aria-pressed="${filter === k}">${t}</button>`).join("")}<label><span class="sr">Sort by</span><select id="sort" data-key="sort"><option value="list">In playing order</option><option value="points">Most points</option><option value="new">Recently earned</option></select></label></div>${body}`;
+}
+function draw() {
+  const key = document.activeElement?.dataset?.key, inside = $("main").contains(document.activeElement);
+  const g = points(), v = VIEWS.find(x => x[0] === view);
+  $("crumb").innerHTML = `The Purring Quest / <b>${v[1]}</b>`;
+  $("g").textContent = `${g} / ${TOTAL}G`; $("gbar").style.width = g / TOTAL * 100 + "%"; $("gmeter").setAttribute("aria-valuenow", g);
+  $("gn").textContent = `${ACH.filter(earned).length} of ${ACH.length} achievements, ${Math.floor(g / TOTAL * 100)}%`;
+  for (const b of $("tabs").children) { const on = b.dataset.view === view, l = VIEWS.findIndex(x => x[0] === b.dataset.view) + 1; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; const m = l < 7 ? ACH.filter(a => a.level === l) : ACH; b.querySelector("small").textContent = m.filter(earned).length + "/" + m.length; }
+  $("main").innerHTML = view === "ach" ? drawAch() : view === "all" ? drawAll() : drawLevel(+view[1]);
+  $("main").setAttribute("aria-labelledby", "tab-" + view);
+  if (view === "ach") $("sort").value = sort;
+  if (inside && key) focusKey(key);
+  if ($("settings").open) drawFixes();
+}
+function focusKey(key) { const e = [...document.querySelectorAll("#main [data-key]")].find(x => x.dataset.key === key); if (e) e.focus({preventScroll: true}); return !!e; }
+
+// ---- moving around. History can be blocked when embedded: then Back does nothing
+try { history.scrollRestoration = "manual"; } catch {}
+const place = () => ({tpq: 1, view, filter, sort, y: scrollY});
+function navigate(v, quietly) {
+  if (v === view) return;
+  try { history.replaceState(place(), ""); } catch {}
+  view = v; sure = ""; if (ask && ask.view !== v) ask = null; draw();
+  try { history.pushState(place(), ""); } catch {}
+  showTab();
+}
+function showTab() { const t = $("tab-" + view), b = $("tabs"); if (t.offsetLeft < b.scrollLeft + 20 || t.offsetLeft + t.offsetWidth > b.scrollLeft + b.clientWidth - 20) b.scrollLeft = t.offsetLeft - 40; }
+addEventListener("popstate", e => { const p = e.state; if (!p || !p.tpq) return; document.querySelector("dialog[open]")?.close(); ({view, filter, sort} = p); draw(); showTab(); scrollTo({top: p.y}); });
+const headBottom = () => document.querySelector(".nav").offsetHeight + 65;
+function reach(el, key) { if (!el) return; const r = el.getBoundingClientRect(); if (r.top < headBottom() + 8 || r.bottom > innerHeight - 90) scrollBy({top: r.top - headBottom() - 24}); focusKey(key); }
+function goControl(id) {
+  const a = BY[id]; if (S.hide && earned(a)) S.hide = false;
+  const w = a.kind === "set" && !a.steam ? null : viewOf(a);
+  if (!w) return goAch(id);
+  navigate(w); draw(); reach($("row-" + id), "k-" + id);
+}
+function goAch(id) { filter = "all"; sort = "list"; open[id] = true; navigate("ach"); draw(); reach($("a-" + id), "o-" + id); }
+const resume = () => goControl(S.last || FIRST);
+
+// ---- toasts
+const queue = [], ROOM = () => innerWidth < 761 ? 2 : 4;
+function toast(a) { queue.push(a); showToasts(); }
+function showToasts() {
+  const box = $("toasts");
+  while (queue.length && box.children.length < ROOM()) {
+    const a = queue.shift(), t = document.createElement("div"); t.className = "toast"; t.dataset.toast = a.id;
+    t.innerHTML = `<span class="pts">${a.points}G</span><b>${esc(a.title)}</b><button type="button" tabindex="-1" aria-label="Dismiss">&times;</button><small>${esc(a.desc)}</small><p>${esc(a.toast)}</p>`;
+    const end = () => { clearTimeout(timer); t.remove(); if (!box.children.length) try { box.hidePopover(); } catch {} showToasts(); }, timer = setTimeout(end, 15000);
+    t.querySelector("button").addEventListener("click", end); t.addEventListener("mousedown", e => e.preventDefault()); box.append(t);
+  }
+  if (box.children.length) try { box.hidePopover(); } catch {}
+  if (box.children.length) try { box.showPopover(); } catch {}
+}
+let sayTimer = 0;
+function say(text) { $("say").textContent = text; clearTimeout(sayTimer); sayTimer = setTimeout(() => ($("say").textContent = ""), 5000); }
+
+// ---- search
+function results() {
+  const q = $("q").value.trim().toLowerCase(), out = [];
+  for (const a of ACH) {
+    const where = VIEWS[a.level - 1][1];
+    if (a.kind !== "set" || a.steam) out.push({k: "goto", a, t: nameOf(a), s: "Log it in " + where});
+    out.push({k: "goach", a, t: titleOf(a), s: "Achievement, " + a.points + "G. " + descOf(a)});
+  }
+  const hit = q ? out.filter(r => q.split(/\s+/).every(w => (r.t + " " + r.s).toLowerCase().includes(w))) : out.filter(r => r.k === "goto" && !earned(r.a)).slice(0, 8);
+  $("found").innerHTML = hit.map(r => `<li><button type="button" data-${r.k}="${r.a.id}">${esc(r.t)}<small>${esc(r.s)}</small></button></li>`).join("") || "<li>Nothing by that name.</li>";
+}
+function openSearch() { $("q").value = ""; results(); $("search").showModal(); $("q").focus(); }
+
+// ---- settings and corrections
+function drawFixes() {
+  const q = $("fix").value.trim().toLowerCase(), key = document.activeElement?.dataset?.fkey;
+  const list = UNITS.filter(u => COUNTER[u] ? count(u) : has(S.ticks, u)).filter(u => nameOf(COUNTER[u] || BY[u]).toLowerCase().includes(q));
+  $("fixes").innerHTML = list.map(u => { const a = COUNTER[u] || BY[u]; return `<div class="row"><div class="line">${COUNTER[u] ? `<label class="mini"><input type="number" class="field sm" min="0" max="${a.max}" value="${Math.min(count(u), a.max)}" data-count="${u}" data-fkey="${u}"><span>${esc(nameOf(a))}</span></label>` : `<label class="mini"><input type="checkbox" checked data-toggle="${u}" data-fkey="${u}"><span>${esc(nameOf(a))}</span></label>`}</div></div>`; }).join("") || `<p>${q ? "Nothing logged by that name." : "Nothing logged yet."}</p>`;
+  if (key) [...$("fixes").querySelectorAll("[data-fkey]")].find(x => x.dataset.fkey === key)?.focus({preventScroll: true});
+}
+function openSettings() {
+  const s = HeroArt.state(); $("artbtn").textContent = s.wall || s.logo ? "Change art" : "Import art";
+  $("notify").checked = S.notify; $("fix").value = ""; $("msg").textContent = ""; $("resetask").hidden = true; $("reset").hidden = false; drawFixes(); $("settings").showModal();
+}
+function exportSave() {
+  const u = URL.createObjectURL(new Blob([JSON.stringify({guide: "tpq", game: "The Purring Quest", version: 1, savedAt: now(), state: S}, null, 1)], {type: "application/json"})), a = document.createElement("a");
+  a.href = u; a.download = "tpq-progress.json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); $("msg").textContent = "Your progress went to your downloads.";
+}
+function importSave(text) {
+  let d; try { d = JSON.parse(text); } catch { $("msg").textContent = "That file is not a backup: it could not be read. Nothing changed."; return false; }
+  if (!d || d.guide !== "tpq" || !d.state || typeof d.state !== "object") { $("msg").textContent = "That backup belongs to another game or guide. Nothing changed."; return false; }
+  const {s, skipped} = tidyState(d.state); S = s; afterSwap(); $("notify").checked = S.notify; drawFixes();
+  $("msg").textContent = "Progress restored." + (skipped ? ` Skipped ${skipped} ${skipped === 1 ? "entry" : "entries"} this guide doesn't know.` : ""); return true;
+}
+function resetAll() { const n = S.notify; S = fresh(); S.notify = n; ask = null; hints = {}; open = {}; afterSwap(); $("resetask").hidden = true; $("reset").hidden = false; drawFixes(); $("msg").textContent = "Cleared. What Steam or your save knows was ticked again."; $("fix").focus(); }
+
+// ---- one place for every press
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, input"); if (!t) return; const d = t.dataset;
+  if (d.view) navigate2(d.view);
+  else if (d.reveal) { S.shown[d.reveal] = true; save(); draw(); focusKey((view === "ach" ? "o-" : "k-") + d.reveal); }
+  else if (d.hint) { hints[d.hint] = !hints[d.hint]; draw(); }
+  else if (d.add) setCount(d.add, Math.min(count(d.add), COUNTER[d.add].max) + +d.by);
+  else if (d.goach) { $("search").close(); goAch(d.goach); }
+  else if (d.goto) { $("search").close(); goControl(d.goto); }
+  else if (d.open) { open[d.open] = !open[d.open]; draw(); }
+  else if (d.filter) { filter = d.filter; draw(); }
+  else if ("hide" in d) { S.hide = !S.hide; save(); draw(); }
+  else if ("sure" in d) { sure = d.sure; draw(); focusKey(sure ? "all-yes" : "all"); }
+  else if (d.all) { sure = ""; for (const a of ACH.filter(a => a.level === +d.all)) if (a.cnt) { if (!isDone(a.cnt)) { S.before[a.id] = count(a.cnt); raise(a.cnt, a.max); } } else if (a.kind === "tick") raise(a.id, 1); ask = null; settle(false); focusKey("all"); }
+  else if (d.askgo) { const id = d.askgo; ask = null; goControl(id); }
+  else if ("askoff" in d) { ask = null; draw(); focusKey("k-" + S.last); }
+  else if (d.close) $(d.close).close();
+});
+function navigate2(v) { const h = document.querySelector(".nav").getBoundingClientRect(), dock = Math.round($("main").getBoundingClientRect().top + scrollY - h.bottom), deep = scrollY >= dock - 2; navigate(v); if (deep) scrollTo({top: dock}); $("tab-" + v).focus({preventScroll: true}); }
+document.addEventListener("change", e => {
+  const d = e.target.dataset;
+  if (d.toggle) toggle(d.toggle, e.target.checked);
+  else if (d.count) setCount(d.count, e.target.value);
+  else if (e.target.id === "sort") { sort = e.target.value; draw(); }
+  else if (e.target.id === "notify") { S.notify = e.target.checked; save(); }
+  else if (e.target.id === "file" && e.target.files[0]) { e.target.files[0].text().then(importSave); e.target.value = ""; }
+});
+$("tabs").addEventListener("keydown", e => { const i = VIEWS.findIndex(x => x[0] === view), n = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: 6}[e.key]; if (n === undefined) return; e.preventDefault(); navigate2(VIEWS[(n + 7) % 7][0]); });
+$("q").addEventListener("input", results); $("fix").addEventListener("input", drawFixes);
+$("btn-menu").addEventListener("click", openSettings); $("btn-search").addEventListener("click", openSearch); $("btn-resume").addEventListener("click", resume);
+$("export").addEventListener("click", exportSave); $("import").addEventListener("click", () => $("file").click());
+$("reset").addEventListener("click", () => { $("reset").hidden = true; $("resetask").hidden = false; $("resetno").focus(); });
+$("resetno").addEventListener("click", () => { $("resetask").hidden = true; $("reset").hidden = false; $("reset").focus(); }); $("resetyes").addEventListener("click", resetAll);
+for (const id of ["q", "fix"]) $(id).addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.target.closest("dialog").close(); } });
+for (const id of ["settings", "search"]) $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).close(); });
+
+// ---- first load: silent
+$("tabs").innerHTML = VIEWS.map(([k, n, s]) => `<button type="button" class="tab" role="tab" id="tab-${k}" data-view="${k}" aria-controls="main" aria-label="${n}">${s}<small></small></button>`).join("");
+if (S.last) view = viewOf(BY[S.last]);
+settle(true);
+SteamSync.start(fromSteam);
+SaveSync.start(saveSide);
+
+// ---- controller
+function createGuidePad(cfg) {
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const vis = el => el && el.offsetParent !== null && !el.disabled && !el.closest("[hidden]");
+  const scope = () => cfg.modal() || cfg.content();
+  const unitOf = el => el.closest(cfg.units) || el;
+  const box = el => el.getBoundingClientRect();
+  const overlapX = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const overlapY = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  // A graded picker is one stop: land on its checked option.
+  const target = el => el.type === "radio" ? (el.closest("fieldset")?.querySelector("input:checked") || el) : el;
+
+  function padMode(on) { document.body.classList.toggle("pad", on); }
+  let tipTimer = 0;
+  function tip(text) {
+    if (!cfg.hintTip) return;
+    cfg.hintTip.textContent = text; clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => (cfg.hintTip.textContent = ""), 1800);
+  }
+
+  // ---- scrolling: only when the focused row would be out of sight, only by as much as it takes
+  function keepInView(el) {
+    const r = box(unitOf(el));
+    const modal = cfg.modal();
+    if (modal) { el.scrollIntoView({block: "nearest"}); return; }
+    const h = cfg.header && cfg.header();
+    const top = (h ? box(h).bottom : 0) + 8;
+    const bar = cfg.hintBar;
+    const bottom = innerHeight - (bar && bar.offsetParent !== null ? bar.offsetHeight + 20 : 0) - 8;
+    if (r.top < top) window.scrollBy(0, r.top - top);
+    else if (r.bottom > bottom) window.scrollBy(0, Math.min(r.bottom - bottom, r.top - top));
+  }
+  function go(el, stay) {
+    if (!el) return false;
+    padMode(true);
+    el.focus({preventScroll: true});
+    if (!stay) keepInView(el);
+    return true;
+  }
+  const current = () => { let a = document.activeElement; if (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return a && a !== document.body && scope().contains(a) ? a : null; };
+
+  // ---- stops: one per unit (row, grade picker, card head, achievement, search result), in reading order
+  function units() {
+    const seen = new Map();
+    for (const el of $$('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])', scope()).filter(vis)) {
+      if (el.type === "radio" && !el.checked) continue;
+      const u = unitOf(el);
+      if (!seen.has(u)) seen.set(u, el);
+    }
+    return [...seen.entries()];
+  }
+
+  // Up/down follow the column you're in (cards side by side stay in their column) and never jump back up the page.
+  function vertical(d) {
+    const list = units(); if (!list.length) return false;
+    const a = current();
+    if (!a) {
+      const seen = list.filter(([u]) => box(u).top >= 0 && box(u).bottom <= innerHeight), first = seen.find(([u]) => u.matches(cfg.first)) || seen[0] || list[0];
+      return go(target(first[1]));
+    }
+    const cu = unitOf(a), cr = box(cu);
+    let best = null, bestGap = Infinity;
+    for (const [u, ctrl] of list) {
+      if (u === cu || u.contains(a)) continue;
+      const r = box(u);
+      if (overlapX(r, cr) < Math.min(r.width, cr.width) * 0.3) continue;   // another column
+      const gap = d > 0 ? r.top - cr.bottom : cr.top - r.bottom;
+      if (gap < -4) continue;                                             // not in the direction pressed
+      if (gap < bestGap) { bestGap = gap; best = ctrl; }
+    }
+    if (!best) { // end of the column: carry on in reading order, but never back up the page
+      const i = list.findIndex(([x]) => x === cu || x.contains(a));
+      for (let k = i + d; k >= 0 && k < list.length; k += d) {
+        const r = box(list[k][0]);
+        if (d > 0 ? r.top >= cr.top : r.top <= cr.top) { best = list[k][1]; break; }
+      }
+    }
+    return best ? go(target(best)) : false;
+  }
+  // Left/right move along a row (its award chips, Reveal, a picker's grades), then across to the card beside it.
+  function horizontal(d) {
+    const a = current(); if (!a) return vertical(1);
+    const u = unitOf(a);
+    const inUnit = $$("button, input, select, a[href]", u).filter(vis);
+    const n = inUnit[inUnit.indexOf(a) + d];
+    if (n) return go(n);
+    const cr = box(u); let best = null, bestD = Infinity;
+    for (const [v, ctrl] of units()) {
+      if (v === u) continue;
+      const r = box(v);
+      if (d > 0 ? r.left < cr.right - 4 : r.right > cr.left + 4) continue;
+      if (overlapY(r, cr) <= 0 && Math.abs(r.top - cr.top) > 200) continue;
+      const dist = Math.abs(r.top - cr.top) + Math.abs(d > 0 ? r.left - cr.right : cr.left - r.right) * 0.5;
+      if (dist < bestD) { bestD = dist; best = ctrl; }
+    }
+    return best ? go(target(best)) : false;
+  }
+  function card(d) {
+    const cards = $$(cfg.cards).filter(vis);
+    const a = current(); const i = a ? cards.findIndex(c => c.contains(a)) : -1;
+    const c = cards[Math.max(0, Math.min(cards.length - 1, i + d))]; if (!c) return false;
+    const f = $$("input[type=checkbox], input[type=radio]:checked, button, a[href]", c).filter(vis)[0];
+    return f ? go(target(f)) : (keepInView(c), true);
+  }
+  // LB/RB never scroll: at the top nothing moves; scrolled past the hero, the header stays put and the
+  // section changes underneath it. Returns the new section's name (the overlay shows it).
+  function tab(d) {
+    if (cfg.modal()) return false;
+    const views = cfg.views(), i = views.findIndex(v => v.key === cfg.currentView());
+    const n = views[(i + d + views.length) % views.length];
+    const h = cfg.header && cfg.header(), main = cfg.content();
+    const headerBottom = h ? box(h).bottom : 0;
+    const dockAt = main ? Math.max(0, Math.round(box(main).top + scrollY - headerBottom)) : 0;
+    const docked = scrollY > 0 && scrollY >= dockAt - 2;
+    cfg.navigate(n.key);
+    if (docked) window.scrollTo({top: dockAt});
+    tip(n.name);
+    if (!current()) {
+      const under = h ? box(h).bottom : 0, seen = units().filter(([u]) => { const r = box(u); return r.top >= under && r.bottom <= innerHeight; }), first = seen.find(([u]) => u.matches(cfg.first)) || seen[0];
+      if (first) go(target(first[1]), true);
+    }
+    padMode(true);
+    return n.name;
+  }
+  function press() {
+    const a = current(); if (!a) return vertical(1);
+    padMode(true);
+    if (a.matches("select")) { a.selectedIndex = (a.selectedIndex + 1) % a.options.length; a.dispatchEvent(new Event("change", {bubbles: true})); return true; }
+    a.click(); return true;
+  }
+  function back() {
+    if (cfg.modal()) { cfg.closeModal(); return true; }
+    if (history.state && history.length > 1) { history.back(); return true; }
+    return false;
+  }
+  function reveal() {
+    const a = current(); const r = a && unitOf(a).querySelector(cfg.reveal);
+    if (r) { r.click(); return true; }
+    return false;
+  }
+
+  // ---- the command set (the overlay calls these by name)
+  function cmd(name, arg) {
+    switch (name) {
+      case "tab": return tab(arg);                 // LB = -1, RB = +1
+      case "up": return vertical(-1);
+      case "down": return vertical(1);
+      case "left": return horizontal(-1);
+      case "right": return horizontal(1);
+      case "a": return press();
+      case "b": return back();                     // browser only; in the overlay B means "close"
+      case "close": if (cfg.modal()) { cfg.closeModal(); return true; } return false;  // false → the overlay closes itself
+      case "x": return reveal();
+      case "y": if (!cfg.modal()) { cfg.openSearch(); padMode(true); } return true;
+      case "menu": if (!cfg.modal()) { cfg.openSettings(); padMode(true); } else cfg.closeModal(); return true;
+      case "view": if (!cfg.modal()) cfg.resume(); return true;
+      case "card": return card(arg);               // LT = -1, RT = +1
+      case "scroll": window.scrollBy({top: arg}); return true;
+    }
+    return false;
+  }
+
+  // ---- browser Gamepad API (stands down when the game overlay app that comes with Your Media Dashboard is driving)
+  const BTN = {0: "a", 1: "b", 2: "x", 3: "y", 4: "lb", 5: "rb", 6: "lt", 7: "rt", 8: "view", 9: "menu", 12: "up", 13: "down", 14: "left", 15: "right"};
+  const REPEAT = new Set(["up", "down", "left", "right"]);
+  let prev = {}, nextAt = {}, raf = 0;
+  function fire(nm) {
+    if (nm === "lb") return cmd("tab", -1);
+    if (nm === "rb") return cmd("tab", 1);
+    if (nm === "lt") return cmd("card", -1);
+    if (nm === "rt") return cmd("card", 1);
+    return cmd(nm);
+  }
+  function poll() {
+    raf = 0;
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    if (!pads.length) { prev = {}; return; }
+    raf = requestAnimationFrame(poll);
+    if (window.__GSO_PAD__ || !document.hasFocus()) { prev = {}; return; }
+    const g = pads[0], now = performance.now(), cur = {}, ax = g.axes || [];
+    for (const [i, nm] of Object.entries(BTN)) cur[nm] = !!(g.buttons[i] && g.buttons[i].pressed);
+    if ((ax[1] || 0) < -0.6) cur.up = true;
+    if ((ax[1] || 0) > 0.6) cur.down = true;
+    if ((ax[0] || 0) < -0.6) cur.left = true;
+    if ((ax[0] || 0) > 0.6) cur.right = true;
+    for (const [nm, down] of Object.entries(cur)) {
+      if (down && !prev[nm]) { nextAt[nm] = now + 380; fire(nm); }                       // press
+      else if (down && REPEAT.has(nm) && now >= nextAt[nm]) { nextAt[nm] = now + 110; fire(nm); } // hold to repeat
+    }
+    const ry = ax[3] || 0;
+    if (Math.abs(ry) > 0.25) window.scrollBy({top: ry * 18});                            // right stick scrolls
+    prev = cur;
+  }
+  addEventListener("gamepadconnected", () => { padMode(true); if (!raf) raf = requestAnimationFrame(poll); });
+  addEventListener("mousedown", () => padMode(false), true);                             // the mouse switches back
+  if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) raf = requestAnimationFrame(poll);
+
+  return {cmd, tip};
+}
+
+const openDialog = () => document.querySelector("[data-look-holder]")?.shadowRoot.querySelector("dialog[open]") || document.querySelector("dialog[open]");
+const Pad = createGuidePad({
+  views: () => VIEWS.map(([key, name]) => ({key, name})), currentView: () => view, navigate,
+  openSearch, openSettings, resume, modal: openDialog, closeModal: () => openDialog()?.close(),
+  content: () => $("main"), header: () => document.querySelector(".nav"),
+  units: ".row, .ach, .results li, .tools, .foot, .ask, .set", cards: "main .card, main .group", reveal: "[data-reveal]",
+  first: ".row, .ach, .results li",
+  hintBar: $("padbar"), hintTip: $("padtip"),
+});
+window.GuidePad = {cmd: (name, arg) => Pad.cmd(name, arg), version: 1};
+</script>
+</body>
+</html>

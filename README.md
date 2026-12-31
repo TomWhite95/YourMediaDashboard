@@ -91,7 +91,7 @@ It's an ordinary window on top of the game, and works with anything borderless o
 Finish a mission, and it ticks itself off. No alt-tabbing.
 
 - **From Steam and RetroAchievements,** as you unlock things.
-- **From your game's own save.** Your dashboard reads it and ticks what you've done. There are guides for Rome: Total War, Medal of Honor: Allied Assault, Shadow of Mordor, Project Gotham Racing 2, Sniper: Art of Victory, Gamble With Your Friends, Arma: Cold War Assault Remastered and Call of Duty (2003). Some have only been tried partway through or with made-up saves, so here's [what's been tested](docs/AUTOMATIC-GUIDES.md).
+- **From your game's own save.** Your dashboard reads it and ticks what you've done. There are guides for Rome: Total War, Medal of Honor: Allied Assault, Shadow of Mordor, Project Gotham Racing 2, Sniper: Art of Victory, Gamble With Your Friends, Arma: Cold War Assault Remastered, Call of Duty (2003) and The Purring Quest. Some have only been tried partway through or with made-up saves, so here's [what's been tested](docs/AUTOMATIC-GUIDES.md).
 - **Your game isn't on the list?** Turn on **Learns while I play** and tick things by hand. It watches what your game writes down each time, works out what it can, and asks you before it ticks any of it by itself.
 
 It only ever reads. It never changes your save or your game, and games with anti-cheat are ruled out. It's new and may have bugs, so [download a backup](docs/USING-IT.md#settings) first.
