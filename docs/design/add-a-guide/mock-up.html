@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up: adding a guide, and dares</title>
+<style>
+/* The same colours as dashboard/static/styles.css */
+:root { --green: #436050; --green-dark: #2e463a; --sage: #c2d6ca; --sage-soft: #e2ece4; --pink: #fecdc3; --cream: #fdf7ed; --sand: #f7deb6; --paper: #fffcf6; --white: #fff; --ink: #304337; --muted: #5b6a5e }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 600 16px 'Quicksand', 'Trebuchet MS', sans-serif }
+.screen { box-sizing: border-box; min-height: 100vh; padding: 32px 22px 22px; display: flex; flex-direction: column }
+@media (min-width: 700px) { .screen { max-width: 620px; min-height: 0; margin: 0 auto; padding: 48px 0 } body { --push: 12px } }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--green); outline-offset: 3px }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<template id="screens">
+<!-- ============ 1. PICK A GAME ============ -->
+<sc-if value="{{ isGuides }}">
+<div class="screen" style="gap: 20px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 36px; line-height: 1.08; letter-spacing: -0.055em; font-weight: 700; color: var(--green-dark)">Add a guide</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.45">A checklist for your game. Pick one to start.</p>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 7px">
+    <label for="game-q" style="font-size: 16px; font-weight: 700; color: var(--green-dark)">What are you playing?</label>
+    <input id="game-q" type="text" placeholder="Type a game" style="box-sizing: border-box; width: 100%; min-height: 52px; padding: 0 16px; border: 1.5px solid #b9c9bb; border-radius: 13px; background: var(--white); color: var(--ink); font: inherit; font-size: 17px">
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 9px">
+    <h2 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--green-dark)">Your games without a guide</h2>
+    <sc-for list="{{ games }}" as="g">
+      <button type="button" onClick="{{ g.pick }}" style="display: flex; align-items: center; gap: 14px; width: 100%; min-height: 74px; padding: 9px 14px 9px 10px; border: 1px solid #dfe5da; border-radius: 18px; background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer">
+        <span aria-hidden="true" style="flex: none; width: 42px; height: 56px; border-radius: 8px; background: {{ g.cover }}; color: var(--green-dark); display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: 700">{{ g.letter }}</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 17px; line-height: 1.25; font-weight: 700; color: var(--green-dark)">{{ g.name }}</span><span style="font-size: 14px; color: var(--muted)">{{ g.note }}</span></span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="margin-top: var(--push, auto); display: flex; flex-direction: column; border-top: 1px solid #dfe5da; padding-top: 8px">
+    <button type="button" style="min-height: 44px; border: 0; background: transparent; color: var(--green); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; text-align: left; padding: 0">Add a guide I’ve already got</button>
+    <button type="button" style="min-height: 44px; border: 0; background: transparent; color: var(--green); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; text-align: left; padding: 0">Make a TV episode guide</button>
+  </div>
+</div>
+</sc-if>
+<!-- ============ 2. THREE CHOICES (and: Steam not connected, no automatic one) ============ -->
+<sc-if value="{{ isChoose }}">
+<div class="screen" style="gap: 14px">
+  <button type="button" onClick="{{ goGuides }}" style="align-self: flex-start; min-height: 44px; margin: -8px 0 -6px; padding: 0; border: 0; background: transparent; color: var(--green); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">← Back</button>
+  <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px">
+    <div style="font-size: 15px; font-weight: 700; color: #4c6d59">{{ game }}</div>
+    <h1 style="margin: 0; font-size: 36px; line-height: 1.08; letter-spacing: -0.055em; font-weight: 700; color: var(--green-dark)">How do you want your guide?</h1>
+  </div>
+  <sc-if value="{{ hasAuto }}">
+    <button type="button" onClick="{{ goAsk }}" style="display: flex; gap: 14px; align-items: flex-start; width: 100%; box-sizing: border-box; padding: 17px 16px; border-radius: 20px; font: inherit; text-align: left; border: 2px solid var(--green); background: var(--sage-soft); cursor: pointer"><span style="flex: none; width: 44px; height: 44px; border-radius: 13px; background: var(--green); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--white)"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.6"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px"><span style="font-size: 20px; line-height: 1.2; font-weight: 700; color: var(--green-dark)">Automatic</span><span style="padding: 3px 9px; border-radius: 7px; background: var(--sand); color: #54431f; font-size: 13px; font-weight: 700">Recommended</span></span><span style="font-size: 15px; line-height: 1.42; color: #4b5a4f">Ticks your achievements for you, from Steam, RetroAchievements or a guide somebody’s made.</span></span></button>
+  </sc-if>
+  <sc-if value="{{ needSteam }}">
+    <div style="display: flex; gap: 14px; align-items: flex-start; width: 100%; box-sizing: border-box; padding: 17px 16px; border-radius: 20px; font: inherit; text-align: left; border: 2px solid var(--green); background: var(--sage-soft)"><span style="flex: none; width: 44px; height: 44px; border-radius: 13px; background: var(--green); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--white)"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.6"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px"><span style="font-size: 20px; line-height: 1.2; font-weight: 700; color: var(--green-dark)">Automatic</span><span style="padding: 3px 9px; border-radius: 7px; background: var(--sand); color: #54431f; font-size: 13px; font-weight: 700">Recommended</span></span><span style="font-size: 15px; line-height: 1.42; color: #4b5a4f">This one ticks itself from Steam. Connect Steam first, and it’s good to go.</span><button type="button" onClick="{{ connect }}" style="align-self: flex-start; min-height: 44px; margin-top: 7px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--green); color: var(--white); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Connect Steam</button></span></div>
+  </sc-if>
+  <sc-if value="{{ noAuto }}">
+    <div style="display: flex; gap: 14px; align-items: flex-start; width: 100%; box-sizing: border-box; padding: 17px 16px; border-radius: 20px; font: inherit; text-align: left; border: 1.5px dashed #c9cdbf; background: #f4f0e6"><span style="flex: none; width: 44px; height: 44px; border-radius: 13px; background: #e7e4d9; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#676d63" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.6"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px"><span style="font-size: 20px; line-height: 1.2; font-weight: 700; color: #5f655b">Automatic</span></span><span style="font-size: 15px; line-height: 1.42; color: #5f655b">Nobody’s made one for this game yet.</span><button type="button" style="align-self: flex-start; min-height: 44px; margin-bottom: -8px; padding: 0; border: 0; background: transparent; color: var(--green-dark); font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Want this game? Request it here</button></span></div>
+  </sc-if>
+  <button type="button" onClick="{{ goManual }}" style="display: flex; gap: 14px; align-items: flex-start; width: 100%; box-sizing: border-box; padding: 17px 16px; border-radius: 20px; font: inherit; text-align: left; border: 1.5px solid #cedbd0; background: var(--paper); cursor: pointer"><span style="flex: none; width: 44px; height: 44px; border-radius: 13px; background: var(--sage-soft); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--green)"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19z"/><path d="M14.5 6l3.5 3.5"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px"><span style="font-size: 20px; line-height: 1.2; font-weight: 700; color: var(--green-dark)">Manual</span></span><span style="font-size: 15px; line-height: 1.42; color: #4b5a4f">For games that don’t have automatic achievements yet. Built with or without AI.</span></span></button>
+  <button type="button" disabled style="display: flex; gap: 14px; align-items: flex-start; width: 100%; box-sizing: border-box; padding: 17px 16px; border-radius: 20px; font: inherit; text-align: left; border: 1.5px dashed #c9cdbf; background: #f4f0e6; cursor: default"><span style="flex: none; width: 44px; height: 44px; border-radius: 13px; background: #e7e4d9; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#676d63" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5L9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px"><span style="font-size: 20px; line-height: 1.2; font-weight: 700; color: #5f655b">Guide Mapping (Advanced)</span></span><span style="font-size: 15px; line-height: 1.42; color: #5f655b">This is a work in progress. It’ll be released soon!</span></span></button>
+</div>
+</sc-if>
+<!-- ============ 3. MANUAL (with and without a ready-made one) ============ -->
+<sc-if value="{{ isManual }}">
+<div class="screen" style="gap: 14px">
+  <button type="button" onClick="{{ goChoose }}" style="align-self: flex-start; min-height: 44px; margin: -8px 0 -6px; padding: 0; border: 0; background: transparent; color: var(--green); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">← Back</button>
+  <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px">
+    <div style="font-size: 15px; font-weight: 700; color: #4c6d59">{{ game }}</div>
+    <h1 style="margin: 0; font-size: 36px; line-height: 1.08; letter-spacing: -0.055em; font-weight: 700; color: var(--green-dark)">{{ manualTitle }}</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.45">You tick these ones off yourself.</p>
+  </div>
+  <sc-if value="{{ hasMade }}">
+    <button type="button" onClick="{{ goAsk }}" style="display: flex; gap: 14px; align-items: flex-start; width: 100%; box-sizing: border-box; padding: 17px 16px; border-radius: 20px; font: inherit; text-align: left; border: 2px solid var(--green); background: var(--sage-soft); cursor: pointer"><span style="flex: none; width: 44px; height: 44px; border-radius: 13px; background: var(--green); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--white)"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8.5h5M9 14.2l2.2 2.2 4-4.2"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px"><span style="font-size: 20px; line-height: 1.2; font-weight: 700; color: var(--green-dark)">Somebody’s already made one</span></span><span style="font-size: 15px; line-height: 1.42; color: #4b5a4f">Ready to use now. No building, no AI.</span></span></button>
+    <h2 style="margin: 12px 0 0; font-size: 18px; line-height: 1.25; font-weight: 700; color: var(--green-dark)">{{ ownTitle }}</h2>
+  </sc-if>
+  <button type="button" onClick="{{ goNoAi }}" style="display: flex; gap: 14px; align-items: flex-start; width: 100%; box-sizing: border-box; padding: 17px 16px; border-radius: 20px; font: inherit; text-align: left; border: 1.5px solid #cedbd0; background: var(--paper); cursor: pointer"><span style="flex: none; width: 44px; height: 44px; border-radius: 13px; background: var(--sage-soft); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--green)"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.8 8.8h.01M15.2 15.2h.01M15.2 8.8h.01M8.8 15.2h.01"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px"><span style="font-size: 20px; line-height: 1.2; font-weight: 700; color: var(--green-dark)">Without AI</span></span><span style="font-size: 15px; line-height: 1.42; color: #4b5a4f">Get dealt a guide, paste in a walkthrough, or write your own.</span></span></button>
+  <button type="button" onClick="{{ goWithAi }}" style="display: flex; gap: 14px; align-items: flex-start; width: 100%; box-sizing: border-box; padding: 17px 16px; border-radius: 20px; font: inherit; text-align: left; border: 1.5px solid #cedbd0; background: var(--paper); cursor: pointer"><span style="flex: none; width: 44px; height: 44px; border-radius: 13px; background: var(--sage-soft); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--green)"><path d="M12 3.5l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px"><span style="font-size: 20px; line-height: 1.2; font-weight: 700; color: var(--green-dark)">With AI</span></span><span style="font-size: 15px; line-height: 1.42; color: #4b5a4f">Your own AI looks the game up and builds it. Uses your own plan.</span></span></button>
+</div>
+</sc-if>
+<!-- ============ STAND-IN for the With AI and Without AI pages ============ -->
+<sc-if value="{{ isSoon }}">
+<div class="screen" style="gap: 14px; justify-content: center">
+  <h1 style="margin: 0; font-size: 36px; line-height: 1.08; letter-spacing: -0.055em; font-weight: 700; color: var(--green-dark)">{{ soonName }} goes here</h1>
+  <p style="margin: 0 0 14px; font-size: 17px; line-height: 1.5">Your own page, once you’ve worked on it.</p>
+  <button type="button" onClick="{{ goManual }}" style="flex: none; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: var(--green); color: var(--white); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">Back</button>
+</div>
+</sc-if>
+<!-- ============ 4. DARES ============ -->
+<sc-if value="{{ isAsk }}">
+<div class="screen" style="gap: 16px">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="font-size: 14px; font-weight: 700; color: #4c6d59">{{ ready }}</div>
+    <h1 style="margin: 0; font-size: 36px; line-height: 1.08; letter-spacing: -0.055em; font-weight: 700; color: var(--green-dark)">Fancy some dares with that?</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.45">Sealed, silly, and nothing to do with your score.</p>
+  </div>
+  <div style="flex: none; display: flex; justify-content: center"><svg width="208" height="92" viewBox="0 20 330 146" aria-hidden="true">
+      <g transform="rotate(-15 74 108)"><rect x="20" y="66" width="108" height="76" rx="9" stroke-width="3" style="fill: var(--sage); stroke: var(--green)"/><path d="M22 71 L74 110 L126 71" fill="none" stroke-width="3" stroke-linejoin="round" style="stroke: var(--green)"/></g>
+      <g transform="rotate(14 256 108)"><rect x="202" y="66" width="108" height="76" rx="9" stroke-width="3" style="fill: var(--pink); stroke: var(--green)"/><path d="M204 71 L256 110 L308 71" fill="none" stroke-width="3" stroke-linejoin="round" style="stroke: var(--green)"/></g>
+      <rect x="93" y="42" width="144" height="102" rx="11" stroke-width="3" style="fill: var(--sand); stroke: var(--green)"/>
+      <path d="M96 48 L165 102 L234 48" fill="none" stroke-width="3" stroke-linejoin="round" style="stroke: var(--green)"/>
+      <circle cx="165" cy="102" r="19" style="fill: var(--green)"/>
+      <text x="165" y="110" text-anchor="middle" font-family="Quicksand, sans-serif" font-size="23" font-weight="700" style="fill: var(--paper)">?</text>
+    </svg></div>
+  <div style="flex: none; display: flex; align-items: center; gap: 14px; padding: 13px 14px 13px 18px; background: var(--paper); border: 1px solid #dfe5da; border-radius: 18px">
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+      <div style="font-size: 18px; line-height: 1.25; font-weight: 700; color: var(--green-dark)">{{ gameKind }}</div>
+      <div style="font-size: 14px; line-height: 1.4; color: var(--muted)">{{ gameWhy }}</div>
+    </div>
+    <button type="button" onClick="{{ goChange }}" style="flex: none; min-height: 44px; padding: 0 14px; border: 1px solid #cedbd0; border-radius: 10px; background: var(--white); color: var(--green); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">No it isn’t</button>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="font-size: 18px; line-height: 1.25; font-weight: 700; color: var(--green-dark)">How often do you want ’em?</div>
+    <sc-for list="{{ often }}" as="o">
+      <button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 6px 14px; border: {{ o.border }}; border-radius: 13px; background: {{ o.bg }}; color: {{ o.ink }}; font: inherit; font-size: 15px; line-height: 1.2; font-weight: 700; text-align: left; cursor: pointer"><span>{{ o.name }}</span><span style="flex: none">{{ o.count }}</span></button>
+    </sc-for>
+    <div style="font-size: 14px; line-height: 1.4; color: var(--muted)">{{ gap }}</div>
+  </div>
+  <div style="margin-top: var(--push, auto); flex: none; display: flex; flex-direction: column; gap: 4px">
+    <button type="button" onClick="{{ goDealt }}" style="flex: none; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: var(--green); color: var(--white); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">{{ dealLabel }}</button>
+    <button type="button" onClick="{{ goNone }}" style="min-height: 44px; border: 0; background: transparent; color: var(--green); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">No dares, ta</button>
+  </div>
+</div>
+</sc-if>
+<!-- ============ 5. ONLY IF IT GUESSED THE GAME WRONG ============ -->
+<sc-if value="{{ isChange }}">
+<div class="screen" style="gap: 16px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 31px; line-height: 1.12; letter-spacing: -0.05em; font-weight: 700; color: var(--green-dark)">My mistake. What is it?</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.45">Tap the closest one.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{ groups }}" as="g">
+      <button type="button" onClick="{{ g.pick }}" aria-pressed="{{ g.on }}" style="min-height: 50px; padding: 6px 12px; border: {{ g.border }}; border-radius: 13px; background: {{ g.bg }}; color: {{ g.ink }}; font: inherit; font-size: 15px; line-height: 1.2; font-weight: 700; text-align: left; cursor: pointer">{{ g.name }}</button>
+    </sc-for>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 9px">
+    <div style="font-size: 15px; line-height: 1.4; color: var(--green-dark); font-weight: 700">{{ ask }}</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 7px">
+      <sc-for list="{{ kinds }}" as="k">
+        <button type="button" onClick="{{ k.pick }}" aria-pressed="{{ k.on }}" style="min-height: 44px; padding: 0 14px; border: {{ k.border }}; border-radius: 999px; background: {{ k.bg }}; color: {{ k.ink }}; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{ k.name }}</button>
+      </sc-for>
+    </div>
+  </div>
+  <button type="button" onClick="{{ goAsk }}" style="margin-top: var(--push, auto); flex: none; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: var(--green); color: var(--white); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">That’s the one</button>
+</div>
+</sc-if>
+<!-- ============ 6. DEALT ============ -->
+<sc-if value="{{ isDealt }}">
+<div class="screen" style="gap: 22px">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <h1 style="margin: 0; font-size: 38px; line-height: 1.08; letter-spacing: -0.055em; font-weight: 700; color: var(--green-dark)">{{ dealtTitle }}</h1>
+    <p style="margin: 0; font-size: 17px; line-height: 1.5">No peeking. {{ dealtWhen }}</p>
+  </div>
+  <div style="flex: none; display: flex; justify-content: center"><svg width="260" height="115" viewBox="0 20 330 146" aria-hidden="true">
+      <g transform="rotate(-15 74 108)"><rect x="20" y="66" width="108" height="76" rx="9" stroke-width="3" style="fill: var(--sage); stroke: var(--green)"/><path d="M22 71 L74 110 L126 71" fill="none" stroke-width="3" stroke-linejoin="round" style="stroke: var(--green)"/></g>
+      <g transform="rotate(14 256 108)"><rect x="202" y="66" width="108" height="76" rx="9" stroke-width="3" style="fill: var(--pink); stroke: var(--green)"/><path d="M204 71 L256 110 L308 71" fill="none" stroke-width="3" stroke-linejoin="round" style="stroke: var(--green)"/></g>
+      <rect x="93" y="42" width="144" height="102" rx="11" stroke-width="3" style="fill: var(--sand); stroke: var(--green)"/>
+      <path d="M96 48 L165 102 L234 48" fill="none" stroke-width="3" stroke-linejoin="round" style="stroke: var(--green)"/>
+      <circle cx="165" cy="102" r="19" style="fill: var(--green)"/>
+      <text x="165" y="110" text-anchor="middle" font-family="Quicksand, sans-serif" font-size="23" font-weight="700" style="fill: var(--paper)">?</text>
+    </svg></div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="font-size: 16px; font-weight: 700; color: var(--green-dark)">In the game, it looks like this</div>
+    <div style="padding: 20px; background: var(--green-dark); color: var(--paper); border-radius: 20px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 5px">
+        <div style="font-size: 14px; font-weight: 700; color: var(--sand)">New dare</div>
+        <div style="font-size: 25px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 700">Smiley</div>
+        <div style="font-size: 16px; line-height: 1.45">Draw a smiley face on a wall in bullet holes.</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 9px; font-size: 15px"><div style="display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 118px; box-sizing: border-box; padding: 5px 0; border-radius: 8px; background: var(--paper); color: var(--green-dark); font-size: 13px; font-weight: 700; text-align: center">Ctrl + Shift + E</span><span>I’ll do it</span></div><div style="display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 118px; box-sizing: border-box; padding: 5px 0; border-radius: 8px; background: var(--paper); color: var(--green-dark); font-size: 13px; font-weight: 700; text-align: center">Ctrl + Shift + R</span><span>Swap it, once</span></div><div style="display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 118px; box-sizing: border-box; padding: 5px 0; border-radius: 8px; background: var(--paper); color: var(--green-dark); font-size: 13px; font-weight: 700; text-align: center">Ctrl + Shift + T</span><span>Not this one</span></div></div>
+    </div>
+    <p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted)">Then it gets out of your way, and asks if you did it after the next objective. Your guide keeps count, like “4 of 7 dares done”.</p>
+  </div>
+  <button type="button" onClick="{{ goGuides }}" style="margin-top: var(--push, auto); flex: none; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: var(--green); color: var(--white); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">Take me to my guide</button>
+</div>
+</sc-if>
+<!-- ============ NO DARES ============ -->
+<sc-if value="{{ isNone }}">
+<div class="screen" style="gap: 14px; justify-content: center">
+  <h1 style="margin: 0; font-size: 38px; line-height: 1.08; letter-spacing: -0.055em; font-weight: 700; color: var(--green-dark)">Fair enough</h1>
+  <p style="margin: 0 0 14px; font-size: 17px; line-height: 1.5">Not a dare in sight. You can turn them on later, from your guide.</p>
+  <button type="button" onClick="{{ goAsk }}" style="flex: none; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: var(--green); color: var(--white); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">Actually, go on then</button>
+</div>
+</sc-if>
+<!-- ============ THE GAME'S OWN PAGE ============ -->
+<sc-if value="{{ isGame }}">
+<div class="screen" style="gap: 20px">
+  <div style="display: flex; gap: 18px; align-items: flex-end">
+    <div aria-hidden="true" style="flex: none; width: 124px; height: 174px; border-radius: 16px; background: var(--sage); color: var(--green-dark); display: flex; align-items: center; justify-content: center; font-size: 58px; font-weight: 700">C</div>
+    <div style="display: flex; flex-direction: column; gap: 6px; padding-bottom: 4px">
+      <h1 style="margin: 0; font-size: 36px; line-height: 1.08; letter-spacing: -0.055em; font-weight: 700; color: var(--green-dark); font-size: 32px">Call of Duty</h1>
+      <div style="font-size: 15px; line-height: 1.4; color: var(--muted)">PC, 2003<br>In progress</div>
+    </div>
+  </div>
+  <div style="padding: 20px; border-radius: 20px; background: var(--sage-soft); display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 5px">
+      <h2 style="margin: 0; font-size: 21px; line-height: 1.2; color: var(--green-dark)">No guide yet</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 1.45">There’s one that ticks itself for this game.</p>
+    </div>
+    <button type="button" onClick="{{ goChoose }}" style="flex: none; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: var(--green); color: var(--white); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">Add a guide</button>
+  </div>
+</div>
+</sc-if>
+</template>
+<script>
+// A few lines so the page runs by itself. Nothing here needs copying.
+class DCLogic { constructor(p) { this.props = p || {}; } setState(s) { Object.assign(this.state, s); draw(); } }
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'guides', at: 0, group: 0, kind: null, told: false, often: 1, soon: '', steamOn: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const all = [
+      ['Shooting', ['Light gun', 'Shoot ’em up', 'Online', 'Immersive sim']],
+      ['Fighting or sneaking', ['Beat ’em up', 'Wrestling or boxing', 'Stealth', 'Commandos sort']],
+      ['Exploring and RPGs', ['Open world', 'Japanese RPG', 'Soulslike', 'Dungeons', 'Creatures', 'Online RPG']],
+      ['Jumping about', ['Metroidvania', 'Roguelike']],
+      ['Scary or surviving', ['Horror', 'Survival', 'Minecraft sort']],
+      ['Stories and puzzles', ['Point and click', 'Visual novel', 'Puzzles', 'Matching', 'Just walking']],
+      ['Building and looking after', ['Zoo or theme park', 'City', 'Business', 'Farm', 'Pets', 'Playing God', 'Everyday life']],
+      ['Driving or flying', ['Karts', 'Car combat', 'Lorries and trains', 'Planes and space']],
+      ['Strategy', ['Taking turns', 'Commandos sort', 'Empires', 'Tower defence']],
+      ['Sport', ['Football', 'Golf', 'Skating', 'Wrestling or boxing', 'Team sports', 'Manager', 'Pub sports']],
+      ['Cards, music or party', ['Cards', 'Music', 'Party or quiz', 'Arcade', 'Idle']],
+      ['No idea', []]
+    ];
+    const look = (on) => on
+      ? { bg: 'var(--green)', ink: 'var(--white)', border: '1.5px solid var(--green)' }
+      : { bg: 'var(--paper)', ink: 'var(--ink)', border: '1.5px solid #d5dfd3' };
+    const list = [
+      { name: 'Call of Duty', letter: 'C', cover: 'var(--sage)', auto: true, note: 'One’s ready that ticks itself', is: 'It’s a shooter', group: 0, objectives: 107 },
+      { name: 'Planet Zoo 2', letter: 'P', cover: 'var(--pink)', steam: true, note: 'Ticks itself, once Steam’s connected', is: 'It’s a zoo builder', group: 6, objectives: 60 },
+      { name: 'Commandos 3', letter: 'C', cover: 'var(--sand)', made: true, note: 'One’s ready that you tick yourself', is: 'It’s real-time tactics', group: 8, objectives: 80 },
+      { name: '007: Agent Under Fire', letter: '0', cover: '#dfe5da', note: 'Nobody’s made one yet', is: 'It’s a shooter', group: 0, objectives: 40 }
+    ];
+    const game = list[s.at];
+    const auto = !!game.auto || (!!game.steam && s.steamOn);
+    const objectives = game.objectives;
+    // one dare for every so many objectives, never fewer than the first number or more than the second
+    const rates = [['Regular, keep things fresh', 8, 3, 25], ['Every now and then', 15, 2, 12], ['Rarely', 30, 1, 6]];
+    const count = ([, every, low, high]) => Math.max(low, Math.min(high, Math.round(objectives / every)));
+    const n = count(rates[s.often]);
+    const words = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+    const kinds = all[s.group][1];
+    const go = (screen) => () => this.setState({ screen });
+    return {
+      isAsk: s.screen === 'ask', isChange: s.screen === 'change', isDealt: s.screen === 'dealt', isNone: s.screen === 'none', isGuides: s.screen === 'guides', isGame: s.screen === 'game', isChoose: s.screen === 'choose', isManual: s.screen === 'manual', isSoon: s.screen === 'soon',
+      games: list.map((g, i) => ({ ...g, pick: () => this.setState({ at: i, screen: 'choose', group: g.group, kind: null, told: false }) })),
+      game: game.name, hasAuto: auto, needSteam: !!game.steam && !auto, noAuto: !auto && !game.steam, hasMade: !!game.made, connect: () => this.setState({ steamOn: true }), ownTitle: game.made ? 'Or make your own' : 'Make your own', manualTitle: game.made ? 'There’s one ready' : 'With AI, or without?', ready: `Your ${game.name} guide’s ready`,
+      goGuides: go('guides'), goChoose: go('choose'), goManual: go('manual'), goNoAi: () => this.setState({ screen: 'soon', soon: 'Without AI' }), goWithAi: () => this.setState({ screen: 'soon', soon: 'With AI' }), soonName: s.soon,
+      goAsk: () => this.setState({ screen: 'ask', told: s.told || s.screen === 'change' }), goChange: go('change'), goDealt: go('dealt'), goNone: go('none'),
+      gameKind: s.told ? (s.group === 11 ? 'Could be anything' : (s.kind || all[s.group][0])) : game.is,
+      gameWhy: s.told ? 'Because you said so' : 'Wikipedia says so',
+      often: rates.map((r, i) => ({ name: r[0], count: count(r) === 1 ? '1 dare' : `${count(r)} dares`, on: i === s.often, ...look(i === s.often), pick: () => this.setState({ often: i }) })),
+      gap: n === 1 ? `${objectives} objectives, so just the one, somewhere in the middle.` : `${objectives} objectives, so about one every ${Math.round(objectives / n)}.`,
+      dealLabel: n === 1 ? 'Go on then, deal me one' : `Go on then, deal me ${n}`,
+      dealtTitle: `${words[n] || n} ${n === 1 ? 'dare' : 'dares'}, sealed`,
+      dealtWhen: 'They turn up as you finish objectives, one at a time.',
+      groups: all.map(([name], i) => ({ name, on: i === s.group, ...look(i === s.group), pick: () => this.setState({ group: i, kind: null }) })),
+      kinds: kinds.map((name) => ({ name, on: name === s.kind, ...look(name === s.kind), pick: () => this.setState({ kind: s.kind === name ? null : name }) })),
+      ask: kinds.length ? 'Any of these? Skip it if not.' : 'No bother. You’ll get ones that work in anything.'
+    };
+  }
+}
+const start = new URLSearchParams(location.search), app = new Component({}), box = document.getElementById('app');
+if (start.get('game')) app.state.at = Number(start.get('game'));
+if (start.get('group')) app.state.group = Number(start.get('group'));
+if (start.get('screen')) app.state.screen = start.get('screen');
+const look = (path, at) => path === 'true' ? true : path === 'false' ? false : path.split('.').reduce((o, k) => o?.[k], at);
+const HOLE = /\{\{ ([\w.]+) \}\}/g;
+function fill(from, to, at) {
+  for (const n of from.childNodes) {
+    if (n.nodeType === 3) { to.append(n.data.replace(HOLE, (_, p) => look(p, at) ?? '')); continue; }
+    if (n.nodeType !== 1) continue;
+    const name = n.localName, held = n.getAttribute(name === 'sc-for' ? 'list' : 'value')?.replace(HOLE, '$1');
+    if (name === 'sc-if') { if (look(held, at)) fill(n, to, at); continue; }
+    if (name === 'sc-for') { for (const x of look(held, at)) fill(n, to, { ...at, [n.getAttribute('as')]: x }); continue; }
+    const el = n.cloneNode(false);
+    for (const a of [...el.attributes]) {
+      if (a.name === 'onclick') { el.removeAttribute('onclick'); el.addEventListener('click', look(a.value.replace(HOLE, '$1'), at)); }
+      else if (HOLE.test(a.value)) { HOLE.lastIndex = 0; el.setAttribute(a.name, a.value.replace(HOLE, (_, p) => look(p, at) ?? '')); }
+      HOLE.lastIndex = 0;
+    }
+    to.append(el); fill(n, el, at);
+  }
+}
+function draw() { const f = document.createDocumentFragment(); fill(document.getElementById('screens').content, f, app.renderVals()); box.replaceChildren(f); }
+draw();
+</script>
+</body>
+</html>
