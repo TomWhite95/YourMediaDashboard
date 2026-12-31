@@ -14,6 +14,7 @@ Guides to add to your dashboard. The easy way: open **Guides** in your dashboard
 | [The Beast Inside](the-beast-inside-tracker.html) | PC (Steam) | Offline | Creator's Vision | No. The game has none. | Custom | Yes, built in |
 | [Bionic Commando](bionic-commando-tracker.html) | PC, the 2009 game | Offline | Creator's Vision | No. The game has none. | Custom | Yes, built in |
 | [Bloodstained: Ritual of the Night](bloodstained-ritual-of-the-night-tracker.html) | PC | Offline | Creator's Vision | Yes: IGA's Back Pack and Classic II: Dominique's Curse. | Custom | Yes, built in |
+| [Call of Duty (2003)](call-of-duty-2003-tracker.html) | PC (Steam) | Offline | Creator's Vision | No. United Offensive isn't part of it. | Custom. 78 of 87 tick themselves: the campaign, except the very last objective | No |
 | [Call of Duty: Black Ops II](call-of-duty-black-ops-2-tracker.html) | PC (Steam) | Offline | Creator's Vision | Yes: Nuketown Zombies, Revolution, Uprising, Vengeance and Apocalypse. | Custom | No |
 | [Commandos 3: Destination Berlin](../dashboard/samples/commandos-3-tracker.html) | PC, the original 2003 release | Offline | Creator's Vision | No. The game has none. | Custom | No |
 | [Descenders](descenders-tracker.html) | PC | Offline | Creator's Vision | No. Its only DLC is a soundtrack. | Custom | Yes, built in |

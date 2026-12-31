@@ -1,6 +1,6 @@
 # Automatic guides
 
-An automatic guide ticks itself while you play, by reading your game's save. It needs version 5.0 or newer of the dashboard. **This is experimental, so download a backup first.** [How it works, and how to turn it on](GUIDES.md#guides-that-tick-themselves-experimental).
+An automatic guide ticks itself while you play, by reading your game's save. It needs version 5.0 or newer of the dashboard, and some guides need a later one. Each guide's page says which. **This is experimental, so download a backup first.** [How it works, and how to turn it on](GUIDES.md#guides-that-tick-themselves-experimental).
 
 **[See all the automatic guides](https://github.com/TomWhite95/YourMediaDashboard/issues?q=is%3Aissue+label%3Aguide-automatic)**
 
