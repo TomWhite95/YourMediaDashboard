@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up: achievement pop-up</title>
+<style>
+/* ---- The pop-up. --game is the guide's own colour, --game-light a paler one of it. ---- */
+.pop { --game: #dd4f77; --game-light: #ffb3c5; --game-text: #ff9db6;
+  display: flex; align-items: center; gap: 26px; box-sizing: border-box; width: min(648px, 100%); min-height: 156px; padding: 22px 28px 22px 26px;
+  border: 1px solid #3b3540; border-radius: 30px; background: #18151b; color: #f6f2f4; box-shadow: 0 18px 44px rgba(5, 4, 12, .5);
+  font-family: Inter, 'Segoe UI', sans-serif; transition: opacity .35s ease, transform .5s cubic-bezier(.2, .9, .25, 1) }
+.pop.away { opacity: 0; transform: translateY(40px) }
+
+/* the icon, with the ring round it */
+.pop-icon { position: relative; flex: none; width: 108px; height: 108px }
+.pop-icon > svg.ring { position: absolute; inset: 0; overflow: visible; fill: none; stroke-width: 6; stroke-linecap: round }
+.pop-icon > .art { position: absolute; inset: 14px; border-radius: 20px; overflow: hidden }
+.ring .rail { stroke: #3a343d }
+.ring .had { stroke: var(--game); stroke-dasharray: var(--before) 1000 }
+.ring .new { stroke: var(--game-light); stroke-dasharray: var(--before) 1000; opacity: 0; transition: stroke-dasharray 1.1s cubic-bezier(.2, .7, .2, 1), opacity .3s ease }
+.pop.then .ring .new { stroke-dasharray: var(--after) 1000; opacity: 1 }
+
+/* the words: both steps sit in the same place, and one fades into the other */
+.pop-words { flex: 1; min-width: 0; display: grid }
+.pop-words > div { grid-area: 1 / 1; align-self: center; display: flex; flex-direction: column; transition: opacity .35s ease, transform .35s ease }
+.pop .first { gap: 6px } .pop .joke { gap: 9px; opacity: 0; transform: translateY(10px) }
+.pop.then .first { opacity: 0; transform: translateY(-10px) } .pop.then .joke { opacity: 1; transform: none }
+.pop-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 16px; font-weight: 500; color: #c6bdc6 }
+.pop-top b { font-size: 21px; color: var(--game-text); white-space: nowrap }
+.pop-name { font-size: 27px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em }
+.pop-how { font-size: 18px; line-height: 1.35; color: #ddd5db }
+.pop-line { font-size: 18px; line-height: 1.42; font-style: italic }
+.pop-score { font-size: 16px; color: #c6bdc6 } .pop-score b { color: var(--game-text) }
+@media (max-width: 520px) {
+  .pop { gap: 15px; padding: 16px 18px 16px 16px; min-height: 0; border-radius: 24px }
+  .pop-icon { width: 72px; height: 72px } .pop-icon > .art { inset: 10px; width: 52px; height: 52px; border-radius: 13px } .pop-icon > svg.ring { stroke-width: 7 }
+  .pop-top { font-size: 14px } .pop-top b { font-size: 17px } .pop-name { font-size: 19px } .pop-how, .pop-line { font-size: 15px } .pop-score { font-size: 14px }
+}
+@media (prefers-reduced-motion: reduce) { .pop, .pop * { transition: none !important } }
+
+/* ---- Only for this page ---- */
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; padding: 24px; box-sizing: border-box; background: #23264a }
+button[hidden] { display: none }
+button { min-height: 48px; padding: 0 26px; border: 0; border-radius: 13px; background: #dd4f77; color: #160a0f; font: 700 17px Inter, 'Segoe UI', sans-serif; cursor: pointer }
+</style>
+</head>
+<body>
+<div class="pop" role="status" style="--before: 457; --after: 482">
+  <div class="pop-icon">
+    <!-- 1000 = the whole way round, so the score goes straight in -->
+    <svg class="ring" viewBox="0 0 108 108" aria-hidden="true">
+      <path class="rail" d="M54 4H76A28 28 0 0 1 104 32V76A28 28 0 0 1 76 104H32A28 28 0 0 1 4 76V32A28 28 0 0 1 32 4Z"/>
+      <path class="new" pathLength="1000" d="M54 4H76A28 28 0 0 1 104 32V76A28 28 0 0 1 76 104H32A28 28 0 0 1 4 76V32A28 28 0 0 1 32 4Z"/>
+      <path class="had" pathLength="1000" d="M54 4H76A28 28 0 0 1 104 32V76A28 28 0 0 1 76 104H32A28 28 0 0 1 4 76V32A28 28 0 0 1 32 4Z"/>
+    </svg>
+    <!-- the achievement's own icon goes here. This crow is only a copy -->
+    <svg class="art" viewBox="0 0 80 80" width="80" height="80" aria-hidden="true"><rect width="80" height="80" fill="#5a6c96"/><circle cx="38" cy="33" r="26" fill="#ffba3f"/><path d="M14 53C14 34 26 22 42 23C52 24 57 30 59 35L71 39L58 43C55 54 46 60 37 60L25 71L22 63Z" fill="#10202c"/><circle cx="49" cy="34" r="3" fill="#fff"/><path d="M68 40V53" stroke="#f5e9d5" stroke-width="2" stroke-linecap="round"/><circle cx="68" cy="57" r="5" fill="#ff7d97"/></svg>
+  </div>
+  <div class="pop-words">
+    <div class="first">
+      <div class="pop-top"><span>Achievement unlocked</span><b>+25 G</b></div>
+      <div class="pop-name">Something to Crow About</div>
+      <div class="pop-how">Defeat the Crow</div>
+    </div>
+    <div class="joke">
+      <div class="pop-line">That shiny thing was never the bird’s to keep. Beak shut, feathers everywhere, and you did not even have to climb a tree.</div>
+      <div class="pop-score"><b>482</b> of 1,000 G</div>
+    </div>
+  </div>
+</div>
+<button type="button">Play it again</button>
+<script>
+const FIRST = 3200, JOKE = 6000;                 // how long each step stays, in milliseconds
+const pop = document.querySelector('.pop'), score = pop.querySelector('.pop-score b');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let waiting = [];
+const later = (ms, what) => waiting.push(setTimeout(what, ms));
+function show(before, after) {
+  waiting.forEach(clearTimeout); waiting = [];
+  pop.classList.remove('then'); pop.classList.add('away'); score.textContent = before;
+  later(500, () => pop.classList.remove('away'));
+  later(500 + FIRST, () => {
+    pop.classList.add('then');
+    if (still.matches) { score.textContent = after; return; }
+    const from = performance.now();              // the number counts up along with the ring
+    (function tick(now) {
+      const part = Math.min(1, Math.max(0, (now - from) / 1000));
+      score.textContent = Math.round(before + (after - before) * part);
+      if (part < 1 && pop.classList.contains('then')) requestAnimationFrame(tick);
+    })(from);
+  });
+  later(500 + FIRST + JOKE, () => pop.classList.add('away'));
+}
+document.querySelector('button').onclick = () => show(457, 482);
+const at = new URLSearchParams(location.search).get('step');   // ?step=1 or ?step=2 holds it still
+if (location.search) document.querySelector('button').hidden = true;
+if (at === '2') pop.classList.add('then'); else if (!at) show(457, 482);
+</script>
+</body>
+</html>
