@@ -3,6 +3,7 @@
 A design to build from. **Nothing in the app has changed on this branch.** It only adds this folder.
 
 - **[mock-up.html](mock-up.html)**: download it and open it in a browser. Every button works. It uses the dashboard's own colour names, so the styles can be copied across.
+- **[dares-pack-1.txt](dares-pack-1.txt)**: the dares.
 - **[screens](screens)**: a picture of every screen, at phone size. Two are at computer size as well.
 
 To open one screen by itself, add `?screen=choose&game=1` to the address. Screens: `guides`, `game`, `choose`, `manual`, `ask`, `change`, `dealt`, `none`. Games: 0 Call of Duty, 1 Planet Zoo 2, 2 Commandos 3, 3 007: Agent Under Fire.
@@ -59,7 +60,7 @@ They're on the Guides page today and need to stay:
 
 **No points.** Dares never touch the Gamerscore, the dashboard's scores or championships. The guide keeps its own count, like "4 of 7 dares done".
 
-**Which dares:** Tom has the list as a text file, which isn't on GitHub. The top of the file explains it. Leave out a dare that needs something the game hasn't got, and don't deal one somebody has had until they've been through the rest.
+**Which dares:** [dares-pack-1.txt](dares-pack-1.txt), 3,148 of them for 59 kinds of game. The top of the file explains it. The two labels on the end of each line and the `wiki:` tags are new, so `packs.py` doesn't read them yet. Leave out a dare that needs something the game hasn't got, and don't deal one somebody has had until they've been through the rest.
 
 ## The 12 boxes
 
@@ -99,4 +100,4 @@ One column, about 620 pixels wide, as in the two computer pictures. Use the dash
 - [ ] Guide Mapping can't be pressed, or reached with the keyboard
 - [ ] Saying no to dares leaves the guide exactly as it is today
 - [ ] It works on a phone, in dark mode, and with the keyboard
-- [ ] This folder is deleted before it goes out
+- [ ] The dares file has moved to where the app keeps its decks, and the rest of this folder is deleted before it goes out
