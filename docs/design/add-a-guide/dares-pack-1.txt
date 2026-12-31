@@ -1,5 +1,5 @@
 # YOUR MEDIA DASHBOARD: DARES
-# 3148 sealed dares, one of which pops up after an objective. Delete any line that doesn't make you laugh.
+# 3166 sealed dares, one of which pops up after an objective. Delete any line that doesn't make you laugh.
 #
 # HOW A SECTION STARTS
 #   == key | Name | in: the bigger groups it belongs to | wiki: the genres on Wikipedia that lead here
@@ -12,6 +12,7 @@
 #   now = seconds.  short = a few minutes.  next = until the next objective, or the next time it comes up
 #   needs = what the game must have, separated by commas. A dash means nothing special.
 #   Leave a dare out when the game hasn't got it.
+#   fullpitch = proper full-size football, with corners, throw-ins and two halves.  street = walls to bounce it off, and tricks.
 #
 # House rules: never real money, never at somebody else's expense online, and nothing that wrecks a save.
 
@@ -1695,7 +1696,7 @@ c1 Worst Player's Big Day :: Get your worst player to score, or as near as he'll
 c1 Nemesis Kit :: Play against whoever you can't stand | next | match
 c1 David, Meet Goliath :: Pick a side much worse than the other one | next | match
 c1 Small Town Pride :: Pick the smallest club, country or player you can | next | match
-c1 Hot Dog Stand :: Get an actual snack at half-time | next | match
+c1 Hot Dog Stand :: Get an actual snack at the next break | next | match
 c1 Half-Time Oranges :: Eat fruit at the next break. Any fruit | next | match
 c1 Physio! :: Rub the bit of you that's stiff, and carry on | now | -
 c1 Magic Sponge :: Blow on your hands before the next big moment. It works | next | -
@@ -2814,37 +2815,55 @@ c1 Row Z :: Boot the ball as far as you can, for safety | next | match
 c1 Tippy Tappy :: Do ten passes in a row before you go forward | next | match
 c1 Hoof :: Launch it long three times in a row | next | match
 c1 Nutmeg Attempt :: Try to put it through somebody's legs | next | match
-c1 Panenka :: Chip the next penalty. You know you want to | next | match
-c1 Straight Down the Middle :: Put the next penalty right down the middle | next | match
-c1 Bad Corner :: Take the next corner in the worst way you can | next | match
-c1 Corner Routine :: Announce your corner routine, then do something else | next | match
+c1 Panenka :: Chip the next penalty. You know you want to | next | match, fullpitch
+c1 Straight Down the Middle :: Put the next penalty right down the middle | next | match, fullpitch
+c1 Bad Corner :: Take the next corner in the worst way you can | next | match, fullpitch
+c1 Corner Routine :: Announce your corner routine, then do something else | next | match, fullpitch
 c1 Header Only :: Try to score your next one with a head | next | match
 c1 Wrong-Footed :: Make your star man use his other foot | next | match
 c1 Defender's Dream :: Let a defender have a shot | next | match
-c1 Keeper Comes Up :: Send everybody forward for the last corner | next | match
-c1 Throw-In Expert :: Take every throw-in short for a whole match | next | match
-c1 Long Throw Merchant :: Take every throw-in as long as you can for a whole match | next | match
+c1 Keeper Comes Up :: Send everybody forward for the last corner | next | match, fullpitch
+c1 Throw-In Expert :: Take every throw-in short for a whole match | next | match, fullpitch
+c1 Long Throw Merchant :: Take every throw-in as long as you can for a whole match | next | match, fullpitch
 c1 Shhh :: Do the finger on the lips celebration, in real life | next | match
 c1 Knee Slide, Seated :: Do a knee slide celebration without leaving your chair | next | match
 c1 Badge Kisser :: Kiss an imaginary badge, then sign for somebody else | next | match
-c1 Four Four Bloody Two :: Play the next match in the most old-fashioned line-up going | next | match, team
+c1 Four Four Bloody Two :: Play the next match in the most old-fashioned line-up going | next | match, team, fullpitch
 c1 All Strikers :: Fill the team with attackers for a friendly | next | match, team
 c1 Bus Parker :: Put everybody behind the ball for five minutes of the match | next | match
 c1 Derby Day :: Treat the next match like a local derby. Hate them | next | match
-c1 Rainy Tuesday :: Turn the weather as grim as it goes and love it | next | match
+c1 Rainy Tuesday :: Turn the weather as grim as it goes and love it | next | match, fullpitch
 c1 Scarf Up :: Hold up a real scarf, towel or jumper before kick-off | next | match
-c1 Pie at Half-Time :: Get a snack in before the second half | next | match
-c1 Offside, Surely :: Appeal for offside even when it's you | next | match
+c1 Pie at Half-Time :: Get a snack in before the second half | next | match, fullpitch
+c1 Offside, Surely :: Appeal for offside even when it's you | next | match, fullpitch
 c1 Dive School :: Clutch your ankle and demand a penalty | next | match
 c1 Squad Number :: Say what number you'd wear, and defend it | now | -
 c1 Transfer Deadline :: Stand by a window with a yellow tie, or a banana, and report | now | -
 c1 Clean Sheet Party :: Celebrate a nil as if it's a goal | next | match
 c1 Own Goal Etiquette :: Put your hand up and own the next mistake | next | match
-c1 Fergie Time :: Add your own injury time, out loud | next | match
+c1 Fergie Time :: Add your own injury time, out loud | next | match, fullpitch
 c1 Keeper's Kit :: Judge both goalkeepers' shirts | now | match
 c1 Captain's Speech :: Give the huddle speech before kick-off. Swear once | next | match
-c1 Worldie or Nothing :: Only shoot from outside the box for a whole half | next | match
+c1 Worldie or Nothing :: Only shoot from outside the box for a whole half | next | match, fullpitch
 c1 Unsung Full-Back :: Pick the most boring player and tell us how good he is | next | match
+c1 Same Bloke Twice :: Humiliate the same defender twice in a row | next | match
+c1 Ugly Winner :: Win it with the ugliest goal you can manage | next | match
+c1 My Mate the Wall :: Play a one-two with the wall. It's your best player | next | match, street
+c1 Off the Bricks :: Bounce one off a wall and in | next | match, street
+c1 Trick Tax :: Do a trick before every single pass for one minute | short | match, street
+c1 No Showing Off :: Win one without a single trick | next | match, street
+c1 Only Showing Off :: Nothing but tricks for one minute. Goals are for other people | short | match, street
+c1 Wasted Genius :: Do your very best move miles from goal, for nobody | next | match, street
+c1 Jumpers for Goalposts :: Commentate as if it's the park, it's getting dark, and your tea's ready | now | match
+c1 Next Goal Wins :: Shout it, whatever the score is, and play like it | next | match
+c1 It's My Ball :: Threaten to take your ball home after the next goal you let in | next | match
+c1 Walk It In :: Stroll it over the line instead of shooting | next | match
+c1 Round the Keeper :: Go round the keeper when you could've just shot | next | match
+c1 Mind the Windows :: Say sorry to the neighbours every time you boot it for one minute | short | match
+c1 Not Angry, Just Disappointed :: Score, then look as if you've had bad news | next | match
+c1 Lost Property Box :: Put together the worst outfit on offer | next | match, clothes
+c1 Little Man, Massive Ego :: Make your smallest player the star of the match | next | match, team
+c1 Backheel or Bust :: Score, pass or clear one with a backheel | next | match
 
 == golf | Golf | in: sport | wiki: golf video game, golf
 c1 Fore! :: Shout it before every shot for one hole | short | -

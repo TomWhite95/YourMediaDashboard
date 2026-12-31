@@ -66,7 +66,9 @@ They're on the Guides page today and need to stay:
 
 **No points.** Dares never touch the Gamerscore, the dashboard's scores or championships. The guide keeps its own count, like "4 of 7 dares done".
 
-**Which dares:** [dares-pack-1.txt](dares-pack-1.txt), 3,148 of them for 59 kinds of game. The top of the file explains it. The two labels on the end of each line and the `wiki:` tags are new, so `packs.py` doesn't read them yet. Leave out a dare that needs something the game hasn't got, and don't deal one somebody has had until they've been through the rest.
+**Which dares:** [dares-pack-1.txt](dares-pack-1.txt), 3,166 of them for 59 kinds of game. The top of the file explains it. The two labels on the end of each line and the `wiki:` tags are new, so `packs.py` doesn't read them yet. Leave out a dare that needs something the game hasn't got, and don't deal one somebody has had until they've been through the rest.
+
+**Football comes in two sorts.** A dare labelled `fullpitch` needs corners, throw-ins or two halves, and one labelled `street` needs walls and tricks. If the genre or the first lines on Wikipedia say street, indoor, five-a-side or futsal, leave out `fullpitch`. Otherwise leave out `street`. FIFA Street 2 is a good one to test.
 
 ## The 12 boxes
 
