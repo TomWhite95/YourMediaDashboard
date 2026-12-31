@@ -58,7 +58,7 @@ Then, for an automatic guide:
    - `guide` puts it in the dashboard's list.
    - `guide-verified` means the project's owner has checked it. Without it, the dashboard won't let it read a save.
    - `guide-automatic` puts it in the list of automatic guides.
-3. Add a line for it to the table on the [main guides page](https://github.com/TomWhite95/YourMediaDashboard/issues/1). The guide that ticks the most by itself goes first. **Ticks itself** says in bold what it covers, and then how much, such as "**The main game, but not the expansion.** 66% (65 of 99)". The percentage counts extras and expansions too, so on its own it can make a guide look worse than it is. **Still by hand** says what's left, and then the ticks. **Achievements** says Custom, Steam, RetroAchievements or Blended, the same as its labels.
+3. Add a line for it to the table on the [main guides page](https://github.com/TomWhite95/YourMediaDashboard/issues/1). The guide that ticks the most by itself goes first. **Ticks itself** says in bold what it covers, and then how much, such as "**The main game, but not the expansion.** 66% (65 of 99)". The percentage counts extras and expansions too, so on its own it can make a guide look worse than it is. **Still by hand** says what's left, without counting it. **Achievements** says Custom, Steam, RetroAchievements or Blended, the same as its labels.
 
 ```
 | Online or offline | Achievements | Controller support |
@@ -78,7 +78,7 @@ Then, for an automatic guide:
 | **Other versions** | Not tested: GOG, Epic |
 | **Program it needs** | Game.exe |
 | **Ticks itself** | 150 of 194 achievements: the whole main story, but not the DLC |
-| **Still by hand** | 12 ticks: all the collectibles, and "Photo Finish". They unlock the last 44 achievements |
+| **Still by hand** | All the collectibles, and "Photo Finish" |
 | **When it ticks** | After the game saves, at each checkpoint |
 | **Saves you already have** | Work. What you've done is ticked when you turn it on |
 | **More than one save** | It uses the newest |
@@ -92,7 +92,7 @@ From version 5.0.2, the dashboard shows this table in its guide search, and peop
 
 For **Ticks itself**, put the numbers first and then what they cover. Say it in the first paragraph of the page too, in one short sentence, because that's what the dashboard shows as the guide's description. It cuts that off after 300 characters.
 
-For **Still by hand**, count the ticks, not the achievements. One tick can unlock several achievements, or it can take several to unlock one.
+For **Still by hand**, say what's left in a few words. Don't count the ticks or the achievements: **Ticks itself** already gives the numbers.
 
 For the exact version, give the store, the edition and the version number. The number is usually on the game's title screen. If it isn't, right-click the game's `.exe` and look under **Properties → Details**.
 
