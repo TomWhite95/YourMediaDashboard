@@ -6,7 +6,7 @@ A design to build from. **Nothing in the app has changed on this branch.** It on
 - **[dares-pack-1.txt](dares-pack-1.txt)**: the dares.
 - **[screens](screens)**: a picture of every screen, at phone size. Two are at computer size as well.
 
-To open one screen by itself, add `?screen=choose&game=1` to the address. Screens: `guides`, `game`, `choose`, `manual`, `ask`, `change`, `dealt`, `none`. Games: 0 Call of Duty, 1 Planet Zoo 2, 2 Commandos 3, 3 007: Agent Under Fire, 4 The Purring Quest, 5 a game nobody's heard of.
+To open one screen by itself, add `?screen=choose&game=1` to the address, and `&ai=1` for a guide an AI built. Screens: `guides`, `game`, `choose`, `manual`, `ask`, `change`, `dealt`, `none`. Games: 0 Call of Duty, 1 Planet Zoo 2, 2 Commandos 3, 3 007: Agent Under Fire, 4 The Purring Quest, 5 a game nobody's heard of.
 
 ## How it goes
 
@@ -26,7 +26,7 @@ To open one screen by itself, add `?screen=choose&game=1` to the address. Screen
 | **Manual** | Always | Goes to the Manual page |
 | **Guide Mapping (Advanced)** | Always greyed out for now | Nothing. **Don't link it up yet** |
 
-**Manual page:** "Somebody's already made one" only shows when there's a shared guide for the game that you tick by hand. Without one, the page is only With AI and Without AI. Those two go to the pages there are now (`make` and `build`), with the game filled in. Tom is redesigning both.
+**Manual page:** "Somebody's already made one" only shows when there's a shared guide for the game that you tick by hand. Without one, the page is only With AI and Without AI. Those two go to the pages there are now (`make` and `build`), with the game filled in. Tom is redesigning both. When the guide's built, both go on to the dares.
 
 ## Keep these
 
@@ -66,9 +66,81 @@ They're on the Guides page today and need to stay:
 
 **No points.** Dares never touch the Gamerscore, the dashboard's scores or championships. The guide keeps its own count, like "4 of 7 dares done".
 
-**Which dares:** [dares-pack-1.txt](dares-pack-1.txt), 3,166 of them for 59 kinds of game. The top of the file explains it. The two labels on the end of each line and the `wiki:` tags are new, so `packs.py` doesn't read them yet. Leave out a dare that needs something the game hasn't got, and don't deal one somebody has had until they've been through the rest.
+**Which dares:** see [Where the dares come from](#where-the-dares-come-from). The pack is [dares-pack-1.txt](dares-pack-1.txt), 3,166 of them for 59 kinds of game. The top of the file explains it. The two labels on the end of each line and the `wiki:` tags are new, so `packs.py` doesn't read them yet. Leave out a dare that needs something the game hasn't got, and don't deal one somebody has had until they've been through the rest.
 
 **Football comes in two sorts.** A dare labelled `fullpitch` needs corners, throw-ins or two halves, and one labelled `street` needs walls and tricks. If the genre or the first lines on Wikipedia say street, indoor, five-a-side or futsal, leave out `fullpitch`. Otherwise leave out `street`. FIFA Street 2 is a good one to test.
+
+## Where the dares come from
+
+```mermaid
+flowchart TD
+  A[Guide is ready] --> B{Did an AI build it?}
+  B -->|No| C[Work out the kind of game]
+  C --> D[Deal at random from the pack]
+  B -->|Yes| E{Did it bring dares that pass the checks?}
+  E -->|Yes| F[Use the ones it picked]
+  E -->|No, or not enough| C
+```
+
+| Guide | Dares |
+| --- | --- |
+| Automatic, from Steam or RetroAchievements | Dealt from the pack |
+| Somebody's already made one | Its own, if it has them. If not, dealt from the pack |
+| Without AI | Dealt from the pack |
+| **With AI** | **Picked from the pack by the AI, for that game. It writes a new one only when nothing in the pack fits** |
+
+The dashboard never asks an AI for dares by itself. They come with the guide, so they cost nothing extra afterwards.
+
+### With AI
+
+1. **Send only the part of the pack that game needs:** its own section, the ones in `in:`, and `any`. That's 10 to 40 KB, not the whole 276. It goes in with the other files the AI gets. If the kind of game isn't known, send the section names first and let the AI say which it needs.
+2. **The AI picks after it has researched the game,** so it knows what's in it and when. It always hands over enough for **Regular**, each with a spare for Ctrl+Shift+R.
+3. **They travel in the guide,** in one block of plain JSON just before the main script, like the save map:
+
+```html
+<script type="application/json" id="guide-dares" data-guide>
+{"v":1,"dares":[
+  {"title":"Hero Walk","text":"Walk away from the next finished job slowly, in the middle of the frame","from":"pack","after":"m03",
+   "spare":{"title":"Public Nuisance","text":"Cause a very small problem, then leave","from":"pack"}},
+  {"title":"...","text":"...","from":"new","after":null,"spare":{"title":"...","text":"...","from":"new"}}
+]}
+</script>
+```
+
+4. **`after` is the id of an objective,** when a dare only makes sense from there on. The dashboard doesn't deal it before that one is ticked. `null` means any time.
+5. **The dashboard deals how many the player asked for,** spread out evenly. On Rarely, the rest stay in the guide in case they change their mind.
+6. **It checks them first:** a title and text on every one, no title twice, plain text only, no more than 140 characters, and any with `from: pack` really in the pack. It drops the ones that fail and fills the gaps from the pack.
+7. **On the dares page** the box says "Picked for this game", with no "No it isn't", because nothing was guessed.
+
+New ones stay in that guide. **They don't go in the pack unless Tom says so.**
+
+### What to tell the AI
+
+Add this to the instructions, after the research and before it builds the page:
+
+```text
+DARES
+You have a list of dares. They are small, silly things to do while
+playing. They have nothing to do with the achievements or the score.
+
+1. Work out how many: one for every 8 objectives, at least 3 and at
+   most 25. Pick that many, and a spare for each.
+2. Go through the list first. Pick the ones that are funniest in THIS
+   game. Skip any that need something the game hasn't got.
+3. Copy the ones you pick word for word, with "from": "pack".
+4. Only write a new one when nothing left in the list fits. Mark it
+   "from": "new". Make it about something only this game has.
+5. If a dare only works later in the game, put the id of the objective
+   it should come after in "after". If not, use null.
+6. Mix them up: some to do in the game, some out loud, quick and slow.
+   No two alike, and none the same as an achievement.
+7. A new dare is one plain sentence, under 140 characters, in the same
+   dry British voice as the list. You must be sure it can be done.
+8. Never: real money, bothering people online, anything that could lose
+   or spoil a save, anything unsafe in real life, or a story spoiler.
+9. They are sealed. Don't list, quote or hint at them in the chat.
+   Only say how many there are.
+```
 
 ## The 12 boxes
 
@@ -106,6 +178,8 @@ One column, about 620 pixels wide, as in the two computer pictures. Use the dash
 - [ ] Each of the six games in the mock-up has a real one that behaves the same way
 - [ ] Nothing under "Keep these" has gone
 - [ ] Guide Mapping can't be pressed, or reached with the keyboard
+- [ ] A guide made with AI brings its own dares, and one with a broken or missing block gets them from the pack instead
+- [ ] Its chat doesn't give the dares away
 - [ ] Saying no to dares leaves the guide exactly as it is today
 - [ ] It works on a phone, in dark mode, and with the keyboard
 - [ ] The dares file has moved to where the app keeps its decks, and the rest of this folder is deleted before it goes out

@@ -84,8 +84,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--green); out
 <sc-if value="{{ isSoon }}">
 <div class="screen" style="gap: 14px; justify-content: center">
   <h1 style="margin: 0; font-size: 36px; line-height: 1.08; letter-spacing: -0.055em; font-weight: 700; color: var(--green-dark)">{{ soonName }} goes here</h1>
-  <p style="margin: 0 0 14px; font-size: 17px; line-height: 1.5">Your own page, once you’ve worked on it.</p>
-  <button type="button" onClick="{{ goManual }}" style="flex: none; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: var(--green); color: var(--white); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">Back</button>
+  <p style="margin: 0 0 14px; font-size: 17px; line-height: 1.5">Your own page, once you’ve worked on it. When the guide’s built, it goes on to the dares.</p>
+  <button type="button" onClick="{{ goBuilt }}" style="flex: none; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: var(--green); color: var(--white); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">Pretend it’s built</button>
+  <button type="button" onClick="{{ goManual }}" style="min-height: 44px; border: 0; background: transparent; color: var(--green); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Back</button>
 </div>
 </sc-if>
 <!-- ============ 4. DARES ============ -->
@@ -109,7 +110,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--green); out
       <div style="font-size: 18px; line-height: 1.25; font-weight: 700; color: var(--green-dark)">{{ gameKind }}</div>
       <div style="font-size: 14px; line-height: 1.4; color: var(--muted)">{{ gameWhy }}</div>
     </div>
+    <sc-if value="{{ canChange }}">
     <button type="button" onClick="{{ goChange }}" style="flex: none; min-height: 44px; padding: 0 14px; border: 1px solid #cedbd0; border-radius: 10px; background: var(--white); color: var(--green); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">No it isn’t</button>
+    </sc-if>
   </div>
   <div style="display: flex; flex-direction: column; gap: 8px">
     <div style="font-size: 18px; line-height: 1.25; font-weight: 700; color: var(--green-dark)">How often do you want ’em?</div>
@@ -219,7 +222,7 @@ class DCLogic { constructor(p) { this.props = p || {}; } setState(s) { Object.as
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { screen: 'guides', at: 0, group: 0, kind: null, told: false, often: 1, soon: '', steamOn: false };
+    this.state = { screen: 'guides', at: 0, group: 0, kind: null, told: false, often: 1, soon: '', steamOn: false, ai: false };
   }
   renderVals() {
     const s = this.state;
@@ -260,13 +263,13 @@ class Component extends DCLogic {
     const go = (screen) => () => this.setState({ screen });
     return {
       isAsk: s.screen === 'ask', isChange: s.screen === 'change', isDealt: s.screen === 'dealt', isNone: s.screen === 'none', isGuides: s.screen === 'guides', isGame: s.screen === 'game', isChoose: s.screen === 'choose', isManual: s.screen === 'manual', isSoon: s.screen === 'soon',
-      games: list.map((g, i) => ({ ...g, pick: () => this.setState({ at: i, screen: 'choose', group: g.group, kind: null, told: false }) })),
+      games: list.map((g, i) => ({ ...g, pick: () => this.setState({ at: i, screen: 'choose', group: g.group, kind: null, told: false, ai: false }) })),
       game: game.name, hasAuto: auto, needSteam: !!game.steam && !auto, noAuto: !auto && !game.steam, hasMade: !!game.made, connect: () => this.setState({ steamOn: true }), ownTitle: game.made ? 'Or make your own' : 'Make your own', manualTitle: game.made ? 'There’s one ready' : 'With AI, or without?', ready: `Your ${game.name} guide’s ready`,
-      goGuides: go('guides'), goChoose: go('choose'), goManual: go('manual'), goNoAi: () => this.setState({ screen: 'soon', soon: 'Without AI' }), goWithAi: () => this.setState({ screen: 'soon', soon: 'With AI' }), soonName: s.soon,
+      goGuides: go('guides'), goChoose: go('choose'), goManual: go('manual'), goNoAi: () => this.setState({ screen: 'soon', soon: 'Without AI', ai: false }), goWithAi: () => this.setState({ screen: 'soon', soon: 'With AI', ai: true }), soonName: s.soon, goBuilt: go('ask'), canChange: !s.ai,
       goAsk: () => this.setState(game.unknown && !s.told && s.screen !== 'change' ? { screen: 'change' } : { screen: 'ask', told: s.told || s.screen === 'change' }),
       changeTitle: game.unknown ? 'What sort of game is it?' : 'My mistake. What is it?', changeText: game.unknown ? 'Wikipedia and Steam don’t know this one. Tap the closest, so your dares fit it.' : 'Tap the closest one.', unknown: !!game.unknown, picked: s.group >= 0, notPicked: s.group < 0, goChange: go('change'), goDealt: go('dealt'), goNone: go('none'),
-      gameKind: s.told ? (s.group === 11 ? 'Could be anything' : (s.kind || all[s.group][0])) : game.is,
-      gameWhy: s.told ? 'Because you said so' : (game.why || 'Wikipedia says so'),
+      gameKind: s.ai ? 'Picked for this game' : s.told ? (s.group === 11 ? 'Could be anything' : (s.kind || all[s.group][0])) : game.is,
+      gameWhy: s.ai ? 'By your AI, which knows what’s in it' : s.told ? 'Because you said so' : (game.why || 'Wikipedia says so'),
       often: rates.map((r, i) => ({ name: r[0], count: count(r) === 1 ? '1 dare' : `${count(r)} dares`, on: i === s.often, ...look(i === s.often), pick: () => this.setState({ often: i }) })),
       gap: n === 1 ? `${objectives} objectives, so just the one, somewhere in the middle.` : `${objectives} objectives, so about one every ${Math.round(objectives / n)}.`,
       dealLabel: n === 1 ? 'Go on then, deal me one' : `Go on then, deal me ${n}`,
@@ -281,6 +284,7 @@ class Component extends DCLogic {
 const start = new URLSearchParams(location.search), app = new Component({}), box = document.getElementById('app');
 if (start.get('game')) app.state.at = Number(start.get('game'));
 if (start.get('group')) app.state.group = Number(start.get('group'));
+if (start.get('ai')) app.state.ai = true;
 if (start.get('screen')) app.state.screen = start.get('screen');
 const look = (path, at) => path === 'true' ? true : path === 'false' ? false : path.split('.').reduce((o, k) => o?.[k], at);
 const HOLE = /\{\{ ([\w.]+) \}\}/g;
