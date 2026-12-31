@@ -87,7 +87,7 @@ flowchart TD
 | Automatic, from Steam or RetroAchievements | Dealt from the pack |
 | Somebody's already made one | Its own, if it has them. If not, dealt from the pack |
 | Without AI | Dealt from the pack |
-| **With AI** | **Picked from the pack by the AI, for that game. It writes a new one only when nothing in the pack fits** |
+| **With AI** | **Picked from the pack by the AI, for that game. Up to one in five can be new, when it beats what's in the pack** |
 
 The dashboard never asks an AI for dares by itself. They come with the guide, so they cost nothing extra afterwards.
 
@@ -109,7 +109,7 @@ The dashboard never asks an AI for dares by itself. They come with the guide, so
 
 4. **`after` is the id of an objective,** when a dare only makes sense from there on. The dashboard doesn't deal it before that one is ticked. `null` means any time.
 5. **The dashboard deals how many the player asked for,** spread out evenly. On Rarely, the rest stay in the guide in case they change their mind.
-6. **It checks them first:** a title and text on every one, no title twice, plain text only, no more than 140 characters, and any with `from: pack` really in the pack. It drops the ones that fail and fills the gaps from the pack.
+6. **It checks them first:** a title and text on every one, no title twice, plain text only, no more than 140 characters, and any with `from: pack` really in the pack. It drops the ones that fail and fills the gaps from the pack. More new ones than one in five is allowed, but worth a note in the log.
 7. **On the dares page** the box says "Picked for this game", with no "No it isn't", because nothing was guessed.
 
 New ones stay in that guide. **They don't go in the pack unless Tom says so.**
@@ -128,8 +128,11 @@ playing. They have nothing to do with the achievements or the score.
 2. Go through the list first. Pick the ones that are funniest in THIS
    game. Skip any that need something the game hasn't got.
 3. Copy the ones you pick word for word, with "from": "pack".
-4. Only write a new one when nothing left in the list fits. Mark it
-   "from": "new". Make it about something only this game has.
+4. You may write up to one in five yourself (one in a hand of three
+   to nine), and only when it's funnier than what's left in the list.
+   Make it about something only this game has. Mark it "from": "new".
+   If the list really runs out of ones that fit, you may write more.
+   Writing none is fine.
 5. If a dare only works later in the game, put the id of the objective
    it should come after in "after". If not, use null.
 6. Mix them up: some to do in the game, some out loud, quick and slow.
