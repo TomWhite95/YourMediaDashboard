@@ -11,7 +11,7 @@
 #   c1 small, c2 bigger
 #   now = seconds.  short = a few minutes.  next = until the next objective, or the next time it comes up
 #   needs = what the game must have, separated by commas. A dash means nothing special.
-#   Without AI: only deal a dare when everything it needs is in "has" for one of the sections the game draws from.
+#   Without AI: a dare is sure when everything it needs is in "has" for one of the sections the game draws from. If not, it's a maybe: deal fewer of them, and let the player swap it free.
 #   With AI: the AI knows the game, so it decides.
 #   fullpitch = proper full-size football, with corners, throw-ins and two halves.  street = walls to bounce it off, and tricks.
 #

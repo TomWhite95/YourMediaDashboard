@@ -93,18 +93,24 @@ The dashboard never asks an AI for dares by itself. They come with the guide, so
 
 ### Without AI
 
-The site doesn't know what's in a game, so it has to play safe. Every section in the pack says what those games **nearly always have**, like `has: gun, enemies` for shooters.
+The site doesn't know what's in a game, so some dares are **sure** and some are **maybes**. Nothing gets hidden: the maybes are often the best ones. A maybe that doesn't fit costs the player nothing.
+
+Every section in the pack says what those games **nearly always have**, like `has: gun, enemies` for shooters.
 
 1. **Find the sections:** every kind Wikipedia, Steam or the player gives, and the ones in their `in:`.
 2. **Skip `world` for side-on, 2D and text games.** Look for side-scrolling, 2D, 2.5D, top-down, isometric or text-based in the genre or the first lines on Wikipedia. Platformers and fighting games skip it already.
-3. **Add up the `has:` of all those sections.** That's everything the game can be trusted to have.
-4. **Only deal a dare if everything it needs is on that list.** One that needs nothing (`-`) is always fine.
-5. **Mix the hand:** out of five, three from the game's own sections, one from the bigger groups, one from `any`. With no bigger group, four and one.
-6. **Football:** see above. Add `fullpitch` or `street` to the list, never both.
+3. **Add up the `has:` of all those sections.** A dare is **sure** if everything it needs is on that list, or it needs nothing (`-`). Any other is a **maybe**.
+4. **Read the game's Wikipedia page for clues,** all of it, not only the top. "Drive", "cars" or "vehicles" adds `vehicle, roads`. "Animals" or "horse" adds `animals`. "Swim" adds `water`. "Magic" or "spell" adds `magic`. "Costume", "outfit" or "disguise" adds `clothes`. A maybe with a clue becomes sure.
+5. **Mix the hand:** out of five, three from the game's own sections, one from the bigger groups, one from `any`. With no bigger group, four and one. Up to two in five can be maybes, and the first dare of a guide is always sure.
+6. **Football:** see above. Never deal `fullpitch` in a street game, or `street` in a full-size one. These aren't maybes.
 
-Optional, for more variety: if the first lines on Wikipedia say so, add a label. "Drive" or "vehicles" adds `vehicle, roads`. "Zoo" or "animals" adds `animals`. "Magic" or "spells" adds `magic`.
+**When a maybe turns up,** the card has one more line: "Not in this game? Swap it free."
 
-Deadlight is the one to test with. Before this it was dealt "Take your armour off", with no armour in the game.
+- **Ctrl+Shift+R** swaps it for a sure one, and the player still has their normal swap.
+- It remembers. The second time a player swaps a maybe that needs the same thing, that thing is off the list for that game: no more car dares where there are no cars.
+- Press **E** on one, and what it needs is sure from then on for that game. The more somebody plays, the better the dares fit.
+
+Test it with Deadlight, which has no armour or base building, and The Saboteur, which has cars.
 
 ### With AI
 
@@ -199,6 +205,7 @@ One column, about 620 pixels wide, as in the two computer pictures. Use the dash
 - [ ] Guide Mapping can't be pressed, or reached with the keyboard
 - [ ] A guide made with AI brings its own dares, and one with a broken or missing block gets them from the pack instead
 - [ ] Its chat doesn't give the dares away
+- [ ] A maybe can be swapped free, and the game remembers what it hasn't got
 - [ ] Saying no to dares leaves the guide exactly as it is today
 - [ ] It works on a phone, in dark mode, and with the keyboard
 - [ ] The dares file has moved to where the app keeps its decks, and the rest of this folder is deleted before it goes out
