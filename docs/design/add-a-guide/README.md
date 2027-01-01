@@ -192,16 +192,24 @@ The smaller kinds are in the same order as the buttons in the mock-up.
 
 One column, about 620 pixels wide, as in the two computer pictures. Use the dashboard's own header, buttons and cards where there's one that fits. The mock-up's are only close copies.
 
-## Ask Tom
+## Decided
 
-- Where **Request it here** goes. There's no request form on GitHub yet. Leave the link out until there is.
-- Which one Automatic uses when a game has more than one. Suggestion: a shared guide first, then Steam, then RetroAchievements.
+**"Request it here" opens the request form on GitHub,** in a new tab, with the game and what it's on filled in:
+
+`https://github.com/TomWhite95/YourMediaDashboard/issues/new?template=request-a-guide.yml&title=Request%3A%20Deadlight&game=Deadlight&platform=PC%20(Steam)`
+
+Send only those two, and only when the link is pressed. It needs a free GitHub account, so say so under the link: "Opens GitHub. You'll need a free account."
+
+Requests have the label `guide-request`. They aren't guides: the list of ready-made guides reads the label `guide`, and nothing else.
+
+**When a game has more than one automatic guide,** use one that somebody made first, then Steam, then RetroAchievements.
 
 ## It's done when
 
 - [ ] You can get from a game's page to a finished automatic guide in two presses, plus the dares
 - [ ] Each of the six games in the mock-up has a real one that behaves the same way
 - [ ] Nothing under "Keep these" has gone
+- [ ] The request link opens the form with the game already in it
 - [ ] Guide Mapping can't be pressed, or reached with the keyboard
 - [ ] A guide made with AI brings its own dares, and one with a broken or missing block gets them from the pack instead
 - [ ] Its chat doesn't give the dares away
