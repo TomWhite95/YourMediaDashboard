@@ -128,7 +128,7 @@ function retroConnect(){
 }
 document.addEventListener('submit',async e=>{
  if(e.target.id!=='ready-retro')return;e.preventDefault();const form=e.target,b=form.querySelector('[type=submit]');b.disabled=true;form.querySelector('.field-error').textContent='';
- try{const r=await api('/build/retro/key',{method:'POST',body:JSON.stringify({key:form.key.value,user:form.user.value})});shared.accounts={...shared.accounts,retro:'on'};if(guideInfo){guideInfo.retro_key=true;guideInfo.retro=r.retro_name}if(ownInfo){ownInfo.retro=true;ownInfo.retro_name=r.retro_name}closeModal();toast('RetroAchievements connected');sharedDraw()}
+ try{const r=await api('/build/retro/key',{method:'POST',body:JSON.stringify({key:form.key.value,user:form.user.value})});shared.accounts={...shared.accounts,retro:'on'};if(guideInfo){guideInfo.retro_key=true;guideInfo.retro=r.retro_name}if(ownInfo){ownInfo.retro=true;ownInfo.retro_name=r.retro_name}closeModal();toast('RetroAchievements connected');if(!agReturn())sharedDraw()}
  catch(err){b.disabled=false;form.querySelector('.field-error').textContent=err.message}
 });
 

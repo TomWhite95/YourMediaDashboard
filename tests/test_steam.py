@@ -157,7 +157,7 @@ class SteamTest(unittest.TestCase):
             for words in ('leave out all of the rivals', 'In the Stage 2 handoff, say which', 'one playthrough can earn all of it', '''in my own words: "The 'Low Tide' pack"'''): self.assertIn(words, text)
             self.assertNotIn('levelling', text)
         self.assertNotIn('rivals', ask(type='creators-vision')); self.assertIn('I have none', ask(type='curated', dlc='None')); self.assertNotIn('DLC', pack(online='1', type='curated', dlc='x').read('Guide Builder/06_My_Choices.md').decode())
-        self.assertIn('06_My_Choices.md', self.d.api('/guides/message', {'game': 'X', 'achievements': 'steam'})['message']); self.assertNotIn('06_', self.d.api('/guides/message', {'game': 'X'})['message'])
+        self.assertIn('06_My_Choices.md', self.d.api('/guides/message', {'game': 'X', 'achievements': 'steam'})['message']); self.assertIn('06_', self.d.api('/guides/message', {'game': 'X'})['message'])   # the finished banner is for that game
 
     def test_e_guides_tick_themselves(self):
         lamp = self.named('The Long Lamp')['id']; self.upload(lamp, tracker())

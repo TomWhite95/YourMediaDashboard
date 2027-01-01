@@ -238,23 +238,24 @@ Your dashboard and guides on top of any borderless or windowed game, with pop-up
 | Ctrl + Shift + G | View + Menu | Shows or hides the overlay |
 | Ctrl + Shift + X | View + B | Dismisses the pop-ups on screen |
 | Ctrl + Shift + B | View + RB | Brings out the G bar, or puts it away |
+| Ctrl + Shift + E, R, T | | Answers a [dare](GUIDES.md#dares): I'll do it, swap it, not this one. Only while one is showing |
 | Ctrl + Shift + J | View + LB | Makes an old game borderless, or puts it back. Only once you've [switched that on](#old-games-in-full-screen-experimental) |
 
 The first time you play a full-screen game, a small card offers to set the overlay up: try the shortcut, choose where pop-ups go and what the G bar does, and pick a guide. There is no password to type: it opens the dashboard on your own PC by itself. After that it stays out of the way until you call it.
 
 **The G bar** shows your score in the guide you're following. It starts tucked under the bottom of the screen, with only a thin lip showing. Point at the lip and press the arrow to bring it out, and press the arrow again to put it back. If a game hides the mouse, use the shortcut above.
 
-**When you unlock something**, the pop-up shows for 8 seconds. Several at once come one at a time, with the others stacked behind. Then the bar comes out, shows your old score, counts up to the new one, and tucks itself away again. Friends pop up at the top left, with a see-through background. The words stay solid.
+**When you unlock something**, a card slides out from under the edge. First it says what you did, for about 3 seconds. Then come the joke and your score, for about 6, or longer if there's more to read. The ring around the picture is your score, with what you just earned lit up. Several at once come one after another. The bar only comes out by itself for points that came without a pop-up. Friends pop up at the top left, with a see-through background. The words stay solid.
 
 **All of it is yours to change** in the overlay's settings:
 
 | Setting | Choices |
 |---|---|
 | The bar | Tucked away, on screen while you play, always on screen, hidden until you earn something, or off |
-| When it's tucked away | Comes out by itself to count up, or only when you bring it out |
+| When it's tucked away | Comes out by itself when points come in without a pop-up, or only when you bring it out |
 | After counting up | Stays for 2 to 30 seconds |
 | Where | Six places for the bar, your pop-ups and your friends' pop-ups. A bar that isn't tucked away can also be dragged anywhere |
-| Your pop-ups | One at a time, or up to three at once. For 3 to 60 seconds |
+| Your pop-ups | One at a time, or up to three at once. For as long as they take to read, or longer, up to 60 seconds |
 | The bar and your pop-ups in the same place | Take turns, or sit next to each other |
 | Friends' pop-ups | See-through from 0 to 90%. For 3 to 30 seconds |
 | Distance from the edge | 0 to 60 pixels |

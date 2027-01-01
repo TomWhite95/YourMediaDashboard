@@ -116,7 +116,7 @@ function toolsClick(e){
  if(b=hit('[data-ai]')){busyButton(b,async()=>{guideInfo.ai=(await api('/guides/app',{method:'POST',body:JSON.stringify({id:b.dataset.ai})})).ai;readMake();make.changing=false;render()});return true}
  if(b=hit('#ai-program')){busyButton(b,async()=>{toast('Choose your AI in the Windows window that just opened');const r=await api('/guides/program',{method:'POST',body:'{}'});if(r.ai){guideInfo.ai=r.ai;readMake();make.changing=false;render()}});return true}
  if(b=hit('[data-clip]')){busyButton(b,async()=>{await api('/guides/clipboard',{method:'POST',body:JSON.stringify({what:b.dataset.clip})});toast(b.dataset.clip==='files'?'Guide builder copied. Paste it in your AI.':'Message copied')});return true}
- if(hit('#make-zip')){readMake();const no=makeProblem();if(no){toast(no,true);return true}window.location.href='/api/guide-builder?'+new URLSearchParams({...makeStyle(),ai:makeKind(),controller:make.controller?'1':'',online:make.online?'1':'',box:make.box?'1':'',...makeChoice(),own:makeChoice().own?'1':''});return true}
+ if(hit('#make-zip')){readMake();const no=makeProblem();if(no){toast(no,true);return true}window.location.href='/api/guide-builder?'+new URLSearchParams({game:make.game||'',...makeStyle(),ai:makeKind(),controller:make.controller?'1':'',online:make.online?'1':'',box:make.box?'1':'',...makeChoice(),own:makeChoice().own?'1':''});return true}
  if(b=hit('#make-copy')||hit('#make-copy-2')){readMake();busyButton(b,async()=>{const m=(await api('/guides/message',{method:'POST',body:makeBody()})).message;await copyText(m);toast('Message copied')});return true}
  if(hit('#import-close')){imp=null;render();return true}
  if(hit('#import-more')){imp.more=true;render();return true}

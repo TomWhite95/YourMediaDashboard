@@ -13,6 +13,7 @@ const fgMod = require('./foreground');
 const games = require('./games');
 let border = require('./borderless'), helper = require('./helper');
 const keys = require('./keys');
+const { createDares } = require('./dares');
 const { NAV } = require('./nav');
 const { INJECT, STATUS_LINE, DIAG, LOOKUP, cleanTitle, latestAchievement, validPayload } = require('./capture');
 
@@ -46,7 +47,7 @@ const DEFAULTS = {
   badgeAutoHide: 'fullscreen',     // earned (only when I earn something) | always | fullscreen (a game or full-screen app is in front) | games (only listed games)
   badgeDock: true,               // the G bar sits under the bottom of the screen, with only a lip showing, until you bring it out
   badgeTucked: true,             // where it is now: under the edge, or out
-  barComes: true,                // it comes out by itself to count up after an achievement
+  barComes: true,                // it comes out by itself to count up, for points that came without a pop-up
   barSeconds: 4,                 // how long it stays then, after it has counted
   takeTurns: true,               // the G bar and my pop-ups take turns when they share a spot. Off: pop-ups sit next to it
   gameList: [],                  // exe names for "games" mode, e.g. shadowofmordor.exe
@@ -59,8 +60,8 @@ const DEFAULTS = {
   gamePlaces: [],                // games where the pop-ups or the G bar go somewhere else: [{ item, exe, win, title, toastCorner, friendCorner, bar: { corner, pos, dock } }]
   toastEnabled: true,            // pop up a card over the game whenever an achievement unlocks
   toastCorner: 'bottom-centre',  // top-left | top-centre | top-right | bottom-left | bottom-centre | bottom-right
-  toastSeconds: 8,               // how long each pop-up stays
-  toastMany: false,              // up to three of my pop-ups at once. Off: one at a time, with the rest stacked behind it
+  toastSeconds: 8,               // over 10: how long each pop-up stays. Otherwise it's as long as reading it takes
+  toastMany: false,              // up to three of my pop-ups at once. Off: one at a time
   toastHold: true,               // unlocks while you're in the overlay wait, and pop once you're back in the game
   friendEnabled: true,           // pop up your friend's unlocks (from your dashboard's Friends link)
   friendCorner: 'top-left',      // same choices as toastCorner
@@ -166,8 +167,9 @@ function createBadge() {
 }
 // ------------------------------------------------------------------ achievement pop-ups
 // A separate window (it never takes focus, and clicks go past it to the game) that shows a card for every achievement the open
-// guide unlocks, for toastSeconds each, up to 3 at once (more wait their turn).
-const TOAST_W = 400, TOAST_H = 620, FRIEND_H = 420, TOAST_CORNERS = ['top-left', 'top-centre', 'top-right', 'bottom-left', 'bottom-centre', 'bottom-right'];
+// guide unlocks: what you did, then the joke with the score. One after another, unless you want up to 3 at once.
+const POP_W = 648, TOAST_W = 400, TOAST_H = 640, FRIEND_H = 420, TOAST_CORNERS = ['top-left', 'top-centre', 'top-right', 'bottom-left', 'bottom-centre', 'bottom-right'];
+const PopCard = require('./ui/popcard.js'); // the card itself, which guides in the browser have too
 let recentPopups = [], lastToastTexts = [];
 let friendWin, friendLive = [], friendQueue = [], friendUid = 0, friendStatus = { state: 'off', text: 'Off' }, friends;
 let toastWin = null, toastLive = [], toastQueue = [], toastUid = 0;
@@ -178,9 +180,20 @@ function steamNews(n) {
   if (!cfg.toastEnabled) return;
   const seen = achSeen.get(n.key);
   if (seen && seen.has(String(n.id)) || !firstPop(n.key, String(n.id))) return; // the open guide has already shown it
-  const { title, desc } = splitAch(n), quote = String(n.toast || '').slice(0, 240);
-  toastQueue.push({ uid: ++toastUid, id: String(n.id), title, desc, game: String(n.game || ''), points: typeof n.points === 'number' ? n.points : null, quote, quoteFrom: 'steam', born: Date.now(), key: n.key, needLine: false, tries: 0 });
-  toastTick();
+  const { title, desc } = splitAch(n), quote = String(n.toast || '').trim().slice(0, 300);
+  const t = { uid: ++toastUid, id: String(n.id), title, desc, game: String(n.game || ''), points: typeof n.points === 'number' ? n.points : null, quote, quoteFrom: 'steam', born: Date.now(), key: n.key, needLine: !quote, tries: 0 };
+  drawIcon(t); toastQueue.push(t); toastTick(); if (t.needLine) [0, 900, 2500].forEach(ms => setTimeout(fillLines, ms));
+}
+// The icon the guide has drawn for this achievement, from your own dashboard. The pop-up never waits for it: until it's there, or when there is none, it shows the points.
+const ICON = /^data:image\/(?:svg\+xml|png|webp);base64,[A-Za-z0-9+/=]{20,90000}$/;
+async function drawIcon(t) {
+  try {
+    const m = /^(https?:\/\/[^/]+)\/walkthrough\/(\d+)/.exec(String(t.key || '')); if (!m || m[1] !== new URL(cfg.url).origin) return;
+    const r = await withTimeout(session.fromPartition('persist:site').fetch(`${m[1]}/api/items/${m[2]}/icon?a=${encodeURIComponent(t.id)}`, { credentials: 'include', cache: 'no-store', headers: { accept: 'application/json' } }), 4000);
+    const j = r.ok ? await r.json() : null; if (!j) return; // an older dashboard only has the icon, and a guide can be without one
+    if (typeof j.icon === 'string' && ICON.test(j.icon)) t.icon = j.icon; if (/^#[0-9a-f]{6}$/i.test(j.colour || '') && j.colour.toLowerCase() !== colours.OWN) t.colour = j.colour;
+    if ((t.icon || t.colour) && toastLive.includes(t)) sendToasts();
+  } catch (e) { /* the points will do */ }
 }
 // The guide's own page asks what a new save is. This only says that it does, once for each save, and never takes the controller from the game.
 function newSave(s) {
@@ -206,8 +219,14 @@ function cornerBox(c, h) {
   const d = area(), m = popGap();
   return { x: c.endsWith('right') ? d.x + d.width - TOAST_W - m : c.endsWith('left') ? d.x + m : Math.round(d.x + (d.width - TOAST_W) / 2), y: c.startsWith('bottom') ? d.y + d.height - h - m : d.y + m, width: TOAST_W, height: h };
 }
+// Mine: flush with the edge it's at, so that the card can slide out from under it. The room around the card is in the page (mineRoom).
+const mineRoom = c => { const gap = popGap() + 8; return { gap, left: c.endsWith('left') ? gap : 20, right: c.endsWith('right') ? gap : 20 }; };
+function mineBox(c, h) {
+  const d = area(), r = mineRoom(c), w = Math.min(d.width, POP_W + r.left + r.right); h = Math.min(d.height, h + r.gap);
+  return { x: c.endsWith('right') ? d.x + d.width - w : c.endsWith('left') ? d.x : Math.round(d.x + (d.width - w) / 2), y: c.startsWith('bottom') ? d.y + d.height - h : d.y, width: w, height: h };
+}
 function placeInTurns() {
-  const mine = cornerBox(spot('toastCorner'), mineH()), theirs = cornerBox(spot('friendCorner'), FRIEND_H), bottom = spot('friendCorner').startsWith('bottom');
+  const mine = mineBox(spot('toastCorner'), mineH()), theirs = cornerBox(spot('friendCorner'), FRIEND_H), bottom = spot('friendCorner').startsWith('bottom');
   if (toastWin && !toastWin.isDestroyed()) toastWin.setBounds(mine);
   // Friends keep clear of the bar, also while it is away, and of my own pop-up.
   const past = r => { theirs.y = bottom ? Math.min(theirs.y, r.y - FRIEND_H + 4) : Math.max(theirs.y, r.y + r.height - 4); };
@@ -215,25 +234,25 @@ function placeInTurns() {
   if (spot('friendCorner') === spot('toastCorner')) past(mine);
   if (friendWin && !friendWin.isDestroyed()) friendWin.setBounds(theirs);
 }
-function popBounds(c, h) {
+function popBounds(c, h, mine) {
   const d = area(), m = popGap();
   let x = c.endsWith('right') ? d.x + d.width - TOAST_W - m : c.endsWith('left') ? d.x + m : Math.round(d.x + (d.width - TOAST_W) / 2);
-  let y = c.startsWith('bottom') ? d.y + d.height - h - m : d.y + m;
+  let y = c.startsWith('bottom') ? d.y + d.height - h - m : d.y + m, w = TOAST_W; if (mine) ({ x, y, width: w, height: h } = mineBox(c, h));
   // Keep clear of the G bar if it's in the way.
   if (badge && !badge.isDestroyed() && badge.isVisible()) {
     const b = badge.getBounds();
-    if (x < b.x + b.width && x + TOAST_W > b.x && y < b.y + b.height && y + h > b.y)
+    if (x < b.x + b.width && x + w > b.x && y < b.y + b.height && y + h > b.y)
       y = c.startsWith('bottom') ? b.y - h + 4 : b.y + b.height - 4;
   }
-  return { x, y, width: TOAST_W, height: h };
+  return { x, y, width: w, height: h };
 }
 function placeToasts() {
   if (turnsOn()) return placeInTurns();
-  if (toastWin && !toastWin.isDestroyed()) toastWin.setBounds(popBounds(spot('toastCorner'), TOAST_H));
+  if (toastWin && !toastWin.isDestroyed()) toastWin.setBounds(popBounds(spot('toastCorner'), mineH(), true));
   if (friendWin && !friendWin.isDestroyed()) {
     const r = popBounds(spot('friendCorner'), FRIEND_H);
     // Sharing a corner with your own pop-ups: your friend's go underneath (or above, at the bottom).
-    if (spot('friendCorner') === spot('toastCorner')) r.y += spot('friendCorner').startsWith('bottom') ? -(TOAST_H - 160) : (TOAST_H - 160);
+    if (spot('friendCorner') === spot('toastCorner')) r.y += spot('friendCorner').startsWith('bottom') ? -(mineH() - 100) : (mineH() - 100);
     friendWin.setBounds(r);
   }
 }
@@ -243,7 +262,7 @@ function showPopWin(w, items, corner, extra) {
   if (items.length) {
     if (!w.isVisible()) { placeToasts(); w.showInactive(); }
     w.setAlwaysOnTop(true, 'screen-saver', 2); w.moveTop();
-  } else if (w.isVisible()) setTimeout(() => { if (w && !w.isDestroyed() && !(w === toastWin ? toastLive : friendLive).length) w.hide(); }, 450);
+  } else if (w.isVisible()) setTimeout(() => { if (w && !w.isDestroyed() && !(w === toastWin ? toastLive : friendLive).length) w.hide(); }, 600);
 }
 // One card (its ×), or everything on screen and waiting (the shortcut).
 function dismissPopups(kind, uid) {
@@ -258,7 +277,26 @@ function dismissPopups(kind, uid) {
   for (const w of [toastWin, friendWin]) if (w && !w.isDestroyed()) w.setIgnoreMouseEvents(true, { forward: true });
   pushState(); toastTick();
 }
-function sendToasts() { toastMore = behind(); showPopWin(toastWin, toastLive, spot('toastCorner'), { more: toastMore }); }
+// What the ring and the number show. The last one ends on the score as it is now, and the ones before it that much lower.
+// Steam can be quicker than the guide: then the points aren't in the score yet, and they come on top of it.
+const owed = new Map(); // guide key + achievement -> { key, points, at }: shown already, before the guide had counted it
+function scoreOf(t) {
+  if (t.note) return null; const r = v => Math.max(0, Math.round(v * 1000) / 1000), pts = Number.isFinite(t.points) ? t.points : 0;
+  if (t.test) return { before: t.test.from.earned, after: t.test.to.earned, total: t.test.to.total };
+  const L = cfg.last; if (!L || !t.key || L.href !== t.key || !(L.total > 0)) return null;
+  const seen = achSeen.get(t.key), counted = x => !!seen && seen.has(x.id), later = [...toastLive.slice(toastLive.indexOf(t) + 1), ...toastQueue].filter(x => !x.note && x.key === t.key && counted(x)).reduce((n, x) => n + (x.points || 0), 0);
+  if (counted(t)) { const after = Math.min(L.total, r(L.earned - later)); return { before: r(after - pts), after, total: L.total }; }
+  return { before: r(L.earned), after: Math.min(L.total, r(L.earned + pts)), total: L.total, early: true };
+}
+// How long it stays is the card's own business: what you did, then the joke. Yours is only a longer time.
+function plan(t) { t.until = t.shownAt + (t.late || 0) + (t.note ? (t.stay || 6) * 1000 : Math.max(PopCard.time({ joke: t.quote }), cfg.toastSeconds > 10 ? cfg.toastSeconds * 1000 : 0)); }
+function sendToasts() {
+  toastMore = behind(); const coat_ = coat();
+  const items = toastLive.map(t => { const score = scoreOf(t); if (score) { t.told = true; if (score.early) owed.set(t.key + '|' + t.id, { key: t.key, points: t.points || 0, at: Date.now() }); } if (t.shownAt) plan(t); return { ...t, mates: null, log: null, colour: t.colour || coat_ || '', score }; });
+  showPopWin(toastWin, items, spot('toastCorner'), { ...mineRoom(spot('toastCorner')), clicks: !gameInFront() });
+}
+// Over a game there's nothing to press. At the desktop, or with the overlay open, there's an × to click.
+const gameInFront = () => !!(fgCtl && fgCtl.available) && !(overlay && !overlay.isDestroyed() && overlay.isVisible()) && games.inGame(fgState, cfg);
 function sendFriendToasts() { showPopWin(friendWin, friendLive, spot('friendCorner'), { kind: 'friend', clear: cfg.friendClear }); }
 // While you're using the overlay (and the game is paused behind it), new unlocks wait. They pop when you
 // close it, just after the game is back, each with its full time on screen.
@@ -288,9 +326,9 @@ function toastTick() {
     const i = hold ? toastQueue.findIndex(t => t.bypass) : 0;
     if (i < 0) break;
     const t = toastQueue.splice(i, 1)[0];
-    t.shownAt = Date.now(); t.until = t.shownAt + (t.note ? t.stay || 6 : cfg.toastSeconds) * 1000; toastLive.push(t); changed = true;
+    t.shownAt = Date.now(); t.late = !cfg.toastMany && before ? PopCard.OUT : 0; plan(t); toastLive.push(t); changed = true;
     t.sound = t.ring && cfg.soundMine ? t.ring : !t.note && !rang && cfg.soundMine ? 'mine' : null; if (!t.note) rang = true;
-    recentPopups.push(t.log = { title: t.title, victoryLine: t.quote ? t.quoteFrom : 'still looking', at: new Date().toISOString() }); recentPopups = recentPopups.slice(-6); }
+    recentPopups.push(t.log = { title: t.title, victoryLine: t.quote ? t.quoteFrom || 'its own' : 'still looking', at: new Date().toISOString() }); recentPopups = recentPopups.slice(-6); }
   if (changed) sendToasts();
   friendTick(hold);
   if (toastQueue.length !== heldBefore || (hold && toastQueue.length && !toastHeldShown)) { toastHeldShown = hold && toastQueue.length > 0; pushState(); }
@@ -326,10 +364,11 @@ function detectUnlocks(key, list, game, texts) {
   for (const a of fresh) {
     if (!firstPop(key, String(a.id || a.title))) continue;
     const { title, desc } = splitAch(a);
-    toastQueue.push({ uid: ++toastUid, id: String(a.id || a.title), title, desc, game, points: typeof a.points === 'number' ? a.points : null, quote: '', born: Date.now(), key, needLine: true, tries: 0 });
+    const t = { uid: ++toastUid, id: String(a.id || a.title), title, desc, game, points: typeof a.points === 'number' ? a.points : null, quote: '', born: Date.now(), key, needLine: true, tries: 0 };
+    drawIcon(t); toastQueue.push(t);
   }
   toastTick();                        // the pop-up goes up straight away…
-  [0, 900, 2500].forEach(ms => setTimeout(fillLines, ms)); // …and its victory line is added as soon as it's found
+  [0, 900, 2500].forEach(ms => setTimeout(fillLines, ms)); // …and its joke is there by the time it's needed
 }
 // Victory lines: looked up after the pop-up is already showing, so a slow or unusual page can never hold it back.
 // Best source is the guide's own achievement data; failing that, the text of the guide's own on-page pop-up.
@@ -362,7 +401,7 @@ async function fillLines() {
     t.tries++;
     let q = found[t.uid], from = 'data';
     if (!q) { const p = quoteFrom(texts, t); if (p) { q = p; from = 'page'; } }
-    if (q) { t.quote = q; t.quoteFrom = from; t.needLine = false; changed = true; if (t.log) t.log.victoryLine = from; }
+    if (q) { t.quote = q; t.quoteFrom = from; if (t.shownAt) plan(t); t.needLine = false; changed = true; if (t.log) t.log.victoryLine = from; }
     else if (t.tries >= 3) { t.needLine = false; if (t.log) t.log.victoryLine = 'not found'; }
   }
   lastLookup = { at: new Date().toISOString(), ms: Date.now() - t0, frames: frameLog };
@@ -374,7 +413,7 @@ function testToast() {
     const a = cfg.last && cfg.last.total >= cfg.last.earned + 2 ? cfg.last : { ...(cfg.last || { title: g, href: '', objTotal: 40, completed: 9 }), earned: cfg.last ? Math.max(0, cfg.last.total - 2) : 240, total: cfg.last ? cfg.last.total : 1000 };
     const more = a.completed != null && a.objTotal && a.completed < a.objTotal ? 1 : 0;
     toastQueue = toastQueue.filter(t => !t.test);
-    toastQueue.push({ uid: ++toastUid, bypass: true, id: 'test', title: 'Pop-up check', desc: 'This is how an unlock will look over your game.', game: g, points: 2, quote: 'Next, the G bar counts up. Your real score doesn’t change.', test: { from: a, to: { ...a, earned: Math.round((a.earned + 2) * 1000) / 1000, completed: a.completed == null ? null : a.completed + more, latest: { title: 'Pop-up check', points: 2 } } } });
+    toastQueue.push({ uid: ++toastUid, bypass: true, id: 'test', title: 'Pop-up check', desc: 'This is how an unlock will look over your game.', game: g, points: 2, quote: 'And this is where the joke goes. Your real score doesn’t change.', test: { from: a, to: { ...a, earned: Math.round((a.earned + 2) * 1000) / 1000, completed: a.completed == null ? null : a.completed + more, latest: { title: 'Pop-up check', points: 2 } } } });
     return toastTick();
   }
   toastQueue.push({ uid: ++toastUid, bypass: true, id: 'test', title: 'Pop-up check', desc: 'This is how an unlock will look over your game.', game: g, points: 20, quote: 'Move it under Settings → Achievement pop-ups.' });
@@ -417,7 +456,7 @@ function startFriends() {
     onNew: friendNews, onStatus: s => { const was = friendStatus.state; friendStatus = s; if (s.state !== was) pushState(); },
   });
   friends.restart();
-  createSteam({ getSession: () => session.fromPartition('persist:site'), getCfg: () => cfg, withTimeout, guideKey, onNew: steamNews, onSave: newSave }).start();
+  createSteam({ getSession: () => session.fromPartition('persist:site'), getCfg: () => cfg, withTimeout, guideKey, onNew: steamNews, onSave: newSave, onDare: n => { if (cfg.toastEnabled) dares.add(n); } }).start();
 }
 
 const MARGIN = 14, SNAP = 24;
@@ -483,7 +522,7 @@ function chosen(which) {
   if (which === 'game') rearrange(() => { cfg.badgePos = c.before; places.set(cfg, placed, 'bar', { corner: cfg.badgeCorner, pos: c.pos, dock: cfg.badgeDock }); });
   saveCfg(); buildTrayMenu(); pushState(); tellPlaces();
 }
-const mineH = () => cfg.toastMany ? TOAST_H : 340; // room for three pop-ups, or for one
+const mineH = () => cfg.toastMany ? TOAST_H : 330; // room for three pop-ups, or for one
 let barView = null, barHide = null;
 // Tucked under the bottom of the screen: the window ends where the screen does, and the bar slides down inside it until only a lip is left.
 const LIP = 10, BAR = BADGE_H - 12, ARROW = 30, SLIDE = 280;
@@ -523,20 +562,20 @@ const turns = createTurns({
     const t = toastQueue.splice(i, 1)[0]; t.mates = [];                                           // the ones that come up together with it
     while (cfg.toastMany && !t.note && !t.bypass && t.mates.length < 2 && toastQueue.length && !toastQueue[0].note && !toastQueue[0].bypass) t.mates.push(toastQueue.shift());
     return t; },
-  waiting: () => toastQueue.length, held: popupsWait, shared: () => meets(cornerBox(spot('toastCorner'), mineH()), barBox()),
+  waiting: () => toastQueue.length, held: popupsWait, shared: () => meets(mineBox(spot('toastCorner'), mineH()), barBox()),
   kept: () => badgeShownNow() && !(dockOn() && cfg.badgeTucked), allowed: () => !!cfg.badgeVisible && (!dockOn() || !cfg.badgeTucked || !!cfg.barComes), still,
   away() { if (!dockOn()) return false; const was = dockMode === 'lip'; lipAway = true; if (was) showDock(); return was; }, real: () => cfg.last,
-  seconds: t => t.note ? 6 : cfg.toastSeconds,
+  left: t => t.until - Date.now(), told: t => !!t.told, gap: () => still() ? 0 : PopCard.OUT + 90,
   stays: () => cfg.barSeconds,
-  pop(t) { toastLive = t ? [t, ...(t.mates || [])] : []; toastLive.forEach(startPop); sendToasts(); pushState(); },
+  pop(t) { const late = toastLive.length ? PopCard.OUT : 0; toastLive = t ? [t, ...(t.mates || [])] : []; toastLive.forEach(x => { x.late = late; startPop(x); }); sendToasts(); pushState(); },
   bar: showBar,
   draw(score, how) { barView = { score, count: how.count || how.plus ? { at: Date.now() + Math.random(), animate: !!how.count, plus: how.plus || 0 } : barView && barView.count }; pushState(); },
 });
 let toastMore = 0;
 const behind = () => (!turnsOn() && cfg.toastMany) || popupsWait() ? 0 : toastQueue.filter(t => !t.note).length;
 function startPop(t) {
-  t.shownAt = Date.now(); t.until = t.shownAt + (t.note ? t.stay || 6 : cfg.toastSeconds) * 1000; t.sound = t.ring && cfg.soundMine ? t.ring : !t.note && cfg.soundMine ? 'mine' : null;
-  recentPopups.push(t.log = { title: t.title, victoryLine: t.quote ? t.quoteFrom : 'still looking', at: new Date().toISOString() }); recentPopups = recentPopups.slice(-6);
+  t.shownAt = Date.now(); plan(t); t.sound = t.ring && cfg.soundMine ? t.ring : !t.note && cfg.soundMine ? 'mine' : null;
+  recentPopups.push(t.log = { title: t.title, victoryLine: t.quote ? t.quoteFrom || 'its own' : 'still looking', at: new Date().toISOString() }); recentPopups = recentPopups.slice(-6);
 }
 // Fades the bar in or out. It never takes focus: showInactive, on a window that can't be focused.
 function showBar(on, ms) {
@@ -1079,20 +1118,57 @@ function setActive(r) {
     seenAt: new Date().toISOString()
   };
   delta = gained > 0 ? { amount: gained, at: Date.now() } : null;
-  if (turnsOn()) { turns.score(cfg.last, before, r.news ? gained : 0); toastTick(); }
+  let left = gained; for (const [k, o] of owed) if (Date.now() - o.at > 600000) owed.delete(k); else if (o.key === r.href && gained > 0 && left >= o.points) { left = Math.round((left - o.points) * 1000) / 1000; owed.delete(k); } // the pop-up has counted these already
+  if (toastLive.length) sendToasts();                      // the ring and the number on it
+  if (turnsOn()) { turns.score(cfg.last, before, r.news ? left : 0); toastTick(); }
   saveCfg(); pushState();
 }
+
+// ------------------------------------------------------------------ dares
+// A card in the same place as an achievement, once those have gone. It never takes focus, clicks or the controller. Its three keys are only
+// taken while it's up, so the game and everything else have them the rest of the time.
+const DARE_W = 400, DARE_H = 470;
+let dareWin = null, dareWatch = [], dareReady = null, dareGone = null;
+const dareGap = () => popGap() + 8;
+function dareBounds() { const d = area(), c = spot('toastCorner'), g = dareGap(), w = Math.min(d.width, DARE_W + g * 2 + 16), h = Math.min(d.height, DARE_H + g * 2); return { x: c.endsWith('right') ? d.x + d.width - w : c.endsWith('left') ? d.x : Math.round(d.x + (d.width - w) / 2), y: c.startsWith('bottom') ? d.y + d.height - h : d.y, width: w, height: h }; }
+function dareWindow() {
+  if (dareWin && !dareWin.isDestroyed()) return dareWin;
+  const w = dareWin = new BrowserWindow({ width: DARE_W, height: DARE_H, frame: false, transparent: true, resizable: false, movable: false, alwaysOnTop: true, skipTaskbar: true, focusable: false, hasShadow: false, show: false, fullscreenable: false,
+    webPreferences: { preload: path.join(__dirname, 'preload-ui.js'), contextIsolation: true, sandbox: true } });
+  uiSenders.add(w.webContents.id); w.setAlwaysOnTop(true, 'screen-saver', 2); w.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); w.setIgnoreMouseEvents(true);
+  dareReady = new Promise(ok => w.webContents.once('did-finish-load', ok)); w.loadFile(path.join(__dirname, 'ui', 'dare.html')); return w;
+}
+function dareKeys(list) {
+  for (const w of dareWatch) try { globalShortcut.unregister(w.acc); } catch (e) {}
+  dareWatch = []; if (!list) return;
+  for (const { what, key } of list) {
+    const go = () => dares.press(what), w = new keys.Watch(key, go);
+    try { if (!globalShortcut.isRegistered(key) && globalShortcut.register(key, () => { w.windows(Date.now()); go(); })) dareWatch.push(w); } catch (e) {}   // one that another program has stays that program's
+  }
+}
+async function dareAnswer(item, what, title) {
+  const json = { 'content-type': 'application/json' }, now = await (await askSite('/api/status')).json(); if (!now.logged_in) throw new Error('signed out');
+  const r = await askSite(`/api/items/${item}/dares`, { method: 'POST', headers: { ...json, 'X-CSRF-Token': now.csrf }, body: JSON.stringify({ do: 'press', what, title }) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
+}
+const dares = createDares({
+  now: () => Date.now(), keys: dareKeys, answer: dareAnswer,
+  async check(item, title, ask) { const r = await askSite(`/api/items/${item}/dares?look=0`), d = r.ok ? (await r.json()).dares : null; return !!d && d.on && !!d.now && d.now.title === title && !!d.now.ask === ask; },
+  free: () => !!site && !quiet && inPlay() && !(overlay && overlay.isVisible()) && !toastLive.length && !toastQueue.length && turns.step === 'rest' && !askWin && !pickWin,
+  async show(d) { clearTimeout(dareGone); const w = dareWindow(); await dareReady; if (w.isDestroyed() || dares.live !== d) return; w.setBounds(dareBounds()); if (!w.isVisible()) w.showInactive(); w.setAlwaysOnTop(true, 'screen-saver', 2); w.moveTop(); w.webContents.send('gso:dare', { dare: { title: d.title, text: d.text, ask: d.ask, maybe: d.maybe, swap: d.swap }, corner: spot('toastCorner'), gap: dareGap(), still: still() }); },
+  hide() { const w = dareWin; if (!w || w.isDestroyed()) return; w.webContents.send('gso:dare', { dare: null, corner: spot('toastCorner'), gap: dareGap(), still: still() }); clearTimeout(dareGone); dareGone = setTimeout(() => { if (!w.isDestroyed() && !dares.live) w.hide(); }, still() ? 50 : 600); },
+});
+setInterval(() => { try { dares.tick(); } catch (e) {} }, 400);
 
 // ------------------------------------------------------------------ hotkeys
 let hotkeyErrors = [], keyWatch = [], borderWatch = null, keyFront = false;
 // The same shortcuts, for games that keep the keyboard to themselves (keys.js). One that belongs to another program stays that program's.
 const keyDown = () => TEST && global.__keys ? vk => global.__keys.includes(vk) : keys.load() && keys.load().down;
 setInterval(() => {
-  const all = borderWatch ? [...keyWatch, borderWatch] : keyWatch; if (!keyFront) { for (const w of all) w.rest(); return; }
+  const all = [...keyWatch, ...(borderWatch ? [borderWatch] : []), ...dareWatch]; if (!keyFront) { for (const w of all) w.rest(); return; }
   const down = keyDown(); if (down) for (const w of all) w.look(down, Date.now());
 }, 25);
 function registerHotkeys() {
-  globalShortcut.unregisterAll(); borderKey = null; keyWatch = [];
+  globalShortcut.unregisterAll(); borderKey = null; keyWatch = []; dareWatch = [];
   hotkeyErrors = [];
   const reg = (acc, fn, name) => {
     if (!acc) return;
@@ -1644,7 +1720,7 @@ function setConfigImpl(patch) {
   delete p.layout; delete p.layoutBefore; delete p.layoutNews;
   const wasTurns = turnsOn();
   if ('toastCorner' in p && !TOAST_CORNERS.includes(p.toastCorner)) delete p.toastCorner;
-  if ('toastSeconds' in p) { const n = Math.round(+p.toastSeconds); if (Number.isFinite(n)) p.toastSeconds = Math.min(60, Math.max(3, n)); else delete p.toastSeconds; }
+  if ('toastSeconds' in p) { const n = Math.round(+p.toastSeconds); if (Number.isFinite(n)) p.toastSeconds = Math.min(60, Math.max(8, n)); else delete p.toastSeconds; }
   if ('barSeconds' in p) { const n = Math.round(+p.barSeconds); if (Number.isFinite(n)) p.barSeconds = Math.min(30, Math.max(2, n)); else delete p.barSeconds; }
   if ('toastMany' in p) p.toastMany = !!p.toastMany;
   if ('toastEnabled' in p) p.toastEnabled = !!p.toastEnabled;
@@ -1716,6 +1792,8 @@ function startTestServer() {
     let out = {};
     try {
       if (u.pathname === '/toggle') { await toggleOverlay(); }
+      if (u.pathname === '/site-js') out.result = await site.webContents.executeJavaScript(q.get('js'));
+      if (u.pathname === '/dare') { const w = dareWin && !dareWin.isDestroyed() ? dareWin : null; if (q.has('press')) await dares.press(q.get('press')); if (q.has('add')) dares.add(JSON.parse(q.get('add'))); out.dare = { live: dares.live, next: dares.next, free: [!!site, !quiet, inPlay(), !(overlay && overlay.isVisible()), toastLive.length, toastQueue.length, turns.step, !!askWin, !!pickWin], on: !!w && w.isVisible(), at: w && w.getBounds(), focusable: w && w.isFocusable(), keys: dareWatch.map(x => x.acc), taken: dareWatch.every(x => globalShortcut.isRegistered(x.acc)) }; if (w && q.get('js')) out.dare.result = await w.webContents.executeJavaScript(q.get('js')); }
       if (u.pathname === '/hide') { await hideOverlay(); }
       if (u.pathname === '/dismiss') dismissPopups();
       if (u.pathname === '/set') out.set = (await ipcSet(JSON.parse(q.get('patch'))));
@@ -1769,7 +1847,7 @@ function startTestServer() {
       if (u.pathname === '/displays') out.displays = screen.getAllDisplays().map(d => d.bounds);
       if (u.pathname === '/frames') out.frames = site.webContents.mainFrame.framesInSubtree.map(f => f.url);
       if (u.pathname === '/shot' && q.get('w') === 'site') { const img = await site.webContents.capturePage(); fs.writeFileSync(q.get('path'), img.toPNG()); }
-      else if (u.pathname === '/shot') { const w = q.get('w') === 'badge' ? badge : q.get('w') === 'toast' ? toastWin : q.get('w') === 'friend' ? friendWin : q.get('w') === 'settings' ? settingsView : q.get('w') === 'setup' ? setupWin : q.get('w') === 'card' ? cardWin : q.get('w') === 'ask' ? askWin : q.get('w') === 'pick' ? pickWin : overlay; const img = await w.webContents.capturePage(); fs.writeFileSync(q.get('path'), img.toPNG()); }
+      else if (u.pathname === '/shot') { const w = q.get('w') === 'badge' ? badge : q.get('w') === 'toast' ? toastWin : q.get('w') === 'dare' ? dareWin : q.get('w') === 'friend' ? friendWin : q.get('w') === 'settings' ? settingsView : q.get('w') === 'setup' ? setupWin : q.get('w') === 'card' ? cardWin : q.get('w') === 'ask' ? askWin : q.get('w') === 'pick' ? pickWin : overlay; const img = await w.webContents.capturePage(); fs.writeFileSync(q.get('path'), img.toPNG()); }
       if (u.pathname === '/settings') openSettings();
       if (u.pathname === '/quit') { quitting = true; setTimeout(() => app.quit(), 50); }
       out.state = state(); out.setup = { done: cfg.setupDone, card: !!cardWin, open: !!(setupWin && !setupWin.isDestroyed()), showing: !!(setupWin && !setupWin.isDestroyed() && setupWin.isVisible()), access, settings: !!settingsView };

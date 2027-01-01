@@ -110,9 +110,9 @@ function buildClick(e){
   if(id==='draft'&&draftFor('games')){const r=await makeOwn();newBuild();navigate('games');return draftGuide(new File([r.blob],r.file,{type:'text/html'}))}
   if(item?.walkthrough_file&&!confirm(`${item.title} already has a guide. Replace it? If it’s one you built here, your ticks stay.`))return;
   const r=await makeOwn();
-  if(!item){item=(await api('/items',{method:'POST',body:JSON.stringify({type:'games',title:own.game.trim(),attrs:{status:'Backlog',platform:own.platform.trim()}})})).item;state.items.unshift(item)}
+  if(!item){item=(await api('/items',{method:'POST',body:JSON.stringify({type:'games',look:true,title:own.game.trim(),attrs:{status:'Backlog',platform:own.platform.trim()}})})).item;state.items.unshift(item)}
   const done=await api(`/items/${item.id}/walkthrough`,{method:'POST',body:JSON.stringify(await readWalkthrough(r.blob))});state.items[state.items.findIndex(x=>x.id===item.id)]=done.item;own.target=String(item.id);
-  ownDone={id:item.id,text:`Saved to ${item.title}: ${fmt(r.count)} achievements, 1000 G.${r.saved?' Open it and press Turn on, to check what ticks itself.':''}`};redrawOwn();api('/build').then(r=>ownInfo=r).catch(()=>{});if(done.art_wanted&&state.profile.steamgriddb)addGuideArt({id:item.id,name:item.title})});return true}
+  ownDone={id:item.id,text:`Saved to ${item.title}: ${fmt(r.count)} achievements, 1000 G.${r.saved?' Open it and press Turn on, to check what ticks itself.':''}`};redrawOwn();api('/build').then(r=>ownInfo=r).catch(()=>{});if(done.art_wanted&&state.profile.steamgriddb)addGuideArt({id:item.id,name:item.title});await agAfter(item.id,true)});return true}
  return false;
 }
 document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-carry]');if(!b)return;if(b.dataset.carry==='on')ownCarry=false;else{if(!ownCarry&&!ownDone){const {value}=await askBox({title:'Start a new one?',text:['The list on this page is cleared. Guides you’ve saved stay.'],buttons:[['Start a new one','go','button-primary'],['Cancel','no']]});if(value!=='go')return}newBuild()}render();$('#own-game')?.focus()});

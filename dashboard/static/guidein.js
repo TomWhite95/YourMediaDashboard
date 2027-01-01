@@ -10,34 +10,7 @@ function addGuideFor(id){inbox={...inbox,item:String(id),card:null,done:null,err
 
 // ---- one page for every way to get a guide
 const GUIDE_PAGES=['find-guide','make','ask-ai','build','steam-guides','add-guide','episodes','maps','remake'];
-const GUIDE_ICONS={build:mark('hammer'),make:mark('sparkles'),'add-guide':mark('file'),episodes:mark('shows'),'steam-guides':mark('stack')};
-// It starts with the game. What was typed and what was looked for stay while you're on this page.
-let seek={q:'',asked:'',item:0};
-const seekTop=()=>shared.list?.length?`${fmt(shared.list.filter(g=>g.ready).length)} are ready to use. No AI needed. <button type="button" class="subtle-link" data-seek-all>See them all</button>`:shared.error?`The list of ready-made guides couldn’t be fetched. <button type="button" class="subtle-link" data-seek-again>Try again</button>`:'Fetching the list of ready-made guides…';
-const seekHits=()=>{const rows=shared.list.map(g=>({g,n:howWell({game:g.game},seek.asked)})).filter(x=>x.n),top=Math.max(0,...rows.map(x=>x.n));return (top>=100?rows.filter(x=>x.n>=20):rows).sort((a,b)=>b.n-a.n||sortBest(b.g)-sortBest(a.g)||byName(a.g,b.g)).map(x=>x.g)};
-const seekMake=(first=true)=>`<div class="make-actions"><button type="button" class="button ${first?'button-primary':'button-outline'}" data-seek-build>Build it without AI</button><button type="button" class="button button-outline" data-seek-make>Make it with my AI</button></div>`;
-function seekBody(){
- if(!seek.asked){
-  const row=(to,name,text)=>`<li><button type="button" ${to==='add-guide'?'data-guide-own':`data-to="${to}"`}><span class="guide-icon">${GUIDE_ICONS[to]}</span><span><b>${name}</b><small>${text}</small></span></button></li>`,card=(to,name,text)=>`<button type="button" class="guide-road" data-to="${to}"><span class="guide-icon">${GUIDE_ICONS[to]}</span><span><b>${name}</b><small>${text}</small></span></button>`;
-  const more=[row('add-guide','Add one I already have','A file, or a page of code from your AI'),names.shows?row('episodes','Make a TV episode guide','Every episode, with dates'):'',row('steam-guides','Do all my Steam games at once','A guide for each, from its own achievements'),''].join('');
-  return `<h2 class="guide-part">Or make your own</h2><div class="guide-roads">${card('build','Without AI','Get dealt a hand of dares, paste a walkthrough, or write your own.')}${card('make','With my AI','It looks the game up and builds the guide. Uses your own AI plan.')}</div><h2 class="guide-part">Something else</h2><ul class="guide-more">${more}</ul>`;
- }
- if(!shared.list)return `<p class="guide-look"><i aria-hidden="true"></i>Looking…</p>`;
- if(shared.error&&!shared.list.length)return `<section class="panel seek-none"><h2>The list couldn’t be fetched</h2><p>${H(shared.error)} You can still make your own. The game’s filled in for you.</p>${seekMake()}</section>`;
- const hits=seekHits(),q=H(seek.asked);if(!hits.length)return `<section class="panel seek-none"><h2>Nobody’s shared one for ${q} yet</h2><p>Make your own? The game’s filled in for you.</p>${seekMake()}</section>`;
- const was=shared.q;shared.q=seek.asked;const cards=sharedCards(hits.slice(0,6));shared.q=was;
- return `<h2 class="guide-part">${hits.length===1?'Somebody made one':'These are ready to use'}</h2>${cards}${hits.length>6?`<p><button type="button" class="subtle-link" data-seek-all="${q}">See all ${fmt(hits.length)}</button></p>`:''}<section class="panel seek-none"><h2>Not what you’re after?</h2><p>Make your own. The game’s filled in for you.</p>${seekMake(false)}</section>`;
-}
-function seekDraw(){if(state.page!=='guides'||!$('#seek-body'))return;$('#seek-top').innerHTML=seekTop();$('#seek-body').innerHTML=seekBody()}
-function seekFor(q){seek.asked=q.trim();seekDraw();if(seek.asked&&shared.error&&!shared.list?.length){shared.list=null;shared.error='';seekDraw();loadShared()}}
-function guidesPage(){
- if(!names.games)return `${heading('Episode guides','Tick off every episode as you watch.','✦ — GUIDES —')}<div class="guide-roads"><button type="button" class="guide-road" data-to="episodes"><span class="guide-icon">${GUIDE_ICONS.episodes}</span><span><b>Make a TV episode guide</b><small>Every episode of a show with its date and a short description. Shows how far you are, and when the next one is due. No AI needed.</small></span></button></div>`;
- if(!shared.list)loadShared();
- const also=where=>`<div class="heading-actions guides-${where}"><button type="button" class="button button-outline" data-to="maps">What ticks itself</button><button type="button" class="button button-outline" data-to="settings" data-at="guides">Settings</button></div>`;
- return `${heading('Guides','A checklist for one game or show. Tick things off as you go.','✦ — GUIDES —',also('top'))}
- <form id="seek" class="seek"><label for="seek-q">What are you playing?</label><div class="seek-row">${combo('seek-q','maxlength="150" placeholder="Type a game"',seek.q,[['Your games',totals('games').map(i=>i.title).sort((a,b)=>a.localeCompare(b))]])}<button class="button button-primary" type="submit">Find a guide</button></div><p id="seek-top" role="status">${seekTop()}</p></form>
- <div id="seek-body">${seekBody()}</div>${also('end')}`;
-}
+const GUIDE_ICONS={episodes:mark('shows')};
 const guidesBack=()=>state.page==='ask-ai'&&ask.id?`<a class="subtle-link guides-back" href="/walkthrough/${ask.id}">← Back to the guide</a>`:state.page==='maps'&&mapShown.game?'<button type="button" class="subtle-link guides-back" data-map-list>← What ticks itself</button>':state.page==='find-guide'&&shared.one?'<button type="button" class="subtle-link guides-back" data-ready-list>← Ready-made guides</button>':'<button type="button" class="subtle-link guides-back" data-to="guides">← Guides</button>';
 
 // ---- guides waiting in Downloads
@@ -112,7 +85,7 @@ async function saveGuide(){
  }
  let item=state.items.find(i=>String(i.id)===target);
  if(!item&&!name)throw Error(`Type the name of the ${guideKind(r)==='shows'?'show':'game'} first.`);
- if(!item){item=(await api('/items',{method:'POST',body:JSON.stringify({type:guideKind(r),title:name,attrs:{status:'Backlog'}})})).item;state.items.unshift(item);inbox.target=String(item.id)}
+ if(!item){item=(await api('/items',{method:'POST',body:JSON.stringify({type:guideKind(r),look:true,title:name,attrs:{status:'Backlog'}})})).item;state.items.unshift(item);inbox.target=String(item.id)}
  const d=await api(`/items/${item.id}/walkthrough`,{method:'POST',body:JSON.stringify({filename:r.filename,data:r.data})});state.items[state.items.findIndex(i=>i.id===item.id)]=d.item;
  if(make.sent&&sameGame(make.game)===sameGame(item.title)){Object.assign(make,{game:'',platform:'',platformMine:false,step:1,scope:'base',dlc:'',upgrade:null,basis:null,sent:false,later:false});forgetGame('')}  // it's made: the next one starts empty
  if(r.id&&inbox.here)api('/guides/found/'+r.id,{method:'DELETE',body:'{}'}).catch(()=>{});
@@ -127,7 +100,7 @@ function tryGuide(id){
   let item;try{item=(await api('/items')).items.find(i=>i.id===id)}catch{}
   const score=item?.guide_progress?.gamerscore;if(!score&&Date.now()<until)return setTimeout(look,900);
   frame.remove();if(item){const n=state.items.findIndex(i=>i.id===id);if(n>=0)state.items[n]=item}
-  if(inbox.done?.id===id){inbox.done={...inbox.done,state:score?'good':'bad',earned:score?.earned||0,total:score?.total||0};if(state.page==='add-guide')render()}};
+  if(inbox.done?.id===id){inbox.done={...inbox.done,state:score?'good':'bad',earned:score?.earned||0,total:score?.total||0};if(state.page==='add-guide')render();if(score&&state.page==='add-guide'&&!draft)agAfter(id,true)}};
  setTimeout(look,1200);
 }
 // ---- from the button inside a guide that was opened by itself
@@ -140,15 +113,7 @@ function greetGuide(){
 // ---- events
 function guideInClick(e){
  const hit=s=>e.target.closest(s);let b;
- if(hit('[data-guide-own]')){inbox={...inbox,item:state.items.some(i=>i.id===seek.item&&i.title===seek.asked)?String(seek.item):'',card:null,done:null,error:'',before:''};navigate('add-guide');return true}
- if(b=hit('[data-seek-all]')){findGuide(b.dataset.seekAll||'');return true}
- if(hit('[data-seek-again]')){shared.list=null;shared.error='';seekDraw();loadShared();return true}
- if(hit('[data-seek-build]')||hit('[data-seek-make]')){
-  const with_=Boolean(hit('[data-seek-make]')),mine=state.items.find(i=>i.id===seek.item&&i.title===seek.asked)||ownedGame(seek.asked);if(mine){with_?makeFor(mine.id):buildFor(mine.id);return true}
-  if(with_){Object.assign(make,{game:seek.asked,platform:'',steam:null,store:'',dlc:'',scope:'base',step:1,upgrade:null,basis:null,sent:false,later:false,platformMine:false});forgetGame(seek.asked);navigate('make');return true}
-  if(own.rows.length&&own.game!==seek.asked&&!confirm('Start a new one? The guide you were working on here is cleared.')){ownSet=true;navigate('build');return true}
-  if(own.game!==seek.asked||!own.rows.length)newBuild({game:seek.asked});ownSet=true;navigate('build');return true;
- }
+ if(hit('[data-guide-own]')){inbox={...inbox,item:'',card:null,done:null,error:'',before:''};navigate('add-guide');return true}
  if(b=hit('[data-guide-found]')){takeGuide(()=>api('/guides/found/'+b.dataset.guideFound));return true}
  if(b=hit('[data-guide-skip]')){const id=b.dataset.guideSkip;inbox.found=inbox.found.filter(f=>f.id!==id);api('/guides/found/'+id,{method:'DELETE',body:'{}'}).catch(()=>{});const box=$('#guide-waiting');if(box)box.innerHTML=foundGuides();else render();return true}
  if(hit('[data-guide-paste]')){pasteGuide();return true}
@@ -168,5 +133,3 @@ const guideDrag=e=>[...(e.dataTransfer?.items||[])].some(i=>i.kind==='file')&&!e
 document.addEventListener('dragover',e=>{if(guideDrag(e)){e.preventDefault();$('#guide-drop')?.classList.add('over')}});
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#guide-drop')?.classList.remove('over')});
 document.addEventListener('drop',e=>{if(!guideDrag(e))return;const file=e.dataTransfer.files?.[0];e.preventDefault();$('#guide-drop')?.classList.remove('over');if(!file)return;if(state.page!=='add-guide'&&!/\.(html?|txt|zip)$/i.test(file.name)){toast('To add a guide, drop its file here. For a spreadsheet, use Import a list.',true);return}takeGuide(before=>readGuide(file,before))});
-document.addEventListener('submit',e=>{if(e.target.id!=='seek')return;e.preventDefault();seekFor($('#seek-q').value)});
-document.addEventListener('input',e=>{if(e.target.id!=='seek-q')return;seek.q=e.target.value;if(!seek.q.trim()&&seek.asked){seek.asked='';seekDraw()}});

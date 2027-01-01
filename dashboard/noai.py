@@ -410,12 +410,40 @@ def sort(rows, kind, online=False):
 TIER = {'story': 4, 'challenge': 2.6, 'side': 2.2, 'online': 1.8, 'collect': 1.2, 'build': 1}
 
 
+def allowed(weight, pot):
+    """Points for each, going by weight: 1, 2 or a multiple of 5, and exactly pot in all. pot is a multiple of 5. None when there are more of them than points."""
+    n = len(weight)
+    if not n or n > pot: return None
+    whole = sum(weight) or 1; ideal = [pot * w / whole for w in weight]; order = sorted(range(n), key=lambda i: (-ideal[i], i))
+    usual = sum(x >= 3.5 for x in ideal)   # so many would be 5 or more. The nearest number of them that comes out right is taken
+    for big in sorted(range(n + 1), key=lambda b: (abs(b - usual), b)):
+        small = n - big; most = pot - 5 * big
+        if most < small or not big and not small <= pot <= 2 * small: continue
+        sums = [pot] if not big else [s for s in range(small + -small % 5, min(2 * small, most) + 1, 5)]
+        if not sums: continue
+        little = order[big:]; want = sum(min(2, max(1, ideal[i])) for i in little); s = min(sums, key=lambda s: (abs(s - want), s)); out = [0] * n
+        for k, i in enumerate(little): out[i] = 2 if k < s - small else 1
+        if big:
+            units = (pot - s) // 5; share_ = sum(ideal[i] for i in order[:big]); exact = {i: units * ideal[i] / share_ for i in order[:big]}; got = {i: max(1, int(x + 1e-9)) for i, x in exact.items()}; over = units - sum(got.values())
+            while over > 0:
+                for i in sorted(got, key=lambda i: got[i] - exact[i])[:over]: got[i] += 1; over -= 1
+            while over < 0: i = max(got, key=lambda i: (got[i] - exact[i] if got[i] > 1 else -1e9, got[i])); got[i] -= 1; over += 1
+            for i, u in got.items(): out[i] = 5 * u
+        return out
+    return None
+
+
 def share(rows, kind, official=False):
     """G for each row that is on: exactly 1000 in all. The finish gets 100, as in every other guide."""
     chosen = [r for r in rows if r['on']]
     for r in rows: r['points'] = 0; r['finish'] = False
     if not chosen: return rows
     if official and all(r['official'] for r in chosen): weight = [r['official'] for r in chosen]; last = None
+    elif all(r.get('was') for r in chosen) and abs(sum(r['was'] for r in chosen) - 1000) < .001:  # a finished guide with nothing left out or added: it stays as it was
+        for r in chosen: r['points'] = r['was']
+        last = next((r for r in chosen if r['win']), None) if len(chosen) > 4 else None
+        if last: last['finish'] = True
+        return rows
     elif any(r.get('was') for r in chosen):  # from a finished guide: what each was worth there, shared out anew
         usual = sum(r.get('was') or 0 for r in chosen) / sum(1 for r in chosen if r.get('was')); weight = [r.get('was') or usual for r in chosen]; last = next((r for r in chosen if r['win']), None) if len(chosen) > 4 else None
     else:
@@ -425,13 +453,13 @@ def share(rows, kind, official=False):
         last = None if kind == 'sandbox' or len(chosen) < 5 else finish_of(chosen)
     pot = 1000
     if last: last['points'] = 100; last['finish'] = True; pot = 900; weight = [w for w, r in zip(weight, chosen) if r is not last]; chosen = [r for r in chosen if r is not last]
-    unit = 1 if len(chosen) * 2 <= pot else .5 if len(chosen) <= pot else .25; units = round(pot / unit); whole = sum(weight)
-    # By weight, and never nothing. What rounding leaves over goes to those closest to the next unit; what it overspends comes from the largest.
-    exact = [units * w / whole for w in weight]; got = [max(1, int(e + 1e-9)) for e in exact]; over = units - sum(got)
-    for i in sorted(range(len(got)), key=lambda i: got[i] - exact[i])[:max(0, over)]: got[i] += 1
-    while over < 0:
-        i = max(range(len(got)), key=lambda i: got[i]); take = min(-over, max(1, (got[i] - 1) // 8)); got[i] -= take; over += take
-    for r, n in zip(chosen, got): value = n * unit; r['points'] = int(value) if value == int(value) else value
+    got = allowed(weight, pot)
+    if got is None:   # more than 900 of them: every one gets a little, and that's all there is to give
+        got = [.5 if len(chosen) <= 2 * pot else .25] * len(chosen); left = pot - sum(got)
+        for k in range(len(got)):
+            if left <= 0: break
+            got[k] += (more := min(left, .5)); left -= more
+    for r, n in zip(chosen, got): r['points'] = int(n) if n == int(n) else n
     return rows
 
 

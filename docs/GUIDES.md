@@ -61,11 +61,21 @@ This is based on each company's help pages in December 2026, not on a finished g
 
 > **Before you start.** A guide uses your own AI plan and counts towards its limits. Bigger games use a lot more and may take several chats. AI makes mistakes, so a guide can miss things or get them wrong.
 
-**Someone may have made it already.** Open **Guides**, type the game and press **Find a guide**. Or press **See them all** and search the [ready-made guides](../../../issues?q=is%3Aissue+label%3Aguide-verified) people have shared. Then press **Add it**. No AI needed. In that list, the ones you haven't got a guide for come first, starting with games you have, also when yours has a slightly different title. A card says whether it ticks itself. Press a name, or **Look**, for the rest: how it's ticked (by hand, from your game's save (experimental), with Steam, or with RetroAchievements), how much was tested, what you need, and who made it. **Filters** narrows it down by all of that, and changes the order. The list is fetched when you open that page and searched on your PC, so nobody learns what you look for.
+**Adding one takes two presses.** Open **Guides** and pick a game, or press **Add a guide** in the game's own window. Then choose:
+
+| Choice | What you get |
+|---|---|
+| **Automatic** | A guide that ticks itself. One that somebody shared comes first, then one from Steam, then one from RetroAchievements. If Steam isn't connected yet, there's a button for that, and it brings you back |
+| **Manual** | A guide you tick yourself: one that somebody shared, or one you make with or without AI |
+| **Guide Mapping (Advanced)** | Still being worked on |
+
+Then it asks if you fancy some [dares](#dares).
+
+**To look through them all,** press **See all the ready-made guides** at the bottom of that page. Those are the [ready-made guides](../../../issues?q=is%3Aissue+label%3Aguide-verified) people have shared. Then press **Add it**. No AI needed. In that list, the ones you haven't got a guide for come first, starting with games you have, also when yours has a slightly different title. A card says whether it ticks itself. Press a name, or **Look**, for the rest: how it's ticked (by hand, from your game's save (experimental), with Steam, or with RetroAchievements), how much was tested, what you need, and who made it. **Filters** narrows it down by all of that, and changes the order. The list is fetched when you open that page and searched on your PC, so nobody learns what you look for.
 
 **To make one:**
 
-1. Open **Guides → With my AI**. It asks one thing at a time: which game, which achievements, whether it should tick itself, and which AI, on the web or an app on your PC.
+1. Open **Guides**, pick the game, and choose **Manual → With AI**. It asks one thing at a time: which game, which achievements, whether it should tick itself, and which AI, on the web or an app on your PC.
 2. Press **Open**. The guide builder is put on your clipboard. Paste it into a new chat, paste the message, and press Enter.
 3. Save the finished guide, press **Add the finished guide**, and your dashboard finds the file. See [Adding a finished guide](#adding-a-finished-guide).
 4. Press **Open guide** and tick things off as you play. With a SteamGridDB key, the guide picks up a wallpaper and logo when you upload it. Under **Options → Art and colours** you can choose others with **Find art**, or use your own files with **Import art**. Your AI never sees the key.
@@ -190,10 +200,24 @@ Say what you'd like instead, such as "more about exploring, no minikits, and fun
 
 If you share your version, its maker stays credited in **Settings & corrections**.
 
+## Dares
+
+Small, silly things to do while you play, such as drawing a smiley on a wall in bullet holes. You don't see them beforehand.
+
+- **Which ones you get** depends on the kind of game. Your dashboard looks that up on Wikipedia, and then in Steam's shop. If it's wrong, press **No it isn't** and pick. It remembers that for the game.
+- **How often** is up to you: one for about every 8, 15 or 30 objectives.
+- **While you play,** one turns up after an objective, never more than one at a time. Take it on, swap it once, or turn it down. After your next objective it asks if you did it. If you don't answer, it's still yours to do.
+- **Not in this game?** Some might not fit. Swap those for free. If the same thing is missing twice, such as cars, it stops asking for it.
+- **In the game** the keys are Ctrl + Shift + E (I'll do it, or yes), R (swap it) and T (not this one, or no). Those keys are only taken while a dare is showing. In your browser and on your phone there are buttons.
+- **No points.** They never touch your Gamerscore, and the guide keeps its own count.
+- **On or off:** open the guide and press **Options → Dares**.
+
+A guide your AI makes can bring dares picked for that very game.
+
 ## Adding a finished guide
 You never need to open the file, or know what HTML is.
 
-Open **Guides → Add one I already have**.
+Open **Guides → Add a guide I've already got**.
 
 - **Saved it?** While that page is open, your dashboard looks in your Downloads folder and on your Desktop, and lists the guides it finds there. Ones your games have already are left out.
 - **Got a page of code instead?** Press **Copy** on it in your AI, then **Paste it here**. Chat text around it doesn't matter.
@@ -212,7 +236,7 @@ The dashboard doesn't type into your AI. There is an optional "paste and send fo
 ![Achievements](images/achievements.webp)
 
 ## Build a guide without AI
-No AI needed, no account, no limits: **Guides → Without AI** works everything out on your own PC, with rules and arithmetic. It asks Wikipedia about your game only when you press **Look it up** and there's no pack for it.
+No AI needed, no account, no limits: **Guides**, your game, **Manual → Without AI** works everything out on your own PC, with rules and arithmetic. It asks Wikipedia about your game only when you press **Look it up** and there's no pack for it.
 
 | Start from | How it works |
 |---|---|
@@ -245,7 +269,7 @@ No AI runs while you build. The dares and packs that come with it were written b
 - Games without achievements on Steam are skipped, and listed at the end.
 - **Undo** takes the whole lot out again.
 
-Rules pick the achievements, so look over the ones you care about. To change one, open it in **Guides → Without AI**.
+Rules pick the achievements, so look over the ones you care about. To change one, open it in **Manual → Without AI**.
 
 ## Episode guides for TV
 

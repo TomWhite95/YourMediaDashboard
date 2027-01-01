@@ -159,14 +159,14 @@ async function showApp(){applyProfile(await api('/profile'));if(state.page==='ca
 // Pages that moved. Old links and bookmarks still arrive.
 const PAGES=/^(home|games|books|movies|shows|achievements|rewind|search|help|friend-library|settings|make|ask-ai|maps|remake|import|steam|build|add-guide|find-guide|categories|several|guides|report|episodes|calendar|championships|unlocks|what-next|sort-list|steam-guides|new-library|own-[a-z0-9]{4,16})$/;
 const MOVED={phone:['settings','phone']};
-function navigate(page,at=''){const from=state.page;if(MOVED[page])[page,at]=MOVED[page];if(page==='calendar')[page,at]=calendarPlace();if(!pageAllowed(page))page='home';if((page==='build')!==(state.page==='build'))buildPassing(page==='build');if(page==='settings')state.section=SETTINGS[at]?at:at?state.section:'you';if(page==='maps'&&at!=='game'){Object.assign(mapShown,{game:'',d:null,error:'',asked:false})}else if(page==='maps')at='';if(page==='guides')seek={q:'',asked:'',item:0};if(page==='find-guide'){shared.one=+at||0;at=''}if(page==='add-guide')inbox.done=inbox.busy?inbox.done:null;if(page==='steam-guides')lots=null;if(page==='new-library'){if(!state.keepLib)lib=null;state.keepLib=false;ownKit=null}libPanel.open=false;state.page=page;state.libTab=names[page]&&tabsOf(page).includes(at)?at:'all';if(names[page])at='';state.q='';state.filter='all';state.peek=false;state.cat='';state.ach='';state.category='';importError='';if(!picks.target)stopPicking();state.sort='added';state.view='grid';state.modal=null;$('#sidebar').classList.remove('open');steps.to('#'+page+(names[page]&&state.libTab!=='all'?'-'+state.libTab:''),page!==from);if(page!=='championships')clubs.edit=null;render();if(['home','games','achievements'].includes(page))loadFriends();if(page==='unlocks'){Object.assign(latest,{shown:30,who:''});loadLatest()}if(page==='achievements')loadAchievements();if(page==='friend-library')loadFriendLibrary();if(page==='add-guide')watchGuides();window.scrollTo({top:0,behavior:'instant'});if(at)arriveAt(at);}
+function navigate(page,at=''){const from=state.page;if(MOVED[page])[page,at]=MOVED[page];if(page==='calendar')[page,at]=calendarPlace();if(!pageAllowed(page))page='home';if((page==='build')!==(state.page==='build'))buildPassing(page==='build');if(page==='settings')state.section=SETTINGS[at]?at:at?state.section:'you';if(page==='maps'&&at!=='game'){Object.assign(mapShown,{game:'',d:null,error:'',asked:false})}else if(page==='maps')at='';if(page==='guides')agReset(state.page==='guides');if(page==='find-guide'){shared.one=+at||0;at=''}if(page==='add-guide')inbox.done=inbox.busy?inbox.done:null;if(page==='steam-guides')lots=null;if(page==='new-library'){if(!state.keepLib)lib=null;state.keepLib=false;ownKit=null}libPanel.open=false;state.page=page;state.libTab=names[page]&&tabsOf(page).includes(at)?at:'all';if(names[page])at='';state.q='';state.filter='all';state.peek=false;state.cat='';state.ach='';state.category='';importError='';if(!picks.target)stopPicking();state.sort='added';state.view='grid';state.modal=null;$('#sidebar').classList.remove('open');steps.to('#'+page+(names[page]&&state.libTab!=='all'?'-'+state.libTab:''),page!==from);if(page!=='championships')clubs.edit=null;render();if(['home','games','achievements'].includes(page))loadFriends();if(page==='unlocks'){Object.assign(latest,{shown:30,who:''});loadLatest()}if(page==='achievements')loadAchievements();if(page==='friend-library')loadFriendLibrary();if(page==='add-guide')watchGuides();window.scrollTo({top:0,behavior:'instant'});if(at)arriveAt(at);}
 function arriveAt(at){if(state.page==='settings'){settingsAt(at);if(state.section==='phone')phoneOpened()}else document.getElementById(at)?.scrollIntoView({block:'start'})}
 // '#settings-friends' is Settings, opened at Friends.
 function fromHash(hash){const h=hash.slice(1);if(MOVED[h])return MOVED[h];const tab=h.match(/^(games|books|movies|shows)-(calendar|waiting|unwatched)$/);if(tab)return [tab[1],tab[2]];const part=h.match(/^settings-(\w+)$/)?.[1];return part&&SETTINGS[part]?['settings',part]:PAGES.test(h)?[h,'']:null}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)navigate(b.dataset.page)});
 $('#go-home').addEventListener('click',()=>{navigate('home');window.scrollTo({top:0})});
 $('#mobile-menu').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
-$('#global-add').addEventListener('click',()=>names[state.page]?editItem(null,state.page):chooseType());
+$('#global-add').addEventListener('click',()=>names[state.page]?addWays(state.page):chooseType());
 $('#global-search').addEventListener('click',()=>{navigate('search');$('#lib-search')?.focus()});
 function totals(type){return state.items.filter(i=>i.type===type)}
 function heading(title,description,kicker='THE COLLECTION',action=''){return `<div class="page-heading"><div><div class="eyebrow">${kicker}</div><h1>${H(title)}</h1><p>${H(description)}</p></div>${action}</div>`}
@@ -510,8 +510,8 @@ if(key==='year'&&v==='0')v='';if(kind==='percent')v=bookProgress(v)??'';let id='
 }
 // From the home page and the menu: which kind of entry is it?
 function chooseType(){
- const kinds=TYPES();if(kinds.length===1){editItem(null,kinds[0]);return}
- $('#modal-root').innerHTML=`<div class="modal type-modal" role="dialog" aria-modal="true" aria-label="Add an entry"><div class="modal-head"><div><div class="eyebrow">A NEW CHAPTER</div><h2>What are you adding?</h2></div><button class="close-modal" data-close="1" aria-label="Close">×</button></div><div class="type-choices">${kinds.map(t=>`<button type="button" data-new-type="${t}"><span aria-hidden="true">${typeMark(t)}</span><b>${H(singular[t])}</b></button>`).join('')}</div><p class="type-more"><button type="button" class="button button-outline" data-sev-open="${kinds[0]}">Add several at once</button> <span class="small muted">A list of titles, or many seasons of a show</span></p></div>`;
+ const kinds=TYPES();if(kinds.length===1){addWays(kinds[0]);return}
+ $('#modal-root').innerHTML=`<div class="modal type-modal" role="dialog" aria-modal="true" aria-label="Add an entry"><div class="modal-head"><div><div class="eyebrow">A NEW CHAPTER</div><h2>What are you adding?</h2></div><button class="close-modal" data-close="1" aria-label="Close">×</button></div><div class="type-choices">${kinds.map(t=>`<button type="button" data-new-type="${t}"><span aria-hidden="true">${typeMark(t)}</span><b>${H(singular[t])}</b></button>`).join('')}</div></div>`;
  $('#modal-root').classList.remove('hidden');$('#modal-root').setAttribute('aria-hidden','false');$('.type-choices button').focus();
 }
 const formScope=()=>$('[name="scope"]:checked')?.value||'';
@@ -558,7 +558,7 @@ $('#modal-root').addEventListener('click',e=>{
  if(episodesClick(e))return;
  if(e.target===$('#modal-root')&&pressedOutside){leaveModal();return}
  if(e.target.closest('[data-close]')){leaveModal();return}
- const kind=e.target.closest('[data-new-type]');if(kind){editItem(null,kind.dataset.newType);return}
+ const kind=e.target.closest('[data-new-type]');if(kind){addWays(kind.dataset.newType);return}
  const ed=e.target.closest('[data-edit]');if(ed){editItem(+ed.dataset.edit);return}
  const guide=e.target.closest('[data-make-guide]');if(guide){addWalkthrough(+guide.dataset.makeGuide);return}
  const hide=e.target.closest('[data-private]');if(hide){setPrivate(+hide.dataset.private,hide);return}
@@ -635,7 +635,7 @@ $('#modal-root').addEventListener('submit',async e=>{
   const savedId=d.item.id;let wantsArt=null;
   if(walkthroughUpload){const watched=form.dataset.watched==='yes';const changed=await api(`/items/${savedId}/walkthrough`,{method:'POST',body:JSON.stringify(walkthroughUpload)});d.item=changed.item;if(changed.art_wanted&&$('#guide-art-auto')?.checked)wantsArt={id:savedId,name:title};if(watched&&type==='shows')d.item=(await api('/episodes/tick',{method:'POST',body:JSON.stringify({item:savedId,all:true})})).item}
   if(id){let at=state.items.findIndex(x=>x.id===+id);state.items[at]=d.item;}else state.items.unshift(d.item);
-  const mate=id?null:mateWanted(form);closeModal();render();toast(id?'Changes saved':'New entry added');if(mate)mateAdded(savedId,mate);if(wantsArt)addGuideArt(wantsArt);
+  const mate=id?null:mateWanted(form);closeModal();render();toast(id?'Changes saved':'New entry added');if(mate)mateAdded(savedId,mate);if(wantsArt)addGuideArt(wantsArt);if(form.dataset.dares)agAfter(savedId,true);
  }catch(err){$('#entry-error').textContent=err.message;let b=$('#entry-submit');if(b){b.disabled=false;b.textContent=id?'Save':'Add it'}}
 });
 {const code=location.hash.match(/^#reset-([0-9a-f]{64})$/)?.[1];if(code){resetCode=code;history.replaceState(null,'','/')}}  // it works once, so it doesn't stay in the address bar

@@ -1,7 +1,7 @@
 {
   "name": "your-media-dashboard-overlay",
   "productName": "Your Overlay",
-  "version": "6.3.0",
+  "version": "7.0.0",
   "description": "Always-on-top Gamerscore badge and translucent overlay for your own dashboard. Works over any borderless or windowed game, with keyboard and controller hotkeys.",
   "main": "src/main.js",
   "author": "Tom White",

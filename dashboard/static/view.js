@@ -43,17 +43,17 @@ function viewItem(id){
  const facts=viewFacts(i),note=(k,label)=>i.attrs[k]?`<div class="view-box"><b>${label}</b><p>${txt(i.attrs[k])}</p></div>`:'',show=i.type==='shows',edit=main=>`<button type="button" class="button button-${main?'primary':'outline'}" data-edit="${i.id}">✎ Edit</button>`;
  const from=state.samples?.includes(i.id)?'A sample entry':i.source_sheet?`Imported from ${i.source_sheet}, row ${i.source_row}`:'';
  // A guide is the main thing to do with a game or a show. Everything else gets changed.
- const main=i.walkthrough_file?`<a class="button button-primary" href="/walkthrough/${i.id}" target="_blank" rel="noopener">${show?'Open episode guide':'Open guide'} ↗</a>`:i.type==='games'?`<button type="button" class="button button-primary" data-guide-for="${i.id}">＋ Add a guide</button>`:show?`<button type="button" class="button button-primary" data-make-episodes="${i.id}">＋ Add an episode guide</button>`:'';
+ const main=i.walkthrough_file?`<a class="button button-primary" href="/walkthrough/${i.id}" target="_blank" rel="noopener">${show?'Open episode guide':'Open guide'} ↗</a><button type="button" class="button button-outline danger" data-view-guide-delete="${i.id}">Delete guide</button>`:show?`<button type="button" class="button button-primary" data-make-episodes="${i.id}">＋ Add an episode guide</button>`:'';
  openModal(`<div class="modal view ${i.hero?'has-wall':''}" data-seen="mine:${i.id}" role="dialog" aria-modal="true" aria-labelledby="view-title">${i.hero?`<div class="view-wall"${backdrop(i)}></div>`:''}
  <div class="view-layout"><div class="view-name"><div class="eyebrow">${H(names[i.type].toUpperCase())} / COLLECTION ENTRY</div><h2 id="view-title">${H(i.title)}</h2></div><button type="button" class="close-modal" aria-label="Close" data-close="1">×</button>
  <div class="view-cover">${cover(i,'detail-img')||`<div class="detail-empty">${typeMark(i.type)}</div>`}</div>
  <div class="view-status">${pillRow(i,true)}${gameStars(i.attrs.rating)}</div>
  <div class="view-body">${isPrivate(i)?`<p class="private-line-note">${mark('lock')} Private. Your friends don’t see this entry.</p>`:''}
- ${facts.length?`<dl class="view-facts">${facts.map(([k,v])=>`<div><dt>${H(k)}</dt><dd>${H(v)}</dd></div>`).join('')}</dl>`:''}${viewProgress(i)}${mateBox(i)}${note('notes','Notes')}${note('comments','Comments')}${note('review','Review')}${note('quote','Quote')}${viewLinks(i)}${from?`<p class="small muted">${H(from)}</p>`:''}</div></div>
- <div class="view-foot"><div class="view-small"><button type="button" class="subtle-link danger" data-delete="${i.id}">Delete</button>${feature('friends')?`<button type="button" class="subtle-link" data-private="${i.id}" title="${isPrivate(i)?'Linked friends don’t see this entry':'Linked friends can see this entry'}">${isPrivate(i)?mark('eye')+' Show to friends':mark('lock')+' Make private'}</button>${mateButton(i)}`:''}</div><div class="view-main">${edit(!main)}${main}</div></div></div>`);
+ ${facts.length?`<dl class="view-facts">${facts.map(([k,v])=>`<div><dt>${H(k)}</dt><dd>${H(v)}</dd></div>`).join('')}</dl>`:''}${viewProgress(i)}${i.type==='games'&&!i.walkthrough_file?agBox(i):''}${mateBox(i)}${note('notes','Notes')}${note('comments','Comments')}${note('review','Review')}${note('quote','Quote')}${viewLinks(i)}${from?`<p class="small muted">${H(from)}</p>`:''}</div></div>
+ <div class="view-foot"><div class="view-small"><button type="button" class="subtle-link danger" data-delete="${i.id}">Delete ${H(lowOne(i.type))}</button>${feature('friends')?`<button type="button" class="subtle-link" data-private="${i.id}" title="${isPrivate(i)?'Linked friends don’t see this entry':'Linked friends can see this entry'}">${isPrivate(i)?mark('eye')+' Show to friends':mark('lock')+' Make private'}</button>${mateButton(i)}`:''}</div><div class="view-main">${edit(!main)}${main}</div></div></div>`);
 }
-// Guides, with this game filled in and looked for.
+// Straight to the three choices for this game.
 function guideFor(id){
- const i=state.items.find(x=>x.id===id);if(!i)return;closeModal();navigate('guides');seek.q=i.title;seek.item=i.id;const box=$('#seek-q');if(box)box.value=i.title;seekFor(i.title);
+ const i=state.items.find(x=>x.id===id);if(i){closeModal();agPick({item:id})}
 }
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-guide-for]');if(b)guideFor(+b.dataset.guideFor)});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-guide-for]');if(b)guideFor(+b.dataset.guideFor);const gone=e.target.closest?.('[data-view-guide-delete]');if(gone){const id=+gone.dataset.viewGuideDelete;busyButton(gone,async()=>{if(await guideRemove(id)){render();viewItem(id)}})}});

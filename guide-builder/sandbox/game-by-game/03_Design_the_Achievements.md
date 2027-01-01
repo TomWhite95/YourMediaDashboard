@@ -36,7 +36,7 @@ Points follow how memorable a thing is, never how hard it is. Use the size recor
 2. **Medium** ones come next, together with the scene and category awards.
 3. **Small** ones come last, but there are many of them, so they add up.
 
-The average big award is worth more than the average medium one, and the average medium one more than the average small one. The campaign's share of the 1000G is no larger than that of any other well-filled category. Points need not be multiples of five. Prefer whole numbers. Use fractional values (the contract accepts up to three decimal places) only if a long list genuinely needs them, and keep them simple, such as 0.5G. Never pad a small game with filler to spend the budget. Raise the values instead. Report the totals by size and by category, and adjust until the sum is exactly 1000.
+The average big award is worth more than the average medium one, and the average medium one more than the average small one. The campaign's share of the 1000G is no larger than that of any other well-filled category. Every achievement is worth 1G, 2G or a multiple of 5G: 1, 2, 5, 10, 15 and so on. Never use fractions or any other number, such as 3, 4 or 12. Never pad a small game with filler to spend the budget. Raise the values instead. Report the totals by size and by category, and adjust until the sum is exactly 1000.
 
 ## Writing each achievement
 

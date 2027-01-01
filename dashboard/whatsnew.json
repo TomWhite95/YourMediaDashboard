@@ -1,4 +1,28 @@
 [
+ {"version": "7.0.0", "date": "2027-01-01", "title": "A new way to add a guide, and dares", "beta": true, "parts": [
+  {"name": "Adding a guide takes two presses", "points": [
+   "Pick a game, then how you want its guide. Automatic adds one that ticks itself: one that somebody made, or else from Steam or RetroAchievements.",
+   "Manual has the ones you tick yourself: one that’s ready, or one you make with or without AI.",
+   "A game’s own window has the same button, and takes you straight there.",
+   "Everything from the old page is still there, at the bottom."]},
+  {"name": "Fancy some dares with that?", "points": [
+   "Small, silly things to do while you play. There are over 3,200, for 60 kinds of game. They’re sealed, and turn up as you finish objectives.",
+   "It works out what kind of game it is. If it’s wrong, say so. You choose how often, or none at all.",
+   "In the game, Ctrl+Shift+E takes one on, Ctrl+Shift+R swaps it and Ctrl+Shift+T turns it down. In your browser and on your phone there are buttons.",
+   "They never touch your score. A guide’s Options turns them on and off."]},
+  {"name": "A new achievement pop-up", "points": [
+   "One card, two steps. First what you did, then the joke and your score, with a ring that fills up around the picture.",
+   "It slides out from under the edge, and back again. Guides in your browser and on your phone have the same one.",
+   "Guides can have a picture for each achievement. The ones your AI makes from now on get them."]},
+  {"name": "What your AI gets", "points": [
+   "The top of the guide is finished before your AI starts, so there’s less to go wrong.",
+   "If your guide reads your save, your AI first shows you what can tick itself, and asks what you want in it.",
+   "It can pick dares that fit that very game.",
+   "Achievements are worth 1, 2 or a multiple of 5 in every new guide. Guides you have stay as they are."]},
+  {"name": "Easier to find", "points": [
+   "A game with a guide has Open guide and Delete guide. One without has Add a guide. Delete game is a button of its own.",
+   "Adding a game, book, film or show gives you the same choices wherever you start.",
+   "A game that came in with its guide gets its cover and details as well."]}]},
  {"version": "6.3.0", "date": "2026-12-31", "title": "More saves, and old games in peace", "beta": true, "parts": [
   {"name": "More kinds of saves can be read", "points": [
    "Your dashboard understands more of what older games save, such as names and numbers in between other bytes, packed saves, and totals the game adds up itself.",

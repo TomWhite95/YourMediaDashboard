@@ -26,7 +26,7 @@ There are no fixed point bands, but there is a fixed order of importance:
 
 Let the values climb gently as the story goes on, so the later acts are worth a little more than the earlier ones. A short game will naturally have higher values per award, and a long one lower values.
 
-Points need not be multiples of five. Whole numbers are preferred. Use fractional values (the contract accepts up to three decimal places) only if a long list genuinely needs them, and keep them simple, such as 0.5G. Never pad a short game with filler awards to spend the budget. Raise the values instead. Report the totals by type and by chapter, and adjust until the sum is exactly 1000.
+Every achievement is worth 1G, 2G or a multiple of 5G: 1, 2, 5, 10, 15 and so on. Never use fractions or any other number, such as 3, 4 or 12. Never pad a short game with filler awards to spend the budget. Raise the values instead. Report the totals by type and by chapter, and adjust until the sum is exactly 1000.
 
 ## Writing each achievement
 

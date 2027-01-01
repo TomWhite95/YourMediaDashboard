@@ -94,6 +94,13 @@ def find(kind, line, with_seasons=True):
     return out
 
 
+def surely(kind, title):
+    """The one thing that has exactly this name, or ''. Two with the same name, such as a remake, aren't sure enough."""
+    same = lambda a: re.sub(r'[^\w]+', ' ', str(a).casefold()).strip()
+    hits = [h for h in find(kind, title, False)['hits'] if same(h['title']) == same(title)]
+    return hits[0]['id'] if len(hits) == 1 else ''
+
+
 # ---------------------------------------------------------------- afterwards: the first cover, and what is still empty
 def fetch(url, source):
     if not usable(url): return None

@@ -88,7 +88,7 @@
     <p class="hint">To move it anywhere while it isn’t tucked away, hover the bar and drag the grip on its left edge. It snaps to screen edges; double-click the grip to send it back to its corner.</p>
     <div class="chk"><input type="checkbox" id="badgeDock"><label for="badgeDock">Tuck it under the bottom of the screen</label></div>
     <p class="hint" style="margin-top:0">Only a thin lip shows. Move the mouse over it and press the arrow to bring the bar out, and again to put it back. The G bar shortcut does the same.</p>
-    <div class="chk"><input type="checkbox" id="barComes"><label for="barComes">Bring it out by itself for a moment, to count up when I earn something</label></div>
+    <div class="chk"><input type="checkbox" id="barComes"><label for="barComes">Bring it out by itself for a moment, when points come in without a pop-up</label></div>
     <label class="f" for="barSeconds">After counting up, it stays for: <span id="barSecondsVal"></span> seconds</label>
     <input type="range" id="barSeconds" min="2" max="30" step="1">
     <label class="f" for="edge">Distance from the edge: <span id="edgeVal"></span> pixels</label>
@@ -126,9 +126,10 @@
     </select><button type="button" id="toastTest">Show a test pop-up</button></div>
     <div class="chk"><input type="checkbox" id="toastMany"><label for="toastMany">Show up to three at once</label></div>
     <div class="chk"><input type="checkbox" id="toastHold"><label for="toastHold">Hold them while the overlay is open, and pop them when I'm back in the game</label></div>
-    <label class="f" for="toastSeconds">Stays for: <span id="toastSecondsVal"></span> seconds</label>
-    <input type="range" id="toastSeconds" min="3" max="60" step="1">
-    <p class="hint">They never take focus or block clicks. Press the × on a card to dismiss it, or use the shortcut to clear them all. <span id="manyHint"></span></p>
+    <label class="f" for="toastSeconds">How long: <span id="toastSecondsVal"></span></label>
+    <input type="range" id="toastSeconds" min="10" max="60" step="1">
+    <p class="hint">First what you did, then the joke and your score. A long joke stays longer by itself.</p>
+    <p class="hint">They never take focus or block clicks. Over a game, use the shortcut to clear them. Anywhere else, there’s an × on the card. <span id="manyHint"></span></p>
   </section>
 
   <section aria-labelledby="h-friend">

@@ -22,8 +22,8 @@ The installer appears in `build/`, next to its SHA-256 fingerprint.
 Change `VERSION` and push. When the tests are green, either draft a new release on GitHub with a matching tag (`v` and the version) and publish it, or push the tag yourself:
 
 ```
-git tag v6.3.0
-git push origin v6.3.0
+git tag v7.0.0
+git push origin v7.0.0
 ```
 
 [The release workflow](../.github/workflows/release.yml) runs the tests, and builds the installer on Windows, which takes a few minutes. It attaches the installer to the release you published, or to a new **draft** if there isn't one yet. Try a draft, then publish it.
@@ -77,11 +77,13 @@ python tests/test_remake.py       # one's own version of a finished guide, tried
 python tests/test_maps.py         # one save map for each game: names from clues, two maps in one, guides that share it
 python tests/test_learn.py         # learning how a game saves, over a whole made-up playthrough
 python tests/test_packs.py         # Deal me a guide: every deck and pack, the dealing, sealed achievements and the fun meter
+python tests/test_dares.py         # dares: the pack, the kind of game, dealing and answering, and what goes to an AI (test_packs.py runs it too)
 python tests/test_ready.py         # ready-made guides, against a stand-in for GitHub
 python tests/test_update.py        # finding a newer version, against a stand-in for GitHub
 python tests/test_phone.py         # the phone link: strangers, codes, linked phones, with a stand-in for Tailscale
 python tests/test_several.py       # adding several titles or seasons at once, against a stand-in for TVmaze
 node tests/overlay_turns.mjs        # the pop-ups and the G bar: whose turn it is, and moving over to the new layout
+node tests/overlay_dares.mjs        # a dare over the game: its turn, its keys, and no answer (overlay_turns.mjs runs it too)
 node tests/overlay_places.mjs       # pop-ups and the G bar in a place of their own, for each game
 node tests/overlay_colours.mjs      # the overlay in the colours of the dashboard
 node tests/overlay_pausing.mjs      # which games may be paused: none until chosen, and never one with anti-cheat

@@ -21,8 +21,8 @@ assert(meets({x:0,y:0,width:10,height:10},{x:9,y:9,width:5,height:5}));assert(!m
 // ---- the order of things, with a clock of our own
 function rig(o={}){
  let t=0,n=0;const jobs=new Map(),log=[],q=[],s={shared:true,kept:false,held:false,allowed:true,still:false,real:{href:"g",earned:100,total:1000,completed:5,n:0},...o};let popOn=false,barOn=!!s.kept;
- const io={next(){const i=s.held?q.findIndex(x=>x.bypass):0;return i<0||!q.length?null:q.splice(i,1)[0]},waiting:()=>q.length,held:()=>s.held,...(o.stays?{stays:()=>o.stays}:{}),shared:()=>s.shared,kept:()=>s.kept,allowed:()=>s.allowed,still:()=>s.still,seconds:x=>x.note?6:8,real:()=>s.real,
-  pop(x){popOn=!!x;log.push([t,x?"pop "+x.id:"pop away"]);assert(!(s.shared&&popOn&&barOn),"both at once at "+t)},bar(on,ms){barOn=on;log.push([t,on?"bar":"bar away",ms]);assert(!(s.shared&&popOn&&barOn),"both at once at "+t)},draw(x,h){log.push([t,"score "+(x?x.earned:"-")+(h.plus?" +"+h.plus:""),h.count])}};
+ const io={next(){const i=s.held?q.findIndex(x=>x.bypass):0;return i<0||!q.length?null:q.splice(i,1)[0]},waiting:()=>q.length,held:()=>s.held,...(o.stays?{stays:()=>o.stays}:{}),shared:()=>s.shared,kept:()=>s.kept,allowed:()=>s.allowed,still:()=>s.still,left:x=>x.ends-t,told:()=>!!s.told,gap:()=>s.still?0:350,real:()=>s.real,
+  pop(x){popOn=!!x;if(x)x.ends=t+(x.note?6000:8000);log.push([t,x?"pop "+x.id:"pop away"]);assert(!(s.shared&&popOn&&barOn),"both at once at "+t)},bar(on,ms){barOn=on;log.push([t,on?"bar":"bar away",ms]);assert(!(s.shared&&popOn&&barOn),"both at once at "+t)},draw(x,h){log.push([t,"score "+(x?x.earned:"-")+(h.plus?" +"+h.plus:""),h.count])}};
  if(o.away)io.away=o.away;const T=createTurns(io,{set:(f,ms)=>{jobs.set(++n,{at:t+ms,f});return n},clear:i=>jobs.delete(i)});T.start(s.kept);
  const run=ms=>{T.kick();const end=t+ms;for(;;){const j=[...jobs].filter(([,x])=>x.at<=end).sort((a,b)=>a[1].at-b[1].at)[0];if(!j)break;jobs.delete(j[0]);t=j[1].at;j[1].f();T.kick()}t=end;T.kick()};
  const earn=(id,pts,more={})=>{q.push({uid:id,id,points:pts,key:"g",...more});T.kick()},gain=(pts,done=1)=>{const b=s.real;s.real={...b,earned:b.earned+pts,completed:b.completed+done};T.score(s.real,b,pts)};
@@ -59,4 +59,9 @@ r=rig();r.earn("a",2);const was=r.s.real;r.s.real={href:"h",earned:7,total:9};r.
 // the lip under the edge: out of the way for the pop-up, and never on screen together with it
 {let lip=true;const r=rig({away(){const was=lip;lip=false;return was}});r.T;r.earn("a",2);assert.equal(r.T.step,"clear");assert(!lip);r.gain(2);r.run(20000);assert.equal(r.at("pop a"),350);assert.deepEqual(r.words(),["pop a","pop away","bar","score 102 +2","bar away"])}
 r=rig({stays:10});r.earn("a",2);r.gain(2);r.run(30000);assert.equal(r.at("bar away")-r.at("score 102 +2"),10900);   // a bar that is told to stay longer
+// since 7.0 the pop-up shows the score itself. Then the bar stays where it is
+{const r=rig({told:true});r.earn("a",2);r.gain(2);r.run(20000);assert.deepEqual(r.words().filter(x=>x!=="score 102"),["pop a","pop away"]);assert.equal(r.T.drawn.earned,102);r.earn("b",2);r.earn("c",3);r.gain(5,2);r.run(30000);assert(!r.words().includes("bar"));assert.equal(r.T.drawn.earned,107)}
+{const r=rig({told:true});r.gain(5);r.run(20000);assert(r.words().includes("bar"))}   // points without a pop-up still bring it out
+{const r=rig();const x={uid:"a",id:"a",points:2,key:"g"};r.q.push(x);r.T.kick();r.run(7000);x.ends+=2500;r.run(2000);assert.equal(r.T.live,x);r.run(2000);assert(r.T.live!==x)}   // a joke that came in late: the card stays longer
 console.log("Overlay taking turns: OK");
+await import("./overlay_dares.mjs");   // the checks on GitHub run this file, and the dares along with it

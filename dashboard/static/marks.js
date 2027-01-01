@@ -9,7 +9,7 @@ const MARKS={
  // small signs next to words
  plus:'＋',tag:'◈',clock:'◷',spark:'✦',warn:'⚠',lock:'🔒',power:'⏻',eye:'👁️',grid:'▦',list:'☷',crown:'♛',dice:'🎲',like:'👍',
  // settings, and ways to do something
- switches:'🎛️',palette:'🎨',image:'🖼️',user:'👤',update:'⬆️',archive:'🗄️',plug:'🔌',flask:'🧪',news:'📰',cards:'🗂️',inbox:'📥',sparkles:'✨',tool:'🧹',info:'🌿',learn:'🧠',bug:'🐞',bulb:'💡',file:'📄',hammer:'🛠️',stack:'📚',style:'📖',medal:'🏅',
+ switches:'🎛️',palette:'🎨',image:'🖼️',user:'👤',update:'⬆️',archive:'🗄️',plug:'🔌',flask:'🧪',news:'📰',cards:'🗂️',inbox:'📥',sparkles:'✨',tool:'🧹',info:'🌿',learn:'🧠',bug:'🐞',bulb:'💡',file:'📄',hammer:'🛠️',style:'📖',medal:'🏅',
  // what you're in the mood for
  sofa:'🛋️',compass:'🧭',timer:'⏱️',mountain:'🏔️',burst:'💥',ghost:'👻',scroll:'📜',laugh:'😂',
  // with a friend
@@ -66,7 +66,6 @@ const DRAWN={
  bulb:'<path d="M9 17.5c0-2-3-3.6-3-7.5a6 6 0 0 1 12 0c0 3.9-3 5.5-3 7.5zM9.8 20.5h4.4"/>',
  file:'<path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7zM14 3v4h4"/>',
  hammer:'<path d="m13.5 9.5-9 9a1.7 1.7 0 0 0 0 2.3 1.7 1.7 0 0 0 2.3 0l8.7-9.3M11 5.5c2-2 5-2.3 7-1l-2.5 2.5 3.5 3.5 2-2M12.5 7l5 5"/>',
- stack:'<path d="M12 3.5l9 4.5-9 4.5L3 8z"/><path d="M3 12.5l9 4.5 9-4.5"/>',
  sofa:'<path d="M5.5 11V8a2.5 2.5 0 0 1 2.5-2.5h8A2.5 2.5 0 0 1 18.5 8v3M3 12.5a1.8 1.8 0 0 1 3.6 0V14h10.8v-1.5a1.8 1.8 0 0 1 3.6 0V18H3zM5.5 18v2M18.5 18v2"/>',
  compass:'<circle cx="12" cy="12" r="8.7"/><path d="m15.8 8.2-2 5.6-5.6 2 2-5.6z"/>',
  mountain:'<path d="M2.5 19.5 9.5 6l4.2 8 2.3-3.5 5.5 9zM7.6 9.8l2 1.7 1.8-1.7"/>',

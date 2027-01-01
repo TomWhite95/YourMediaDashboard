@@ -104,7 +104,7 @@ const pictureBox=(kind,i,type)=>`<div class="pic pic-${kind}" data-pic="${kind}"
 function guideBox(i,type){
  if(!['games','shows'].includes(type))return '';const show=type==='shows',has=i?.walkthrough_file,p=i?.guide_progress,list=p?.achievements||[],of=p?.gamerscore?.objectives?.total||p?.core?.total,pct=show?guidePercent(i||{},'episodes_pct'):i?gameOverallPercent(i):null;
  const said=!has?'':show?p?.episodes?`${fmt(p.episodes.done)} of ${fmt(p.episodes.total)} episodes`:'':[of?`${fmt(of)} achievements`:'',pct===null?'Nothing ticked yet':`${pct}% done`].filter(Boolean).join(', ');
- return `<div class="guide-now" data-says="${H(said)}">${has?`<div class="guide-row"><div><b>${show?'Its episode guide':'Its guide'}</b><small>${H(said)}</small></div><a class="button button-primary" href="/walkthrough/${i.id}" target="_blank" rel="noopener">Open it ↗</a></div><div class="guide-links"><button type="button" class="subtle-link" data-entry-guide>Swap it for another</button><button type="button" class="subtle-link" data-guide-again>Start again</button><button type="button" class="subtle-link" data-guide-remove>Remove it</button></div><p class="small muted">Your ticks stay if the other one is a newer version of the same guide.</p>`
+ return `<div class="guide-now" data-says="${H(said)}">${has?`<div class="guide-row"><div><b>${show?'Its episode guide':'Its guide'}</b><small>${H(said)}</small></div><a class="button button-primary" href="/walkthrough/${i.id}" target="_blank" rel="noopener">Open guide ↗</a><button type="button" class="button button-outline danger" data-guide-remove>Delete guide</button></div><div class="guide-links"><button type="button" class="subtle-link" data-entry-guide>Swap it for another</button><button type="button" class="subtle-link" data-guide-again>Start again</button></div><p class="small muted">Your ticks stay if the other one is a newer version of the same guide.</p>`
   :`<div class="guide-row"><p>${show?'Every episode with its date, to tick off as you watch.':'Find a ready-made one, make your own, or add a file.'}</p>${show?`<button type="button" class="button button-primary" data-make-episodes="${i?.id||0}">Add an episode guide</button>`:'<button type="button" class="button button-primary" data-entry-guide>Add or create a guide</button>'}</div>`}</div>
  <input id="edit-walkthrough" class="visually-hidden" name="walkthrough" type="file" tabindex="-1" aria-hidden="true" accept=".html,.htm,.zip,text/html,application/zip"><div class="guide-new" hidden>${show?'':guideArtTick(i)}</div>`;
 }
@@ -191,7 +191,7 @@ function entryPlace(sel){return [$(sel)?.closest('.entry-fold')?.dataset.fold||'
 function entryProblem(text,fold,focus){$('#entry-error').textContent=text;if(fold)entryOpen(fold,focus);else if(focus)$(focus)?.focus()}
 
 // ---- its guide
-function entryGuide(){const form=$('#entry-form'),id=+form.dataset.itemId||0,title=$('#edit-title').value.trim();id&&!form.dataset.touched?closeModal():parkDraft(true);navigate('guides');seek.q=title;seek.item=id;const box=$('#seek-q');if(box)box.value=title;if(title)seekFor(title)}
+function entryGuide(){const form=$('#entry-form'),id=+form.dataset.itemId||0,title=$('#edit-title').value.trim();const platform=$('#field-platform')?.value.trim()||'';id&&!form.dataset.touched?closeModal():parkDraft(true);title||id?agPick({item:id,title,platform}):navigate('guides')}
 function entryItem(item){const at=state.items.findIndex(x=>x.id===item.id);if(at>=0)state.items[at]=item;const form=$('#entry-form');if(form?.item?.id===item.id){form.item=item;const now=form.querySelector('.guide-now');const box=document.createElement('div');box.innerHTML=guideBox(item,item.type);now.replaceWith(box.querySelector('.guide-now'));entrySync()}}
 async function guideAgain(id){
  const t=await api(`/items/${id}/again`),w=Again.words(t),html=`${w.choice?`<div class="ask-choice" role="radiogroup" aria-label="What about those">${w.choice.map(([v,l,s],n)=>`<label><input type="radio" name="ask-again" value="${v}" ${n?'':'checked'}><span><b>${H(l)}</b><small>${H(s)}</small></span></label>`).join('')}</div>`:''}${w.how?`<details><summary>${H(w.how.title)}</summary><ul>${w.how.lines.map(l=>`<li>${H(l)}</li>`).join('')}</ul>${w.how.link?externalLink(w.how.link[1],w.how.link[0]):''}</details>`:''}<p class="small muted">${H(w.small)}</p>`;
@@ -199,8 +199,8 @@ async function guideAgain(id){
  const r=await api(`/items/${id}/again`,{method:'POST',body:JSON.stringify({do:'start',site:choice||w.site})});entryItem(r.item);if($('#modal-root').classList.contains('hidden'))render();toast('Started again. The guide’s Options can bring back what you had');loadFriends();
 }
 async function guideRemove(id){
- const {value}=await askBox({title:'Remove this guide?',text:['It goes from this entry now. Your ticks are kept, in case you add the same guide again.'],buttons:[['Remove it','go','button-danger'],['Keep it','no','button-primary']]});if(value!=='go')return;
- const r=await api(`/items/${id}/walkthrough`,{method:'DELETE',body:'{}'});entryItem(r.item);toast('The guide is removed');
+ const {value}=await askBox({title:'Delete this guide?',text:[`Only the guide goes. ${state.items.find(x=>x.id===id)?.title||'The entry'} stays in your library. Your ticks are kept, in case you add the same guide again.`],buttons:[['Delete guide','go','button-danger'],['Keep it','no','button-primary']]});if(value!=='go')return false;
+ const r=await api(`/items/${id}/walkthrough`,{method:'DELETE',body:'{}'});entryItem(r.item);toast('The guide is deleted');return true;
 }
 
 // ------------------------------------------------------------------ everything you can press in it

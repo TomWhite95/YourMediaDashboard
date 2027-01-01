@@ -229,6 +229,7 @@ const GuideBar=(()=>{
    }
    if(own.can)out.push(row(own.mine?'Change my own version':'Make my own version',own.mine?'':'Change what’s in it, with or without AI',ownVersion,{go:true}));
    if(at.episodes)out.push(row('Check for new episodes','It looks by itself once a day while you’re watching',async()=>{const r=await ask('/api/episodes/fresh',{item:id});leaving=true;opts.close();back=options;if(r.new)frame.src=frame.src;show(r.new?`${r.new.toLocaleString()} new ${r.new===1?'episode':'episodes'}`:'Nothing new',[p(r.new?'They’re in your guide. Your ticks stay.':'The list is up to date, and so are the dates.')],[['OK',shut,'main']])}));
+   if(dared)out.push(row('Dares',Dares.line(),Dares.has()?shutThen(()=>Dares.open({show,p,shut})):Dares.again,{go:true}));
    out.push(row('Start again',at.type==='shows'?'Untick every episode, for another time through':'Wipe what’s ticked and begin from nothing',shutThen(again),{go:true}));
    if(at.before)out.push(row('Go back to before',`${Again.many(at.before.many,at)} ticked, from ${Again.day(at.before.at)}`,shutThen(before),{go:true}));
    if(plainScore)out.push(row('Your ticks are saved',plainScore));
@@ -266,7 +267,8 @@ const GuideBar=(()=>{
    try{await fetch(`/api/items/${id}/play?did`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({do:'did',before:e.data.before,after:e.data.after})});await look()}catch{}
   });
   // Whether the guide's progress arrived. Only said when something's wrong.
-  api={saved(score){fail='';plainScore=score||'';draw()},failed(why){fail=why;draw()}};
+  const dared=at.type==='games'&&typeof Dares!=='undefined'&&!/[?&](quiet|guide)\b/.test(location.search);if(dared)Dares.start({id,csrf});
+  api={saved(score){fail='';plainScore=score||'';draw();if(dared)Dares.look()},failed(why){fail=why;draw()}};
   frame.addEventListener('load',()=>{told=null;look()});if(reads)setInterval(()=>{if(!waits)look()},4000);draw();look();
  }
  let api={saved(){},failed(){}};

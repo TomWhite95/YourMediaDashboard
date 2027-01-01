@@ -188,7 +188,7 @@ I may not know what an HTML file is, and on my PC it might open as a page of cod
 
 - Give me the finished tracker as one file to download, with a name ending in -tracker.html. Not .txt, not a document, not a canvas or preview on its own.
 - If you can't give me a file here, put the whole page in one code block, from <!DOCTYPE html> to </html>. Never leave a part out, shorten it, or write a note such as "rest of the code stays the same". If it is too long for one message, stop at the end of a line, and when I write "continue", carry on from exactly the next line in a new code block.
-- Keep two things from hero-reference.html in the tracker, word for word: the comment at the top that starts with SEEING CODE, and the add-to-dashboard code at the end of the Import art script.
+- Keep two things from the hero file (hero-reference.html, or the finished one in this pack) in the tracker, word for word: the comment at the top that starts with SEEING CODE, and the add-to-dashboard code at the end of the Import art script.
 - Then tell me, in simple words: "Go back to your dashboard, to the page Add a finished guide. If you saved the file, your dashboard finds it by itself. If you see code instead, press Copy and paste it there. You don't need to open the file."
 '''
 
@@ -217,8 +217,8 @@ def that_fit(choice, ai, controller, saves):
     room = limits['most'] - 1 - len(trimmed(choice, limits, controller, True, len(saves))); return dict(list(saves.items())[:max(0, room)])
 
 
-def trimmed(choice, limits, controller, extra, more=0):
-    chosen = files(choice)
+def trimmed(choice, limits, controller, extra, more=0, ready=False):
+    chosen = {k: v for k, v in files(choice).items() if not ready or k not in ('hero-reference.html', 'Hero Example 1.png', 'Hero Example 2.png')}   # the banner is finished already
     if limits.get('most'):
         spare = ['Hero Example 1.png', 'Media_Dashboard.pdf'] if controller else ['05_Controller_Build.md', 'controller-reference.js', 'Hero Example 1.png', 'Media_Dashboard.pdf']
         if extra: spare.append('Hero Example 2.png')
@@ -228,7 +228,7 @@ def trimmed(choice, limits, controller, extra, more=0):
 
 def pack_files(choice, ai='other', controller=False, extra='', saves=None):
     """{name: contents} for one AI: fewer files where there is a limit, plain text where web files are refused."""
-    limits = AIS.get(ai, AIS['other']); chosen = trimmed(choice, limits, controller, extra, len(saves or {}))
+    limits = AIS.get(ai, AIS['other']); chosen = trimmed(choice, limits, controller, extra, len(saves or {}), any(n.endswith(('-hero.html', '-hero.html.txt')) for n in saves or {}))
     return {**({CHOICES: extra.encode()} if extra else {}), **(saves or {}), **{name + ('.txt' if not limits['zip'] and name.endswith(('.html', '.js')) else ''): dressed(name, path, clean(choice)['voice']) for name, path in chosen.items()}}
 
 
@@ -236,9 +236,9 @@ def pack(choice, ai='other', controller=False, extra='', saves=None):
     return zipped(pack_files(choice, ai, controller, extra, saves), 'Guide Builder/')
 
 
-def upgrade_message(game, name, ai, only):
+def upgrade_message(game, name, ai, only, icons=False):
     limits = AIS.get(ai, AIS['other']); start = 'Read the attached Read_My_Save.md first' if not limits['zip'] else 'Unzip the attached file and read Read_My_Save.md first'
-    return f'{start}, and follow it. It is about {name}, my guide for {one_line(game, 150)}. ' + ('Give me a better map of my save for it, and only the map.' if only else 'Make it tick itself from my save, and change nothing else in it.')
+    return f'{start}, and follow it. It is about {name}, my guide for {one_line(game, 150)}. ' + ('Give me a better map of my save for it, and only the map.' if only else 'Make it tick itself from my save' + (', give every achievement an icon' if icons else '') + ', and change nothing else in it.')
 
 
 def zipped(files, folder=''):
@@ -265,7 +265,7 @@ def file_name(choice):
 def one_line(value, limit): return ' '.join(re.sub(r'[\x00-\x1f\x7f\u2028\u2029]', ' ', str(value or '')).split())[:limit]
 
 
-def message(game, platform='', controller=False, loose=False, ai='other', extra=False):
+def message(game, platform='', controller=False, loose=False, ai='other', extra=False, ask=False):
     game, platform = one_line(game, 150), one_line(platform, 60)
     if not game: raise ValueError('Enter the name of the game.')
     limits = AIS.get(ai, AIS['other']); loose = loose or not limits['zip']
@@ -273,7 +273,7 @@ def message(game, platform='', controller=False, loose=False, ai='other', extra=
     notes = ' Files ending in .html.txt or .js.txt are web files saved as text: use them as they are.' if not limits['zip'] else ' Some example files were left out on purpose, so carry on without them.' if limits.get('most') else ''
     return (f'{start} Follow it as your project instructions, and treat the other files as the project knowledge.{notes} '
             f'{"Then read " + CHOICES + ": it says what is different this time, and wins where the files disagree. " if extra else ""}'
-            f'Build all stages for {game}{", " + platform if platform else ""}{", controller build" if controller else ""}.')
+            f'{"First show me what ticks by itself, what probably does and what I would tick by hand, and ask me which of it I want. Wait for my answer. Then build" if ask else "Build"} all stages for {game}{", " + platform if platform else ""}{", controller build" if controller else ""}.')
 
 
 SECTIONS = [(f'/* ===== ART IMPORT START (styles)', '/* ===== ART IMPORT END (styles) ===== */'), ('<!-- ===== ART IMPORT START (dialog and slot)', '<!-- ===== ART IMPORT END (dialog and slot) ===== -->'),

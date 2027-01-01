@@ -1,4 +1,5 @@
 'use strict';
+const howLong = n => n > 10 ? `at least ${n} seconds` : 'as long as it takes to read';
 const $ = id => document.getElementById(id);
 let C, LABELS = {}, W = { game: null, own: {}, now: {}, rows: [] };
 const comboText = c => (c && c.length) ? c.map(b => LABELS[b] || b).join(' + ') : 'Not set';
@@ -17,7 +18,7 @@ function fill(d) {
   $('solidOnHover').checked = C.solidOnHover;
   $('returnFocus').checked = C.returnFocus !== false;
   $('toastEnabled').checked = C.toastEnabled !== false; $('toastHold').checked = C.toastHold !== false;
-  $('toastSeconds').value = C.toastSeconds || 15; $('toastSecondsVal').textContent = C.toastSeconds || 15;
+  $('toastSeconds').value = Math.max(10, C.toastSeconds || 10); $('toastSecondsVal').textContent = howLong(C.toastSeconds);
   $('friendEnabled').checked = C.friendEnabled !== false; $('friendInGame').checked = C.friendInGame !== false;
   $('friendSeconds').value = C.friendSeconds || 8; $('friendSecondsVal').textContent = C.friendSeconds || 8;
   $('edge').value = $('edgeVal').textContent = C.edge < 0 ? 14 : C.edge;
@@ -79,7 +80,7 @@ $('returnFocus').onchange = e => save({ returnFocus: e.target.checked });
 $('toastEnabled').onchange = e => save({ toastEnabled: e.target.checked });
 $('toastHold').onchange = e => save({ toastHold: e.target.checked });
 $('toastCorner').onchange = e => put('toastCorner', e.target.value, { toastCorner: e.target.value });
-$('toastSeconds').oninput = e => { $('toastSecondsVal').textContent = e.target.value; };
+$('toastSeconds').oninput = e => { $('toastSecondsVal').textContent = howLong(+e.target.value); };
 $('toastSeconds').onchange = e => save({ toastSeconds: +e.target.value });
 $('done').onclick = () => window.gso.invoke('close-settings');
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.target.closest('input.key')) window.gso.invoke('close-settings'); });
@@ -109,7 +110,7 @@ function layout(isNew) {
   $('badgeDock').checked = dock; $('barComes').checked = C.barComes; $('siteColours').checked = !C.ownColours; $('barComes').disabled = !dock; $('toastMany').checked = C.toastMany; $('barSeconds').value = $('barSecondsVal').textContent = C.barSeconds; $('badgeAutoHide').value = C.badgeAutoHide;
   $('takeTurns').checked = turns; $('takeTurns').disabled = only || dock;
   $('turnsHint').textContent = turns ? 'The bar makes way for the pop-up, then shows your old score and counts up. In a spot of its own, it stays where it is.' : 'Off: pop-ups sit next to the bar.';
-  $('manyHint').textContent = C.toastMany ? 'Any more wait their turn.' : 'They come one at a time, with the others stacked behind.';
+  $('manyHint').textContent = C.toastMany ? 'Any more wait their turn.' : 'They come one at a time.';
   $('fgHint').textContent = only ? 'It comes after your pop-ups. The G bar shortcut shows or hides it at any time.' : dock ? 'It also shows whenever the overlay is open.' : 'It also shows whenever the overlay is open. The G bar shortcut shows or hides it at any time, even outside a game.';
 }
 const useLayout = on => async () => { await window.gso.invoke('new-layout', on); fill(await window.gso.invoke('get-config')); $('layoutMsg').className = 'msg ok'; $('layoutMsg').textContent = on ? 'Done. Press “Show a test pop-up” to see it.' : 'Done. It’s as you had it.'; };

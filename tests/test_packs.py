@@ -6,6 +6,7 @@ from unittest import mock
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent / 'dashboard')]
 import lookup, noai, packs, test_dashboard as T
+from test_dares import DaresTest, InTheDashboard  # noqa: the checks on GitHub run this file, and the dares along with it
 
 VOICES = ('creators-vision', 'neutral', 'epic')
 ODD = re.compile(r"[{}]|\b(?:the the|a a|a the|an the|your the|your your|the your|the a)\b", re.I)

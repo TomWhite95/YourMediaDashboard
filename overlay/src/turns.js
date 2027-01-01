@@ -1,5 +1,5 @@
 'use strict';
-// My achievement pop-ups and the G bar take turns: pop-up, then the bar with the old score, which counts up and leaves again.
+// My achievement pop-ups and the G bar take turns. A pop-up shows the score itself, so the bar only has a turn when it couldn't, or when points came without one.
 // Only the order of things lives here. Windows, sounds and settings are main.js's, so this can be tested on its own.
 
 // ------------------------------------------------------------------ the layout
@@ -31,13 +31,14 @@ const FADE = 300, LOOK = 600, COUNT = 900, STAY = 4000;
 /* io: next()      takes the next pop-up that may be shown now, or null      waiting()  how many are queued, held ones too
        held()      pop-ups wait, because the overlay is open                 shared()   the bar and the pop-up use the same spot
        kept()      the bar belongs on screen now by itself                   allowed()  the bar may be shown at all
-       still()     Windows is set not to animate                             seconds(t) how long a pop-up stays
+       still()     Windows is set not to animate                             left(t)    how much longer a pop-up stays, in ms. It can grow: a joke that came in late
+       told(t)     it showed the new score                                   gap()      how long it takes to slide away
        stays()     how long the bar stays after it has counted, in seconds
        away()      take the bar's lip off the screen too, true when it was there
    pop(t|null) show this one, or take it away    bar(on, ms)  fade it    draw(score, {count, plus})    real()  the score as it is now */
 function createTurns(io, clock = { set: setTimeout, clear: clearTimeout }) {
   // due: something I earned still has to be counted. test: {from, to} of "Show a test pop-up", which never touches the real score.
-  let step = 'rest', timer = null, live = null, from = null, to = null, due = false, key = null, test = null, drawn = null, barOn = false;
+  let step = 'rest', timer = null, live = null, from = null, to = null, due = false, key = null, test = null, drawn = null, barOn = false, told = false;
   const fade = () => io.still() ? 0 : FADE, gone = () => io.still() ? 0 : FADE + 50, stay = () => (io.still() ? 0 : COUNT) + (io.stays ? io.stays() * 1000 : STAY);
   const stop = () => { clock.clear(timer); timer = null; };
   const go = (name, ms, then) => { stop(); step = name; timer = clock.set(() => { timer = null; then(); }, ms); };
@@ -57,13 +58,14 @@ function createTurns(io, clock = { set: setTimeout, clear: clearTimeout }) {
     live = t;
     if (t.test) { test = t.test; if (!after1()) { draw(test.from); count(test.to, gain(test.from, test.to)); } }
     else if (!t.note) { due = true; key = t.key || key; }
-    io.pop(t); go('pop', io.seconds(t) * 1000, popped);
+    io.pop(t); go('pop', Math.max(50, io.left(t)), over);
   }
+  function over() { const more = live ? io.left(live) : 0; if (more > 60) return go('pop', more, over); popped(); }
   // The next one takes its place straight away. After the last one, the bar has its turn.
-  function popped() { const t = io.next(); if (t) return pop(t); live = null; io.pop(null); go('gap', gone(), next); }
+  function popped() { if (live && !live.note) told = io.told(live); const t = io.next(); if (t) return pop(t); live = null; io.pop(null); go('gap', io.gap(), next); }
   function next() {
     const t = io.next(); if (t) return pop(t);
-    if (!after1()) { due = false; test = null; return rest(); }
+    if (!after1() || (told && (due || test))) { told = due = false; test = null; return rest(); }   // the pop-up has said it
     if (due && test) test = null;                           // a real one matters more than the test
     if (io.waiting() || !(due || test) || (io.held() && !io.kept() && !test)) return rest();   // the others come when the overlay closes, and the bar after them
     show();

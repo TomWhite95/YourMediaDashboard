@@ -28,7 +28,7 @@ There are no fixed point bands, but there is a fixed order of importance. Use th
 
 Within each tier, weight each award by its effort relative to the others, so a quick task is worth less than a hard one and a small set less than a whole family. A big set completion in a lower tier can outweigh a single small award in a higher tier, but each tier's total must stay below the tier above it. A short game will naturally have higher values per award, and a sprawling one lower values. In a game with little or no story, the next tier present takes the lead.
 
-Points need not be multiples of five. Whole numbers are preferred. Use fractional values (the contract accepts up to three decimal places) only if a long list genuinely needs them, and keep them simple, such as 0.5G. Never pad a short game with filler awards to spend the budget. Raise the values instead. Report the totals by tier and by category, and adjust until the sum is exactly 1000.
+Every achievement is worth 1G, 2G or a multiple of 5G: 1, 2, 5, 10, 15 and so on. Never use fractions or any other number, such as 3, 4 or 12. Never pad a short game with filler awards to spend the budget. Raise the values instead. Report the totals by tier and by category, and adjust until the sum is exactly 1000.
 
 ## Writing each achievement
 

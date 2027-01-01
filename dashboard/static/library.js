@@ -9,12 +9,18 @@ function libraryLine(type){
  const chip=(sign,n,word)=>`<span class="summary-chip"><i aria-hidden="true">${sign}</i><strong>${fmt(n)}</strong> ${H(word)}</span>`;
  return `<p class="library-summary">${chip('✦',list.length,list.length===1?lowOne(type):lowName(type))}${chip('✓',done.length,'finished')}${amount?chip('◷',amount,type==='books'?(amount===1?'page':'pages'):isOwn(type)?amountUnit(type,amount):amount===1?'hour':'hours'):''}</p>`;
 }
-// Everything that adds something is in one place.
-function addMenu(type){
- if(isOwn(type))return `<button type="button" class="button button-primary" data-add="${type}">Add ${H(lowOne(type))}</button>`;
+// Everything that adds something is in one place, and it's the same one from the top of the page, the home page and the library.
+function addRows(type){
  const row=(attr,name,text)=>`<button type="button" ${attr}><b>${name}</b><small>${text}</small></button>`;
- return `<details class="add-menu"><summary class="button button-primary">Add ${H(lowName(type))}</summary><div class="add-list">${row(`data-add="${type}"`,`One ${H(lowOne(type))}`,'Type its name, and the rest fills in')}${row(`data-sev-open="${type}"`,'Several at once',type==='shows'?'A list of names, or many seasons':'Type or paste a list of names')}${type==='games'?row('data-to="steam"','From Steam','Pick from your Steam library'):''}${row('data-to="import"','From a spreadsheet','Excel or CSV')}</div></details>`;
+ return `${row(`data-add="${type}"`,`One ${H(lowOne(type))}`,'Type its name, and the rest fills in')}${row(`data-sev-open="${type}"`,'Several at once',type==='shows'?'A list of names, or many seasons':'Type or paste a list of names')}${type==='games'?row('data-to="steam"','From Steam','Pick from your Steam library'):''}${row('data-to="import"','From a spreadsheet','Excel or CSV')}`;
 }
+const addMenu=type=>isOwn(type)?`<button type="button" class="button button-primary" data-add="${type}">Add ${H(lowOne(type))}</button>`:`<details class="add-menu"><summary class="button button-primary">Add ${H(lowName(type))}</summary><div class="add-list">${addRows(type)}</div></details>`;
+// A library of your own has one way, so it isn't asked about.
+function addWays(type){
+ if(isOwn(type)){editItem(null,type);return}
+ openModal(`<div class="modal type-modal add-ways" role="dialog" aria-modal="true" aria-labelledby="ways-title"><div class="modal-head"><div><div class="eyebrow">A NEW CHAPTER</div><h2 id="ways-title">Add ${H(lowName(type))}</h2></div><button type="button" class="close-modal" data-close="1" aria-label="Close">×</button></div><div class="add-list">${addRows(type)}</div></div>`);$('.add-ways .add-list button').focus();
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('.add-ways [data-add],.add-ways [data-to]');if(!b)return;e.stopImmediatePropagation();closeModal();b.dataset.add?editItem(null,b.dataset.add):navigate(b.dataset.to)},true);
 // Your score and your place, in one line. Press it to see everybody.
 function scoreLine(){
  if(!feature('achievements')||state.profile.score_hidden)return '';

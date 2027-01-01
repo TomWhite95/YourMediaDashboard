@@ -52,5 +52,5 @@ const steps=(()=>{
   sync()
  };
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',watch):watch();
- return {to};
+ return {to,moving:()=>moving};
 })();
