@@ -53,17 +53,17 @@ Every guide's page starts the same way, automatic or not. Keep it on one line, o
 
 Then, for an automatic guide:
 
-1. Paste this into the guide's page, after the list that ends with the artwork, and fill it in. Every guide's page has the first table, automatic or not. In one you only tick by hand, **Achievements** says "Custom, ticked off by hand". In one with official achievements too, it says how many of each, like "Blended: 48 from Steam and 27 custom. 63 of 75 tick themselves, the rest by hand".
+1. Paste this into the guide's page, after the list that ends with the artwork, and fill it in. Every guide's page has the first table, automatic or not. In one you only tick by hand, **Achievements** says "Custom, ticked off by hand". In one with official achievements too, it says how many of each, like "Blended: 48 from Steam and 27 custom. 63 of 75 tick themselves, the rest by hand". **Achievement icons** says "Yes, one for each achievement" when the guide has drawings of its own for them (an `achievement-icons` block in its file), and "No" when it hasn't.
 2. Add the label `guide-automatic`. A guide can have more than one label, and an automatic one has all three:
    - `guide` puts it in the dashboard's list.
    - `guide-verified` means the project's owner has checked it. Without it, the dashboard won't let it read a save.
    - `guide-automatic` puts it in the list of automatic guides.
-3. Add a line for it to the table on the [main guides page](https://github.com/TomWhite95/YourMediaDashboard/issues/1). The guide that ticks the most by itself goes first. **Ticks itself** says in bold what it covers, and then how much, such as "**The main game, but not the expansion.** 66% (65 of 99)". The percentage counts extras and expansions too, so on its own it can make a guide look worse than it is. **Still by hand** says what's left, without counting it. **Achievements** says Custom, Steam, RetroAchievements or Blended, the same as its labels.
+3. Add a line for it to the table on the [main guides page](https://github.com/TomWhite95/YourMediaDashboard/issues/1). The guide that ticks the most by itself goes first. **Ticks itself** says in bold what it covers, and then how much, such as "**The main game, but not the expansion.** 66% (65 of 99)". The percentage counts extras and expansions too, so on its own it can make a guide look worse than it is. **Still by hand** says what's left, without counting it. **Achievements** says Custom, Steam, RetroAchievements or Blended, the same as its labels. **Achievement icons** says Yes or No.
 
 ```
-| Online or offline | Achievements | Controller support |
-|---|---|---|
-| Offline only | Custom. 150 of 194 tick themselves: the whole main story. The rest by hand | Yes, built in |
+| Online or offline | Achievements | Controller support | Achievement icons |
+|---|---|---|---|
+| Offline only | Custom. 150 of 194 tick themselves: the whole main story. The rest by hand | Yes, built in | No |
 
 ## Automatic achievements
 
