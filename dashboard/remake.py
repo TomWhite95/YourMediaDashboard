@@ -38,6 +38,11 @@ def achievements_in(tables):
 def base(i): return re.sub(r'(?:[@:].*)$', '', i.split(':', 1)[1] if re.match(r'[a-z]{1,3}:', i) else i)
 
 
+def fixed(raw):
+    """Whether a guide says it can only be used as it is: <meta name="guide-change" content="No">. Its save is read in a way a changed one would get wrong."""
+    return bool(re.search(rb'<meta name="guide-change" content="no">', raw[:200000], re.I))
+
+
 class Guide:
     """What a guide says about itself."""
     def __init__(self, raw, known=None):

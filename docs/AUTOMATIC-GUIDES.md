@@ -45,6 +45,8 @@ Before a guide goes in, check two things in its file. They apply to every guide,
 - **Add to my dashboard** opens `http://127.0.0.1:8790`. A guide made with a dashboard on another port has that port written in it, and the button would do nothing for anybody else. `python tests/test_look.py` finds these.
 - The guide builder's note that begins "Hero reference for Stage 1" is gone. With it, **Add a finished guide** takes the guide for the example page.
 
+If a guide reads its save in a way that a changed copy would get wrong, put `<meta name="guide-change" content="No">` with its other tags. **Change it** and **Make my own version** then say it can only be used as it is.
+
 Every guide's page starts the same way, automatic or not. Keep it on one line, or the dashboard shows the wrong words as the guide's description:
 
 ```

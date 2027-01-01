@@ -31,6 +31,7 @@ class GuideRoutes:
    slot=playsync.slot(raw);trusted=not(slot and playsync.refused({'mark':hashlib.sha256(slot).hexdigest()}));by=before.get('by') or guide_credit(raw)
    # A guide that can't read a save gets what was learnt about the game while it was ticked by hand.
    if not slot and (m:=gamemap.load(row['title'])) and gamemap.ticks(m):known=(m,mapping.links_for(guide_of(row['id']),m))
+  if remake.fixed(raw):raise ValueError('This guide can only be used as it is, so it can’t be changed here.')
   key=hashlib.sha256(raw).hexdigest()+(gamemap.rev(known[0])+str(len(known[1])) if known else '')
   if key not in self.REMADE:
    if len(self.REMADE)>5:self.REMADE.clear()
