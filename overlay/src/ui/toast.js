@@ -50,7 +50,7 @@ function drawMine(d) {
     const now = { joke: t.quote || '', icon: t.icon || '', colour: t.colour || '', score: t.score || null, more: t === d.items[0] ? d.more || 0 : 0 }, old = mine.get(t.uid); if (old) { old.update(now); continue; }
     const card = window.PopCard.make({ ...now, title: t.title, desc: t.desc, points: t.points, note: t.note, sign: t.sign, game: t.game, top, still: d.still, wait: t.late || 0, close: d.clicks ? () => window.gso.invoke('toast-dismiss', KIND, t.uid) : null });
     if (card.x) { card.x.addEventListener('mouseenter', () => window.gso.invoke('toast-hover', KIND, true)); card.x.addEventListener('mouseleave', () => window.gso.invoke('toast-hover', KIND, false)); }
-    mine.set(t.uid, card); if (top) stack.append(card.el); else stack.prepend(card.el); if (t.sound && !ring) ring = t.sound;
+    card.el.style.zoom = d.fit || 1; mine.set(t.uid, card); if (top) stack.append(card.el); else stack.prepend(card.el); if (t.sound && !ring) ring = t.sound;
   }
   if (ring) play(ring, d.volume);
 }

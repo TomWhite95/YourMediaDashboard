@@ -193,7 +193,7 @@ function createBadge() {
 // ------------------------------------------------------------------ achievement pop-ups
 // A separate window (it never takes focus, and clicks go past it to the game) that shows a card for every achievement the open
 // guide unlocks: what you did, then the joke with the score. One after another, unless you want up to 3 at once.
-const POP_W = 648, TOAST_W = 400, TOAST_H = 640, FRIEND_H = 420, TOAST_CORNERS = ['top-left', 'top-centre', 'top-right', 'bottom-left', 'bottom-centre', 'bottom-right'];
+const POP_W = 400, TOAST_W = 400, TOAST_H = 640, FRIEND_H = 420, TOAST_CORNERS = ['top-left', 'top-centre', 'top-right', 'bottom-left', 'bottom-centre', 'bottom-right'];
 const PopCard = require('./ui/popcard.js'); // the card itself, which guides in the browser have too
 let recentPopups = [], lastToastTexts = [];
 let friendWin, friendLive = [], friendQueue = [], friendUid = 0, friendStatus = { state: 'off', text: 'Off' }, friends;
@@ -319,7 +319,7 @@ function plan(t) { t.until = t.shownAt + (t.late || 0) + (t.note ? (t.stay || 6)
 function sendToasts() {
   toastMore = behind(); const coat_ = coat();
   const items = toastLive.map(t => { const score = scoreOf(t); if (score) { t.told = true; if (score.early) owed.set(t.key + '|' + t.id, { key: t.key, points: t.points || 0, at: Date.now() }); } if (t.shownAt) plan(t); return { ...t, mates: null, log: null, colour: t.colour || coat_ || '', score }; });
-  showPopWin(toastWin, items, spot('toastCorner'), { ...mineRoom(spot('toastCorner')), clicks: !gameInFront(), more: toastMore });
+  showPopWin(toastWin, items, spot('toastCorner'), { ...mineRoom(spot('toastCorner')), clicks: !gameInFront(), more: toastMore, fit: fit() });
 }
 // Over a game there's nothing to press. At the desktop, or with the overlay open, there's an × to click.
 const gameInFront = () => !!(fgCtl && fgCtl.available) && !(overlay && !overlay.isDestroyed() && overlay.isVisible()) && games.inGame(fgState, cfg);
@@ -510,6 +510,12 @@ function boxTick() {
 }
 setInterval(() => { try { boxTick(); } catch (e) {} }, 400);
 const playing = f => !!(f && (f.fullscreen || f.windowed));
+// An old game can put the screen in a lower resolution, and then everything over it is drawn bigger. This is how much smaller the cards have to be to look the same
+// as on the desktop. The biggest the screen has been is taken for its own size.
+let deskSize = 0;
+const sizeNow = () => { const b = TEST && global.__screen || screen.getPrimaryDisplay().bounds; return Math.min(b.width, b.height); };
+const fit = () => { try { const now = sizeNow(); deskSize = Math.max(deskSize, now); return Math.max(.5, Math.round(now / deskSize * 100) / 100); } catch (e) { return 1; } };
+setInterval(() => { if (app.isReady()) fit(); }, 3000).unref?.();
 const area = d => { if (!d && gameBox) return gameBox; d = d || screen.getPrimaryDisplay(); const w = TEST && global.__taskbar ? { ...d.bounds, height: d.bounds.height - global.__taskbar } : d.workArea; return inFull() ? d.bounds : w; };
 const barGap = () => oldEdge() ? MARGIN : cfg.edge - 6;  // the window is 6 px bigger than the bar on every side
 const popGap = () => oldEdge() ? MARGIN - 8 : cfg.edge - 8; // and 8 px bigger than a pop-up
@@ -1154,7 +1160,7 @@ function setActive(r) {
 // ------------------------------------------------------------------ dares
 // A card in the same place as an achievement, once those have gone. It never takes focus, clicks or the controller. Its three keys are only
 // taken while it's up, so the game and everything else have them the rest of the time.
-const DARE_W = 392, DARE_H = 320;
+const DARE_W = 340, DARE_H = 290;
 let dareWin = null, dareWatch = [], dareReady = null, dareGone = null;
 const dareGap = () => popGap() + 8;
 function dareBounds() { const d = area(), c = spot('toastCorner'), g = dareGap(), w = Math.min(d.width, DARE_W + g * 2 + 16), h = Math.min(d.height, DARE_H + g * 2); return { x: c.endsWith('right') ? d.x + d.width - w : c.endsWith('left') ? d.x : Math.round(d.x + (d.width - w) / 2), y: c.startsWith('bottom') ? d.y + d.height - h : d.y, width: w, height: h }; }
@@ -1184,7 +1190,7 @@ const dares = createDares({
   async check(item, title, ask) { const r = await askSite(`/api/items/${item}/dares?look=0`), d = r.ok ? (await r.json()).dares : null; return !!d && d.on && !!d.now && d.now.title === title && !!d.now.ask === ask; },
   free: () => !!site && !quiet && inPlay() && !(overlay && overlay.isVisible()) && !toastLive.length && !toastQueue.length && turns.step === 'rest' && !askWin && !pickWin,
   pops: () => !!toastLive.length || !!toastQueue.length || turns.step !== 'rest',
-  async show(d) { clearTimeout(dareGone); const at = dareBounds(), was = dareUp; dareUp = meets(at, barBox()); if (dareUp !== was) updateBadgeVisibility(); const w = dareWindow(); await dareReady; if (w.isDestroyed() || dares.live !== d) return; w.setBounds(dareBounds()); if (!w.isVisible()) w.showInactive(); w.setAlwaysOnTop(true, 'screen-saver', 2); w.moveTop(); w.webContents.send('gso:dare', { dare: { title: d.title, text: d.text, ask: d.ask, maybe: d.maybe, swap: d.swap }, pad: cfg.padEnabled && padStatus.connected.length ? Object.fromEntries(Object.entries(DARE_PAD).map(([k, c]) => [k, pad.label(c)])) : null, colour: barLook.colour || coat() || '', corner: spot('toastCorner'), gap: dareGap(), still: still() }); },
+  async show(d) { clearTimeout(dareGone); const at = dareBounds(), was = dareUp; dareUp = meets(at, barBox()); if (dareUp !== was) updateBadgeVisibility(); const w = dareWindow(); await dareReady; if (w.isDestroyed() || dares.live !== d) return; w.setBounds(dareBounds()); if (!w.isVisible()) w.showInactive(); w.setAlwaysOnTop(true, 'screen-saver', 2); w.moveTop(); w.webContents.send('gso:dare', { dare: { title: d.title, text: d.text, ask: d.ask, maybe: d.maybe, swap: d.swap }, pad: cfg.padEnabled && padStatus.connected.length ? Object.fromEntries(Object.entries(DARE_PAD).map(([k, c]) => [k, pad.label(c)])) : null, fit: fit(), colour: barLook.colour || coat() || '', corner: spot('toastCorner'), gap: dareGap(), still: still() }); },
   hide() { if (dareUp) setTimeout(() => { if (!dares.live) { dareUp = false; updateBadgeVisibility(); } }, still() ? 50 : 450); const w = dareWin; if (!w || w.isDestroyed()) return; w.webContents.send('gso:dare', { dare: null, corner: spot('toastCorner'), gap: dareGap(), still: still() }); clearTimeout(dareGone); dareGone = setTimeout(() => { if (!w.isDestroyed() && !dares.live) w.hide(); }, still() ? 50 : 600); },
 }, undefined, TEST && +process.env.GSO_DARE_WAIT || undefined);
 setInterval(() => { try { dares.tick(); } catch (e) {} }, 400);
@@ -1853,6 +1859,7 @@ function startTestServer() {
       if (u.pathname === '/friend-news') friendNews([{ who: q.get('who') || 'Sam', title: q.get('title') || 'Night Owl', desc: 'Finish a level after midnight', game: 'Paper Comets', points: 15 }]);
       if (u.pathname === '/toggle-badge') toggleBadge();
       if (u.pathname === '/blur') overlay.blur();
+      if (u.pathname === '/screen') { global.__screen = q.has('h') ? { width: +q.get('w'), height: +q.get('h') } : null; out.fit = fit(); }
       if (u.pathname === '/keys') global.__keys = (q.get('k') || '').split(',').filter(Boolean).map(Number);
       if (u.pathname === '/pad') {
         const B = pad.BUTTONS; const mask = (q.get('b') || '').split(',').filter(Boolean).reduce((a, k) => a | B[k], 0);

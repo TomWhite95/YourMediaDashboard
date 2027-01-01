@@ -1,4 +1,8 @@
 [
+ {"version": "7.0.1", "date": "2027-01-01", "title": "Smaller pop-ups", "beta": true, "parts": [
+  {"name": "Your Overlay", "points": [
+   "The achievement pop-up is as small as it was before 7.0. Dares are smaller too.",
+   "Some old games put your screen in a lower resolution. Pop-ups no longer look bigger in those."]}]},
  {"version": "7.0.0", "date": "2027-01-01", "title": "A new way to add a guide, and dares", "beta": true, "parts": [
   {"name": "A new way to add a guide", "points": [
    "Pick a game, then how you want its guide. Automatic finds one that ticks itself: one that somebody made, or else from Steam or RetroAchievements.",

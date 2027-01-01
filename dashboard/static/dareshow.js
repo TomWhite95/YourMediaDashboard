@@ -5,7 +5,7 @@ const Dares=(()=>{
  let at=null,state=null,card=null,hidden='',busy=false,timer=0,due=0,strip=null,lineNow='';const inOverlay=Boolean(window.__GSO_PAD__),got=dares=>{state=dares;due=Date.now()+1000*(dares?.now?.wait||0)};const url=()=>`/api/items/${at.id}/dares`;
  const ask=async body=>{const r=await fetch(url(),{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':at.csrf},body:JSON.stringify(body)}),d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.error||'That didn’t work. Try again.');got(d.dares);return d};
  const key=n=>n?`${n.title}|${n.ask?`ask${n.turn}`:n.taken?'taken':'new'}`:'';
- const place=()=>document.getElementById('dare-place')||(()=>{const x=document.createElement('div'),s=document.createElement('style');s.textContent=DareCard.CSS+'#dare-place{position:fixed;z-index:8;right:22px;bottom:18px;width:min(400px,calc(100vw - 28px))}@media(max-width:640px){#dare-place{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}}';document.head.append(s);x.id='dare-place';document.body.append(x);return x})();
+ const place=()=>document.getElementById('dare-place')||(()=>{const x=document.createElement('div'),s=document.createElement('style');s.textContent=DareCard.CSS+'#dare-place{position:fixed;z-index:8;right:22px;bottom:18px;width:min(360px,calc(100vw - 28px))}@media(max-width:640px){#dare-place{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}}';document.head.append(s);x.id='dare-place';document.body.append(x);return x})();
  function clear(){card?.remove();card=null}
  // The quiet one: what you said yes to, or didn't answer. It's there until it's done or dropped.
  function drawLine(n){
