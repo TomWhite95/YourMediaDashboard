@@ -5,18 +5,19 @@
 // ------------------------------------------------------------------ the layout
 // NEW is what everyone starts with. OLD is how it looked before 4.1. Since 5.0, whoever still had that is moved over once, and can go back.
 // Whoever chose for themselves in 4.1 (layout 3) keeps their choice.
-const NEW = { badgeAutoHide: 'fullscreen', badgeDock: true, barComes: true, badgeCorner: 'bottom-centre', badgePos: null, toastCorner: 'bottom-centre', toastSeconds: 8, toastMany: false, friendCorner: 'top-left', friendSeconds: 8, friendClear: 0.5, takeTurns: true, edge: 6 };
+const NEW = { badgeAutoHide: 'fullscreen', badgeDock: true, barComes: false, badgeCorner: 'bottom-centre', badgePos: null, toastCorner: 'bottom-centre', toastSeconds: 8, toastMany: false, friendCorner: 'top-left', friendSeconds: 8, friendClear: 0.5, takeTurns: true, edge: 6 };
 const OLD = { badgeAutoHide: 'fullscreen', badgeDock: false, barComes: true, badgeCorner: 'top-right', badgePos: null, toastCorner: 'top-right', toastSeconds: 15, toastMany: true, friendCorner: 'top-left', friendSeconds: 8, friendClear: 0, takeTurns: false, edge: -1 };
 const KEYS = Object.keys(NEW);
 // The installer writes a few settings before the first start. A copy that has run writes all of them, and always has these.
 const ranBefore = saved => !!saved && ['badgeVisible', 'badgeCorner', 'opacity', 'overlayBounds', 'last', 'seenApps', 'setupDone'].some(k => k in saved);
 // What to change in a saved file, once. {} when there is nothing to do. layoutNews: say so, the first time.
 function moveOver(saved) {
-  if (saved && saved.layout >= 3) return {};
-  if (!ranBefore(saved)) return { layout: 3 };
+  const calm = saved && saved.barCalm ? {} : { barComes: false, barCalm: true }; // the pop-up shows the score now, so a tucked bar stays tucked
+  if (saved && saved.layout >= 3) return calm;
+  if (!ranBefore(saved)) return { layout: 3, ...calm };
   const had = { ...OLD, badgeVisible: true, ...saved };
-  if (isNew(had)) return { layout: 3 };
-  return { ...switchLayout(had, true), badgeVisible: had.badgeVisible !== false, layoutNews: true }; // a bar you had switched off stays off
+  if (isNew({ ...had, barComes: false })) return { layout: 3, ...calm };
+  return { ...switchLayout(had, true), ...calm, badgeVisible: had.badgeVisible !== false, layoutNews: true }; // a bar you had switched off stays off
 }
 // "Use the new layout", and back again.
 function switchLayout(cfg, on) {

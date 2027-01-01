@@ -54,6 +54,16 @@ class DaresTest(unittest.TestCase):
         self.assertEqual(D.press(s, 'swap'), 'new'); self.assertFalse(D.public(s)['now']['swap']); self.assertEqual(D.press(s, 'swap'), '')
         self.assertEqual(s['miss'], {m['needs'][0]: 1})
 
+    def test_ignored_is_taken_on(self):
+        k = {'keys': ['shooter'], 'clues': [], 'flat': False, 'street': False}; s = D.start('regular', 80, 0, D.deal(k, 10, seed=3), k, False); n = 0
+        while D.ticked(s, n := n + 1) != 'new': pass
+        now = D.public(s)['now']; self.assertFalse(now['taken']); self.assertTrue(0 < now['wait'] <= D.WAIT); yes = list(s['yes'])   # it comes about a minute later
+        self.assertEqual(D.press(s, 'ignore'), ''); now = D.public(s)['now']; self.assertTrue(now['taken']); self.assertFalse(now['ask']); self.assertEqual(s['yes'], yes)   # says nothing about what's in the game
+        was = now['title']; self.assertTrue(now['swap']); self.assertEqual(D.press(s, 'swap'), 'new'); now = D.public(s)['now']; self.assertNotEqual(now['title'], was); self.assertTrue(now['taken'])   # still theirs to do
+        self.assertEqual(D.ticked(s, n := n + 1), 'ask'); now = D.public(s)['now']; self.assertTrue(now['ask'] and 0 < now['wait'] <= D.WAIT); turn = now['turn']
+        self.assertEqual(D.press(s, 'ignore'), ''); self.assertEqual(D.ticked(s, n := n + 1), 'ask'); self.assertGreater(D.public(s)['now']['turn'], turn)   # no answer: asked again
+        D.press(s, 'yes'); self.assertEqual(D.public(s)['done'], 1)
+
     def test_dares_that_came_with_a_guide(self):
         p = D.sections()['shooter']['dares'][0]; own = lambda **more: {'title': 'Ok', 'text': 'Wave.', 'from': 'new', **more}
         good, wrong = D.in_guide(block({'title': p['title'], 'text': p['text'], 'from': 'pack', 'after': 'm03', 'spare': own(title='New one')}, own(title='Long', text='y' * 150), own(title='Bad', text='<b>no</b>'), {'title': 'Fake', 'text': 'Not in it', 'from': 'pack'}, {'title': p['title'], 'text': p['text'], 'from': 'pack'}, own()))

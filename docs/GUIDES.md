@@ -211,9 +211,17 @@ Small, silly things to do while you play, such as drawing a smiley on a wall in 
 
 - **Which ones you get** depends on the kind of game. Your dashboard looks that up on Wikipedia, and then in Steam's shop. If it's wrong, press **No it isn't** and pick. It remembers that for the game.
 - **How often** is up to you: one for about every 8, 15 or 30 objectives.
-- **While you play,** one turns up after an objective, never more than one at a time. Take it on, swap it once, or turn it down. After your next objective it asks if you did it. If you don't answer, it's still yours to do.
+- **While you play,** one turns up about a minute after an objective, never more than one at a time. Take it on, swap it once, or turn it down. About a minute after your next objective it asks if you did it.
+- **In the middle of a cutscene?** Just ignore it. It's then yours to do, and it waits at the top of your guide, where you can finish it, swap it or drop it. If you don't answer when it asks, it asks again after the next objective.
 - **Not in this game?** Some might not fit. Swap those for free. If the same thing is missing twice, such as cars, it stops asking for it.
-- **In the game** the keys are Ctrl + Shift + E (I'll do it, or yes), R (swap it) and T (not this one, or no). Those keys are only taken while a dare is showing. In your browser and on your phone there are buttons.
+- **In the game,** use your controller or your keyboard. They only answer while a dare is showing. Your game feels controller buttons too, so View + A may also make you jump. In your browser and on your phone there are buttons instead.
+
+  | | Controller | Keyboard |
+  |---|---|---|
+  | I'll do it, or yes | View + A | Ctrl + Shift + E |
+  | Swap it | View + B | Ctrl + Shift + R |
+  | Not this one, or no | View + X | Ctrl + Shift + T |
+
 - **No points.** They never touch your Gamerscore, and the guide keeps its own count.
 - **For any guide,** also one that ticks itself. To add them to a guide you have already, open the game's own window and press **Add or change dares**.
 - **On or off:** open the guide and press **Options → Dares**.

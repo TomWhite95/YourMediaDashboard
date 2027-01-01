@@ -8,6 +8,9 @@
 .strip #strip-act{background:#c2d6ca;border-color:#c2d6ca;color:#22382c}.strip #strip-act:hover{background:#d8e6dd}
 .strip #strip-no{border:0;padding:8px 6px;text-decoration:underline;text-underline-offset:3px}
 .strip a{color:#dbe8df;text-underline-offset:3px;white-space:nowrap}.strip .strip-back{display:none}
+/* the dare you took on, under it */
+#dare-line{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px 24px;background:#22382c;color:#fdf7ed}#dare-line p{flex:1 1 260px;min-width:0;margin:0;font-weight:500;color:#dbe8df;overflow-wrap:anywhere}#dare-line b{display:block;font-size:15px;color:#fdf7ed}#dare-line div{display:flex;flex-wrap:wrap;gap:8px}#dare-line button{min-height:40px;padding:6px 15px;border:1px solid #ffffff80;border-radius:11px;background:none;color:#fdf7ed;font:inherit;cursor:pointer}#dare-line button:hover{background:#ffffff1f}#dare-line button.main{background:#c2d6ca;border-color:#c2d6ca;color:#22382c}#dare-line button:focus-visible{outline:3px solid #f7deb6;outline-offset:2px}#dare-line button:disabled{opacity:.6}
+@media(max-width:640px){#dare-line{padding:10px 14px}#dare-line div{flex:1 1 100%}#dare-line button{flex:1 1 auto;min-height:44px;padding:6px 10px}}
 .strip button:focus-visible,.strip a:focus-visible{outline:3px solid #f7deb6;outline-offset:2px;border-radius:9px}
 #strip-options::after{content:'';display:inline-block;width:7px;height:7px;margin:0 0 3px 9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .opts-row[role=switch]::after{content:'';flex:none;width:44px;height:26px;border-radius:26px;background:radial-gradient(circle at 13px 13px,#fff 9px,#0000 9.6px) #9fab9f}.opts-row[aria-checked=true]::after{background:radial-gradient(circle at 31px 13px,#fff 9px,#0000 9.6px) #436050}.opts-row[role=switch]:disabled::after{opacity:.5}

@@ -12,8 +12,8 @@ for(const saved of [{opacity:.4},{badgeCorner:"bottom-left",toastSeconds:20},{se
  const c=seen(saved);assert(isNew(c),JSON.stringify(saved));assert.equal(c.layoutNews,true);assert.equal(c.layout,3);const back={...c,...switchLayout(c,false)};for(const k in OLD)assert.deepEqual(back[k],k in saved?saved[k]:OLD[k],k);
  assert.deepEqual(moveOver(c),{});assert.deepEqual(moveOver(back),{})}                                                     // once: going back stays that way
 assert.equal(seen({...OLD,badgeVisible:false,layout:1}).badgeVisible,false);                                              // a bar that was off stays off
-assert.deepEqual(moveOver({layout:3,badgeCorner:"top-left",badgeVisible:true}),{});                                       // chosen since 4.1: left alone
-assert.deepEqual(moveOver({...NEW,badgeVisible:true,layout:1}),{layout:3});                                               // had it already: nothing to tell
+assert.deepEqual(moveOver({layout:3,badgeCorner:"top-left",badgeVisible:true,barCalm:true}),{});assert.deepEqual(moveOver({layout:3,barComes:true}),{barComes:false,barCalm:true});assert.deepEqual(moveOver({layout:3,barComes:true,barCalm:true}),{});                                       // chosen since 4.1: left alone
+assert.deepEqual(moveOver({...NEW,badgeVisible:true,layout:1}),{layout:3,barComes:false,barCalm:true});                                               // had it already: nothing to tell
 for(const k of ["opacity","keyHotkey","padCombo","pauseGames","soundVolume","toastEnabled"])assert(!(k in moveOver({badgeVisible:true,[k]:0})),k); // only the layout
 const mine={...OLD,badgeVisible:false,badgeCorner:"bottom-left",badgePos:{x:4,y:5},layout:1},now={...mine,...switchLayout(mine,true)};assert(isNew(now));assert(!isNew(mine));const back={...now,...switchLayout(now,false)};for(const k in mine)if(k!=="layout")assert.deepEqual(back[k],mine[k],k);
 assert(meets({x:0,y:0,width:10,height:10},{x:9,y:9,width:5,height:5}));assert(!meets({x:0,y:0,width:10,height:10},{x:10,y:0,width:5,height:5}));

@@ -12,6 +12,7 @@ from urllib.parse import quote
 import lookup, packs, steam
 
 LIMIT = 140
+WAIT = 60   # seconds after the objective: the achievement goes first, and then there's a moment to play
 # One dare for every so many objectives, with a least and a most.
 OFTEN = {'regular': ('Regular, keep things fresh', 8, 3, 25), 'now': ('Every now and then', 15, 2, 12), 'rarely': ('Rarely', 30, 1, 6)}
 SAID = {'any': 'Could be anything', 'world': 'Could be anything', 'shooter': 'It’s a shooter', 'platformer': 'It’s a platformer', 'fighting': 'It’s a fighting game', 'stealth': 'It’s a stealth game', 'horror': 'It’s a horror game', 'survival': 'It’s a survival game',
@@ -299,27 +300,32 @@ def ticked(s, done, ids=lambda i: True, first=False):
     s['high'] = done
     if first or more > 5: return ''
     s['count'] += more; now = current(s)
-    if now: return 'ask' if now['state'] == 'taken' else 'new'
+    if now:
+        if now['state'] != 'taken': return 'new'
+        now['since'] = time.time(); return 'ask'
     due = [d for d, at in zip(s['hand'], s['when']) if d['state'] == 'sealed' and at <= s['count']]; waiting = [d for d in s['hand'] if d['state'] == 'sealed']
     if not due: return ''
     # One that only makes sense later lets another go first.
     nxt = next((d for d in waiting if not d['after'] or ids(d['after'])), None)
     if not nxt: return ''
     if nxt is not due[0]: a, b = s['hand'].index(due[0]), s['hand'].index(nxt); s['hand'][a], s['hand'][b] = nxt, due[0]
-    nxt['state'] = 'offered'; nxt['at'] = s['count']; return 'new'
+    nxt['state'] = 'offered'; nxt['at'] = s['count']; nxt['since'] = time.time(); return 'new'
 
 
 def press(s, what, had=()):
     """Somebody pressed a key or a button. What has to be shown next: 'new' after a swap, or ''."""
     d = current(s)
     if not d: return ''
+    if what == 'ignore':   # nobody answered a new one: it's theirs to do, and nothing is learnt about the game
+        if d['state'] == 'offered': d['state'] = 'taken'; d['at'] = s['count']
+        return ''
     if what == 'yes' and d['state'] == 'offered':
         d['state'] = 'taken'; d['at'] = s['count']
         if not d['sure']: s['yes'] = sorted(set(s['yes']) | set(d['needs'])); d['sure'] = True; again(s)
         return ''
     if what == 'yes': d['state'] = 'done'; return ''
     if what == 'no': d['state'] = 'no' if d['state'] == 'taken' else 'skipped'; return ''
-    if what == 'swap' and d['state'] == 'offered':
+    if what == 'swap':
         at = s['hand'].index(d)
         if not d['sure'] and not s['picked']:
             # Free. And when the same thing is missing for the second time, the game hasn't got it.
@@ -334,7 +340,7 @@ def press(s, what, had=()):
             if d['swapped'] or not d.get('spare'): return ''
             new = d['spare']; swapped = True
         if not new: return ''
-        s['hand'][at] = {**new, 'spare': new.get('spare') if not swapped else None, 'state': 'offered', 'swapped': swapped, 'at': s['count'], 'after': None}; return 'new'
+        s['hand'][at] = {**new, 'spare': new.get('spare') if not swapped else None, 'state': d['state'], 'swapped': swapped, 'at': s['count'], 'after': None}; return 'new'   # one that was taken on already stays taken on
     return ''
 
 
@@ -366,7 +372,8 @@ def public(s, show=''):
     if not s: return None
     d = current(s) if s['on'] else None
     return {'on': s['on'], 'often': s['often'], 'n': len(s['hand']), 'done': sum(x['state'] == 'done' for x in s['hand']), 'left': sum(x['state'] in ('sealed', 'offered', 'taken') for x in s['hand']), 'objectives': s['objectives'], 'kind': says(s['kind']) if s.get('kind') else '', 'picked': s['picked'],
-            'now': {'title': d['title'], 'text': d['text'], 'ask': show == 'ask' or show != 'new' and d['state'] == 'taken' and s['count'] > d['at'], 'taken': d['state'] == 'taken', 'maybe': not d['sure'] and not s['picked'], 'swap': d['state'] == 'offered' and (not d['sure'] and not s['picked'] or not d['swapped'] and bool(d.get('spare')))} if d else None}
+            'now': {'title': d['title'], 'text': d['text'], 'ask': show == 'ask' or show != 'new' and d['state'] == 'taken' and s['count'] > d['at'], 'taken': d['state'] == 'taken', 'maybe': not d['sure'] and not s['picked'], 'swap': not d['sure'] and not s['picked'] or not d['swapped'] and bool(d.get('spare')),
+                    'wait': min(WAIT, max(0, math.ceil(d.get('since', 0) + WAIT - time.time()))), 'turn': s['count']} if d else None}
 
 
 # ---------------------------------------------------------------- for the AI

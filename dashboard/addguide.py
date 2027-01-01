@@ -152,7 +152,7 @@ def change(row, d, appid):
             if do == 'off': return {'dares': None}
             raise ValueError('There are no dares in this guide yet.')
         if do in ('off', 'on'): s['on'] = do == 'on'; save(c, item, s); return {'dares': dares.public(s)}
-        if do == 'press' and d.get('what') in ('yes', 'no', 'swap'):
+        if do == 'press' and d.get('what') in ('yes', 'no', 'swap', 'ignore'):
             now = dares.current(s)
             if now and isinstance(d.get('title'), str) and d['title'] != now['title']: return {'dares': dares.public(s), 'show': ''}   # pressed twice, or already answered somewhere else
             show = dares.press(s, d['what'], had()); save(c, item, s); seen = (now, dares.current(s))

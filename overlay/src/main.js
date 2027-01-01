@@ -13,7 +13,7 @@ const fgMod = require('./foreground');
 const games = require('./games');
 let border = require('./borderless'), helper = require('./helper');
 const keys = require('./keys');
-const { createDares } = require('./dares');
+const { createDares, withPad, PAD: DARE_PAD } = require('./dares');
 const { NAV } = require('./nav');
 const { INJECT, STATUS_LINE, DIAG, LOOKUP, cleanTitle, latestAchievement, validPayload } = require('./capture');
 
@@ -47,7 +47,8 @@ const DEFAULTS = {
   badgeAutoHide: 'fullscreen',     // earned (only when I earn something) | always | fullscreen (a game or full-screen app is in front) | games (only listed games)
   badgeDock: true,               // the G bar sits under the bottom of the screen, with only a lip showing, until you bring it out
   badgeTucked: true,             // where it is now: under the edge, or out
-  barComes: true,                // it comes out by itself to count up, for points that came without a pop-up
+  barComes: false,               // it comes out by itself to count up, for points that came without a pop-up. Off: tucked is tucked
+  barCalm: true,                 // that was switched off for everyone once, when the pop-up started to show the score
   barSeconds: 4,                 // how long it stays then, after it has counted
   takeTurns: true,               // the G bar and my pop-ups take turns when they share a spot. Off: pop-ups sit next to it
   gameList: [],                  // exe names for "games" mode, e.g. shadowofmordor.exe
@@ -111,7 +112,7 @@ function loadCfg() {
   cfg = { ...DEFAULTS, ...saved, ...kept, setupDone: (TEST && !process.env.GSO_FIRST) || firstTime.alreadyUsed(saved) };
   Object.assign(cfg, games.tidy(cfg)); pausing.tidy(cfg); places.tidy(cfg);
   cfg.borderlessHelpers = Object.fromEntries(Object.entries(cfg.borderlessHelpers || {}).filter(([, file]) => helper.whose(file) === 'ours')); // the game may be gone, or the file
-  if (kept.layout) writeCfg();
+  if (Object.keys(kept).length) writeCfg();
 }
 function writeCfg() {
   try { fs.mkdirSync(app.getPath('userData'), { recursive: true }); fs.writeFileSync(cfgPath(), JSON.stringify(cfg, null, 2)); } catch (e) {}
@@ -290,6 +291,7 @@ function showPopWin(w, items, corner, extra) {
 }
 // One card (its ×), or everything on screen and waiting (the shortcut).
 function dismissPopups(kind, uid) {
+  if (kind === undefined) dares.ignore();
   const keep = t => uid !== undefined && t.uid !== uid;
   if (kind !== 'friend' && turnsOn()) {
     if (uid === undefined) { toastQueue = []; turns.drop(); }
@@ -552,13 +554,14 @@ let barView = null, barHide = null;
 const LIP = 10, BAR = BADGE_H - 12, ARROW = 30, SLIDE = 280;
 const dockOn = () => !!spot('badgeDock') && cfg.badgeAutoHide !== 'earned' && !spot('badgePos') && spot('badgeCorner').startsWith('bottom');
 const dockGap = () => barGap() + 6;
+let dareUp = false;            // a dare has the bar's spot
 let dockMode = 'gone', lipAway = false, barHover = false, badgeReady = false;
 function dockBounds() { const d = area(), h = BAR + ARROW + dockGap(); return { x: cornerPos().x, y: d.y + d.height - h, width: BADGE_W, height: h }; }
 const toBar = d => { if (badge && !badge.isDestroyed()) badge.webContents.send('gso:bar', d); };
 function showDock(quiet) {   // quiet: nothing is going on with a pop-up, as far as the caller knows
   if (!badge || badge.isDestroyed() || !badgeReady) return;
   if (turns.barOn || (quiet && ['rest', 'stay', 'bar', 'leave'].includes(turns.step))) lipAway = false;
-  const mode = turns.barOn ? 'out' : badgeShownNow() && !lipAway ? 'lip' : 'gone';
+  const mode = turns.barOn ? 'out' : badgeShownNow() && !lipAway && !dareUp ? 'lip' : 'gone';
   if (mode === dockMode) return;
   dockMode = mode; clearTimeout(barHide); barHide = null;
   const ms = still() ? 0 : SLIDE, tell = () => toBar({ dock: mode, gap: dockGap(), lip: LIP, ms });
@@ -587,7 +590,7 @@ const turns = createTurns({
     while (cfg.toastMany && !t.note && !t.bypass && t.mates.length < 2 && toastQueue.length && !toastQueue[0].note && !toastQueue[0].bypass) t.mates.push(toastQueue.shift());
     return t; },
   waiting: () => toastQueue.length, held: popupsWait, shared: () => meets(mineBox(spot('toastCorner'), mineH()), barBox()),
-  kept: () => badgeShownNow() && !(dockOn() && cfg.badgeTucked), allowed: () => !!cfg.badgeVisible && (!dockOn() || !cfg.badgeTucked || !!cfg.barComes), still,
+  kept: () => badgeShownNow() && !dareUp && !(dockOn() && cfg.badgeTucked), allowed: () => !!cfg.badgeVisible && (!dockOn() || !cfg.badgeTucked || !!cfg.barComes), still,
   away() { if (!dockOn()) return false; const was = dockMode === 'lip'; lipAway = true; if (was) showDock(); return was; }, real: () => cfg.last,
   left: t => t.until - Date.now(), told: t => !!t.told, gap: () => still() ? 0 : PopCard.OUT + 90,
   stays: () => cfg.barSeconds,
@@ -1151,7 +1154,7 @@ function setActive(r) {
 // ------------------------------------------------------------------ dares
 // A card in the same place as an achievement, once those have gone. It never takes focus, clicks or the controller. Its three keys are only
 // taken while it's up, so the game and everything else have them the rest of the time.
-const DARE_W = 400, DARE_H = 470;
+const DARE_W = 392, DARE_H = 320;
 let dareWin = null, dareWatch = [], dareReady = null, dareGone = null;
 const dareGap = () => popGap() + 8;
 function dareBounds() { const d = area(), c = spot('toastCorner'), g = dareGap(), w = Math.min(d.width, DARE_W + g * 2 + 16), h = Math.min(d.height, DARE_H + g * 2); return { x: c.endsWith('right') ? d.x + d.width - w : c.endsWith('left') ? d.x : Math.round(d.x + (d.width - w) / 2), y: c.startsWith('bottom') ? d.y + d.height - h : d.y, width: w, height: h }; }
@@ -1178,9 +1181,10 @@ const dares = createDares({
   now: () => Date.now(), keys: dareKeys, answer: dareAnswer,
   async check(item, title, ask) { const r = await askSite(`/api/items/${item}/dares?look=0`), d = r.ok ? (await r.json()).dares : null; return !!d && d.on && !!d.now && d.now.title === title && !!d.now.ask === ask; },
   free: () => !!site && !quiet && inPlay() && !(overlay && overlay.isVisible()) && !toastLive.length && !toastQueue.length && turns.step === 'rest' && !askWin && !pickWin,
-  async show(d) { clearTimeout(dareGone); const w = dareWindow(); await dareReady; if (w.isDestroyed() || dares.live !== d) return; w.setBounds(dareBounds()); if (!w.isVisible()) w.showInactive(); w.setAlwaysOnTop(true, 'screen-saver', 2); w.moveTop(); w.webContents.send('gso:dare', { dare: { title: d.title, text: d.text, ask: d.ask, maybe: d.maybe, swap: d.swap }, corner: spot('toastCorner'), gap: dareGap(), still: still() }); },
-  hide() { const w = dareWin; if (!w || w.isDestroyed()) return; w.webContents.send('gso:dare', { dare: null, corner: spot('toastCorner'), gap: dareGap(), still: still() }); clearTimeout(dareGone); dareGone = setTimeout(() => { if (!w.isDestroyed() && !dares.live) w.hide(); }, still() ? 50 : 600); },
-});
+  pops: () => !!toastLive.length || !!toastQueue.length || turns.step !== 'rest',
+  async show(d) { clearTimeout(dareGone); const at = dareBounds(), was = dareUp; dareUp = meets(at, barBox()); if (dareUp !== was) updateBadgeVisibility(); const w = dareWindow(); await dareReady; if (w.isDestroyed() || dares.live !== d) return; w.setBounds(dareBounds()); if (!w.isVisible()) w.showInactive(); w.setAlwaysOnTop(true, 'screen-saver', 2); w.moveTop(); w.webContents.send('gso:dare', { dare: { title: d.title, text: d.text, ask: d.ask, maybe: d.maybe, swap: d.swap }, pad: cfg.padEnabled && padStatus.connected.length ? Object.fromEntries(Object.entries(DARE_PAD).map(([k, c]) => [k, pad.label(c)])) : null, colour: barLook.colour || coat() || '', corner: spot('toastCorner'), gap: dareGap(), still: still() }); },
+  hide() { if (dareUp) setTimeout(() => { if (!dares.live) { dareUp = false; updateBadgeVisibility(); } }, still() ? 50 : 450); const w = dareWin; if (!w || w.isDestroyed()) return; w.webContents.send('gso:dare', { dare: null, corner: spot('toastCorner'), gap: dareGap(), still: still() }); clearTimeout(dareGone); dareGone = setTimeout(() => { if (!w.isDestroyed() && !dares.live) w.hide(); }, still() ? 50 : 600); },
+}, undefined, TEST && +process.env.GSO_DARE_WAIT || undefined);
 setInterval(() => { try { dares.tick(); } catch (e) {} }, 400);
 
 // ------------------------------------------------------------------ hotkeys
@@ -1208,12 +1212,12 @@ function registerHotkeys() {
 }
 let padStatus = { available: false, error: null, connected: [] };
 function startPad() {
-  padCtl = pad.start(() => cfg.padEnabled ? [
+  padCtl = pad.start(() => cfg.padEnabled ? withPad(dares.live, Math.min(cfg.padHoldMs, 200), what => dares.press(what), () => dismissPopups(), [
     { id: 'overlay', combo: cfg.padCombo, holdMs: cfg.padHoldMs, fire: toggleOverlay },
     { id: 'badge', combo: cfg.badgePadCombo, holdMs: cfg.padHoldMs, fire: toggleBadge },
     ...(cfg.borderlessOn ? [{ id: 'borderless', combo: cfg.borderlessPadCombo, holdMs: cfg.padHoldMs, fire: () => goBorderless() }] : []),
     { id: 'dismiss', combo: cfg.dismissPadCombo, holdMs: Math.min(cfg.padHoldMs, 200), fire: () => dismissPopups() }
-  ] : [], s => {
+  ]) : [], s => {
     padStatus = { ...s };
     toSettings('pad', padStatus);
     pushState();

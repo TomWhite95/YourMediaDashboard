@@ -8,7 +8,7 @@ window.gso.on('dare', d => {
   const old = card; card = null;
   if (!d.dare) { if (!old) return; if (d.still) { old.remove(); return; } old.classList.add('going', 'away'); setTimeout(() => old.remove(), 450); return; }
   for (const x of document.querySelectorAll('.dare')) x.remove();
-  card = DareCard.make(d.dare, { game: '', keys: true }); card.style.setProperty('--far', `${(d.gap || 14) + 30}px`); if (top) card.classList.add('from-top');
+  card = DareCard.make(d.dare, { game: '', keys: d.pad || true }); if (window.PopCard) card.style.setProperty('--dare', window.PopCard.tones(d.colour).text); card.style.setProperty('--far', `${(d.gap || 14) + 30}px`); if (top) card.classList.add('from-top');
   if (d.still || old) { document.body.append(card); return; }   // a swap changes the card where it is
   card.classList.add('away'); document.body.append(card); const c = card; card.getBoundingClientRect(); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('away')));
 });

@@ -102,6 +102,7 @@ function agAsk(){
  return `<div class="ag"><div class="ag-head"><div class="ag-game">${ag.fresh?`Your ${H(ag.title)} guide’s ready`:H(ag.title)}</div><h1 tabindex="-1">Fancy some dares with that?</h1><p>Sealed, silly, and nothing to do with your score.</p></div>${agLetters(208,92)}
  <div class="ag-kind">${d.picked?'<div><b>Picked for this game</b><small>By your AI, which knows what’s in it</small></div>':`<div><b>${H(d.kind.name)}</b><small>${H(d.kind.why)}</small></div><button type="button" data-ag="change">No it isn’t</button>`}</div>
  <div class="ag-often" role="radiogroup" aria-labelledby="ag-often"><h2 id="ag-often">How often do you want ’em?</h2>${d.often.map(x=>`<button type="button" class="ag-pick" role="radio" aria-checked="${x.id===ag.often}" data-ag-often="${x.id}"><span>${H(x.name)}</span><span>${agDares(x.n)}</span></button>`).join('')}<small>${total?n===1?`${fmt(total)} objectives, so just the one, somewhere in the middle.`:`${fmt(total)} objectives, so about one every ${fmt(Math.max(1,Math.round(total/n)))}.`:'Spread out over the whole guide.'}</small></div>
+ <p class="ag-note ag-cut">One can turn up during a cutscene. Just ignore it. It’s yours to do, and it waits for you in your overlay.</p>
  ${ag.error?`<p class="ag-note bad" role="alert">${H(ag.error)}</p>`:''}<div class="ag-end"><button type="button" class="ag-main" data-ag="deal">${n===1?'Go on then, deal me one':`Go on then, deal me ${fmt(n)}`}</button><button type="button" class="ag-quiet" data-ag="none">No dares, ta</button></div></div>`;
 }
 function agChange(){
