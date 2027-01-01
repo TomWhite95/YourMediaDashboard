@@ -44,7 +44,7 @@
  const score = later => { const p = read(), r = v => Math.max(0, Math.round(v * 1000) / 1000); if (!p) return null; const after = Math.min(p.total, r(p.earned - later.reduce((n, a) => n + a.points, 0))); return a => ({ before: r(after - a.points), after, total: p.total }); };
  function next(wait) {
   if (live || !queue.length) return; const a = queue.shift(); place(a.box);
-  live = { a, card: make({ ...a, icon: icon(a), colour: colour(), score: score(queue)?.(a) || null, wait, close: () => end() }) }; stack.append(live.card.el);
+  live = { a, card: make({ ...a, icon: icon(a), colour: colour(), score: score(queue)?.(a) || null, more: queue.length, wait, close: () => end() }) }; stack.append(live.card.el);
   timer = setTimeout(end, wait + time(a));
  }
  function end() {
@@ -57,7 +57,7 @@
   node.style.setProperty('display', 'none', 'important'); a.box = node.parentElement; queue.push(a);
   // The guide only has room for a few. With this one closed in it, the next comes, so all of them are known before the first is counted.
   [...node.querySelectorAll('button')].find(b => /^(?:×|✕|✖|x|close|dismiss)$/i.test(b.textContent.trim()) || /^(?:close|dismiss)/i.test(b.getAttribute('aria-label') || ''))?.click();
-  if (live) live.card.update({ score: score(queue)?.(live.a) || null }); else next(0);
+  if (live) live.card.update({ score: score(queue)?.(live.a) || null, more: queue.length }); else next(0);
  }
  const POP = '.toast,[class~="toast"],#toasts>*,.toasts>*';
  new MutationObserver(all => { for (const m of all) for (const n of m.addedNodes) if (n.nodeType === 1 && n !== host) { const t = n.matches(POP) ? n : n.querySelector(POP); if (t && !known.has(t) && !/^(?:BODY|HTML|SCRIPT|STYLE)$/.test(t.tagName)) { known.add(t); take(t, 0); } } }).observe(document.documentElement, { childList: true, subtree: true });

@@ -222,7 +222,8 @@ Small, silly things to do while you play, such as drawing a smiley on a wall in 
   | Swap it | View + B | Ctrl + Shift + R |
   | Not this one, or no | View + X | Ctrl + Shift + T |
 
-- **No points.** They never touch your Gamerscore, and the guide keeps its own count.
+- **No points.** They never touch your Gamerscore.
+- **How many you've done** is at the top of the guide. Press it to see them all. The sealed ones stay a surprise.
 - **For any guide,** also one that ticks itself. To add them to a guide you have already, open the game's own window and press **Add or change dares**.
 - **On or off:** open the guide and press **Options → Dares**.
 

@@ -319,7 +319,7 @@ function plan(t) { t.until = t.shownAt + (t.late || 0) + (t.note ? (t.stay || 6)
 function sendToasts() {
   toastMore = behind(); const coat_ = coat();
   const items = toastLive.map(t => { const score = scoreOf(t); if (score) { t.told = true; if (score.early) owed.set(t.key + '|' + t.id, { key: t.key, points: t.points || 0, at: Date.now() }); } if (t.shownAt) plan(t); return { ...t, mates: null, log: null, colour: t.colour || coat_ || '', score }; });
-  showPopWin(toastWin, items, spot('toastCorner'), { ...mineRoom(spot('toastCorner')), clicks: !gameInFront() });
+  showPopWin(toastWin, items, spot('toastCorner'), { ...mineRoom(spot('toastCorner')), clicks: !gameInFront(), more: toastMore });
 }
 // Over a game there's nothing to press. At the desktop, or with the overlay open, there's an × to click.
 const gameInFront = () => !!(fgCtl && fgCtl.available) && !(overlay && !overlay.isDestroyed() && overlay.isVisible()) && games.inGame(fgState, cfg);

@@ -267,7 +267,7 @@ const GuideBar=(()=>{
    try{await fetch(`/api/items/${id}/play?did`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({do:'did',before:e.data.before,after:e.data.after})});await look()}catch{}
   });
   // Whether the guide's progress arrived. Only said when something's wrong.
-  const dared=at.type==='games'&&typeof Dares!=='undefined'&&!/[?&](quiet|guide)\b/.test(location.search);if(dared)Dares.start({id,csrf});
+  const dared=at.type==='games'&&typeof Dares!=='undefined'&&!/[?&](quiet|guide)\b/.test(location.search);if(dared)Dares.start({id,csrf,tools:{show,p,shut}});
   api={saved(score){fail='';plainScore=score||'';draw();if(dared)Dares.look()},failed(why){fail=why;draw()}};
   frame.addEventListener('load',()=>{told=null;look()});if(reads)setInterval(()=>{if(!waits)look()},4000);draw();look();
  }

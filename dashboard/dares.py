@@ -372,6 +372,7 @@ def public(s, show=''):
     if not s: return None
     d = current(s) if s['on'] else None
     return {'on': s['on'], 'often': s['often'], 'n': len(s['hand']), 'done': sum(x['state'] == 'done' for x in s['hand']), 'left': sum(x['state'] in ('sealed', 'offered', 'taken') for x in s['hand']), 'objectives': s['objectives'], 'kind': says(s['kind']) if s.get('kind') else '', 'picked': s['picked'],
+            'past': [{'title': x['title'], 'text': x['text'], 'done': x['state'] == 'done'} for x in s['hand'] if x['state'] in ('done', 'no', 'skipped')],
             'now': {'title': d['title'], 'text': d['text'], 'ask': show == 'ask' or show != 'new' and d['state'] == 'taken' and s['count'] > d['at'], 'taken': d['state'] == 'taken', 'maybe': not d['sure'] and not s['picked'], 'swap': not d['sure'] and not s['picked'] or not d['swapped'] and bool(d.get('spare')),
                     'wait': min(WAIT, max(0, math.ceil(d.get('since', 0) + WAIT - time.time()))), 'turn': s['count']} if d else None}
 

@@ -47,7 +47,7 @@ function drawMine(d) {
   for (const [uid, card] of mine) if (!want.has(uid)) { const e = card.el; mine.delete(uid); const at = [e.offsetLeft, e.offsetTop, e.offsetWidth]; e.classList.add('leaving'); e.style.left = at[0] + 'px'; e.style.top = at[1] + 'px'; e.style.width = at[2] + 'px'; card.go(); }
   let ring = null;
   for (const t of d.items) {
-    const now = { joke: t.quote || '', icon: t.icon || '', colour: t.colour || '', score: t.score || null }, old = mine.get(t.uid); if (old) { old.update(now); continue; }
+    const now = { joke: t.quote || '', icon: t.icon || '', colour: t.colour || '', score: t.score || null, more: t === d.items[0] ? d.more || 0 : 0 }, old = mine.get(t.uid); if (old) { old.update(now); continue; }
     const card = window.PopCard.make({ ...now, title: t.title, desc: t.desc, points: t.points, note: t.note, sign: t.sign, game: t.game, top, still: d.still, wait: t.late || 0, close: d.clicks ? () => window.gso.invoke('toast-dismiss', KIND, t.uid) : null });
     if (card.x) { card.x.addEventListener('mouseenter', () => window.gso.invoke('toast-hover', KIND, true)); card.x.addEventListener('mouseleave', () => window.gso.invoke('toast-hover', KIND, false)); }
     mine.set(t.uid, card); if (top) stack.append(card.el); else stack.prepend(card.el); if (t.sound && !ring) ring = t.sound;

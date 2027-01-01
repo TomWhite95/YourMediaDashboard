@@ -50,6 +50,7 @@ const CSS = `
 .pop-score{font-size:16px;line-height:1.3;color:#c6bdc6}.pop-score b{font-weight:700;color:var(--game-text)}
 .pop.jokeless .pop-score{font-size:21px}.pop.jokeless .pop-score b{font-size:34px;letter-spacing:-.02em}
 .pop [hidden]{display:none!important}
+.pop-more{position:absolute;right:30px;top:-13px;z-index:1;padding:3px 11px;border:1px solid #5d5463;border-radius:13px;background:#322c36;font-size:14px;line-height:1.3;font-weight:700;color:var(--game-text);white-space:nowrap}.pop.from-top .pop-more{top:auto;bottom:-13px}
 .pop-x{position:absolute;right:10px;top:10px;z-index:2;width:32px;height:32px;border:0;border-radius:10px;background:#322c36;color:#f6f2f4;font:400 20px/32px system-ui,sans-serif;text-align:center;cursor:pointer}
 .pop-x:hover{background:#48404d}.pop-x:focus-visible{outline:3px solid var(--game-text);outline-offset:2px}
 .pop.shuts{padding-right:58px}
@@ -84,7 +85,9 @@ function make(c) {
   if (c.close) { const x = el('button', 'pop-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Dismiss ' + c.title); x.addEventListener('click', c.close); pop.append(x); pop.classList.add('shuts'); c.x = x; }
   let timers = [], then = false, counted = false;
   const calm = () => c.still || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const behind = el('div', 'pop-more'); pop.append(behind);
   function dress() {
+    behind.hidden = !(c.more > 0); behind.textContent = c.more > 0 ? `+${c.more} more` : '';
     const k = tones(c.colour); pop.style.setProperty('--game', k.game); pop.style.setProperty('--game-light', k.light); pop.style.setProperty('--game-text', k.text);
     const has = real(c.score), s = c.score, part = v => Math.min(1000, Math.max(0, v / s.total * 1000)).toFixed(2);
     pop.classList.toggle('scoreless', !has); pop.classList.toggle('jokeless', !c.joke);

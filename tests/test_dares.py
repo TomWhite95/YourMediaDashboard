@@ -62,7 +62,10 @@ class DaresTest(unittest.TestCase):
         was = now['title']; self.assertTrue(now['swap']); self.assertEqual(D.press(s, 'swap'), 'new'); now = D.public(s)['now']; self.assertNotEqual(now['title'], was); self.assertTrue(now['taken'])   # still theirs to do
         self.assertEqual(D.ticked(s, n := n + 1), 'ask'); now = D.public(s)['now']; self.assertTrue(now['ask'] and 0 < now['wait'] <= D.WAIT); turn = now['turn']
         self.assertEqual(D.press(s, 'ignore'), ''); self.assertEqual(D.ticked(s, n := n + 1), 'ask'); self.assertGreater(D.public(s)['now']['turn'], turn)   # no answer: asked again
+        self.assertEqual(D.public(s)['past'], [])
         D.press(s, 'yes'); self.assertEqual(D.public(s)['done'], 1)
+        self.assertEqual([(x['title'], x['done']) for x in D.public(s)['past']], [(now['title'], True)])   # a list of what's done, and nothing of what's sealed
+        self.assertFalse(any(x['title'] in json.dumps(D.public(s)) for x in s['hand'] if x['state'] == 'sealed'))
 
     def test_dares_that_came_with_a_guide(self):
         p = D.sections()['shooter']['dares'][0]; own = lambda **more: {'title': 'Ok', 'text': 'Wave.', 'from': 'new', **more}
