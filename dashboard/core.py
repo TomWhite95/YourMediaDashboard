@@ -16,7 +16,7 @@ import addguide, again, artwork, bulk, banner, clubs, covers, episodes, guideico
 import running
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='7.0.0'
+VERSION='7.0.1'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
