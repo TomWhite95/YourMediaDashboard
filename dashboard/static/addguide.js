@@ -1,7 +1,7 @@
 /* Adding a guide: pick a game, pick how, and some dares if you fancy them. The design is in docs/design/add-a-guide on its branch.
    What the dashboard works out for it is in addguide.py and dares.py. */
 'use strict';
-const AG_FRESH=()=>({screen:'guides',q:'',item:0,title:'',platform:'',opt:null,looking:false,error:'',busy:'',d:null,often:'now',box:-1,small:'',wrong:false,more:false,back:''});
+const AG_FRESH=()=>({screen:'guides',q:'',item:0,title:'',platform:'',opt:null,looking:false,error:'',busy:'',d:null,often:'now',box:-1,small:'',have:null,facts:false,others:false,more:false});
 let ag=AG_FRESH(),agKeep=false,agRun=0;
 // The form for asking somebody to make a guide. Empty: the link isn't shown.
 const REQUEST_FORM='';
@@ -18,8 +18,8 @@ const daresOn=()=>names.games;
 // Shared guides with this very name. One for another platform can't read your save, so that one is ticked by hand.
 function agShared(title,platform){
  const here=placeOf(platform),all=(shared.list||[]).filter(g=>g.ready&&sameTitle(title,g.game)===3).map(g=>({g,far:Boolean(here&&placeOf(g.platform)&&here!==placeOf(g.platform))}));
- const best=rows=>rows.sort((a,b)=>Boolean(b.g.auto)-Boolean(a.g.auto)||a.far-b.far||b.g.n-a.g.n)[0]?.g||null;
- return {auto:best(all.filter(x=>!x.far&&(x.g.auto||x.g.steam&&accountOn('steam')||x.g.retro&&accountOn('retro')))),steam:best(all.filter(x=>!x.far&&!x.g.auto&&x.g.steam&&!accountOn('steam'))),retro:best(all.filter(x=>!x.far&&!x.g.auto&&x.g.retro&&!accountOn('retro'))),hand:all.filter(x=>x.far||!canTick(x.g)).map(x=>x.g),all};
+ const rank=rows=>rows.sort((a,b)=>Boolean(b.g.auto)-Boolean(a.g.auto)||a.far-b.far||b.g.n-a.g.n).map(x=>x.g),best=rows=>rank(rows)[0]||null,autos=rank(all.filter(x=>!x.far&&(x.g.auto||x.g.steam&&accountOn('steam')||x.g.retro&&accountOn('retro'))));
+ return {autos,auto:autos[0]||null,steam:best(all.filter(x=>!x.far&&!x.g.auto&&x.g.steam&&!accountOn('steam'))),retro:best(all.filter(x=>!x.far&&!x.g.auto&&x.g.retro&&!accountOn('retro'))),hand:rank(all.filter(x=>x.far||!canTick(x.g))),all};
 }
 // Somebody's guide first, then Steam, then RetroAchievements.
 function agWay(){
@@ -73,11 +73,25 @@ function agChoose(){
  <div id="ag-auto" role="status" style="display:contents">${auto}</div>${agCard('hand','Manual','For games that don’t have automatic achievements yet. Built with or without AI.',{act:'manual'})}
  ${MAPPING_ON&&feature('achievements')?agCard('map','Guide Mapping (Advanced)','Experimental. Play, and say what happened. You get a guide that ticks itself from your save.',{act:'mapping'}):agCard('map','Guide Mapping (Advanced)','This is a work in progress. It’ll be released soon!',{cls:'off',off:true})}</div>`;
 }
+// ------------------------------------------------------------------ the one that's ready: as it is, or changed first
+const agFar=g=>Boolean(placeOf(ag.platform)&&placeOf(g.platform)&&placeOf(g.platform)!==placeOf(ag.platform)),agFarNote=g=>agFar(g)?`It’s for ${H(shortPlatform(g.platform)||placeOf(g.platform))}, so some things may differ.`:'';
+const agStyle=g=>[g.type,g.voice&&g.voice!==g.type?`${g.voice} voice`:''].filter(Boolean);
+function agHave(){
+ const h=ag.have,s=agShared(ag.title,ag.platform),list=h.from==='shared'?h.auto?s.autos:s.hand:[],g=list.find(x=>x.n===h.n)||list[0],rest=list.filter(x=>x!==g),site=h.from==='steam'?ag.opt?.steam:ag.opt?.retro;
+ if(h.from==='shared'&&!g)return h.auto?agChoose():agManual();
+ const by=g&&(g.by||'').replace(/,? with AI$/,''),ticks=!h.auto?'You tick them off yourself.':!g?`They tick themselves when you unlock them${h.from==='steam'?'':' in an emulator'}.`:g.auto?`${g.auto.ticks?`${fmt(g.auto.ticks[0])} tick themselves`:'Ticks itself'} from your save. Experimental.`:g.steam?'Its Steam achievements tick themselves.':'Its RetroAchievements tick themselves.';
+ const about=g?`<div class="ag-one"><b>${H(g.game)}${by?`, by ${H(by)}`:''}</b><p>${g.count?`${fmt(g.count)} achievements, 1000 G. `:''}${ticks}${h.auto?'':` ${agFarNote(g)}`}</p>${g.verified?'':'<p><i class="ag-tag warn">Not checked yet</i></p>'}${agStyle(g).length?`<p>${agStyle(g).map(x=>`<i class="ag-tag">${H(x)}</i>`).join(' ')}</p>`:''}<button type="button" class="ag-link" data-ag="facts" aria-expanded="${ag.facts}">${ag.facts?'Show less':'See everything about it'}</button>${ag.facts?readyFacts(g):''}</div>`
+  :`<div class="ag-one"><b>${H(ag.title)}, from ${h.from==='steam'?'Steam':'RetroAchievements'}</b><p>${site?.count?`Its ${fmt(site.count)} ${h.from==='steam'?'Steam achievements':'RetroAchievements'}, 1000 G in all. `:''}${ticks}</p></div>`;
+ const others=rest.length?ag.others?`<h2 class="ag-own">${rest.length===1?'The other one':'The others'}</h2><div class="ag-games">${rest.map(x=>`<button type="button" class="ag-game-row" data-ag-have="${x.n}"><span class="ag-what"><b>${H(x.game)}${x.by?`, by ${H(x.by.replace(/,? with AI$/,''))}`:''}</b><small>${[x.count?`${fmt(x.count)} achievements`:'',...agStyle(x),agFar(x)?shortPlatform(x.platform):''].filter(Boolean).map(H).join(', ')}</small></span></button>`).join('')}</div>`:`<button type="button" class="ag-quiet" data-ag="others">${rest.length===1?'There’s another guide for this game':`${fmt(rest.length)} more guides for this game`}</button>`:'';
+ return `<div class="ag">${agBack(h.back)}<div class="ag-head"><div class="ag-game">${H(ag.title)}</div><h1 tabindex="-1">${h.auto?'Here’s one that ticks itself':'Here’s one that’s ready'}</h1></div>${agHas()}${ag.error?`<p class="ag-note bad" role="alert">${H(ag.error)}</p>`:''}
+ ${about}${agCard('made','Use it as it is','Added straight away, ready to play.',{act:'use',cls:'best'})}${agCard('hand','Change it','Take achievements out, put others in, or change the voice. No AI needed.',{act:'mine'})}${others}<p class="ag-then">Dares come next, if you fancy some.</p></div>`;
+}
+const agShow=(have,back)=>agGo('have',{have:{...have,back},facts:false,others:false});
 // ------------------------------------------------------------------ 3. manual
 function agManual(){
- const made=agShared(ag.title,ag.platform).hand,far=made[0]&&placeOf(ag.platform)&&placeOf(made[0].platform)&&placeOf(made[0].platform)!==placeOf(ag.platform);
+ const made=agShared(ag.title,ag.platform).hand;
  return `<div class="ag">${agBack('choose')}<div class="ag-head"><div class="ag-game">${H(ag.title)}</div><h1 tabindex="-1">${made.length?'There’s one ready':'With AI, or without?'}</h1><p>You tick these ones off yourself.</p></div>${agHas()}${ag.error?`<p class="ag-note bad" role="alert">${H(ag.error)}</p>`:''}
- ${made.length?agCard('made','Somebody’s already made one',made.length>1?`There are ${fmt(made.length)} to pick from. No building, no AI.`:`Ready to use now. No building, no AI.${far?` It’s for ${H(shortPlatform(made[0].platform)||placeOf(made[0].platform))}, so some things may differ.`:''}`,{act:'made',cls:'best'})+'<h2 class="ag-own">Or make your own</h2>':''}
+ ${made.length?agCard('made','Somebody’s already made one',made.length>1?`There are ${fmt(made.length)} to pick from. No building, no AI.`:`Ready to use now. No building, no AI. ${agFarNote(made[0])}`.trim(),{act:'made',cls:'best'})+'<h2 class="ag-own">Or make your own</h2>':''}
  ${agCard('dice','Without AI','Get dealt a guide, paste in a walkthrough, or write your own.',{act:'noai'})}${agCard('ai','With AI','Your own AI looks the game up and builds it. Uses your own plan.',{act:'ai'})}
  <div class="ag-more"><button type="button" data-ag="own">Add a guide I’ve already got</button>${ag.item?'<button type="button" data-ag="link">Only have a web page? Add its address</button>':''}</div></div>`;
 }
@@ -104,7 +118,7 @@ function agDealt(){
  <div style="display:flex;flex-direction:column;gap:12px"><h2>In the game, it looks like this</h2><div class="dare-card"><div class="dare-say"><small>New dare</small><b>Smiley</b><p>Draw a smiley face on a wall in bullet holes.</p></div><div class="dare-keys">${keys.map(([k,t])=>`<div><kbd>Ctrl + Shift + ${k}</kbd><span>${t}</span></div>`).join('')}</div></div>
  <p class="muted" style="font-size:15px;line-height:1.5">Then it gets out of your way, and asks if you did it after the next objective. Your guide keeps count, like “4 of ${Math.max(7,0)} dares done”.${feature('overlay')?'':' Without Your Overlay, they turn up in the guide itself, with buttons.'}</p></div>${agOpen('ag-main')}</div>`;
 }
-const agNone=()=>`<div class="ag" style="padding-top:60px"><h1 class="ag-big" tabindex="-1">Fair enough</h1><p style="font-size:17px;line-height:1.5;margin-bottom:14px">Not a dare in sight. You can turn them on later, from your guide.</p><button type="button" class="ag-main" data-ag="ask">Actually, go on then</button>${agOpen('ag-quiet')}</div>`;
+const agNone=()=>`<div class="ag" style="padding-top:60px"><h1 class="ag-big" tabindex="-1">Fair enough</h1><p style="font-size:17px;line-height:1.5;margin-bottom:14px">Not a dare in sight. You can turn them on later, from your guide.</p>${agOpen('ag-main')}<button type="button" class="ag-quiet" data-ag="ask">Actually, go on then</button></div>`;
 const agBusy=()=>`<div class="ag" style="padding-top:60px"><div class="ag-game">${H(ag.title)}</div><h1 class="ag-small" tabindex="-1">${H(ag.busy)}</h1><p class="guide-look" role="status"><i aria-hidden="true"></i>It only takes a moment.</p></div>`;
 
 // ------------------------------------------------------------------ the page
@@ -112,19 +126,19 @@ function guidesPage(){
  if(!names.games)return `${heading('Episode guides','Tick off every episode as you watch.','✦ — GUIDES —')}<div class="guide-roads"><button type="button" class="guide-road" data-to="episodes"><span class="guide-icon">${GUIDE_ICONS.episodes}</span><span><b>Make a TV episode guide</b><small>Every episode of a show with its date and a short description. Shows how far you are, and when the next one is due. No AI needed.</small></span></button></div>`;
  if(!shared.list&&!shared.error)loadShared();let id='';try{id=localStorage.getItem('dares-for')||'';if(id)localStorage.removeItem('dares-for')}catch{}
  if(id&&state.items.some(i=>i.id===+id)){setTimeout(()=>agAfter(+id,false));Object.assign(ag,{screen:'busy',busy:'Shuffling the dares…',item:+id,title:state.items.find(i=>i.id===+id).title})}
- return {guides:agGuides,choose:agChoose,manual:agManual,ask:agAsk,change:agChange,dealt:agDealt,none:agNone,busy:agBusy}[ag.screen]();
+ return {guides:agGuides,choose:agChoose,have:agHave,manual:agManual,ask:agAsk,change:agChange,dealt:agDealt,none:agNone,busy:agBusy}[ag.screen]();
 }
 // From the menu it starts at the beginning. Whoever fills it in first says so.
 function agReset(here){
  if(agKeep){agKeep=false;return}
- if(steps.moving()&&(ag.screen!=='guides'||ag.q)){if(!here&&ag.screen!=='busy')return;agRun++;ag=ag.screen==='manual'?{...ag,screen:'choose',error:''}:{...AG_FRESH(),q:ag.q};return}   // the browser's own Back: one page back, or to how it was left
+ if(steps.moving()&&(ag.screen!=='guides'||ag.q)){if(!here&&ag.screen!=='busy')return;agRun++;ag=ag.screen==='manual'||ag.screen==='have'?{...ag,screen:ag.screen==='have'?ag.have.back:'choose',error:''}:{...AG_FRESH(),q:ag.q};return}   // the browser's own Back: one page back, or to how it was left
  agRun++;ag=AG_FRESH();
 }
 function agGo(screen,more={}){
- const was=ag.screen;Object.assign(ag,{screen,error:''},more);if(state.page!=='guides'){agKeep=true;navigate('guides')}else{if(was==='guides'&&screen!=='guides'||was==='choose'&&screen==='manual')steps.to('#guides',true);render()}
+ const was=ag.screen;Object.assign(ag,{screen,error:''},more);if(state.page!=='guides'){agKeep=true;navigate('guides')}else{if(was==='guides'&&screen!=='guides'||was==='choose'&&screen==='manual'||screen==='have'&&['choose','manual'].includes(was))steps.to('#guides',true);render()}
  window.scrollTo({top:0,behavior:'instant'});$('.ag h1')?.focus({preventScroll:true});
 }
-function seekDraw(){if(state.page!=='guides')return;const at=document.activeElement?.id;if(ag.screen==='guides'){const list=$('#ag-list');if(list)list.innerHTML=agList()}else if(['choose','manual'].includes(ag.screen)){render()}if(at)document.getElementById(at)?.focus()}
+function seekDraw(){if(state.page!=='guides')return;const at=document.activeElement?.id;if(ag.screen==='guides'){const list=$('#ag-list');if(list)list.innerHTML=agList()}else if(['choose','manual','have'].includes(ag.screen)){render()}if(at)document.getElementById(at)?.focus()}
 function agPick({item=0,title='',platform=''}){
  const i=state.items.find(x=>x.id===item)||ownedGame(title);agRun++;const q=ag.q;ag={...AG_FRESH(),q,item:i?.id||0,title:(i?.title||title).trim(),platform:i?.attrs.platform||platform};agGo('choose');agLook();
 }
@@ -135,19 +149,34 @@ async function agLook(){
 }
 // ---- putting a guide on the game
 const agDraft=()=>!ag.item&&typeof draftFor==='function'&&draftFor('games')&&sameWords(draft.title)===sameWords(ag.title);
+const agIntoDraft=file=>{ag=AG_FRESH();navigate('games');draftGuide(file);const form=$('#entry-form');if(form)form.dataset.dares='yes'};
+// The game in the library. A new one is only added once its guide is there.
+async function agHome(){let item=agItem();if(!item){item=(await api('/items',{method:'POST',body:JSON.stringify({type:'games',look:true,title:ag.title,attrs:{status:'Backlog',platform:ag.platform}})})).item;state.items.unshift(item);ag.item=item.id}return item}
 async function agPut(get){
  const run=agRun,from=ag.screen;agGo('busy',{busy:'Adding your guide…'});
  try{
   const r=await get();if(run!==agRun)return;
-  if(agDraft()){const file=new File([Uint8Array.from(atob(r.data),c=>c.charCodeAt(0))],r.filename);ag=AG_FRESH();navigate('games');draftGuide(file);const form=$('#entry-form');if(form)form.dataset.dares='yes';return}   // the entry isn't saved yet, so the guide goes in with it
-  let item=agItem();if(!item){item=(await api('/items',{method:'POST',body:JSON.stringify({type:'games',look:true,title:ag.title,attrs:{status:'Backlog',platform:ag.platform}})})).item;state.items.unshift(item);ag.item=item.id}
-  const d=await api(`/items/${item.id}/walkthrough`,{method:'POST',body:JSON.stringify({filename:r.filename,data:r.data})});state.items[state.items.findIndex(i=>i.id===item.id)]=d.item;
+  if(agDraft()){const file=new File([Uint8Array.from(atob(r.data),c=>c.charCodeAt(0))],r.filename);return agIntoDraft(file)}   // the entry isn't saved yet, so the guide goes in with it
+  const item=await agHome(),d=await api(`/items/${item.id}/walkthrough`,{method:'POST',body:JSON.stringify({filename:r.filename,data:r.data})});state.items[state.items.findIndex(i=>i.id===item.id)]=d.item;
   if(d.art_wanted&&state.profile.steamgriddb)addGuideArt({id:item.id,name:item.title});
   if(draft&&draft.id===item.id)return draftGuide(null,{saved:true});if(r.ticks)api('/steam/check',{method:'POST',body:'{}'}).catch(()=>{});
   if(run!==agRun)return;if(state.page!=='guides'){toast(`${item.title} has its guide`);return}await agAfter(item.id,true);
  }catch(e){if(run===agRun)agGo(from,{error:e.message})}
 }
-const agAuto=()=>{const w=agWay();if(w?.from==='shared')return agPut(()=>api('/guides/ready/'+w.n));if(w?.from)return agPut(async()=>({...await api('/guide-add',{method:'POST',body:JSON.stringify({from:w.from,id:w.id,title:ag.title})}),ticks:w.from==='steam'}))};
+const agMade=(h,more={})=>api('/guide-add',{method:'POST',body:JSON.stringify({from:h.from,id:h.id,title:ag.title,...more})});
+const agUse=()=>{const h=ag.have;return agPut(h.from==='shared'?()=>api('/guides/ready/'+h.n):async()=>({...await agMade(h),ticks:h.from==='steam'}))};
+// Change it first: the same page as Make my own version, with the way back to here. What comes out goes straight on this game.
+async function agMine(){
+ const h=ag.have,run=agRun,from=h.from==='shared'?{ready:String(h.n)}:{made:(await agMade(h,{keep:true})).token};if(run===agRun&&state.page==='guides')remakeFrom(from,false,{title:ag.title,item:ag.item});
+}
+async function agKeepMine(body){
+ const run=agRun,h=ag.have;
+ if(agDraft()){const r=await api('/remake',{method:'POST',body:JSON.stringify({do:'build',...body,to:'file'})});return agIntoDraft(new File([r.html],r.file,{type:'text/html'}))}
+ const item=await agHome(),r=await api('/remake',{method:'POST',body:JSON.stringify({do:'build',...body,to:item.id})});state.items[state.items.findIndex(i=>i.id===item.id)]=r.item;
+ if(r.art_wanted&&state.profile.steamgriddb)addGuideArt({id:item.id,name:item.title});
+ if(draft&&draft.id===item.id)return draftGuide(null,{saved:true});if(h?.from==='steam')api('/steam/check',{method:'POST',body:'{}'}).catch(()=>{});
+ if(run!==agRun||state.page!=='remake'){toast(`${item.title} has its guide`);return}if(!await agAfter(item.id,true))location.href='/walkthrough/'+item.id;
+}
 // Opens the guide out of sight once, so that it says how many objectives it has.
 function agTry(id){
  return new Promise(done=>{
@@ -183,13 +212,17 @@ document.addEventListener('click',e=>{
  const hit=s=>e.target.closest?.(s);let b;if(!hit('.ag'))return;
  if(b=hit('[data-ag-game]'))agPick({item:+b.dataset.agGame});
  else if(hit('[data-ag-new]'))agPick({title:ag.q});
+ else if(b=hit('[data-ag-have]')){ag.have.n=+b.dataset.agHave;agGo('have',{facts:false,others:false})}
  else if(b=hit('[data-ag-often]')){ag.often=b.dataset.agOften;render();$(`[data-ag-often="${ag.often}"]`)?.focus()}
  else if(b=hit('[data-ag-box]')){ag.box=+b.dataset.agBox;ag.small='';render();$(`[data-ag-box="${ag.box}"]`)?.focus()}
  else if(b=hit('[data-ag-small]')){const k=b.dataset.agSmall;ag.small=ag.small===k?'':k;render();[...document.querySelectorAll('[data-ag-small]')].find(x=>x.dataset.agSmall===k)?.focus()}
  else if(b=hit('[data-ag]'))switch(b.dataset.ag){
   case 'guides':agRun++;ag={...AG_FRESH(),q:ag.q};agGo('guides');break;case 'choose':agGo('choose');break;case 'manual':agGo('manual');break;case 'more':ag.more=true;seekDraw();break;case 'all':findGuide('');break;case 'again':shared.list=null;shared.error='';loadShared();render();break;
-  case 'auto':busyButton(b,agAuto);break;case 'steam':agRemember();navigate('steam');break;case 'retro':agRemember();retroConnect();break;case 'mapping':builderFor(ag.title,ag.platform);break;
-  case 'made':{const s=agShared(ag.title,ag.platform).hand;s.length===1?agPut(()=>api('/guides/ready/'+s[0].n)):findGuide(ag.title,ag.item);break}
+  case 'auto':{const w=agWay();if(w?.from)agShow({...w,auto:true},'choose');break}case 'have':agGo('have');break;case 'use':busyButton(b,agUse);break;
+  case 'mine':ag.error='';busyButton(b,()=>agMine().catch(e=>{ag.error=e.message;render();$('.ag-note.bad')?.scrollIntoView({block:'center'})}));break;
+  case 'facts':ag.facts=!ag.facts;shared.more=false;render();$('[data-ag=facts]')?.focus();break;case 'others':ag.others=true;render();$('[data-ag-have]')?.focus();break;
+case 'steam':agRemember();navigate('steam');break;case 'retro':agRemember();retroConnect();break;case 'mapping':builderFor(ag.title,ag.platform);break;
+  case 'made':{const s=agShared(ag.title,ag.platform).hand;if(s.length)agShow({from:'shared',n:s[0].n},'manual');break}
   case 'noai':agBuild(false);break;case 'ai':agBuild(true);break;case 'own':inbox={...inbox,item:ag.item?String(ag.item):'',card:null,done:null,error:'',before:''};navigate('add-guide');break;
   case 'link':{const id=ag.item;navigate('games');editItem(id);entryOpen($('#field-walkthrough_url')?.closest('.entry-fold')?.dataset.fold||'notes',$('#field-walkthrough_url')?'#field-walkthrough_url':'#field-links');break}
   case 'change':agGo('change');break;case 'told':busyButton(b,()=>agDares_({do:'kind',box:ag.box,small:ag.small},r=>{ag.d=r;agGo('ask')}));break;

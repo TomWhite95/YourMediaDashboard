@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Adding a guide, and its dares: the pack, what kind of game it is, dealing, and answering them while you play. Run: python tests/test_dares.py"""
-import base64, io, json, sys, unittest, urllib.parse, zipfile
+import base64, io, json, sys, unittest, urllib.error, urllib.parse, zipfile
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent / 'dashboard')]
@@ -104,6 +104,27 @@ class InTheDashboard(unittest.TestCase):
         several_find, several.find = several.find, lambda k, t, s=True: {'hits': [{'id': 'Q1', 'title': 'Deadlight'}, {'id': 'Q2', 'title': 'Deadlight: Director’s Cut'}]}
         try: self.assertEqual((several.surely('games', 'deadlight'), several.surely('games', 'Something else')), ('Q1', ''))
         finally: several.find = several_find
+
+    def test_e_changed_before_it_is_on_a_game(self):
+        # A guide from Steam that isn't on a game yet can be made your own first.
+        row = lambda n: {'api': f'A{n}', 'title': f'Thing {n}', 'desc': f'Do thing {n}', 'hidden': False, 'percent': 50.0}
+        import types; A = addguide.A; addguide.A = types.SimpleNamespace(profile=lambda: {'guide': {}})
+        olds = addguide.steam.ready, addguide.steam.achievements, addguide.bulk.art, addguide.noai.from_steam
+        rows = [{'id': '', 'title': f'Thing {n}', 'desc': f'Do thing {n}', 'kind': 'side', 'worth': 2, 'on': True, 'mine': False, 'why': '', 'parts': [], 'missable': False, 'hidden': False, 'win': False, 'api': f'A{n}', 'ref': '', 'official': None, 'points': 0} for n in range(12)]
+        addguide.steam.ready, addguide.steam.achievements, addguide.bulk.art, addguide.noai.from_steam = lambda: True, lambda n: [row(x) for x in range(12)], lambda n: None, lambda got: [dict(r) for r in rows]
+        try:
+            whole = addguide.make({'from': 'steam', 'id': 77, 'title': 'Salt Harbour'}, lambda raw, art: raw); self.assertIn('data', whole)
+            first = addguide.make({'from': 'steam', 'id': 77, 'title': 'Salt Harbour', 'keep': True}, lambda raw, art: raw); self.assertEqual(sorted(first), ['count', 'token']); raw = addguide.kept(first['token'])
+            import remake
+            g = remake.Guide(raw); self.assertEqual(len(g.rows), 12); out = [g.rows[0]['id']]; got = remake.count(g, out, [], [], True); self.assertEqual((got['count'], got['total'], got['auto']), (11, 1000, 11))
+            for _ in range(4): addguide.make({'from': 'steam', 'id': 77, 'title': 'Salt Harbour', 'keep': True}, lambda raw, art: raw)   # only the last few are kept
+            self.assertRaises(ValueError, addguide.kept, first['token'])
+        finally: addguide.steam.ready, addguide.steam.achievements, addguide.bulk.art, addguide.noai.from_steam = olds; addguide.A = A
+        with self.assertRaises(urllib.error.HTTPError): self.d.api('/remake?made=' + urllib.parse.quote('../../data'))
+
+    def test_f_the_bar_has_the_cover(self):
+        i = self.d.api('/items', {'type': 'games', 'title': 'Salt Harbour', 'attrs': {'status': 'In-Progress'}, 'image_data': 'data:image/png;base64,' + base64.b64encode(b'\x89PNG\r\n\x1a\n' + b'0' * 40).decode()})['item']
+        self.assertEqual(self.d.api(f"/items/{i['id']}/icon"), {'icon': '', 'colour': '', 'cover': i['cover']}); self.assertTrue(i['cover'].startswith('/'))
 
 
 if __name__ == '__main__': unittest.main()

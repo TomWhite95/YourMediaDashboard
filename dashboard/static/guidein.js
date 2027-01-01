@@ -11,7 +11,7 @@ function addGuideFor(id){inbox={...inbox,item:String(id),card:null,done:null,err
 // ---- one page for every way to get a guide
 const GUIDE_PAGES=['find-guide','make','ask-ai','build','steam-guides','add-guide','episodes','maps','remake'];
 const GUIDE_ICONS={episodes:mark('shows')};
-const guidesBack=()=>state.page==='ask-ai'&&ask.id?`<a class="subtle-link guides-back" href="/walkthrough/${ask.id}">← Back to the guide</a>`:state.page==='maps'&&mapShown.game?'<button type="button" class="subtle-link guides-back" data-map-list>← What ticks itself</button>':state.page==='find-guide'&&shared.one?'<button type="button" class="subtle-link guides-back" data-ready-list>← Ready-made guides</button>':'<button type="button" class="subtle-link guides-back" data-to="guides">← Guides</button>';
+const guidesBack=()=>state.page==='remake'&&rem.ag?'':state.page==='ask-ai'&&ask.id?`<a class="subtle-link guides-back" href="/walkthrough/${ask.id}">← Back to the guide</a>`:state.page==='maps'&&mapShown.game?'<button type="button" class="subtle-link guides-back" data-map-list>← What ticks itself</button>':state.page==='find-guide'&&shared.one?'<button type="button" class="subtle-link guides-back" data-ready-list>← Ready-made guides</button>':'<button type="button" class="subtle-link guides-back" data-to="guides">← Guides</button>';
 
 // ---- guides waiting in Downloads
 function foundGuides(){

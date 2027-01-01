@@ -49,11 +49,11 @@ function viewItem(id){
  <div class="view-cover">${cover(i,'detail-img')||`<div class="detail-empty">${typeMark(i.type)}</div>`}</div>
  <div class="view-status">${pillRow(i,true)}${gameStars(i.attrs.rating)}</div>
  <div class="view-body">${isPrivate(i)?`<p class="private-line-note">${mark('lock')} Private. Your friends don’t see this entry.</p>`:''}
- ${facts.length?`<dl class="view-facts">${facts.map(([k,v])=>`<div><dt>${H(k)}</dt><dd>${H(v)}</dd></div>`).join('')}</dl>`:''}${viewProgress(i)}${i.type==='games'&&!i.walkthrough_file?agBox(i):''}${mateBox(i)}${note('notes','Notes')}${note('comments','Comments')}${note('review','Review')}${note('quote','Quote')}${viewLinks(i)}${from?`<p class="small muted">${H(from)}</p>`:''}</div></div>
+ ${facts.length?`<dl class="view-facts">${facts.map(([k,v])=>`<div><dt>${H(k)}</dt><dd>${H(v)}</dd></div>`).join('')}</dl>`:''}${viewProgress(i)}${i.type==='games'&&i.walkthrough_file?`<p class="view-dares"><button type="button" class="subtle-link" data-dares-for="${i.id}">Add or change dares</button></p>`:''}${i.type==='games'&&!i.walkthrough_file?agBox(i):''}${mateBox(i)}${note('notes','Notes')}${note('comments','Comments')}${note('review','Review')}${note('quote','Quote')}${viewLinks(i)}${from?`<p class="small muted">${H(from)}</p>`:''}</div></div>
  <div class="view-foot"><div class="view-small"><button type="button" class="subtle-link danger" data-delete="${i.id}">Delete ${H(lowOne(i.type))}</button>${feature('friends')?`<button type="button" class="subtle-link" data-private="${i.id}" title="${isPrivate(i)?'Linked friends don’t see this entry':'Linked friends can see this entry'}">${isPrivate(i)?mark('eye')+' Show to friends':mark('lock')+' Make private'}</button>${mateButton(i)}`:''}</div><div class="view-main">${edit(!main)}${main}</div></div></div>`);
 }
 // Straight to the three choices for this game.
 function guideFor(id){
  const i=state.items.find(x=>x.id===id);if(i){closeModal();agPick({item:id})}
 }
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-guide-for]');if(b)guideFor(+b.dataset.guideFor);const gone=e.target.closest?.('[data-view-guide-delete]');if(gone){const id=+gone.dataset.viewGuideDelete;busyButton(gone,async()=>{if(await guideRemove(id)){render();viewItem(id)}})}});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-guide-for]');if(b)guideFor(+b.dataset.guideFor);const dare=e.target.closest?.('[data-dares-for]');if(dare){closeModal();agAfter(+dare.dataset.daresFor,false)}const gone=e.target.closest?.('[data-view-guide-delete]');if(gone){const id=+gone.dataset.viewGuideDelete;busyButton(gone,async()=>{if(await guideRemove(id)){render();viewItem(id)}})}});

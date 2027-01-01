@@ -243,7 +243,7 @@ Your dashboard and guides on top of any borderless or windowed game, with pop-up
 
 The first time you play a full-screen game, a small card offers to set the overlay up: try the shortcut, choose where pop-ups go and what the G bar does, and pick a guide. There is no password to type: it opens the dashboard on your own PC by itself. After that it stays out of the way until you call it.
 
-**The G bar** shows your score in the guide you're following. It starts tucked under the bottom of the screen, with only a thin lip showing. Point at the lip and press the arrow to bring it out, and press the arrow again to put it back. If a game hides the mouse, use the shortcut above.
+**The G bar** shows your score in the guide you're following, next to the game's cover. It starts tucked under the bottom of the screen, with only a thin lip showing. Point at the lip and press the arrow to bring it out, and press the arrow again to put it back. If a game hides the mouse, use the shortcut above.
 
 **When you unlock something**, a card slides out from under the edge. First it says what you did, for about 3 seconds. Then come the joke and your score, for about 6, or longer if there's more to read. The ring around the picture is your score, with what you just earned lit up. Several at once come one after another. The bar only comes out by itself for points that came without a pop-up. Friends pop up at the top left, with a see-through background. The words stay solid.
 

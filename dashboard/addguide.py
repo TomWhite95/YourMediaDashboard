@@ -189,6 +189,14 @@ def options(title, platform, steam_game):
     return out
 
 
+KEPT = {}   # made, and not on a game yet: somebody is changing it first
+
+
+def kept(token):
+    if token not in KEPT: raise ValueError('That took a while. Go back, and press Change it again.')
+    return KEPT[token]
+
+
 def make(d, put_art):
     """A guide with every achievement that Steam or RetroAchievements has for a game, as a file, like one that was downloaded."""
     number = d.get('id'); title = guides.one_line(d.get('title'), 150); choice = A.profile()['guide']; voice = choice.get('voice') if choice.get('voice') in noai.VOICES else 'neutral'; kind = 'completionist'; art = None
@@ -201,6 +209,10 @@ def make(d, put_art):
         except (ValueError, OSError): art = None
     for r in rows: r['on'] = True; r['why'] = ''
     made = noai.page(title, rows, kind, voice, appid=appid, platform=where); raw = made['html'].encode()
+    if d.get('keep') is True:
+        raw = put_art(raw, art) if art else raw; token = secrets.token_hex(12)
+        while len(KEPT) > 3: KEPT.pop(next(iter(KEPT)))
+        KEPT[token] = raw; return {'token': token, 'count': made['count']}
     return {'filename': made['file'], 'data': base64.b64encode(put_art(raw, art) if art else raw).decode(), 'count': made['count']}
 
 

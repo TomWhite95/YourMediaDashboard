@@ -1,7 +1,8 @@
 [
  {"version": "7.0.0", "date": "2027-01-01", "title": "A new way to add a guide, and dares", "beta": true, "parts": [
-  {"name": "Adding a guide takes two presses", "points": [
-   "Pick a game, then how you want its guide. Automatic adds one that ticks itself: one that somebody made, or else from Steam or RetroAchievements.",
+  {"name": "A new way to add a guide", "points": [
+   "Pick a game, then how you want its guide. Automatic finds one that ticks itself: one that somebody made, or else from Steam or RetroAchievements.",
+   "You see what it is first: who made it, its style and how much ticks itself. Then use it as it is, or change it: take achievements out, put others in, or change the voice. No AI needed.",
    "Manual has the ones you tick yourself: one that’s ready, or one you make with or without AI.",
    "A game’s own window has the same button, and takes you straight there.",
    "Everything from the old page is still there, at the bottom."]},
@@ -9,11 +10,12 @@
    "Small, silly things to do while you play. There are over 3,200, for 60 kinds of game. They’re sealed, and turn up as you finish objectives.",
    "It works out what kind of game it is. If it’s wrong, say so. You choose how often, or none at all.",
    "In the game, Ctrl+Shift+E takes one on, Ctrl+Shift+R swaps it and Ctrl+Shift+T turns it down. In your browser and on your phone there are buttons.",
-   "They never touch your score. A guide’s Options turns them on and off."]},
+   "They never touch your score. Any guide can have them, automatic ones too. Add them from the game’s own window or the guide’s Options."]},
   {"name": "A new achievement pop-up", "points": [
    "One card, two steps. First what you did, then the joke and your score, with a ring that fills up around the picture.",
    "It slides out from under the edge, and back again. Guides in your browser and on your phone have the same one.",
-   "Guides can have a picture for each achievement. The ones your AI makes from now on get them."]},
+   "Guides can have a picture for each achievement. The ones your AI makes from now on get them.",
+   "The G bar has the same look, with your game’s cover in the ring."]},
   {"name": "What your AI gets", "points": [
    "The top of the guide is finished before your AI starts, so there’s less to go wrong.",
    "If your guide reads your save, your AI first shows you what can tick itself, and asks what you want in it.",

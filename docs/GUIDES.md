@@ -61,7 +61,7 @@ This is based on each company's help pages in December 2026, not on a finished g
 
 > **Before you start.** A guide uses your own AI plan and counts towards its limits. Bigger games use a lot more and may take several chats. AI makes mistakes, so a guide can miss things or get them wrong.
 
-**Adding one takes two presses.** Open **Guides** and pick a game, or press **Add a guide** in the game's own window. Then choose:
+**To add one,** open **Guides** and pick a game, or press **Add a guide** in the game's own window. Then choose:
 
 | Choice | What you get |
 |---|---|
@@ -69,7 +69,12 @@ This is based on each company's help pages in December 2026, not on a finished g
 | **Manual** | A guide you tick yourself: one that somebody shared, or one you make with or without AI |
 | **Guide Mapping (Advanced)** | Still being worked on |
 
-Then it asks if you fancy some [dares](#dares).
+**When there's one ready,** it shows you that first: who made it, its style, and how much ticks itself. **See everything about it** has the rest. Then choose:
+
+- **Use it as it is.** It's added straight away.
+- **Change it.** Untick what you don't want, tick what you'd like as well, and pick how it sounds. No AI needed. It's the same as [Make my own version](#make-my-own-version-of-a-guide).
+
+If there are more guides for the game, they're at the bottom. Then it asks if you fancy some [dares](#dares).
 
 **To look through them all,** press **See all the ready-made guides** at the bottom of that page. Those are the [ready-made guides](../../../issues?q=is%3Aissue+label%3Aguide-verified) people have shared. Then press **Add it**. No AI needed. In that list, the ones you haven't got a guide for come first, starting with games you have, also when yours has a slightly different title. A card says whether it ticks itself. Press a name, or **Look**, for the rest: how it's ticked (by hand, from your game's save (experimental), with Steam, or with RetroAchievements), how much was tested, what you need, and who made it. **Filters** narrows it down by all of that, and changes the order. The list is fetched when you open that page and searched on your PC, so nobody learns what you look for.
 
@@ -179,16 +184,16 @@ It asks once for each save. An autosave or a new file of the same playthrough is
 
 ## Make my own version of a guide
 
-Any game guide can be made your own. Press **Make my own version** in a guide's **Options**, or on one in the [ready-made list](../../../issues?q=is%3Aissue+label%3Aguide-verified). It asks how you'd like to do it.
+Any game guide can be made your own. Press **Make my own version** in a guide's **Options**, on one in the [ready-made list](../../../issues?q=is%3Aissue+label%3Aguide-verified), or **Change it** when you add one. In a guide you have, it asks how you'd like to do it.
 
 **Without AI**
 
 1. Untick what you don't want: a whole group, or single things inside it. If the guide says what everything is, there are quick starts such as **Main Story**.
 2. The top of the page keeps count of the achievements, and of how many still tick themselves. It's always 1000 G.
-3. Keep the guide's own lines for the pop-ups, or pick another voice. Then press **Build it**.
+3. Keep the guide's own lines for the pop-ups, or pick another voice. Then press **Save my version**, or **Add my version** for a new one.
 
 - **What needs something you left out goes too.** "Finish every chapter with every minikit" can't be earned without the minikits. The page says which ones went and why, and you can keep them anyway.
-- **Nothing is lost.** What you've earned stays earned. The guide it came from is kept, so **Change it** starts from the whole guide again, with your choices as you left them. You can also go back.
+- **Nothing is lost.** What you've earned stays earned. The guide it came from is kept, so the next time you change it you start from the whole guide again, with your choices as you left them. You can also go back.
 - **It still ticks itself** if the guide did. It asks whether what your save says looks right before you turn it on.
 - **It gets the standard layout.** The artwork comes along, and the guide's own sections become its tabs, next to **Path**. If the guide has no artwork, your dashboard looks for some, as it does for a new guide.
 - **It only uses what's in the guide.** It never makes anything up. If a guide's list can't be read, it says so.
@@ -210,6 +215,7 @@ Small, silly things to do while you play, such as drawing a smiley on a wall in 
 - **Not in this game?** Some might not fit. Swap those for free. If the same thing is missing twice, such as cars, it stops asking for it.
 - **In the game** the keys are Ctrl + Shift + E (I'll do it, or yes), R (swap it) and T (not this one, or no). Those keys are only taken while a dare is showing. In your browser and on your phone there are buttons.
 - **No points.** They never touch your Gamerscore, and the guide keeps its own count.
+- **For any guide,** also one that ticks itself. To add them to a guide you have already, open the game's own window and press **Add or change dares**.
 - **On or off:** open the guide and press **Options → Dares**.
 
 A guide your AI makes can bring dares picked for that very game.

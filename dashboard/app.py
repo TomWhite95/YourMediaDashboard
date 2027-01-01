@@ -713,7 +713,7 @@ class App(LibraryRoutes, SteamRoutes, PlayRoutes, GuideRoutes, BaseHTTPRequestHa
   drawn=re.fullmatch(r'/api/items/(\d{1,12})/icon',p)
   if drawn and method=='GET':
    with db() as c:row=c.execute('SELECT * FROM items WHERE id=?',(int(drawn.group(1)),)).fetchone()
-   file=guide_file(row) if row else None;self.result({'icon':guideicons.icon(file,str(q.get('a',[''])[0])[:200]) if file else '','colour':guideicons.colour(file) if file else ''});return True
+   file=guide_file(row) if row else None;self.result({'icon':guideicons.icon(file,str(q.get('a',[''])[0])[:200]) if file else '','colour':guideicons.colour(file) if file else '','cover':row['cover'] if row and str(row['cover'] or '').startswith('/') else ''});return True
   follow=re.fullmatch(r'/api/items/(\d+)/steam',p)
   if follow and method=='GET':
    with db() as c:

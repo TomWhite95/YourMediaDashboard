@@ -16,10 +16,11 @@ class GuideRoutes:
    except OSError:pass
   return found
  REMADE={}
- def remake_source(self,item,ready):
+ def remake_source(self,item,ready,made=''):
   """(the guide, read; who made it; whether its map may be used; the choices made before; the game's row)."""
   before={};row=None;known=None
-  if ready:
+  if made:raw=addguide.kept(made);by,trusted='',True
+  elif ready:
    listed,raw=sharing.raw_of(int(ready));page=guidein.read(listed['name'],raw)
    if page['filename'].endswith('.zip'):raise ValueError('That guide has several files, so it can’t be changed here.')
    raw=base64.b64decode(page['data']);by,trusted=re.sub(r',? with AI$','',listed.get('by') or ''),bool(listed['verified'])
@@ -34,13 +35,14 @@ class GuideRoutes:
   if key not in self.REMADE:
    if len(self.REMADE)>5:self.REMADE.clear()
    self.REMADE[key]=remake.Guide(raw,known)
-  if not self.REMADE[key].game:self.REMADE[key].game=remake.line(listed.get('game') if ready else row['title'],150)  # older guides don't say which game they're for
-  self.SOURCE=raw;self.FOLDER=None if ready else (original_file(row['id']) or guide_file(row)).parent;return self.REMADE[key],str(by or ''),trusted,before,row
+  if not self.REMADE[key].game:self.REMADE[key].game=remake.line(listed.get('game') if ready else row['title'] if row else '',150)  # older guides don't say which game they're for
+  self.SOURCE=raw;self.FOLDER=None if ready or made else (original_file(row['id']) or guide_file(row)).parent;return self.REMADE[key],str(by or ''),trusted,before,row
  def remake_routes(self,method,get):
   """Make my own version: what's in a finished guide, what goes when something is left out, and the new guide."""
-  d=self.parse_body(400000) if method=='POST' else {};item,ready=(d.get('item'),d.get('ready')) if d else (get('item'),get('ready'));item,ready=str(item or ''),str(ready or '')
-  if not re.fullmatch(r'\d{1,12}',ready or item):raise ValueError('Choose a guide first.')
-  g,by,trusted,before,row=self.remake_source(item,ready)
+  d=self.parse_body(400000) if method=='POST' else {};item,ready=(d.get('item'),d.get('ready')) if d else (get('item'),get('ready'));item,ready,made_=str(item or ''),str(ready or ''),str((d or {}).get('made') or get('made') or '')
+  if made_:item=ready=''
+  elif not re.fullmatch(r'\d{1,12}',ready or item):raise ValueError('Choose a guide first.')
+  g,by,trusted,before,row=self.remake_source(item,ready,made_)
   ids=lambda k:[x for x in (d.get(k) if isinstance(d.get(k),list) else [])[:5000] if isinstance(x,str)]
   if method=='GET':
    with db() as c:games=[{'id':r['id'],'title':r['title'],'guide':bool(r['walkthrough_dir'])} for r in c.execute("SELECT id,title,walkthrough_dir FROM items WHERE type='games' ORDER BY title COLLATE NOCASE")]
@@ -53,7 +55,7 @@ class GuideRoutes:
    return self.remake_put(row,None,g)
   if do!='build':raise ValueError('Unknown request')
   to=row
-  if ready or d.get('to') not in (None,'',row and row['id']):
+  if ready or made_ or d.get('to') not in (None,'',row and row['id']):
    with db() as c:to=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(d['to'] if type(d.get('to')) is int else 0,)).fetchone()
   if d.get('to')=='file':to=None
   made=remake.build(g,ids('out'),ids('anyway'),ids('add'),str(d.get('voice') or 'own'),row['title'] if row else g.game or (to['title'] if to else ''),json.loads(to['attrs'] or '{}').get('platform') or '' if to else '',by,trusted)

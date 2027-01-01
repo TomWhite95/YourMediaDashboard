@@ -140,7 +140,7 @@ const state = () => ({
 });
 function pushState() {
   const s = state();
-  if (badge && !badge.isDestroyed()) badge.webContents.send('gso:state', { ...s, ...barScore() });
+  if (badge && !badge.isDestroyed()) badge.webContents.send('gso:state', { ...s, ...barScore(), colour: barLook.colour || coat() || '' }); lookAtBar();
   if (overlay && !overlay.isDestroyed()) overlay.webContents.send('gso:state', s);
   toSettings('state', s);
   if (tray) tray.setToolTip(s.last ? `${s.last.title}: ${fmt(s.last.earned)} / ${fmt(s.last.total)} G` : 'Your Overlay');
@@ -148,6 +148,30 @@ function pushState() {
 const fmt = n => (Math.round(n * 1000) / 1000).toLocaleString('en-GB');
 // Windows, Settings, Accessibility, Animation effects.
 const still = () => { if (TEST && global.__still !== undefined) return global.__still; try { return systemPreferences.getAnimationSettings().prefersReducedMotion; } catch (e) { return false; } };
+
+// The G bar's picture is the game's own cover, and its colour is the guide's. Both come from your own dashboard. No cover, or an older dashboard: a plain G.
+let barLook = { href: '', cover: '', colour: '' }, barLookDue = 0;
+const sendLook = () => toBar({ cover: barLook.cover });
+async function lookAtBar() {
+  const href = cfg.last ? String(cfg.last.href) : ''; if (href === barLook.href && Date.now() < barLookDue) return;
+  const same = href === barLook.href; barLookDue = Date.now() + 600000; if (!same) { barLook = { href, cover: '', colour: '' }; sendLook(); } if (!href) return;
+  const mine = () => cfg.last && String(cfg.last.href) === href && barLook.href === href;
+  try {
+    const m = /^(https?:\/\/[^/]+)\/walkthrough\/(\d+)/.exec(href); if (!m || m[1] !== new URL(cfg.url).origin) return;
+    const get = (u, accept) => withTimeout(session.fromPartition('persist:site').fetch(u, { credentials: 'include', headers: { accept } }), 8000);
+    const r = await get(`${m[1]}/api/items/${m[2]}/icon`, 'application/json'); if (!r.ok) throw new Error(String(r.status));
+    const j = await r.json(); let cover = '';
+    if (typeof j.cover === 'string' && j.cover.startsWith('/') && new URL(j.cover, m[1]).origin === m[1]) {
+      const p = await get(new URL(j.cover, m[1]).href, 'image/*'), type = (p.headers.get('content-type') || '').split(';')[0];
+      if (p.ok && /^image\/(png|jpeg|webp|gif)$/.test(type)) {
+        const raw = Buffer.from(await p.arrayBuffer()); let small = null; try { small = nativeImage.createFromBuffer(raw); } catch (e) {}
+        if (small && !small.isEmpty()) cover = small.resize({ width: Math.min(160, small.getSize().width), quality: 'best' }).toDataURL(); else if (raw.length < 4e6) cover = `data:${type};base64,${raw.toString('base64')}`;
+      }
+    }
+    if (!mine()) return; barLook = { href, cover, colour: /^#[0-9a-f]{6}$/i.test(j.colour || '') && j.colour.toLowerCase() !== colours.OWN ? j.colour : '' }; sendLook(); pushState();
+  } catch (e) { if (mine()) barLookDue = Date.now() + 30000; }   // not signed in yet, or the dashboard is off: again in a while
+}
+setInterval(lookAtBar, 15000).unref?.();
 
 // ------------------------------------------------------------------ badge
 const BADGE_W = 340, BADGE_H = 104;
@@ -162,7 +186,7 @@ function createBadge() {
   badge.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   badge.setIgnoreMouseEvents(true, { forward: true });
   badge.loadFile(path.join(__dirname, 'ui', 'badge.html'));
-  badge.webContents.on('did-finish-load', () => { badgeReady = true; dockMode = null; if (dockOn()) showDock(); }); // from here on it hears where it belongs
+  badge.webContents.on('did-finish-load', () => { badgeReady = true; dockMode = null; sendLook(); if (dockOn()) showDock(); }); // from here on it hears where it belongs
   badge.once('ready-to-show', () => { placeBadge(); updateBadgeVisibility(); pushState(); });
 }
 // ------------------------------------------------------------------ achievement pop-ups
@@ -1316,7 +1340,7 @@ function wear(wc) {
     if (pages.get(file)) wc.executeJavaScript(`(()=>{const s=document.querySelector('style'),t=${JSON.stringify(colours.recolour(pages.get(file), coat()))};if(s&&s.textContent!==t)s.textContent=t})()`).catch(() => {});
   } catch (e) {}
 }
-const wearAll = () => { for (const wc of require('electron').webContents.getAllWebContents()) wear(wc); };
+const wearAll = () => { for (const wc of require('electron').webContents.getAllWebContents()) wear(wc); pushState(); };
 app.on('web-contents-created', (_e, wc) => wc.on('dom-ready', () => wear(wc)));
 setInterval(() => { if (!quitting && site) askLook(); }, 60000);
 const lookOf = () => ({ query: { look: isDark() ? 'dark' : 'light' } });
