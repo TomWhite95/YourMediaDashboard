@@ -24,14 +24,14 @@ const Dares=(()=>{
  }
  // Closing a new one takes it on. Closing the question only puts it off.
  async function ignore(n){if(busy)return;busy=true;try{await ask({do:'press',what:'ignore',title:n.title});if(typeof say==='function')say('It’s yours to do. It waits at the top of your guide')}catch{}busy=false;draw()}
- async function answer(what,b){if(busy)return;busy=true;const all=()=>document.querySelectorAll('#dare-place button,#dare-line button');all().forEach(x=>x.disabled=true);try{const n=state.now;await ask({do:'press',what,title:n.title});if(what==='yes'&&typeof say==='function')say(n.taken?`✓ ${state.done} of ${state.n} dares done`:'Go on then. It asks again after your next objective')}catch(e){if(typeof say==='function')say(e.message,true);all().forEach(x=>x.disabled=false)}busy=false;draw()}
+ async function answer(what,b){if(busy)return;busy=true;const all=()=>document.querySelectorAll('#dare-place button,#dare-line button');all().forEach(x=>x.disabled=true);try{const n=state.now;await ask({do:'press',what,title:n.title,as:n.taken?'taken':'new'});if(what==='yes'&&typeof say==='function')say(n.taken?`✓ ${state.done} of ${state.n} dares done`:'Go on then. It asks again after your next objective')}catch(e){if(typeof say==='function')say(e.message,true);all().forEach(x=>x.disabled=false)}busy=false;draw()}
  async function look(){if(!at||busy)return;try{const r=await fetch(url()+'?look=0',{credentials:'same-origin'});if(r.ok&&!busy){got((await r.json()).dares);draw()}}catch{}}
  const again=()=>{try{localStorage.setItem('dares-for',String(at.id))}catch{}location.href='/#guides'};
  // The line in Options, and its window. tools: what the strip lends (row, show, p, shut, shutThen).
  const line=()=>!state?'Small, silly things to do while you play. No points':!state.on?'Switched off':`${state.done} of ${state.n} ${state.n===1?'dare':'dares'} done`;
  function open({show,p,shut}){
   const n=state.on?state.now:null,box=document.createElement('div');if(n){const t=document.createElement('b');t.textContent=n.title;t.style.fontSize='18px';box.append(t,p(n.text))}
-  const press=what=>async()=>{await ask({do:'press',what,title:n.title});hidden='';clear();state.on&&state.now&&what==='swap'?open({show,p,shut}):(shut(),draw())};
+  const press=what=>async()=>{await ask({do:'press',what,title:n.title,as:n.taken?'taken':'new'});hidden='';clear();state.on&&state.now&&what==='swap'?open({show,p,shut}):(shut(),draw())};
   show('Dares',[p(state.on?`${state.done} of ${state.n} done${state.left-(n?1:0)>0?`, and ${state.left-(n?1:0)} still sealed`:''}. They turn up as you finish objectives. They never touch your score.`:`They’re switched off. ${state.done} of ${state.n} done so far.`),...(n?[box]:[])],
    state.on?[...(n?n.taken?[['Done it',async()=>{await ask({do:'press',what:'yes',title:n.title});shut();draw()},'main'],...(n.swap?[[n.maybe?'Swap it, free':'Swap it, once',press('swap')]]:[]),['Drop it',press('no')]]:[['I’ll do it',press('yes'),'main'],...(n.swap?[[n.maybe?'Swap it, free':'Swap it, once',press('swap')]]:[]),['Not this one',press('no')]]:[['OK',shut,'main']]),['Change them',again,'link'],['Turn them off',async()=>{await ask({do:'off'});shut();draw()},'link far']]
     :[['Turn them on',async()=>{await ask({do:'on'});shut();draw()},'main'],['Close',shut,'link']]);

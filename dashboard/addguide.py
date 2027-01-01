@@ -155,6 +155,7 @@ def change(row, d, appid):
         if do == 'press' and d.get('what') in ('yes', 'no', 'swap', 'ignore'):
             now = dares.current(s)
             if now and isinstance(d.get('title'), str) and d['title'] != now['title']: return {'dares': dares.public(s), 'show': ''}   # pressed twice, or already answered somewhere else
+            if now and now['state'] == 'taken' and d['what'] == 'yes' and d.get('as') == 'new': return {'dares': dares.public(s), 'show': ''}   # taken on already, by nobody answering: that isn't done yet
             show = dares.press(s, d['what'], had()); save(c, item, s); seen = (now, dares.current(s))
             out = {'dares': dares.public(s, show), 'show': show}
         else: raise ValueError('Unknown step.')

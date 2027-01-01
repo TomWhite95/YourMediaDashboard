@@ -1175,7 +1175,9 @@ function dareKeys(list) {
 }
 async function dareAnswer(item, what, title) {
   const json = { 'content-type': 'application/json' }, now = await (await askSite('/api/status')).json(); if (!now.logged_in) throw new Error('signed out');
-  const r = await askSite(`/api/items/${item}/dares`, { method: 'POST', headers: { ...json, 'X-CSRF-Token': now.csrf }, body: JSON.stringify({ do: 'press', what, title }) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
+  const r = await askSite(`/api/items/${item}/dares`, { method: 'POST', headers: { ...json, 'X-CSRF-Token': now.csrf }, body: JSON.stringify({ do: 'press', what, title, as: dares.live && !dares.live.ask ? 'new' : 'taken' }) }); if (!r.ok) throw new Error('HTTP ' + r.status);
+  try { site.webContents.mainFrame.executeJavaScript("typeof Dares==='object'&&Dares.look();0").catch(() => {}); } catch (e) {}   // the guide that's open hears it straight away
+  return r.json();
 }
 const dares = createDares({
   now: () => Date.now(), keys: dareKeys, answer: dareAnswer,

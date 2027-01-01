@@ -132,6 +132,13 @@ class InTheDashboard(unittest.TestCase):
         finally: addguide.steam.ready, addguide.steam.achievements, addguide.bulk.art, addguide.noai.from_steam = olds; addguide.A = A
         with self.assertRaises(urllib.error.HTTPError): self.d.api('/remake?made=' + urllib.parse.quote('../../data'))
 
+    def test_g_ignored_and_then_pressed(self):
+        # Nobody answered, so it's theirs to do. A page that still shows it as new can't finish it by taking it on.
+        i = self.add('Lantern Cove'); self.guide(i); self.done(i, 0); at = f'/items/{i}/dares'; self.d.api(at, {'do': 'kind', 'box': 0, 'small': ''}); self.d.api(at, {'do': 'deal', 'often': 'regular'}); n = 0
+        while not (now := self.d.api(at + '?look=0')['dares']['now']): self.done(i, n := n + 1)
+        press = lambda what, **more: self.d.api(at, {'do': 'press', 'what': what, 'title': now['title'], **more})['dares']
+        self.assertTrue(press('ignore')['now']['taken']); r = press('yes', **{'as': 'new'}); self.assertEqual((r['done'], r['now']['taken']), (0, True)); self.assertEqual(press('yes', **{'as': 'taken'})['done'], 1)
+
     def test_f_the_bar_has_the_cover(self):
         i = self.d.api('/items', {'type': 'games', 'title': 'Salt Harbour', 'attrs': {'status': 'In-Progress'}, 'image_data': 'data:image/png;base64,' + base64.b64encode(b'\x89PNG\r\n\x1a\n' + b'0' * 40).decode()})['item']
         self.assertEqual(self.d.api(f"/items/{i['id']}/icon"), {'icon': '', 'colour': '', 'cover': i['cover']}); self.assertTrue(i['cover'].startswith('/'))
