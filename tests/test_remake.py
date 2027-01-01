@@ -36,18 +36,11 @@ class Reading(unittest.TestCase):
 
     def test_every_guide_we_share(self):
         for file in [*sorted((ROOT / 'guides').glob('*.html')), *sorted((ROOT / 'dashboard/samples').glob('*tracker.html'))]:
-            raw = file.read_bytes()
-            if R.fixed(raw): continue  # it can only be used as it is
-            g = R.Guide(raw); s = R.show(g); self.assertAlmostEqual(sum(r['points'] for r in g.rows), 1000, 3, file.name); self.assertTrue(s['lines'], file.name); self.assertTrue(all(r['section'] and r['title'] for r in s['rows']), file.name)
+            raw = file.read_bytes(); g = R.Guide(raw); s = R.show(g); self.assertAlmostEqual(sum(r['points'] for r in g.rows), 1000, 3, file.name); self.assertTrue(s['lines'], file.name); self.assertTrue(all(r['section'] and r['title'] for r in s['rows']), file.name)
             if g.slot: self.assertGreaterEqual(sum(r['auto'] for r in s['rows']), len([i for i in P.covers(P.explain(g.slot)) if i in g.ids]), file.name)
             for r, shown in zip(g.rows, s['rows']):
                 if r['secret']: self.assertFalse(r['desc'] and r['desc'] == shown['desc'] and r['title'] == shown['title'], (file.name, r['title']))
             section = g.rows[0]['section']; got = R.count(g, [r['id'] for r in g.rows if r['section'] == section]); self.assertLessEqual(got['count'], len(g.rows) - 1); self.assertTrue(not got['count'] or got['total'] == 1000, file.name)
-
-    def test_a_guide_that_cant_be_changed(self):
-        self.assertEqual([f.name for f in sorted((ROOT / 'guides').glob('*.html')) if R.fixed(f.read_bytes())], ['10-second-ninja-tracker.html'])
-        ninja = (ROOT / 'guides/10-second-ninja-tracker.html').read_bytes(); self.assertFalse(R.fixed(ninja.replace(b'"guide-change" content="No"', b'"guide-change" content="Yes"')))
-        self.assertTrue(P.understand(R.Guide(ninja).slot)); self.assertEqual(len(R.Guide(ninja).rows), 38)  # it's still read for everything else
 
     def test_the_first_example(self):
         """That LEGO Star Wars guide is cool, but I'm not collecting all the minikits."""

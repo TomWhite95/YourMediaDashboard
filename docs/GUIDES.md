@@ -184,7 +184,7 @@ It asks once for each save. An autosave or a new file of the same playthrough is
 
 ## Make my own version of a guide
 
-Nearly any game guide can be made your own. A few can only be used as they are, and say so. Press **Make my own version** in a guide's **Options**, on one in the [ready-made list](../../../issues?q=is%3Aissue+label%3Aguide-verified), or **Change it** when you add one. In a guide you have, it asks how you'd like to do it.
+Any game guide can be made your own. Press **Make my own version** in a guide's **Options**, on one in the [ready-made list](../../../issues?q=is%3Aissue+label%3Aguide-verified), or **Change it** when you add one. In a guide you have, it asks how you'd like to do it.
 
 **Without AI**
 
