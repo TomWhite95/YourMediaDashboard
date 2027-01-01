@@ -4,7 +4,7 @@ Guides to add to your dashboard. The easy way: open **Guides** in your dashboard
 
 | Game | Platform | Online or offline | Type and voice | Needs DLC | Achievements | Controller support | Achievement icons |
 |---|---|---|---|---|---|---|---|
-| [10 Second Ninja](10-second-ninja-tracker.html) | PC (Steam) | Offline | Creator's Vision | No. The game has none. | Custom | Yes, built in | No |
+| [10 Second Ninja](10-second-ninja-tracker.html) | PC (Steam) | Offline | Completionist, with the Creator's Vision voice | No. The game has none. | Blended, Steam and custom. With Steam connected, the Steam ones tick themselves. You tick the stars on each level | Yes, built in | Yes, one for each achievement |
 | [Act of War: Direct Action](act-of-war-direct-action-tracker.html) | PC (Steam or GOG) | Offline | Creator's Vision | Yes: the High Treason expansion, which the Gold Edition includes. | Custom | No | No |
 | [Anno 1800](anno-1800-tracker.html) | PC | Offline | Creator's Vision | Yes: The Anarchist and the season passes for Seasons 1 to 4. Cosmetic packs are not needed. | Custom | No | No |
 | [Arma: Cold War Assault Remastered](arma-cold-war-assault-remastered-tracker.html) | PC | Offline | Creator's Vision | No. Resistance comes with this edition. | Custom. Up to 51 of 137 tick themselves: the main 1985 campaign | No | No |
@@ -48,6 +48,6 @@ The guides for Commandos 3, LEGO Star Wars and Shadow of Mordor also come with y
 
 **Achievement icons** says whether a guide has small drawings of its own, one for each achievement. From version 7.0, your dashboard shows them in the pop-up when you earn something.
 
-Some guides tick themselves from your game's save. See [Automatic guides](../docs/AUTOMATIC-GUIDES.md).
+Some guides tick themselves from your game's save. See [Automatic guides](../docs/AUTOMATIC-GUIDES.md). The ones marked Steam also tick their Steam achievements by themselves, when Steam is connected to your dashboard.
 
 No official artwork is included. Use **Import art** in the guide, or let your dashboard find some. More about guides: [Guides and achievements](../docs/GUIDES.md).
