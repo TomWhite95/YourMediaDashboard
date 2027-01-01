@@ -1,0 +1,49 @@
+name: Request a guide
+description: You'd like a guide for a game that hasn't got one yet.
+title: "Request: "
+labels: ["guide-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tell us the game, and somebody might make it. There's no promise, but the more people want one, the sooner it's likely to happen.
+
+        **Somebody may have asked already.** [Have a look at the requests](https://github.com/TomWhite95/YourMediaDashboard/issues?q=is%3Aissue+label%3Aguide-request), and give theirs a 👍 if it's there. Everything here is public.
+  - type: input
+    id: game
+    attributes:
+      label: Which game?
+      placeholder: "The Saboteur"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: What do you play it on?
+      placeholder: PC (Steam), PC (GOG), PlayStation 2, Xbox 360…
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What sort of guide?
+      description: Only PC games and some older consoles can have one that ticks itself.
+      options:
+        - One that ticks itself, if it can be done
+        - One I tick off myself
+        - I don't mind
+    validations:
+      required: true
+  - type: dropdown
+    id: help
+    attributes:
+      label: Could you help try it out?
+      options:
+        - Yes, I've got the game and I'm playing it
+        - Maybe, I've got the game
+        - "No"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: Such as the version, or what you'd love to see in it. Please don't add a save file here. Saves can have your name in them, and this page is public.
