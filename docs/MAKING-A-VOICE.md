@@ -78,7 +78,7 @@ A voice can't have links, code or web addresses in it.
 
 [Share a voice](https://github.com/TomWhite95/YourMediaDashboard/issues/new?template=share-a-voice.yml) with the form. It has to be your own writing, not lines from a game, film, book or song, and it can't pretend to be a real person.
 
-Shared voices start as **pending**. Once the project's owner has read one, it goes on the list in the dashboard, where everyone can add it.
+Shared voices start as **pending**. Once I've read one, it goes on the list in the dashboard, where everyone can add it.
 
 ## For whoever checks them
 
