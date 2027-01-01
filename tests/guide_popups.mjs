@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import vm from "node:vm";
-const app=readFileSync(new URL("../dashboard/app.py",import.meta.url),"utf8"),from=app.indexOf("(()=>{\n'use strict';\nconst memory="),code=app.slice(from,app.indexOf("</script>",from));
+const app=readFileSync(new URL("../dashboard/guidepage.py",import.meta.url),"utf8"),from=app.indexOf("(()=>{\n'use strict';\nconst memory="),code=app.slice(from,app.indexOf("</script>",from));
 assert(from>0);
 // One visit to a guide: what it finds stored, and what is stored afterwards.
 function visit(stored,overlay,{type="games",act=()=>{}}={}){

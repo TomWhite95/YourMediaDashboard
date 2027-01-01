@@ -10,7 +10,7 @@ from pathlib import Path
 
 import playsync as play, steam
 
-FILE = None  # set by app.py: data/save-places.gz
+FILE = None  # set by core.py: data/save-places.gz
 _TEST = os.environ.get('MEDIA_PLACES_TEST', '')
 LIST = [_TEST] if re.fullmatch(r'http://127\.0\.0\.1:\d{2,5}/\S*', _TEST) else ['https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/data/data/manifest.yaml', 'https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml']
 WEEK, MOST = 7 * 86400, 80 * 1024 * 1024

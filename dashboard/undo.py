@@ -6,7 +6,7 @@ else, such as what was ticked by hand since.
 """
 import json, os, re, threading, time
 
-FOLDER = None  # set by app.py: data/play-undo
+FOLDER = None  # set by core.py: data/play-undo
 LOCK = threading.RLock()
 MOST, GONE = 60, '\0gone'
 

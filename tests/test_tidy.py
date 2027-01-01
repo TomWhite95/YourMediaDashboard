@@ -84,10 +84,10 @@ class Learning(unittest.TestCase):
 class Percentages(unittest.TestCase):
     def test_a_guide_and_the_dashboard_say_the_same(self):
         """All of them round down, as a guide does. So 100% only ever means finished."""
-        home = Path(__file__).resolve().parent.parent / 'dashboard'; app, page = (home / 'app.py').read_text(encoding='utf-8'), (home / 'static/app.js').read_text(encoding='utf-8'); space = {'math': math}
+        home = Path(__file__).resolve().parent.parent / 'dashboard'; app, page = (home / 'friends.py').read_text(encoding='utf-8'), (home / 'static/app.js').read_text(encoding='utf-8'); space = {'math': math}
         exec(app[app.index('def v71_guide_overall_pct'):app.index('# What a linked friend may see of this library.')], space); count = lambda n, of: space['v71_guide_overall_pct']({'core': {'done': n, 'total': of}})
         pairs = [(n, of) for of in range(1, 130) for n in range(of + 1)]; want = [100 * n // of for n, of in pairs]; self.assertEqual([count(*x) for x in pairs], want)
-        lines = [next(x for x in text.splitlines() if x.startswith(start)) for text, start in ((page, 'const wholePercent='), (app, 'const clamp='))]
+        lines = [next(x for x in text.splitlines() if x.startswith(start)) for text, start in ((page, 'const wholePercent='), ((home / 'guidepage.py').read_text(encoding='utf-8'), 'const clamp='))]
         got = json.loads(subprocess.run(['node', '-'], input='\n'.join(lines) + f'\nconst p={json.dumps(pairs)};console.log(JSON.stringify([p.map(x=>wholePercent(...x)),p.map(([n,of])=>clamp(100*n/of))]))', capture_output=True, text=True, encoding='utf-8', check=True).stdout); self.assertEqual(got, [want, want])
 
 class InTheDashboard(X.InTheDashboard):

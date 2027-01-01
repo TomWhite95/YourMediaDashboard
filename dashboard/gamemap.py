@@ -15,7 +15,7 @@ from pathlib import Path
 
 import noai, playsync as play, savekit, saverows
 
-FOLDER = None  # set by app.py: data/play-maps
+FOLDER = None  # set by core.py: data/play-maps
 LOCK = threading.RLock()
 KINDS = (*noai.KINDS, 'number')
 SURE = ('you', 'twice', 'taken')  # the owner said so, two clues agreed, or it came with a map or a guide

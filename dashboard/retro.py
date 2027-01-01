@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 
 import steam
 
-FILE = CACHE = None  # set by app.py: data/retro.json and data/retro-lists.json
+FILE = CACHE = None  # set by core.py: data/retro.json and data/retro-lists.json
 _TEST = os.environ.get('MEDIA_RETRO_TEST', '')
 SITE = _TEST if re.fullmatch(r'http://127\.0\.0\.1:\d{2,5}', _TEST) else 'https://retroachievements.org'
 WEEK = 7 * 86400

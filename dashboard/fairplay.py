@@ -11,7 +11,7 @@ from pathlib import Path
 import steam, whereabouts
 
 HERE = Path(__file__).resolve().parent
-FILE = None  # set by app.py: data/anticheat.json
+FILE = None  # set by core.py: data/anticheat.json
 _TEST = os.environ.get('MEDIA_PLACES_TEST', '')
 LIST = '' if _TEST else 'https://raw.githubusercontent.com/AreWeAntiCheatYet/AreWeAntiCheatYet/HEAD/games.json'
 WEEK = 7 * 86400

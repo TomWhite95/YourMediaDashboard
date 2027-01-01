@@ -15,7 +15,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-FILE = None          # set by app.py: data/play-sync.json
+FILE = None          # set by core.py: data/play-sync.json
 SLOT = re.compile(rb'<script\b[^>]*\bid=["\']play-sync["\'][^>]*>(.*?)</script>', re.S | re.I)
 MOST = 32 * 1024 * 1024  # a bigger save is left alone
 OPEN = 64 * 1024 * 1024  # the same, once it is unpacked

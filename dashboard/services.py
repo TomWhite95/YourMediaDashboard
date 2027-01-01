@@ -26,7 +26,7 @@ from urllib.parse import quote, urlencode, urlsplit
 import lookup
 
 HERE = Path(__file__).resolve().parent / 'services'
-KEEP = None  # set by app.py: a folder in the data folder, for the lists
+KEEP = None  # set by core.py: a folder in the data folder, for the lists
 AGENT = 'YourMediaDashboard/6.2 ( https://github.com/TomWhite95/YourMediaDashboard )'
 LOCK, _last, _lists = threading.RLock(), {}, {}
 HOST = r'(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}'

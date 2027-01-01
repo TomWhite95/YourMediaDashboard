@@ -30,7 +30,7 @@ class Updates(unittest.TestCase):
 
     def test_versions(self):
         self.assertGreater(updates.numbers('v1.11.0'), updates.numbers('1.9.12')); self.assertEqual(updates.numbers('v1.2.3-beta'), (0, 0, 0)); self.assertEqual(updates.numbers(None), (0, 0, 0))
-        self.assertEqual(T.APP.read_text(encoding='utf-8').count(f"VERSION='{VERSION}'"), 1)
+        self.assertEqual((T.APP.parent / 'core.py').read_text(encoding='utf-8').count(f"VERSION='{VERSION}'"), 1)
 
     def test_looking(self):
         look = lambda fresh='1': self.d.api('/update?fresh=' + fresh)

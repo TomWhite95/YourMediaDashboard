@@ -15,7 +15,7 @@ from pathlib import Path
 
 import lineup, playsync as play, savekit
 
-FOLDER = None  # set by app.py: data/play-learn
+FOLDER = None  # set by core.py: data/play-learn
 KNOWN = lambda item: True  # set by app.py: True to go on, False to leave it for now (no guide, or anti-cheat), None when the game is gone
 AFTER = lambda item: None  # set by app.py: what's done with it once a session is over
 RULED = lambda title, program: None  # set by app.py: stops with the reason for a game with anti-cheat

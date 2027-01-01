@@ -18,7 +18,7 @@ from urllib.parse import urlencode
 
 import artwork, importer, lookup, steamfiles
 
-FILE = None          # set by app.py: data/steam.json
+FILE = None          # set by core.py: data/steam.json
 _TEST = os.environ.get('MEDIA_STEAM_TEST', '')  # the tests' stand-in for Steam, on this PC only
 _TEST = _TEST if re.fullmatch(r'http://127\.0\.0\.1:\d{2,5}', _TEST) else ''
 API, COMMUNITY = _TEST or 'https://api.steampowered.com', _TEST or 'https://steamcommunity.com'

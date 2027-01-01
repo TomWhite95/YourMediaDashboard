@@ -54,6 +54,7 @@ To try the wizard on Linux or macOS, build the program for your system (`go buil
 | `wishlist/` | The price tracker: TypeScript, Node's built-in SQLite |
 | `overlay/` | The game overlay: Electron |
 | `guide-builder/` | The AI instructions: `shared/`, then one folder per type, then one per voice |
+| `dashboard/app.py` | Starts the server, and has the web routes that don't belong anywhere else. The rest is in `core.py` (settings, database, entries), `guidepage.py` (a guide as it's shown), `scores.py` (Gamerscore and ticks), `background.py` (what goes on by itself) and `friends.py`, each building on the one before. Routes that belong together are in `web_guides.py`, `web_library.py`, `web_play.py` and `web_steam.py` |
 | `dashboard/samples/` | The sample entries, their guides and covers |
 | `guides/` | Ready-made guides. Each has an issue with the label `guide`, which is what the dashboard lists |
 | `maps/` | Save maps of games. `python tools/maps.py` checks them and writes `list.json`, which is what the dashboard fetches |
