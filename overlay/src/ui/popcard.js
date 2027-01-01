@@ -76,7 +76,7 @@ function make(c) {
   if (c.top) pop.classList.add('from-top'); if (c.still) pop.classList.add('still');
   const ring = svg('0 0 108 108', line('rail', ROUND), line('new', ROUND, true), line('had', ROUND, true)); ring.setAttribute('class', 'ring');
   let art = el('div', 'art'); art.append(c.note ? el('b', '', c.sign || '✓') : svg('0 0 48 48', line('', 'M15 8h18v11a9 9 0 0 1-18 0zM15 12H8v2a7 7 0 0 0 7.6 7M33 12h7v2a7 7 0 0 1-7.6 7M24 28v7M16 40h16M19 40c0-3 2-5 5-5s5 2 5 5'))); icon.append(ring, art);
-  const top = el('div', 'pop-top'); top.append(el('span', '', c.note || 'Achievement unlocked'));
+  const top = el('div', 'pop-top'); top.append(el('span', '', c.note || 'Achievement Unlocked'));
   if (c.note) { if (c.game) top.append(el('i', '', c.game)); } else if (c.points > 0) top.append(el('b', '', `+${nf.format(c.points)} G`));
   first.append(top, el('div', 'pop-name' + (String(c.title).length > 60 ? ' long' : ''), c.title)); if (c.desc) first.append(el('div', 'pop-how', c.desc));
   const said = el('div', 'pop-line'), score = el('div', 'pop-score'), now = el('b'), of = document.createTextNode(''); score.append(now, of); joke.append(said, score); joke.setAttribute('aria-hidden', 'true');
