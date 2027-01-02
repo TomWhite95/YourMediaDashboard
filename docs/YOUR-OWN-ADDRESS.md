@@ -85,7 +85,7 @@ Something not working? See [If it doesn't connect](CONNECTING-FRIENDS.md#if-it-d
 
 ### Press the button (easiest, free)
 
-1. On your PC, press **Use it on my phone** at the top of your dashboard, then press the big button.
+1. On your PC, press **Use it on another device** at the top of your dashboard, then press the big button.
 2. The first time, Tailscale opens in your browser. Sign in with Google, Microsoft, Apple or GitHub, press **Connect** if it asks, and go back to your dashboard. A second page opens, to allow the address (Tailscale calls it **Funnel**). Press its button and go back again.
 3. A code appears after a few minutes. Point your phone's camera at it and tap the link.
 

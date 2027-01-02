@@ -224,7 +224,7 @@ Scores go through the dashboard of whoever made the championship, so players don
 ## On your phone
 Your whole dashboard, at home and out of the house. Nothing to install on your phone.
 
-1. Press **Use it on my phone** at the top of your dashboard, on your PC.
+1. Press **Use it on another device** at the top of your dashboard, on your PC.
 2. The first time, sign in with Google, Microsoft, Apple or GitHub, and allow the address. This makes a free [Tailscale](https://tailscale.com/) account.
 3. Point your phone's camera at the code, and tap the link.
 
