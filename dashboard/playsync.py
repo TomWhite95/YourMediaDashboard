@@ -15,6 +15,9 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+try: import cards
+except ImportError: cards = None  # this file goes along to an AI on its own, and there a save is out of its card already
+
 FILE = None          # set by core.py: data/play-sync.json
 SLOT = re.compile(rb'<script\b[^>]*\bid=["\']play-sync["\'][^>]*>(.*?)</script>', re.S | re.I)
 MOST = 32 * 1024 * 1024  # a bigger save is left alone
@@ -104,7 +107,7 @@ def source_of(raw, order=0):
     for step in steps:
         if isinstance(step, str) and step in SIMPLE: out['unpack'].append((step, None))
         else:
-            need(isinstance(step, dict) and len(step) == 1 and ('skip' in step and whole(step['skip'], 0, MOST) or 'xor' in step and whole(step['xor'], 1, 255) or 'zip' in step and word(step['zip']) or step.get('find') in ('zlib', 'gzip')), '"unpack" knows ' + ', '.join(SIMPLE) + ', {"find": "zlib"}, {"skip": bytes}, {"xor": 1 to 255} and {"zip": "name"}'); out['unpack'].append(next(iter(step.items())))
+            need(isinstance(step, dict) and len(step) == 1 and ('skip' in step and whole(step['skip'], 0, MOST) or 'xor' in step and whole(step['xor'], 1, 255) or 'zip' in step and word(step['zip']) or 'card' in step and isinstance(step['card'], str) and re.fullmatch(r'[\w .\-~+&!#$%()@=]{1,40}(?:/[\w .\-~+&!#$%()@=]{1,40})?', step['card'], re.A) or step.get('find') in ('zlib', 'gzip')), '"unpack" knows ' + ', '.join(SIMPLE) + ', {"find": "zlib"}, {"skip": bytes}, {"xor": 1 to 255}, {"zip": "name"} and {"card": "the save on a memory card"}'); out['unpack'].append(next(iter(step.items())))
     size = None
     if kind == 'tables':
         t = raw.get('tables'); need(isinstance(t, dict), '"tables" is missing'); rows, most = t.get('order'), t.get('max_count'); size, seen = {}, []
@@ -255,6 +258,7 @@ def mistake(file):
 def unpack(raw, steps):
     for step, more in steps:
         if step == 'skip': raw = raw[more:]
+        elif step == 'card': raw = cards.take(raw, more) if cards else raw
         elif step == 'find': raw = packed_inside(raw, more)
         elif step == 'hex': raw = bytes.fromhex(raw.decode('ascii'))
         elif step == 'lz-string': raw = lz_string(raw)

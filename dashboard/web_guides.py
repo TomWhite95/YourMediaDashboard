@@ -351,6 +351,7 @@ class GuideRoutes:
    savekit.program(token,path);playsync.remember(savekit.get(token)['title'],path)
   elif do=='options':savekit.options(token,d.get('n',0),d.get('newest'),d.get('words'),d.get('skip'),d.get('send'))
   elif do=='drop':savekit.drop(token,d.get('n'))
+  elif do=='card':savekit.pick_save(token,d.get('n'),d.get('save'))
   elif do=='learnt':
    item=int(d['item']) if str(d.get('item')).isdigit() else 0
    with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(item,)).fetchone()

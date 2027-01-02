@@ -13,7 +13,7 @@ Nothing is written down either. What was picked is forgotten when the dashboard 
 import bisect, functools, json, os, re, secrets, threading, time
 from pathlib import Path
 
-import guides, playsync as play, whereabouts
+import cards, guides, playsync as play, whereabouts
 
 LOCK = threading.RLock()
 PICKS = {}
@@ -386,7 +386,34 @@ def look_for(title, appid=0, program=None, lines=None, places=()):
                 except (OSError, ValueError, NotImplementedError): pass
         return out
     found = scan([*told['prefs'], *widest(told['save']), *homes], title, told, big=big)
-    return {**found, 'own': own, 'where': told['where'], 'big': big[0] if big and not found['files'] else None}
+    return {**with_cards(found, title), 'own': own, 'where': told['where'], 'big': big[0] if big and not found['files'] else None}
+
+
+CARDS = (('documents', 'DuckStation/memcards'), ('localappdata', 'DuckStation/memcards'), ('documents', 'PCSX2/memcards'), ('appdata', 'PCSX2/memcards'), ('appdata', 'RetroArch/saves'), ('localappdata', 'RetroArch/saves'), ('documents', 'RetroArch/saves'))
+
+
+def with_cards(found, title, since=0):
+    """The same, with the memory cards of PlayStation emulators that have a save of this game on them first."""
+    names, rows, until = titles(title), [], time.time() + 5
+    for name, rest in CARDS:
+        try: inside = [x for x in (play.place(name) / rest).rglob('*') if x.parent.name.lower() in ('memcards', 'saves') or x.parent.parent.name.lower() == 'saves'][:120]
+        except OSError: continue
+        for x in inside:
+            if time.time() > until: break
+            try:
+                if x.is_file() and x.stat().st_size >= 131072 and x.stat().st_mtime >= since and x.suffix.lower() not in ('.bak', '.state'):
+                    raw = read_file(x)
+                    if cards.is_card(raw) and on_card(raw, title)[2]: rows.append((str(x), 20, 'a PlayStation memory card, with this game on it', x.stat().st_mtime, ''))
+                elif x.is_dir() and x.suffix.lower() == '.ps2':  # a card that PCSX2 keeps as a folder: what's in it are ordinary files
+                    for g in [g for g in x.iterdir() if g.is_dir()][:300]:
+                        about = (g / 'icon.sys').read_bytes()[:964] if (g / 'icon.sys').is_file() else b''
+                        if about[:4] != b'PS2D' or fits(cards.title_of(about[0xc0:0x104]), names) < 2: continue
+                        data = [f for f in g.iterdir() if f.is_file() and f.name.lower() != 'icon.sys' and f.suffix.lower() != '.ico' and not f.name.startswith('_') and f.stat().st_mtime >= since]
+                        if data: f = max(data, key=lambda f: f.stat().st_size); rows.append((str(f), 20, 'on a PlayStation 2 memory card', f.stat().st_mtime, ''))
+            except (OSError, ValueError): continue
+    if not rows: return found
+    rows.sort(key=lambda x: -x[3]); had = {x[0] for x in rows}
+    return {**found, 'files': rows[:6] + [x for x in found['files'] if x[0] not in had], 'sure': found['sure'] | had}
 
 
 NOISE = {'microsoft', 'packages', 'temp', 'google', 'mozilla', 'nvidia', 'nvidia corporation', 'amd', 'npm-cache', 'pip', 'programs', 'discord', 'slack', 'spotify', 'claude', 'anthropicclaude', 'code', 'bravesoftware', 'opera software', 'vivaldi', 'crashdumps', 'd3dscache', 'connecteddevicesplatform', 'comms', 'squirreltemp', 'steam', 'epicgameslauncher', 'gog.com', 'electronic arts', 'ea desktop', 'ubisoft game launcher', 'battle.net', 'razer', 'logitech', 'logishrd', 'corsair', 'obs-studio', 'dropbox', 'onedrive', 'zoom', 'adobe', 'intel', 'tailscale', 'node', 'gamevault', 'playnite'}
@@ -399,7 +426,7 @@ def just_saved(title, appid=0, minutes=4):
     for name in ('documents', 'saved-games', 'locallow', 'appdata', 'localappdata', 'steam', 'programdata', 'public'):
         try: top = play.place(name); homes += [Path(x.path) for x in os.scandir(top) if x.is_dir(follow_symlinks=False) and (x.name.lower() not in NOISE)][:800]
         except OSError: continue
-    return {**scan([*around(own, more), *homes], title, told, since=time.time() - minutes * 60), 'own': own, 'where': told['where'] if told else [], 'big': None}
+    return {**with_cards(scan([*around(own, more), *homes], title, told, since=time.time() - minutes * 60), title, time.time() - minutes * 60), 'own': own, 'where': told['where'] if told else [], 'big': None}
 
 
 def scan(homes, title='', told=None, since=0, big=None):
@@ -608,7 +635,14 @@ def differs(old, new, words=True):
 MOST_FILES, SMALL = 6, 3000
 
 
-def read_file(path):
+def card_of(steps): return next((s['card'] for s in steps or () if isinstance(s, dict) and 'card' in s), '')
+
+
+def read_file(path, card=''):
+    """All of a file, or only the one save when it's a memory card."""
+    if card:
+        try: return cards.take(read_file(path), card)
+        except ValueError as e: raise ValueError('That save isn’t on the memory card any more.' if 'on the card' in str(e) else str(e)) from None
     if str(path).startswith(play.REGISTRY):
         try: return play.Prefs(str(path)[len(play.REGISTRY):].split('/')).read()[1]
         except OSError: raise ValueError('The game has nothing in the Windows registry any more. Choose its save again.') from None
@@ -622,7 +656,7 @@ def read_file(path):
     except OSError: raise ValueError(f'{file.name} can’t be read right now. Close the game’s menu and try again.') from None
 
 
-def examine(path, raw):
+def examine(path, raw, card=''):
     """How a file is written and what is in it. 'names' is a binary file with pieces of text that mean something."""
     steps, kind, tree = play.guess(raw); plain = tree if kind == 'bytes' else b''
     if kind == 'bytes':
@@ -630,19 +664,39 @@ def examine(path, raw):
         # In a big file most of what looks like text is chance. A few long words say it isn't.
         solid = [x for x in found if len(x) > 5 or re.search(r'\d', x)]
         if solid and (len(tree) < 40000 or len(solid) > 12): kind, tree = 'names', found[:1500]
+    if card: steps = [{'card': card}, *steps]
     return {'path': str(path), 'raw': raw, 'steps': steps, 'kind': kind, 'tree': tree, 'plain': plain}
 
 
-def add_file(p, path):
+def on_card(raw, title):
+    """(the saves on a memory card, the one that's most likely this game's)."""
+    found = cards.saves(raw); names = titles(title) if title else []
+    if not found: raise ValueError('There are no saves on that memory card yet. Save in the game first.')
+    mine = [s for s in found if names and fits(s['title'], names) >= 2]; return found, (mine or found)[0]['name'], bool(mine)
+
+
+def pick_save(token, n, name):
+    """Another save on the same card."""
+    p = get(token); f = p['files'][n] if type(n) is int and 0 <= n < len(p['files']) else None
+    if not f or not f.get('card') or name not in [s['name'] for s in f['card']]: raise ValueError('Reload the page and try again.')
+    del p['files'][n]
+    try: add_file(p, f['path'], name); p['files'].insert(n, p['files'].pop())
+    except ValueError: p['files'].insert(n, f); raise
+
+
+def add_file(p, path, save=''):
     if NEVER.search(str(path)): raise ValueError(f'{Path(path).name} isn’t a file a game keeps progress in.' + (' The small file next to it with the same name may be: press “Find it for me”.' if re.search(r'\.(?:tga|bmp|png|jpg)$', str(path), re.I) else ''))
     if any(f['path'] == str(path) for f in p['files']): raise ValueError('That one is in the list already.')
     if len(p['files']) >= MOST_FILES: raise ValueError(f'{MOST_FILES} files is the most. Take one out first.')
-    raw = read_file(path); f = examine(path, raw)
+    raw = read_file(path); listed = None
+    if cards.is_card(raw): listed, likely, _ = on_card(raw, p['title']); save = save or likely; raw = cards.take(raw, save)
+    else: save = ''
+    f = examine(path, raw, save); f['card'] = listed and [{k: s[k] for k in ('name', 'title')} for s in listed]
     try: spot = where(path, p['program'])
     except ValueError:
         spot = where(path)
         if not spot and p['program'] and p['files']: raise
-    f.update(spot=spot, words=True, known=known(path, raw), newest=bool(spot and spot['in'] != 'registry' and slots(spot['file'])), locked=f['kind'] == 'bytes' and scrambled(f['tree']) and not known(path, raw), send=f['kind'] in ('bytes', 'names') and len(raw) <= 10 << 20 and not (f['kind'] == 'bytes' and scrambled(f['tree'])) and not (known(path, raw) or {}).get('every'),
+    f.update(spot=spot, words=True, known=known(path, raw), newest=bool(spot and spot['in'] != 'registry' and not save and slots(spot['file'])), locked=f['kind'] == 'bytes' and scrambled(f['tree']) and not known(path, raw), send=f['kind'] in ('bytes', 'names') and len(raw) <= 10 << 20 and not (f['kind'] == 'bytes' and scrambled(f['tree'])) and not (known(path, raw) or {}).get('every'),
              skip=[s['name'] for s in (sections(f['tree']) if f['kind'] in play.TREES else []) if DULL.fullmatch(s['name'])])
     if spot: source(f)
     p['files'].append(f)
@@ -687,7 +741,7 @@ def options(token, n=0, newest=None, words=None, skip=None, send=None):
     p = get(token)
     if type(n) is not int or not 0 <= n < len(p['files']): raise ValueError('Reload the page and try again.')
     f = p['files'][n]
-    if type(newest) is bool: f['newest'] = newest and bool(f['spot'] and slots(f['spot']['file']))
+    if type(newest) is bool: f['newest'] = newest and not f.get('card') and bool(f['spot'] and slots(f['spot']['file']))
     if type(words) is bool: f['words'] = words
     if type(send) is bool: f['send'] = send
     if isinstance(skip, list): f['skip'] = [x for x in skip if isinstance(x, str)][:60]
@@ -708,9 +762,9 @@ def learn(token, what, nothing=False):
     if len(p['lessons']) >= 40: raise ValueError('That’s the most it can hold. Build the guide with these first.')
     found, fresh = {}, []
     for n, f in enumerate(p['files']):
-        path = newest_like(f); raw = read_file(path)
+        path = newest_like(f); raw = read_file(path, card_of(f['steps']))
         if raw == f['raw']: continue
-        new = examine(path, raw); got = differs(f, new, f['words']); fresh.append((f, new))
+        new = examine(path, raw, card_of(f['steps'])); got = differs(f, new, f['words']); fresh.append((f, new))
         for k, v in (got or {}).items(): found[(n, k)] = v
     if not fresh: raise ValueError(('None of these files has' if len(p['files']) > 1 else 'The save hasn’t') + ' changed yet. Do the one thing, save in the game, then press it again.')
     for f, new in fresh:
@@ -745,7 +799,8 @@ def state(token):
     for f in p['files']:
         spot = f['spot']; one = {'name': Path(f['path']).name, 'place': label(f['path']), 'readable': readable(f), 'format': FORMAT[f['kind']], 'words': f['words'], 'send': f['send'], 'size': len(f['raw']), 'known': f['known']['label'] if f['known'] else '', 'binary': f['kind'] in ('bytes', 'names'), 'locked': f['locked'], 'hidden': any(isinstance(x, dict) and 'xor' in x for x in f['steps'])}
         if spot:
-            short = slots(spot['file']) if spot['in'] != 'registry' else ''; one['newest'] = {'on': f['newest'], 'name': short} if short and not (f['known'] or {}).get('every') else None
+            short = slots(spot['file']) if spot['in'] != 'registry' else ''; one['newest'] = {'on': f['newest'], 'name': short} if short and not f.get('card') and not (f['known'] or {}).get('every') else None
+        if f.get('card'): one['card'] = {'saves': [{'name': s['name'], 'title': s['title'] or s['name']} for s in f['card']], 'name': card_of(f['steps'])}
         if readable(f):
             rows, count, left = what_is_in(f); one.update(count=count, left=left, preview='\n'.join(rows)[:60000], sections=[{**s, 'on': s['name'] not in f['skip']} for s in sections(f['tree'])] if f['kind'] in play.TREES else [])
         files.append(one)
@@ -823,7 +878,7 @@ def brief(token, blend=False, attached=(), tester=False, old=None):
     if exe is None: out.append('- There is no `exe`, on purpose: these files aren’t in the game’s folder.')
     if whole: out += ['', '### Working out a file', '', 'These files have no names my dashboard can list, or not enough of them: ' + ', '.join(f'file {n + 1}' + (f' (attached as `{whole_name(n, p["files"][n])}`)' if whole_name(n, p['files'][n]) in attached else ' (its bytes are below)' if len(p['files'][n]['raw']) <= SMALL * 4 else ' (too big for this AI, so go by what is listed)') for n in whole) + '. Work out with code what is in them.', '',
         '- Look for text that was mixed with one fixed number, packed parts, tables, and numbers that fit what the game counts. Compare with what others found out about this game’s saves.',
-        '- `unpack` says how to undo it before anything is read, in order: `"zlib"`, `"gzip"`, `"deflate"`, `"base64"`, `{"skip": 21}` (leave out the first bytes), `{"find": "zlib"}` (look for the packed part, when what is in front of it is not always as long) and `{"xor": 237}` (every byte was mixed with this number). The map can do nothing else, so no other sums, keys or checks.',
+        '- `unpack` says how to undo it before anything is read, in order: `"zlib"`, `"gzip"`, `"deflate"`, `"base64"`, `{"skip": 21}` (leave out the first bytes), `{"find": "zlib"}` (look for the packed part, when what is in front of it is not always as long) and `{"xor": 237}` (every byte was mixed with this number).' + (' `{"card": …}` takes this game’s save off a PlayStation memory card: leave it exactly as it is, first in the list. The file that goes along is that save alone, so count its bytes from 0.' if any(card_of(f['steps']) for f in p['files']) else '') + ' The map can do nothing else, so no other sums, keys or checks.',
         '- If you can’t tell for sure what something means, don’t map it. Say in your final message what you did find, and which one thing I could do in the game to make it clear.',
         '- Use the files only to work out the map. **Never put them, or anything personal in them, into the tracker.**']
     out += ['', '### The script', '', 'Copy this into the tracker’s main script word for word, after the code that recomputes awards and publishes. Then call `SaveSync.start({…})` once, after the page has loaded its progress and published for the first time. Its first lines say what it needs. It never unticks and never lowers anything, and what I untick by hand stays unticked. Mark what came from the save with a small “From my save” label.', '', '**Say which ones tick themselves.** I want to see that on each objective and achievement. My dashboard writes a small “⟳ Ticks itself” label on every one that is in the map, and keeps it right if the map changes. For that, each tick control needs its exact ID in `data-tick`, and each achievement card in `data-ach`. Don’t write such a label yourself, or it is there twice.', '',

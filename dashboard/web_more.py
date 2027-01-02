@@ -3,7 +3,7 @@ doesn't care how the rest is split up."""
 import json, re, threading, time
 from datetime import datetime, timezone
 
-import gamescan, guidecovers
+import gamescan, gametime, guidecovers
 
 NEEDS = ('PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'sharing', 'fill_started', 'steam_filler')
 _ready = {}
@@ -160,7 +160,39 @@ def guide_cover_route(self, part, method, q):
     self.send_file(found[0], found[1], '', False); return True
 
 
-PARTS = {'scan': scan_route, 'cover': guide_cover_route}
+# ---------------------------------------------------------------- how long a game takes
+def takes_all():
+    with db() as c:
+        c.execute('CREATE TABLE IF NOT EXISTS game_takes(item_id INTEGER PRIMARY KEY, igdb INTEGER, data TEXT NOT NULL, asked INTEGER NOT NULL)')
+        return {str(r['item_id']): {**json.loads(r['data']), 'asked': r['asked']} for r in c.execute('SELECT t.* FROM game_takes t JOIN items i ON i.id=t.item_id')}
+
+
+def takes_look(item, game=None, fresh=False):
+    """One game. A time that's known is kept for a month."""
+    takes_all()
+    with db() as c:
+        row = c.execute("SELECT i.id,i.title,i.attrs,s.appid FROM items i LEFT JOIN steam_games s ON s.item_id=i.id WHERE i.id=? AND i.type='games'", (item,)).fetchone(); old = c.execute('SELECT * FROM game_takes WHERE item_id=?', (item,)).fetchone()
+    if not row: raise ValueError('That game is gone.')
+    if old and not game and not fresh and time.time() - old['asked'] < gametime.KEEP: return {'takes': json.loads(old['data']), 'kept': True}
+    maybe = []
+    if not game and old and old['igdb']: game = old['igdb']
+    if not game: game, maybe = gametime.find(row['title'], json.loads(row['attrs'] or '{}').get('year', ''), row['appid'])
+    data = {**(gametime.times(game) if game else {}), **({'maybe': maybe} if maybe else {})}
+    with LOCK, db() as c: c.execute('INSERT OR REPLACE INTO game_takes(item_id,igdb,data,asked) VALUES(?,?,?,?)', (item, game, json.dumps(data), int(time.time())))
+    return {'takes': data}
+
+
+def takes_route(self, part, method, q):
+    if part == '' and method == 'GET': self.result({'on': gametime.ready(), 'takes': takes_all()}); return True
+    if method != 'POST': return False
+    d = self.parse_body(4000)
+    if part == 'connect': gametime.connect(d.get('id'), d.get('secret')); self.result({'on': True}); return True
+    if part == 'disconnect': gametime.disconnect(); self.result({'on': False}); return True
+    if part == 'look' and type(d.get('item')) is int: self.result(takes_look(d['item'], d.get('game') if type(d.get('game')) is int else None, d.get('fresh') is True)); return True
+    return False
+
+
+PARTS = {'scan': scan_route, 'takes': takes_route, 'cover': guide_cover_route}
 
 
 class MoreRoutes:

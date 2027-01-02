@@ -4,7 +4,7 @@ import json, os, sys, tempfile, time, unittest
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).resolve().parent.parent / 'dashboard')]
-import artwork, gamescan, guidecovers, ownlibs, sharing, shelf, steam
+import artwork, gamescan, gametime, guidecovers, ownlibs, sharing, shelf, steam
 import test_steam as S
 from test_dashboard import Dashboard
 
@@ -100,6 +100,23 @@ class SteamNew(unittest.TestCase):
             d.api(f'/items/{items["Brand New"]["id"]}', method='DELETE'); self.assertEqual(fresh()['games'], [])  # deleted: not offered again
             F.owned = [*F.owned, (703, 'Quiet One', 0)]; fresh(); d.api('/more/steam/set', {'off': True}); self.assertEqual(d.api('/more/steam')['games'], [])
         finally: F.owned = before; d.close(); server.shutdown()
+
+
+class Takes(unittest.TestCase):
+    """How long a game takes, with a stand-in for IGDB."""
+    def test_only_a_sure_match(self):
+        games = [{'id': 2, 'name': 'Doom', 'first_release_date': 755049600}, {'id': 3, 'name': 'Doom', 'first_release_date': 1463097600}, {'id': 4, 'name': 'Doom Eternal', 'first_release_date': 1584662400}]; asked = []
+        def ask(what, question, again=True):
+            asked.append(question)
+            if what == 'external_games': return [{'game': 9}] if '"620"' in question else []
+            if what == 'game_time_to_beats': return [{'game_id': 9, 'hastily': 30600, 'completely': 79200, 'count': 812}] if 'game_id = 9' in question else []
+            return games
+        real, gametime.ask = gametime.ask, ask
+        try:
+            self.assertEqual(gametime.find('Portal 2', '', 620), (9, [])); self.assertEqual(gametime.times(9), {'story': 8.5, 'all': 22.0, 'people': 812}); self.assertEqual(gametime.times(3), {})
+            self.assertEqual(gametime.find('DOOM', '2016'), (3, [])); n, maybe = gametime.find('Doom'); self.assertIsNone(n); self.assertEqual([m['year'] for m in maybe], [1993, 2016])
+            self.assertIsNone(gametime.find('Doom 64')[0]); gametime.find('A "quoted"; title', ''); self.assertNotIn('"quoted"', asked[-1])
+        finally: gametime.ask = real
 
 
 if __name__ == '__main__': unittest.main()

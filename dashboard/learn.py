@@ -71,7 +71,7 @@ def older(item):
             'events': [{'at': e['at'], 'tick': e['tick'], 'name': e.get('name', ''), 'by': 'hand', 'from': None, 'to': None} for e in events if 'tick' in e], 'earlier': events if any('found' in e for e in events) else []}
 
 
-def file_of(path, newest, send, words=True, skip=()): return {'path': str(path), 'newest': bool(newest), 'send': bool(send), 'words': bool(words), 'skip': list(skip), 'stamp': None, 'sha': None, 'kind': None, 'steps': [], 'names': {}, 'moved': None, 'seen': 0, 'odd': 0, 'strange': 0, 'blind': False}
+def file_of(path, newest, send, words=True, skip=(), card=''): return {'path': str(path), 'newest': bool(newest), 'send': bool(send), 'words': bool(words), 'skip': list(skip), 'stamp': None, 'sha': None, 'kind': None, 'card': card, 'steps': [], 'names': {}, 'moved': None, 'seen': 0, 'odd': 0, 'strange': 0, 'blind': False}
 
 
 def store(item, d):
@@ -244,7 +244,7 @@ def start(item, token, alone=False, find=()):
         d = load(item) or {'v': 2, 'since': time.time(), 'files': [], 'saves': 0, 'when': [], 'moments': [], 'windows': {}, 'events': [], 'earlier': [], 'lanes': [new_lane(1)], 'lane': 1}
         d.update(title=p['title'], alone=alone, plain=any(savekit.readable(f) for f in p['files']), names=[savekit.label(f['path']) for f in p['files']][:3], program=p['program'] or d.get('program'), off=False)
         had = {f['path'].lower() for f in d['files']}  # those keep their number, as the notes go by it
-        d['files'] = [*d['files'], *(file_of(f['path'], f['newest'], f['send'], f['words'], f['skip']) for f in p['files'] if f['path'].lower() not in had)][:MOST_FILES]
+        d['files'] = [*d['files'], *(file_of(f['path'], f['newest'], f['send'], f['words'], f['skip'], savekit.card_of(f['steps'])) for f in p['files'] if f['path'].lower() not in had)][:MOST_FILES]
         for f in d['files']:
             f['stamp'] = None; f.pop('stamps', None)
             for path, how in find:  # which files a guide's map means, so that it keeps to those
@@ -439,9 +439,9 @@ def look(item):
             if f['blind']: continue
             for path, stamp, when in written(f, out):
                 if 0 <= time.time() - when < 1.2: continue
-                try: raw = savekit.read_file(path)
+                try: raw = savekit.read_file(path, f.get('card', ''))
                 except ValueError: continue
-                if not path.startswith(play.REGISTRY) and len(raw) != stamp[2]: continue  # in the middle of it: next time
+                if not path.startswith(play.REGISTRY) and not f.get('card') and len(raw) != stamp[2]: continue  # in the middle of it: next time
                 f['stamp'] = stamp; changed = True
                 if (f.get('find') or {}).get('every'): f['stamps'] = {**(f.get('stamps') or {}), path: stamp[1:]}; rounds.setdefault((when, path), {})[n] = (raw, when, path)
                 elif hashlib.sha256(raw).hexdigest()[:24] != f['sha']: rounds.setdefault((0, ''), {})[n] = (raw, when, path)
@@ -463,7 +463,7 @@ def take_save(item, d, fresh):
     now = d['moments'][-1]; d['windows'] = {k: w for k, w in d['windows'].items() if w['to'] != now['n']}; now['copies'] += [None] * (len(d['files']) - len(now['copies'])); now['new'] += list(fresh)
     for n, (raw, *_) in fresh.items():
         f = d['files'][n]; old = copy_of(item, f['sha']) if f['sha'] else None
-        if f['kind'] is None: got = savekit.examine(f['path'], raw); f['kind'], f['steps'] = got['kind'], got['steps']
+        if f['kind'] is None: got = savekit.examine(f['path'], raw, f.get('card', '')); f['kind'], f['steps'] = got['kind'], got['steps']
         try: b, named = inside(f, raw)
         except ValueError:  # another shape than before: only when it stays that way is it looked at anew
             f['strange'] += 1; now['copies'][n] = f['sha']
