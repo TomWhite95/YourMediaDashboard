@@ -1,0 +1,8 @@
+/* Only for the demo: the bar along the top, and room for it. */
+#demo-bar{position:sticky;top:0;z-index:60;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 14px;background:#23332c;color:#fdf7ed;font:600 14px/1.35 system-ui,sans-serif}
+#demo-bar i{font-style:normal}#demo-bar a,#demo-bar button{flex:none;min-height:34px;padding:7px 16px;border-radius:10px;border:1px solid #c2d6ca;background:none;color:#fdf7ed;font:700 14px/1.3 system-ui,sans-serif;text-decoration:none;cursor:pointer}
+#demo-bar a{background:#c2d6ca;color:#1c2a24}#demo-bar a:focus-visible,#demo-bar button:focus-visible{outline:3px solid #fecdc3;outline-offset:2px}
+.has-demo .topbar{top:var(--demo,50px)}.has-demo .sidebar{top:var(--demo,50px);height:calc(100dvh - var(--demo,50px))}
+.demo-note{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:70;margin:0;max-width:min(440px,90vw);padding:13px 18px;border-radius:12px;background:#2e5a43;color:#fff;font:600 15px/1.45 system-ui,sans-serif}
+#demo-pops{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;max-width:96vw}
+@media(max-width:760px){#demo-bar{justify-content:space-between;padding:7px 10px;font-size:13px}#demo-bar span{flex:1 1 150px}#demo-bar i,#demo-pop{display:none}}

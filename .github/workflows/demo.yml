@@ -1,0 +1,22 @@
+# After a release: builds the browser demo from it, and adds it to the release as YourMediaDashboard-Demo.zip.
+name: Demo
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: pip install playwright pillow && playwright install --with-deps chromium
+      - run: python tools/demo.py
+      - uses: actions/upload-artifact@v4
+        with: {name: YourMediaDashboard-Demo, path: build/YourMediaDashboard-Demo.zip}
+      - if: github.event_name == 'release'
+        run: gh release upload "$TAG" build/YourMediaDashboard-Demo.zip --clobber
+        env: {GH_TOKEN: '${{ github.token }}', TAG: '${{ github.event.release.tag_name }}'}
