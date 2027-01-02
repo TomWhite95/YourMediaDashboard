@@ -3,10 +3,11 @@ doesn't care how the rest is split up."""
 import json, re, threading, time
 from datetime import datetime, timezone
 
+import running
 import autobackup, barcode, gamescan, gametime, guidecovers, ownlibs, services, sources, watched
 import artwork as artwork_
 
-NEEDS = ('tick_episodes', 'episodes', 'store_image', 'known_type', 'several', 'VERSION', 'LAUNCHER', 'PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'sharing', 'fill_started', 'steam_filler')
+NEEDS = ('guides', 'fairplay', 'tick_episodes', 'episodes', 'store_image', 'known_type', 'several', 'VERSION', 'LAUNCHER', 'PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'sharing', 'fill_started', 'steam_filler')
 _ready = {}
 
 
@@ -443,7 +444,43 @@ def watch_loop():
         time.sleep(1800)
 
 
-PARTS = {'watched': watch_route, 'code': code_route, 'sources': sources_route, 'backup': backup_route, 'scan': scan_route, 'takes': takes_route, 'cover': guide_cover_route}
+# ---------------------------------------------------------------- a friend makes your guide
+def favour_route(self, part, method, q):
+    F = running.FAVOURS
+    if not PROFILE.on('friends') or not F: raise ValueError('Friends are switched off in Settings.')
+    if method == 'GET':
+        if part == '': self.result(F.page()); return True
+        i = q.get('id', [''])[0]; d = F.data(); side = 'theirs' if part == 'pack' and i in d['theirs'] else 'mine'; x = d[side].get(i) if part in ('pack', 'guide') else None
+        if not x: self.error('That isn’t there any more.', 404); return True
+        try: raw = F.file(part, i).read_bytes()
+        except OSError: self.error('That hasn’t arrived yet. It comes when both PCs are on.', 404); return True
+        name = re.sub(r'[^\w \-]', '', x['game']).strip() or 'Guide'; self.send_file(raw, 'application/zip' if part == 'pack' else 'application/octet-stream', f'{name} - pack for your AI.zip' if part == 'pack' else re.sub(r'\W+', '-', name.lower()).strip('-') + '-tracker.html'); return True
+    if method != 'POST': return False
+    d = self.parse_body(20 * 1024 * 1024); i = str(d.get('id') or ''); side = 'mine' if d.get('side') == 'mine' else 'theirs'
+    if part == 'ask':
+        raw = __import__('base64').b64decode(str(d.get('pack') or ''), validate=True); title = guides.one_line(d.get('game'), 150)
+        if d.get('save') is True: fairplay.check(title, 0, [])
+        F.ask(str(d.get('friend') or ''), title, d.get('platform'), d.get('note'), d.get('message'), raw, d.get('save') is True)
+    elif part == 'answer': F.answer(i, d.get('yes') is True)
+    elif part == 'give': F.give(i, __import__('base64').b64decode(str(d.get('file') or ''), validate=True))
+    elif part == 'again': F.again(i, d.get('note'))
+    elif part == 'got': F.change('mine', i, state='got')
+    elif part == 'drop': F.drop(side, i)
+    elif part == 'set':
+        k = F.data()
+        if type(d.get('off')) is bool: k['off'] = d['off']
+        if isinstance(d.get('block'), str): k['blocked'] = [b for b in k['blocked'] if b != d['block']] + ([d['block']] if d.get('on') is True else [])
+        F.save_('favours', k); [F.heard(f['id']) for f in running.PEERS.friends()]
+    elif part == 'look':
+        for f in running.PEERS.friends():
+            if f.get('url'):
+                try: running.PEERS.sync(f['id']); F.carry(f['id'])
+                except (ValueError, running.PEERS.Error): pass
+    else: return False
+    self.result(F.page()); return True
+
+
+PARTS = {'favour': favour_route, 'watched': watch_route, 'code': code_route, 'sources': sources_route, 'backup': backup_route, 'scan': scan_route, 'takes': takes_route, 'cover': guide_cover_route}
 
 
 class MoreRoutes:
