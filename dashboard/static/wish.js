@@ -2,7 +2,7 @@
 'use strict';
 let wish=null,wishAsk=[];
 async function loadWish(){if(!names.games||!state.profile.ports?.gamevault)return;try{const was=JSON.stringify(wish);wish=await api('/more/wish');if(was!==JSON.stringify(wish)&&state.page==='games')renderResults()}catch{}}
-const wishing=()=>state.page==='games'&&(state.libTab==='wishlist'||state.filter!=='all'&&statusBase(state.filter)==='Wishlist');
+const wishing=()=>state.page==='games'&&(state.libTab==='waiting'||state.filter!=='all'&&statusBase(state.filter)==='Wishlist');
 // What it costs now and how good a deal that is, as Your Wishlist works it out.
 function wishLine(i){const w=i.type==='games'&&wish?.games?.[i.id];return w?.price?`<small class="wish-line"><b>${H(w.price)}</b>${w.cut?` <s>${H(w.was)}</s> −${w.cut}%`:''}${w.deal&&w.score!==null?` · ${H(w.deal)}`:''}</small>`:''}
 const wishLink=()=>wish?.port&&['127.0.0.1','localhost'].includes(location.hostname)?`<a class="button button-outline" href="http://${location.hostname}:${wish.port}/">Open Your Wishlist</a>`:'';
