@@ -11,7 +11,7 @@ b64 = lambda raw: base64.b64encode(raw).decode()
 
 def pack():
     f = io.BytesIO()
-    with zipfile.ZipFile(f, 'w') as z: z.writestr('Project_Instructions.txt', 'Make it')
+    with zipfile.ZipFile(f, 'w') as z: z.writestr(zipfile.ZipInfo('Project_Instructions.txt', (2027, 1, 1, 0, 0, 0)), 'Make it')   # the same bytes every second
     return f.getvalue()
 
 
