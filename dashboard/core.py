@@ -12,18 +12,19 @@ BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))  # the embeddable Python on Windows does not add this by itself
 from peers import Peers, PeerError, MAX_GUIDE, PREFIX as PEER_PREFIX
 from suite import Profile
-import addguide, again, artwork, bulk, banner, clubs, covers, episodes, guideicons, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, services, playsync, releases, retro, rooms, samples, savekit, learn, gamemap, mapping, remake, whereabouts, fairplay, undo, several, sharing, shelf, steam, theme, together, updates, voices
+import addguide, again, artwork, bulk, banner, builder, catalogue, checklist, clubs, covers, episodes, guideicons, guidein, guides, icons, importer, layout, lookup, noai,packs, ownlibs, services, playsync, releases, retro, rooms, samples, savekit, learn, gamemap, mapping, remake, whereabouts, fairplay, undo, several, sharing, shelf, guidemake, packlist, savenames, steam, theme, together, updates, voices
+import quiet as asking
 import running
 import phone as phone_link
 from launcher import Launcher, open_manager
-VERSION='7.0.1'
+VERSION='8.0.0'
 # Personal data lives outside the program folder so updates never touch it.
 DATA=Path(os.environ.get('MEDIA_DATA') or BASE/'data').resolve()
 DB=DATA/'media.sqlite3'; STATIC=BASE/'static'; MEDIA=DATA/'assets'; WALKS=DATA/'walkthroughs'
 PAGE_FILES=frozenset(re.findall(r'(?:src|href)="(/static/[\w-]+\.(?:js|css))[?"]',(STATIC/'index.html').read_text(encoding='utf-8')))  # what the sign-in page loads: the only files that anyone gets before signing in
 HOST=os.environ.get('MEDIA_HOST','127.0.0.1'); PORT=int(os.environ.get('MEDIA_PORT','8790')); PEER_PORT=int(os.environ.get('MEDIA_PEER_PORT','8791'))
 guides.HOME=f'http://127.0.0.1:{PORT}'
-artwork.ART_CONFIG=DATA/'art-config.json';steam.FILE=DATA/'steam.json';playsync.NEW_GAME=learn.arrived;playsync.FILE=DATA/'play-sync.json';learn.FOLDER=DATA/'play-learn';services.KEEP=DATA/'services';services.MINE=DATA/'my-services';gamemap.FOLDER=DATA/'play-maps';whereabouts.FILE=DATA/'save-places.gz';fairplay.FILE=DATA/'anticheat.json';undo.FOLDER=DATA/'play-undo';retro.FILE=DATA/'retro.json';retro.CACHE=DATA/'retro-lists.json'  # none of them is ever part of a backup
+artwork.ART_CONFIG=DATA/'art-config.json';steam.FILE=DATA/'steam.json';playsync.NEW_GAME=learn.arrived;playsync.FILE=DATA/'play-sync.json';learn.FOLDER=DATA/'play-learn';builder.FOLDER=DATA/'guide-builder';services.KEEP=DATA/'services';services.MINE=DATA/'my-services';gamemap.FOLDER=DATA/'play-maps';whereabouts.FILE=DATA/'save-places.gz';fairplay.FILE=DATA/'anticheat.json';undo.FOLDER=DATA/'play-undo';retro.FILE=DATA/'retro.json';retro.CACHE=DATA/'retro-lists.json'  # none of them is ever part of a backup
 PROFILE=Profile(DATA,STATIC/'icons')
 artwork.own_of=lambda kind:own_lib(kind) if ownlibs.ID.fullmatch(str(kind)) else None
 artwork.shape_of=lambda kind:covers.nearest(PROFILE.get()['covers'],kind)  # so a search on SteamGridDB asks for the size that is shown
@@ -191,7 +192,7 @@ def item_json(row):
  return {'id':row['id'],'type':row['type'],'title':row['title'],'attrs':json.loads(row['attrs'] or '{}'),
          'cover':row['cover'],'hero':row['hero'],'source_sheet':row['source_sheet'],'source_row':row['source_row'],
          'created_at':row['created_at'],'updated_at':row['updated_at'],
-         'walkthrough_file':bool(row['walkthrough_dir'] and row['walkthrough_entry']),'achievement_kind':achievement_kind(row),
+         'walkthrough_file':bool(row['walkthrough_dir'] and row['walkthrough_entry']),'achievement_kind':achievement_kind(row),**({'guide_builder':used} if row['type']=='games' and (used:=builder.used(row['id'])) else {}),
          'guide_progress':json.loads(row['guide_progress']) if row['guide_progress'] else None}
 
 def own_items(kind):

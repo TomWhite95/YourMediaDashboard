@@ -31,6 +31,9 @@ class SteamRoutes:
    after=q.get('after',['-1'])[0];told=steam.news(int(after) if re.fullmatch(r'\d{1,9}',after) else -1,6 if q.get('wait',[''])[0]=='1' else 0);asks=playsync.asks()
    if asks:
     with db() as c:told={**told,'saves':[{'item':i,'key':k,'game':r['title']} for i,k in list(asks.items())[:5] if (r:=c.execute('SELECT title FROM items WHERE id=?',(i,)).fetchone())]}
+   say=builder.notes()
+   if say:told={**told,'notes':say}
+   told={**told,'building':builder.lights()}
    self.result(told);return True
   if part=='filling' and method=='GET':self.result(self.steam_filling());return True
   if part=='filling' and method=='DELETE':

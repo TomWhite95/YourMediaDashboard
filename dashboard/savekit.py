@@ -818,7 +818,7 @@ def whole_name(n, f): return f'Save file {n + 1} - ' + re.sub(r'[^\w.\- ()]', '_
 
 def attachments(token):
     """{name: contents} of the files that go along as they are."""
-    p = get(token); return {**{whole_name(n, f): f['raw'] for n, f in enumerate(p['files']) if f['send']}, **({NOTES: notes_file(p)} if p.get('learnt') else {})}
+    p = get(token); return {**{whole_name(n, f): f['raw'] for n, f in enumerate(p['files']) if f['send']}, **(p.get('extra') or {}), **{n: x['raw'] for n, x in (p.get('samples') or {}).items()}, **({NOTES: notes_file(p)} if p.get('learnt') else {})}
 
 
 # ---------------------------------------------------------------- what the AI is told
@@ -851,6 +851,7 @@ def brief(token, blend=False, attached=(), tester=False, old=None):
     if not usable(p): raise ValueError('There is nothing in that save an AI could use. Let it have the file itself, or show it one thing you did first.')
     exe = next((f['spot']['exe'] for f in p['files'] if f['spot']['exe']), None); kinds = {'tree' if f['kind'] in play.TREES else 'lines' if f['kind'] in ('lines', 'names') else 'bytes' for f in p['files']}; whole = [n for n, f in enumerate(p['files']) if f['send']]
     if whole: kinds |= {'bytes', 'lines'}
+    if 'Which level a save is from' in ''.join(tell(f['known'], f['path']) for f in p['files'] if f['known'] and p.get('builder')): kinds |= {'lines'}
     def example(f):
         tree, text = f['kind'] in play.TREES, f['kind'] in ('lines', 'names')
         return ({'on': {'at': []}, 'five': {'at': [], 'values': [5, 1000000]}}, {'[code]-ach-0004': ['on', ['levels', 'harbour', 'done']], '[code]-ach-0009': ['five', ['stats', 'lampsLit']]}) if tree else ({'line': {'match': 'part'}}, {'[code]-ach-0004': ['line', 'the exact text in the file']}) if text else ({'byte': {'at': 0, 'size': 1, 'step': 1, 'values': [1, 255]}, 'bit': {'at': 0, 'bits': 1, 'step': 1}}, {'[code]-ach-0004': ['byte', 1284], '[code]-ach-0009': ['bit', 10275]})
@@ -885,6 +886,7 @@ def brief(token, blend=False, attached=(), tester=False, old=None):
         '```javascript', (guides.ROOT / 'save-sync.js').read_text(encoding='utf-8').strip(), '```', '',
         'Without the dashboard the whole tracker works by hand. Test it: call the game’s part yourself by dispatching what the script listens for, with two IDs from the map. They are ticked without a pop-up the first time, and a third one afterwards shows its pop-up once. Check with code that the map is valid JSON, that every ID in `items` is one the tracker knows, and that every ID has a name.', '']
     out += timeline(p, attached)
+    if p.get('extra') and any(n in attached for n in p['extra']): out += ['### The saves around each thing I did', '', 'Attached as `Report 01 before …` and `Report 01 after …`. Lay each pair next to each other with code, after undoing what is packed. What also changes in the report where nothing happened is noise. What changes the same way each time I did the same thing is what you’re looking for.', '']
     told = lessons(p)
     if told:
         out += ['### What I did, and what changed', '', 'Between two saves I did only this. Trust it over a guess from the names.' + (' `byte` counts from 0, after `unpack`. A bit is the byte times 8, plus the bit counted from the bottom: bit 3 of byte 1284 is 10275.' if 'bytes' in kinds else ''), '']
@@ -914,6 +916,13 @@ def HOW_OLD(old):
 
 
 def tested(p, attached, old):
+    got = {n: x for n, x in (p.get('samples') or {}).items() if n in attached}
+    if got:
+        few = lambda names: ', '.join(names[:60]) + (f' and {len(names) - 60} more' if len(names) > 60 else '') if names else 'none'
+        return ['', '### Testing the map', '', f'`playsync.py` is attached: it is the very program that will read the map. {len(got)} of my own saves are attached too, called `Save 1 - …` and so on, with `.bin` behind their own name. **Run it on them before you hand anything over**, with those files in this folder, and correct the map until it is right:', '', '```',
+            'python playsync.py try your-tracker.html .', '```', '', 'It says for each save which IDs it ticks, and then for all of them together. `python playsync.py look "Save 1 - ….bin"` lists what one holds. This is what they must give, by the game’s own codes. More than this is a wrong tick, and less is a missed one, apart from what only a later level can tell:', '',
+            *[f'- `{n}`' + (f', level `{x["level"]}`' if x['level'] else '') + (f'. Done: {few(x["done"])}. Not done: {few(x["not"])}.' if x['done'] or x['not'] else '.') for n, x in got.items()], '',
+            'It takes a map on its own as well, saved as a .json file. Use this program and my saves for testing only: they aren’t part of the guide, and nothing of them goes into it.']
     names = [whole_name(n, f) for n, f in enumerate(p['files'])]; every = all(n in attached for n in names)
     return ['', '### Testing the map', '', '`playsync.py` is attached: it is the very program that will read the map. **Run it before you hand anything over**, and correct the map until it is content:', '', '```',
         'python playsync.py try your-tracker.html ' + (' '.join(f'"{n}"' for n in names) if every else 'none'), '```', '',

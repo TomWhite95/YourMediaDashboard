@@ -29,7 +29,7 @@ function stepProblem(k){
   if(s&&make.own){const l=listOf(g);if(!l.rows)return 'The list is still loading. Try again in a moment.';if(l.left.size>=l.rows.length)return `Tick at least one achievement, or ${notSite()}.`}
  }
  if(k==='save'&&canReadSave()&&make.save){if(saveBusy)return 'Still looking. Try again in a moment.';if(saveRuled)return `This game is ruled out. ${noSave().replace(/^./,c=>c.toUpperCase())}.`;if(!theSave)return `Choose your save, or ${noSave()}.`;if(theSave.needs)return `Choose the game’s program too, or ${noSave()}.`;if(!theSave.usable)return `There’s nothing in that file your AI could use yet. Tick “Give my AI my save”, or ${noSave()}.`}
- if(k==='save'&&!make.upgrade&&!make.basis&&!make.save&&!make.later&&!make.map)return 'Choose one of these first.';
+ if(k==='save'&&!make.upgrade&&!make.basis&&!make.save&&!make.later&&!make.map&&!make.builder)return 'Choose one of these first.';
  if(k==='save'&&make.upgrade&&!make.save)return 'Choose “Read my save” to go on.';
  return '';
 }
@@ -65,7 +65,8 @@ function makePage(){
  const u=(()=>{try{const id=localStorage.getItem('make-upgrade');if(id)localStorage.removeItem('make-upgrade');return id}catch{return null}})();
  if(u){const i=state.items.find(x=>String(x.id)===u.replace(/\D/g,''));if(i){Object.assign(make,{basis:null,upgrade:{id:i.id,title:i.title,again:u.endsWith('=')},game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,save:true,sent:false});forgetGame(i.title);makeJob=makeJob?.state==='working'?makeJob:null}}
  const v=(()=>{try{const id=localStorage.getItem('make-own');if(id)localStorage.removeItem('make-own');return id}catch{return null}})();
- if(v){const i=state.items.find(x=>String(x.id)===v);if(i){Object.assign(make,{game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,upgrade:null,basis:null,save:false,later:false,map:true,mapFor:'',achievements:'custom',tick:'',tickFor:'',sent:false});forgetGame(i.title);mapOffer={key:'',is:null}}}
+ if(v){const i=state.items.find(x=>String(x.id)===v);if(i){Object.assign(make,{game:i.title,platform:i.attrs.platform||'',scope:'base',dlc:'',step:1,upgrade:null,basis:null,save:false,later:false,builder:false,map:true,mapFor:'',achievements:'custom',tick:'',tickFor:'',sent:false});forgetGame(i.title);mapOffer={key:'',is:null}}}
+ fromBuilder();
  if(make.basis&&state.items.every(i=>`item:${i.id}`!==make.basis.from)&&make.basis.from.startsWith('item:'))make.basis=null;
  if(make.game.trim()&&!make.upgrade)offerFor(make.game,make.platform);
  const up=make.upgrade,top=up?heading(up.again?'Start again with your save':'Make it tick itself',up.again?`Your AI has another look at what ticks itself in ${up.title}. Everything else in the guide stays.`:`${up.title} ticks itself from your save from then on. Everything else in the guide stays.`,'✦ — GUIDE BUILDER —','<div class="heading-actions"><button type="button" class="button button-outline" id="make-fresh">Make a new guide instead</button></div>')
@@ -78,7 +79,7 @@ function makePage(){
  <form id="make-form" class="make-form"><ol class="wiz">${steps.map((k,n)=>{
   const at=n+1,open=at===make.step,done=at<make.step;
   return `<li class="panel make-part wiz-step ${open?'open':done?'done':'todo'}" data-step="${k}" ${open?'aria-current="step"':''}><div class="wiz-head"><span class="wiz-n" aria-hidden="true">${done?'✓':at}</span><div><h2>${k==='save'&&(up||!make.basis)?'Your save':STEP[k]}</h2>${done?`<p>${stepAnswer(k)}</p>`:''}</div>${done?`<button type="button" class="button button-outline" data-wiz="${at}" aria-label="Change: ${STEP[k]}">Change</button>`:''}</div>
-  ${open?`<div class="wiz-body">${{change:stepChange,game:stepGame,ach:stepAch,save:stepSave,ai:stepAi}[k]()}${k==='ai'?'':`<div class="field-error" id="wiz-error" role="alert"></div><div class="make-actions wiz-next"><button type="button" class="button button-primary" data-wiz="next">Next</button>${at>1?'<button type="button" class="button button-outline" data-wiz="back">Back</button>':''}</div>`}</div>`:''}</li>`}).join('')}</ol></form>`;
+  ${open?`<div class="wiz-body">${{change:stepChange,game:stepGame,ach:stepAch,save:stepSave,ai:stepAi}[k]()}${k==='ai'?'':`<div class="field-error" id="wiz-error" role="alert"></div><div class="make-actions wiz-next"><button type="button" class="button button-primary" data-wiz="next">${k==='save'&&make.builder?'Open guide builder mode':'Next'}</button>${at>1?'<button type="button" class="button button-outline" data-wiz="back">Back</button>':''}</div>`}</div>`:''}</li>`}).join('')}</ol></form>`;
 }
 function goStep(n){readMake();make.step=n;render();const s=$('.wiz-step.open');if(s){s.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});(s.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),input:checked,button')||s).focus({preventScroll:true})}}
 // ------------------------------------------------------------------ 0. what to change, for "Make my own version"
@@ -109,10 +110,57 @@ function stepAch(){
 }
 function setTick(w,mix){
  make.tick=w;make.tickAuto=false;if(w==='save')make.site='steam';const blend=mix??false;
- make.achievements=w==='hand'?'custom':w==='save'?blend?'blend':'custom':blend?'blend':make.site;if(w!=='save')make.map=make.later=make.save=false;else if(!make.save&&!make.later)make.mapFor='';
+ make.achievements=w==='hand'?'custom':w==='save'?blend?'blend':'custom':blend?'blend':make.site;if(w!=='save')make.map=make.later=make.save=make.builder=false;else if(!make.save&&!make.later)make.mapFor='';
  if(w!=='save'&&make.waits){make.waits=false;api('/guides/save',{method:'POST',body:JSON.stringify({do:'unwait',game:make.game,scope:make.scope,dlc:scopeNames()})}).catch(()=>{})}
  render();if(officialFrom()==='steam'&&!make.steam)findSteamGame();
 }
+// Back from guide builder mode: its saves and reports are ready for the AI.
+function fromBuilder(){
+ let id='';try{id=localStorage.getItem('make-builder')||'';if(id)localStorage.removeItem('make-builder')}catch{}
+ const i=id&&state.items.find(x=>String(x.id)===id);if(!i)return;
+ Object.assign(make,{game:i.title,platform:i.attrs.platform||'',platformMine:false,scope:'base',dlc:'',upgrade:null,basis:null,tick:'save',builder:false,map:false,later:false,achievements:'custom',sent:false,steam:null,store:'',step:3});forgetGame(i.title);make.save=true;saveBusy='find';make.mapFor=sameGame(i.title);
+ (async()=>{let to=3;try{
+  const b=await api('/builder/'+id),was=b.make||{};if(b.steam){make.achievements='blend';make.site='steam'}
+  if(was.upgrade&&i.walkthrough_file)make.upgrade={id:i.id,title:i.title,again:was.upgrade==='again'};
+  else if(was.basis)Object.assign(make,{basis:was.basis,basisWas:was.basis.from,want:was.want||'',restyle:was.restyle===true,achievements:was.achievements==='blend'?'blend':'custom',site:was.site||'steam'});
+  theSave=await api('/guides/save',{method:'POST',body:JSON.stringify({do:'builder',item:id,game:i.title})});to=make.upgrade?2:was.basis?3:b.steam?2:4;
+ }catch(e){saveError=e.message}saveBusy='';make.step=Math.min(to,makeSteps().length);if(state.page==='make')render();if(make.achievements==='blend'&&!make.upgrade)findSteamGame()})();
+}
+async function openBuilder(){
+ let i=ownedGame(make.game);
+ if(!i){i=(await api('/items',{method:'POST',body:JSON.stringify({type:'games',look:true,title:make.game.trim(),attrs:{status:'In-Progress',...(make.platform.trim()?{platform:make.platform.trim()}:{})}})})).item;state.items.push(i)}
+ const more=make.basis?{basis:make.basis,want:make.want.trim(),restyle:make.restyle===true,achievements:make.achievements,site:make.site}:{};
+ await api('/builder/'+i.id,{method:'POST',body:JSON.stringify({do:'start',steam:make.achievements==='blend',make:more})});location.href='/builder/'+i.id;
+}
+// The same from anywhere: with the game filled in, or for a guide that's there already.
+function builderFor(title='',platform=''){
+ const i=title&&ownedGame(title);if(i?.guide_builder){location.href='/builder/'+i.id;return}
+ Object.assign(make,{game:title,platform:platform||i?.attrs?.platform||'',platformMine:Boolean(platform),scope:'base',dlc:'',upgrade:null,basis:null,tick:'save',builder:true,save:false,map:false,later:false,achievements:'custom',sent:false,steam:null,store:''});
+ forgetGame(title);make.mapFor=title?sameGame(title):'';make.step=title?makeSteps().indexOf('save')+1:1;navigate('make');
+}
+async function builderUpgrade(id,again){await api('/builder/'+id,{method:'POST',body:JSON.stringify({do:'start',make:{upgrade:again?'again':'yes'}})});location.href='/builder/'+id}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-builder-mode],[data-builder-open],[data-builder-for],[data-builder-up]');if(!b)return;const d=b.dataset;
+ if('builderOpen' in d){location.href='/builder/'+d.builderOpen;return}
+ if('builderUp' in d){busyButton(b,async()=>{try{await builderUpgrade(d.builderUp,make.upgrade?.again)}catch(err){toast(err.message,true)}});return}
+ if($('#modal-root .modal')&&b.closest('#modal-root'))closeModal();if('builderMode' in d&&listening().length){askBuilder();return}builderFor(d.builderFor||'',d.platform||'');
+});
+// From the menu: go on with the last one, start another, or bin one.
+const listening=()=>state.items.filter(i=>i.guide_builder).sort((a,b)=>b.guide_builder-a.guide_builder);
+function askBuilder(){
+ const on=listening(),last=on[0];if(!last){closeModal();builderFor();return}
+ openModal(`<div class="modal type-modal builder-ask" role="dialog" aria-modal="true" aria-label="Guide builder mode"><div class="modal-head"><div><div class="eyebrow">GUIDE BUILDER</div><h2>Go on with ${H(last.title)}?</h2></div><button class="close-modal" data-close="1" aria-label="Close">×</button></div>
+ <div class="builder-choices"><button type="button" class="button button-primary" data-builder-open="${last.id}">Continue with ${H(last.title)}</button><button type="button" class="button button-outline" data-builder-new>Start a new one</button></div>
+ ${on.length>1?`<p class="tick-title">Or one of these</p><ul class="guide-more">${on.slice(1).map(i=>`<li><button type="button" data-builder-open="${i.id}"><span class="guide-icon">${GUIDE_ICONS.make}</span><span><b>${H(i.title)}</b></span></button></li>`).join('')}</ul>`:''}
+ <p class="small muted">Done with one? ${on.map(i=>`<button type="button" class="subtle-link danger" data-builder-bin="${i.id}">Bin ${H(i.title)}</button>`).join(' ')}</p></div>`);
+ $('.builder-choices .button')?.focus();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-builder-new],[data-builder-bin]');if(!b)return;
+ if('builderNew' in b.dataset){closeModal();builderFor();return}
+ const i=state.items.find(x=>x.id===+b.dataset.builderBin);if(!i||!confirm(`Bin what the guide builder has for ${i.title}? Your reports and its copies of your saves go. The game’s own saves and any guide you have stay.`))return;
+ busyButton(b,async()=>{try{await api('/builder/'+i.id,{method:'POST',body:JSON.stringify({do:'forget'})});delete i.guide_builder;toast(`${i.title} is binned`);if(state.page==='guides')seekDraw();askBuilder()}catch(err){toast(err.message,true)}});
+});
 function drawExtra(){readMake();const box=$('#make-extra');if(!box)return;const at=document.activeElement?.id;box.innerHTML=makeExtra();if(at&&!$('#'+CSS.escape(at))?.matches(':focus'))$('#'+CSS.escape(at))?.focus()}
 function makeExtra(){
  const s=officialFrom();
@@ -192,11 +240,16 @@ const EXP='<i class="fit exp">Experimental</i>';
 const ago=at=>{const d=new Date(at),same=d.toDateString()===new Date().toDateString();return same?'today, '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
 function stepSave(){
  const o=make.upgrade?null:offerFor(make.game,make.platform),key=sameGame(make.game);
- if(o&&make.mapFor!==key){make.mapFor=key;make.map=true;make.save=make.later=false}else if(!o&&!mapOffer.busy)make.map=false;
- if(!make.upgrade&&!make.basis&&!o&&!make.save&&!make.later)make.save=true;
+ if(o&&make.mapFor!==key){make.mapFor=key;make.map=true;make.save=make.later=make.builder=false}else if(!o&&!mapOffer.busy)make.map=false;
+ if(!make.upgrade&&!make.basis&&!o&&!make.save&&!make.later)make.builder=true;
  if(make.save&&guideInfo.here&&!theSave&&!saveFound&&!saveBusy&&!saveRuled)setTimeout(lookForSave);
- return `${make.upgrade||!make.basis&&!o&&!guideInfo.here?'':`<div class="guide-cards ${make.basis?o||!guideInfo.here?'two':'three':o&&guideInfo.here?'three':'two'}" role="radiogroup" aria-label="${make.basis?'Should it tick itself?':'Your save'}">${o?big('save','map',make.map,(make.basis?'Yes, it’s already worked out':'It’s already worked out')+' <i class="fit fit-claude">Recommended</i> '+(make.basis?EXP:''),`Somebody has mapped this game. ${things(o.mapped)} can tick themselves.`):''}${big('save','1',make.save,make.basis?'Read my save '+EXP:'Use the save I have',make.basis?'It ticks itself from what the game saves. For games on this PC.':'Your dashboard looks for it, and your AI works out what it says.')}${guideInfo.here?big('save','later',make.later,'I haven’t played it yet'+(make.basis?' '+EXP:''),'Make the guide now. Once you play, your dashboard finds the save by itself.'):''}${make.basis?big('save','',!make.save&&!make.later&&!make.map,'I’ll tick it myself','You can still turn this on later, from the guide.'):''}</div>`}
- ${make.map&&o?`<div class="make-note good"><b>Nothing to look for.</b><p>Your AI is told what can tick itself, and designs your guide around it. It doesn’t need your save. Once the guide is in your dashboard, press <b>Turn it on</b> there. It shows you a few things your save says are done, and asks if that’s right.</p>${mapNote(o)}</div>`:''}
+ const cards=[o?big('save','map',make.map,(make.basis?'Yes, it’s already worked out':'It’s already worked out')+' <i class="fit fit-claude">Recommended</i> '+(make.basis?EXP:''),`Somebody has mapped this game. ${things(o.mapped)} can tick themselves.`):'',
+  big('save','builder',make.builder,'Guide builder mode '+(o?'':'<i class="fit fit-claude">Recommended</i> ')+(make.basis?EXP:''),'It listens while you play. You say what happened, from the overlay. Works with games that save by themselves too.'),
+  big('save','1',make.save,make.basis?'Read my save '+EXP:'Use the save I have',make.basis?'It ticks itself from what the game saves. For games on this PC.':'Quicker, but your AI has to guess more. Best for a save with clear names in it.'),
+  guideInfo.here?big('save','later',make.later,'I haven’t played it yet'+(make.basis?' '+EXP:''),'Make the guide now. Once you play, your dashboard finds the save by itself.'):'',
+  make.basis?big('save','',!make.save&&!make.later&&!make.map&&!make.builder,'I’ll tick it myself','You can still turn this on later, from the guide.'):''].filter(Boolean);
+ return `${make.upgrade?'':`<div class="guide-cards ${cards.length%3?'two':'three'}" role="radiogroup" aria-label="${make.basis?'Should it tick itself?':'Your save'}">${cards.join('')}</div>`}
+ ${make.upgrade&&guideInfo.here?`<div class="make-note"><b>Or let it listen while you play.</b> ${EXP}<p>Guide builder mode finds out what done looks like from what you report. Better for a save that’s hard to read.</p><div class="make-actions"><button type="button" class="button button-outline" data-builder-up="${make.upgrade.id}">Use guide builder mode</button></div></div>`:''} ${make.builder&&!make.upgrade?'<div class="make-note good"><b>How it goes</b><ol class="quick-steps"><li>Start the game, and pick this one in your overlay. It opens the guide builder.</li><li>Play. When you’ve done something you’d want a tick for, save if you can.</li><li>It notices every save and asks what happened. Say what kind of thing it was. How many and which one are extra.</li><li>When it says <b>Ready</b>, press <b>Prepare the pack for my AI</b>.</li></ol></div><p class="small muted"><b>Experimental.</b> It’s new and may have bugs, so check what the guide ticks. It only ever reads your save, and never changes it or the game. Games that run with anti-cheat are ruled out.</p>':''}${make.map&&o?`<div class="make-note good"><b>Nothing to look for.</b><p>Your AI is told what can tick itself, and designs your guide around it. It doesn’t need your save. Once the guide is in your dashboard, press <b>Turn it on</b> there. It shows you a few things your save says are done, and asks if that’s right.</p>${mapNote(o)}</div>`:''}
  ${make.later&&!make.upgrade?'<div class="make-note good"><b>Your dashboard keeps looking.</b><p>Add the finished guide to the game here, and play as usual. When your first save turns up, the guide says so, and you can make it tick itself from then on. If the game is on another PC, this doesn’t work.</p></div>':''}${make.save||make.later||make.map?'<p class="small muted"><b>Experimental.</b> It’s new and may have bugs, so check what it ticks. It only ever reads your save, and never changes it or the game. Games that run with anti-cheat are ruled out.</p>':''}${make.save?`<div class="make-note ${theSave?.usable?'good':''}" id="save-box">${saveBox()}</div>`:''}`;
 }
 const partFiles=()=>(saveFound||[]).filter(f=>!f.part||savePart==='*'||f.part===savePart);
@@ -281,7 +334,7 @@ document.addEventListener('click',e=>{
  if(hit('[data-make-ready]')){readMake();findGuide(make.game);return}
  if(hit('#make-add')){readMake();const id=make.upgrade?.id||+(make.basis?.from.match(/^item:(\d+)/)?.[1]||0)||ownedGame(make.game)?.id;return id?addGuideFor(id):addGuideFor('')}
  if(hit('#make-fresh')){make.upgrade=make.basis=null;make.step=1;make.sent=false;forgetGame(make.game);render();return}
- if(b=hit('[data-wiz]')){const to=b.dataset.wiz;readMake();if(makeSteps()[make.step-1]==='game')fillPlatform();if(to==='back')goStep(make.step-1);else if(to==='next'){const no=stepProblem(makeSteps()[make.step-1]);if(no){$('#wiz-error').textContent=no;return}if(makeSteps()[make.step-1]==='save'&&guideInfo.here&&!make.upgrade){busyButton(b,async()=>{const r=await api('/guides/save',{method:'POST',body:JSON.stringify({do:make.later?'wait':'unwait',game:make.game,scope:make.scope,dlc:scopeNames(),appid:make.steam?.appid||''})}).catch(()=>null);make.waits=Boolean(make.later&&r&&!r.ruled);if(r?.ruled){saveRuled=r.ruled;make.save=true;make.later=false;render();return}goStep(make.step+1)});return}goStep(make.step+1)}else goStep(+to);return}
+ if(b=hit('[data-wiz]')){const to=b.dataset.wiz;readMake();if(makeSteps()[make.step-1]==='game')fillPlatform();if(to==='back')goStep(make.step-1);else if(to==='next'){const no=stepProblem(makeSteps()[make.step-1]);if(no){$('#wiz-error').textContent=no;return}if(makeSteps()[make.step-1]==='save'&&make.builder&&!make.upgrade){busyButton(b,async()=>{try{await openBuilder()}catch(e){const x=$('#wiz-error');if(x)x.textContent=e.message}});return}if(makeSteps()[make.step-1]==='save'&&guideInfo.here&&!make.upgrade){busyButton(b,async()=>{const r=await api('/guides/save',{method:'POST',body:JSON.stringify({do:make.later?'wait':'unwait',game:make.game,scope:make.scope,dlc:scopeNames(),appid:make.steam?.appid||''})}).catch(()=>null);make.waits=Boolean(make.later&&r&&!r.ruled);if(r?.ruled){saveRuled=r.ruled;make.save=true;make.later=false;render();return}goStep(make.step+1)});return}goStep(make.step+1)}else goStep(+to);return}
  if(hit('#make-zip')||hit('#make-copy')){make.sent=true;$('#make-after').hidden=false}
  if(b=hit('[data-make-retro]')){const x=retroPick.hits[+b.dataset.makeRetro];make.retro={id:x.id,name:x.title,count:x.count,console:x.console||retroPick.list?.find(c=>String(c.id)===retroPick.console)?.name||''};retroPick.hits=null;retroPick.self=false;drawExtra();return}
  if(hit('#make-retro-self')){retroPick.self=true;drawExtra();$('#make-retro-console')?.focus();return}

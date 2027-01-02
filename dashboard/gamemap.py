@@ -52,7 +52,7 @@ def check(raw):
         if not (isinstance(i, str) and len(i) <= 120 and play.FACT.fullmatch(i) and isinstance(f, dict)): raise ValueError(f'“{line(i, 60)}” isn’t a proper ID. It looks like story/the-harbour.')
         name = line(f.get('name'), 160)
         if not name: raise ValueError(f'“{i}” has no name.')
-        one = {'name': name, **({'safe': line(f['safe'], 160)} if line(f.get('safe'), 160) else {}), 'kind': f['kind'] if f.get('kind') in KINDS else 'side', 'places': spots(f.get('places'), i, out['sources'])}
+        one = {'name': name, **({'safe': line(f['safe'], 160)} if line(f.get('safe'), 160) else {}), 'kind': f['kind'] if f.get('kind') in KINDS else 'side', **({'total': f['total']} if type(f.get('total')) is int and 0 < f['total'] < 10 ** 7 else {}), 'places': spots(f.get('places'), i, out['sources'])}
         if one['places']: one['sure'] = f['sure'] if f.get('sure') in SURE else 'taken'
         if isinstance(f.get('maybe'), list): one['maybe'] = [{'places': spots(m.get('places'), i, out['sources']), 'why': [{'by': line(w.get('by'), 20), 'at': w['at'] if type(w.get('at')) in (int, float) and 0 < w['at'] < 1e11 else 0, **({'of': line(w['of'], 160)} if w.get('of') else {})} for w in (m.get('why') if isinstance(m.get('why'), list) else [])[:20] if isinstance(w, dict)]} for m in f['maybe'][:6] if isinstance(m, dict)]; one['maybe'] = [m for m in one['maybe'] if m['places']]
         if isinstance(f.get('argue'), list) and not one['places']: one['argue'] = [a for a in (spots(a, i, out['sources']) for a in f['argue'][:6]) if a]

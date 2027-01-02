@@ -489,6 +489,9 @@ def fact_of(f):
     """Which thing in the game's save map an achievement stands for: its ID, or {"fact": ID, "least": how many}."""
     good = lambda i: isinstance(i, str) and len(i) <= 120 and re.fullmatch(r'[a-z0-9/-]+', i)
     if good(f): return f
+    if isinstance(f, dict) and len(f) <= 2:   # several at once
+        for k in ('all', 'any', 'some'):
+            if isinstance(f.get(k), list) and 0 < len(f[k]) <= 1000 and all(map(good, f[k])) and (k != 'some' or type(f.get('least')) is int and 0 < f['least'] <= len(f[k])): return {k: f[k], **({'least': f['least']} if k == 'some' else {})}
     return {'fact': f['fact'], 'least': f['least']} if isinstance(f, dict) and good(f.get('fact')) and type(f.get('least')) is int and 0 < f['least'] < 2 ** 53 else None
 
 
@@ -561,14 +564,14 @@ def page(game, rows, kind, voice, official=False, appid=0, platform='', code='',
     for r in chosen:
         out.append({'id': r['id'], 'title': r['title'], 'desc': r['desc'], 'points': r['points'], 'kind': r['kind'], 'toast': r['toast'] if r.get('toast') and (more or {}).get('own') else said[len(out)], 'parts': r['parts'],
                     **{k: r[k] for k in ('missable', 'hidden', 'win', 'ref', 'official', 'percent', 'worth', 'about', 'dare', 'sealed', 'spare', 'fact', 'section', 'label', 'safe', 'safeParts', 'least', 'note', 'made') if r.get(k) and not (k == 'worth' and r[k] == 2)}, **({'api': r['api']} if r['api'] and appid else {})})
-    data = {'game': game, 'platform': line(platform, 60), 'type': kind, 'typeName': guides.TYPES[kind][0], 'voice': voice, 'byPoints': bool(official), 'appid': appid, 'kinds': KINDS, 'total': 1000, 'achievements': out, **({'bulk': True} if bulk else {}), **({'based': more['based']} if more else {})}
+    data = {'game': game, 'platform': line(platform, 60), 'type': kind, 'typeName': guides.TYPES[kind][0], 'voice': voice, 'byPoints': bool(official), 'appid': appid, 'kinds': KINDS, 'total': 1000, 'achievements': out, **({'bulk': True} if bulk else {}), **({'based': more['based']} if more and 'based' in more else {}), **({'listed': True} if more and more.get('listed') else {})}
     full = lambda a: f'{a["title"]} - {a["desc"]}' if a['desc'] else a['title']
     linked = [{'api': a['api'], 'id': a['id'], 'title': full(a), 'points': a['points'], 'toast': a['toast']} for a in out if a.get('api')]
     blocks = {'guide-data': data, **({'steam-achievements' if appid > 0 else 'retro-achievements': {'appid' if appid > 0 else 'game': abs(appid), 'total': 1000, 'count': len(out), 'achievements': linked}} if linked else {})}
     save = chart and chart({a['id']: a['fact'] for a in out if a.get('fact')}, {a['id']: full(a) for a in out})  # the places in the game's save, for the ones that are known
     if save: blocks['play-sync'] = save
     if more and more.get('icons'): blocks['achievement-icons'] = {'v': 1, 'icons': more['icons']}
-    text = guides.wrap('no-ai', 'tracker', game, code, blocks, 'Made with “Make my own version” in Your Media Dashboard.' if more else 'Made with “Build without AI” in Your Media Dashboard.', lambda script: script.replace('/*STEAM*/', guides.STEAM_JS).replace('/*SAVE*/', (guides.ROOT / 'save-sync.js').read_text(encoding='utf-8').strip()) + '\n' + pad_js() + '\n')
+    text = guides.wrap('no-ai', 'tracker', game, code, blocks, more['made'] if more and more.get('made') else 'Made with “Make my own version” in Your Media Dashboard.' if more else 'Made with “Build without AI” in Your Media Dashboard.', lambda script: script.replace('/*STEAM*/', guides.STEAM_JS).replace('/*SAVE*/', (guides.ROOT / 'save-sync.js').read_text(encoding='utf-8').strip()) + '\n' + pad_js() + '\n')
     return {'html': text, 'file': f'{code}-tracker.html', 'count': len(out), 'linked': len(linked), 'saved': len(save['links']) if save else 0, 'total': sum(a['points'] for a in out), 'code': code, 'rows': rows}
 
 
@@ -593,7 +596,7 @@ def reopen(raw):
     try: data = json.loads(found.group(1)) if found else None
     except ValueError: data = None
     if not isinstance(data, dict) or data.get('type') not in guides.TYPES or not isinstance(data.get('achievements'), list): raise ValueError('That guide wasn’t made with Build without AI, so it can’t be opened here.')
-    if data.get('based'): raise ValueError('That one came from a finished guide. Open it, and press Make my own version to change it.')
+    if data.get('based') or data.get('listed'): raise ValueError('That one came from ' + ('a finished guide' if data.get('based') else 'the guide builder') + '. Open it, and press Make my own version to change it.')
     kept = re.search(rb'<html\b[^>]*\bdata-code="([a-z0-9-]{1,90})"', raw[:4000])
     return {'code': code_for(data.get('game'), kept.group(1).decode() if kept else ''), 'game': line(data.get('game'), 150), 'platform': line(data.get('platform'), 60), 'type': data['type'], 'voice': data.get('voice') if data.get('voice') in TOASTS else 'neutral', 'byPoints': data.get('byPoints') is True,
             'appid': data.get('appid') if type(data.get('appid')) is int else 0, 'rows': clean([{**a, 'on': True, 'mine': True} for a in data['achievements'] if isinstance(a, dict)])}

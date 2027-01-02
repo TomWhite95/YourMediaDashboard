@@ -48,6 +48,7 @@ jobs:
       - run: python tests/test_backups.py
       - run: python tests/test_cards.py
       - run: python tests/test_eight.py
+      - run: python tests/test_builder.py
       - run: python tests/test_update.py
       - run: python tests/test_phone.py
       - run: python tests/test_sharing.py

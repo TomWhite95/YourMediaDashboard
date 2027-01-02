@@ -13,13 +13,14 @@ from web_library import LibraryRoutes
 from web_steam import SteamRoutes
 from web_play import PlayRoutes
 from web_guides import GuideRoutes
+from web_builder import *
 import web_more
 from web_more import MoreRoutes
 
 def start_phone():
  running.PHONE=phone_link.Phone(DATA,os.environ.get('MEDIA_PHONE_HELPER',''),title=lambda:PROFILE.owner()+' dashboard',peers=running.PEERS,friends_on=lambda:PROFILE.on('friends'),look=lambda:{'key':icons.key(PROFILE) or PROFILE.icon('svg').stem,**(PROFILE.get()['theme'] or theme.CREATOR)});running.PHONE.open_door(App)
 
-class App(LibraryRoutes, SteamRoutes, PlayRoutes, GuideRoutes, MoreRoutes, BaseHTTPRequestHandler):
+class App(LibraryRoutes, SteamRoutes, PlayRoutes, GuideRoutes, BuilderRoutes, MoreRoutes, BaseHTTPRequestHandler):
  server_version='YourMediaDashboard'; sys_version=''
  def log_message(self,format,*args):
   if not self.path.startswith(('/api/status','/api/steam/news','/steam/return')):super().log_message(format,*args)
@@ -213,6 +214,9 @@ class App(LibraryRoutes, SteamRoutes, PlayRoutes, GuideRoutes, MoreRoutes, BaseH
        had={r[0] for r in c.execute('SELECT objective_id FROM achievement_unlocks WHERE item_id=? AND checked=1',(item_id,))};ids={a['id'] for a in achievements};chart=playsync.guide_map(guide_file(row)) if row['type']=='games' else None;told=(playsync.look(item_id,chart) or {}).get('items') or {} if chart else {}
        fresh=[(a['id'],a['title']) for a in achievements if a['id'] not in had and not told.get(a['id'])]  # what the save itself ticked says nothing new
        if len(fresh)<=20:learn.ticked(item_id,fresh,had-ids)
+      if data.get('play') is not True and asking.on(item_id):
+       had_={r[0] for r in c.execute('SELECT objective_id FROM achievement_unlocks WHERE item_id=? AND checked=1',(item_id,))};new_=[a['id'] for a in achievements if a['id'] not in had_]
+       if 0<len(new_)<=20:threading.Thread(target=builder_ticked,args=(item_id,new_),daemon=True).start()
       record_achievements(c,item_id,achievements,undated=data.get('play') is True and playsync.first(item_id))
      c.execute('UPDATE items SET guide_state=?,guide_progress=? WHERE id=?',(json.dumps(storage,ensure_ascii=False),json.dumps(progress) if progress else None,item_id))
      if row['type']=='games' and progress:addguide.after_ticks(c,item_id,progress,data.get('play') is True and playsync.first(item_id))
@@ -401,7 +405,7 @@ class App(LibraryRoutes, SteamRoutes, PlayRoutes, GuideRoutes, MoreRoutes, BaseH
      types=[category] if known_type(category) else [*sorted(ALLOWED_TYPES),*(l['id'] for l in PROFILE.get()['own'] if not l['off'])]
      rows=c.execute(f"SELECT * FROM items WHERE type IN ({','.join('?'*len(types))}) ORDER BY id",types).fetchall()
     with db() as c:sample=samples.ids(c);from_steam=[r[0] for r in c.execute('SELECT item_id FROM steam_games ORDER BY item_id')]
-    self.result({'items':[item_json(r) for r in rows],'samples':sample,'known':known_days(),'steam':from_steam});return
+    self.result({'items':[{**i,'walkthrough_file':True} if category=='games' and i.get('guide_builder') else i for i in map(item_json,rows)],'samples':sample,'known':known_days(),'steam':from_steam});return
    if p=='/api/items' and method=='POST':
     d=self.parse_body();typ=d.get('type');title=str(d.get('title','')).strip()
     if not known_type(typ) or not title or len(title)>300:self.error('Select a library and provide a title (300 characters max)');return
@@ -497,7 +501,10 @@ class App(LibraryRoutes, SteamRoutes, PlayRoutes, GuideRoutes, MoreRoutes, BaseH
     self.send_header('Content-Security-Policy',guide_policy(self.headers.get('Host'),scripts=suffix!='.svg'));self.send_header('X-DNS-Prefetch-Control','off')
    self.end_headers();self.wfile.write(content);return
   if p=='/steam/return' and method=='GET':self.steam_return(q);return
-  walkthrough_view=re.fullmatch(r'/walkthrough/(\d+)',p)
+  build_view=re.fullmatch(r'/builder/(\d+)',p);walkthrough_view=re.fullmatch(r'/walkthrough/(\d+)',p)
+  if build_view or walkthrough_view and 'quiet' not in q and 'guide' not in q and builder.front(int(walkthrough_view.group(1)),'Electron/' in self.headers.get('User-Agent','')):
+   if not self.session():self.error('Please sign in',401);return
+   self.builder_page(int((build_view or walkthrough_view).group(1)));return
   if walkthrough_view:
    if not self.session():self.error('Please sign in',401);return
    item_id=int(walkthrough_view.group(1));quiet='quiet' in q  # quiet: opened out of sight for a moment, so that the guide adds up what a friend ticked
@@ -693,6 +700,7 @@ class App(LibraryRoutes, SteamRoutes, PlayRoutes, GuideRoutes, MoreRoutes, BaseH
    open_manager(manager,{'uninstall':['--uninstall'],'overlay':['--overlay'],'update':['--update']}.get(what,[]));self.result({'ok':True});return True
   if p=='/api/profile/avatar' and method=='GET':
    self.send_avatar(PROFILE.avatar_bytes(),PROFILE.display());return True
+  if p.startswith('/api/builder/'):return self.builder_routes(p.removeprefix('/api/builder/'),method)
   if p=='/api/guide-builder' and method=='GET':
    choice=guides.clean({k:q.get(k,[''])[0] for k in ('type','voice')},PROFILE.get()['guide'])
    ai=q.get('ai',['other'])[0];controller=q.get('controller',[''])[0]=='1';controller=controller
@@ -714,6 +722,13 @@ class App(LibraryRoutes, SteamRoutes, PlayRoutes, GuideRoutes, MoreRoutes, BaseH
    with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(int(dared.group(1)),)).fetchone();linked=c.execute('SELECT appid FROM steam_games WHERE item_id=?',(int(dared.group(1)),)).fetchone()
    if not row or not row['walkthrough_dir']:self.error('No guide attached',404);return True
    self.result(addguide.about(row,linked['appid'] if linked else 0,q.get('look',[''])[0]!='0') if method=='GET' else addguide.post(row,self.parse_body(4000),linked['appid'] if linked else 0));return True
+  handed=re.fullmatch(r'/api/items/(\d{1,12})/guide-file',p)
+  if handed and method=='GET':
+   import guideout
+   with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(int(handed.group(1)),)).fetchone()
+   file=guide_file(row) if row else None
+   if not file or not file.is_file():self.error('No guide attached',404);return True
+   page,pictures=guideout.page(file.read_bytes(),playsync.left_out(row['id']));self.result({'file':guideout.name(row['title']),'html':page.decode('utf-8','replace'),'pictures':pictures});return True
   drawn=re.fullmatch(r'/api/items/(\d{1,12})/icon',p)
   if drawn and method=='GET':
    with db() as c:row=c.execute('SELECT * FROM items WHERE id=?',(int(drawn.group(1)),)).fetchone()
@@ -868,7 +883,7 @@ if __name__=='__main__':
  except OSError as e:
   raise SystemExit(f'\nCould not start at http://{HOST}:{PORT}: {e}\nAnother program is probably using that port.')
  start_peers();start_phone();new_overlay_key();web_more.wish_key();threading.Thread(target=web_more.wish_loop,daemon=True).start();threading.Thread(target=web_more.autobackup.watch,daemon=True).start();threading.Thread(target=web_more.watch_loop,daemon=True).start()
- threading.Thread(target=steam.watch,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();threading.Thread(target=steam.watch_files,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();learn.KNOWN=still_there;learn.AFTER=mapping.after;mapping.GUIDE=guide_of;learn.ALLOWED=lambda:PROFILE.get()['learn_saves'];learn.RULED=lambda title,program:fairplay.check(title,0,[savekit.folder_of_game(program)] if program else []);learn.FIND=waits_for;threading.Thread(target=learn.watch,daemon=True).start();threading.Thread(target=retro.watch,args=(lambda:[-a for a in steam_guides() if a<0],lambda game,have:steam_update(-game,have)),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=guide_maker,daemon=True).start();threading.Thread(target=steam_hours,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start();os.environ.get('MEDIA_WATCH')=='0' or threading.Thread(target=release_watcher,daemon=True).start()
+ threading.Thread(target=steam.watch,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();threading.Thread(target=steam.watch_files,args=(lambda:[a for a in steam_guides() if a>0],steam_update),daemon=True).start();learn.KNOWN=still_there;builder.GAME=builder_game;asking.GROW=builder_grow;builder.WAKE=steam_wake;builder.RULED=builder_ruled;builder.UNLOCKS=builder_unlocks;threading.Thread(target=builder.watch,daemon=True).start();learn.AFTER=mapping.after;mapping.GUIDE=guide_of;learn.ALLOWED=lambda:PROFILE.get()['learn_saves'];learn.RULED=lambda title,program:fairplay.check(title,0,[savekit.folder_of_game(program)] if program else []);learn.FIND=waits_for;threading.Thread(target=learn.watch,daemon=True).start();threading.Thread(target=retro.watch,args=(lambda:[-a for a in steam_guides() if a<0],lambda game,have:steam_update(-game,have)),daemon=True).start();threading.Thread(target=steam_filler,daemon=True).start();threading.Thread(target=guide_maker,daemon=True).start();threading.Thread(target=steam_hours,daemon=True).start();threading.Thread(target=several_filler,daemon=True).start();os.environ.get('MEDIA_WATCH')=='0' or threading.Thread(target=release_watcher,daemon=True).start()
  with server as http:
   print(f'\n{PROFILE.owner()} dashboard (Your Media Dashboard {VERSION}) is ready: http://{HOST}:{PORT}',flush=True)
   if os.environ.get('MEDIA_OPEN_BROWSER')=='1':

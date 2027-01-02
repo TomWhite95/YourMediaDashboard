@@ -10,7 +10,8 @@ function addGuideFor(id){inbox={...inbox,item:String(id),card:null,done:null,err
 
 // ---- one page for every way to get a guide
 const GUIDE_PAGES=['find-guide','make','ask-ai','build','steam-guides','add-guide','episodes','maps','remake'];
-const GUIDE_ICONS={episodes:mark('shows')};
+const GUIDE_ICONS={make:mark('sparkles'),episodes:mark('shows')};
+const builderNow=()=>{const on=state.items.filter(i=>i.guide_builder);return on.length?`<h2 class="guide-part">Guide builder is listening to</h2><ul class="guide-more">${on.map(i=>`<li><button type="button" data-builder-open="${i.id}"><span class="guide-icon">${GUIDE_ICONS.make}</span><span><b>${H(i.title)}</b><small>Go on with it, or see if it’s ready for your AI</small></span></button></li>`).join('')}</ul>`:''};
 const guidesBack=()=>state.page==='remake'&&rem.ag?'':state.page==='ask-ai'&&ask.id?`<a class="subtle-link guides-back" href="/walkthrough/${ask.id}">← Back to the guide</a>`:state.page==='maps'&&mapShown.game?'<button type="button" class="subtle-link guides-back" data-map-list>← What ticks itself</button>':state.page==='find-guide'&&shared.one?'<button type="button" class="subtle-link guides-back" data-ready-list>← Ready-made guides</button>':'<button type="button" class="subtle-link guides-back" data-to="guides">← Guides</button>';
 
 // ---- guides waiting in Downloads

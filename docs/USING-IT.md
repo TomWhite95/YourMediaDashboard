@@ -302,6 +302,26 @@ A wishlist that scores each deal against that game's own price history. Choose f
 
 <sub>Sample data. The prices shown are made up.</sub>
 
+## Find your games
+
+**Add games → Find my games** looks for games from GOG, Epic and GOG Galaxy on this PC, and for ROMs in a folder you pick. It shows you the list first, and adds only what you leave ticked. Games you have already are left alone.
+
+## Scan a barcode
+
+Press **Scan a barcode** under a library's **Add** button, then use your phone or webcam, or type the digits. It works for books, films, games, music and comics. Comics need a free Metron account. A camera only works on `https` or on this PC, which is a rule browsers have. Typing works everywhere.
+
+## What you watched somewhere else
+
+Connect **Jellyfin** or **Trakt** under **Settings → Connections**. When you finish something there, your dashboard asks **Was this you?** Nothing is ticked until you say so. Trakt needs a free key of your own.
+
+## Watch it back
+
+At the top of **Yearly rewind**. Your year or a month plays as a show, with music, and every time is a new mix. It's made in your browser from what's in your library. Private entries are left out.
+
+## A backup by itself
+
+Under **Settings → Backups**, pick how often, and a folder or a WebDAV drive such as Nextcloud. Restore one from the same place. Your library as it was is kept first, so you can undo it. There's no sign-in for Google Drive or OneDrive, but their own folders on your PC work.
+
 ## Everyday use
 
 The **Your Media Dashboard** folder in your Start menu has everything:
