@@ -41,6 +41,13 @@ jobs:
       - run: python tests/test_guidein.py
       - run: python tests/test_shelf.py
       - run: python tests/test_ready.py
+      - run: python tests/test_wishsync.py
+      - run: python tests/test_favours.py
+      - run: python tests/test_watched.py
+      - run: python tests/test_barcode.py
+      - run: python tests/test_backups.py
+      - run: python tests/test_cards.py
+      - run: python tests/test_eight.py
       - run: python tests/test_update.py
       - run: python tests/test_phone.py
       - run: python tests/test_sharing.py
