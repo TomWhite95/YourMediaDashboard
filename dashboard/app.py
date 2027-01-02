@@ -749,7 +749,7 @@ class App(LibraryRoutes, SteamRoutes, PlayRoutes, GuideRoutes, MoreRoutes, BaseH
    self.result({'ok':True});return True
   if p=='/api/own' or p.startswith('/api/own/'):return self.own_routes(p.removeprefix('/api/own').strip('/'),method,q)
   if p=='/api/lookup' and method=='GET':self.result({'found':lookup.search(q.get('type',[''])[0],q.get('q',[''])[0])});return True
-  if p=='/api/lookup/entry' and method=='GET':self.result(lookup.details(q.get('type',[''])[0],q.get('id',[''])[0],q.get('title',[''])[0][:300]));return True
+  if p=='/api/lookup/entry' and method=='GET':kind=q.get('type',[''])[0];self.result(several.sources.add_to(kind,q.get('title',[''])[0][:300],lookup.details(kind,q.get('id',[''])[0],q.get('title',[''])[0][:300])));return True
   if p in ('/api/lookup/pick','/api/lookup/cover') and method=='GET':
    kind,item,title,number=q.get('type',[''])[0],q.get('id',[''])[0],q.get('title',[''])[0][:300],q.get('season',[''])[0]
    if p.endswith('pick'):self.result(several.facts(kind,title,item));return True
@@ -862,7 +862,7 @@ if __name__=='__main__':
  initialize();web_more.bind(globals());steam_hours.then.append(lambda:web_more.steam_came(App.steam_library))
  if len(sys.argv)>2 and sys.argv[1]=='--backup':  # used by the uninstaller: app.py --backup FILE [wishlist backup]
   write_backup(Path(sys.argv[2]),Path(sys.argv[3]) if len(sys.argv)>3 else None);raise SystemExit(0)
- voices.wear(json.loads(setting('voices') or '{}'));PROFILE.value=None;note_version();first_samples()
+ voices.wear(json.loads(setting('voices') or '{}'));web_more.sources_load();PROFILE.value=None;note_version();first_samples()
  try:
   server=ThreadingHTTPServer((HOST,PORT),App)
  except OSError as e:

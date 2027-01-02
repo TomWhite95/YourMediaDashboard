@@ -15,7 +15,7 @@ NAME = re.compile(r'Your Media Dashboard (\d{4}-\d\d-\d\d) (\d{4})\.zip')
 EVERY = {'day': 86400, 'week': 7 * 86400, 'update': 0}
 MOST, MOST_FILES = 20 << 30, 200000
 BUSY = threading.Lock()
-now_ = {'doing': ''}
+now_ = {'doing': ''}; after = []  # what has to be read again once a backup is back
 NEEDS = ('DATA', 'LOCK', 'db', 'setting', 'set_setting', 'write_backup', 'initialize', 'PROFILE')
 SKIP_ROWS = {'sessions'}; OWN = ('password', 'auto_backup', 'seen_version')  # what stays as it is here, whatever is put back
 
@@ -257,7 +257,7 @@ def put_back(where, name, mine, undo=True):
                     if x.is_file() and x.name != 'media.sqlite3': to = DATA / x.relative_to(folder); to.parent.mkdir(parents=True, exist_ok=True); part = to.with_name(to.name + '.part'); shutil.copyfile(x, part); os.replace(part, to)
             if undo: shutil.copyfile(spare, DATA / 'before-restore.part'); os.replace(DATA / 'before-restore.part', DATA / 'before-restore.zip')
             else: (DATA / 'before-restore.zip').unlink(missing_ok=True)
-        initialize(); PROFILE.value = None; return about
+        initialize(); PROFILE.value = None; [do() for do in after]; return about
     finally: now_['doing'] = ''; BUSY.release()
 
 

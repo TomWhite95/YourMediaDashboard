@@ -4,7 +4,7 @@ import json, os, sys, tempfile, time, unittest
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).resolve().parent.parent / 'dashboard')]
-import artwork, gamescan, gametime, guidecovers, ownlibs, sharing, shelf, steam
+import artwork, gamescan, gametime, guidecovers, ownlibs, several, sharing, shelf, sources, steam
 import test_steam as S
 from test_dashboard import Dashboard
 
@@ -117,6 +117,41 @@ class Takes(unittest.TestCase):
             self.assertEqual(gametime.find('DOOM', '2016'), (3, [])); n, maybe = gametime.find('Doom'); self.assertIsNone(n); self.assertEqual([m['year'] for m in maybe], [1993, 2016])
             self.assertIsNone(gametime.find('Doom 64')[0]); gametime.find('A "quoted"; title', ''); self.assertNotIn('"quoted"', asked[-1])
         finally: gametime.ask = real
+
+
+class Sources(unittest.TestCase):
+    """Where details and covers come from. Left alone, nothing changes."""
+    def setUp(self): self.was = (artwork.call, artwork.key_for, gametime.ask, gametime.ready, sources.google); sources.chosen.clear(); several._kept.clear()
+    def tearDown(self): artwork.call, artwork.key_for, gametime.ask, gametime.ready, sources.google = self.was; sources.chosen.clear(); several._kept.clear()
+
+    def test_left_alone(self):
+        found = {'title': 'Heat', 'attrs': {'genre': 'Crime', 'year': '1995'}, 'released': {'first': '1995-12-15', 'last': '1995-12-15'}}; artwork.call = lambda *a, **k: self.fail('nobody asked for that')
+        self.assertIs(sources.add_to('movies', 'Heat', found), found); self.assertEqual(sources.places('movies'), artwork.SOURCES['movies']); self.assertEqual(sources.places('games'), ('steamgriddb', 'wikipedia'))
+
+    def test_tmdb_first_and_last(self):
+        asked = []; artwork.key_for = lambda s: 'k' * 32
+        def call(source, path, params=None, key=''):
+            asked.append(path)
+            if path == '/search/movie': return {'results': [{'id': 1, 'title': 'Heat', 'release_date': '1986-11-01'}, {'id': 2, 'title': 'Heat', 'release_date': '1995-12-15'}, {'id': 3, 'title': 'The Heat', 'release_date': '2013-01-01'}]}
+            return {'genres': [{'name': 'Action'}, {'name': 'Drama'}], 'runtime': 170, 'credits': {'crew': [{'job': 'Director', 'name': 'M. Mann'}, {'job': 'Writer', 'name': 'X'}]}, 'release_date': '1995-12-14', 'belongs_to_collection': None}
+        artwork.call = call; found = {'title': 'Heat', 'attrs': {'genre': 'Crime', 'year': '1995', 'links': 'Wikipedia | x'}, 'released': {'first': '1995-12-15', 'last': '1995-12-15'}}
+        sources.set_order('movies', 'details', ['tmdb', 'wikipedia']); got = sources.add_to('movies', 'Heat', found)
+        self.assertEqual((got['attrs']['genre'], got['attrs']['creator'], got['attrs']['length'], got['attrs']['links'], got['released']['first']), ('Action, Drama', 'M. Mann', '2.83', 'Wikipedia | x', '1995-12-14')); self.assertIn('/movie/2', asked)
+        sources.set_order('movies', 'details', ['wikipedia', 'tmdb']); got = sources.add_to('movies', 'Heat', found); self.assertEqual((got['attrs']['genre'], got['attrs']['creator'], got['released']['first']), ('Crime', 'M. Mann', '1995-12-15'))
+        self.assertEqual(sources.add_to('movies', 'Heat', {'attrs': {}})['attrs'], {})   # two of that name and no year: it isn't sure, so nothing
+        def down(*a, **k): raise ValueError('TMDB can’t be reached')
+        artwork.call = down; self.assertEqual(sources.add_to('movies', 'Heat', found)['attrs'], found['attrs'])
+        sources.set_order('movies', 'details', ['wikipedia']); self.assertEqual(sources.chosen, {})
+        for bad in ((['tmdb', 'tmdb'],), ([],), (['igdb'],), ('tmdb',)):
+            with self.assertRaises(ValueError): sources.set_order('movies', 'details', *bad)
+
+    def test_games_and_books(self):
+        gametime.ready = lambda: True; gametime.ask = lambda what, q, again=True: [{'name': 'Tunic', 'first_release_date': 1647388800, 'genres': [{'name': 'Adventure'}], 'cover': {'image_id': 'co4abc'}, 'involved_companies': [{'developer': True, 'company': {'name': 'A Studio'}}, {'developer': False, 'company': {'name': 'A Publisher'}}]}]
+        sources.set_order('games', 'details', ['igdb', 'wikipedia']); self.assertEqual(sources.add_to('games', 'TUNIC', {'attrs': {'year': '2022'}})['attrs'], {'genre': 'Adventure', 'creator': 'A Studio', 'year': '2022'})
+        sources.set_order('games', 'covers', ['igdb', 'steamgriddb']); self.assertEqual(artwork.default('games'), 'igdb'); self.assertTrue(artwork.search('games', 'Tunic', '', 'igdb')['images'][0]['url'].startswith('https://images.igdb.com/'))
+        gametime.ready = lambda: False; self.assertEqual(sources.places('games'), ('steamgriddb',))
+        sources.google = lambda term, n=10: [{'title': 'Dune', 'authors': ['F. Herbert'], 'pageCount': 612, 'publishedDate': '2005', 'imageLinks': {'thumbnail': 'http://books.google.com/books/content?id=1&edge=curl'}}]
+        sources.set_order('books', 'details', ['wikipedia', 'googlebooks']); self.assertEqual(sources.add_to('books', 'Dune', {'attrs': {'year': '1965'}})['attrs'], {'year': '1965', 'creator': 'F. Herbert', 'length': '612'}); self.assertEqual(sources.images('googlebooks', 'books', 'Dune')[0]['url'], 'https://books.google.com/books/content?id=1')
 
 
 if __name__ == '__main__': unittest.main()

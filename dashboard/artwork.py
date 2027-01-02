@@ -18,12 +18,12 @@ import covers as frames, lookup, ownlibs, services
 
 ART_CONFIG = None  # set by app.py to a file in the data folder
 SGDB, TMDB, BOOKS, TVMAZE = 'https://www.steamgriddb.com/api/v2', 'https://api.themoviedb.org/3', 'https://openlibrary.org', 'https://api.tvmaze.com'
-NAMES = {'steamgriddb': 'SteamGridDB', 'tmdb': 'TMDB', 'openlibrary': 'Open Library', 'wikipedia': 'Wikipedia', 'tvmaze': 'TVmaze', 'steam': 'Steam', 'musicbrainz': 'MusicBrainz', 'anime': 'AniList', 'manga': 'AniList', 'bgg': 'BoardGameGeek', **{k: s['name'] for k, s in services.ALL.items()}}
+NAMES = {'steamgriddb': 'SteamGridDB', 'tmdb': 'TMDB', 'openlibrary': 'Open Library', 'wikipedia': 'Wikipedia', 'tvmaze': 'TVmaze', 'steam': 'Steam', 'musicbrainz': 'MusicBrainz', 'anime': 'AniList', 'manga': 'AniList', 'bgg': 'BoardGameGeek', 'igdb': 'IGDB', 'googlebooks': 'Google Books', **{k: s['name'] for k, s in services.ALL.items()}}
 KEYED = ('steamgriddb', 'tmdb', 'bgg', *(k for k, s in services.ALL.items() if s.get('key')))
 SOURCES = {'games': ('steamgriddb', 'wikipedia'), 'movies': ('wikipedia', 'tmdb'), 'shows': ('tvmaze', 'wikipedia', 'tmdb'), 'books': ('openlibrary', 'wikipedia')}
 WALLPAPERS = {'games': ('steamgriddb',), 'movies': ('tmdb',), 'shows': ('tvmaze', 'tmdb'), 'books': ()}
 # Pictures may only come from these places. Open Library keeps its covers on archive.org.
-HOSTS = ('steamgriddb.com', 'image.tmdb.org', 'covers.openlibrary.org', 'archive.org', 'upload.wikimedia.org', 'thumb.wikimedia.org', 'static.tvmaze.com', 'shared.steamstatic.com', 'coverartarchive.org', 's4.anilist.co', 'cf.geekdo-images.com', *(h for s in services.ALL.values() for h in s['pictures']))
+HOSTS = ('steamgriddb.com', 'image.tmdb.org', 'covers.openlibrary.org', 'archive.org', 'upload.wikimedia.org', 'thumb.wikimedia.org', 'static.tvmaze.com', 'shared.steamstatic.com', 'coverartarchive.org', 's4.anilist.co', 'cf.geekdo-images.com', 'images.igdb.com', 'books.google.com', *(h for s in services.ALL.values() for h in s['pictures']))
 API_HOSTS = ('steamgriddb.com', 'api.themoviedb.org', 'openlibrary.org', 'api.tvmaze.com')
 MAX_IMAGE = 25 * 1024 * 1024
 AGENT = 'YourMediaDashboard/1.6 (self-hosted personal library)'
@@ -117,7 +117,9 @@ def whole(value): return value if type(value) is int else None
 
 def default(kind, shape='cover'):
     """The place to look first: one with a saved key, otherwise one that needs none."""
-    names = SOURCES[kind] if shape == 'cover' else WALLPAPERS[kind]
+    import sources
+    names = sources.places(kind, shape)
+    if shape == 'cover' and sources.mine(kind, 'covers'): return next((s for s in names if sources.ready(s)), names[0])
     return next((s for s in names if s in KEYED and key_for(s)), None) or next((s for s in names if s not in KEYED), names[0] if names else '')
 
 
@@ -126,6 +128,9 @@ def picture(url): return str(url or '').split('?')[0]
 
 def search(kind, term, key, source=None):
     source, found = source or SOURCES[kind][0], []
+    if source in ('igdb', 'googlebooks'):
+        import sources
+        return {'found': [], 'images': sources.images(source, kind, term)}
     if source == 'wikipedia':
         # One picture per article, so the articles themselves are the choices.
         out = []
@@ -227,13 +232,15 @@ def art_route(app, p, q, method):
             rows = ownlibs.find(source, q.get('q', [''])[0], key_for(source), own['one'])
             app.result({'found': [], 'images': [{'url': r['cover'], 'thumb': r['thumb'], 'author': '', 'name': ' · '.join(filter(None, (r['title'], r['about'])))[:150]} for r in rows if allowed(r['cover']) and allowed(r['thumb'])]}); return
         SOURCES_NOW = places
-    else: SOURCES_NOW = SOURCES[kind]
+    else:
+        import sources
+        SOURCES_NOW = (*SOURCES[kind], *sources.places(kind))
     if shape not in ('cover', 'hero', 'logo') or shape == 'logo' and kind not in ('games', 'shows'): raise ValueError('Invalid artwork request')
     source = q.get('source', [''])[0] or (source if own else default(kind, 'hero' if shape == 'logo' else shape))
     if source not in SOURCES_NOW: raise ValueError('Unknown artwork source')
     key = key_for(source)
     if p == '/api/art/status' and method == 'GET':
-        places = SOURCES[kind] if shape == 'cover' else WALLPAPERS[kind]
+        places = sources.places(kind, shape)
         app.result({'source': source, 'sources': [{'id': s, 'name': NAMES[s], 'key': s in KEYED, 'configured': s not in KEYED or bool(key_for(s))} for s in places]}); return
     if p == '/api/art/key' and method == 'DELETE' and source in KEYED: remove_key(source); app.result({'configured': False}); return
     if p == '/api/art/key' and method == 'POST': save_key(source, app.parse_body(10000).get('key', '')); app.result({'configured': True}); return
@@ -253,6 +260,6 @@ def art_route(app, p, q, method):
         app.result(search(kind, term, key, source)); return
     if p == '/api/art/images':
         page, season = q.get('page', ['0'])[0], q.get('season', [''])[0]
-        if not re.fullmatch(r'\d{1,4}', page) or not re.fullmatch(r'\d{0,3}', season) or source == 'wikipedia': raise ValueError('Invalid artwork request')
+        if not re.fullmatch(r'\d{1,4}', page) or not re.fullmatch(r'\d{0,3}', season) or source in ('wikipedia', 'igdb', 'googlebooks'): raise ValueError('Invalid artwork request')
         app.result(images(kind, q.get('id', [''])[0], shape, int(page), key, source, season)); return
     app.error('Not found', 404)

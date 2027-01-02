@@ -3,7 +3,7 @@ doesn't care how the rest is split up."""
 import json, re, threading, time
 from datetime import datetime, timezone
 
-import autobackup, gamescan, gametime, guidecovers
+import autobackup, gamescan, gametime, guidecovers, sources
 
 NEEDS = ('VERSION', 'LAUNCHER', 'PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'sharing', 'fill_started', 'steam_filler')
 _ready = {}
@@ -11,7 +11,7 @@ _ready = {}
 
 def bind(names):
     for n in NEEDS: globals()[n] = names[n]
-    autobackup.bind(names); _ready['yes'] = True
+    autobackup.bind(names); autobackup.after[:] = [sources_load]; _ready['yes'] = True
 
 
 def stored(key, usual):
@@ -224,7 +224,21 @@ def backup_route(self, part, method, q):
     self.result(autobackup.state(here)); return True
 
 
-PARTS = {'backup': backup_route, 'scan': scan_route, 'takes': takes_route, 'cover': guide_cover_route}
+# ---------------------------------------------------------------- where details and artwork come from
+def sources_load(): sources.chosen.clear(); sources.chosen.update(stored('sources', {}))
+
+
+def sources_route(self, part, method, q):
+    if part == '' and method == 'GET': self.result(sources.state()); return True
+    if method != 'POST': return False
+    d = self.parse_body(4000)
+    if part == 'set': store('sources', sources.set_order(d.get('kind'), d.get('what'), d.get('names')))
+    elif part == 'normal': store('sources', {}); sources_load()
+    else: return False
+    self.result(sources.state()); return True
+
+
+PARTS = {'sources': sources_route, 'backup': backup_route, 'scan': scan_route, 'takes': takes_route, 'cover': guide_cover_route}
 
 
 class MoreRoutes:
