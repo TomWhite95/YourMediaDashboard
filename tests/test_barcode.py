@@ -59,7 +59,22 @@ class Scanning(unittest.TestCase):
         for n in (2, 4): got = self.d.api('/more/code/add', {'kind': lib, 'code': f'761941341927 {n:03}21', 'hit': self.look(lib, f'761941341927 {n:03}21')['hits'][0], 'status': ''})
         self.assertEqual(got['run'], 'You have 3 of Night Owl, 1 to 4, missing 3.'); self.assertEqual(got['item']['attrs']['series_number'], '4')
         self.assertEqual([h['title'] for h in self.look(lib, C.check('07447031009') + ' 06')['hits']], ['Old Tales #99', 'Older Tales #99'])   # an old code that several share
-        self.assertEqual(self.d.api('/more/code/comics-off', {})['with'], 'metron'); self.assertEqual(self.d.api('/more/code/comics-off', {})['with'], '')
+        # who is asked: the one you choose, or the other one just this once. It always says who it was
+        new = '761941341927 00721'; self.assertEqual(self.look(lib, new)['by'], 'VerseDB'); self.assertEqual(self.look(lib, new)['ask'], [{'id': 'metron', 'name': 'Metron'}]); self.assertEqual(self.d.api('/more/code/look', {'kind': lib, 'code': new, 'who': 'metron'})['by'], 'Metron')
+        self.assertEqual(self.d.api('/more/code/comics-from', {'who': 'metron'})['with'], 'metron'); self.assertEqual(self.look(lib, new)['by'], 'Metron'); self.assertEqual(self.d.api('/more/code/comics-off', {'who': 'metron'})['with'], 'versedb'); self.assertEqual(self.d.api('/more/code/comics-off', {'who': 'versedb'})['with'], '')
+
+    def test_never_something_else_entirely(self):
+        lib = self.library('comics'); asked = len(C.ASKED); add = lambda code, title: self.d.api('/more/code/add', {'kind': lib, 'code': code, 'hit': {'title': title, 'attrs': {}}, 'status': ''})['item']
+        r = self.look(lib, HEAT + ' 00311'); self.assertEqual((r['hits'], r['alone'], r['by']), ([], True, '')); self.assertEqual(len(C.ASKED), asked)   # the shop list knows this code, as a film. It isn't even asked
+        for kind in ('books', 'movies'): r = self.look(kind, HEAT + ' 00311'); self.assertEqual((r['note'], r['hits']), ('comic', []))
+        # a wrong match can be forgotten, and what it said about the rest of the series goes too
+        code = '036000291452 00111'; i = add(code, 'Wrong Series'); self.assertEqual(self.look(lib, '036000291452 00211')['hits'][0]['title'], 'Wrong Series #2'); self.d.api('/more/code/forget', {'kind': lib, 'code': code}); self.assertEqual(self.look(lib, code)['hits'], []); self.assertEqual(self.look(lib, '036000291452 00211')['hits'], [])
+        self.assertTrue(any(x['id'] == i['id'] for x in self.d.api('/items')['items']))   # but not what's in the library
+        # so does one that's deleted, and a title that was put right counts
+        i = add(code, 'Wrong Again'); self.d.api(f"/items/{i['id']}", method='DELETE'); self.assertEqual(self.look(lib, '036000291452 00211')['hits'], []); i = add(code, 'Nite Owl'); self.d.api(f"/items/{i['id']}", {'title': 'Night Owl #1', 'attrs': {**i['attrs'], 'series': 'Night Owl'}}, 'PATCH')
+        self.assertEqual(self.look(lib, code)['hits'][0]['title'], 'Night Owl #1'); self.assertEqual(self.look(lib, '036000291452 00211')['hits'][0]['title'], 'Night Owl #2')
+        # two digits can be a month or a week, so they're no number
+        uk = C.check('977026000000'); i = add(uk + ' 05', 'Weekly Thrills #2310'); self.assertEqual((i['title'], i['attrs']['series']), ('Weekly Thrills #2310', 'Weekly Thrills')); r = self.look(lib, uk + ' 06'); self.assertEqual((r['hits'], r['series']), ([], 'Weekly Thrills')); self.assertEqual(add(uk + ' 06', 'Weekly Thrills')['title'], 'Weekly Thrills')
 
     def test_records(self):
         lib = self.library('music'); r = self.look(lib, '5012345678900'); self.assertEqual((r['hits'][0]['title'], r['hits'][0]['attrs']['platform'], r['hits'][0]['attrs']['length']), ('Loud Songs', 'CD', '11'))

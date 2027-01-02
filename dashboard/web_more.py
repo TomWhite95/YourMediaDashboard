@@ -267,31 +267,29 @@ def own_of(kind): return next((l for l in PROFILE.get()['own'] if l['id'] == kin
 def is_comics(lib): return bool(lib) and (lib.get('preset') == 'comics' or 'comic' in (lib['name'] + lib.get('one', '')).lower())
 
 
-def code_look(kind, text):
-    """What a code is, in this library: {'code', 'small', 'have': [titles], 'hits': […], 'note'}."""
-    lib = own_of(kind); code, small = barcode.parts(text); source = lib['source'] if lib else ''; books = kind == 'books' or source == 'openlibrary' or is_comics(lib); out = {'code': code, 'small': small, 'have': [], 'hits': [], 'note': '', 'called': ''}
+def code_look(kind, text, ask=''):
+    """What a code is, in this library: {'code', 'small', 'have': [titles], 'hits': […], 'note', 'by': who said it}."""
+    lib = own_of(kind); code, small = barcode.parts(text); source = lib['source'] if lib else ''; comics = is_comics(lib); books = kind == 'books' or source == 'openlibrary' or comics; out = {'code': code, 'small': small, 'have': [], 'hits': [], 'note': '', 'called': '', 'by': ''}
     with LOCK, db() as c:
-        code_table(c); rows = c.execute('SELECT b.item_id,b.hit,i.title FROM barcodes b LEFT JOIN items i ON i.id=b.item_id WHERE b.code=? AND b.small=? AND b.kind=?', (code, small, kind)).fetchall()
-        for r in rows:
-            if r['title'] is not None: out['have'].append({'id': r['item_id'], 'title': r['title']})
-            out['hits'].append({**json.loads(r['hit']), 'known': True})
+        code_table(c); rows = c.execute('SELECT b.item_id,b.hit,i.title FROM barcodes b JOIN items i ON i.id=b.item_id WHERE b.code=? AND b.small=? AND b.kind=?', (code, small, kind)).fetchall()   # one you deleted is forgotten too
+        for r in rows if not ask else ():
+            out['have'].append({'id': r['item_id'], 'title': r['title']}); out['hits'].append({**json.loads(r['hit']), 'title': r['title'], 'known': True})
     if out['hits']: return out
-    if code.startswith(('978', '979')) and books: out['hits'] = barcode.isbn(code)
-    elif is_comics(lib):
+    isbn = code.startswith(('978', '979'))
+    if not comics and not isbn and (len(small) == 5 or small and kind == 'books'): out['note'] = 'comic'; return out   # a comic or a magazine: looked up as anything else, it's always something wrong
+    if isbn and books: out['hits'] = barcode.isbn(code); out['by'] = 'Open Library'
+    elif comics:
         if not small: out['note'] = 'small'; return out
-        out['hits'] = barcode.comic(code, small); out['alone'] = not barcode.connected()
-        if not out['hits']:   # the long half is the same for a whole series, so one that was named before names the rest
-            with db() as c: before = [json.loads(r['hit']).get('attrs', {}).get('series') for r in c.execute('SELECT hit FROM barcodes WHERE code=? AND kind=? ORDER BY item_id DESC', (code, kind))]
+        who = barcode.connected(ask or setting('comics_from') or ''); out['ask'] = [{'id': k, 'name': barcode.COMICS[k]} for k in barcode.signed() if k != who]; out['alone'] = not who
+        if who: out['by'] = barcode.COMICS[who]; out['hits'] = barcode.comic(code, small, who)
+        if not out['hits']:   # the long half is the same for a whole series, so one that was named before names the rest. A shop's list of products is never asked: it's often something else entirely
+            with db() as c: before = [json.loads(r['attrs'] or '{}').get('series') or json.loads(r['hit']).get('attrs', {}).get('series') for r in c.execute('SELECT b.hit,i.attrs FROM barcodes b JOIN items i ON i.id=b.item_id WHERE b.code=? AND b.kind=? ORDER BY b.item_id DESC', (code, kind))]
             series = next(filter(None, before), '')
-            if series: out['hits'] = [barcode.next_issue(small, series, 'From the same series as one you have')]
-            else:
-                try: name = barcode.tidy(barcode.called(code))
-                except ValueError: name = ''
-                name = re.sub(r'\s*#\s*\d+.*$', '', name)
-                if name: out['hits'] = [barcode.next_issue(small, name, 'The name a shop gave it')]
-    elif source == 'musicbrainz': out['hits'] = barcode.record(code)
+            if series and barcode.issue_of(small): out['hits'] = [barcode.next_issue(small, series, 'From the same series as one you have')]; out['by'] = 'your own comics'
+            elif series: out['series'] = series
+    elif source == 'musicbrainz': out['hits'] = barcode.record(code); out['by'] = 'MusicBrainz'
     else:
-        name = out['called'] = barcode.called(code); clean = barcode.tidy(name)
+        name = out['called'] = barcode.called(code); clean = barcode.tidy(name); out['by'] = 'UPCitemdb, a list from shops' if name else ''
         if name and source in services.ALL:
             q = barcode.set_number(name) or clean; key = artwork.key_for(source)
             if services.ALL[source].get('key') and not key: raise ValueError(f'Add your free {services.ALL[source]["name"]} key to this library first.')
@@ -315,7 +313,7 @@ def code_add(kind, text, hit, status):
     if not title: raise ValueError('Give it a name first.')
     got = {k: str(v)[:300] for k, v in (hit.get('attrs') or {}).items() if isinstance(k, str) and isinstance(v, (str, int, float))} if isinstance(hit.get('attrs'), dict) else {}
     if is_comics(lib) and small and not hit.get('attrs'):   # typed by hand: the small half says which issue
-        series = re.sub(r'\s*#\s*[\w./-]+\s*$', '', title); n = (re.search(r'#\s*([\w./-]+)\s*$', title) or [0, barcode.issue_of(small)])[1]; title = f'{series} #{n}'; got = {'series': series, 'series_number': n}
+        series = re.sub(r'\s*#\s*[\w./-]+\s*$', '', title); n = (re.search(r'#\s*([\w./-]+)\s*$', title) or [0, barcode.issue_of(small)])[1]; title = f'{series} #{n}' if n else series; got = {'series': series, **({'series_number': n} if n else {})}
     if lib: got = ownlibs.fitted(lib, got)
     cover = None; url = str(hit.get('cover') or '')
     if url and artwork.allowed(url):
@@ -330,15 +328,23 @@ def code_add(kind, text, hit, status):
     return {'item': item_json(row), 'run': barcode.run_of(titles, title) if titles else ''}
 
 
+def code_state(): return {'with': barcode.connected(setting('comics_from') or ''), 'signed': [{'id': k, 'name': barcode.COMICS[k]} for k in barcode.signed()], 'comics': [l['id'] for l in PROFILE.get()['own'] if is_comics(l)]}
+
+
 def code_route(self, part, method, q):
-    if part == '' and method == 'GET': self.result({'with': barcode.connected(), 'comics': [l['id'] for l in PROFILE.get()['own'] if is_comics(l)]}); return True
+    if part == '' and method == 'GET': self.result(code_state()); return True
     if method != 'POST': return False
-    d = self.parse_body(20000); kind = d.get('kind')
-    if part == 'metron': barcode.metron_connect(d.get('user'), d.get('secret')); self.result({'with': barcode.connected()}); return True
-    if part == 'versedb': barcode.versedb_connect(d.get('token')); self.result({'with': barcode.connected()}); return True
-    if part == 'comics-off': barcode.vault.put(barcode.connected() or 'metron', None); self.result({'with': barcode.connected()}); return True
+    d = self.parse_body(20000); kind = d.get('kind'); who = d.get('who') if d.get('who') in barcode.COMICS else ''
+    if part == 'metron': barcode.metron_connect(d.get('user'), d.get('secret')); set_setting('comics_from', 'metron'); self.result(code_state()); return True
+    if part == 'versedb': barcode.versedb_connect(d.get('token')); set_setting('comics_from', 'versedb'); self.result(code_state()); return True
+    if part == 'comics-off' and who: barcode.vault.put(who, None); self.result(code_state()); return True
+    if part == 'comics-from' and who: set_setting('comics_from', who); self.result(code_state()); return True
     if not known_type(kind): raise ValueError('Choose a library first.')
-    if part == 'look': self.result(code_look(kind, d.get('code'))); return True
+    if part == 'look': self.result(code_look(kind, d.get('code'), who)); return True
+    if part == 'forget':
+        code, small = barcode.parts(d.get('code'))
+        with LOCK, db() as c: code_table(c); c.execute('DELETE FROM barcodes WHERE kind=? AND code=?' + ('' if is_comics(own_of(kind)) else ' AND small=?'), (kind, code) if is_comics(own_of(kind)) else (kind, code, small))   # of a comic, what it said about the series goes too
+        self.result({'ok': True}); return True
     if part == 'add' and isinstance(d.get('hit'), dict): self.result(code_add(kind, d.get('code'), d['hit'], d.get('status'))); return True
     return False
 
