@@ -289,7 +289,7 @@ def code_look(kind, text):
             out['hits'] = services.find(services.ALL[source], q, key)[:6]
         elif clean and lib and source not in ('', 'none', 'steamgriddb'): out['hits'] = ownlibs.find(source, clean, artwork.key_for(source), lib.get('one', ''))[:6]
         elif clean and not lib:
-            try: out['hits'] = [{'id': h['id'], 'title': h['title'], 'about': h.get('about', ''), 'attrs': {}, 'cover': '', 'thumb': ''} for h in several.lookup.search(kind, clean)[:5]]
+            try: out['hits'] = [{'id': h['id'], 'title': h['title'], 'about': h.get('about', ''), 'attrs': {}, 'cover': '', 'thumb': ''} for h in barcode.nearest(name, clean, several.lookup.search(kind, clean))[:5]]
             except ValueError: pass  # the name is something already
         if clean and not out['hits']: out['hits'] = [{'id': '', 'title': clean, 'about': 'The name a shop gave it', 'attrs': {}, 'cover': '', 'thumb': ''}]
     for h in out['hits']: out['have'] += [x for x in code_same(kind, h['title'], lib, h) if x not in out['have']]

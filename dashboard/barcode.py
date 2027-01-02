@@ -120,5 +120,12 @@ def called(code):
     d = web('https://api.upcitemdb.com/prod/trial/lookup?' + urlencode({'upc': code.removeprefix('0') if code[0] == '0' else code}), 'UPCitemdb', 2, missing=True); rows = [i for i in d.get('items') or [] if isinstance(i, dict) and i.get('title')]; return str(rows[0]['title'])[:300] if rows else ''
 
 
+def nearest(name, clean, hits):
+    """The same name first, and of those the one from the year on the box. "Heat" isn't "The Heat"."""
+    plain = lambda t: re.sub(r'\W+', ' ', re.sub(r'\s*\([^)]*\)\s*$', '', str(t or ''))).strip().casefold(); year = re.search(r'(?<!\d)(?:19|20)\d\d(?!\d)', name); year = year.group(0) if year else None; want = plain(clean)
+    same = lambda h: plain(h.get('title')) == want; out = sorted(hits, key=lambda h: (not same(h), not (year and year in f"{h.get('title')} {h.get('about')}")))   # the rest keeps its order
+    return out if not out or same(out[0]) else [{'id': '', 'title': clean, 'about': 'The name a shop gave it'}, *out]
+
+
 def set_number(name):
     m = re.search(r'(?<!\d)(\d{4,6})(?!\d)', re.sub(r'\b\d+\s*(?:pcs|pieces?|teile)\b', '', name, flags=re.I)); return m.group(1) if m else ''

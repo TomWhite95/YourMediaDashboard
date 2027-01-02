@@ -39,8 +39,13 @@ class Scanning(unittest.TestCase):
         again = self.look('books', '0306406152'); self.assertEqual(again['have'][0]['title'], 'A Paper Book'); self.assertTrue(again['hits'][0]['known']); self.assertEqual(len(C.ASKED), n)   # known here, so nobody was asked
 
     def test_a_film_and_one_nobody_knows(self):
-        r = self.look('movies', HEAT); self.assertEqual(r['called'], 'Heat [Blu-ray] [1995] Region Free'); self.assertEqual(r['hits'][0]['title'], 'Heat'); odd = C.check('501234500000'); self.assertEqual(self.look('movies', odd)['hits'], [])
+        r = self.look('movies', HEAT); self.assertEqual(r['called'], 'Heat [Blu-ray] [1995] Region Free'); self.assertEqual(r['hits'][0]['title'].split(' (')[0], 'Heat'); odd = C.check('501234500000'); self.assertEqual(self.look('movies', odd)['hits'], [])
         self.d.api('/more/code/add', {'kind': 'movies', 'code': odd, 'hit': {'title': 'Home Video'}, 'status': ''}); self.assertEqual(self.look('movies', odd)['hits'][0]['title'], 'Home Video')
+
+    def test_the_film_on_the_box(self):
+        found = [{'id': 1, 'title': 'The Heat (film)', 'about': '2013 film'}, {'id': 2, 'title': 'Heat (1986 film)', 'about': ''}, {'id': 3, 'title': 'Heat (1995 film)', 'about': ''}]
+        order = lambda name, rows: [h['title'] for h in C.nearest(name, C.tidy(name), rows)]; self.assertEqual(order('Heat [Blu-ray] [1995] Region Free', found), ['Heat (1995 film)', 'Heat (1986 film)', 'The Heat (film)'])
+        self.assertEqual(order('Heat [Blu-ray]', found[:1]), ['Heat', 'The Heat (film)']); self.assertEqual(order('Heat', []), [])
 
     def test_comics_need_both_halves(self):
         lib = self.library('comics'); self.assertIn(lib, self.d.api('/more/code')['comics']); self.assertEqual(self.look(lib, '761941341927')['note'], 'small')
