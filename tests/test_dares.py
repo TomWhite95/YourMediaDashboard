@@ -86,7 +86,7 @@ class InTheDashboard(unittest.TestCase):
     def tearDownClass(cls): cls.d.close()
 
     def add(self, title, **attrs): return self.d.api('/items', {'type': 'games', 'title': title, 'attrs': {'status': 'In-Progress', **attrs}})['item']['id']
-    def guide(self, item, raw=None): return self.d.api(f'/items/{item}/walkthrough', {'filename': 'x-tracker.html', 'data': base64.b64encode(raw or (T.APP.parent / 'samples' / 'shadow-of-mordor-tracker.html').read_bytes()).decode()})
+    def guide(self, item, raw=None): return self.d.api(f'/items/{item}/walkthrough', {'filename': 'x-tracker.html', 'data': base64.b64encode(raw or (T.APP.parent / 'samples' / 'lego-star-wars-tracker.html').read_bytes()).decode()})
     def done(self, item, n): return self.d.api(f'/items/{item}/guide-progress', {'storage': {'x': '1'}, 'progress': {'mode': 'game', 'core': {'done': n, 'total': 107}, 'optional': None, 'episodes': None, 'core_pct': n, 'gamerscore': {'earned': n, 'total': 1000}, 'achievements': []}})
 
     def test_a_deal_play_and_answer(self):
