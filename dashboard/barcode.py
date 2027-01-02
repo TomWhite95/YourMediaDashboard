@@ -92,21 +92,30 @@ def versedb_connect(token):
     web('https://versedb.com/api/v1/lookup/upc/00000000000000000', 'VerseDB', 1, {'Authorization': 'Bearer ' + token}, missing=True); vault.put('versedb', {'token': token})
 
 
-def connected(): return 'versedb' if vault.get('versedb').get('token') else 'metron' if vault.get('metron').get('user') else ''
+COMICS = {'versedb': 'VerseDB', 'metron': 'Metron'}
+
+
+def signed():
+    """The comics databases that are connected, in the order they're asked."""
+    return [k for k, field in (('versedb', 'token'), ('metron', 'user')) if vault.get(k).get(field)]
+
+
+def connected(pick=''):
+    have = signed(); return pick if pick in have else have[0] if have else ''
 
 
 def issue_of(small):
-    """The number in the small half: 00121 is issue 1."""
-    return str(int(small[:3] if len(small) == 5 else small)) if small else ''
+    """The number in the small half: 00121 is issue 1. One of two digits is left alone: it can be a month or a week."""
+    return str(int(small[:3])) if len(small) == 5 else ''
 
 
 def issue(ident, series, number, about, year, cover, thumb=''):
     return ownlibs.row(ident, f'{series} #{number}' if series and number else series, ' · '.join(filter(None, about)), {'series': series, 'series_number': number, 'year': year}, cover, thumb or cover)
 
 
-def comic(code, small):
-    """What the comics database that's connected says. None is: then nobody is asked."""
-    who = connected(); out = []; text = lambda v: str(v or '')
+def comic(code, small, who):
+    """What a comics database that's connected says."""
+    out = []; text = lambda v: str(v or '')
     if who == 'versedb':
         d = web(f'https://versedb.com/api/v1/lookup/upc/{code.removeprefix("0")}{small}', 'VerseDB', 1, {'Authorization': 'Bearer ' + vault.get('versedb')['token']}, missing=True, many=True); one = d.get('data')
         if isinstance(one, dict):
