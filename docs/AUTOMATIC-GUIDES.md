@@ -17,10 +17,10 @@ This isn't a mark for how well a guide works. **Hardly** only means that nobody 
 
 | | What it means |
 |---|---|
-| 🟢 **Fully finished** | Somebody played to 100% with it, and everything it should tick was ticked |
-| 🟡 **Mostly** | The main story was played to the end with it, but not everything else |
-| 🟠 **Partly** | It read a real save correctly, partway through the game |
-| 🔴 **Hardly** | It's new, so it's only been tried at the start of the game, or with made-up saves |
+| 🟢 **Fully finished** | Played to 100%, and everything it should tick was ticked |
+| 🟢 **Mostly** | Played to the end, and I'm confident in the rest |
+| 🟡 **Partly** | Working with a real save so far, but still partway through the game |
+| 🔵 **Hardly** | It's new, so it's only been tried at the start of the game, or with made-up saves. That doesn't mean anything is wrong with it |
 
 ## For whoever adds one
 
@@ -71,7 +71,7 @@ Then, for an automatic guide:
 
 | | |
 |---|---|
-| **Tested** | 🟠 Partly |
+| **Tested** | 🟡 Partly |
 | **What was tested** | The main story, up to chapter 8 |
 | **Not tested yet** | The DLC, and playing to 100% |
 | **Exact version** | Steam, Game of the Year Edition, version 1.2.3. That's the current build as of 29/12/2026 |
@@ -96,4 +96,4 @@ For **Still by hand**, say what's left in a few words. Don't count the ticks or 
 
 For the exact version, give the store, the edition and the version number. The number is usually on the game's title screen. If it isn't, right-click the game's `.exe` and look under **Properties → Details**.
 
-If the game gets an update, change **Tested** to 🔴 **Hardly** until somebody has tried it again.
+If the game gets an update, change **Tested** to 🔵 **Hardly** until somebody has tried it again.
