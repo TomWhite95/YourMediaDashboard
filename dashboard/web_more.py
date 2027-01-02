@@ -3,15 +3,15 @@ doesn't care how the rest is split up."""
 import json, re, threading, time
 from datetime import datetime, timezone
 
-import gamescan, gametime, guidecovers
+import autobackup, gamescan, gametime, guidecovers
 
-NEEDS = ('PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'sharing', 'fill_started', 'steam_filler')
+NEEDS = ('VERSION', 'LAUNCHER', 'PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'sharing', 'fill_started', 'steam_filler')
 _ready = {}
 
 
 def bind(names):
     for n in NEEDS: globals()[n] = names[n]
-    _ready['yes'] = True
+    autobackup.bind(names); _ready['yes'] = True
 
 
 def stored(key, usual):
@@ -192,7 +192,39 @@ def takes_route(self, part, method, q):
     return False
 
 
-PARTS = {'scan': scan_route, 'takes': takes_route, 'cover': guide_cover_route}
+# ---------------------------------------------------------------- backups that make themselves
+def backup_route(self, part, method, q):
+    here = self.at_this_pc()
+    if part == '' and method == 'GET': self.result(autobackup.state(here)); return True
+    if part == 'list' and method == 'GET': self.result({'files': autobackup.listed() if here else []}); return True
+    if method != 'POST': return False
+    if not here: raise ValueError('Do this on the PC your dashboard is installed on.')
+    d = self.parse_body(8000); where, name = d.get('where'), d.get('name')
+    if part == 'set':
+        more = {}
+        if 'folder' in d: more['folder'] = str(autobackup.good_folder(d['folder'])) if d['folder'] else ''; more['made'] = [] if more['folder'] != autobackup.kept()['folder'] else autobackup.kept()['made']
+        if d.get('every') in autobackup.EVERY: more['every'] = d['every']
+        for k, most in (('days', 30), ('weeks', 26)):
+            if type(d.get(k)) is int and 1 <= d[k] <= most: more[k] = d[k]
+        if type(d.get('on')) is bool: more['on'] = d['on']
+        kept = {**autobackup.kept(), **more}
+        if kept['on'] and not kept['folder'] and not kept['web']: raise ValueError('Choose where backups go first.')
+        autobackup.keep(**more)
+    elif part == 'web': autobackup.web_connect(d.get('url'), d.get('user'), d.get('secret')); autobackup.keep(web=True, on=True, failed=None)
+    elif part == 'web-off': autobackup.vault.put('webdav', None); k = autobackup.kept(); autobackup.keep(web=False, made_web=[], on=k['on'] and bool(k['folder']))
+    elif part == 'run': self.result({**autobackup.run(True), **autobackup.state(here)}); return True
+    elif part == 'choose':
+        path = LAUNCHER.ask_file('Choose a backup of this dashboard')
+        if not path: self.result({'closed': True}); return True
+        autobackup.now_['chosen'] = path; self.result({'name': path.replace('\\', '/').rsplit('/', 1)[-1], **autobackup.look('file', '')}); return True
+    elif part == 'look': self.result(autobackup.look(where, name)); return True
+    elif part == 'restore': self.result(autobackup.put_back(where, name, VERSION)); return True
+    elif part == 'undo': self.result(autobackup.put_back('before', '', VERSION, False)); return True
+    else: return False
+    self.result(autobackup.state(here)); return True
+
+
+PARTS = {'backup': backup_route, 'scan': scan_route, 'takes': takes_route, 'cover': guide_cover_route}
 
 
 class MoreRoutes:
