@@ -10,7 +10,8 @@ function showThings(){
 }
 const showQuotes=()=>{try{return localStorage.getItem('show-quotes')==='1'}catch{return false}},showShort=()=>{try{return localStorage.getItem('show-short')==='1'}catch{return false}};
 let showModules=null,showNow=null;
-const showLoad=()=>showModules||=Promise.all([import('/static/show/player.js'),import('/static/show/scenes.js'),import('/static/show/story.js')]).then(([p,s,t])=>({...p,...s,...t})).catch(x=>{showModules=null;throw x});
+const showCss=()=>{if(document.getElementById('show-css'))return;const l=document.createElement('link');l.id='show-css';l.rel='stylesheet';l.href='/static/show/show.css';document.head.append(l)};
+const showLoad=()=>(showCss(),showModules||=Promise.all([import('/static/show/player.js'),import('/static/show/scenes.js'),import('/static/show/story.js')]).then(([p,s,t])=>({...p,...s,...t})).catch(x=>{showModules=null;throw x}));
 async function showPlay(period,b){
  await busyButton(b,async()=>{
   const S=await showLoad().catch(()=>{throw Error('The show could not be loaded. Reload the page and try again.')}),own=TYPES().filter(isOwn);if(feature('achievements')&&!state.achievements)state.achievements=await api('/achievements').catch(()=>null);
@@ -34,5 +35,5 @@ function showChoices(){
  return `<div class="make-actions" style="margin:0 0 16px"><button type="button" class="button button-outline" data-show="?">${mark('dice')} Surprise me</button></div><div class="show-years">${p.slice(0,12).map(y=>`<button type="button" class="show-ticket" data-show="${y.y}"><b>${y.y}</b><span>The full show<br>${fmt(y.n)} finished${y.y===localDate().slice(0,4)?' so far':''}</span></button>`).join('')}</div>${p.slice(0,12).map((y,n)=>y.months.length?`<details ${n?'':'open'}><summary><b>Months of ${y.y}</b></summary><div class="show-months">${y.months.map(m=>`<button type="button" data-show="${m.m}"><b>${MONTH_WORDS[+m.m.slice(5)-1]}</b><span>${fmt(m.n)} finished</span></button>`).join('')}</div></details>`:'').join('')}`;
 }
 // On the Yearly rewind page, above the numbers.
-const rewindPlay=(y,n)=>n?`<div class="rewind-play"><div><b>Watch ${H(y)} back</b><p>An animated show, made out of what you finished. With music.</p></div><div class="make-actions" style="margin:0"><button type="button" class="button button-primary" data-show-now="${H(y)}">▶ Play the show</button><button type="button" class="button button-outline" data-to="spotlight">Pick a month</button></div></div>`:'';
+const rewindPlay=(y,n)=>n?(showCss(),`<div class="rewind-play"><div><b>Watch ${H(y)} back</b><p>An animated show, made out of what you finished. With music.</p></div><div class="make-actions" style="margin:0"><button type="button" class="button button-primary" data-show-now="${H(y)}">▶ Play the show</button><button type="button" class="button button-outline" data-to="spotlight">Pick a month</button></div></div>`):'';
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-show-now]');if(b)showPlay(b.dataset.showNow,b)});
