@@ -42,6 +42,14 @@ class Reading(unittest.TestCase):
                 if r['secret']: self.assertFalse(r['desc'] and r['desc'] == shown['desc'] and r['title'] == shown['title'], (file.name, r['title']))
             section = g.rows[0]['section']; got = R.count(g, [r['id'] for r in g.rows if r['section'] == section]); self.assertLessEqual(got['count'], len(g.rows) - 1); self.assertTrue(not got['count'] or got['total'] == 1000, file.name)
 
+    def test_stars_stay_stars(self):
+        """10 Second Ninja reads one, two and three stars from a scrambled save, each with a rule made of several places. A changed copy waits for the same ones."""
+        g = R.Guide((ROOT / 'guides/10-second-ninja-tracker.html').read_bytes()); self.assertTrue(R.show(g)['rows']); was = g.slot['links']
+        made = R.Guide(R.build(g, [g.rows[0]['id']])['html'].encode()).slot['links']; seen = set()
+        for r, a in zip(g.rows, g.list):
+            for n, p in enumerate(r['parts']): self.assertEqual(made[f'{r["id"]}/{n}'], was[p['id'] + {1: '', 2: '-2', 3: '-3'}[a['min']]], r['desc']); seen.add(a['min'])
+        self.assertEqual(seen, {1, 2, 3}); self.assertEqual({i: r for i, r in made.items() if i in was}, {i: r for i, r in was.items() if '-ach-' in i})
+
     def test_the_first_example(self):
         """That LEGO Star Wars guide is cool, but I'm not collecting all the minikits."""
         g = R.Guide(LEGO); whole = R.count(g, []); self.assertEqual((whole['count'], whole['total'], whole['auto'], whole['gone']), (265, 1000, 258, [])); self.assertEqual(whole['points'], {r['id']: r['points'] for r in g.rows})  # nothing left out: it's the same guide

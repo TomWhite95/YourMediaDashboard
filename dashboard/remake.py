@@ -155,7 +155,11 @@ class Guide:
         label = self.label((self.box.get('labels') or {}).get(a['id']) if isinstance(self.box.get('labels'), dict) else '') or next((x for k in ('label', 'tier', 'rule', 'kind', 'type', 'fam') if (x := self.label(a.get(k)))), '') or (next(iter(own)) if len(own := {p.get('label', '') for p in known}) == 1 and known else '')
         notes = list(dict.fromkeys(p['note'] for p in known if p.get('note'))); api = self.api.get(a['id']) or ''
         return {'id': a['id'], 'title': line(a['title'], 90), 'desc': line(a.get('desc') or a.get('description') or '', 180), 'points': a['points'], 'toast': line(a.get('toast') or '', 600), 'section': self.section_of(a), 'label': label, 'secret': secret, 'safe': {'title': title[:90] or 'Secret achievement', 'desc': about[:180] or 'Keep playing to find out.'} if secret else None,
-                'made': ids, 'least': least, 'level': level, 'parts': parts if least and 1 < len(ids) <= 200 and all(p['name'] for p in parts) else [], 'missable': a.get('missable') is True or any(p.get('miss') for p in known) and len(known) == 1, 'note': notes[0] if len(notes) == 1 and len(ids) == 1 else '', 'api': api, 'n': n}
+                'made': ids, 'least': least, 'level': level, 'tier': self.tier_of(a, ids), 'parts': parts if least and 1 < len(ids) <= 200 and all(p['name'] for p in parts) else [], 'missable': a.get('missable') is True or any(p.get('miss') for p in known) and len(known) == 1, 'note': notes[0] if len(notes) == 1 and len(ids) == 1 else '', 'api': api, 'n': n}
+
+    def tier_of(self, a, ids):
+        """Two stars on every level: the save has a rule of its own for that, next to the one for finishing it ("level-1-2" next to "level-1")."""
+        n = a.get('min'); return n if type(n) is int and n > 1 and ids and all(f'{i}-{n}' in self.links for i in ids) else 0
 
     def section_of(self, a): return next((line(a[k], 80) for k in ('section', 'cat', 'category', 'ch', 'chapter', 'group', 'view') if isinstance(a.get(k), str) and a[k].strip()), '')
 
@@ -188,14 +192,16 @@ class Guide:
         ok = lambda rule: rule is not None and play.could(play.rule(rule, self.facts['facts']), placed)
         if ok(mine): return mine
         if not r['made'] or not self.facts: return None
-        each = [self.part_rule(i, r['level']) for i in r['made']]
+        each = [self.part_rule(i, r['level'], r['tier']) for i in r['made']]
         if r['least'] is None: return None
         if len(each) == 1: return each[0] if ok(each[0]) else None
-        flat = [x if isinstance(x, str) else x['fact'] for x in each if ok(x) or isinstance(x, str)]; levels = {x['least'] if isinstance(x, dict) and 'fact' in x else 1 for x in each if x is not None}
-        if sum(map(ok, each)) < r['least'] or len(levels) > 1 or any(isinstance(x, dict) and 'fact' not in x for x in each): return None
+        if any(x is not None and not isinstance(x, str) and not (isinstance(x, dict) and 'fact' in x) for x in each): return None  # a part that waits for several facts: a rule can't hold another one
+        flat = [x if isinstance(x, str) else x['fact'] for x in each if ok(x) or isinstance(x, str)]; levels = {x['least'] if isinstance(x, dict) else 1 for x in each if x is not None}
+        if sum(map(ok, each)) < r['least'] or len(levels) > 1: return None
         return {'some': flat, 'least': r['least'], **({'level': max(levels)} if max(levels) > 1 else {})} if len(set(flat)) == len(flat) >= r['least'] else None
 
-    def part_rule(self, i, level=0):
+    def part_rule(self, i, level=0, tier=0):
+        if tier: return self.links[f'{i}-{tier}']
         rule = self.links.get(i)
         if rule is None and base(i) in self.links and (m := re.search(r'[@:](\d+)$', i)): rule, level = self.links[base(i)], int(m.group(1))
         if isinstance(rule, str) and level > 1: return {'fact': rule, 'least': level}
@@ -261,7 +267,7 @@ def links_of(g, rows):
             continue
         if rule := g.ticks(r): out[r['id']] = rule
         for n, p in enumerate(r['parts']):
-            rule = g.part_rule(p['id'], r['level'])
+            rule = g.part_rule(p['id'], r['level'], r['tier'])
             if rule is not None and play.could(play.rule(rule, g.facts['facts']), placed): out[f'{r["id"]}/{n}'] = rule
     return out
 
