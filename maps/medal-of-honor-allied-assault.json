@@ -36,6 +36,52 @@
      "match": "part"
     }
    }
+  },
+  {
+   "file": "maintt/configs/unnamedsoldier.cfg",
+   "format": "text",
+   "read": {
+    "one": {
+     "at": [],
+     "values": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "file": "maintt/save/unnamedsoldier/*.ssv",
+   "format": "lines",
+   "all": true,
+   "read": {
+    "line": {
+     "match": "part"
+    }
+   }
+  },
+  {
+   "file": "mainta/configs/unnamedsoldier.cfg",
+   "format": "text",
+   "read": {
+    "one": {
+     "at": [],
+     "values": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "file": "mainta/save/unnamedsoldier/*.ssv",
+   "format": "lines",
+   "all": true,
+   "read": {
+    "line": {
+     "match": "part"
+    }
+   }
   }
  ],
  "facts": {
@@ -92,7 +138,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 1, Level 1: Objective 1",
     "Mission 1, Level 1: Objective 2",
@@ -151,7 +197,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 1, Level 2: Objective 1",
     "Mission 1, Level 2: Objective 2",
@@ -211,7 +257,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 1, Level 3: Objective 1",
     "Mission 1, Level 3: Objective 2",
@@ -270,7 +316,7 @@
      ]
     ]
    ],
-   "sure": "taken"
+   "sure": "twice"
   },
   "story/mission-1-level-4-objective-2": {
    "name": "Mission 1, Level 4: Objective 2",
@@ -321,7 +367,7 @@
      ]
     ]
    ],
-   "sure": "taken"
+   "sure": "twice"
   },
   "story/complete-mission-1": {
    "name": "Complete Mission 1",
@@ -371,7 +417,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 1, Level 4: Objective 3",
     "Mission 1, Level 4: Objective 4",
@@ -426,7 +472,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 2, Level 1: Objective 1",
     "Mission 2, Level 1: Objective 2",
@@ -479,7 +525,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 2, Level 2: Objective 2",
     "Mission 2, Level 2: Objective 3"
@@ -529,7 +575,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Complete a Key Objective in Mission 2, Level 2"
    ]
@@ -577,7 +623,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 2, Level 2: Objective 5"
    ]
@@ -624,7 +670,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 2, Level 3: Objective 1",
     "Mission 2, Level 3: Objective 2",
@@ -672,7 +718,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 3, Level 1: Objective 2",
     "Mission 3, Level 1: Objective 3",
@@ -718,7 +764,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 3, Level 1: Objective 4",
     "Mission 3, Level 1: Objective 5"
@@ -762,7 +808,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 3, Level 2: Objective 1",
     "Mission 3, Level 2: Objective 2",
@@ -809,7 +855,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 3, Level 3: Objective 1",
     "Mission 3, Level 3: Objective 2",
@@ -852,7 +898,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 4, Level 1: Objective 1",
     "Mission 4, Level 1: Objective 2",
@@ -893,7 +939,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 4, Level 2: Objective 1",
     "Mission 4, Level 2: Objective 2",
@@ -936,7 +982,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 4, Level 3: Objective 1",
     "Mission 4, Level 3: Objective 2",
@@ -978,7 +1024,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 5, Level 1: Objective 2"
    ]
@@ -1013,7 +1059,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 5, Level 1: Objective 3",
     "Mission 5, Level 1: Objective 4",
@@ -1050,7 +1096,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Complete a Key Objective in Mission 5, Level 2"
    ]
@@ -1083,7 +1129,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 5, Level 2: Objective 2"
    ]
@@ -1115,7 +1161,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 5, Level 3: Objective 1",
     "Mission 5, Level 3: Objective 2",
@@ -1135,7 +1181,7 @@
      "g_eogmedal1"
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 6, Level 5: Objective 4",
     "Complete Mission 6, Level 5",
@@ -1153,7 +1199,7 @@
      "g_medal2"
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Hidden-objective medal (Mission 1, Level 2)"
    ]
@@ -1168,7 +1214,7 @@
      "g_medal4"
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Hidden-objective medal (Mission 2, Level 2)"
    ]
@@ -1183,7 +1229,7 @@
      "g_medal3"
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Hidden-objective medal (Mission 4, Level 3)"
    ]
@@ -1198,7 +1244,7 @@
      "g_medal1"
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Hidden-objective medal (Mission 5, Level 1)"
    ]
@@ -1213,7 +1259,7 @@
      "g_medal0"
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Hidden-objective medal (Mission 6, Level 5)"
    ]
@@ -1228,7 +1274,7 @@
      "g_eogmedal2"
     ]
    ],
-   "sure": "taken"
+   "sure": "twice"
   },
   "side/hard-tack": {
    "name": "Hard Tack",
@@ -1240,7 +1286,7 @@
      "g_eogmedal0"
     ]
    ],
-   "sure": "taken"
+   "sure": "twice"
   },
   "story/mission-6-level-1-objective-1": {
    "name": "Mission 6, Level 1: Objective 1",
@@ -1262,7 +1308,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Complete a Key Objective in Mission 6, Level 1"
    ]
@@ -1286,7 +1332,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 6, Level 1: Objective 2"
    ]
@@ -1309,7 +1355,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 6, Level 2: Objective 1",
     "Mission 6, Level 2: Objective 2",
@@ -1336,7 +1382,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 6, Level 3: Objective 1",
     "Mission 6, Level 3: Objective 2",
@@ -1359,7 +1405,7 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 6, Level 4: Objective 1",
     "Mission 6, Level 4: Objective 2",
@@ -1382,7 +1428,7 @@
      ]
     ]
    ],
-   "sure": "taken"
+   "sure": "twice"
   },
   "story/mission-6-level-5-objective-2": {
    "name": "Mission 6, Level 5: Objective 2",
@@ -1397,11 +1443,688 @@
      ]
     ]
    ],
-   "sure": "taken",
+   "sure": "twice",
    "also": [
     "Mission 6, Level 5: Objective 3",
     "Complete a Key Objective in Mission 6, Level 5"
    ]
+  },
+  "story/breakthrough-complete-mission-1-level-1": {
+   "name": "Breakthrough: Complete Mission 1, Level 1",
+   "kind": "story",
+   "places": [
+    [
+     2,
+     "one",
+     "g_medalbt3"
+    ],
+    [
+     3,
+     "line",
+     [
+      "\u0000e1l2",
+      "\u0000e1l3",
+      "\u0000e1l4",
+      "\u0000briefing/briefinge2",
+      "\u0000e2l1",
+      "\u0000e2l2",
+      "\u0000e2l3",
+      "\u0000briefing/briefinge3",
+      "\u0000e3l1",
+      "\u0000e3l2",
+      "\u0000e3l3",
+      "\u0000e3l4"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Breakthrough: Mission 1, Level 1: Objective 1",
+    "Breakthrough: Mission 1, Level 1: Objective 2",
+    "Breakthrough: Mission 1, Level 1: Objective 3",
+    "Breakthrough: Mission 1, Level 1: Objective 4",
+    "Breakthrough: Mission 1, Level 1: Objective 5",
+    "Breakthrough: Complete a Key Objective in Mission 1, Level 1"
+   ]
+  },
+  "story/breakthrough-complete-mission-1-level-2": {
+   "name": "Breakthrough: Complete Mission 1, Level 2",
+   "kind": "story",
+   "places": [
+    [
+     2,
+     "one",
+     "g_medalbt3"
+    ],
+    [
+     3,
+     "line",
+     [
+      "\u0000e1l3",
+      "\u0000e1l4",
+      "\u0000briefing/briefinge2",
+      "\u0000e2l1",
+      "\u0000e2l2",
+      "\u0000e2l3",
+      "\u0000briefing/briefinge3",
+      "\u0000e3l1",
+      "\u0000e3l2",
+      "\u0000e3l3",
+      "\u0000e3l4"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Breakthrough: Mission 1, Level 2: Objective 1",
+    "Breakthrough: Mission 1, Level 2: Objective 2",
+    "Breakthrough: Mission 1, Level 2: Objective 3",
+    "Breakthrough: Mission 1, Level 2: Objective 4",
+    "Breakthrough: Complete a Key Objective in Mission 1, Level 2"
+   ]
+  },
+  "story/breakthrough-complete-mission-1-level-3": {
+   "name": "Breakthrough: Complete Mission 1, Level 3",
+   "kind": "story",
+   "places": [
+    [
+     2,
+     "one",
+     "g_medalbt3"
+    ],
+    [
+     3,
+     "line",
+     [
+      "\u0000e1l4",
+      "\u0000briefing/briefinge2",
+      "\u0000e2l1",
+      "\u0000e2l2",
+      "\u0000e2l3",
+      "\u0000briefing/briefinge3",
+      "\u0000e3l1",
+      "\u0000e3l2",
+      "\u0000e3l3",
+      "\u0000e3l4"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Breakthrough: Mission 1, Level 3: Objective 1",
+    "Breakthrough: Mission 1, Level 3: Objective 2",
+    "Breakthrough: Mission 1, Level 3: Objective 3",
+    "Breakthrough: Mission 1, Level 3: Objective 4",
+    "Breakthrough: Mission 1, Level 3: Objective 5",
+    "Breakthrough: Complete a Key Objective in Mission 1, Level 3"
+   ]
+  },
+  "story/breakthrough-complete-mission-1": {
+   "name": "Breakthrough: Complete Mission 1",
+   "kind": "story",
+   "places": [
+    [
+     2,
+     "one",
+     "g_medalbt3"
+    ],
+    [
+     3,
+     "line",
+     [
+      "\u0000briefing/briefinge2",
+      "\u0000e2l1",
+      "\u0000e2l2",
+      "\u0000e2l3",
+      "\u0000briefing/briefinge3",
+      "\u0000e3l1",
+      "\u0000e3l2",
+      "\u0000e3l3",
+      "\u0000e3l4"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Breakthrough: Mission 1, Level 4: Objective 1",
+    "Breakthrough: Mission 1, Level 4: Objective 2",
+    "Breakthrough: Mission 1, Level 4: Objective 3",
+    "Breakthrough: Mission 1, Level 4: Objective 4",
+    "Breakthrough: Complete a Key Objective in Mission 1, Level 4",
+    "Breakthrough: Complete Mission 1, Level 4"
+   ]
+  },
+  "story/breakthrough-complete-mission-2-level-1": {
+   "name": "Breakthrough: Complete Mission 2, Level 1",
+   "kind": "story",
+   "places": [
+    [
+     2,
+     "one",
+     "g_medalbt4"
+    ],
+    [
+     3,
+     "line",
+     [
+      "\u0000e2l2",
+      "\u0000e2l3",
+      "\u0000briefing/briefinge3",
+      "\u0000e3l1",
+      "\u0000e3l2",
+      "\u0000e3l3",
+      "\u0000e3l4"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Breakthrough: Mission 2, Level 1: Objective 1",
+    "Breakthrough: Mission 2, Level 1: Objective 2",
+    "Breakthrough: Mission 2, Level 1: Objective 3",
+    "Breakthrough: Complete a Key Objective in Mission 2, Level 1"
+   ]
+  },
+  "story/breakthrough-complete-mission-2-level-2": {
+   "name": "Breakthrough: Complete Mission 2, Level 2",
+   "kind": "story",
+   "places": [
+    [
+     2,
+     "one",
+     "g_medalbt4"
+    ],
+    [
+     3,
+     "line",
+     [
+      "\u0000e2l3",
+      "\u0000briefing/briefinge3",
+      "\u0000e3l1",
+      "\u0000e3l2",
+      "\u0000e3l3",
+      "\u0000e3l4"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Breakthrough: Mission 2, Level 2: Objective 1",
+    "Breakthrough: Mission 2, Level 2: Objective 2",
+    "Breakthrough: Mission 2, Level 2: Objective 3",
+    "Breakthrough: Mission 2, Level 2: Objective 4",
+    "Breakthrough: Mission 2, Level 2: Objective 5",
+    "Breakthrough: Complete a Key Objective in Mission 2, Level 2"
+   ]
+  },
+  "story/breakthrough-complete-mission-2": {
+   "name": "Breakthrough: Complete Mission 2",
+   "kind": "story",
+   "places": [
+    [
+     2,
+     "one",
+     "g_medalbt4"
+    ],
+    [
+     3,
+     "line",
+     [
+      "\u0000briefing/briefinge3",
+      "\u0000e3l1",
+      "\u0000e3l2",
+      "\u0000e3l3",
+      "\u0000e3l4"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Breakthrough: Mission 2, Level 3: Objective 1",
+    "Breakthrough: Mission 2, Level 3: Objective 2",
+    "Breakthrough: Mission 2, Level 3: Objective 3",
+    "Breakthrough: Mission 2, Level 3: Objective 4",
+    "Breakthrough: Complete a Key Objective in Mission 2, Level 3",
+    "Breakthrough: Complete Mission 2, Level 3"
+   ]
+  },
+  "story/breakthrough-complete-mission-3-level-1": {
+   "name": "Breakthrough: Complete Mission 3, Level 1",
+   "kind": "story",
+   "places": [
+    [
+     2,
+     "one",
+     "g_medalbt5"
+    ],
+    [
+     3,
+     "line",
+     [
+      "\u0000e3l2",
+      "\u0000e3l3",
+      "\u0000e3l4"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Breakthrough: Mission 3, Level 1: Objective 1",
+    "Breakthrough: Mission 3, Level 1: Objective 2",
+    "Breakthrough: Mission 3, Level 1: Objective 3",
+    "Breakthrough: Mission 3, Level 1: Objective 4",
+    "Breakthrough: Mission 3, Level 1: Objective 5",
+    "Breakthrough: Complete a Key Objective in Mission 3, Level 1"
+   ]
+  },
+  "story/breakthrough-complete-mission-3-level-2": {
+   "name": "Breakthrough: Complete Mission 3, Level 2",
+   "kind": "story",
+   "places": [
+    [
+     2,
+     "one",
+     "g_medalbt5"
+    ],
+    [
+     3,
+     "line",
+     [
+      "\u0000e3l3",
+      "\u0000e3l4"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Breakthrough: Mission 3, Level 2: Objective 1",
+    "Breakthrough: Mission 3, Level 2: Objective 2",
+    "Breakthrough: Mission 3, Level 2: Objective 3",
+    "Breakthrough: Mission 3, Level 2: Objective 4",
+    "Breakthrough: Complete a Key Objective in Mission 3, Level 2"
+   ]
+  },
+  "story/breakthrough-complete-mission-3-level-3": {
+   "name": "Breakthrough: Complete Mission 3, Level 3",
+   "kind": "story",
+   "places": [
+    [
+     2,
+     "one",
+     "g_medalbt5"
+    ],
+    [
+     3,
+     "line",
+     [
+      "\u0000e3l4"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Breakthrough: Mission 3, Level 3: Objective 1",
+    "Breakthrough: Mission 3, Level 3: Objective 2",
+    "Breakthrough: Mission 3, Level 3: Objective 3",
+    "Breakthrough: Mission 3, Level 3: Objective 4",
+    "Breakthrough: Complete a Key Objective in Mission 3, Level 3"
+   ]
+  },
+  "side/breaking-and-entering": {
+   "name": "Breaking and Entering",
+   "kind": "side",
+   "places": [
+    [
+     2,
+     "one",
+     "g_medalbt5"
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Breakthrough: Mission 3, Level 4: Objective 1",
+    "Breakthrough: Mission 3, Level 4: Objective 2",
+    "Breakthrough: Mission 3, Level 4: Objective 3",
+    "Breakthrough: Mission 3, Level 4: Objective 4",
+    "Breakthrough: Mission 3, Level 4: Objective 5",
+    "Breakthrough: Mission 3, Level 4: Objective 6",
+    "Breakthrough: Complete a Key Objective in Mission 3, Level 4",
+    "Breakthrough: Complete Mission 3, Level 4"
+   ]
+  },
+  "side/light-breakthrough": {
+   "name": "Light Breakthrough",
+   "kind": "side",
+   "places": [
+    [
+     2,
+     "one",
+     "g_medalbt2"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/breakthrough-tea": {
+   "name": "Breakthrough Tea",
+   "kind": "side",
+   "places": [
+    [
+     2,
+     "one",
+     "g_medalbt1"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/breaking-hard": {
+   "name": "Breaking Hard",
+   "kind": "side",
+   "places": [
+    [
+     2,
+     "one",
+     "g_medalbt0"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "story/spearhead-complete-mission-1-level-1": {
+   "name": "Spearhead: Complete Mission 1, Level 1",
+   "kind": "story",
+   "places": [
+    [
+     4,
+     "one",
+     "g_t2l1"
+    ],
+    [
+     5,
+     "line",
+     [
+      "\u0000t1l2",
+      "\u0000t1l3",
+      "\u0000briefing/briefingt2",
+      "\u0000t2l1",
+      "\u0000t2l2",
+      "\u0000t2l3",
+      "\u0000t2l4",
+      "\u0000briefing/briefingt3",
+      "\u0000t3l1",
+      "\u0000t3l2"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Spearhead: Mission 1, Level 1: Objective 1",
+    "Spearhead: Mission 1, Level 1: Objective 2",
+    "Spearhead: Mission 1, Level 1: Objective 3",
+    "Spearhead: Complete a Key Objective in Mission 1, Level 1"
+   ]
+  },
+  "story/spearhead-complete-mission-1-level-2": {
+   "name": "Spearhead: Complete Mission 1, Level 2",
+   "kind": "story",
+   "places": [
+    [
+     4,
+     "one",
+     "g_t2l1"
+    ],
+    [
+     5,
+     "line",
+     [
+      "\u0000t1l3",
+      "\u0000briefing/briefingt2",
+      "\u0000t2l1",
+      "\u0000t2l2",
+      "\u0000t2l3",
+      "\u0000t2l4",
+      "\u0000briefing/briefingt3",
+      "\u0000t3l1",
+      "\u0000t3l2"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Spearhead: Mission 1, Level 2: Objective 1",
+    "Spearhead: Mission 1, Level 2: Objective 2",
+    "Spearhead: Mission 1, Level 2: Objective 3",
+    "Spearhead: Complete a Key Objective in Mission 1, Level 2"
+   ]
+  },
+  "story/spearhead-complete-mission-1": {
+   "name": "Spearhead: Complete Mission 1",
+   "kind": "story",
+   "places": [
+    [
+     4,
+     "one",
+     "g_t2l1"
+    ],
+    [
+     5,
+     "line",
+     [
+      "\u0000briefing/briefingt2",
+      "\u0000t2l1",
+      "\u0000t2l2",
+      "\u0000t2l3",
+      "\u0000t2l4",
+      "\u0000briefing/briefingt3",
+      "\u0000t3l1",
+      "\u0000t3l2"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Spearhead: Mission 1, Level 3: Objective 1",
+    "Spearhead: Mission 1, Level 3: Objective 2",
+    "Spearhead: Mission 1, Level 3: Objective 3",
+    "Spearhead: Mission 1, Level 3: Objective 4",
+    "Spearhead: Complete a Key Objective in Mission 1, Level 3",
+    "Spearhead: Complete Mission 1, Level 3"
+   ]
+  },
+  "story/spearhead-complete-mission-2-level-1": {
+   "name": "Spearhead: Complete Mission 2, Level 1",
+   "kind": "story",
+   "places": [
+    [
+     4,
+     "one",
+     "g_t3l1"
+    ],
+    [
+     5,
+     "line",
+     [
+      "\u0000t2l2",
+      "\u0000t2l3",
+      "\u0000t2l4",
+      "\u0000briefing/briefingt3",
+      "\u0000t3l1",
+      "\u0000t3l2"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Spearhead: Mission 2, Level 1: Objective 1",
+    "Spearhead: Mission 2, Level 1: Objective 2",
+    "Spearhead: Mission 2, Level 1: Objective 3",
+    "Spearhead: Complete a Key Objective in Mission 2, Level 1"
+   ]
+  },
+  "story/spearhead-complete-mission-2-level-2": {
+   "name": "Spearhead: Complete Mission 2, Level 2",
+   "kind": "story",
+   "places": [
+    [
+     4,
+     "one",
+     "g_t3l1"
+    ],
+    [
+     5,
+     "line",
+     [
+      "\u0000t2l3",
+      "\u0000t2l4",
+      "\u0000briefing/briefingt3",
+      "\u0000t3l1",
+      "\u0000t3l2"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Spearhead: Mission 2, Level 2: Objective 1",
+    "Spearhead: Mission 2, Level 2: Objective 2",
+    "Spearhead: Complete a Key Objective in Mission 2, Level 2"
+   ]
+  },
+  "story/spearhead-complete-mission-2-level-3": {
+   "name": "Spearhead: Complete Mission 2, Level 3",
+   "kind": "story",
+   "places": [
+    [
+     4,
+     "one",
+     "g_t3l1"
+    ],
+    [
+     5,
+     "line",
+     [
+      "\u0000t2l4",
+      "\u0000briefing/briefingt3",
+      "\u0000t3l1",
+      "\u0000t3l2"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Spearhead: Mission 2, Level 3: Objective 1",
+    "Spearhead: Mission 2, Level 3: Objective 2",
+    "Spearhead: Mission 2, Level 3: Objective 3",
+    "Spearhead: Complete a Key Objective in Mission 2, Level 3"
+   ]
+  },
+  "story/spearhead-complete-mission-2": {
+   "name": "Spearhead: Complete Mission 2",
+   "kind": "story",
+   "places": [
+    [
+     4,
+     "one",
+     "g_t3l1"
+    ],
+    [
+     5,
+     "line",
+     [
+      "\u0000briefing/briefingt3",
+      "\u0000t3l1",
+      "\u0000t3l2"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Spearhead: Mission 2, Level 4: Objective 1",
+    "Spearhead: Mission 2, Level 4: Objective 2",
+    "Spearhead: Mission 2, Level 4: Objective 3",
+    "Spearhead: Mission 2, Level 4: Objective 4",
+    "Spearhead: Complete a Key Objective in Mission 2, Level 4",
+    "Spearhead: Complete Mission 2, Level 4"
+   ]
+  },
+  "story/spearhead-complete-mission-3-level-1": {
+   "name": "Spearhead: Complete Mission 3, Level 1",
+   "kind": "story",
+   "places": [
+    [
+     4,
+     "one",
+     "g_medal5"
+    ],
+    [
+     5,
+     "line",
+     [
+      "\u0000t3l2"
+     ]
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Spearhead: Mission 3, Level 1: Objective 1",
+    "Spearhead: Mission 3, Level 1: Objective 2",
+    "Spearhead: Mission 3, Level 1: Objective 3",
+    "Spearhead: Mission 3, Level 1: Objective 4",
+    "Spearhead: Complete a Key Objective in Mission 3, Level 1"
+   ]
+  },
+  "side/tip-of-the-spear": {
+   "name": "Tip of the Spear",
+   "kind": "side",
+   "places": [
+    [
+     4,
+     "one",
+     "g_medal5"
+    ]
+   ],
+   "sure": "taken",
+   "also": [
+    "Spearhead: Mission 3, Level 2: Objective 1",
+    "Spearhead: Mission 3, Level 2: Objective 2",
+    "Spearhead: Mission 3, Level 2: Objective 3",
+    "Spearhead: Complete a Key Objective in Mission 3, Level 2",
+    "Spearhead: Complete Mission 3, Level 2",
+    "Spearhead: Complete Mission 3"
+   ]
+  },
+  "side/blunt-end-of-the-spear": {
+   "name": "Blunt End of the Spear",
+   "kind": "side",
+   "places": [
+    [
+     4,
+     "one",
+     "g_medal2"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/middle-of-the-shaft": {
+   "name": "Middle of the Shaft",
+   "kind": "side",
+   "places": [
+    [
+     4,
+     "one",
+     "g_medal1"
+    ]
+   ],
+   "sure": "taken"
+  },
+  "side/bastogne-unturned": {
+   "name": "Bastogne Unturned",
+   "kind": "side",
+   "places": [
+    [
+     4,
+     "one",
+     "g_medal0"
+    ]
+   ],
+   "sure": "taken"
   }
  }
 }

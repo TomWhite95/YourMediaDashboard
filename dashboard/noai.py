@@ -567,6 +567,7 @@ def page(game, rows, kind, voice, official=False, appid=0, platform='', code='',
     blocks = {'guide-data': data, **({'steam-achievements' if appid > 0 else 'retro-achievements': {'appid' if appid > 0 else 'game': abs(appid), 'total': 1000, 'count': len(out), 'achievements': linked}} if linked else {})}
     save = chart and chart({a['id']: a['fact'] for a in out if a.get('fact')}, {a['id']: full(a) for a in out})  # the places in the game's save, for the ones that are known
     if save: blocks['play-sync'] = save
+    if more and more.get('icons'): blocks['achievement-icons'] = {'v': 1, 'icons': more['icons']}
     text = guides.wrap('no-ai', 'tracker', game, code, blocks, 'Made with “Make my own version” in Your Media Dashboard.' if more else 'Made with “Build without AI” in Your Media Dashboard.', lambda script: script.replace('/*STEAM*/', guides.STEAM_JS).replace('/*SAVE*/', (guides.ROOT / 'save-sync.js').read_text(encoding='utf-8').strip()) + '\n' + pad_js() + '\n')
     return {'html': text, 'file': f'{code}-tracker.html', 'count': len(out), 'linked': len(linked), 'saved': len(save['links']) if save else 0, 'total': sum(a['points'] for a in out), 'code': code, 'rows': rows}
 

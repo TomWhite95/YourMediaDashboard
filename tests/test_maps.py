@@ -209,4 +209,16 @@ class InTheDashboard(unittest.TestCase):
         d.api(f'/items/{i}/walkthrough', {'filename': 'g.html', 'data': base64.b64encode(b'<html><body>plain</body></html>').decode()}); d.api('/maps', {'do': 'drop', 'game': 'Salt Harbour'}); self.assertFalse(d.api('/maps?game=Salt%20Harbour')['known'])
 
 
+class Expansions(unittest.TestCase):
+    def test_folders_laid_out_the_same_stay_apart(self):
+        """A game and its two expansions, each with a save of its own in the same kind of folder. Joining the game's map with the full one keeps all three."""
+        make = lambda *rows: {'format': 1, 'game': 'Three Folders', 'sources': [{'in': 'game', 'file': f'{d}/save/player.sav', 'format': 'bytes', 'read': {'done': {'at': 0, 'every': 1, 'size': 1, 'values': [1, 1]}}} for d in rows]}
+        one = G.blank('Three Folders'); one['exe'] = 'three.exe'; one['sources'] = make('main')['sources']; one['facts'] = {'story/first': {'name': 'First level', 'kind': 'story', 'places': [[0, 'done', 3]], 'sure': 'taken'}}
+        full = G.blank('Three Folders'); full['exe'] = 'three.exe'; full['sources'] = make('main', 'mainta', 'maintt')['sources']
+        full['facts'] = {f'story/{w}': {'name': n, 'kind': 'story', 'places': [[k, 'done', 3]], 'sure': 'taken'} for k, (w, n) in enumerate((('first', 'First level'), ('spear', 'Jump over Normandy'), ('break', 'Kasserine Pass')))}
+        both, told = G.join(one, full); files = {i: [both['sources'][p[0]]['file'] for p in f['places']] for i, f in both['facts'].items()}
+        self.assertEqual(files, {'story/first': ['main/save/player.sav'], 'story/spear': ['mainta/save/player.sav'], 'story/break': ['maintt/save/player.sav']})
+        steam = {'in': 'steam', 'file': 'userdata/12345678/570/remote/a.sav'}; self.assertEqual(G.where_of(steam), G.where_of({'in': 'game', 'file': '../../../userdata/*/570/remote/a.sav'}))
+
+
 if __name__ == '__main__': unittest.main()

@@ -12,7 +12,7 @@ function libraryLine(type){
 // Everything that adds something is in one place, and it's the same one from the top of the page, the home page and the library.
 function addRows(type){
  const row=(attr,name,text)=>`<button type="button" ${attr}><b>${name}</b><small>${text}</small></button>`;
- return `${row(`data-add="${type}"`,`One ${H(lowOne(type))}`,'Type its name, and the rest fills in')}${row(`data-sev-open="${type}"`,'Several at once',type==='shows'?'A list of names, or many seasons':'Type or paste a list of names')}${type==='games'?row('data-to="steam"','From Steam','Pick from your Steam library'):''}${row('data-to="import"','From a spreadsheet','Excel or CSV')}`;
+ return `${row(`data-add="${type}"`,`One ${H(lowOne(type))}`,'Type its name, and the rest fills in')}${row(`data-sev-open="${type}"`,'Several at once',type==='shows'?'A list of names, or many seasons':'Type or paste a list of names')}${type==='games'?row('data-to="steam"','From Steam','Pick from your Steam library')+row('data-to="scan-games"','Find them on this PC','GOG, Epic, ROMs or a folder'):''}${row('data-to="import"','From a spreadsheet','Excel or CSV')}`;
 }
 const addMenu=type=>isOwn(type)?`<button type="button" class="button button-primary" data-add="${type}">Add ${H(lowOne(type))}</button>`:`<details class="add-menu"><summary class="button button-primary">Add ${H(lowName(type))}</summary><div class="add-list">${addRows(type)}</div></details>`;
 // A library of your own has one way, so it isn't asked about.
@@ -36,7 +36,7 @@ function library(type){
 }
 
 // ------------------------------------------------------------------ the search, and what's behind Filters
-const filtersCount=()=>(state.filter!=='all')+Boolean(state.cat)+Boolean(state.ach)+(state.sort!=='added');
+const filtersCount=()=>(state.filter!=='all')+catOn()+Boolean(state.ach)+(state.sort!=='added');
 const filtersWord=()=>{const n=filtersCount();return `Filters${n?` <small>${fmt(n)}</small>`:''}`};
 const SORTED=[['added','Recently added'],['alpha','Title A–Z'],['oldest','Oldest added'],['year','Release year'],['completed','Recently completed'],['started','Date started: newest first'],['started_oldest','Date started: oldest first'],['rating','Rating: highest'],['rating_asc','Rating: lowest'],['length_desc','Longest first'],['length_asc','Shortest first'],['progress_desc','Furthest along first'],['progress_asc','Least far along first']];
 function filters(items,type){
@@ -45,7 +45,7 @@ function filters(items,type){
 function filtersPanel(items,type){
  const order=allStatuses(),place=s=>{const n=order.indexOf(s);return n<0?(statusBase(s)==='Wishlist'?order.indexOf('Wishlist'):99):n},statuses=[...new Set(items.map(i=>status(i)).filter(Boolean))].sort((a,b)=>place(a)-place(b)||a.localeCompare(b)),field=(label,html)=>html?`<label class="form-field"><span>${label}</span>${html}</label>`:'',n=filtered(items).length;
  const flip=(attr,label,on)=>`<button type="button" class="lib-flip" role="switch" aria-checked="${on}" ${attr}><span>${label}</span><em aria-hidden="true">${on?'On':'Off'}</em></button>`;
- return `<section class="panel lib-panel" aria-label="Filters"><div class="lib-picks">${field('Status',`<select id="status-filter" class="filter-select"><option value="all">All statuses</option>${statuses.filter(s=>statusBase(s)==='Completed').length>1||state.filter==='@done'?`<option value="@done" ${state.filter==='@done'?'selected':''}>Everything finished</option>`:''}${statuses.map(s=>`<option ${state.filter===s?'selected':''}>${H(s)}</option>`).join('')}${hideOptions(statuses)}</select>`)}${field('Category',categoryFilter(items))}${field('Achievements',achFilter(items,type))}${field('Order',`<select id="sort-filter" class="filter-select">${SORTED.map(([k,l])=>`<option value="${k}" ${state.sort===k?'selected':''}>${l}</option>`).join('')}</select>`)}</div>
+ return `<section class="panel lib-panel" aria-label="Filters"><div class="lib-picks">${field('Status',`<select id="status-filter" class="filter-select"><option value="all">All statuses</option>${statuses.filter(s=>statusBase(s)==='Completed').length>1||state.filter==='@done'?`<option value="@done" ${state.filter==='@done'?'selected':''}>Everything finished</option>`:''}${statuses.map(s=>`<option ${state.filter===s?'selected':''}>${H(s)}</option>`).join('')}${hideOptions(statuses)}</select>`)}${field('Achievements',achFilter(items,type))}${field('Order',`<select id="sort-filter" class="filter-select">${SORTED.map(([k,l])=>`<option value="${k}" ${state.sort===k?'selected':''}>${l}</option>`).join('')}</select>`)}</div>${categoryFilter(items)}
  ${type==='games'?`<div class="lib-flips">${flip('id="pct-switch"','How far you are, on each cover',!percentsOff())}${feature('achievements')?flip(`data-score-show="${state.profile.score_hidden?'1':''}"`,'Your score, above your games',!state.profile.score_hidden):''}</div>`:''}
  <div class="make-actions"><button type="button" class="button button-primary" data-lib-show>${showWord(n)}</button><button type="button" class="button button-outline" data-lib-clear>Clear</button><button type="button" class="button button-outline" id="pick-start">${picks.on?'Stop selecting':'Select several'}</button><span class="lib-more"><button type="button" class="subtle-link" data-to-settings="cover-look">Cover size</button>${isOwn(type||'')?`<button type="button" class="subtle-link" data-own-edit="${type}">Library settings</button>`:''}</span></div></section>`;
 }
@@ -61,7 +61,7 @@ function renderResults(){
  const base=shownItems(),matches=filtered(base),list=$('#library-results');if(!list)return;
  list.innerHTML=matches.length?`<div class="${state.view==='grid'?'media-grid':'lib-list'}">${matches.map(i=>state.view==='grid'?drawCard(i,false,picks.on):drawRow(i,picks.on)).join('')}</div>`:`<div class="empty-state"><div class="empty-symbol">✦</div><h3>Nothing here just yet</h3><p>Try another search or filter, or add a new entry.</p><button type="button" class="button button-secondary" data-add="${names[state.page]?state.page:'games'}">${mark('plus')} Add an entry</button></div>`;
  // How many there are only matters when it isn't all of them.
- const say=$('#result-count');if(say)say.innerHTML=matches.length!==base.length||state.peek?countLine(matches.length,base):'';
+ const say=$('#result-count');if(say)say.innerHTML=matches.length!==base.length||state.peek?countLine(matches.length,base)+(catOn()?` · <span class="cat-say">${H(catSay())}. <button type="button" class="subtle-link" data-cat-all>Show them all</button></span>`:''):'';
  const f=$('#lib-filters');if(f)f.innerHTML=filtersWord();const b=$('[data-lib-show]');if(b){b.textContent=showWord(matches.length);b.disabled=!matches.length}pickBar();
 }
 document.addEventListener('click',e=>{
@@ -69,7 +69,7 @@ document.addEventListener('click',e=>{
  const panel=()=>{$('#lib-panel').innerHTML=libPanel.open?filtersPanel(shownItems(),names[state.page]?state.page:null):'';$('#lib-filters').setAttribute('aria-expanded',String(libPanel.open))};
  if(hit('#lib-filters')){libPanel.open=!libPanel.open;panel();if(libPanel.open)$('#status-filter')?.focus()}
  else if(hit('[data-lib-show]')){libPanel.open=false;panel();$('#lib-filters').focus()}
- else if(hit('[data-lib-clear]')){Object.assign(state,{filter:'all',cat:'',ach:'',sort:'added'});renderResults();panel();$('[data-lib-clear]')?.focus()}
+ else if(hit('[data-lib-clear]')){Object.assign(state,{filter:'all',ach:'',sort:'added'});if(catOn())setCatLook(null).then(()=>{renderResults();panel();$('[data-lib-clear]')?.focus()}).catch(x=>toast(x.message,true));renderResults();panel();$('[data-lib-clear]')?.focus()}
  else if(b=hit('[data-score-show]'))busyButton(b,async()=>{const inPanel=Boolean(hit('.lib-panel'));await setPercents({score_hidden:!b.dataset.scoreShow});const y=scrollY;render();window.scrollTo({top:y});if(inPanel)$('.lib-panel [data-score-show]')?.focus({preventScroll:true});else{$('#lib-filters')?.focus({preventScroll:true});toast('Gone from here. It’s under Filters if you want it back')}});
 });
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('score'))libPanel.score=e.target.open;else if(e.target.classList?.contains('add-menu')&&e.target.open&&e.target.matches(':has(summary:focus-visible)'))e.target.querySelector('.add-list button').focus()},true);

@@ -1,0 +1,165 @@
+"""Routes for what came with version 8. Each part has its own file; what they need from the dashboard is handed over once, with bind(), so this file
+doesn't care how the rest is split up."""
+import json, re, threading, time
+from datetime import datetime, timezone
+
+import gamescan
+
+NEEDS = ('PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'fill_started', 'steam_filler')
+_ready = {}
+
+
+def bind(names):
+    for n in NEEDS: globals()[n] = names[n]
+    _ready['yes'] = True
+
+
+def stored(key, usual):
+    try: return json.loads(setting(key) or 'null') or usual
+    except ValueError: return usual
+
+
+def store(key, value): set_setting(key, json.dumps(value, ensure_ascii=False))
+def now(): return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
+
+
+# ---------------------------------------------------------------- several entries in one go, with a way back
+def add_games(rows, status, event, more=lambda r: {}):
+    """rows: [{title, platform}]. Returns the new ids. Covers and details follow by themselves."""
+    added = []
+    with LOCK, db() as c:
+        c.execute('BEGIN IMMEDIATE'); sample = samples.ids(c); have = {gamescan.plain(r['title']) for r in c.execute("SELECT id,title FROM items WHERE type='games'") if r['id'] not in sample}
+        for r in rows:
+            title = ' '.join(str(r.get('title') or '').split())[:300]; key = gamescan.plain(title)
+            if not title or key in have and not r.get('anyway'): continue
+            have.add(key); attrs = {'status': status, 'platform': str(r.get('platform') or '').strip()[:200], **more(r)}
+            i = c.execute("INSERT INTO items(type,title,attrs,source_sheet) VALUES('games',?,?,?)", (title, json.dumps({k: v for k, v in fitted('games', clean_attrs(attrs)).items() if v}, ensure_ascii=False), event)).lastrowid
+            added.append(i); fill_later(c, i)
+        if added:
+            left = c.execute('SELECT COUNT(*) FROM to_fill').fetchone()[0]; c.execute("INSERT INTO settings(key,value) VALUES('several_fill',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (json.dumps({'total': left, 'none': 0}),))
+            c.execute('INSERT INTO audit_log(event,item_id) VALUES(?,NULL)', (event,))
+    if added: store('more_added', {'at': now(), 'ids': added, 'what': event})
+    return added
+
+
+def take_back():
+    """Only what nobody has touched since."""
+    last = stored('more_added', {}); gone = 0
+    with LOCK, db() as c:
+        for i in last.get('ids', []):
+            row = c.execute('SELECT attrs,walkthrough_dir,created_at,updated_at FROM items WHERE id=?', (i,)).fetchone()
+            if row and not row['walkthrough_dir'] and row['created_at'] == row['updated_at']: c.execute('DELETE FROM items WHERE id=?', (i,)); c.execute('DELETE FROM to_fill WHERE item_id=?', (i,)); gone += 1
+        c.execute("DELETE FROM settings WHERE key='more_added'")
+    return gone
+
+
+def games_here():
+    with db() as c:
+        sample = samples.ids(c); return [{'id': r['id'], 'title': r['title']} for r in c.execute("SELECT id,title FROM items WHERE type='games'") if r['id'] not in sample]
+
+
+# ---------------------------------------------------------------- games that are on this PC already
+def scan_route(self, part, method, q):
+    if not self.at_this_pc(): raise ValueError('Do this on the PC your dashboard is installed on. That’s where the games are.')
+    kept = stored('game_scan', {'folders': {}, 'no': []})
+    if part == '' and method == 'GET': self.result({'there': gamescan.there(), 'folders': kept['folders'], 'consoles': gamescan.CONSOLES, 'last': len(stored('more_added', {}).get('ids', [])) if stored('more_added', {}).get('what') == 'scan' else 0}); return True
+    if part == 'folders' and method == 'GET': self.result(gamescan.folders(q.get('at', [''])[0])); return True
+    if method != 'POST': return False
+    d = self.parse_body(4 * 1024 * 1024)
+    if part == 'look':
+        what, folder = d.get('what'), str(d.get('folder') or '')[:600]
+        if what not in ('gog', 'epic', 'galaxy', 'roms', 'folder'): raise ValueError('Choose what to look for.')
+        rows = gamescan.compare(gamescan.scan(what, folder), games_here(), set(kept['no']))
+        if what in ('roms', 'folder'): kept['folders'][what] = folder; store('game_scan', kept)
+        self.result({'rows': rows}); return True
+    if part == 'add':
+        rows = [r for r in d.get('rows') or [] if isinstance(r, dict)][:gamescan.MOST]; status = shelf.named(d.get('status') or 'Backlog', PROFILE.get()['statuses'])
+        if not status: raise ValueError('Choose a status from the list.')
+        no = [x for x in d.get('no') or [] if isinstance(x, str) and len(x) < 300]; yes = {f'{gamescan.plain(r.get("title"))}|{r.get("platform")}' for r in rows}
+        kept['no'] = list(dict.fromkeys([*(x for x in kept['no'] if x not in yes), *no]))[-20000:]; store('game_scan', kept); added = add_games(rows, status, 'scan'); self.result({'added': len(added), 'filling': several_filling()}); return True
+    if part == 'undo': self.result({'gone': take_back()}); return True
+    return False
+
+
+# ---------------------------------------------------------------- new on Steam since the last look
+def steam_new():
+    """The Steam games that are new. The first look takes everything as known, so nobody hears about the 400 games they chose not to add."""
+    if not steam.ready(): return []
+    kept = stored('steam_seen', {}); owned = steam.games()
+    if not owned: return []
+    if not kept.get('known'): store('steam_seen', {'known': sorted(g['appid'] for g in owned), 'new': []}); return []
+    known = set(kept['known']); new = [n for n in kept.get('new', []) if any(g['appid'] == n for g in owned)]; fresh = [g['appid'] for g in owned if g['appid'] not in known]
+    if fresh: new = list(dict.fromkeys([*new, *fresh])); store('steam_seen', {**kept, 'known': sorted(known | set(fresh)), 'new': new, 'at': now()})
+    return new
+
+
+def steam_new_rows(self):
+    new = set(steam_new())
+    if not new: return []
+    return [{'appid': g['appid'], 'name': g['name'], 'state': g['state'], 'item': g.get('item')} for g in self.steam_library() if g['appid'] in new and g['state'] != 'linked']
+
+
+def steam_add(rows, status):
+    """Adds new Steam games. One that's here under the same name already is linked instead, and comes off the wishlist."""
+    added, linked = [], []
+    with LOCK, db() as c:
+        c.execute('BEGIN IMMEDIATE'); left = c.execute("SELECT COUNT(*) FROM steam_games WHERE details IN ('steam','facts','wikipedia','redo')").fetchone()[0]
+        for g in rows:
+            if c.execute('SELECT 1 FROM steam_games WHERE appid=?', (g['appid'],)).fetchone(): continue
+            row = c.execute("SELECT id,attrs FROM items WHERE id=? AND type='games'", (g.get('item'),)).fetchone() if g.get('item') and g['state'] == 'match' else None
+            if row:
+                attrs = json.loads(row['attrs'] or '{}')
+                if like(attrs.get('status')) == 'Wishlist': attrs['status'] = status; c.execute('UPDATE items SET attrs=?,updated_at=CURRENT_TIMESTAMP WHERE id=?', (json.dumps(attrs, ensure_ascii=False), row['id']))
+                c.execute("INSERT INTO steam_games(item_id,appid,hours) VALUES(?,?,'')", (row['id'], g['appid'])); linked.append(row['id'])
+            else:
+                i = c.execute("INSERT INTO items(type,title,attrs,source_sheet) VALUES('games',?,?,'Steam')", (g['name'], json.dumps({'status': status, 'platform': 'PC (Steam)'}, ensure_ascii=False))).lastrowid
+                c.execute("INSERT INTO steam_games(item_id,appid,hours,details) VALUES(?,?,'','steam')", (i, g['appid'])); added.append(i)
+        if added: fill_started(c, left, len(added))
+    if added: steam_filler.wake.set()
+    kept = stored('steam_seen', {}); store('steam_seen', {**kept, 'new': [n for n in kept.get('new', []) if n not in {g['appid'] for g in rows}]})
+    return added, linked
+
+
+def steam_came(library):
+    """After every look at Steam, also with nobody at the page. Only adds by itself when that's switched on, and never one it isn't sure about."""
+    new = set(steam_new()); status = setting('steam_new_add') or ''
+    if not new or not status or setting('steam_new_off') == '1': return
+    rows = [g for g in library() if g['appid'] in new and g['state'] in ('new', 'match')]; added, linked = steam_add(rows, status) if rows else ([], [])
+    if added or linked: store('steam_new_added', {'at': now(), 'names': [g['name'] for g in rows][:40], 'many': len(rows), 'ids': added})
+
+
+def steam_new_route(self, part, method):
+    off = setting('steam_new_off') == '1'
+    if method == 'GET': self.result({'games': [] if off else steam_new_rows(self), 'off': off, 'by_itself': setting('steam_new_add') or '', 'status': setting('steam_new_status') or 'Backlog', 'added': stored('steam_new_added', None)}); return True
+    d = self.parse_body(200000); kept = stored('steam_seen', {})
+    if part == 'done': ids = {n for n in d.get('games') or [] if type(n) is int}; store('steam_seen', {**kept, 'new': [n for n in kept.get('new', []) if n not in ids] if ids else []})
+    elif part == 'set':
+        if 'off' in d: set_setting('steam_new_off', '1' if d['off'] is True else '0')
+        if 'by_itself' in d: set_setting('steam_new_add', shelf.named(d['by_itself'], PROFILE.get()['statuses']) or '' if d['by_itself'] else '')
+    elif part == 'seen': set_setting('steam_new_added', 'null')
+    elif part == 'undo':
+        last = stored('steam_new_added', {})
+        with LOCK, db() as c:
+            for i in last.get('ids', []):
+                if c.execute('SELECT 1 FROM items WHERE id=? AND walkthrough_dir IS NULL', (i,)).fetchone(): c.execute('DELETE FROM steam_games WHERE item_id=?', (i,)); c.execute('DELETE FROM items WHERE id=?', (i,))
+        set_setting('steam_new_added', 'null')
+    elif part == 'add':
+        status = shelf.named(d.get('status') or 'Backlog', PROFILE.get()['statuses'])
+        if not status: raise ValueError('Choose a status from the list.')
+        ids = {n for n in d.get('games') or [] if type(n) is int}; rows = [g for g in self.steam_library() if g['appid'] in ids and g['state'] != 'linked']
+        added, linked = steam_add([{**g, 'state': 'new' if g['state'] == 'maybe' else g['state']} for g in rows], status); set_setting('steam_new_status', status); self.result({'added': len(added), 'linked': len(linked), 'filling': self.steam_filling()}); return True
+    else: return False
+    self.result({'ok': True}); return True
+
+
+PARTS = {'scan': scan_route}
+
+
+class MoreRoutes:
+    def more_routes(self, p, method, q):
+        """True when one of these dealt with it. Signed in and checked before we get here."""
+        m = re.fullmatch(r'/api/more/([a-z]+)(?:/([a-z-]+))?', p)
+        if not m or not _ready: return False
+        part, rest = m.group(1), m.group(2) or ''
+        if part == 'steam': return steam_new_route(self, rest, method)
+        return PARTS[part](self, rest, method, q) if part in PARTS else False

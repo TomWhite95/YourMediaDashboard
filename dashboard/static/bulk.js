@@ -48,7 +48,7 @@ function lotResult(){
 function lotBar(){
  const j=lotJob;if(!j?.at||j.closed)return '';
  if(j.left)return `<div class="job"><span><b>Making guides for your Steam games:</b> ${fmt(j.total-j.left)} of ${fmt(j.total)}${j.stuck?' · Waiting for Steam. It tries again by itself.':lotLeft(j)?` · ${lotLeft(j)}`:''}</span><span class="job-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lotPct(j)}" aria-label="Making guides"><i style="width:${Math.max(lotPct(j),2)}%"></i></span><b class="job-pct">${lotPct(j)}%</b></div>`;
- return state.page==='steam-guides'||!j.made&&!j.none.length&&!j.failed.length?'':`<div class="job done"><span><b>✓ ${fmt(j.made)} ${j.made===1?'guide':'guides'} made</b> for your Steam games${j.failed.length?`. ${fmt(j.failed.length)} didn’t work`:''}.</span><button type="button" class="button button-outline" data-lot-see>See them</button><button type="button" class="button button-outline" data-lot-close aria-label="Close this message">Close</button></div>`;
+ return state.page==='steam-guides'||!j.made&&!j.none.length&&!j.failed.length?'':passing('guides-made:'+j.at,`<div class="job done"><span><b>✓ ${fmt(j.made)} ${j.made===1?'guide':'guides'} made</b> for your Steam games${j.failed.length?`. ${fmt(j.failed.length)} didn’t work`:''}.</span><button type="button" class="button button-outline" data-lot-see>See them</button><button type="button" class="button button-outline" data-lot-close aria-label="Close this message">Close</button></div>`);
 }
 // Runs on every page while guides are being made, so the bar at the top is right.
 async function watchLots(first=false){

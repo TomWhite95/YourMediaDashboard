@@ -325,8 +325,10 @@ def spans(m, places, raws):
 
 
 def where_of(s):
-    """Which file it is, however the way to it is written: Steam's folder can be reached from the game's own, too."""
-    return same([re.sub(r'\d{6,}', '*', str(s.get('file', ''))).lower().split('/')[-2:], s.get('unpack', [])])
+    """Which file it is, however the way to it is written: Steam's folder can be reached from the game's own, too. In the game's own folder it takes
+    the whole way, because an expansion often has saves of its own in folders laid out just like the game's."""
+    way = re.sub(r'\d{6,}', '*', str(s.get('file', ''))).lower().split('/'); own = s.get('in', 'game') == 'game' and not {'userdata', '..'} & set(way)
+    return same([way if own else way[-2:], s.get('unpack', [])])
 
 
 def one_file(a, b): return where_of(a) == where_of(b) and all(a.get(k) == b.get(k) for k in ('format', 'all', 'tables'))

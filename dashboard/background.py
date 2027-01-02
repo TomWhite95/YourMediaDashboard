@@ -92,9 +92,10 @@ def steam_hours():
    try:
     owned=steam.games(fresh=True);note_played(owned)
     if steam.hours_on():new_hours(owned)
+    for then in steam_hours.then:then()
    except Exception:pass  # asked again next time, or when the Steam page is opened
   steam_hours.wake.wait(900);steam_hours.wake.clear()
-steam_hours.wake=threading.Event()
+steam_hours.wake=threading.Event();steam_hours.then=[]
 
 def several_filler():
  """Covers and details for entries that were added together, one at a time. Only empty fields, and never what someone changed since."""
@@ -190,9 +191,9 @@ release_watcher.wake=threading.Event();release_watcher.fresh=False;release_watch
 def calendar_events():
  """Everything with a day: episodes from the guides, and releases of what is on a waiting list, up next or dated by hand."""
  out=[];now=datetime.now().astimezone();since=(now.date()-timedelta(days=400)).isoformat()
- with db() as c:rows=c.execute("SELECT i.*,r.events AS found FROM items i LEFT JOIN releases r ON r.item_id=i.id WHERE i.type IN ('games','books','movies','shows')").fetchall()
+ with db() as c:rows=c.execute("SELECT i.*,r.events AS found FROM items i LEFT JOIN releases r ON r.item_id=i.id WHERE i.type IN ('games','books','movies','shows') OR i.type LIKE 'own-%'").fetchall();own={l['id'] for l in PROFILE.get()['own'] if not l['off']}
  for row in rows:
-  if row['type'] not in PROFILE.get()['libraries']:continue
+  if row['type'] not in PROFILE.get()['libraries'] and row['type'] not in own:continue
   attrs=json.loads(row['attrs'] or '{}');state=like(attrs.get('status'));base={'item':row['id'],'type':row['type'],'title':row['title']}
   if state=='Abandoned':continue
   data=None

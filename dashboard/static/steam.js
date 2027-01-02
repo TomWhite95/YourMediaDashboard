@@ -26,12 +26,12 @@ function steamPage(){
  ${state.fromSteam?.size?`<section class="panel make-part steam-last"><div><b>Want guides for them?</b> Every Steam game in your library can get one from its own achievements, in one go.</div><button type="button" class="button button-outline" data-to="steam-guides">Make guides for my Steam games</button></section>`:''}
  <div id="steam-filling">${fillingLine()}</div>
  ${shelf.games.length?`<section class="panel make-part"><h2>Nothing is added until you choose</h2><p>Tick the games you want. Entries you already have keep everything you wrote. Steam only fills in the hours.</p>${hoursHelp()}
- <div class="steam-tools"><div class="where-tabs" role="radiogroup" aria-label="Which games to show">${Object.entries(SHOWS).map(([k,[label,test]])=>`<label><input type="radio" name="steam-show" value="${k}" ${steamView.show===k?'checked':''}><span>${label} <b>${fmt(shelf.games.filter(test).length)}</b></span></label>`).join('')}</div><input type="search" id="steam-q" placeholder="Search" aria-label="Search your Steam games" value="${H(steamView.q)}"></div>
+ ${steamView.only?`<p class="make-note">Showing only your new games. <button type="button" class="subtle-link" data-steam-every>Show them all</button></p>`:''}<div class="steam-tools"><div class="where-tabs" role="radiogroup" aria-label="Which games to show">${Object.entries(SHOWS).map(([k,[label,test]])=>`<label><input type="radio" name="steam-show" value="${k}" ${steamView.show===k?'checked':''}><span>${label} <b>${fmt(shelf.games.filter(test).length)}</b></span></label>`).join('')}</div><input type="search" id="steam-q" placeholder="Search" aria-label="Search your Steam games" value="${H(steamView.q)}"></div>
  <div id="steam-list">${steamList()}</div></section>`:steamView.error?'':'<p>Steam says this account has no games.</p>'}
- ${steamDays()}`;
+ ${steamNewSettings()}${steamDays()}`;
 }
 const listed=g=>['same','linked'].includes(g.state),SHOWS={new:['All games',g=>!listed(g)],played:['Games I’ve played',g=>!listed(g)&&g.minutes>0],hour:['Over an hour',g=>!listed(g)&&g.minutes>=60],never:['Never played',g=>!listed(g)&&!g.minutes],mine:['Already in my collection',g=>g.state!=='new']};
-const steamShown=()=>{const q=steamView.q.trim().toLowerCase();return shelf.games.filter(g=>SHOWS[steamView.show][1](g)&&(!q||g.name.toLowerCase().includes(q))).sort((a,b)=>b.minutes-a.minutes||a.name.localeCompare(b.name))};
+const steamShown=()=>{const q=steamView.q.trim().toLowerCase();return shelf.games.filter(g=>(!steamView.only||steamView.only.has(g.appid))&&(steamView.only||SHOWS[steamView.show][1](g))&&(!q||g.name.toLowerCase().includes(q))).sort((a,b)=>b.minutes-a.minutes||a.name.localeCompare(b.name))};
 // Steam leaves the time out, or sends 0, when it won't share it. Every game at once is then far likelier than nothing ever played.
 const noHours=()=>shelf.games.length>4&&!shelf.games.some(g=>g.minutes>0);
 const playedText=g=>g.hours?`${H(g.hours)} h`:noHours()?'No hours from Steam':'Not played';

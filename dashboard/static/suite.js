@@ -32,6 +32,7 @@ function pageAllowed(page){
  if(page==='friend-library')return feature('friends');
  if(page==='episodes')return Boolean(names.shows);
  if(page==='guides'||page==='add-guide')return Boolean(names.games||names.shows);
+ if(MORE[page])return MORE[page].can?.()!==false;
  if(page==='steam'||GUIDE_PAGES.includes(page))return Boolean(names.games);
  return true;
 }
@@ -146,7 +147,7 @@ function settingsPage(){const p=state.profile,name=p.name==='My'?'':p.name;state
  const tick=(value,label,on,attr)=>`<label class="tick"><input type="checkbox" ${attr}="${value}" ${on?'checked':''}><span>${label}</span></label>`;
  const fold=(id,title,body)=>`<details class="settings-box wide-box fold" data-fold="${id}" ${state.folds?.[id]?'open':''}><summary><h3>${title}</h3></summary><div id="${id}">${body}</div></details>`;
  const inside={
- you:()=>`<div class="settings-box"><h3>${mark('user')} Your profile</h3><form id="profile-form"><div class="profile-edit"><img id="avatar-preview" src="${H(p.avatar)}" alt="Your avatar"><div><label class="button button-secondary" for="avatar-file">Choose a picture</label><input id="avatar-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif">${p.has_avatar?' <button type="button" class="button button-outline" id="avatar-clear">Remove</button>':''}<p class="small muted">Optional. Your initial is used otherwise.</p></div></div>
+ you:()=>`<div class="settings-box"><h3>${mark('user')} Your profile</h3><form id="profile-form"><div class="profile-edit"><img id="avatar-preview" src="${H(p.avatar)}" alt="Your avatar"><div><label class="button button-secondary" for="avatar-file">Choose a picture</label><input id="avatar-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif">${p.has_avatar?' <button type="button" class="button button-outline" id="avatar-clear">Remove</button>':''}<p class="small muted">Optional. Your initial is used otherwise. A GIF keeps moving.</p><label class="tick"><input type="checkbox" id="avatar-still" ${(()=>{try{return localStorage.getItem('still-pictures')==='1'}catch{return false}})()?'checked':''}><span>Keep everybody’s moving pictures still on this device</span></label></div></div>
   <label for="profile-name">Your name</label><input id="profile-name" name="name" maxlength="40" required value="${H(name)}"><label for="profile-tag">Gamertag (optional)</label><input id="profile-tag" name="gamertag" maxlength="40" value="${H(p.gamertag)}" placeholder="What friends see instead of your name"><div class="field-error" role="alert"></div><button class="button button-primary" type="submit">Save profile</button></form></div>
   <div class="settings-box"><h3>${mark('switches')} What’s switched on</h3><form id="feature-form"><p>Switching something off hides it. Nothing is deleted.</p>
   ${tick('achievements','<b>Achievements</b> and Gamerscore from your guides',feature('achievements'),'data-feature-tick')}${tick('friends','<b>Friends</b>: compare and browse each other’s collections',feature('friends'),'data-feature-tick')}
@@ -252,8 +253,24 @@ document.addEventListener('change',async e=>{if(e.target.id!=='guide-colours')re
 matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',paintModeButton);
 
 let pendingAvatar=null;
+// A picture that moves is kept as it is: drawing it would only leave its first frame. The pages crop it to the middle.
+const AVATAR_MOST=3*1024*1024;
+async function moves(file){
+ const b=new Uint8Array(await file.arrayBuffer()),at=n=>String.fromCharCode(...b.subarray(n,n+4));
+ if(at(0)==='GIF8'){let n=0;for(let i=0;i<b.length-8&&n<2;i++)if(b[i]===0x21&&b[i+1]===0xf9&&b[i+2]===4&&b[i+7]===0)n++;return n>1}
+ if(at(0)==='RIFF'&&at(8)==='WEBP')for(let i=12;i+8<b.length;){if(at(i)==='ANIM')return true;i+=8+(b[i+4]|b[i+5]<<8|b[i+6]<<16|b[i+7]<<24)+(b[i+4]&1)}
+ return false;
+}
+const asData=file=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(Error('That picture could not be read.'));r.readAsDataURL(file)});
+// Kept still for anybody who asked Windows for less movement, or who switched it off here.
+const STILL='still-pictures',wantStill=()=>{try{if(localStorage.getItem(STILL)==='1')return true}catch{}return matchMedia('(prefers-reduced-motion: reduce)').matches};
+document.addEventListener('load',e=>{
+ const i=e.target;if(i?.tagName!=='IMG'||i.dataset.still||!/avatar/.test(i.getAttribute('src')||'')||!/^(\/|https?:|blob:|data:image\/(gif|webp))/.test(i.src)||!wantStill())return;
+ try{const c=document.createElement('canvas'),s=Math.min(i.naturalWidth,i.naturalHeight,256)||1,k=s/Math.min(i.naturalWidth,i.naturalHeight);c.width=c.height=s;c.getContext('2d').drawImage(i,(s-i.naturalWidth*k)/2,(s-i.naturalHeight*k)/2,i.naturalWidth*k,i.naturalHeight*k);i.dataset.still='1';i.src=c.toDataURL('image/png')}catch{}
+},true);
 async function squareAvatar(file){
  if(!file.type.startsWith('image/'))throw Error('Choose a picture file.');
+ if(await moves(file)){if(file.size>AVATAR_MOST)throw Error('That one is too big for a picture that moves. Try one under 3 MB.');return asData(file)}
  const url=URL.createObjectURL(file);
  try{const image=new Image();image.src=url;await image.decode();
   const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const side=Math.min(image.naturalWidth,image.naturalHeight);
@@ -261,6 +278,7 @@ async function squareAvatar(file){
   return canvas.toDataURL('image/webp',.88).startsWith('data:image/webp')?canvas.toDataURL('image/webp',.88):canvas.toDataURL('image/png');
  }catch{throw Error('That picture could not be read.')}finally{URL.revokeObjectURL(url)}
 }
+document.addEventListener('change',e=>{if(e.target.id!=='avatar-still')return;try{localStorage.setItem(STILL,e.target.checked?'1':'0')}catch{}render()});
 document.addEventListener('change',async e=>{
  if(e.target.id!=='overlay-switch')return;const on=e.target.checked;e.target.disabled=true;
  try{applyProfile(await api('/profile',{method:'POST',body:JSON.stringify({overlay_off:!on})}));toast(on?'Your Overlay is starting':'Your Overlay is off')}

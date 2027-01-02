@@ -13,11 +13,13 @@ from web_library import LibraryRoutes
 from web_steam import SteamRoutes
 from web_play import PlayRoutes
 from web_guides import GuideRoutes
+import web_more
+from web_more import MoreRoutes
 
 def start_phone():
  running.PHONE=phone_link.Phone(DATA,os.environ.get('MEDIA_PHONE_HELPER',''),title=lambda:PROFILE.owner()+' dashboard',peers=running.PEERS,friends_on=lambda:PROFILE.on('friends'),look=lambda:{'key':icons.key(PROFILE) or PROFILE.icon('svg').stem,**(PROFILE.get()['theme'] or theme.CREATOR)});running.PHONE.open_door(App)
 
-class App(LibraryRoutes, SteamRoutes, PlayRoutes, GuideRoutes, BaseHTTPRequestHandler):
+class App(LibraryRoutes, SteamRoutes, PlayRoutes, GuideRoutes, MoreRoutes, BaseHTTPRequestHandler):
  server_version='YourMediaDashboard'; sys_version=''
  def log_message(self,format,*args):
   if not self.path.startswith(('/api/status','/api/steam/news','/steam/return')):super().log_message(format,*args)
@@ -605,13 +607,14 @@ class App(LibraryRoutes, SteamRoutes, PlayRoutes, GuideRoutes, BaseHTTPRequestHa
   self.static_file(p)
  def suite_routes(self,p,method,q):
   """Profile, friends and guide-builder routes. Signed in and CSRF-checked before we get here."""
+  if p.startswith('/api/more/'):return self.more_routes(p,method,q)
   if p=='/api/profile' and method=='GET':self.result({**PROFILE.public(),**art_keys()});return True
   if p=='/api/profile' and method=='POST':
    data=self.parse_body(6*1024*1024)
    if 'name' in data and not str(data.get('name') or '').strip():self.error('Your name can’t be empty');return True
    if 'avatar_data' in data:PROFILE.set_avatar(data['avatar_data'])
    before=PROFILE.on('friends')
-   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','cards','covers','rotation','calendar','feed','learn_saves','tell_updates','completion','completion_off','score_hidden','icon_style','tick_style','home','home_hide') if k in data}
+   current=PROFILE.get();changes={k:data[k] for k in ('name','gamertag','libraries','share_notes','share_guides','guide','guide_ai','guide_where','overlay_off','theme','mode','guide_colours','category_look','cards','covers','rotation','calendar','feed','learn_saves','tell_updates','completion','completion_off','score_hidden','icon_style','tick_style','home','home_hide') if k in data}
    if isinstance(data.get('features'),dict):changes['features']={**current['features'],**{k:bool(v) for k,v in data['features'].items() if k in ('achievements','friends')}}
    PROFILE.save(changes)
    if 'theme' in changes or 'name' in changes:icons.settle(PROFILE,DATA.parent)
@@ -855,7 +858,7 @@ addguide.connect(db=db,setting=setting,set_setting=set_setting,guide_file=guide_
 if __name__=='__main__':
  for stream in (sys.stdout,sys.stderr):
   if stream:stream.reconfigure(errors='backslashreplace')  # a window that can't show a name must not stop the program
- initialize()
+ initialize();web_more.bind(globals());steam_hours.then.append(lambda:web_more.steam_came(App.steam_library))
  if len(sys.argv)>2 and sys.argv[1]=='--backup':  # used by the uninstaller: app.py --backup FILE [wishlist backup]
   write_backup(Path(sys.argv[2]),Path(sys.argv[3]) if len(sys.argv)>3 else None);raise SystemExit(0)
  voices.wear(json.loads(setting('voices') or '{}'));PROFILE.value=None;note_version();first_samples()
