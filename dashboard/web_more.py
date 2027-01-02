@@ -3,10 +3,10 @@ doesn't care how the rest is split up."""
 import json, re, threading, time
 from datetime import datetime, timezone
 
-import autobackup, barcode, gamescan, gametime, guidecovers, ownlibs, services, sources
+import autobackup, barcode, gamescan, gametime, guidecovers, ownlibs, services, sources, watched
 import artwork as artwork_
 
-NEEDS = ('store_image', 'known_type', 'several', 'VERSION', 'LAUNCHER', 'PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'sharing', 'fill_started', 'steam_filler')
+NEEDS = ('tick_episodes', 'episodes', 'store_image', 'known_type', 'several', 'VERSION', 'LAUNCHER', 'PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'sharing', 'fill_started', 'steam_filler')
 _ready = {}
 
 
@@ -330,7 +330,120 @@ def code_route(self, part, method, q):
     return False
 
 
-PARTS = {'code': code_route, 'sources': sources_route, 'backup': backup_route, 'scan': scan_route, 'takes': takes_route, 'cover': guide_cover_route}
+# ---------------------------------------------------------------- watched elsewhere: "Was this you?"
+WATCH = threading.Lock()
+def watch_table(c): c.execute("CREATE TABLE IF NOT EXISTS watched_elsewhere(same TEXT PRIMARY KEY, grp TEXT NOT NULL, data TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'ask', at INTEGER NOT NULL)")
+def watch_set(): return {'auto': False, 'always': [], 'never': [], 'since': {}, 'told': {}, **stored('watched', {})}
+
+
+def watch_sync(only=None):
+    """Ask every connected service what's new. What was answered before is never asked again."""
+    with WATCH:
+        s = watch_set(); new = 0
+        for name in watched.NAMES:
+            if only and name != only or not watched.connected(name): continue
+            try: rows = watched.SEEN[name](s['since'].get(name, ''))
+            except watched.Away as e: s['told'][name] = {'at': int(time.time()), 'why': '', 'away': str(e)}; continue
+            except ValueError as e: s['told'][name] = {'at': int(time.time()), 'why': str(e)}; continue
+            s['told'][name] = {'at': int(time.time()), 'why': ''}
+            with LOCK, db() as c:
+                watch_table(c)
+                for x in rows:
+                    g = watched.show_key(x); state = 'no' if g in s['never'] else 'yes' if s['auto'] or g in s['always'] else 'ask'
+                    new += c.execute('INSERT OR IGNORE INTO watched_elsewhere(same,grp,data,state,at) VALUES(?,?,?,?,?)', (watched.same_thing(x), g, json.dumps({**x, 'from': name}, ensure_ascii=False), state, int(time.time()))).rowcount
+        store('watched', s); watch_put(); return new
+
+
+def watch_item(c, kind, title, year, season):
+    """The entry this belongs to: that season when somebody keeps seasons apart, or the whole show."""
+    want, whole_, sample = gamescan.plain(title), None, samples.ids(c)
+    for r in c.execute('SELECT * FROM items WHERE type=?', (kind,)):
+        if r['id'] in sample or gamescan.plain(r['title']) != want: continue
+        a = json.loads(r['attrs'] or '{}'); number = str(a.get('series_number') or '') if kind == 'shows' else ''
+        if kind == 'movies':
+            if year and str(a.get('year') or '')[:4].isdigit() and abs(int(str(a['year'])[:4]) - int(year)) > 1: continue
+            return r
+        if number.isdigit() and season is not None and int(number) == season: return r
+        if not number: whole_ = r
+    return whole_
+
+
+def watch_put():
+    """What got a yes goes in. It never unticks, and never takes the place of a date or a rating that's there."""
+    with db() as c: watch_table(c); rows = [(r['same'], json.loads(r['data'])) for r in c.execute("SELECT same,data FROM watched_elsewhere WHERE state IN ('yes','wait') ORDER BY at")]
+    for same, x in sorted(rows, key=lambda r: (r[1]['date'], r[1]['season'] or 0, r[1]['number'] or 0)):
+        tick, done = None, 'done'
+        with LOCK, db() as c:
+            r = watch_item(c, 'movies' if x['kind'] == 'movie' else 'shows', x['title'], x['year'], x['season'])
+            if x['kind'] == 'movie':
+                a = json.loads(r['attrs'] or '{}') if r else {'year': str(x['year'] or '')}
+                if shelf.base(a.get('status')) != 'Completed': a['status'] = 'Completed'; a['completed_date'] = a.get('completed_date') or x['date']; a = {k: v for k, v in a.items() if v}
+                else: a = None
+                if r and a: c.execute('UPDATE items SET attrs=?,updated_at=CURRENT_TIMESTAMP WHERE id=?', (json.dumps(fitted('movies', clean_attrs(a)), ensure_ascii=False), r['id']))
+                elif not r: fill_later(c, c.execute("INSERT INTO items(type,title,attrs,source_sheet) VALUES('movies',?,?,?)", (x['title'], json.dumps(fitted('movies', clean_attrs(a)), ensure_ascii=False), watched.NAMES[x['from']])).lastrowid)
+            else:
+                if not r: i = c.execute("INSERT INTO items(type,title,attrs,source_sheet) VALUES('shows',?,?,?)", (x['title'], json.dumps(fitted('shows', clean_attrs({'status': 'In-Progress', **({'start_date': x['date']} if x['date'] else {})})), ensure_ascii=False), watched.NAMES[x['from']])).lastrowid; fill_later(c, i); done = 'wait'
+                elif not r['walkthrough_dir']: done = 'wait'   # ticked as soon as it has an episode guide
+                else:
+                    try: data = episodes.read(guide_file(r).read_bytes())
+                    except OSError: data = None
+                    hit = next((e for e in (data or {}).get('episodes', []) if e['s'] == x['season'] and e['n'] == x['number']), None); tick = (r['id'], hit['id']) if hit and hit['id'] not in episodes.ticks(data, json.loads(r['guide_state'] or '{}')) else None
+        if tick:
+            try: tick_episodes(*tick)
+            except ValueError: done = 'wait'
+        with LOCK, db() as c: c.execute('UPDATE watched_elsewhere SET state=? WHERE same=?', (done, same))
+
+
+def watch_list():
+    """What waits for an answer, a film or a show at a time, the newest first."""
+    groups = {}
+    with db() as c:
+        watch_table(c); waits = {}
+        for r in c.execute("SELECT grp,data FROM watched_elsewhere WHERE state='wait'"): waits.setdefault(json.loads(r['data'])['title'], 0); waits[json.loads(r['data'])['title']] += 1
+        for r in c.execute("SELECT grp,data,state FROM watched_elsewhere WHERE state IN ('ask','later')"):
+            x = json.loads(r['data']); g = groups.setdefault(r['grp'], {'id': r['grp'], 'kind': x['kind'], 'title': x['title'], 'year': x['year'], 'from': watched.NAMES.get(x['from'], ''), 'rows': [], 'later': True, 'date': ''})
+            g['rows'].append({k: x[k] for k in ('season', 'number', 'name', 'date')}); g['later'] = g['later'] and r['state'] == 'later'; g['date'] = max(g['date'], x['date'])
+        for g in groups.values(): g['rows'].sort(key=lambda x: (x['season'] or 0, x['number'] or 0)); g['have'] = bool(watch_item(c, 'movies' if g['kind'] == 'movie' else 'shows', g['title'], g['year'], g['rows'][0]['season']))
+    s = watch_set()
+    return {'groups': sorted(groups.values(), key=lambda g: g['date'], reverse=True)[:300], 'waits': [{'title': t, 'n': n} for t, n in waits.items()][:50], 'auto': s['auto'], 'never': len(s['never']), 'always': len(s['always']),
+            'services': {n: {'on': watched.connected(n), 'told': s['told'].get(n), 'since': s['since'].get(n, ''), 'name': ' on '.join(filter(None, (k.get('name'), k.get('server')))) if (k := barcode.vault.get(n)) else ''} for n in watched.NAMES}}
+
+
+def watch_answer(d):
+    what = d.get('answer'); s = watch_set(); ids = [i for i in d.get('ids') or [] if isinstance(i, str)][:2000]
+    if what not in ('yes', 'no', 'later', 'always', 'never') or not ids: raise ValueError('Choose an answer.')
+    if what in ('always', 'never'): s[what] = list(dict.fromkeys([*s[what], *ids]))[-3000:]; other = 'never' if what == 'always' else 'always'; s[other] = [i for i in s[other] if i not in ids]; store('watched', s)
+    with LOCK, db() as c: watch_table(c); c.executemany("UPDATE watched_elsewhere SET state=? WHERE grp=? AND state IN ('ask','later')", [({'always': 'yes', 'never': 'no'}.get(what, what), i) for i in ids])
+    if what in ('yes', 'always'): watch_put()
+
+
+def watch_route(self, part, method, q):
+    if part == '' and method == 'GET': self.result(watch_list()); return True
+    if method != 'POST': return False
+    d = self.parse_body(200000); name = d.get('service')
+    if part == 'answer': watch_answer(d)
+    elif part == 'look': self.result({'new': watch_sync(), **watch_list()}); return True
+    elif part == 'auto': store('watched', {**watch_set(), 'auto': d.get('on') is True})
+    elif name not in watched.NAMES: raise ValueError('Unknown service')
+    elif part == 'start': self.result(watched.jelly_start(d.get('url'), autobackup.home_address) if name == 'jellyfin' else watched.trakt_start(d.get('id'), d.get('secret'))); return True
+    elif part == 'ready':
+        if not watched.READY[name](): self.result({'on': False}); return True
+        s = watch_set(); s['since'][name] = '' if d.get('all') is True else datetime.now().strftime('%Y-%m-%d'); s['told'].pop(name, None); store('watched', s); threading.Thread(target=watch_sync, args=(name,), daemon=True).start()
+    elif part == 'off': watched.waiting.pop(name, None); barcode.vault.put(name, None)
+    else: return False
+    self.result(watch_list()); return True
+
+
+def watch_loop():
+    time.sleep(90)
+    while True:
+        try:
+            if any(map(watched.connected, watched.NAMES)): watch_sync()
+        except Exception as e: print('Looking for what was watched went wrong:', repr(e))
+        time.sleep(1800)
+
+
+PARTS = {'watched': watch_route, 'code': code_route, 'sources': sources_route, 'backup': backup_route, 'scan': scan_route, 'takes': takes_route, 'cover': guide_cover_route}
 
 
 class MoreRoutes:
