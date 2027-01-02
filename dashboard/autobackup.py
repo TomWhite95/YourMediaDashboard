@@ -16,7 +16,9 @@ EVERY = {'day': 86400, 'week': 7 * 86400, 'update': 0}
 MOST, MOST_FILES = 20 << 30, 200000
 BUSY = threading.Lock()
 now_ = {'doing': ''}; after = []  # what has to be read again once a backup is back
-NEEDS = ('DATA', 'LOCK', 'db', 'setting', 'set_setting', 'write_backup', 'initialize', 'PROFILE')
+ART = 'data/assets/'  # where pictures are inside a backup
+LOOSE = ['profile.json']  # files straight in the data folder that may be in one
+NEEDS = ('DATA', 'MEDIA', 'WALKS', 'LOCK', 'db', 'setting', 'set_setting', 'write_backup', 'initialize', 'PROFILE')
 SKIP_ROWS = {'sessions'}; OWN = ('password', 'auto_backup', 'seen_version')  # what stays as it is here, whatever is put back
 
 
@@ -41,9 +43,9 @@ def print_of():
             if t in SKIP_ROWS or t == 'settings': continue
             h.update(t.encode())
             for r in c.execute(f'SELECT * FROM "{t}"'): h.update(repr(tuple(r)).encode())
-    for top in ('assets', 'walkthroughs'):
-        for x in sorted((DATA / top).rglob('*')) if (DATA / top).is_dir() else ():
-            if x.is_file(): s = x.stat(); h.update(f'{x.relative_to(DATA)}{s.st_size}{int(s.st_mtime)}'.encode())
+    for top in (MEDIA, WALKS):
+        for x in sorted(top.rglob('*')) if top.is_dir() else ():
+            if x.is_file(): s = x.stat(); h.update(f'{x.relative_to(top)}{s.st_size}{int(s.st_mtime)}'.encode())
     return h.hexdigest()
 
 
@@ -207,7 +209,7 @@ def fetch(where, name, temp):
     return p
 
 
-PLACES = re.compile(r'data/(?:media\.sqlite3|profile\.json|assets/[^/\\:*?"<>|]{1,200}|profile/avatar-[\w.-]{1,80}|my-services/[a-z0-9]{3,31}\.json|walkthroughs/[^\\:*?"<>|]{1,400})')
+PLACES = re.compile(r'data/(?:media\.sqlite3|profile/avatar-[\w.-]{1,80}|my-services/[a-z0-9]{3,31}\.json|walkthroughs/[^\\:*?"<>|]{1,400})')
 
 
 def opened(path, temp):
@@ -220,9 +222,9 @@ def opened(path, temp):
             if 'data/media.sqlite3' not in {i.filename for i in rows}: raise ValueError('That isn’t a full backup of this dashboard. A list goes in with “Import a list”.')
             for i in rows:
                 if i.filename in ('HOW-TO-RESTORE.txt', 'wishlist-data.json'): continue
-                parts = PurePosixPath(i.filename).parts
-                if not PLACES.fullmatch(i.filename) or '..' in parts or any(p.endswith((' ', '.')) for p in parts) or (i.external_attr >> 28) == 10: raise ValueError('There’s something in that backup that doesn’t belong in one, so it isn’t put back.')
-                to = temp.joinpath(*parts[1:]); to.parent.mkdir(parents=True, exist_ok=True)
+                parts = PurePosixPath(i.filename).parts; art = i.filename.startswith(ART) and re.fullmatch(r'[^/\\:*?"<>|]{1,200}', i.filename[len(ART):]); loose = i.filename.startswith('data/') and i.filename[5:] in LOOSE
+                if not (art or loose or PLACES.fullmatch(i.filename)) or '..' in parts or any(p.endswith((' ', '.')) for p in parts) or (i.external_attr >> 28) == 10: raise ValueError('There’s something in that backup that doesn’t belong in one, so it isn’t put back.')
+                to = temp / 'assets' / parts[-1] if art else temp.joinpath(*parts[1:]); to.parent.mkdir(parents=True, exist_ok=True)
                 with z.open(i) as a, open(to, 'wb') as b: shutil.copyfileobj(a, b, 1 << 20)
     except (zipfile.BadZipFile, OSError, EOFError, RuntimeError, NotImplementedError): raise ValueError('That backup is damaged and can’t be opened. Try an older one.') from None
     try:
@@ -254,7 +256,7 @@ def put_back(where, name, mine, undo=True):
                 with closing(sqlite3.connect(folder / 'media.sqlite3')) as old:
                     old.execute(f"DELETE FROM settings WHERE key IN ({','.join('?' * len(OWN))})", OWN); old.executemany('INSERT INTO settings(key,value) VALUES(?,?)', [tuple(r) for r in stay]); old.execute('DELETE FROM sessions'); old.executemany('INSERT INTO sessions VALUES(?,?,?)', [tuple(r) for r in sessions]); old.commit(); old.backup(c)
                 for x in folder.rglob('*'):
-                    if x.is_file() and x.name != 'media.sqlite3': to = DATA / x.relative_to(folder); to.parent.mkdir(parents=True, exist_ok=True); part = to.with_name(to.name + '.part'); shutil.copyfile(x, part); os.replace(part, to)
+                    if x.is_file() and x.name != 'media.sqlite3': rest = x.relative_to(folder); to = MEDIA / x.name if rest.parts[0] == 'assets' else DATA / rest; to.parent.mkdir(parents=True, exist_ok=True); part = to.with_name(to.name + '.part'); shutil.copyfile(x, part); os.replace(part, to)
             if undo: shutil.copyfile(spare, DATA / 'before-restore.part'); os.replace(DATA / 'before-restore.part', DATA / 'before-restore.zip')
             else: (DATA / 'before-restore.zip').unlink(missing_ok=True)
         initialize(); PROFILE.value = None; [do() for do in after]; return about
