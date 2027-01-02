@@ -4,7 +4,7 @@ import json, re, threading, time
 from datetime import datetime, timezone
 
 import running
-import autobackup, barcode, gamescan, gametime, guidecovers, ownlibs, services, sources, watched
+import autobackup, barcode, gamescan, gametime, guidecovers, ownlibs, services, sources, watched, wishsync
 import artwork as artwork_
 
 NEEDS = ('guides', 'fairplay', 'tick_episodes', 'episodes', 'store_image', 'known_type', 'several', 'VERSION', 'LAUNCHER', 'PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'sharing', 'fill_started', 'steam_filler')
@@ -480,7 +480,95 @@ def favour_route(self, part, method, q):
     self.result(F.page()); return True
 
 
-PARTS = {'favour': favour_route, 'watched': watch_route, 'code': code_route, 'sources': sources_route, 'backup': backup_route, 'scan': scan_route, 'takes': takes_route, 'cover': guide_cover_route}
+# ---------------------------------------------------------------- Your Wishlist, the same list
+WISH, wish_now = threading.Lock(), {'key': '', 'games': {}, 'there': False}
+
+
+def wish_key():
+    """A fresh key at every start. Only a program of the same person on this PC can read it."""
+    import os, secrets
+    file = DATA / 'wishlist.key'; key = secrets.token_hex(32)
+    try:
+        file.unlink(missing_ok=True); handle = os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(handle, 'w') as f: f.write(key)
+        wish_now['key'] = key
+    except OSError as e: print('Your Wishlist can’t be reached from here:', repr(e))
+
+
+def wish_kept(): return {'on': False, 'off': False, 'pairs': {}, 'apart_wish': [], 'apart_mine': [], **stored('wishsync', {})}
+def wish_port(): return PROFILE.get()['ports'].get('gamevault') if 'games' in PROFILE.get()['libraries'] else None
+
+
+def wish_mine():
+    with db() as c:
+        sample = samples.ids(c); steam_ = {r['item_id']: r['appid'] for r in c.execute('SELECT item_id,appid FROM steam_games WHERE item_id IS NOT NULL')}
+        return [{'id': r['id'], 'title': r['title'], 'appid': steam_.get(r['id']), 'waits': shelf.base(json.loads(r['attrs'] or '{}').get('status')) == 'Wishlist'} for r in c.execute("SELECT id,title,attrs FROM items WHERE type='games'") if r['id'] not in sample]
+
+
+def wish_sync(do=True):
+    """Look at both, and make them the same. do False: only what would happen."""
+    with WISH:
+        port, kept = wish_port(), wish_kept(); said = port and wishsync.talk(port, wish_now['key']); wish_now['there'] = bool(said and said.get('ready'))
+        if not wish_now['there']: return None
+        p = wishsync.plan(said['games'], wish_mine(), kept)
+        if do and kept['on']:
+            if p['add_here']:
+                with LOCK, db() as c:
+                    for g in p['add_here']: i = c.execute("INSERT INTO items(type,title,attrs,source_sheet) VALUES('games',?,?,'Your Wishlist')", (g['title'][:300], json.dumps({'status': 'Wishlist'}))).lastrowid; fill_later(c, i); p['pairs'][g['id']] = i
+            if p['add_there'] or p['got']:
+                back = wishsync.talk(port, wish_now['key'], {'add': [{'title': m['title'], 'app_id': m['appid']} for m in p['add_there']], 'remove': p['got']})
+                if back:
+                    said = back; ids = {a['title']: a['id'] for a in back.get('added', [])}
+                    for m in p['add_there']:
+                        if m['title'].strip()[:240] in ids: p['pairs'][ids[m['title'].strip()[:240]]] = m['id']
+                else: p['pairs'].update({w: kept['pairs'][w] for w in p['got'] if w in kept['pairs']})
+            for a in p['ask']: p['pairs'].setdefault(a['wish'], a['mine'])   # remembered until it's answered
+            store('wishsync', {**kept, **{k: p[k] for k in ('pairs', 'apart_wish', 'apart_mine')}})
+        by = {g['id']: g for g in said['games']}; wish_now['games'] = {str(m): {k: by[w].get(k) for k in ('price', 'was', 'cut', 'deal', 'score')} for w, m in p['pairs'].items() if w in by}
+        return p
+
+
+def wish_state():
+    kept = wish_kept(); return {'can': bool(wish_port()), 'port': wish_port() or 0, 'there': wish_now['there'], 'on': kept['on'], 'off': kept['off'], 'games': wish_now['games'] if kept['on'] else {}}
+
+
+def wish_route(self, part, method, q):
+    if part == '' and method == 'GET':
+        if wish_port() and not wish_now['there']: wish_sync(False)
+        self.result(wish_state()); return True
+    if part == 'plan' and method == 'GET':
+        p = wish_sync(False)
+        if p is None: raise ValueError('Your Wishlist isn’t running, or has no password yet. Open it once, then try again.')
+        self.result({'here': [g['title'] for g in p['add_here']], 'there': [m['title'] for m in p['add_there']], 'same': len(p['pairs']), 'ask': p['ask']}); return True
+    if method != 'POST': return False
+    d = self.parse_body(8000); kept = wish_kept()
+    if part == 'on': store('wishsync', {**kept, 'on': True, 'off': False}); p = wish_sync(); self.result({**wish_state(), 'ask': (p or {}).get('ask', [])}); return True
+    if part == 'off': store('wishsync', {**kept, 'on': False, 'off': True}); self.result(wish_state()); return True
+    if part == 'look': p = wish_sync(); self.result({**wish_state(), 'ask': (p or {}).get('ask', []), 'changed': bool(p and (p['add_here'] or p['got']))}); return True
+    if part == 'answer':
+        w = str(d.get('wish') or ''); m = kept['pairs'].get(w); both = d.get('both') is True
+        if m is None: raise ValueError('That was answered already.')
+        kept['pairs'].pop(w)
+        if d.get('side') == 'wish':
+            if both: wishsync.talk(wish_port(), wish_now['key'], {'remove': [w]})
+            else: kept['apart_wish'].append(w)
+        elif both:
+            with LOCK, db() as c: c.execute("DELETE FROM items WHERE id=? AND type='games' AND walkthrough_dir IS NULL", (m,))
+        else: kept['apart_mine'].append(m)
+        store('wishsync', kept); p = wish_sync(); self.result({**wish_state(), 'ask': (p or {}).get('ask', [])}); return True
+    return False
+
+
+def wish_loop():
+    time.sleep(40)
+    while True:
+        try:
+            if wish_port() and wish_kept()['on']: wish_sync()
+        except Exception as e: print('The two wishlists could not be kept the same:', repr(e))
+        time.sleep(300)
+
+
+PARTS = {'wish': wish_route, 'favour': favour_route, 'watched': watch_route, 'code': code_route, 'sources': sources_route, 'backup': backup_route, 'scan': scan_route, 'takes': takes_route, 'cover': guide_cover_route}
 
 
 class MoreRoutes:
