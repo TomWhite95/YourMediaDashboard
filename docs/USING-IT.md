@@ -304,11 +304,11 @@ A wishlist that scores each deal against that game's own price history. Choose f
 
 ## Find your games
 
-**Add games → Find my games** looks for games from GOG, Epic and GOG Galaxy on this PC, and for ROMs in a folder you pick. It shows you the list first, and adds only what you leave ticked. Games you have already are left alone.
+**Add games → Find them on this PC** looks for games from GOG, Epic and GOG Galaxy on this PC, and for ROMs in a folder you pick. It shows you the list first, and adds only what you leave ticked. Games you have already are left alone.
 
 ## Scan a barcode
 
-Press **Scan a barcode** under a library's **Add** button, then use your phone or webcam, or type the digits. It works for books, films, games, music and comics. For comics, name a series once and the rest of it is known. Connect VerseDB (free) to have every issue named, with its cover. A camera only works on `https` or on this PC, which is a rule browsers have. Typing works everywhere.
+Press **Scan a barcode** under a library's **Add** button, or **Scan** in a library you made yourself, then use your phone or webcam, or type the digits. It works for books, films, games, music and comics. For comics, name a series once and the rest of it is known. Connect VerseDB (free) to have every issue named, with its cover. A camera only works on `https` or on this PC, which is a rule browsers have. Typing works everywhere.
 
 ## What you watched somewhere else
 
