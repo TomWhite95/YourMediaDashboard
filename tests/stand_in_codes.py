@@ -28,6 +28,12 @@ def start():
             u = urlsplit(self.path); host, path = u.path.split('/')[1], '/' + '/'.join(u.path.split('/')[2:]); q = {k: v[0] for k, v in parse_qs(u.query).items()}; ASKED.append((host, q)); code, d = 200, {}
             if host == 'openlibrary.org': d = {'docs': [{'key': '/works/OL1W', 'title': 'A Paper Book', 'author_name': ['A. Writer'], 'first_publish_year': 1999, 'number_of_pages_median': 320}] if q.get('isbn') == '9780306406157' else []}
             elif host == 'musicbrainz.org': d = {'releases': [{'title': 'Loud Songs', 'date': '1984-01-02', 'track-count': 11, 'artist-credit': [{'name': 'The Band'}], 'media': [{'format': 'CD'}], 'release-group': {'id': '0' * 8 + '-1111-2222-3333-' + '4' * 12}}] if '5012345678900' in q['query'] else []}
+            elif host == 'versedb.com':
+                upc = path.rsplit('/', 1)[-1]
+                if self.headers.get('Authorization') != 'Bearer vdb_a_good_token': code = 401
+                elif upc.startswith('76194134192'): d = {'data': {'id': 7, 'issue_number': str(int(upc[-5:-2])), 'release_date': '2016-06-15', 'cover_date': '2016-08-01', 'cover_url': '', 'images': {}, 'series': {'name': 'Night Owl', 'start_year': 2016}}, 'variants': [], 'suggested_variant_id': None}
+                elif upc.startswith('07447031009'): code, d = 409, {'matches': [{'issue_id': 1, 'series_name': 'Old Tales', 'issue_number': '99', 'release_date': '1990-01-01', 'start_year': 1981}, {'issue_id': 2, 'series_name': 'Older Tales', 'issue_number': '99', 'release_date': '1984-01-01', 'start_year': 1970}]}
+                else: code = 404
             elif host == 'metron.cloud':
                 if not self.headers.get('Authorization', '').startswith('Basic YW5uO'): code = 401
                 else: d = {'results': [{'id': 7, 'series': {'name': 'Night Owl', 'year_began': 2016}, 'number': str(int(q['upc'][-5:-2])), 'cover_date': '2016-08-01', 'image': ''}] if q['upc'].startswith('76194134192') else []}

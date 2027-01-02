@@ -22,7 +22,7 @@ All of these are optional and off until you set them up. Your keys and sign-ins 
 
 - **How long a game takes** asks IGDB for one game at a time, by its Steam number or its name.
 - **Where details and artwork come from** lets you ask TMDB, IGDB, Open Library and Google Books too. Each gets the title you look up. A service you add from a file only gets what you type in the search box, and your own key for it.
-- **Scanning a barcode** happens on your phone. No picture leaves it. Only the digits are looked up: a book's on Open Library, a record's on MusicBrainz, a comic's on Metron with your own sign-in, and the rest at UPCitemdb.
+- **Scanning a barcode** happens on your phone. No picture leaves it. Only the digits are looked up: a book's on Open Library, a record's on MusicBrainz, a comic's on VerseDB or Metron if you connect one of them, and the rest at UPCitemdb.
 - **Jellyfin and Trakt** are only read. What you watched goes into a list on your PC, and into your library when you say so. Your password is never asked for. What other apps send to Trakt is stored with Trakt.
 - **Automatic backups** go to the folder you pick, or to your own web folder over WebDAV. They hold your notes and ratings, and aren't locked with a password, so pick a place that's yours. Outside your home, it only sends to an address that starts with https.
 - **Finding games on this PC** reads what GOG, Epic and GOG Galaxy have written down here, or the names of the files in a folder you choose. None of it is sent anywhere, apart from the titles you add, which are looked up like any other.

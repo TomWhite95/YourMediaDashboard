@@ -308,7 +308,7 @@ A wishlist that scores each deal against that game's own price history. Choose f
 
 ## Scan a barcode
 
-Press **Scan a barcode** under a library's **Add** button, then use your phone or webcam, or type the digits. It works for books, films, games, music and comics. Comics need a free Metron account. A camera only works on `https` or on this PC, which is a rule browsers have. Typing works everywhere.
+Press **Scan a barcode** under a library's **Add** button, then use your phone or webcam, or type the digits. It works for books, films, games, music and comics. For comics, name a series once and the rest of it is known. Connect VerseDB (free) to have every issue named, with its cover. A camera only works on `https` or on this PC, which is a rule browsers have. Typing works everywhere.
 
 ## What you watched somewhere else
 

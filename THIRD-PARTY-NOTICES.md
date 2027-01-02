@@ -23,7 +23,7 @@ Artwork you find through the dashboard comes from [Wikipedia](https://en.wikiped
 
 Where games keep their saves comes from the [Ludusavi manifest](https://github.com/mtkennerly/ludusavi-manifest) (MIT), which is made from [PCGamingWiki](https://www.pcgamingwiki.com/) (CC BY-NC-SA 3.0). It isn't part of the download: your dashboard fetches it when you use it.
 
-Details you look up with keys or sign-ins of your own come from [IGDB](https://www.igdb.com/), [Google Books](https://books.google.com/), [Metron](https://metron.cloud/), [UPCitemdb](https://www.upcitemdb.com/), [Rebrickable](https://rebrickable.com/), [MusicBrainz](https://musicbrainz.org/) and [Trakt](https://trakt.tv/), under their own terms. None of them has endorsed or certified this.
+Details you look up with keys or sign-ins of your own come from [IGDB](https://www.igdb.com/), [Google Books](https://books.google.com/), [VerseDB](https://versedb.com/), [Metron](https://metron.cloud/), [UPCitemdb](https://www.upcitemdb.com/), [Rebrickable](https://rebrickable.com/), [MusicBrainz](https://musicbrainz.org/) and [Trakt](https://trakt.tv/), under their own terms. None of them has endorsed or certified this.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 

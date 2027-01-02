@@ -279,7 +279,16 @@ def code_look(kind, text):
     if code.startswith(('978', '979')) and books: out['hits'] = barcode.isbn(code)
     elif is_comics(lib):
         if not small: out['note'] = 'small'; return out
-        out['hits'] = barcode.comic(code, small)
+        out['hits'] = barcode.comic(code, small); out['alone'] = not barcode.connected()
+        if not out['hits']:   # the long half is the same for a whole series, so one that was named before names the rest
+            with db() as c: before = [json.loads(r['hit']).get('attrs', {}).get('series') for r in c.execute('SELECT hit FROM barcodes WHERE code=? AND kind=? ORDER BY item_id DESC', (code, kind))]
+            series = next(filter(None, before), '')
+            if series: out['hits'] = [barcode.next_issue(small, series, 'From the same series as one you have')]
+            else:
+                try: name = barcode.tidy(barcode.called(code))
+                except ValueError: name = ''
+                name = re.sub(r'\s*#\s*\d+.*$', '', name)
+                if name: out['hits'] = [barcode.next_issue(small, name, 'The name a shop gave it')]
     elif source == 'musicbrainz': out['hits'] = barcode.record(code)
     else:
         name = out['called'] = barcode.called(code); clean = barcode.tidy(name)
@@ -305,6 +314,8 @@ def code_add(kind, text, hit, status):
     lib = own_of(kind); code, small = barcode.parts(text); title = ' '.join(str(hit.get('title') or '').split())[:300]
     if not title: raise ValueError('Give it a name first.')
     got = {k: str(v)[:300] for k, v in (hit.get('attrs') or {}).items() if isinstance(k, str) and isinstance(v, (str, int, float))} if isinstance(hit.get('attrs'), dict) else {}
+    if is_comics(lib) and small and not hit.get('attrs'):   # typed by hand: the small half says which issue
+        series = re.sub(r'\s*#\s*[\w./-]+\s*$', '', title); n = (re.search(r'#\s*([\w./-]+)\s*$', title) or [0, barcode.issue_of(small)])[1]; title = f'{series} #{n}'; got = {'series': series, 'series_number': n}
     if lib: got = ownlibs.fitted(lib, got)
     cover = None; url = str(hit.get('cover') or '')
     if url and artwork.allowed(url):
@@ -320,11 +331,12 @@ def code_add(kind, text, hit, status):
 
 
 def code_route(self, part, method, q):
-    if part == '' and method == 'GET': self.result({'metron': bool(barcode.vault.get('metron').get('user')), 'comics': [l['id'] for l in PROFILE.get()['own'] if is_comics(l)]}); return True
+    if part == '' and method == 'GET': self.result({'with': barcode.connected(), 'comics': [l['id'] for l in PROFILE.get()['own'] if is_comics(l)]}); return True
     if method != 'POST': return False
     d = self.parse_body(20000); kind = d.get('kind')
-    if part == 'metron': barcode.metron_connect(d.get('user'), d.get('secret')); self.result({'metron': True}); return True
-    if part == 'metron-off': barcode.vault.put('metron', None); self.result({'metron': False}); return True
+    if part == 'metron': barcode.metron_connect(d.get('user'), d.get('secret')); self.result({'with': barcode.connected()}); return True
+    if part == 'versedb': barcode.versedb_connect(d.get('token')); self.result({'with': barcode.connected()}); return True
+    if part == 'comics-off': barcode.vault.put(barcode.connected() or 'metron', None); self.result({'with': barcode.connected()}); return True
     if not known_type(kind): raise ValueError('Choose a library first.')
     if part == 'look': self.result(code_look(kind, d.get('code'))); return True
     if part == 'add' and isinstance(d.get('hit'), dict): self.result(code_add(kind, d.get('code'), d['hit'], d.get('status'))); return True

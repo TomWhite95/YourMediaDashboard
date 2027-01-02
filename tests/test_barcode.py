@@ -44,18 +44,22 @@ class Scanning(unittest.TestCase):
 
     def test_the_film_on_the_box(self):
         found = [{'id': 1, 'title': 'The Heat (film)', 'about': '2013 film'}, {'id': 2, 'title': 'Heat (1986 film)', 'about': ''}, {'id': 3, 'title': 'Heat (1995 film)', 'about': ''}]
-        order = lambda name, rows: [h['title'] for h in C.nearest(name, C.tidy(name), rows)]; self.assertEqual(order('Heat [Blu-ray] [1995] Region Free', found), ['Heat (1995 film)', 'Heat (1986 film)', 'The Heat (film)'])
+        order = lambda name, rows: [h['title'] for h in B.nearest(name, B.tidy(name), rows)]; self.assertEqual(order('Heat [Blu-ray] [1995] Region Free', found), ['Heat (1995 film)', 'Heat (1986 film)', 'The Heat (film)'])
         self.assertEqual(order('Heat [Blu-ray]', found[:1]), ['Heat', 'The Heat (film)']); self.assertEqual(order('Heat', []), [])
 
     def test_comics_need_both_halves(self):
         lib = self.library('comics'); self.assertIn(lib, self.d.api('/more/code')['comics']); self.assertEqual(self.look(lib, '761941341927')['note'], 'small')
-        with self.assertRaises(Exception) as e: self.look(lib, '761941341927 00121')
-        self.assertIn('Connect Metron', e.exception.says)
+        # with nobody connected: name the series once, and the small half does the rest
+        r = self.look(lib, '761941341927 00121'); self.assertEqual((r['hits'], r['alone']), ([], True)); add = lambda code, hit: self.d.api('/more/code/add', {'kind': lib, 'code': code, 'hit': hit, 'status': ''})['item']
+        i = add('761941341927 00121', {'title': 'Night Owl', 'attrs': {}}); self.assertEqual((i['title'], i['attrs']['series'], i['attrs']['series_number']), ('Night Owl #1', 'Night Owl', '1')); r = self.look(lib, '761941341927 01211'); self.assertEqual(r['hits'][0]['title'], 'Night Owl #12')
         with self.assertRaises(Exception): self.d.api('/more/code/metron', {'user': 'bob', 'secret': 'x'})
-        self.d.api('/more/code/metron', {'user': 'ann', 'secret': 'secret'})
-        for n in (1, 2, 4):
-            code = f'761941341927 {n:03}21'; r = self.look(lib, code); self.assertEqual(r['hits'][0]['title'], f'Night Owl #{n}'); got = self.d.api('/more/code/add', {'kind': lib, 'code': code, 'hit': r['hits'][0], 'status': ''})
+        self.assertIn('VerseDB didn’t accept', self.d.fails('/more/code/versedb', {'token': 'vdb_a_wrong_token'})[1]); self.assertEqual(self.d.api('/more/code')['with'], '')
+        for who, sign in (('metron', {'user': 'ann', 'secret': 'secret'}), ('versedb', {'token': 'vdb_a_good_token'})):
+            self.assertEqual(self.d.api('/more/code/' + who, sign)['with'], who); r = self.look(lib, '761941341927 00221'); self.assertEqual((r['hits'][0]['title'], r['alone']), ('Night Owl #2', False))
+        for n in (2, 4): got = self.d.api('/more/code/add', {'kind': lib, 'code': f'761941341927 {n:03}21', 'hit': self.look(lib, f'761941341927 {n:03}21')['hits'][0], 'status': ''})
         self.assertEqual(got['run'], 'You have 3 of Night Owl, 1 to 4, missing 3.'); self.assertEqual(got['item']['attrs']['series_number'], '4')
+        self.assertEqual([h['title'] for h in self.look(lib, C.check('07447031009') + ' 06')['hits']], ['Old Tales #99', 'Older Tales #99'])   # an old code that several share
+        self.assertEqual(self.d.api('/more/code/comics-off', {})['with'], 'metron'); self.assertEqual(self.d.api('/more/code/comics-off', {})['with'], '')
 
     def test_records(self):
         lib = self.library('music'); r = self.look(lib, '5012345678900'); self.assertEqual((r['hits'][0]['title'], r['hits'][0]['attrs']['platform'], r['hits'][0]['attrs']['length']), ('Loud Songs', 'CD', '11'))

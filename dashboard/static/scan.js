@@ -46,12 +46,18 @@ async function codeFind(text){
 function codeResult(){
  const b=$('#scan-result');if(!b)return;const r=SCAN.res;
  codeSay(r||!SCAN.on?'':'Point it at the next barcode');
- b.innerHTML=SCAN.error?`<div class="make-note"><b>${mark('warn')} ${H(SCAN.error)}</b>${/Connect Metron/.test(SCAN.error)?codeMetron():''}</div>`:!r?'':`<div class="make-note good">${r.have.length?`<p><b>✓ You have this already:</b> ${r.have.map(x=>`<button type="button" class="subtle-link" data-entry-open="${x.id}">${H(x.title)}</button>`).join(', ')}</p>`:''}
- ${r.hits.length?`<b>${r.hits.length>1?'Which one is it?':r.hits[0].known?'You matched this one before':'Is this it?'}</b><ul class="scan-hits">${r.hits.map((h,n)=>`<li>${h.thumb?`<img src="${H(h.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b>${H(h.title)}</b><span>${H(h.about)}</span></div><button type="button" class="button button-${n?'outline':'primary'}" data-scan-take="${n}">Add</button></li>`).join('')}</ul>`:`<b>Nobody knows this barcode</b><p>Type what it is, once. From then on it’s known here.</p>`}
+ b.innerHTML=SCAN.error?`<div class="make-note"><b>${mark('warn')} ${H(SCAN.error)}</b></div>`:!r?'':`<div class="make-note good">${r.have.length?`<p><b>✓ You have this already:</b> ${r.have.map(x=>`<button type="button" class="subtle-link" data-entry-open="${x.id}">${H(x.title)}</button>`).join(', ')}</p>`:''}
+ ${r.hits.length?`<b>${r.hits.length>1?'Which one is it?':r.hits[0].known?'You matched this one before':'Is this it?'}</b><ul class="scan-hits">${r.hits.map((h,n)=>`<li>${h.thumb?`<img src="${H(h.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b>${H(h.title)}</b><span>${H(h.about)}</span></div><button type="button" class="button button-${n?'outline':'primary'}" data-scan-take="${n}">Add</button></li>`).join('')}</ul>`:r.alone?`<b>Which series is it?</b><p>Type its name, once. The number comes from the barcode, and the rest of the series is known from then on.</p>`:`<b>Nobody knows this barcode</b><p>Type what it is, once. From then on it’s known here.</p>`}
  <form id="scan-name"><label class="form-field"><span>${r.hits.length?'Not this one? Type its name':'Its name'}</span><input name="title" maxlength="300" value="${H(r.hits.length?'':r.called||'')}" required></label><div class="make-actions"><button class="button button-outline">Add that</button><button type="button" class="button button-outline" data-scan-skip>Skip it</button></div></form></div>`;
  b.scrollIntoView?.({block:'nearest'});
 }
-const codeMetron=()=>`<p>Comics are looked up on ${ext('https://metron.cloud/','Metron')}, an open comics database. Make a free account there, then sign in here.</p><form id="scan-metron"><label class="form-field"><span>Name</span><input name="user" autocomplete="off" required></label><label class="form-field"><span>Password</span><input name="secret" type="password" autocomplete="off" required></label><div class="field-error" role="alert"></div><button class="button button-primary">Connect</button></form><p class="small muted">It stays on the PC your dashboard is on, locked to your Windows account.</p>`;
+// Comics only, and never needed: a comics database that names the issue and brings its cover.
+const codeDatabase=()=>{const on=SCAN.info?.with,box=(h,p)=>`<details class="adv-row scan-comics"><summary><span><b>${h}</b><small>${p}</small></span></summary><div class="adv-body">`;
+ if(on)return `${box(`Connected to ${on==='versedb'?'VerseDB':'Metron'}`,'It names the issue, and brings the cover')}<button type="button" class="button button-outline" data-scan-comics-off>Disconnect</button></div></details>`;
+ return `${box('Have comics named for you','Optional. Without it, name a series once and the rest of it is known')}<h3>VerseDB</h3><p>A comics database with covers. Free.</p><ol class="quick-steps"><li>Make an account on ${ext('https://versedb.com/','VerseDB')}.</li><li>Make ${ext('https://versedb.com/my/apps/custom/create','a token')}, and tick <b>lookup:barcode</b>.</li><li>Paste it here.</li></ol>
+ <form id="scan-versedb"><label class="form-field"><span>Your token</span><input name="token" type="password" autocomplete="off" required></label><div class="field-error" role="alert"></div><button class="button button-primary">Connect</button></form>
+ <details class="adv-row"><summary><span><b>I have a Metron account</b><small>Metron isn’t taking new ones</small></span></summary><div class="adv-body"><form id="scan-metron"><label class="form-field"><span>Name</span><input name="user" autocomplete="off" required></label><label class="form-field"><span>Password</span><input name="secret" type="password" autocomplete="off" required></label><div class="field-error" role="alert"></div><button class="button button-outline">Connect</button></form></div></details>
+ <p class="small muted">It stays on the PC your dashboard is on, locked to your Windows account.</p></div></details>`};
 async function codeTake(hit,b){
  await busyButton(b,async()=>{const r=await morePost('code/add',{kind:SCAN.kind,code:SCAN.code,hit,status:SCAN.status||allStatuses(SCAN.kind)[0]});
   state.items.unshift(r.item);SCAN.done.unshift({id:r.item.id,title:r.item.title,cover:r.item.cover,run:r.run});SCAN.res=null;codeResult();codeList();toast(`${r.item.title} is in your ${names[SCAN.kind]}`);if(!SCAN.on)$('#scan-type input')?.focus()});
@@ -59,7 +65,7 @@ async function codeTake(hit,b){
 const codeList=()=>{const b=$('#scan-done');if(b)b.innerHTML=SCAN.done.length?`<h3>Added just now (${fmt(SCAN.done.length)})</h3><ul class="scan-hits">${SCAN.done.map(x=>`<li><div><b>${H(x.title)}</b>${x.run?`<span>${H(x.run)}</span>`:''}</div><button type="button" class="subtle-link" data-entry-open="${x.id}">Open</button></li>`).join('')}</ul>`:''};
 const codeDraw=()=>{if(state.page==='scan-barcode')moreAgain()};
 MORE['scan-barcode']={crumb:'Scan',
- open(at){codeStop();Object.assign(SCAN,{res:null,error:'',code:'',last:'',wait:0});if(at&&names[at])SCAN.kind=at;codeKind();api('/more/code').then(r=>{SCAN.info=r}).catch(()=>{})},
+ open(at){codeStop();Object.assign(SCAN,{res:null,error:'',code:'',last:'',wait:0});if(at&&names[at])SCAN.kind=at;codeKind();api('/more/code').then(r=>{SCAN.info=r;if(r.comics?.length)codeDraw()}).catch(()=>{})},
  draw(){
   const k=codeKind();if(!allStatuses(k).includes(SCAN.status))SCAN.status=allStatuses(k).find(s=>statusBase(s)==='Backlog')||allStatuses(k)[0];
   setTimeout(()=>{codeResult();codeList();const v=$('#scan-video');if(v&&SCAN.stream&&v.srcObject!==SCAN.stream){v.srcObject=SCAN.stream;v.play().catch(()=>{})}});
@@ -68,12 +74,13 @@ MORE['scan-barcode']={crumb:'Scan',
   ${SCAN.on?`<div class="scan-view"><video id="scan-video" playsinline muted></video><i aria-hidden="true"></i></div><p id="scan-say" role="status">Point it at the barcode</p><button type="button" class="button button-outline" data-scan-off>Stop the camera</button>`
   :codeCan()?'<button type="button" class="button button-primary" data-scan-on>Start the camera</button><p id="scan-say" role="status"></p>':`<p id="scan-say" role="status"></p><p class="small muted">The camera needs a secure address. Open your dashboard with your <button type="button" class="subtle-link" data-to="settings" data-at="phone">phone link</button> to use it. You can still type the digits.</p>`}
   <form id="scan-type"><label class="form-field"><span>Or type the digits</span><input name="code" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="${isOwn(k)&&/lego/i.test(names[k])?'The barcode, not the set number':'5 012345 678900'}" required></label><button class="button button-outline">Look it up</button></form>
-  <div id="scan-result" aria-live="polite"></div><div id="scan-done"></div></section>`;
+  <div id="scan-result" aria-live="polite"></div><div id="scan-done"></div>${SCAN.info?.comics?.includes(k)?codeDatabase():''}</section>`;
  },
  click(hit){let b;
   if(hit('[data-scan-on]'))codeStart();
   else if(hit('[data-scan-off]')){codeStop();codeDraw()}
   else if(b=hit('[data-scan-take]'))codeTake(SCAN.res.hits[+b.dataset.scanTake],b);
+  else if(b=hit('[data-scan-comics-off]'))busyButton(b,async()=>{SCAN.info={...SCAN.info,...await morePost('code/comics-off',{})};codeDraw()});
   else if(hit('[data-scan-skip]')){SCAN.res=null;codeResult()}
   else if(b=hit('[data-entry-open]')){codeStop();navigate(SCAN.kind);viewItem(+b.dataset.entryOpen)}
  },
@@ -81,7 +88,7 @@ MORE['scan-barcode']={crumb:'Scan',
 document.addEventListener('submit',e=>{const f=e.target;
  if(f.id==='scan-type'){e.preventDefault();const v=f.elements.code.value.trim();if(v){codeFind(v);f.reset()}}
  else if(f.id==='scan-name'){e.preventDefault();const t=f.elements.title.value.trim();if(t)codeTake({title:t,attrs:{}},f.querySelector('button'))}
- else if(f.id==='scan-metron'){e.preventDefault();busyButton(f.querySelector('button'),async()=>{await morePost('code/metron',{user:f.elements.user.value,secret:f.elements.secret.value});SCAN.info={...SCAN.info,metron:true};toast('Connected');SCAN.error='';codeFind(SCAN.code)})}
+ else if(f.id==='scan-metron'||f.id==='scan-versedb'){e.preventDefault();busyButton(f.querySelector('button'),async()=>{const r=await morePost(f.id==='scan-metron'?'code/metron':'code/versedb',f.id==='scan-metron'?{user:f.elements.user.value,secret:f.elements.secret.value}:{token:f.elements.token.value});SCAN.info={...SCAN.info,...r};toast('Connected');SCAN.error='';codeDraw();if(SCAN.code&&!SCAN.done.length)codeFind(SCAN.code)})}
 });
 window.addEventListener('hashchange',()=>{if(SCAN.on&&state.page!=='scan-barcode')codeStop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&SCAN.on){codeStop();codeDraw()}});

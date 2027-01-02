@@ -1,6 +1,6 @@
 """Finding out what a barcode belongs to. The picture never gets here: the phone reads it, and only the digits are looked up.
 
-Books go by their ISBN on Open Library, records by theirs on MusicBrainz, comics with both halves of the code on Metron, and the rest by the name a general
+Books go by their ISBN on Open Library, records by theirs on MusicBrainz, comics with both halves of the code on VerseDB or Metron if one of them is connected, and the rest by the name a general
 barcode service has for it. What somebody picked once for a code is remembered.
 """
 import base64, json, os, re, threading, time, urllib.error, urllib.request
@@ -40,7 +40,7 @@ def from_old(text):
     nine = digits(text)[:9]; body = '978' + nine; return body + str(-sum(int(c) * (3 if n % 2 else 1) for n, c in enumerate(body)) % 10)
 
 
-def web(url, name, pause=1.1, headers=None, missing=False):
+def web(url, name, pause=1.1, headers=None, missing=False, many=False):
     if _TEST: url, pause = url.replace('https:/', _TEST), 0
     with LOCK:
         wait = pause - (time.time() - _last.get(name, 0))
@@ -50,7 +50,10 @@ def web(url, name, pause=1.1, headers=None, missing=False):
         with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': AGENT, 'Accept': 'application/json', **(headers or {})}), timeout=20) as r: d = json.loads(r.read(4_000_000))
     except urllib.error.HTTPError as e:
         if missing and e.code in (400, 404): return {}
-        raise ValueError({401: f'{name} didn’t accept your name or password.', 403: f'{name} refused. Try again later.', 429: f'{name} has had enough questions for now. Type the name instead, or try again later.'}.get(e.code, f'{name} is busy. Try again later.')) from None
+        if many and e.code == 409:  # several fit: it names them
+            try: d = json.loads(e.read(4_000_000)); return d if isinstance(d, dict) else {}
+            except (OSError, ValueError): return {}
+        raise ValueError({401: f'{name} didn’t accept your sign-in.', 403: f'{name} refused.' + (' Make a new token there, and tick lookup:barcode.' if name == 'VerseDB' else ' Try again later.'), 429: f'{name} has had enough questions for now. Type the name instead, or try again later.'}.get(e.code, f'{name} is busy. Try again later.')) from None
     except (OSError, ValueError): raise ValueError(f'{name} can’t be reached right now.') from None
     return d if isinstance(d, dict) else {}
 
@@ -83,15 +86,43 @@ def metron_connect(user, secret):
     web('https://metron.cloud/api/issue/?upc=00000000000000000', 'Metron', 3.1, metron_headers(k)); vault.put('metron', k)
 
 
+def versedb_connect(token):
+    token = str(token or '').strip()
+    if not re.fullmatch(r'[\x21-\x7e]{10,400}', token): raise ValueError('That doesn’t look like a token. Copy it from VerseDB again.')
+    web('https://versedb.com/api/v1/lookup/upc/00000000000000000', 'VerseDB', 1, {'Authorization': 'Bearer ' + token}, missing=True); vault.put('versedb', {'token': token})
+
+
+def connected(): return 'versedb' if vault.get('versedb').get('token') else 'metron' if vault.get('metron').get('user') else ''
+
+
+def issue_of(small):
+    """The number in the small half: 00121 is issue 1."""
+    return str(int(small[:3] if len(small) == 5 else small)) if small else ''
+
+
+def issue(ident, series, number, about, year, cover, thumb=''):
+    return ownlibs.row(ident, f'{series} #{number}' if series and number else series, ' · '.join(filter(None, about)), {'series': series, 'series_number': number, 'year': year}, cover, thumb or cover)
+
+
 def comic(code, small):
-    k = vault.get('metron')
-    if not k.get('user'): raise ValueError('Connect Metron first. That’s where comics are looked up.')
-    ask = lambda c: web('https://metron.cloud/api/issue/?' + urlencode({'upc': c + small}), 'Metron', 3.1, metron_headers(k)).get('results') or []
-    rows = ask(code.removeprefix('0')) or (ask(code) if code[0] == '0' else []); out = []
-    for r in rows[:12]:
-        s = r.get('series') if isinstance(r.get('series'), dict) else {}; name = str(s.get('name') or ''); number = str(r.get('number') or ''); year = str(r.get('cover_date') or '')[:4]; cover = str(r.get('image') or '')
-        out.append(ownlibs.row(r.get('id'), f'{name} #{number}' if name and number else r.get('issue') or name, ' · '.join(filter(None, (f'Series from {s["year_began"]}' if s.get('year_began') else '', year, printing(small)))), {'series': name, 'series_number': number, 'year': year}, cover, cover))
-    return out
+    """What the comics database that's connected says. None is: then nobody is asked."""
+    who = connected(); out = []; text = lambda v: str(v or '')
+    if who == 'versedb':
+        d = web(f'https://versedb.com/api/v1/lookup/upc/{code.removeprefix("0")}{small}', 'VerseDB', 1, {'Authorization': 'Bearer ' + vault.get('versedb')['token']}, missing=True, many=True); one = d.get('data')
+        if isinstance(one, dict):
+            s = one.get('series') if isinstance(one.get('series'), dict) else {}; worn = next((v for v in d.get('variants') or [] if isinstance(v, dict) and v.get('variant_id') == d.get('suggested_variant_id') and v.get('variant_id')), {}); small_ = one.get('images') if isinstance(one.get('images'), dict) else {}
+            out.append(issue(one.get('id'), text(s.get('name')), text(one.get('issue_number')), (f'Series from {s["start_year"]}' if s.get('start_year') else '', text(one.get('release_date'))[:4], text(worn.get('variant_name')) or printing(small)), text(one.get('cover_date') or one.get('release_date'))[:4], text(worn.get('cover_url') or one.get('cover_url')), '' if worn.get('cover_url') else text(small_.get('cover_sm'))))
+        for m in [m for m in d.get('matches') or [] if isinstance(m, dict) and not m.get('is_digital')][:12]:
+            out.append(issue(m.get('issue_id'), text(m.get('series_name')), text(m.get('issue_number')), (f'Series from {m["start_year"]}' if m.get('start_year') else '', text(m.get('release_date'))[:4], text(m.get('variant_name')) or printing(small)), text(m.get('release_date'))[:4], text(m.get('cover_url'))))
+    elif who == 'metron':
+        k = vault.get('metron'); ask = lambda c: web('https://metron.cloud/api/issue/?' + urlencode({'upc': c + small}), 'Metron', 3.1, metron_headers(k)).get('results') or []
+        for r in (ask(code.removeprefix('0')) or (ask(code) if code[0] == '0' else []))[:12]:
+            s = r.get('series') if isinstance(r.get('series'), dict) else {}; year = text(r.get('cover_date'))[:4]
+            out.append(issue(r.get('id'), text(s.get('name')) or text(r.get('issue')), text(r.get('number')), (f'Series from {s["year_began"]}' if s.get('year_began') else '', year, printing(small)), year, text(r.get('image'))))
+    return [x for x in out if x['title']]
+
+
+def next_issue(small, series, about): return issue('', series, issue_of(small), (about, printing(small)), '', '')
 
 
 def printing(small):
