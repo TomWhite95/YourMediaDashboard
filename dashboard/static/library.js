@@ -12,9 +12,9 @@ function libraryLine(type){
 // Everything that adds something is in one place, and it's the same one from the top of the page, the home page and the library.
 function addRows(type){
  const row=(attr,name,text)=>`<button type="button" ${attr}><b>${name}</b><small>${text}</small></button>`;
- return `${row(`data-add="${type}"`,`One ${H(lowOne(type))}`,'Type its name, and the rest fills in')}${row(`data-sev-open="${type}"`,'Several at once',type==='shows'?'A list of names, or many seasons':'Type or paste a list of names')}${type==='games'?row('data-to="steam"','From Steam','Pick from your Steam library')+row('data-to="scan-games"','Find them on this PC','GOG, Epic, ROMs or a folder'):''}${row('data-to="import"','From a spreadsheet','Excel or CSV')}`;
+ return `${row(`data-add="${type}"`,`One ${H(lowOne(type))}`,'Type its name, and the rest fills in')}${row(`data-sev-open="${type}"`,'Several at once',type==='shows'?'A list of names, or many seasons':'Type or paste a list of names')}${type==='games'?row('data-to="steam"','From Steam','Pick from your Steam library')+row('data-to="scan-games"','Find them on this PC','GOG, Epic, ROMs or a folder'):''}${row(`data-scan-into="${type}"`,'Scan a barcode','With your phone’s camera')}${row('data-to="import"','From a spreadsheet','Excel or CSV')}`;
 }
-const addMenu=type=>isOwn(type)?`<button type="button" class="button button-primary" data-add="${type}">Add ${H(lowOne(type))}</button>`:`<details class="add-menu"><summary class="button button-primary">Add ${H(lowName(type))}</summary><div class="add-list">${addRows(type)}</div></details>`;
+const addMenu=type=>isOwn(type)?`<button type="button" class="button button-primary" data-add="${type}">Add ${H(lowOne(type))}</button><button type="button" class="button button-outline" data-scan-into="${type}">Scan</button>`:`<details class="add-menu"><summary class="button button-primary">Add ${H(lowName(type))}</summary><div class="add-list">${addRows(type)}</div></details>`;
 // A library of your own has one way, so it isn't asked about.
 function addWays(type){
  if(isOwn(type)){editItem(null,type);return}

@@ -23,7 +23,7 @@ KEYED = ('steamgriddb', 'tmdb', 'bgg', *(k for k, s in services.ALL.items() if s
 SOURCES = {'games': ('steamgriddb', 'wikipedia'), 'movies': ('wikipedia', 'tmdb'), 'shows': ('tvmaze', 'wikipedia', 'tmdb'), 'books': ('openlibrary', 'wikipedia')}
 WALLPAPERS = {'games': ('steamgriddb',), 'movies': ('tmdb',), 'shows': ('tvmaze', 'tmdb'), 'books': ()}
 # Pictures may only come from these places. Open Library keeps its covers on archive.org.
-HOSTS = ('steamgriddb.com', 'image.tmdb.org', 'covers.openlibrary.org', 'archive.org', 'upload.wikimedia.org', 'thumb.wikimedia.org', 'static.tvmaze.com', 'shared.steamstatic.com', 'coverartarchive.org', 's4.anilist.co', 'cf.geekdo-images.com', 'images.igdb.com', 'books.google.com', *(h for s in services.ALL.values() for h in s['pictures']))
+HOSTS = ('steamgriddb.com', 'image.tmdb.org', 'covers.openlibrary.org', 'archive.org', 'upload.wikimedia.org', 'thumb.wikimedia.org', 'static.tvmaze.com', 'shared.steamstatic.com', 'coverartarchive.org', 's4.anilist.co', 'cf.geekdo-images.com', 'images.igdb.com', 'books.google.com', 'metron.cloud', *(h for s in services.ALL.values() for h in s['pictures']))
 API_HOSTS = ('steamgriddb.com', 'api.themoviedb.org', 'openlibrary.org', 'api.tvmaze.com')
 MAX_IMAGE = 25 * 1024 * 1024
 AGENT = 'YourMediaDashboard/1.6 (self-hosted personal library)'

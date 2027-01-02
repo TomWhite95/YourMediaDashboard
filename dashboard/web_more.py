@@ -3,10 +3,10 @@ doesn't care how the rest is split up."""
 import json, re, threading, time
 from datetime import datetime, timezone
 
-import autobackup, gamescan, gametime, guidecovers, ownlibs, services, sources
+import autobackup, barcode, gamescan, gametime, guidecovers, ownlibs, services, sources
 import artwork as artwork_
 
-NEEDS = ('VERSION', 'LAUNCHER', 'PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'sharing', 'fill_started', 'steam_filler')
+NEEDS = ('store_image', 'known_type', 'several', 'VERSION', 'LAUNCHER', 'PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'sharing', 'fill_started', 'steam_filler')
 _ready = {}
 
 
@@ -260,7 +260,77 @@ def sources_route(self, part, method, q):
     self.result({**sources.state(), 'mine': [service_card(s) for s in services.mine().values()]}); return True
 
 
-PARTS = {'sources': sources_route, 'backup': backup_route, 'scan': scan_route, 'takes': takes_route, 'cover': guide_cover_route}
+# ---------------------------------------------------------------- barcodes
+def code_table(c): c.execute('CREATE TABLE IF NOT EXISTS barcodes(code TEXT NOT NULL, small TEXT NOT NULL DEFAULT \'\', kind TEXT NOT NULL, item_id INTEGER, hit TEXT NOT NULL, PRIMARY KEY(code,small,kind))')
+def own_of(kind): return next((l for l in PROFILE.get()['own'] if l['id'] == kind), None)
+def is_comics(lib): return bool(lib) and (lib.get('preset') == 'comics' or 'comic' in (lib['name'] + lib.get('one', '')).lower())
+
+
+def code_look(kind, text):
+    """What a code is, in this library: {'code', 'small', 'have': [titles], 'hits': […], 'note'}."""
+    lib = own_of(kind); code, small = barcode.parts(text); source = lib['source'] if lib else ''; books = kind == 'books' or source == 'openlibrary' or is_comics(lib); out = {'code': code, 'small': small, 'have': [], 'hits': [], 'note': '', 'called': ''}
+    with LOCK, db() as c:
+        code_table(c); rows = c.execute('SELECT b.item_id,b.hit,i.title FROM barcodes b LEFT JOIN items i ON i.id=b.item_id WHERE b.code=? AND b.small=? AND b.kind=?', (code, small, kind)).fetchall()
+        for r in rows:
+            if r['title'] is not None: out['have'].append({'id': r['item_id'], 'title': r['title']})
+            out['hits'].append({**json.loads(r['hit']), 'known': True})
+    if out['hits']: return out
+    if code.startswith(('978', '979')) and books: out['hits'] = barcode.isbn(code)
+    elif is_comics(lib):
+        if not small: out['note'] = 'small'; return out
+        out['hits'] = barcode.comic(code, small)
+    elif source == 'musicbrainz': out['hits'] = barcode.record(code)
+    else:
+        name = out['called'] = barcode.called(code); clean = barcode.tidy(name)
+        if name and source in services.ALL:
+            q = barcode.set_number(name) or clean; key = artwork.key_for(source)
+            if services.ALL[source].get('key') and not key: raise ValueError(f'Add your free {services.ALL[source]["name"]} key to this library first.')
+            out['hits'] = services.find(services.ALL[source], q, key)[:6]
+        elif clean and lib and source not in ('', 'none', 'steamgriddb'): out['hits'] = ownlibs.find(source, clean, artwork.key_for(source), lib.get('one', ''))[:6]
+        elif clean and not lib:
+            try: out['hits'] = [{'id': h['id'], 'title': h['title'], 'about': h.get('about', ''), 'attrs': {}, 'cover': '', 'thumb': ''} for h in several.lookup.search(kind, clean)[:5]]
+            except ValueError: pass  # the name is something already
+        if clean and not out['hits']: out['hits'] = [{'id': '', 'title': clean, 'about': 'The name a shop gave it', 'attrs': {}, 'cover': '', 'thumb': ''}]
+    for h in out['hits']: out['have'] += [x for x in code_same(kind, h['title'], lib, h) if x not in out['have']]
+    return out
+
+
+def code_same(kind, title, lib=None, hit=None):
+    want = gamescan.plain(title); field = ownlibs.field_for(lib, (services.ALL.get(lib['source']) or {}).get('same') or '') if lib and lib['source'] in services.ALL else ''; number = (hit or {}).get('attrs', {}).get((services.ALL.get((lib or {}).get('source')) or {}).get('same') or '', '')
+    with db() as c: return [{'id': r['id'], 'title': r['title']} for r in c.execute('SELECT id,title,attrs FROM items WHERE type=?', (kind,)) if (number and field and str(json.loads(r['attrs'] or '{}').get(field) or '') == number) or not number and gamescan.plain(r['title']) == want][:5]
+
+
+def code_add(kind, text, hit, status):
+    lib = own_of(kind); code, small = barcode.parts(text); title = ' '.join(str(hit.get('title') or '').split())[:300]
+    if not title: raise ValueError('Give it a name first.')
+    got = {k: str(v)[:300] for k, v in (hit.get('attrs') or {}).items() if isinstance(k, str) and isinstance(v, (str, int, float))} if isinstance(hit.get('attrs'), dict) else {}
+    if lib: got = ownlibs.fitted(lib, got)
+    cover = None; url = str(hit.get('cover') or '')
+    if url and artwork.allowed(url):
+        try: raw = artwork.download(url, artwork.MAX_IMAGE, lib['source'] if lib and lib['source'] in artwork.NAMES else 'openlibrary'); mime = 'png' if raw[:4] == b'\x89PNG' else 'webp' if raw[:4] == b'RIFF' else 'jpeg'; cover = store_image(f'data:image/{mime};base64,' + __import__('base64').b64encode(raw).decode())
+        except ValueError: cover = None
+    with LOCK, db() as c:
+        code_table(c); i = c.execute('INSERT INTO items(type,title,attrs,cover,source_sheet) VALUES(?,?,?,?,?)', (kind, title, json.dumps({k: v for k, v in fitted(kind, clean_attrs({**got, 'status': str(status or '')[:40]})).items() if v}, ensure_ascii=False), cover, 'Scanned')).lastrowid
+        c.execute('INSERT OR REPLACE INTO barcodes(code,small,kind,item_id,hit) VALUES(?,?,?,?,?)', (code, small, kind, i, json.dumps({'id': str(hit.get('id') or '')[:100], 'title': title, 'about': str(hit.get('about') or '')[:140], 'attrs': got, 'cover': url[:400], 'thumb': str(hit.get('thumb') or '')[:400]}, ensure_ascii=False)))
+        c.execute("INSERT INTO audit_log(event,item_id) VALUES('create',?)", (i,))
+        if not lib and not cover: fill_later(c, i)
+        row = c.execute('SELECT * FROM items WHERE id=?', (i,)).fetchone(); titles = [r['title'] for r in c.execute('SELECT title FROM items WHERE type=?', (kind,))] if is_comics(lib) else []
+    return {'item': item_json(row), 'run': barcode.run_of(titles, title) if titles else ''}
+
+
+def code_route(self, part, method, q):
+    if part == '' and method == 'GET': self.result({'metron': bool(barcode.vault.get('metron').get('user')), 'comics': [l['id'] for l in PROFILE.get()['own'] if is_comics(l)]}); return True
+    if method != 'POST': return False
+    d = self.parse_body(20000); kind = d.get('kind')
+    if part == 'metron': barcode.metron_connect(d.get('user'), d.get('secret')); self.result({'metron': True}); return True
+    if part == 'metron-off': barcode.vault.put('metron', None); self.result({'metron': False}); return True
+    if not known_type(kind): raise ValueError('Choose a library first.')
+    if part == 'look': self.result(code_look(kind, d.get('code'))); return True
+    if part == 'add' and isinstance(d.get('hit'), dict): self.result(code_add(kind, d.get('code'), d['hit'], d.get('status'))); return True
+    return False
+
+
+PARTS = {'code': code_route, 'sources': sources_route, 'backup': backup_route, 'scan': scan_route, 'takes': takes_route, 'cover': guide_cover_route}
 
 
 class MoreRoutes:
