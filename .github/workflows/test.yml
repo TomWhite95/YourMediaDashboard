@@ -41,6 +41,15 @@ jobs:
       - run: python tests/test_guidein.py
       - run: python tests/test_shelf.py
       - run: python tests/test_ready.py
+      - run: python tests/test_wishsync.py
+      - run: python tests/test_favours.py
+      - run: python tests/test_watched.py
+      - run: python tests/test_barcode.py
+      - run: python tests/test_backups.py
+      - run: python tests/test_cards.py
+      - run: python tests/test_eight.py
+      - run: python tests/test_builder.py
+      - run: python tests/test_demo.py
       - run: python tests/test_update.py
       - run: python tests/test_phone.py
       - run: python tests/test_sharing.py
@@ -56,6 +65,7 @@ jobs:
       - run: node --test tests/back.test.js
       - run: node --test tests/titles.test.js
       - run: node --test tests/unlocks.test.js
+      - run: node tests/show.test.mjs
       - run: python tests/test_look.py
       - run: python tests/test_overlay.py
       - run: node tests/overlay_setup.mjs

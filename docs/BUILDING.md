@@ -22,11 +22,22 @@ The installer appears in `build/`, next to its SHA-256 fingerprint.
 Change `VERSION` and push. When the tests are green, either draft a new release on GitHub with a matching tag (`v` and the version) and publish it, or push the tag yourself:
 
 ```
-git tag v7.0.1
-git push origin v7.0.1
+git tag v8.0.0
+git push origin v8.0.0
 ```
 
 [The release workflow](../.github/workflows/release.yml) runs the tests, and builds the installer on Windows, which takes a few minutes. It attaches the installer to the release you published, or to a new **draft** if there isn't one yet. Try a draft, then publish it.
+
+## The browser demo
+
+`python tools/demo.py` builds a demo that runs in a browser: plain files for any website, also in a subfolder. It starts the real dashboard with a made-up library, walks through every page, writes down what the server answered, and copies the pages. So it always looks like the version you built it from. What can't work in a browser says so.
+
+```
+pip install playwright pillow && playwright install chromium
+python tools/demo.py
+```
+
+You get `build/demo` and `build/YourMediaDashboard-Demo.zip`. Upload what's in it. After each release, GitHub builds one too and adds it to that release. The library is in `tools/demo/library.py`, and what the demo does when something changes is in `tools/demo/demo.js`.
 
 ## How the installer works
 
@@ -74,6 +85,8 @@ python tests/test_own.py           # Experimental: libraries people make themsel
 python tests/test_noai.py          # Build without AI: reading lists and walkthroughs, 1000 G, and the finished guide
 python tests/test_play.py          # guides that tick themselves: what is read, and what never leaves the PC
 python tests/test_saves.py         # finding saves, leaving anti-cheat games alone, undo and pausing
+python tests/test_builder.py      # Guide Mapping: from the first save of a made-up game to a guide that ticks itself
+python tests/test_demo.py         # the browser demo's parts: every address works in a subfolder, and its library is made up
 python tests/test_remake.py       # one's own version of a finished guide, tried on every guide in this project
 python tests/test_maps.py         # one save map for each game: names from clues, two maps in one, guides that share it
 python tests/test_learn.py         # learning how a game saves, over a whole made-up playthrough

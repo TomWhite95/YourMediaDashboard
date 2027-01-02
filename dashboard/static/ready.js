@@ -55,7 +55,7 @@ function sharedFound(but=[]){
 const marked=(title,q)=>{const words=q.trim().split(/\s+/).filter(w=>w.length>1).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));if(!words.length)return H(title);return title.split(new RegExp('('+words.join('|')+')','gi')).map((x,n)=>n%2?`<mark>${H(x)}</mark>`:H(x)).join('')};
 const letters=title=>titleWords(title).filter(w=>!SMALL.has(w)).slice(0,3).map(w=>/^\d/.test(w)?w:w[0].toUpperCase()).join('').slice(0,4)||'?';
 const hasGuide=g=>Boolean(mineFor(g)?.item.walkthrough_file),canTick=g=>!!g.auto||g.steam||g.retro;
-const readyArt=g=>{const m=mineFor(g);return `<span class="ready-art" aria-hidden="true">${m&&cover(m.item)||`<b style="--tone:${[...g.game].reduce((n,c)=>(n*31+c.codePointAt(0))%360,7)}">${H(letters(g.game))}</b>`}</span>`};
+const readyArt=g=>{const m=mineFor(g);return `<span class="ready-art" aria-hidden="true">${m&&cover(m.item)||(g.cover?`<img src="/api/more/cover?n=${g.n}" alt="" loading="lazy" data-ready-cover>`:'')+`<b style="--tone:${[...g.game].reduce((n,c)=>(n*31+c.codePointAt(0))%360,7)}">${H(letters(g.game))}</b>`}</span>`};
 // “PC (Steam), the 2018 release” is PC on a card. All of it is on the guide's own page.
 const shortPlatform=p=>String(p||'').split(/[,.(;]/)[0].trim();
 // A card is for picking one. Everything else is on the guide's own page.

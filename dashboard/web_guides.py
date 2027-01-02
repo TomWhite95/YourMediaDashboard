@@ -271,9 +271,9 @@ class GuideRoutes:
    game=guides.one_line(get('game'),150);fairplay.check(game,0,[]);m=mapping.ready(game)
    if not m or not gamemap.mapped(m):raise ValueError('Nobody has mapped that game yet. Choose another way for it to tick itself.')
    return self.guide_text(get,online,kind,what,blend,('' if get('basis') else banner.ASK)+mapping.brief(m,blend)),{}
-  token=token if what in ('custom','blend') and self.at_this_pc() else '';saves=guides.that_fit(choice,ai,controller,{**savekit.attachments(token),**({'playsync.py':(BASE/'playsync.py').read_bytes()} if guides.AIS.get(ai,{}).get('zip',True) else {})}) if token else {}
+  token=token if what in ('custom','blend') and self.at_this_pc() else '';saves=guides.that_fit(choice,ai,controller,{**({'playsync.py':b''} if savekit.get(token).get('samples') and guides.AIS.get(ai,{}).get('zip',True) else {}),**savekit.attachments(token),**({'playsync.py':(BASE/'playsync.py').read_bytes()} if guides.AIS.get(ai,{}).get('zip',True) else {})}) if token else {}
   if token:fairplay.check(savekit.get(token)['title'],0,[savekit.folder_of_game(savekit.get(token)['program'])] if savekit.get(token)['program'] else [])
-  return self.guide_text(get,online,kind,what,blend,('' if get('basis') else banner.ASK)+savekit.brief(token,blend,saves,'playsync.py' in saves) if token else ''),saves
+  return self.guide_text(get,online,kind,what,blend,('' if get('basis') else packlist.ASK if savekit.get(token).get('builder') else banner.ASK)+savekit.brief(token,blend,saves,'playsync.py' in saves)+self.my_list(token) if token else ''),saves
  def new_code(self,name):
   # a short name that none of the other guides has or had: ticks are filed under it
   used=set()
@@ -351,10 +351,12 @@ class GuideRoutes:
    savekit.program(token,path);playsync.remember(savekit.get(token)['title'],path)
   elif do=='options':savekit.options(token,d.get('n',0),d.get('newest'),d.get('words'),d.get('skip'),d.get('send'))
   elif do=='drop':savekit.drop(token,d.get('n'))
+  elif do=='card':savekit.pick_save(token,d.get('n'),d.get('save'))
   elif do=='learnt':
    item=int(d['item']) if str(d.get('item')).isdigit() else 0
    with db() as c:row=c.execute("SELECT * FROM items WHERE id=? AND type='games'",(item,)).fetchone()
    token=learn.to_token(item,title,playsync.guide_map(guide_file(row)) if row and row['walkthrough_dir'] else None)
+  elif do=='builder':token=builder.to_token(int(d['item']) if str(d.get('item')).isdigit() else 0)
   elif do=='wait':
    item=d.get('item');row=self.game_with_guide(item) if item else None;appid=str(d.get('appid') or '');learn.wait(row['title'] if row else title,'' if row else called,int(appid) if re.fullmatch(r'\d{1,10}',appid) else 0);return {'waiting':True}
   elif do=='unwait':learn.unwait(title);return {'waiting':False}

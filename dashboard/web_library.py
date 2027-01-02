@@ -61,7 +61,7 @@ class LibraryRoutes:
    mine.pop(old,None);icons.pop(old,None);icons.pop(name,None)
    if name:mine[name]=tone
    if name and icon:icons[name]=icon
-   PROFILE.save({'category_tones':mine,'category_icons':icons,**({'rotation':layout.renamed(PROFILE.get()['rotation'],d['old'],name and shelf.line(d.get('name'),shelf.MAX_NAME+10)),'home_hide':[x for c in PROFILE.get()['home_hide'] if (x:=(name and shelf.line(d.get('name'),shelf.MAX_NAME+10)) if c.casefold()==str(d['old']).casefold() else c)]} if d.get('old') else {})});self.result({'profile':{**PROFILE.public(),**art_keys()},'moved':0});return True
+   PROFILE.save({'category_tones':mine,'category_icons':icons,**({'category_look':shelf.category_renamed(PROFILE.get()['category_look'],d['old'],name and shelf.line(d.get('name'),shelf.MAX_NAME+10)),'rotation':layout.renamed(PROFILE.get()['rotation'],d['old'],name and shelf.line(d.get('name'),shelf.MAX_NAME+10)),'home_hide':[x for c in PROFILE.get()['home_hide'] if (x:=(name and shelf.line(d.get('name'),shelf.MAX_NAME+10)) if c.casefold()==str(d['old']).casefold() else c)]} if d.get('old') else {})});self.result({'profile':{**PROFILE.public(),**art_keys()},'moved':0});return True
   if action=='look':look=shelf.look({**(d.get('look') if isinstance(d.get('look'),dict) else {}),'hidden':look['hidden']})
   elif action=='hide':  # only out of sight on your own library pages: nothing is changed, counted differently or kept from friends
    name=shelf.named(d.get('name'),own)
@@ -94,7 +94,7 @@ class LibraryRoutes:
   """EXPERIMENTAL: libraries people make themselves; see ownlibs.py."""
   if part=='' and method=='GET':
    with db() as c:counts={r[0]:r[1] for r in c.execute("SELECT type,COUNT(*) FROM items WHERE type LIKE 'own-%' GROUP BY type")}
-   self.result({'libraries':[{**l,'entries':counts.get(l['id'],0)} for l in PROFILE.get()['own']],'most':ownlibs.MOST,'fields':{k:{'label':v[0],'kind':v[1]} for k,v in ownlibs.FIELDS.items()},'presets':ownlibs.PRESETS,
+   self.result({'libraries':[{**l,'entries':counts.get(l['id'],0)} for l in PROFILE.get()['own']],'most':ownlibs.MOST,'fields':{k:{'label':v[0],'kind':v[1]} for k,v in ownlibs.FIELDS.items()},'presets':ownlibs.PRESETS,'details':{k:{'label':v[0],'words':v[1]} for k,v in ownlibs.DETAILS.items()},
                 'sources':[{'id':k,'name':v[0],'text':v[1],'key':ownlibs.KEYED.get(k,''),'ready':k not in ownlibs.KEYED or bool(artwork.key_for(k)),'how':(services.ALL.get(k) or {}).get('key',{}).get('how','')} for k,v in ownlibs.SOURCES.items()]});return True
   if part in ('find','facts') and method=='GET':
    lib=own_lib(q.get('lib',[''])[0])
@@ -115,6 +115,17 @@ class LibraryRoutes:
    with db() as c:c.execute("INSERT INTO audit_log(event,item_id) VALUES('own-library-build',NULL)")
    self.result({'id':new['id'],'profile':{**PROFILE.public(),**art_keys()}},201);return True
   if not lib:raise ValueError('That library is gone. Reload the page.')
+  if part=='refill':
+   if type(d.get('item')) is not int:raise ValueError('That entry is gone.')
+   with db() as c:row=c.execute('SELECT * FROM items WHERE id=? AND type=?',(d['item'],lib['id'])).fetchone()
+   if not row:self.result({'filled':False});return True
+   attrs=json.loads(row['attrs'] or '{}');by=ownlibs.same_by(lib);number=str(attrs.get(by) or '').strip() if by else '';hits=ownlibs.find(lib['source'],number or row['title'],artwork.key_for(lib['source']),lib['one'])
+   sure=[h for h in hits if (str(ownlibs.fitted(lib,h['attrs']).get(by) or '')==number if number else shelf.plain(h['title'])==shelf.plain(row['title']))]
+   if len(sure)!=1 and not number:self.result({'filled':False});return True  # two of the same name: a wrong one is worse than none
+   found=ownlibs.fitted(lib,sure[0]['attrs']) if sure else {};new={k:v for k,v in clean_attrs(found).items() if str(v).strip() and not str(attrs.get(k) or '').strip()}
+   if new:
+    with LOCK,db() as c:c.execute('UPDATE items SET attrs=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(json.dumps({**attrs,**new},ensure_ascii=False),row['id']))
+   self.result({'filled':bool(new)});return True
   if part=='change':
    new=ownlibs.clean_one({**lib,**{k:v for k,v in (d.get('library') or {}).items() if k in ('name','one','icon','fields','extra','unit','source','rotation','off')}},lib['id'])
    if not new:raise ValueError('Give your library a name.')

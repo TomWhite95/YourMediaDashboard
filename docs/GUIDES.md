@@ -67,7 +67,7 @@ This is based on each company's help pages in December 2026, not on a finished g
 |---|---|
 | **Automatic** | A guide that ticks itself. One that somebody shared comes first, then one from Steam, then one from RetroAchievements. If Steam isn't connected yet, there's a button for that, and it brings you back |
 | **Manual** | A guide you tick yourself: one that somebody shared, or one you make with or without AI |
-| **Guide Mapping (Advanced)** | Still being worked on |
+| **Guide Mapping (Advanced)** | You play and say what happened. It works out what done looks like in your save, and you get a guide that ticks itself. See [Guide Mapping](#guide-mapping-experimental) |
 
 **When there's one ready,** it shows you that first: who made it, its style, and how much ticks itself. **See everything about it** has the rest. Then choose:
 
@@ -181,6 +181,24 @@ It asks once for each save. An autosave or a new file of the same playthrough is
 **It never touches your game.** It only reads. Games that run with anti-cheat are ruled out, from a public list of over 1,000 games and by what's in the game's folder. That can't be complete, so never use it for a game with anti-cheat, or one where you compete against other people online. [What happens to your save](PRIVACY.md#your-saves).
 
 **RetroAchievements.** Connect it with your username and key in **Make a guide**, and what you unlock in your emulator ticks your guide. We recommend switching the emulator's own pop-ups off, as they say the same. The page shows where, for each emulator. Yours comes a little later than theirs, usually within a minute while your guide is open.
+
+## Guide Mapping (experimental)
+
+Nobody has made a guide that ticks itself for your game? Make one by playing it. It's also called **guide builder mode**. Download a backup first: it's new and may have bugs.
+
+1. **Start it.** Open **Guides**, pick the game, and press **Guide Mapping**.
+2. **Add a list** of everything in the game, from your AI or your own. It becomes your checklist. You can also just play.
+3. **Play.** Each time the game saves, the overlay says so. Open the overlay and tick what you did. What your save points at is at the top.
+4. **Build it.** **What can tick so far** shows what's proven and what's likely. Build the guide when you like. Your AI can design it, or there's a quick version with the standard page.
+
+You don't have to finish the game. Once it has seen a few missions, it often sees the pattern for the rest. Likely ones only tick after a save has proven them.
+
+- It only reads your save. It never changes it, or the game.
+- Copies of your saves stay on your PC, up to 120 MB for each game, and go when you press **Forget everything**. They're in no backup.
+- It runs on the PC the game is on, and games with anti-cheat are ruled out.
+- Some saves can't be read at all. It tells you after the first one.
+
+Once the guide is on, listening stops. To let it learn more later, switch on **Guide builder mode** under **Options** in the guide. It asks there, and nothing shows over your game.
 
 ## Make my own version of a guide
 

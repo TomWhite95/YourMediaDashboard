@@ -5,7 +5,10 @@ const OWN_RISK='<b>This is experimental, so download a backup first.</b> It’s 
 const isOwn=type=>String(type).startsWith('own-');
 const ownLib=type=>(state.profile.own||[]).find(l=>l.id===type);
 const builtIn=()=>TYPES().filter(t=>!isOwn(t));
-const OWN_CORE={status:['status','Status','status'],rating:['rating','Rating'],dates:[['completed_date','Date finished','date'],['stopped_date','Date you stopped or paused','date'],['start_date','Start date','date']],notes:['notes','Notes / thoughts','textarea']};
+const OWN_CORE={status:['status','Status','status'],rating:['rating','Rating'],dates:[['completed_date','Date finished','date'],['stopped_date','Date you stopped or paused','date'],['start_date','Start date','date'],['release_date','Release date (for your calendar)','date']],notes:['notes','Notes / thoughts','textarea']};
+// The words for its dates, for a library that was started from one of these.
+const OWN_DATES={lego:{start_date:'Started building',completed_date:'Finished building',stopped_date:'Stopped building'}};
+const dateWord=(type,key)=>isOwn(type)?OWN_DATES[ownLib(type)?.preset]?.[key]||'':'';
 const OWN_LAST=['quote','review','links'],OWN_NUMBERS=['year','length','series_number'];
 const OWN_COLOURS=['#e6cf9a','#b7d3d6','#d7c3ea','#f1c9a5','#c9dba4','#e3b5c6','#a9c4e4','#d9d2c0'];
 function ownFields(l){
@@ -27,6 +30,20 @@ const ownNote=()=>`<p class="own-tag"><i class="fit fit-off">Experimental</i> A 
 
 // ------------------------------------------------------------------ making one
 let ownKit=null,lib=null;
+// What a field of your own is filled in with, when you look something up. Its name says it, until you choose.
+const guessFrom=label=>Object.keys(ownKit.details).find(k=>RegExp(ownKit.details[k].words,'i').test(label))||'';
+function fillsFrom(e,n){
+ if(lib.source==='none')return '';const auto=guessFrom(e.label),say=k=>ownKit.details[k].label;
+ return `<label class="own-from"><small>Filled in from</small><select data-lib-from="${n}" aria-label="What fills in ${H(e.label||'this field')}"><option value="auto" ${e.from?'':'selected'}>${auto?`${say(auto)} (by its name)`:'Nothing, by its name'}</option>${Object.keys(ownKit.details).map(k=>`<option value="${k}" ${e.from===k?'selected':''}>${say(k)}</option>`).join('')}<option value="none" ${e.from==='none'?'selected':''}>Nothing, I’ll type it</option></select></label>`;
+}
+// Goes through what's in the library already, one at a time, and only fills in what's empty.
+let refilling=false;
+async function ownRefill(id,button){
+ if(refilling){refilling=false;return}refilling=true;const list=state.items.filter(i=>i.type===id),say=button.textContent;let filled=0,n=0;
+ try{for(const i of list){if(!refilling)break;button.textContent=`${fmt(++n)} of ${fmt(list.length)} · Stop`;const r=await api('/own/refill',{method:'POST',body:JSON.stringify({id,item:i.id})});if(r.filled)filled++}
+  takeItems(await api('/items'));toast(filled?`${entries(filled)} filled in`:'Nothing new was found')}catch(x){toast(x.message,true)}finally{refilling=false;if(button.isConnected)button.textContent=say}
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-own-refill]');if(b)ownRefill(b.dataset.ownRefill,b)});
 const freshLib=(k='blank')=>{const p=ownKit.presets[k];return {preset:k,id:'',name:p.name,one:p.one,icon:p.icon,unit:p.unit,source:p.source,fields:{...p.fields},extra:p.extra.map(([label,kind])=>({key:'',label,kind})),rotation:true,shape:p.shape,fit:p.fit||'crop',statuses:p.statuses||[]}};
 async function loadOwnKit(){try{ownKit=await api('/own')}catch(e){ownKit={error:e.message}}if(state.page==='new-library')render()}
 function newLibraryPage(){
@@ -41,7 +58,7 @@ function newLibraryPage(){
  ${editing?'':`<section class="panel make-part"><h2>1. What is it for?</h2><div class="where-tabs" role="radiogroup" aria-label="Start from">${Object.entries(k.presets).map(([id,p])=>`<label><input type="radio" name="lib-preset" value="${id}" ${lib.preset===id?'checked':''}><span>${p.icon} ${H(p.label)}</span></label>`).join('')}</div><p class="small muted">This only fills in the rest. Change anything you like.</p></section>`}
  <section class="panel make-part"><h2>${editing?'':'2. '}Name</h2><div class="make-row"><div class="form-field"><label for="lib-name">The library</label><input id="lib-name" data-lib="name" maxlength="30" value="${H(lib.name)}" placeholder="Board games"></div><div class="form-field"><label for="lib-one">One of them is called</label><input id="lib-one" data-lib="one" maxlength="30" value="${H(lib.one)}" placeholder="Board game"></div><div class="form-field own-icon"><label for="lib-icon">Emoji</label><input id="lib-icon" data-lib="icon" maxlength="8" value="${H(lib.icon)}"></div></div>${lib.statuses?.length?`<p class="small muted">It has statuses of its own: ${lib.statuses.map(x=>H(x.name)).join(', ')}, and Wishlist.</p>`:''}</section>
  <section class="panel make-part"><h2>${editing?'':'3. '}What to write down</h2><p>Tick what you want, and call it what you like: Director, Artist, Designer… Title, status, your categories, rating, dates, notes and a cover are always there.</p><ul class="own-fields">${Object.entries(k.fields).map(([key,v])=>field(key,v)).join('')}</ul>
- <p class="tick-title">Fields of your own</p>${lib.extra.length?`<ul class="own-fields own-extra">${lib.extra.map((e,n)=>`<li class="own-field"><input data-lib-extra="${n}" maxlength="40" value="${H(e.label)}" aria-label="Field name"><select data-lib-kind="${n}" aria-label="What goes in">${Object.entries({text:'Text',number:'Number',date:'Date',textarea:'Long text'}).map(([v,l])=>`<option value="${v}" ${e.kind===v?'selected':''}>${l}</option>`).join('')}</select><button type="button" class="subtle-link" data-lib-drop="${n}" aria-label="Remove ${H(e.label||'field')}">Remove</button></li>`).join('')}</ul>`:''}${lib.extra.length<10?'<button type="button" class="button button-outline" data-lib-more>'+mark('plus')+' Add a field</button>':''}</section>
+ <p class="tick-title">Fields of your own</p>${lib.extra.length?`<ul class="own-fields own-extra">${lib.extra.map((e,n)=>`<li class="own-field"><input data-lib-extra="${n}" maxlength="40" value="${H(e.label)}" aria-label="Field name"><select data-lib-kind="${n}" aria-label="What goes in">${Object.entries({text:'Text',number:'Number',date:'Date',textarea:'Long text'}).map(([v,l])=>`<option value="${v}" ${e.kind===v?'selected':''}>${l}</option>`).join('')}</select>${fillsFrom(e,n)}<button type="button" class="subtle-link" data-lib-drop="${n}" aria-label="Remove ${H(e.label||'field')}">Remove</button></li>`).join('')}</ul>`:''}${lib.extra.length<10?'<button type="button" class="button button-outline" data-lib-more>'+mark('plus')+' Add a field</button>':''}${lib.id&&lib.source!=='none'?`<p class="small muted">Changed something here? Save it first. Then this looks up what’s in the library already, and fills in only what’s empty.</p><button type="button" class="button button-outline" data-own-refill="${lib.id}">Fill in what’s empty</button>`:''}</section>
  <section class="panel make-part"><h2>${editing?'':'4. '}Where to look things up</h2><p>When you add something and type its name, it’s looked up here, one question at a time.</p><div class="guide-cards own-sources" role="radiogroup" aria-label="Where to look">${k.sources.map(s=>`<label class="guide-card"><input type="radio" name="lib-source" value="${s.id}" ${lib.source===s.id?'checked':''}><b>${H(s.name)}</b><span>${H(s.text)}</span></label>`).join('')}</div>${ownKeyBox()}
  <p class="small muted">These sites belong to other people and have rules of their own. Look things up one at a time. Sites that notice too much traffic can block you.</p></section>
  <section class="panel make-part"><h2>${editing?'':'5. '}On your dashboard</h2><label class="tick"><input type="checkbox" id="lib-rotation" ${lib.rotation?'checked':''}><span><b>Add it to Current Rotation.</b> A row on your home page with what’s In-Progress.</span></label>
@@ -65,7 +82,7 @@ function ownCommit(){
  <form id="lib-confirm"><label for="lib-word">Type <b>CONFIRM</b> to build it</label><input id="lib-word" name="word" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="field-error" role="alert"></div><div class="modal-footer"><div></div><div class="right-actions"><button type="button" class="button button-outline" data-close="1">Cancel</button><button type="submit" class="button button-primary" disabled>Build it</button></div></div></form></div>`);
  $('#lib-word').focus();
 }
-const ownBody=()=>({name:lib.name.trim(),one:lib.one.trim()||lib.name.trim(),icon:lib.icon.trim(),unit:lib.unit.trim(),source:lib.source,...(lib.statuses?.length?{statuses:lib.statuses}:{}),fields:lib.fields,extra:lib.extra.filter(e=>e.label.trim()),rotation:lib.rotation});
+const ownBody=()=>({name:lib.name.trim(),one:lib.one.trim()||lib.name.trim(),icon:lib.icon.trim(),unit:lib.unit.trim(),source:lib.source,preset:lib.preset,...(lib.statuses?.length?{statuses:lib.statuses}:{}),fields:lib.fields,extra:lib.extra.filter(e=>e.label.trim()),rotation:lib.rotation});
 async function ownChanged(r){applyProfile(r.profile);takeItems(await api('/items'));ownKit=null}
 document.addEventListener('input',e=>{
  const t=e.target;if(t.id==='lib-word'){t.form.querySelector('[type=submit]').disabled=t.value.trim()!=='CONFIRM';return}
@@ -77,7 +94,7 @@ document.addEventListener('change',e=>{
  if(t.name==='lib-preset'){lib=freshLib(t.value);again(`[name=lib-preset][value=${t.value}]`)}
  else if(t.name==='lib-source'){lib.source=t.value;again(`[name=lib-source][value=${t.value}]`)}
  else if(t.dataset.libField){const k=t.dataset.libField;if(t.checked)lib.fields[k]=ownKit.presets[lib.preset]?.fields[k]||ownKit.fields[k].label;else delete lib.fields[k];again(`[data-lib-field=${k}]`)}
- else if(t.dataset.libKind)lib.extra[+t.dataset.libKind].kind=t.value;else if(t.id==='lib-rotation')lib.rotation=t.checked;else if(t.id==='lib-shape')lib.shape=t.value;
+ else if(t.dataset.libKind)lib.extra[+t.dataset.libKind].kind=t.value;else if(t.dataset.libFrom){const x=lib.extra[+t.dataset.libFrom];if(t.value==='auto')delete x.from;else x.from=t.value}else if(t.id==='lib-rotation')lib.rotation=t.checked;else if(t.id==='lib-shape')lib.shape=t.value;
 });
 document.addEventListener('submit',e=>{
  const f=e.target;if(f.id!=='lib-confirm'&&f.id!=='lib-key')return;e.preventDefault();const say=f.querySelector('.field-error');say.textContent='';
@@ -96,7 +113,7 @@ document.addEventListener('click',e=>{
  else if(hit('[data-lib-more]')){lib.extra.push({key:'',label:'',kind:'text'});const y=scrollY;render();window.scrollTo({top:y});$(`[data-lib-extra="${lib.extra.length-1}"]`)?.focus({preventScroll:true})}
  else if(b=hit('[data-lib-drop]')){const x=lib.extra[+b.dataset.libDrop];if(lib.id&&x.key&&!confirm(`Remove “${x.label}”? What you wrote in it is no longer shown.`))return;lib.extra.splice(+b.dataset.libDrop,1);const y=scrollY;render();window.scrollTo({top:y})}
  else if(b=hit('[data-lib-save]'))busyButton(b,async()=>{$('#lib-error').textContent='';try{const id=lib.id,r=await api('/own/change',{method:'POST',body:JSON.stringify({id,library:ownBody()})});lib=null;await ownChanged(r);navigate(id);toast('Changes saved')}catch(x){const s=$('#lib-error');if(s)s.textContent=x.message}});
- else if(b=hit('[data-own-edit]')){const l=ownLib(b.dataset.ownEdit);if(!l)return;closeModal();lib={...structuredClone(l),preset:''};state.keepLib=true;navigate('new-library')}
+ else if(b=hit('[data-own-edit]')){const l=ownLib(b.dataset.ownEdit);if(!l)return;closeModal();lib=structuredClone(l);state.keepLib=true;navigate('new-library')}
  else if(b=hit('[data-own-off]'))busyButton(b,async()=>{const l=ownLib(b.dataset.ownOff),r=await api('/own/change',{method:'POST',body:JSON.stringify({id:l.id,library:{off:!l.off}})});await ownChanged(r);render();toast(l.off?`${l.name} is back`:`${l.name} is switched off. Nothing is deleted`)});
  else if(b=hit('[data-own-delete]')){const l=ownLib(b.dataset.ownDelete),word=prompt(`Delete “${l.name}” and everything in it? This can’t be undone without a backup.\n\nType DELETE to go ahead.`);if(word===null)return;if(word.trim()!=='DELETE'){toast('Not deleted. The word was DELETE.');return}busyButton(b,async()=>{const r=await api('/own/delete',{method:'POST',body:JSON.stringify({id:l.id,confirm:'DELETE'})});await ownChanged(r);render();toast(`${l.name} is deleted`)})}
 });

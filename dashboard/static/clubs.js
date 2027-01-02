@@ -102,7 +102,7 @@ const clubPost=async body=>{const r=await api('/championships',{method:'POST',bo
 
 // ---- on the home page
 const FINISHED={games:'Completed a game',books:'Finished a book',movies:'Watched a film',shows:'Finished a show'};
-const clubBanner=()=>{const c=invited()[0];return c?`<div class="sample-banner club-banner" role="status"><div><b>${H(c.host)} invites you to ${H(c.name)}</b><span>A championship with ${fmt(c.players.length)} players. You only take part if you accept.</span></div><div class="sample-actions"><button type="button" class="button button-primary" data-to="championships">Have a look</button></div></div>`:''};
+const clubBanner=()=>{const c=invited()[0];return c?passing('club:'+c.id,`<div class="sample-banner club-banner" role="status"><div><b>${H(c.host)} invites you to ${H(c.name)}</b><span>A championship with ${fmt(c.players.length)} players. You only take part if you accept.</span></div><div class="sample-actions"><button type="button" class="button button-primary" data-to="championships">Have a look</button></div></div>`):''};
 const clubBannerShow=()=>{const el=$('#club-banner');if(el)el.innerHTML=clubBanner()+(rooms.data?roomBanner():'')};
 
 // ---- events

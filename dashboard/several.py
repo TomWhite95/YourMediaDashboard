@@ -4,8 +4,8 @@ First every line is looked up, so the person sees what was found and picks. Addi
 come afterwards, one entry at a time, so nobody's website is flooded: always the first cover the usual search would show.
 Shows and their seasons come from TVmaze; games, books and films from Wikipedia and the artwork places set up in Settings.
 """
-import os, re, threading, time
-import artwork, lookup
+import json, os, re, threading, time
+import artwork, gametime, lookup, sources
 
 _TEST = os.environ.get('MEDIA_TV_TEST', '')  # the tests' stand-in for TVmaze and Wikipedia, on this PC only
 if _TEST.startswith('http://127.0.0.1:'): lookup.TVMAZE = artwork.TVMAZE = _TEST; lookup.WIKIPEDIA = _TEST + '/wiki'; lookup.WIKIDATA = _TEST + '/wikidata'
@@ -127,15 +127,24 @@ def show_cover(show, number):
     return first_of(images, 'tvmaze')
 
 
+def the_cover(show, title, number):
+    """A season's own picture is always TVmaze's. For a whole show, somebody may have put another place first."""
+    return (number is None and sources.mine('shows', 'covers') and first_cover('shows', title, '')) or show_cover(show, number)
+
+
 def first_cover(kind, title, item):
     """The first cover from the place the artwork search would open with, then from the others."""
-    start = artwork.default(kind); places = [start] + [s for s in artwork.SOURCES[kind] if s != start and (s not in artwork.KEYED or artwork.key_for(s))]
+    start = artwork.default(kind); places = [start] + [s for s in sources.places(kind) if s != start and sources.ready(s)]
     asked = lookup.words(title)
     for source in places:
         if source in artwork.KEYED and not artwork.key_for(source): continue
         if source == 'wikipedia':
             page = next((p for p in articles(kind, title) if p['pageprops']['wikibase_item'] == item), None)
             if raw := fetch(artwork.picture(((page or {}).get('thumbnail') or {}).get('source')), source): return raw
+            continue
+        if source in ('igdb', 'googlebooks'):
+            hit = next((i for i in sources.images(source, kind, title) if gametime.plain(i['name'].split(',')[0]) == gametime.plain(title)), None)
+            if hit and (raw := fetch(hit['url'], source) or fetch(hit['thumb'], source)): return raw
             continue
         found = next((f for f in artwork.search(kind, title, artwork.key_for(source), source)['found'] if len(asked & lookup.words(f['name'])) >= max(1, .6 * len(asked))), None)
         if not found: continue
@@ -144,11 +153,17 @@ def first_cover(kind, title, item):
     return None
 
 
+def details(kind, item, title):
+    """What the article says, and then what the services somebody chose add to it."""
+    found = once('details', lookup.details, kind, item, title)
+    return once('more-' + json.dumps(sources.chosen.get(kind), sort_keys=True), lambda *_: sources.add_to(kind, title, found), kind, item, title) if kind in sources.CHOICES and sources.mine(kind, 'details') else found
+
+
 def facts(kind, title, item):
     """What is known about the one that was picked, in the shape of lookup.details. A show comes from TVmaze, with its seasons."""
     if kind != 'shows':
         if not re.fullmatch(r'Q\d{1,12}', item): raise ValueError('Unknown entry')
-        return once('details', lookup.details, kind, item, title)
+        return details(kind, item, title)
     found = fill(kind, title, item, has_cover=True)
     if found['again']: raise ValueError(found['again'])
     rows = seasons(item); hours = [float(r['hours']) for r in rows if r['hours']]; attrs = found['attrs']
@@ -158,7 +173,7 @@ def facts(kind, title, item):
 
 def cover(kind, title, item, number=None):
     """The picture's bytes, or None. A busy website is a ValueError, as everywhere."""
-    if kind == 'shows': return show_cover(tv(f'/shows/{item}'), number) if re.fullmatch(r'\d{1,9}', item) else None
+    if kind == 'shows': return the_cover(tv(f'/shows/{item}'), title, number) if re.fullmatch(r'\d{1,9}', item) else None
     return first_cover(kind, title, item) if kind in artwork.SOURCES and re.fullmatch(r'Q\d{1,12}', item) else None
 
 
@@ -171,9 +186,10 @@ def fill(kind, title, item, number=None, has_cover=False):
             show = tv(f'/shows/{item}'); home = show.get('network') or show.get('webChannel') or {}
             attrs = {'creator': text(home.get('name') if isinstance(home, dict) else ''), 'genre': ', '.join(text(g, 40) for g in show.get('genres') or [] if isinstance(g, str))[:300], 'links': f'TVmaze | https://www.tvmaze.com/shows/{item}'}
             if number is None: attrs['year'] = text(show.get('premiered'), 4)
-            if not has_cover: cover = show_cover(show, number)
+            attrs = sources.add_to(kind, title, {'attrs': attrs})['attrs'] if number is None else attrs
+            if not has_cover: cover = the_cover(show, title, number)
         elif re.fullmatch(r'Q\d{1,12}', item):
-            attrs = once('details', lookup.details, kind, item, title)['attrs']
+            attrs = details(kind, item, title)['attrs']
             if not has_cover: cover = first_cover(kind, title, item)
     except ValueError as error:
         again = str(error) if re.search('limiting|busy|reach', str(error)) else ''

@@ -6,7 +6,7 @@ let ag=AG_FRESH(),agKeep=false,agRun=0;
 // The form for asking somebody to make a guide. Empty: the link isn't shown.
 const REQUEST_FORM='';
 // Guide builder mode, behind the third choice. Off: it's shown, and can't be pressed.
-const MAPPING_ON=false;
+const MAPPING_ON=true;
 const AG_ICON={auto:'<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.6"/>',hand:'<path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19z"/><path d="M14.5 6l3.5 3.5"/>',map:'<path d="M3.5 6.5L9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z"/><path d="M9 4v13.5M15 6.5V20"/>',made:'<path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8.5h5M9 14.2l2.2 2.2 4-4.2"/>',dice:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.8 8.8h.01M15.2 15.2h.01M15.2 8.8h.01M8.8 15.2h.01"/>',ai:'<path d="M12 3.5l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'};
 const agSvg=k=>`<span class="ag-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${AG_ICON[k]}</svg></span>`;
 const agCard=(icon,title,text,{act='',cls='',tag='',more='',off=false}={})=>{const el=act||off?'button':'div';return `<${el} ${el==='button'?'type="button"':''} class="ag-card ${cls}" ${act?`data-ag="${act}"`:''} ${off?'disabled':''}>${agSvg(icon)}<span class="ag-in"><span class="ag-title"><b>${title}</b>${tag?`<i>${tag}</i>`:''}</span><span class="ag-text">${text}</span>${more}</span></${el}>`};

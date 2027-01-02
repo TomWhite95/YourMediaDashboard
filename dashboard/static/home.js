@@ -22,7 +22,7 @@ const arrangeButton=()=>'<button type="button" class="button button-outline home
 
 function home(){
  const on=homeBlocks().filter(b=>!b.off).map(b=>b.key),first=on[0]==='welcome',out=[];
- const news=`<div id="news-banner">${newsBanner()}</div>${phoneBanner()}<div id="club-banner">${clubBanner()}${rooms.data?roomBanner():''}</div><div id="mate-banner">${mateBanner()}</div><div id="map-banner">${mapBanner()}</div>${sampleBanner()}${undatedBar()}`;
+ const news=`<div id="news-banner">${newsBanner()}</div><div id="backup-news">${backupBanner()}</div><div id="watched-news">${watchedBanner()}</div><div id="favour-news">${favourBanner()}</div>${phoneBanner()}<div id="club-banner">${clubBanner()}${rooms.data?roomBanner():''}</div><div id="mate-banner">${mateBanner()}</div><div id="steam-new">${steamNewBanner()}</div><div id="map-banner">${mapBanner()}</div>${sampleBanner()}${undatedBar()}`;
  // Two half blocks next to each other share a row. One by itself takes all of it.
  for(let n=0;n<on.length;n++){const half=k=>k==='genres'||k==='recent',k=on[n];if(half(k)&&half(on[n+1])){out.push(`<div class="two-col"><div>${BLOCKS[k][2]()}</div><div>${BLOCKS[on[n+1]][2]()}</div></div>`);n++}else out.push(BLOCKS[k][2]())}
  // The button to arrange it all sits next to the heading of Current Rotation. Without that one on the page, it's at the end.

@@ -88,6 +88,23 @@ def fit(value, kind):
     return WAITING[kind] if kind in WAITING and plain(value) in {plain(w) for w in WAITING.values()} else value
 
 
+def category_look(value):
+    """For each library: the categories that are the only ones to be seen, and the ones out of sight. A dash stands for entries without one."""
+    out = {}
+    for lib, look in list(value.items())[:60] if isinstance(value, dict) else ():
+        if not isinstance(lib, str) or not re.fullmatch(r'[a-z0-9-]{1,40}', lib) or not isinstance(look, dict): continue
+        show, hide = (categories('\n'.join(x for x in look[k] if isinstance(x, str))) if isinstance(look.get(k), list) else [] for k in ('show', 'hide'))
+        hide = [h for h in hide if h.casefold() not in {s.casefold() for s in show}]
+        if show or hide: out[lib] = {'show': show, 'hide': hide}
+    return out
+
+
+def category_renamed(look, old, new):
+    """The same, after a category got another name, or is gone."""
+    swap = lambda names: [x for n in names if (x := new if n.casefold() == str(old).casefold() else n)]
+    return {lib: {k: swap(v) for k, v in l.items()} for lib, l in look.items()}
+
+
 def categories(value):
     """'Cosy, co-op; Cosy' -> ['Cosy', 'co-op']"""
     out = {}
@@ -119,7 +136,7 @@ def change(attrs, want, own, known):
             out[field] = ''
             if field == 'completed_date': out['date_unknown'] = 'yes'
             continue
-        found = day(out.get('completed_date')) if how.get('how') == 'same' and field == 'start_date' else day(known.get(how['how'])) if how.get('how') in allowed else day(how.get('day')) if how.get('how') == 'day' else ''
+        found = day(out.get('completed_date')) if how.get('how') == 'same' and field == 'start_date' else day(known.get(how['how'])) if how.get('how') in allowed else str(out.get('year') or '') if how.get('how') == 'year' and re.fullmatch(r'(?:19|20)\d\d', str(out.get('year') or '')) else day(how.get('day')) if how.get('how') == 'day' else ''
         if found and not (want.get('keep') is not False and str(out.get(field) or '').strip()):
             out[field] = found
             if field == 'completed_date': out.pop('date_unknown', None)

@@ -53,6 +53,13 @@ def line(value, most): return ' '.join(''.join(c if c.isprintable() or c in '\u2
 def label_of(value, most): return line(re.sub(r'[<>"`]', '', str(value or '')), most)  # shown all over the place, so nothing that could be markup
 
 
+def preset_of(raw):
+    """What it was started from, so a field that's unticked comes back under the name it had. Older libraries didn't keep it."""
+    if raw.get('preset') in PRESETS: return raw['preset']
+    if raw.get('source') in ('rebrickable', 'musicbrainz', 'anime', 'bgg'): return next(k for k, p in PRESETS.items() if p['source'] == raw['source'] or raw['source'] == 'bgg' and k == 'board')
+    return 'blank'
+
+
 def clean_one(raw, kept_id=''):
     """One library, checked. None when it has no name."""
     if not isinstance(raw, dict): return None
@@ -62,13 +69,14 @@ def clean_one(raw, kept_id=''):
     for e in (raw.get('extra') if isinstance(raw.get('extra'), list) else [])[:MOST_EXTRA]:
         if not isinstance(e, dict) or not (label := label_of(e.get('label'), 40)): continue
         key = e.get('key') if isinstance(e.get('key'), str) and re.fullmatch(r'extra_\d{1,3}', e['key']) and e['key'] not in seen else ''
-        extra.append({'key': key, 'label': label, 'kind': e.get('kind') if e.get('kind') in KINDS else 'text'}); seen.add(key)
+        extra.append({'key': key, 'label': label, 'kind': e.get('kind') if e.get('kind') in KINDS else 'text', **({'from': e['from']} if e.get('from') in DETAILS or e.get('from') == 'none' else {})}); seen.add(key)
     number = max([int(e['key'][6:]) for e in extra if e['key']] + [raw.get('next') - 1 if type(raw.get('next')) is int and 0 < raw['next'] < 900 else 0]) + 1
     for e in extra:  # a key is never used twice, so a new field can't show what an old one held
         if not e['key']: e['key'] = f'extra_{number}'; number += 1
     return {'id': kept_id or (raw.get('id') if isinstance(raw.get('id'), str) and ID.fullmatch(raw['id']) else 'own-' + secrets.token_hex(4)), 'name': name, 'one': one, 'icon': label_of(raw.get('icon'), 8) or '✨',
             'fields': {k: label_of(chosen[k], 40) or FIELDS[k][0] for k in FIELDS if k in chosen}, 'extra': extra, 'next': number, 'unit': label_of(raw.get('unit'), 16) or 'hours',
             'source': raw.get('source') if raw.get('source') in SOURCES else 'none', 'rotation': raw.get('rotation') is not False, 'off': raw.get('off') is True,
+            'preset': preset_of(raw),
             **({'statuses': own} if (own := shelf.clean(raw.get('statuses'))[:MOST_STATUSES]) else {})}  # words of its own for how far something is, such as Sealed and Built
 
 
@@ -97,7 +105,7 @@ UNSHARED = ('cost', 'quote', 'review', 'links')  # as in the four usual librarie
 SHOWN = ('status', 'status_like', 'rating', 'start_date', 'completed_date', 'stopped_date', 'notes', *(k for k in FIELDS if k not in UNSHARED))
 
 
-def to_share(lib): return {**{k: lib[k] for k in ('id', 'name', 'one', 'icon', 'unit', 'extra')}, 'fields': {k: v for k, v in lib['fields'].items() if k not in UNSHARED}}
+def to_share(lib): return {**{k: lib[k] for k in ('id', 'name', 'one', 'icon', 'unit')}, 'extra': [{k: e[k] for k in ('key', 'label', 'kind')} for e in lib['extra']], 'fields': {k: v for k, v in lib['fields'].items() if k not in UNSHARED}}
 
 
 def shared_item(lib, id, title, attrs, cover, created, notes, status_like):
@@ -263,13 +271,33 @@ def facts(item):
     return {k: v for k, v in {'creator': some(names.get(i) for i in makers), 'genre': some((names.get(i) or '').capitalize() for i in genres), 'year': when}.items() if v}
 
 
+# What a place can tell, what it's called in the settings, and how people tend to name a field for it. Most particular first.
+DETAILS = {'set_number': ('Set number', r'\bset\s*(?:number|no\b|nr\b|#)'), 'players': ('Players', r'\bplayers?\b'), 'minutes': ('Playing time', r'playing time|\bminutes\b'),
+           'year': ('Year', r'\byear\b|\breleased?\b|came out|first published'), 'length': ('How much there is of it', r'\b(?:pieces|parts|bricks|pages|tracks|songs|episodes|chapters)\b|how (?:much|long|many pieces)'),
+           'genre': ('Genre or theme', r'\bgenres?\b|\bthemes?\b|\btopic\b|\bcategory\b'), 'creator': ('Who made it', r'\b(?:designers?|authors?|writers?|artists?|bands?|composers?|studio|developers?|directors?|creators?|hosts?|makers?)\b|made by')}
+
+
+def filled_from(field):
+    """Which detail goes into a field of somebody's own: what they chose, or what its name says. '' is nothing."""
+    chosen = field.get('from')
+    if chosen: return '' if chosen == 'none' else chosen
+    return next((k for k, (_, words) in DETAILS.items() if re.search(words, field['label'], re.I)), '')
+
+
+def holds(field, value):
+    """A field for numbers can't hold words, and a date isn't a year."""
+    return field['kind'] in ('text', 'textarea') or field['kind'] == 'number' and bool(re.fullmatch(r'\d{1,9}(?:\.\d{1,2})?', str(value)))
+
+
 def fitted(lib, attrs):
-    """What a source found, under this library's own fields. 'players', 'minutes' and what a service adds go to extra fields that are called something like it."""
-    out = {k: v for k, v in attrs.items() if k in lib['fields']}
-    for key, words in (('players', r'\bplayers?\b'), ('minutes', r'playing time|\bminutes\b')):
-        if attrs.get(key) and (field := next((e for e in lib['extra'] if re.search(words, e['label'], re.I)), None)): out[field['key']] = attrs[key]
+    """What a source found, under this library's own fields: the usual ones by their own key, and somebody's own by what they're for. One detail fills one field."""
+    out, used = {k: v for k, v in attrs.items() if k in lib['fields']}, set()
+    for own in (True, False):  # what was chosen goes first
+        for e in lib['extra']:
+            if bool(e.get('from')) != own or e['key'] in out or not (k := filled_from(e)) or k in used or k in out or not attrs.get(k) or not holds(e, attrs[k]): continue
+            out[e['key']] = attrs[k]; used.add(k)
     for key in (services.ALL.get(lib['source']) or {}).get('extra', {}):
-        if attrs.get(key) and (field := field_for(lib, key)): out[field] = attrs[key]
+        if key not in used and attrs.get(key) and (field := field_for(lib, key)) and field not in out and not next(e for e in lib['extra'] if e['key'] == field).get('from'): out[field] = attrs[key]
     return out
 
 

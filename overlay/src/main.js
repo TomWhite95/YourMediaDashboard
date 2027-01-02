@@ -226,6 +226,63 @@ function newSave(s) {
   cfg.savesTold = [...cfg.savesTold, key].slice(-60); saveCfg();
   toastQueue.push({ uid: ++toastUid, note: 'New save found', sign: '?', id: 'save', title: 'What is it?', desc: 'Nothing is ticked from it until you say. Open the guide in Your Overlay, now or later.', game: String(s.game || '').slice(0, 150), points: null, quote: '', stay: 10, born: Date.now() }); toastTick();
 }
+// What the dashboard's guide builder has to say: the game saved, or there's enough for the AI. Once each, and like the one above it only shows.
+function builderNote(n) {
+  const key = `${n.item}:${n.key}`.slice(0, 80), text = (v, most) => String(v || '').slice(0, most); if (!cfg.toastEnabled || cfg.savesTold.includes(key)) return;
+  cfg.savesTold = [...cfg.savesTold, key].slice(-60); saveCfg();
+  if (n.soon && overlay && !overlay.isDestroyed() && overlay.isVisible()) return; // you're looking at it already
+  const b = builds(); if (b && b.item === n.item && inPlay()) return hudAlert(n);
+  toastQueue.push({ uid: ++toastUid, note: text(n.head, 40) || 'Guide builder', sign: text(n.sign, 2) || '✓', id: 'builder', title: text(n.title, 80), desc: text(n.desc, 200), game: text(n.game, 150), points: null, quote: '', stay: Math.max(4, Math.min(12, Number(n.stay) || 7)), born: Date.now() }); toastTick();
+}
+// ------------------------------------------------------------------ guide builder mode, over a game
+// Its own look: how far it is top left, an alert top right when the game has saved, and the guide builder's own page when you open the overlay.
+// The G bar stays away for that game. Both windows only show, and never take focus or the controller.
+let building = [], hud = {}, hudLast = '', alertTimer = null;
+const HUD = { status: [300, 72], alert: [330, 84] };
+const siteItem = () => { try { const m = /^\/(?:builder|walkthrough)\/(\d+)/.exec(new URL(site.webContents.getURL()).pathname); return m ? Number(m[1]) : 0; } catch (e) { return 0; } };
+// The one for the game you're in: what the program is linked to, or else the page that's open.
+function builds() {
+  if (!building.length) return null;
+  const own = nowGame && fgState && games.exeName(fgState.exe) === nowGame.exe ? nowGame : null, link = own && games.has(cfg.gameLinks, own.exe) && !games.shared(cfg, own.exe) ? cfg.gameLinks[own.exe].item : own && own.opened || 0, id = link || siteItem();
+  return building.find(b => b.item === id) || null;
+}
+const pageFor = id => `${new URL(cfg.url).origin}/${building.some(b => b.item === id) ? 'builder/' + id : 'walkthrough/' + id}`;
+const openKeys = () => [cfg.keyHotkey ? cfg.keyHotkey.replace(/Control/g, 'Ctrl').replace(/\+/g, ' + ') : '', cfg.padEnabled && padStatus.connected.length ? pad.label(cfg.padCombo) : ''].filter(Boolean).join(', or ');
+function hudWin(kind) {
+  if (hud[kind] && !hud[kind].isDestroyed()) return hud[kind];
+  const w = hud[kind] = new BrowserWindow({
+    width: HUD[kind][0], height: HUD[kind][1], frame: false, transparent: true, resizable: false, movable: false,
+    alwaysOnTop: true, skipTaskbar: true, focusable: false, hasShadow: false, show: false, fullscreenable: false,
+    webPreferences: { preload: path.join(__dirname, 'preload-ui.js'), contextIsolation: true, sandbox: true }
+  });
+  uiSenders.add(w.webContents.id); w.setAlwaysOnTop(true, 'screen-saver', 1); w.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); w.setIgnoreMouseEvents(true);
+  w.ready = new Promise(ok => w.webContents.once('did-finish-load', ok)); w.loadFile(path.join(__dirname, 'ui', 'hud.html'), { query: { kind } });
+  return w;
+}
+function hudBounds(kind) { const d = area(), [width, height] = HUD[kind]; return { x: kind === 'alert' ? d.x + d.width - width - 14 : d.x + 14, y: d.y + 14, width, height }; }
+async function hudShow(kind, data) {
+  const w = hudWin(kind); w.want = true; await w.ready; if (w.isDestroyed() || !w.want) return;
+  w.last = data; w.setBounds(hudBounds(kind)); if (!w.isVisible()) w.showInactive(); w.setAlwaysOnTop(true, 'screen-saver', 1); w.moveTop();
+  w.webContents.send('gso:hud', { ...data, on: true, still: still() });
+}
+function hudHide(kind) { const w = hud[kind]; if (!w || w.isDestroyed()) return; w.want = false; if (w.isVisible()) w.hide(); w.webContents.send('gso:hud', { on: false, still: true }); }
+function hudLook() {
+  const b = builds(), show = !!b && inPlay() && !(overlay && overlay.isVisible()) && !quiet, key = show ? JSON.stringify([b, hudBounds('status')]) : '';
+  if (key !== hudLast) { hudLast = key; if (show) hudShow('status', { dot: b.dot, title: b.title, sub: b.sub }); else hudHide('status'); updateBadgeVisibility(); }
+  if (!show && hud.alert) hudHide('alert');
+}
+setInterval(() => { try { if (site && overlay && !overlay.isDestroyed()) hudLook(); } catch (e) {} }, 500);
+function buildingNews(list) {
+  building = list.filter(b => b && Number.isInteger(b.item) && b.title).slice(0, 40).map(b => ({ item: b.item, dot: ['can', 'ready', 'stop'].includes(b.dot) ? b.dot : 'not', title: String(b.title).slice(0, 60), sub: String(b.sub || '').slice(0, 80) }));
+  if (!site || !overlay || overlay.isDestroyed()) return; hudLook();
+  const b = builds(); if (b && !overlay.isVisible() && inPlay() && /^\/walkthrough\//.test(new URL(site.webContents.getURL() || 'about:blank').pathname) && siteItem() === b.item) site.webContents.loadURL(pageFor(b.item)).catch(() => {}); // ready before you press anything
+}
+function hudAlert(n) {
+  clearTimeout(alertTimer); const keys = openKeys();
+  hudShow('alert', { title: String(n.title).slice(0, 60), sub: n.ask ? keys && `Press ${keys}` : String(n.desc || '').slice(0, 90) });
+  alertTimer = setTimeout(() => hudHide('alert'), Math.max(4, Math.min(12, Number(n.stay) || 7)) * 1000);
+}
+const onBuilder = id => { try { return new URL(site.webContents.getURL()).pathname === `/builder/${id}`; } catch (e) { return false; } };
 function makePopWin(kind) {
   const w = new BrowserWindow({
     width: TOAST_W, height: kind === 'friend' ? FRIEND_H : TOAST_H, frame: false, transparent: true, resizable: false, movable: false,
@@ -482,7 +539,7 @@ function startFriends() {
     onNew: friendNews, onStatus: s => { const was = friendStatus.state; friendStatus = s; if (s.state !== was) pushState(); },
   });
   friends.restart();
-  createSteam({ getSession: () => session.fromPartition('persist:site'), getCfg: () => cfg, withTimeout, guideKey, onNew: steamNews, onSave: newSave, onDare: n => { if (cfg.toastEnabled) dares.add(n); } }).start();
+  createSteam({ getSession: () => session.fromPartition('persist:site'), getCfg: () => cfg, withTimeout, guideKey, onNew: steamNews, onSave: newSave, onNote: builderNote, onBuilding: buildingNews, onDare: n => { if (cfg.toastEnabled) dares.add(n); } }).start();
 }
 
 const MARGIN = 14, SNAP = 24;
@@ -596,7 +653,7 @@ const turns = createTurns({
     while (cfg.toastMany && !t.note && !t.bypass && t.mates.length < 2 && toastQueue.length && !toastQueue[0].note && !toastQueue[0].bypass) t.mates.push(toastQueue.shift());
     return t; },
   waiting: () => toastQueue.length, held: popupsWait, shared: () => meets(mineBox(spot('toastCorner'), mineH()), barBox()),
-  kept: () => badgeShownNow() && !dareUp && !(dockOn() && cfg.badgeTucked), allowed: () => !!cfg.badgeVisible && (!dockOn() || !cfg.badgeTucked || !!cfg.barComes), still,
+  kept: () => badgeShownNow() && !dareUp && !(dockOn() && cfg.badgeTucked), allowed: () => !!cfg.badgeVisible && !(inPlay() && builds()) && (!dockOn() || !cfg.badgeTucked || !!cfg.barComes), still,
   away() { if (!dockOn()) return false; const was = dockMode === 'lip'; lipAway = true; if (was) showDock(); return was; }, real: () => cfg.last,
   left: t => t.until - Date.now(), told: t => !!t.told, gap: () => still() ? 0 : PopCard.OUT + 90,
   stays: () => cfg.barSeconds,
@@ -698,7 +755,7 @@ function inPlay() {
   if (cfg.badgeAutoHide === 'games') return !!f.exe && (cfg.gameList.includes(f.exe) || games.has(cfg.gameLinks, f.exe));
   return playing(f);
 }
-function badgeShownNow() { return !!cfg.badgeVisible && (override === 'shown' || autoAllows()); }
+function badgeShownNow() { if (inPlay() && builds()) return false; return !!cfg.badgeVisible && (override === 'shown' || autoAllows()); }
 function updateBadgeVisibility() {
   if (!badge || badge.isDestroyed()) return;
   const allow = inPlay();
@@ -716,6 +773,7 @@ function setBadgeVisible(v) {
 }
 // Hotkey: hide it if it's showing; show it if it's hidden (even outside a game, until you next go in/out of one).
 function toggleBadge() {
+  if (inPlay() && builds()) return; // the status top left is there instead
   if (dockOn()) { // out from under the edge, and back
     if (!badgeShownNow()) { cfg.badgeVisible = true; if (!badgeShownNow()) override = 'shown'; return bringBar(true); }
     return bringBar(!turns.barOn);
@@ -906,7 +964,10 @@ function showOverlay() {
   askLook();
   if (!overlay) return;
   letIn();
-  if (!overlay.isVisible()) { captureReturnTarget(); pendingFreeze = freezeCandidate(); }
+  const b_ = !overlay.isVisible() && inPlay() && builds(); if (b_ && !onBuilder(b_.item) && siteItem() === b_.item) site.webContents.loadURL(pageFor(b_.item)).catch(() => {});
+  hudHide('status'); hudHide('alert'); hudLast = '';
+  if (site) site.webContents.executeJavaScript('window.builderOpened && window.builderOpened()').catch(() => {}); // a new save's question is at the top
+  if (!overlay.isVisible()) { captureReturnTarget(); pendingFreeze = freezeCandidate(); openLinked().catch(() => {}); }
   applyOpacity(cfg.opacity);
   overlay.show();
   updateBadgeVisibility();
@@ -1188,7 +1249,7 @@ async function dareAnswer(item, what, title) {
 const dares = createDares({
   now: () => Date.now(), keys: dareKeys, answer: dareAnswer,
   async check(item, title, ask) { const r = await askSite(`/api/items/${item}/dares?look=0`), d = r.ok ? (await r.json()).dares : null; return !!d && d.on && !!d.now && d.now.title === title && !!d.now.ask === ask; },
-  free: () => !!site && !quiet && inPlay() && !(overlay && overlay.isVisible()) && !toastLive.length && !toastQueue.length && turns.step === 'rest' && !askWin && !pickWin,
+  free: () => !!site && !quiet && inPlay() && !(overlay && overlay.isVisible()) && !toastLive.length && !toastQueue.length && turns.step === 'rest' && !askWin && !pickWin && !(hud.alert && !hud.alert.isDestroyed() && hud.alert.isVisible()),
   pops: () => !!toastLive.length || !!toastQueue.length || turns.step !== 'rest',
   async show(d) { clearTimeout(dareGone); const at = dareBounds(), was = dareUp; dareUp = meets(at, barBox()); if (dareUp !== was) updateBadgeVisibility(); const w = dareWindow(); await dareReady; if (w.isDestroyed() || dares.live !== d) return; w.setBounds(dareBounds()); if (!w.isVisible()) w.showInactive(); w.setAlwaysOnTop(true, 'screen-saver', 2); w.moveTop(); w.webContents.send('gso:dare', { dare: { title: d.title, text: d.text, ask: d.ask, maybe: d.maybe, swap: d.swap }, pad: cfg.padEnabled && padStatus.connected.length ? Object.fromEntries(Object.entries(DARE_PAD).map(([k, c]) => [k, pad.label(c)])) : null, fit: fit(), colour: barLook.colour || coat() || '', corner: spot('toastCorner'), gap: dareGap(), still: still() }); },
   hide() { if (dareUp) setTimeout(() => { if (!dares.live) { dareUp = false; updateBadgeVisibility(); } }, still() ? 50 : 450); const w = dareWin; if (!w || w.isDestroyed()) return; w.webContents.send('gso:dare', { dare: null, corner: spot('toastCorner'), gap: dareGap(), still: still() }); clearTimeout(dareGone); dareGone = setTimeout(() => { if (!w.isDestroyed() && !dares.live) w.hide(); }, still() ? 50 : 600); },
@@ -1504,16 +1565,23 @@ async function gameTick() {
   } finally { lookingAt = null; }
 }
 setInterval(() => { gameTick().catch(() => {}); }, 1000);
+async function openLinked() {
+  const g = nowGame; if (!g || g.settled || g.opened || !cfg.url || !inFront(g) || games.decide(cfg, { fullscreen: true, exe: g.exe }) !== 'open') return;
+  const list = await listGames(), link = games.has(cfg.gameLinks, g.exe) && cfg.gameLinks[g.exe], hit = list && link && list.find(x => x.id === link.item);
+  if (!hit || nowGame !== g || g.settled) return;
+  g.settled = true; g.opened = hit.id; const address = pageFor(hit.id);
+  if (guideKey(site.webContents.getURL()).split('#')[0] !== address) site.webContents.loadURL(address).catch(() => {});
+}
 function gamesChanged() { toSettings('games', { gameLinks: cfg.gameLinks, gameNever: cfg.gameNever, gameAllowed: cfg.gameAllowed }); lookPlaces(); }
 function openGuide(exe, game, why, title = '') {
   if (why === 'picked') games.link(cfg, exe, game, { title }); else Object.assign(cfg.gameLinks[exe], { item: game.id, title: game.title });
   cfg.gameNever = cfg.gameNever.filter(x => x !== exe); saveCfg(); gamesChanged();
   if (nowGame && nowGame.exe === exe) nowGame.opened = game.id;
   lookPlaces();
-  const address = `${new URL(cfg.url).origin}/walkthrough/${game.id}`;
+  const address = pageFor(game.id);
   if (guideKey(site.webContents.getURL()).split('#')[0] !== address) site.webContents.loadURL(address).catch(() => {});
   if (why === 'picked' || cfg.gameOpen) showOverlay();
-  else if (cfg.toastEnabled) { toastQueue.push({ uid: ++toastUid, note: 'Walkthrough ready', id: 'game', title: game.title, desc: cfg.keyHotkey ? `Press ${cfg.keyHotkey.replace(/Control/g, 'Ctrl').replace(/\+/g, ' + ')} to open it.` : '', game: '', points: null, quote: '', born: Date.now() }); toastTick(); }
+  else if (cfg.toastEnabled && !building.some(b => b.item === game.id)) { toastQueue.push({ uid: ++toastUid, note: 'Walkthrough ready', id: 'game', title: game.title, desc: cfg.keyHotkey ? `Press ${cfg.keyHotkey.replace(/Control/g, 'Ctrl').replace(/\+/g, ' + ')} to open it.` : '', game: '', points: null, quote: '', born: Date.now() }); toastTick(); }
   updateBadgeVisibility();
 }
 // What the card and the picker say: the likeliest, and what this program is linked to already.
@@ -1829,6 +1897,7 @@ function startTestServer() {
     try {
       if (u.pathname === '/toggle') { await toggleOverlay(); }
       if (u.pathname === '/site-js') out.result = await site.webContents.executeJavaScript(q.get('js'));
+      if (u.pathname === '/hud') { out.hud = Object.fromEntries(Object.entries(hud).map(([k, w]) => [k, { on: w.isVisible(), last: w.last, at: w.getBounds(), focusable: w.isFocusable() }])); out.building = building; out.overlay = overlay.getBounds(); out.url = site.webContents.getURL(); }
       if (u.pathname === '/dare') { const w = dareWin && !dareWin.isDestroyed() ? dareWin : null; if (q.has('press')) await dares.press(q.get('press')); if (q.has('add')) dares.add(JSON.parse(q.get('add'))); out.dare = { live: dares.live, next: dares.next, free: [!!site, !quiet, inPlay(), !(overlay && overlay.isVisible()), toastLive.length, toastQueue.length, turns.step, !!askWin, !!pickWin], on: !!w && w.isVisible(), at: w && w.getBounds(), focusable: w && w.isFocusable(), keys: dareWatch.map(x => x.acc), taken: dareWatch.every(x => globalShortcut.isRegistered(x.acc)) }; if (w && q.get('js')) out.dare.result = await w.webContents.executeJavaScript(q.get('js')); }
       if (u.pathname === '/hide') { await hideOverlay(); }
       if (u.pathname === '/dismiss') dismissPopups();
@@ -1884,7 +1953,7 @@ function startTestServer() {
       if (u.pathname === '/displays') out.displays = screen.getAllDisplays().map(d => d.bounds);
       if (u.pathname === '/frames') out.frames = site.webContents.mainFrame.framesInSubtree.map(f => f.url);
       if (u.pathname === '/shot' && q.get('w') === 'site') { const img = await site.webContents.capturePage(); fs.writeFileSync(q.get('path'), img.toPNG()); }
-      else if (u.pathname === '/shot') { const w = q.get('w') === 'badge' ? badge : q.get('w') === 'toast' ? toastWin : q.get('w') === 'dare' ? dareWin : q.get('w') === 'friend' ? friendWin : q.get('w') === 'settings' ? settingsView : q.get('w') === 'setup' ? setupWin : q.get('w') === 'card' ? cardWin : q.get('w') === 'ask' ? askWin : q.get('w') === 'pick' ? pickWin : overlay; const img = await w.webContents.capturePage(); fs.writeFileSync(q.get('path'), img.toPNG()); }
+      else if (u.pathname === '/shot') { const w = hud[q.get('w')] ? hud[q.get('w')] : q.get('w') === 'badge' ? badge : q.get('w') === 'toast' ? toastWin : q.get('w') === 'dare' ? dareWin : q.get('w') === 'friend' ? friendWin : q.get('w') === 'settings' ? settingsView : q.get('w') === 'setup' ? setupWin : q.get('w') === 'card' ? cardWin : q.get('w') === 'ask' ? askWin : q.get('w') === 'pick' ? pickWin : overlay; const img = await w.webContents.capturePage(); fs.writeFileSync(q.get('path'), img.toPNG()); }
       if (u.pathname === '/settings') openSettings();
       if (u.pathname === '/quit') { quitting = true; setTimeout(() => app.quit(), 50); }
       out.state = state(); out.setup = { done: cfg.setupDone, card: !!cardWin, open: !!(setupWin && !setupWin.isDestroyed()), showing: !!(setupWin && !setupWin.isDestroyed() && setupWin.isVisible()), access, settings: !!settingsView };

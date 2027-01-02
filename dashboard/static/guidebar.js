@@ -10,7 +10,7 @@ const GuideBar=(()=>{
  const PC='Do this on the PC you play on.',ONLY='Give me only the corrected map, complete, as JSON in one code block. I paste it into my dashboard, so no tracker and no other files.';
  function start(at){
   const {id,csrf,game,broken,steam,own,art}=at,frame=el('guide-frame'),strip=el('strip'),line=el('strip-line'),said=el('strip-say'),act=el('strip-act'),no=el('strip-no'),options=el('strip-options'),reads=at.reads;
-  let now=null,told=null,busy=false,fail='',plainScore='',last='',act_=null,no_=null;
+  let quiet=null,heard='',now=null,told=null,busy=false,fail='',plainScore='',last='',act_=null,no_=null;
   const ask=async(url,body)=>{const r=await fetch(url,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(body)}),d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.error||'That didn’t work. Try again.');return d};
   const post=body=>ask(`/api/items/${id}/play`,body),maps=body=>ask('/api/maps',body);
   const copy=async text=>{try{await navigator.clipboard.writeText(text)}catch{const t=document.createElement('textarea');t.value=text;(document.querySelector('dialog[open]')||document.body).append(t);t.select();document.execCommand('copy');t.remove()}};
@@ -22,6 +22,8 @@ const GuideBar=(()=>{
   function state(){
    const s=now,site=steam?.site,wait=text=>({say:text,tone:'hand'});
    if(fail)return {say:`Your ticks aren’t being saved: ${fail}`,tone:'bad'};
+   if(heard)return {say:heard,tone:'ok'};
+   if(quiet?.on&&quiet.asks[0]){const q=quiet.asks[0];return {say:`${q.name}${q.count?`: ${q.n} more`:''}. Is that right?`,tone:'do',act:['Yes',()=>answer(q,true)],no:()=>answer(q,false),noText:'No'}}
    if(!reads)return wait(at.type==='shows'?'You tick episodes here':'You tick this one by hand');
    if(!s)return steam?.live?{say:'Ticking itself',tone:'ok'}:wait('');
    if(!s.refused&&!s.ruled){
@@ -45,9 +47,14 @@ const GuideBar=(()=>{
   }
   const connect=()=>location.href=steam.site==='Steam'?'/#steam':'/#make';
   function draw(){
-   const s=state(),key=JSON.stringify([s.say,s.tone,s.act?.[0],Boolean(s.no)]);act_=s.act?.[1]||null;no_=s.no||null;window.AutoTick?.set('save',now?.ids||[],now?.on);
+   const s=state(),key=JSON.stringify([s.say,s.tone,s.act?.[0],s.no?s.noText||1:0]);act_=s.act?.[1]||null;no_=s.no||null;window.AutoTick?.set('save',now?.ids||[],now?.on);
    if(key===last)return;last=key;const held=document.activeElement===act||document.activeElement===no;
-   if(said.textContent!==s.say)said.textContent=s.say;line.dataset.tone=s.tone;act.hidden=!s.act;act.textContent=s.act?.[0]||'';no.hidden=!s.no;strip.classList.toggle('acts',Boolean(s.act));if(held&&!s.act)options.focus();
+   if(said.textContent!==s.say)said.textContent=s.say;line.dataset.tone=s.tone;act.hidden=!s.act;act.textContent=s.act?.[0]||'';no.hidden=!s.no;no.textContent=s.noText||'Not now';strip.classList.toggle('acts',Boolean(s.act));if(held&&!s.act)options.focus();
+  }
+  async function answer(q,yes){
+   if(!yes){await ask('/api/builder/'+id,{do:'no',id:q.id});quiet.asks.shift();last='';draw();return}
+   const r=await ask('/api/builder/'+id,{do:'yes',id:q.id,n:q.n});quiet.asks.shift();heard=r.grown.length?`${r.grown.length===1?`“${r.grown[0].split(' - ')[0]}” counts by itself`:`${r.grown.length} more count by themselves`} from now on`:r.proven?`Got it. ${q.name} is proven`:r.once?'Got it. I can’t be sure enough, so tick it yourself':'Got it. One more like that and it’s proven';
+   last='';draw();setTimeout(()=>{heard='';last='';draw();if(r.grown.length){told=null;frame.src=frame.src}else look()},4500);
   }
   const press=(b,what)=>b.addEventListener('click',async()=>{const f=what();if(!f)return;b.disabled=true;try{await f()}catch(e){tell_(e.message)}finally{b.disabled=false}});
   press(act,()=>act_);press(no,()=>no_);const tell_=text=>typeof say==='function'?say(text,true):alert(text);
@@ -228,11 +235,17 @@ const GuideBar=(()=>{
     if(steam&&!steam.live)out.push(row(`Connect ${site}`,'So its achievements tick themselves',connect,{go:true}));
    }
    if(own.can)out.push(row(own.mine?'Change my own version':'Make my own version',own.mine?'':'Change what’s in it, with or without AI',ownVersion,{go:true}));
+   if(quiet?.can&&!(now?.refused||now?.ruled))out.push(row('Guide builder mode','Asks here about what your save points at, so more can tick itself. Nothing on your screen while you play. Experimental',async()=>{const r=await ask('/api/builder/'+id,{do:'quiet',on:!quiet.on});quiet={...quiet,on:r.on,asks:[]};if(r.grown?.length){told=null;frame.src=frame.src}last='';await look()},{sw:Boolean(quiet.on)}));
+   if(at.type!=='shows'&&reads&&!(now?.refused||now?.ruled))out.push(row(quiet?.can?'Open the guide builder':'Open guide builder mode','Say what you did after a save, and more can tick itself. Experimental',async()=>{await ask('/api/builder/'+id,{do:'start'});location.href='/builder/'+id},{go:true}));
    if(at.episodes)out.push(row('Check for new episodes','It looks by itself once a day while you’re watching',async()=>{const r=await ask('/api/episodes/fresh',{item:id});leaving=true;opts.close();back=options;if(r.new)frame.src=frame.src;show(r.new?`${r.new.toLocaleString()} new ${r.new===1?'episode':'episodes'}`:'Nothing new',[p(r.new?'They’re in your guide. Your ticks stay.':'The list is up to date, and so are the dates.')],[['OK',shut,'main']])}));
    if(dared)out.push(row('Dares',Dares.line(),Dares.has()?shutThen(()=>Dares.open({show,p,shut})):Dares.again,{go:true}));
    out.push(row('Start again',at.type==='shows'?'Untick every episode, for another time through':'Wipe what’s ticked and begin from nothing',shutThen(again),{go:true}));
    if(at.before)out.push(row('Go back to before',`${Again.many(at.before.many,at)} ticked, from ${Again.day(at.before.at)}`,shutThen(before),{go:true}));
    if(plainScore)out.push(row('Your ticks are saved',plainScore));
+   if(at.type==='games'&&!/Electron\//.test(navigator.userAgent))out.push(row('Download this guide','To keep or share. Without your artwork or your ticks',shutThen(async()=>{
+    const res=await fetch(`/api/items/${id}/guide-file`,{credentials:'same-origin'}),r=await res.json().catch(()=>({}));if(!res.ok)throw Error(r.error||'That didn’t work. Try again.');
+    const a=make('a'),u=URL.createObjectURL(new Blob([r.html],{type:'text/html'}));a.href=u;a.download=r.file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    say(r.pictures?`It’s in your downloads. ${r.pictures===1?'One picture is':`${r.pictures} pictures are`} part of the guide itself and still in it, so check before you share it.`:'✓ It’s in your downloads, without your artwork')})));
    out.push(row('Art and colours','',shutThen(looks),{go:true}));return out;
   }
   const stops=()=>[...opts.querySelectorAll('button:not(:disabled),summary')].filter(x=>x.getClientRects().length);
@@ -260,7 +273,7 @@ const GuideBar=(()=>{
    told={items:{...now.items},read:now.read};frame.contentWindow.postMessage({kind:'your-media-dashboard-play-v1',items,dates,first:now.first,read:now.read},'*');
   }
   let turn=Promise.resolve(),waits=0;
-  const once=async()=>{waits--;if(!reads)return draw();if(busy)return;try{const r=await fetch(`/api/items/${id}/play`,{credentials:'same-origin'});if(r.ok&&!busy){now=await r.json();draw();tell()}}catch{}},look=()=>{waits++;return turn=turn.then(once,once)};
+  const once=async()=>{waits--;if(!reads)return draw();if(busy)return;try{const r=await fetch(`/api/items/${id}/play`,{credentials:'same-origin'});if(r.ok&&!busy){now=await r.json();if(at.type!=='shows'&&!heard&&(quiet===null||quiet.on)){const x=await fetch(`/api/builder/${id}/quiet`,{credentials:'same-origin'}).catch(()=>null);if(x?.ok)quiet=await x.json();else quiet={on:false,can:false,asks:[]}}draw();tell()}}catch{}},look=()=>{waits++;return turn=turn.then(once,once)};
   async function stop(){now={...now,...await post({do:'off'})};told=null;await look();frame.contentWindow.postMessage({kind:'your-media-dashboard-play-v1',items:{},first:false,read:null},'*')}
   addEventListener('message',async e=>{
    if(e.source!==frame.contentWindow||e.data?.kind!=='your-media-dashboard-play-did-v1'||busy&&!now?.on)return;

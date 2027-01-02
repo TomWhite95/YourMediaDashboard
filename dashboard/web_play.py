@@ -42,7 +42,7 @@ class PlayRoutes:
    if not wait or wait['mark']!=chart['mark']:raise ValueError('It has to look at your save again first.')
    ids=set(playsync.covers(chart))|wait['ids'];skip=[x for x in (d.get('skip') if isinstance(d.get('skip'),list) else []) if isinstance(x,str) and x in ids]
    if wait['program'] is None:playsync.leave_out(item_id,skip)
-   else:playsync.turn_on(item_id,chart,wait['program'],skip);self.go_on_learning(item_id,chart,wait['program'],d.get('learn') is not False)
+   else:playsync.turn_on(item_id,chart,wait['program'],skip);self.go_on_learning(item_id,chart,wait['program'],d.get('learn') is not False);builder.finish(item_id)
    self.CHECKING.pop(item_id,None);return {'on':True}
   if do=='got':
    # What an AI gave back for a guide that reads the save already. Only what's new is looked at, and nothing may get lost.
@@ -208,7 +208,7 @@ class PlayRoutes:
     if not here:self.error(self.NEEDS_PC,403);return True
     if playsync.refused(chart):raise ValueError(playsync.WHY_NOT)
     program=LAUNCHER.ask_program('Choose '+chart['exe'][-1],False) if chart['exe'] else 'none needed'
-    if program:playsync.turn_on(item_id,chart,program)
+    if program:playsync.turn_on(item_id,chart,program);builder.finish(item_id)
    else:raise ValueError('Unknown request')
   why=ruled(item_id) if row else ''
   now=playsync.look(item_id,chart) if chart and not why else None

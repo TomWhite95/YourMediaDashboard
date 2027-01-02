@@ -92,6 +92,7 @@ class Peers:
         self.lock = threading.RLock()
         self.nonces, self.busy, self.cache = {}, {}, {}
         self.wake = threading.Event()
+        self.Error = PeerError; self.after = self.favour = None  # favours.py: called with a friend's id when they've just been reached, and with what they ask for
         self.arrived = None  # called with a friend's id when something new came from them
         self.listener = None
         self.listen_error = ''
@@ -290,7 +291,9 @@ class Peers:
         while True:
             for friend in self.friends():
                 if friend.get('url'):
-                    try: self.sync(friend['id'])
+                    try:
+                        self.sync(friend['id'])
+                        if self.after: self.after(friend['id'])
                     except PeerError: pass
                     except Exception as error: print('Friend sync problem:', repr(error), flush=True)
             self.wake.wait(POLL_SECONDS); self.wake.clear()
@@ -378,7 +381,8 @@ class Peers:
                 friend = None; return fail(401, 'This friend link is no longer valid. Create a new invite code.')
             try: length = int(handler.headers.get('Content-Length') or 0)
             except ValueError: length = -1
-            limit = MAX_SNAPSHOT if path == PREFIX + '/exchange' else MAX_IMAGE
+            favour = re.fullmatch(re.escape(PREFIX) + r'/favour/([0-9a-f]{16})/(pack|guide)', path)
+            limit = MAX_SNAPSHOT if path == PREFIX + '/exchange' else MAX_GUIDE if favour else MAX_IMAGE
             if not 0 <= length <= limit: return fail(413, 'Too much data')
             body = handler.rfile.read(length) if length else b''
             if not hmac.compare_digest(given, sign(friend['secret'], method, path, stamp, nonce, digest(body))):
@@ -405,6 +409,9 @@ class Peers:
             if whole and method == 'GET':
                 raw = self.own_copy(friend, int(whole.group(1))) if self.own_copy else None
                 return reply(200, raw, 'application/zip') if raw else fail(404, 'Your friend doesn’t share a copy of that walkthrough.')
+            if favour:
+                raw = self.favour(friend, method, *favour.groups(), body) if self.favour else None
+                return reply(200, raw, 'application/octet-stream') if raw else fail(404, 'That isn’t there any more.')
             fail(404, 'Not found')
         except PeerError as error: fail(400, str(error))
         except (ValueError, TypeError, KeyError, AttributeError): fail(400, 'Invalid request')

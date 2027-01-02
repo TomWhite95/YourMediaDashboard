@@ -5,7 +5,7 @@ no-AI builder, with the guide's own lines, its safe names, its Steam links and i
 """
 import base64, datetime, html, json, re, statistics
 
-import gamemap, guidedata, mapping, noai, playsync as play
+import gamemap, guidedata, guideicons, mapping, noai, playsync as play
 
 LABELS = {'story': 'Story', 'side': 'Side content', 'hunt': 'Hunts', 'collectible': 'Collectibles', 'ending': 'Endings', 'difficulty': 'Difficulty', 'sample': 'A taste of the rest', 'repeat': 'Repeating activities'}
 SAME = {'diff': 'difficulty', 'endings': 'ending', 'collectibles': 'collectible', 'collect': 'collectible', 'hunts': 'hunt', 'samples': 'sample', 'sampled': 'sample', 'repeatable': 'repeat', 'rep': 'repeat'}
@@ -41,6 +41,7 @@ def base(i): return re.sub(r'(?:[@:].*)$', '', i.split(':', 1)[1] if re.match(r'
 class Guide:
     """What a guide says about itself."""
     def __init__(self, raw, known=None):
+        self.icons = guideicons.block(raw if isinstance(raw, bytes) else str(raw).encode('utf-8', 'replace'))
         page = raw.decode('utf-8', 'replace'); head = re.search(r'<html\b[^>]*>', page[:5000]); head = head.group() if head else ''; attr = lambda k: (m.group(1) if (m := re.search(k + r'="([^"]{1,200})"', head)) else '')
         self.tables = guidedata.tables(page); self.list, self.rest = achievements_in(self.tables)
         if len(self.list) < 2: raise ValueError('The list of achievements in this guide can’t be read, so it can’t be changed here.')
@@ -279,6 +280,15 @@ def count(g, out, anyway=(), add=(), trusted=True):
     links = links_of(g, rows) if trusted else {}; return {'count': len(rows), 'total': sum(r['points'] for r in rows), 'auto': sum(1 for r in rows if r['id'] in links or r.get('api')), 'points': {r['id']: r['points'] for r in rows}, 'gone': [{'id': i, 'say': say(names[i]), 'why': say(w)} for i, w in gone.items()]}
 
 
+def icons_of(g, rows):
+    """The drawings for what's kept, under the names they had: achievements keep their IDs. Only plain drawings."""
+    all_, out = g.icons, {}
+    for name, ids in [*[(f'{r["id"]}-iconunlocked', (f'{r["id"]}-iconunlocked', r['id'])) for r in rows], ('secret-iconlocked', ('secret-iconlocked',))]:
+        v = next((all_[i] for i in ids if i in all_), None)
+        if v and (v := v if guideicons.PICTURE.fullmatch(v) else guideicons.clean(v)): out[name] = v
+    return out if any(k != 'secret-iconlocked' for k in out) else {}
+
+
 def build(g, out, anyway=(), add=(), voice='own', game='', platform='', by='', trusted=True):
     """The finished page, from what's kept."""
     rows, gone = picked(g, out, anyway, add)
@@ -290,7 +300,7 @@ def build(g, out, anyway=(), add=(), voice='own', game='', platform='', by='', t
             names[r['id']] = r['safe']['title'] + (f': {r["safe"]["desc"]}' if r['safe']['desc'] else '')
             for n, _ in enumerate(r['parts']): names[f'{r["id"]}/{n}'] = f'{names[r["id"]]}, {n + 1}'
     chart = (lambda *_: {**gamemap.block(g.facts, links, names), **({'exe': g.slot['exe']} if g.slot and g.slot.get('exe') and any(s.get('in', 'game') == 'game' for s in g.facts['sources']) else {})} if links else None) if g.facts else None
-    made = noai.page(game or g.game, rows, 'completionist', voice if voice in noai.TOASTS else 'neutral', appid=g.appid, platform=platform, code=noai.code_for(f'{game or g.game} {g.code}'), chart=chart, more={'own': voice == 'own', 'based': {'by': line(by, 60), 'of': g.code, 'out': sorted(i for i in out if i in g.ids), 'anyway': sorted(i for i in anyway if i in g.ids), 'add': sorted(add), 'voice': voice}})
+    made = noai.page(game or g.game, rows, 'completionist', voice if voice in noai.TOASTS else 'neutral', appid=g.appid, platform=platform, code=noai.code_for(f'{game or g.game} {g.code}'), chart=chart, more={'icons': icons_of(g, rows), 'own': voice == 'own', 'based': {'by': line(by, 60), 'of': g.code, 'out': sorted(i for i in out if i in g.ids), 'anyway': sorted(i for i in anyway if i in g.ids), 'add': sorted(add), 'voice': voice}})
     auto = sum(1 for r in rows if r['id'] in links or r.get('api')); return {**{k: made[k] for k in ('html', 'file', 'count', 'total', 'code')}, 'auto': auto, 'gone': gone}
 
 

@@ -1,6 +1,7 @@
 """What friends may see, what comes in from them, and the challenges. start_peers() sets it all up.
 """
 from background import *
+import fairplay, favours
 
 
 def is_private(attrs):return isinstance(attrs,dict) and attrs.get('private')=='yes'
@@ -240,7 +241,7 @@ def friend_snapshot(friend):
  libraries=libraries_for(friend)
  with db() as c:hidden=set(samples.ids(c))|private_ids(c)  # samples are yours to look at, not part of your collection
  return {'gaming':{**gamers_public_snapshot(DB,PROFILE.display(),on,hidden),'tracks_achievements':on} if 'games' in libraries else {**EMPTY_GAMING,'name':PROFILE.display()},
-         'library':library_snapshot(hidden,libraries),**({'own':made} if (made:=own_snapshot(friend,hidden)) else {}),'avatar_v':profile['avatar'],'copies':profile['share_guides'],'championships':running.CLUBS.for_friend(friend) if running.CLUBS else {'v':1,'hosting':[],'answers':{}},'challenges':running.ROOMS.for_friend(friend) if running.ROOMS else {'v':1,'hosting':[],'answers':{}},'friendsync':running.TOGETHER.for_friend(friend) if running.TOGETHER else {'v':1,'links':[]}}
+         'library':library_snapshot(hidden,libraries),**({'own':made} if (made:=own_snapshot(friend,hidden)) else {}),'avatar_v':profile['avatar'],'copies':profile['share_guides'],'championships':running.CLUBS.for_friend(friend) if running.CLUBS else {'v':1,'hosting':[],'answers':{}},'favours':running.FAVOURS.for_friend(friend) if running.FAVOURS else {'v':1,'asks':{},'answers':{}},'challenges':running.ROOMS.for_friend(friend) if running.ROOMS else {'v':1,'hosting':[],'answers':{}},'friendsync':running.TOGETHER.for_friend(friend) if running.TOGETHER else {'v':1,'links':[]}}
 
 def activity(library):
  """What the feed shows of somebody, from every library they share: the latest they finished, and what they're in the middle of."""
@@ -264,6 +265,9 @@ def challenge_figures():
   except ValueError:attrs={}
   out.append({'type':r['type'],'title':r['title'],'status_like':like(str(attrs.get('status') or '')),**{k:str(attrs.get(k) or '') for k in ('completed_date','length','rating')}})
  return gamers_public_snapshot(DB,PROFILE.display(),PROFILE.on('achievements'),hidden),out
+def favour_ruled(title):
+ """Why nobody may send a save of this game along, or ''."""
+ kind,what=fairplay.look(title,0,[]);return fairplay.why(title,what) if kind=='no' else ''
 def start_peers():
  running.PEERS=Peers(DATA,me=lambda:{'name':PROFILE.display(),'gamertag':PROFILE.get()['gamertag']},snapshot=friend_snapshot,
              cover=lambda f,i:None if kept_from(f,i) or not (file:=shared_cover(i)) else file.read_bytes(),guide=lambda f,i,path:None if kept_from(f,i) else shared_guide(i,path),
@@ -271,7 +275,8 @@ def start_peers():
  running.CLUBS=clubs.Clubs(lambda k:json.loads(setting(k) or '{}'),lambda k,v:set_setting(k,json.dumps(v,ensure_ascii=False)),running.PEERS,lambda:PROFILE.display(),own_figures)
  running.ROOMS=rooms.Rooms(lambda k:json.loads(setting(k) or '{}'),lambda k,v:set_setting(k,json.dumps(v,ensure_ascii=False)),running.PEERS,lambda:PROFILE.display(),challenge_figures,lambda:[l for l in PROFILE.get()['own'] if not l.get('off')],friends_on=lambda:PROFILE.on('friends'))
  running.TOGETHER=together.Together(db,LOCK,running.PEERS,file=guide_file,slot=ART_SLOT,code=guide_code,kept_from=kept_from,episode=friend_episode,status=lambda row:json.loads(row['attrs'] or '{}').get('status') or '',watched=friend_watched,like=like,sample=samples.ids,on=lambda:PROFILE.on('friends'),from_save=from_own_save)
- running.PEERS.arrived=running.TOGETHER.arrived
+ running.FAVOURS=favours.Favours(lambda k:json.loads(setting(k) or '{}'),lambda k,v:set_setting(k,json.dumps(v,ensure_ascii=False)),running.PEERS,DATA/'favours',favour_ruled,on=lambda:PROFILE.on('friends'))
+ running.PEERS.arrived=lambda fid:(running.TOGETHER.arrived(fid),running.FAVOURS.heard(fid));running.PEERS.after=running.FAVOURS.carry;running.PEERS.favour=running.FAVOURS.asked
  if PROFILE.on('friends'):running.PEERS.start(PEER_PORT)
 
 def friend_card(friend):

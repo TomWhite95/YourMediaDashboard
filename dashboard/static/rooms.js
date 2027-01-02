@@ -170,7 +170,7 @@ function roomBody(d){
 }
 
 // ------------------------------------------------------------------ on the home page
-const roomBanner=()=>{const r=roomsAsked()[0];return r?`<div class="sample-banner club-banner" role="status"><div><b>${r.changed?`${H(r.name)} has new rules`:`${H(r.host)} invites you to ${H(r.name)}`}</b><span>${r.mode==='club'?'A club':'A contest'} for ${H(roomLibs(r))}. You only take part if you accept.</span></div><div class="sample-actions"><button type="button" class="button button-primary" data-to="championships">Have a look</button></div></div>`:''};
+const roomBanner=()=>{const r=roomsAsked()[0];return r?passing(`room:${r.id}:${r.changed||''}`,`<div class="sample-banner club-banner" role="status"><div><b>${r.changed?`${H(r.name)} has new rules`:`${H(r.host)} invites you to ${H(r.name)}`}</b><span>${r.mode==='club'?'A club':'A contest'} for ${H(roomLibs(r))}. You only take part if you accept.</span></div><div class="sample-actions"><button type="button" class="button button-primary" data-to="championships">Have a look</button></div></div>`):''};
 
 // ------------------------------------------------------------------ events
 document.addEventListener('click',e=>{
