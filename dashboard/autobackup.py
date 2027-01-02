@@ -207,7 +207,7 @@ def fetch(where, name, temp):
     return p
 
 
-PLACES = re.compile(r'data/(?:media\.sqlite3|profile\.json|assets/[^/\\:*?"<>|]{1,200}|profile/avatar-[\w.-]{1,80}|walkthroughs/[^\\:*?"<>|]{1,400})')
+PLACES = re.compile(r'data/(?:media\.sqlite3|profile\.json|assets/[^/\\:*?"<>|]{1,200}|profile/avatar-[\w.-]{1,80}|my-services/[a-z0-9]{3,31}\.json|walkthroughs/[^\\:*?"<>|]{1,400})')
 
 
 def opened(path, temp):

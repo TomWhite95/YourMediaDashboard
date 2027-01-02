@@ -273,6 +273,7 @@ def write_backup(target,wishlist=None):
    for extra in [PROFILE.file,*(PROFILE.images.glob('avatar-*'))]:
     if extra.is_file():zz.write(extra,'data/'+extra.relative_to(DATA).as_posix())
    # Friend links hold shared secrets, so they are left out: re-link friends after a restore.
+   for one in (DATA/'my-services').glob('*.json'):zz.write(one,'data/my-services/'+one.name)
    for art in MEDIA.iterdir():
     if art.is_file():zz.write(art,'data/assets/'+art.name)
    for doc in WALKS.rglob('*'):

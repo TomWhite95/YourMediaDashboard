@@ -29,7 +29,8 @@ MAX_IMAGE = 25 * 1024 * 1024
 AGENT = 'YourMediaDashboard/1.6 (self-hosted personal library)'
 
 
-def allowed(url, hosts=HOSTS):
+def allowed(url, hosts=None):
+    hosts = hosts or HOSTS
     try: u = urlsplit(url); host = (u.hostname or '').lower(); port = u.port
     except ValueError: return False
     return u.scheme == 'https' and port in (None, 443) and not u.username and any(host == h or host.endswith('.' + h) for h in hosts)

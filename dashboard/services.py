@@ -1,7 +1,8 @@
 """Places to look things up, each described in a small file instead of in the code. Rebrickable, for LEGO, is the first.
 
-Only the files that come with the dashboard are read: dashboard/services/*.json. Nobody can add one of their own yet, because a file from
-a stranger would decide where your dashboard goes and what it takes along. What a file may say is checked all the same.
+These come with the dashboard, in dashboard/services/*.json. Somebody can add a file of their own too, in Settings, after they've seen which address it
+uses. A file decides where the dashboard goes and what it takes along, so what it may say is checked, it can't take the place of one that's here, it only
+ever gets its own key, and an address on your own network is refused. How to write one: docs/SERVICES.md.
 
     id, name, about    what it's called, and one line about it
     site, hint         its home page, and what to type in the search box
@@ -19,7 +20,7 @@ a stranger would decide where your dashboard goes and what it takes along. What 
 A value is a name in the answer ("year", "image.small"), words with names in them ("{num_parts} pieces", empty when one is missing),
 {"from": name, "most": 2} for the first of a list, or {"list": "themes", "id": name} for something from one of the lists.
 """
-import json, os, re, threading, time, urllib.error, urllib.request
+import ipaddress, json, os, re, socket, threading, time, urllib.error, urllib.request
 from pathlib import Path
 from urllib.parse import quote, urlencode, urlsplit
 
@@ -73,6 +74,43 @@ def all_of(folder=HERE):
 
 
 ALL = all_of()
+OURS = frozenset(ALL)
+MINE = None  # set by core.py: a folder in the data folder, for the ones somebody added
+
+
+def outside(host):
+    """Refuses a name that leads to this PC or the home network."""
+    try: found = {i[4][0] for i in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)}
+    except OSError: raise ValueError(f'{host} can’t be found.') from None
+    if not found or any(not ipaddress.ip_address(a.split('%')[0]).is_global for a in found): raise ValueError(f'{host} is on your own network, so it isn’t used.')
+
+
+def read_mine(text):
+    """A file somebody wants to add, checked."""
+    try: one = checked(json.loads(text))
+    except ValueError as e: raise ValueError('That file doesn’t describe a service' + ('.' if 'JSON' in type(e).__name__ else f': something is wrong with its {e}.')) from None
+    if one['id'] in OURS or one['name'].lower() in {ALL[k]['name'].lower() for k in OURS} or one['id'] in ('wikipedia', 'tmdb', 'igdb', 'steamgriddb', 'tvmaze', 'openlibrary', 'googlebooks', 'musicbrainz', 'bgg', 'anime', 'manga', 'steam', 'none', 'art'): raise ValueError('The dashboard has a service with that name already.')
+    if len(one['pictures']) > 5: raise ValueError('That file names more than five places for pictures.')
+    return one
+
+
+def mine():
+    """The ones somebody added, without any that no longer pass."""
+    out = {}
+    for file in sorted(MINE.glob('*.json')) if MINE and MINE.is_dir() else ():
+        try: one = read_mine(file.read_text(encoding='utf-8'))
+        except (OSError, ValueError): continue
+        if one['id'] == file.stem: out[one['id']] = one
+    return out
+
+
+def add_mine(text):
+    one = read_mine(text); outside(urlsplit(one['address']).hostname); MINE.mkdir(parents=True, exist_ok=True); part = MINE / (one['id'] + '.part'); part.write_text(json.dumps(one, ensure_ascii=False, indent=1), encoding='utf-8'); part.replace(MINE / (one['id'] + '.json')); return one
+
+
+def drop_mine(name):
+    if not re.fullmatch(r'[a-z][a-z0-9]{2,30}', str(name)) or name in OURS: raise ValueError('That one can’t be taken away.')
+    (MINE / f'{name}.json').unlink(missing_ok=True)
 
 
 # ---------------------------------------------------------------- asking
@@ -90,6 +128,7 @@ def send(request): return urllib.request.build_opener(Stay).open(request, timeou
 
 def ask(s, path, params, key, missing=False):
     """One polite question, answered as a dictionary. Messages never hold the key. missing: None when it has no such thing."""
+    if ALL.get(s['id']) is s and s['id'] not in OURS and not _TEST: outside(urlsplit(s['address']).hostname)
     name = s['name']; headers = {'User-Agent': AGENT, 'Accept': 'application/json'}
     if s.get('key'): headers[s['key']['header']] = s['key']['value'].replace('{key}', key)
     with LOCK:

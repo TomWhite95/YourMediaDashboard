@@ -3,7 +3,8 @@ doesn't care how the rest is split up."""
 import json, re, threading, time
 from datetime import datetime, timezone
 
-import autobackup, gamescan, gametime, guidecovers, sources
+import autobackup, gamescan, gametime, guidecovers, ownlibs, services, sources
+import artwork as artwork_
 
 NEEDS = ('VERSION', 'LAUNCHER', 'PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'sharing', 'fill_started', 'steam_filler')
 _ready = {}
@@ -225,17 +226,38 @@ def backup_route(self, part, method, q):
 
 
 # ---------------------------------------------------------------- where details and artwork come from
-def sources_load(): sources.chosen.clear(); sources.chosen.update(stored('sources', {}))
+OUR_HOSTS = tuple(artwork_.HOSTS)
+
+
+def services_load():
+    """Everything that knows the services by name hears about the ones somebody added."""
+    for k in [k for k in services.ALL if k not in services.OURS]: services.ALL.pop(k); artwork_.NAMES.pop(k, None); ownlibs.SOURCES.pop(k, None); ownlibs.KEYED.pop(k, None)
+    artwork_.KEYED = tuple(k for k in artwork_.KEYED if k in services.ALL or k in ('steamgriddb', 'tmdb', 'bgg')); mine = services.mine(); services.ALL.update(mine); artwork_.HOSTS = (*OUR_HOSTS, *(h for s in mine.values() for h in s['pictures']))
+    for k, s in mine.items():
+        artwork_.NAMES[k] = s['name']; ownlibs.SOURCES[k] = (s['name'], s['about'])
+        if s.get('key'): artwork_.KEYED += (k,); ownlibs.KEYED[k] = s['key']['page']
+
+
+def sources_load(): sources.chosen.clear(); sources.chosen.update(stored('sources', {})); services_load()
+def service_card(s): return {'id': s['id'], 'name': s['name'], 'about': s['about'], 'address': s['address'].split('/')[2], 'site': s['site'], 'pictures': s['pictures'], 'key': bool(s.get('key'))}
 
 
 def sources_route(self, part, method, q):
-    if part == '' and method == 'GET': self.result(sources.state()); return True
+    if part == '' and method == 'GET': self.result({**sources.state(), 'mine': [service_card(s) for s in services.mine().values()]}); return True
     if method != 'POST': return False
-    d = self.parse_body(4000)
-    if part == 'set': store('sources', sources.set_order(d.get('kind'), d.get('what'), d.get('names')))
+    d = self.parse_body(60000)
+    if part in ('read', 'add', 'drop'):
+        if not self.at_this_pc(): raise ValueError('Do this on the PC your dashboard is installed on.')
+        if part == 'read': self.result(service_card(services.read_mine(str(d.get('file') or '')))); return True
+        if part == 'add': services.add_mine(str(d.get('file') or ''))
+        else:
+            if any(l.get('source') == d.get('id') for l in PROFILE.get()['own']): raise ValueError('One of your libraries uses it. Change that library first.')
+            services.drop_mine(d.get('id')); artwork_.remove_key(d['id'])
+        services_load()
+    elif part == 'set': store('sources', sources.set_order(d.get('kind'), d.get('what'), d.get('names')))
     elif part == 'normal': store('sources', {}); sources_load()
     else: return False
-    self.result(sources.state()); return True
+    self.result({**sources.state(), 'mine': [service_card(s) for s in services.mine().values()]}); return True
 
 
 PARTS = {'sources': sources_route, 'backup': backup_route, 'scan': scan_route, 'takes': takes_route, 'cover': guide_cover_route}

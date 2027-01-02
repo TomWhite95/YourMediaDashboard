@@ -154,4 +154,21 @@ class Sources(unittest.TestCase):
         sources.set_order('books', 'details', ['wikipedia', 'googlebooks']); self.assertEqual(sources.add_to('books', 'Dune', {'attrs': {'year': '1965'}})['attrs'], {'year': '1965', 'creator': 'F. Herbert', 'length': '612'}); self.assertEqual(sources.images('googlebooks', 'books', 'Dune')[0]['url'], 'https://books.google.com/books/content?id=1')
 
 
+class OwnService(unittest.TestCase):
+    """A service somebody describes in a file of their own."""
+    def test_added_used_and_taken_away(self):
+        import services; card = json.loads((services.HERE / 'rebrickable.json').read_text()); card.update(id='stamps', name='Stamp Finder', address='https://stamps.example.com/api', pictures=['img.example.com']); text = json.dumps(card); d = Dashboard('Ann')
+        try:
+            def no(path, body, part):
+                with self.assertRaises(Exception) as e: d.api(path, body)
+                self.assertIn(part, e.exception.read().decode())
+            self.assertEqual(d.api('/more/sources/read', {'file': text})['address'], 'stamps.example.com'); no('/more/sources/read', {'file': 'hello'}, 'doesn’t describe')
+            for change, part in (({'id': 'rebrickable'}, 'already'), ({'name': 'TMDB', 'id': 'tmdb'}, 'already'), ({'address': 'http://stamps.example.com'}, 'address'), ({'address': 'https://192.168.1.1/api'}, 'address'), ({'address': 'https://localhost/'}, 'address'), ({'pictures': ['a.b.com'] * 6}, 'five')): no('/more/sources/read', {'file': json.dumps({**card, **change})}, part)
+            (d.data / 'my-services').mkdir(); (d.data / 'my-services/stamps.json').write_text(text); (d.data / 'my-services/broken.json').write_text('{'); d.api('/more/sources/normal', {}); self.assertEqual([s['id'] for s in d.api('/more/sources')['mine']], ['stamps'])
+            self.assertIn('stamps', [s['id'] for s in d.api('/own')['sources']]); self.assertEqual(d.api('/more/sources/drop', {'id': 'stamps'})['mine'], []); self.assertNotIn('stamps', [s['id'] for s in d.api('/own')['sources']]); no('/more/sources/drop', {'id': 'rebrickable'}, 'can’t be taken')
+        finally: d.close()
+        for host in ('127.0.0.1', 'localhost', '192.168.0.10'):
+            with self.assertRaises(ValueError): services.outside(host)
+
+
 if __name__ == '__main__': unittest.main()
