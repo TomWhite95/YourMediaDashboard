@@ -480,6 +480,17 @@ def store_assets(appids):
     except (SteamError, AttributeError, TypeError): return {}
 
 
+def sure_cover(appid, title):
+    """(picture or None, try again later), once the store says this number is that game. Somebody may have typed the wrong one."""
+    try: items = (read('cover', input_json=json.dumps({'ids': [{'appid': appid}], 'context': {'language': 'english', 'country_code': 'GB'}, 'data_request': {'include_assets': True}})).get('response') or {}).get('store_items') or []
+    except (SteamError, AttributeError, TypeError): return None, True
+    one = next((i for i in items if isinstance(i, dict) and i.get('appid') == appid), None)
+    if not one: return None, False
+    words = lambda t: set(loose(t).split()) - {'the', 'of', 'a', 'and'}; a, b = words(title), words(one.get('name') or '')
+    if not a or not b or len(a & b) < .6 * min(len(a), len(b)) or len(a & b) < .4 * max(len(a), len(b)): return None, False
+    return own_cover(picture_places(appid, one.get('assets') if isinstance(one.get('assets'), dict) else {}, ('library_capsule_2x', 'library_capsule'), ('library_600x900_2x.jpg', 'library_600x900.jpg')))
+
+
 def picture_places(appid, assets, sizes, usual):
     """Newer games keep their pictures under addresses only the store knows, older ones at fixed ones."""
     own, place = [], str(assets.get('asset_url_format') or '')

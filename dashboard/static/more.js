@@ -9,6 +9,8 @@ const moreAgain=()=>{const y=scrollY;render();window.scrollTo({top:y})};
 document.addEventListener('click',e=>{const p=typeof state==='object'&&morePage();if(p?.click)p.click(s=>e.target.closest?.(s),e)});
 for(const kind of ['change','input'])document.addEventListener(kind,e=>{const p=typeof state==='object'&&morePage();p?.[kind]?.(e.target,e)});
 
+document.addEventListener('error',e=>{if(e.target?.matches?.('img[data-ready-cover]'))e.target.remove()},true);
+
 // ---- choosing a folder on this PC
 let folderAsk=null;
 async function chooseFolder(title,at=''){

@@ -70,6 +70,14 @@ body:
       options:
         - "No"
         - "Yes"
+  - type: input
+    id: cover
+    attributes:
+      label: Cover
+      description: So the list of guides can show it. Its number on Steam is enough, such as Steam 620 (the number in the store page's address). Not on Steam? Leave it empty.
+      placeholder: Steam 620
+    validations:
+      required: false
   - type: textarea
     id: sources
     attributes:

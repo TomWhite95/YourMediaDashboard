@@ -4,7 +4,7 @@ import json, os, sys, tempfile, time, unittest
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).resolve().parent.parent / 'dashboard')]
-import gamescan, ownlibs, shelf
+import artwork, gamescan, guidecovers, ownlibs, sharing, shelf, steam
 import test_steam as S
 from test_dashboard import Dashboard
 
@@ -66,6 +66,24 @@ class Scanning(unittest.TestCase):
             d.api('/more/scan/undo', {}); self.assertEqual([i['title'] for i in d.api('/items')['items']], ['Kite'])
             self.assertEqual(d.fails('/more/scan/look', {'what': 'roms', 'folder': str(root)}, headers={'X-Forwarded-For': '1.2.3.4'})[0], 400)
         finally: d.close()
+
+
+class Covers(unittest.TestCase):
+    def setUp(self): self.t = tempfile.TemporaryDirectory(); self.kept = (steam.read, artwork.download); self.asked = []
+    def tearDown(self): steam.read, artwork.download = self.kept; self.t.cleanup()
+
+    def test_where_a_page_says_its_cover_is(self):
+        issue = lambda text: sharing.understand({'number': 9, 'title': "Kite Race - Completionist", 'labels': [{'name': 'guide'}], 'body': f'A guide.\n\n- **Platform:** PC\n- **Cover:** {text}\n- **Voice:** Epic\n'})['cover']
+        for said, want in (('Steam 620', ('steam', 620)), ('https://store.steampowered.com/app/620/Kite/', ('steam', 620)), ('https://upload.wikimedia.org/a/b.jpg', ('at', 'https://upload.wikimedia.org/a/b.jpg')), ('https://evil.example/a.jpg', None), ('http://upload.wikimedia.org/a.jpg', None), ('none', None)): self.assertEqual(guidecovers.place(issue(said)), want, said)
+
+    def test_asked_once_and_only_for_the_right_game(self):
+        names = {620: 'Kite Race™', 621: 'Something Else'}; png = b'\x89PNG\r\n\x1a\n' + b'0' * 40
+        def read(what, **q): a = json.loads(q['input_json'])['ids'][0]['appid']; self.asked.append(a); return {'response': {'store_items': [{'appid': a, 'name': names[a], 'assets': {}}]}}
+        steam.read = read; artwork.download = lambda url, *_: self.asked.append(url) or png
+        for _ in range(3): self.assertEqual(guidecovers.get(self.t.name, {'n': 1, 'game': 'Kite Race', 'cover': 'Steam 620'}, steam), (png, 'image/png'))
+        self.assertEqual(len(self.asked), 2); self.asked.clear()
+        for _ in range(3): self.assertIsNone(guidecovers.get(self.t.name, {'n': 2, 'game': 'Kite Race', 'cover': 'Steam 621'}, steam))
+        self.assertEqual(self.asked, [621])
 
 
 class SteamNew(unittest.TestCase):

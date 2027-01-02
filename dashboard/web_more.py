@@ -3,9 +3,9 @@ doesn't care how the rest is split up."""
 import json, re, threading, time
 from datetime import datetime, timezone
 
-import gamescan
+import gamescan, guidecovers
 
-NEEDS = ('PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'fill_started', 'steam_filler')
+NEEDS = ('PROFILE', 'DATA', 'LOCK', 'db', 'setting', 'set_setting', 'item_json', 'clean_attrs', 'fill_later', 'several_filling', 'steam', 'shelf', 'samples', 'importer', 'artwork', 'like', 'fitted', 'private_ids', 'guide_file', 'sharing', 'fill_started', 'steam_filler')
 _ready = {}
 
 
@@ -152,7 +152,15 @@ def steam_new_route(self, part, method):
     self.result({'ok': True}); return True
 
 
-PARTS = {'scan': scan_route}
+# ---------------------------------------------------------------- the covers in the list of ready-made guides
+def guide_cover_route(self, part, method, q):
+    n = q.get('n', [''])[0]; guide = next((g for g in sharing.listing() if str(g['n']) == n), None) if method == 'GET' else None
+    found = guidecovers.get(DATA, guide, steam) if guide else None
+    if not found: self.error('No cover', 404); return True
+    self.send_file(found[0], found[1], '', False); return True
+
+
+PARTS = {'scan': scan_route, 'cover': guide_cover_route}
 
 
 class MoreRoutes:
